@@ -16,7 +16,7 @@ var (
 	feedAttributionInline      = regexp.MustCompile(`(?is)\bthe\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
 	titleSuffixExpression      = regexp.MustCompile(`(?i)\s*(?:(?:VIDEO|PHOTOS)(?:\s*&\s*(?:VIDEO|PHOTOS))?\s+)?(?:\s*(?:\|\||\||I|[-–—:])\s*(?:ada\s+online|bbc\s+news(?:\s+(?:සිංහල|தமிழ்|sinhala|tamil))?|daily\s+ft|daily\s+mirror|dasatha(?:\s+lanka)?\s+news|gagana|ගගන|hiru\s+news|lankadeepa\s+online|neth\s+news|news\.lk|sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|sri\s+lanka\s+news(?:\s+and\s+headlines?)?|the\s+island)|\s+sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|\s+sri\s+lanka\s+news(?:\s+and\s+headlines?)?)\s*$`)
 	clickBoilerplateExpression = regexp.MustCompile(`(?i)^(?:(?:click|tap)\s+(?:here|to\s+read(?:\s+more)?)(?:\s+to\s+continue)?|for\s+more\s+click\s+here|read\s+(?:more|more\s+here|full\s+(?:story|article))|continue\s+reading)[.!…]*$`)
-	viewCounterExpression      = regexp.MustCompile(`(?i)^\s*(?:(?:[-–—:•·]\s*)?(?:views?|hits?)\s*[-:–—]?\s*(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)|(?:[-–—:•·]\s*)?(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)\s+(?:views?|hits?)|[-–—:•·]\s*(?:views?|hits?))\s*$`)
+	viewCounterExpression      = regexp.MustCompile(`(?i)^\s*(?:(?:[-–—:•·]\s*)?(?:views?|hits?)(?:\(s\))?\s*[-:–—]?\s*(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)|(?:[-–—:•·]\s*)?(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)\s+(?:views?|hits?)(?:\(s\))?|[-–—:•·]\s*(?:views?|hits?)(?:\(s\))?|(?:views?|hits?)(?:\(s\))?\s*[:–—]?)\s*$`)
 )
 
 var boilerplateTokens = []string{
@@ -174,13 +174,15 @@ func cleanNode(node *html.Node) {
 
 		switch child.Type {
 		case html.TextNode:
+			child.Data = cleanTemplateText(child.Data)
+			child.Data = feedAttributionInline.ReplaceAllString(child.Data, "")
+			// Template removal can leave a bare counter ("views") behind, so
+			// the check runs after cleaning, not before.
 			if viewCounterExpression.MatchString(NormalizeText(child.Data)) {
 				node.RemoveChild(child)
 				child = next
 				continue
 			}
-			child.Data = cleanTemplateText(child.Data)
-			child.Data = feedAttributionInline.ReplaceAllString(child.Data, "")
 			if strings.TrimSpace(child.Data) == "" {
 				node.RemoveChild(child)
 			}

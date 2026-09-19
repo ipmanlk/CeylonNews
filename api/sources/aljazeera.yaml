@@ -7,3 +7,6 @@ languages:
     discovery:
       type: rss
       url: https://www.aljazeera.com/xml/rss/all.xml
+    extraction:
+      content:
+        prune_selector: .article-info, .article-header, .article-dates, .contributors-list, .byline, .rich-share, .update-reading-list, .most-read, .related, .newsletter, .advertisement

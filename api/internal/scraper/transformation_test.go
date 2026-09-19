@@ -465,3 +465,43 @@ func TestTransformationEngine_Transform_fieldTitle(t *testing.T) {
 		})
 	}
 }
+
+func TestMawrataSourceTransformationRemovesBodyTagline(t *testing.T) {
+	cfg, err := LoadConfig("../../sources/mawrata.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Mawrata config: %v", err)
+	}
+	var engine *TransformationEngine
+	for _, language := range cfg.Languages {
+		if language.Language == "si" {
+			engine = NewTransformationEngine(language.Transformation)
+		}
+	}
+	if engine == nil {
+		t.Fatal("Mawrata si language config missing")
+	}
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "tagline between paragraphs",
+			input: "පළමු ඡේදය අවසන්.Sri Lanka Latest News දෙවැනි ඡේදය ආරම්භය.",
+			want:  "පළමු ඡේදය අවසන්. දෙවැනි ඡේදය ආරම්භය.",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			article := &model.ScrapedArticle{
+				ContentText: tt.input,
+				ContentHTML: "<p>" + tt.input + "</p>",
+			}
+			engine.Transform(article)
+			if article.ContentText != tt.want {
+				t.Errorf("Transform(%q) = %q, want %q", tt.input, article.ContentText, tt.want)
+			}
+		})
+	}
+}

@@ -17,7 +17,7 @@ languages:
             condition: if_relative
     extraction:
       content:
-        prune_selector: figure p, section[data-testid="byline"]
+        prune_selector: figure p, section[data-testid="byline"], [data-e2e$="-heading"], [data-e2e="podcast-promo"], [data-e2e="advertisement"], [data-e2e="article-lite-site-link"], [data-testid="portrait-video-carousel"], [data-testid="most-read"], [data-testid="top-stories"], [data-testid="features"], [data-testid="topic-discovery"], [data-testid="promo-link"], [data-testid="promo-button"], [data-testid="frosted-promo-0"]
 
   - language: si
     max_items: 5
@@ -31,7 +31,7 @@ languages:
             value: https://www.bbc.com/sinhala/articles/
     extraction:
       content:
-        prune_selector: figure p, section[data-testid="byline"]
+        prune_selector: figure p, section[data-testid="byline"], [data-e2e$="-heading"], [data-e2e="podcast-promo"], [data-e2e="advertisement"], [data-e2e="article-lite-site-link"], [data-testid="portrait-video-carousel"], [data-testid="most-read"], [data-testid="top-stories"], [data-testid="features"], [data-testid="topic-discovery"], [data-testid="promo-link"], [data-testid="promo-button"], [data-testid="frosted-promo-0"]
 
   - language: ta
     max_items: 5
@@ -45,4 +45,4 @@ languages:
             value: https://www.bbc.com/tamil/articles/
     extraction:
       content:
-        prune_selector: figure p, section[data-testid="byline"]
+        prune_selector: figure p, section[data-testid="byline"], [data-e2e$="-heading"], [data-e2e="podcast-promo"], [data-e2e="advertisement"], [data-e2e="article-lite-site-link"], [data-testid="portrait-video-carousel"], [data-testid="most-read"], [data-testid="top-stories"], [data-testid="features"], [data-testid="topic-discovery"], [data-testid="promo-link"], [data-testid="promo-button"], [data-testid="frosted-promo-0"]

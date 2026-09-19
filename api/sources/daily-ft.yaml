@@ -12,6 +12,9 @@ languages:
         url_rules:
           - type: filter_regex
             value: '^https://www\.ft\.lk/[a-z_-]+/[A-Za-z0-9-]+/\d+-\d+$'
+    extraction:
+      content:
+        prune_selector: .toptext, .gtime, .tby, .disqus-comment-count, .sharethis-inline-share-buttons, .related, .comments, .advertisement
     transformation:
       replace:
         - field: title

@@ -12,3 +12,6 @@ languages:
         url_rules:
           - type: filter_regex
             value: '^https://www\.sundaytimes\.lk/\d{6}/[a-z-]+/[a-z0-9-]+\.html$'
+    extraction:
+      content:
+        prune_selector: h1, .subnav, .hitAddBlock, .related, .comments, .advertisement

@@ -147,3 +147,87 @@ func TestExtractArticlePrunesCaptionAndByline(t *testing.T) {
 		t.Errorf("expected body prose to be kept, got %q", article.ContentText)
 	}
 }
+
+func TestExtractArticlePrunesAdaChrome(t *testing.T) {
+	cfg, err := scraper.LoadConfig("../../sources/ada.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Ada config: %v", err)
+	}
+	if len(cfg.Languages) != 1 {
+		t.Fatalf("expected one Ada language config, got %d", len(cfg.Languages))
+	}
+	prune := cfg.Languages[0].Extraction.Content.PruneSelector
+	for _, selector := range []string{".sr-time", ".sr-views", ".single-bottom"} {
+		if !strings.Contains(prune, selector) {
+			t.Errorf("Ada prune selector is missing %s: %q", selector, prune)
+		}
+	}
+
+	const page = `<!DOCTYPE html><html><head><title>Headline</title></head><body>
+		<div class="single-left-grid">
+		<div class="sr-time">- 19 09 2026</div>
+		<div class="sr-views">- {{hitsCtrl.values.hits}} views</div>
+		<div class="article-body">
+		<p>First body paragraph with enough real prose to survive extraction and dominate the readable document.</p>
+		<p>Second body paragraph continuing the story with further detail and background for the reader.</p>
+		<p>Third body paragraph closing out the fixture so the extractor keeps the content.</p>
+		</div>
+		<div class="single-bottom"><ul><li><a href="#">POLITICS</a></li><li><a href="#">0 Comments</a></li></ul></div>
+		</div>
+	</body></html>`
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, page)
+	}))
+	defer server.Close()
+
+	fetcher := NewFetcher(testClient(5*time.Second), nil)
+	article, err := fetcher.ExtractArticleWithContentConfig(
+		context.Background(), server.URL, cfg.Languages[0].Extraction.Content, false,
+	)
+	if err != nil {
+		t.Fatalf("ExtractArticleWithContentConfig failed: %v", err)
+	}
+	for _, junk := range []string{"hitsCtrl", "views", "19 09 2026", "POLITICS", "Comments"} {
+		if strings.Contains(article.ContentText, junk) {
+			t.Errorf("expected %q to be pruned, got %q", junk, article.ContentText)
+		}
+	}
+	if !strings.Contains(article.ContentText, "First body paragraph") {
+		t.Errorf("expected body prose to be kept, got %q", article.ContentText)
+	}
+}
+
+// TestSourcePruneSelectorsCoverKnownChrome pins the per-source selectors that
+// remove publisher chrome the shared cleaner cannot infer. Dropping one of
+// these reintroduces the block into every stored article.
+func TestSourcePruneSelectorsCoverKnownChrome(t *testing.T) {
+	cases := map[string][]string{
+		"ada":          {".sr-time", ".sr-views", ".single-bottom"},
+		"bbc":          {`[data-e2e="podcast-promo"]`, `[data-testid="portrait-video-carousel"]`},
+		"daily-ft":     {".toptext", ".gtime", ".tby"},
+		"sunday-times": {"h1", ".hitAddBlock"},
+		"divaina":      {".s-title-sticky"},
+		"aljazeera":    {".article-info", ".article-header"},
+		"mawrata":      {".entry-header"},
+	}
+	for source, selectors := range cases {
+		t.Run(source, func(t *testing.T) {
+			cfg, err := scraper.LoadConfig("../../sources/" + source + ".yaml")
+			if err != nil {
+				t.Fatalf("failed to load %s config: %v", source, err)
+			}
+			if len(cfg.Languages) == 0 {
+				t.Fatalf("%s has no languages", source)
+			}
+			for _, language := range cfg.Languages {
+				prune := language.Extraction.Content.PruneSelector
+				for _, selector := range selectors {
+					if !strings.Contains(prune, selector) {
+						t.Errorf("%s/%s prune selector is missing %q: %q", source, language.Language, selector, prune)
+					}
+				}
+			}
+		})
+	}
+}

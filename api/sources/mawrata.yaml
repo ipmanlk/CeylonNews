@@ -13,7 +13,7 @@ languages:
     extraction:
       content:
         scope_selector: .jeg_inner_content
-        prune_selector: .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
+        prune_selector: .entry-header, .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
     transformation:
       replace:
         - field: title
@@ -23,6 +23,10 @@ languages:
         - field: body
           pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
           replacement: ""
+          regex: true
+        - field: body
+          pattern: '(?i)\s*Sri Lanka Latest News\s*'
+          replacement: " "
           regex: true
         - field: body
           pattern: '\{\{[^{}]*\}\}'
@@ -40,7 +44,7 @@ languages:
     extraction:
       content:
         scope_selector: .jeg_inner_content
-        prune_selector: .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
+        prune_selector: .entry-header, .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
     transformation:
       replace:
         - field: title
@@ -50,6 +54,10 @@ languages:
         - field: body
           pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
           replacement: ""
+          regex: true
+        - field: body
+          pattern: '(?i)\s*Sri Lanka Latest News\s*'
+          replacement: " "
           regex: true
         - field: body
           pattern: '\{\{[^{}]*\}\}'

@@ -21,7 +21,7 @@ languages:
           case_sensitive: false
     extraction:
       content:
-        prune_selector: .social, .share, .related, .popular, .comments, .comment, .views, .view-count, .advert, .advertisement, .breadcrumb
+        prune_selector: .sr-time, .sr-views, .single-bottom, .social, .share, .related, .popular, .comments, .comment, .views, .view-count, .advert, .advertisement, .breadcrumb
     transformation:
       replace:
         - field: title

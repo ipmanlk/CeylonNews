@@ -114,6 +114,8 @@ func TestCleanTitleStripsPublisherSuffixes(t *testing.T) {
 		{name: "bbc tamil service", input: "Headline - BBC News தமிழ்", want: "Headline"},
 		{name: "bbc bare brand", input: "Headline - BBC News", want: "Headline"},
 		{name: "gagana brand", input: "Headline - ගගන", want: "Headline"},
+		{name: "mawrata feed title", input: "රාන්ගේ ක්‍රිකට් අතුරු කමිටුවට එරෙහිව ප්‍රමෝද්‍ය මිලියන 75ක් වන්දි ඉල්ලා නඩු දමයි! I Sri Lanka Latest News", want: "රාන්ගේ ක්රිකට් අතුරු කමිටුවට එරෙහිව ප්රමෝද්ය මිලියන 75ක් වන්දි ඉල්ලා නඩු දමයි!"},
+		{name: "bbc tamil feed title", input: "கைது செய்யப்பட்டது ஏன்? - BBC News தமிழ்", want: "கைது செய்யப்பட்டது ஏன்?"},
 		{name: "ada suffix", input: "Headline || ADA Online", want: "Headline"},
 		{name: "label mid title kept", input: "Sri Lanka Latest News polls open today", want: "Sri Lanka Latest News polls open today"},
 		{name: "bare short brand kept", input: "I read Daily Mirror", want: "I read Daily Mirror"},
@@ -128,10 +130,35 @@ func TestCleanTitleStripsPublisherSuffixes(t *testing.T) {
 	}
 }
 
+// TestCleanHTMLDropsViewLabel removes a bare "View(s):" counter label that the
+// publisher marks up as its own text node.
+func TestCleanHTMLDropsViewLabel(t *testing.T) {
+	raw := `<div id="content-body"><p>Real body sentence here.</p><p>View(s):</p><p>More body text.</p></div>`
+	got := CleanHTML(raw, "")
+	if strings.Contains(strings.ToLower(got), "view") {
+		t.Fatalf("view label survived cleanup: %q", got)
+	}
+}
+
 func TestCleanTextCleansFallbackBoilerplate(t *testing.T) {
 	text := "The article body ends here.\nViews - 1234\nRead more\nThe post appeared first on Example News."
 	if got := CleanText(text); got != "The article body ends here." {
 		t.Fatalf("fallback text was not cleaned: %q", got)
+	}
+}
+
+// TestCleanHTMLDropsTemplateViewCounter guards the order of cleanup: a node
+// that only becomes a view counter after the template is removed must still go.
+func TestCleanHTMLDropsTemplateViewCounter(t *testing.T) {
+	raw := `<div id="content-body"><p>Real sentence about the incident.</p>` +
+		`<p>{{hitsCtrl.values.hits}} views</p>` +
+		`<p>Another real sentence that follows.</p></div>`
+	got := CleanHTML(raw, "")
+	if strings.Contains(got, "views") || strings.Contains(got, "{{") {
+		t.Fatalf("template view counter survived cleanup: %q", got)
+	}
+	if !strings.Contains(got, "Real sentence") {
+		t.Fatalf("body text was removed with the counter: %q", got)
 	}
 }
 

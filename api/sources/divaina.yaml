@@ -12,3 +12,6 @@ languages:
         url_rules:
           - type: filter_prefix
             value: https://www.divaina.lk/
+    extraction:
+      content:
+        prune_selector: .s-title-sticky, .social, .share, .related, .comments, .advertisement
