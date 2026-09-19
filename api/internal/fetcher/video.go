@@ -12,11 +12,13 @@ import (
 )
 
 // videoMarker records one video iframe replaced by a marker paragraph before
-// extraction. The map key is the video ID, which survives trafilatura's URL
-// handling while query strings may not.
+// extraction. The map key is the canonical playback URL, which survives
+// trafilatura's URL handling while query strings may not.
 type videoMarker struct {
-	src   string
-	title string
+	canonical string
+	src       string
+	title     string
+	tag       string
 }
 
 // videoMarkerText prefixes the marker paragraph so restore can recognise it.
@@ -57,29 +59,47 @@ func extractPreservingVideo(pageHTML []byte, opts trafilatura.Options) (*trafila
 // trafilatura to drop.
 func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 	swaps := map[string]videoMarker{}
-	doc.Find("iframe[src]").Each(func(_ int, s *goquery.Selection) {
-		src, _ := s.Attr("src")
-		id, ok := content.YouTubeVideoID(src)
+	handled := map[*html.Node]bool{}
+	swapNode := func(src, title string, node *html.Node) {
+		embed, ok := content.ParseVideoEmbed(src)
 		if !ok {
 			return
 		}
-		title := strings.TrimSpace(s.AttrOr("title", ""))
+		title = strings.TrimSpace(title)
 		if title == "" {
 			title = src
 		}
-		swaps[id] = videoMarker{src: src, title: title}
+		swaps[embed.URL] = videoMarker{canonical: embed.URL, src: src, title: title, tag: node.Data}
 
 		paragraph := &html.Node{Type: html.ElementNode, Data: "p"}
 		paragraph.AppendChild(&html.Node{Type: html.TextNode, Data: videoMarkerText + title + " " + src})
 
-		node := s.Get(0)
 		anchorNode := hoistPastWrappers(node)
 		if anchorNode.Parent == nil {
-			delete(swaps, id)
+			delete(swaps, embed.URL)
 			return
 		}
 		anchorNode.Parent.InsertBefore(paragraph, anchorNode)
 		node.Parent.RemoveChild(node)
+	}
+	doc.Find("iframe[src]").Each(func(_ int, s *goquery.Selection) {
+		src, _ := s.Attr("src")
+		swapNode(src, s.AttrOr("title", ""), s.Get(0))
+	})
+	doc.Find("video[src], video source[src]").Each(func(_ int, s *goquery.Selection) {
+		src, _ := s.Attr("src")
+		node := s.Get(0)
+		if node.Data == "source" {
+			node = node.Parent
+			if node == nil || node.Data != "video" {
+				return
+			}
+		}
+		if handled[node] {
+			return
+		}
+		handled[node] = true
+		swapNode(src, "", node)
 	})
 	return swaps
 }
@@ -119,6 +139,11 @@ func isTransparentWrapper(parent, target *html.Node) bool {
 		if child.Type == html.CommentNode {
 			continue
 		}
+		// A caption stays with its figure; only the marker moves out, so the
+		// video keeps its position without losing the caption.
+		if child.Type == html.ElementNode && child.Data == "figcaption" {
+			continue
+		}
 		return false
 	}
 	return true
@@ -152,28 +177,40 @@ func restoreMarkerParagraph(parent, paragraph *html.Node, swaps map[string]video
 	if !strings.HasPrefix(text, videoMarkerText) {
 		return
 	}
-	for id, marker := range swaps {
-		if restored[id] {
+	for canonical, marker := range swaps {
+		if restored[canonical] {
 			continue
 		}
-		if !strings.Contains(text, id) || !strings.Contains(text, marker.title) {
+		if !strings.Contains(text, marker.src) || !strings.Contains(text, marker.title) {
 			continue
 		}
-		if len(hrefs) > 0 && !hrefMatches(hrefs, id) {
+		if len(hrefs) > 0 && !hrefMatches(hrefs, canonical) {
 			continue
 		}
-		iframe := &html.Node{
-			Type: html.ElementNode,
-			Data: "iframe",
-			Attr: []html.Attribute{
-				{Key: "src", Val: marker.src},
-				{Key: "title", Val: marker.title},
-			},
-		}
-		parent.InsertBefore(iframe, paragraph)
+		restored[canonical] = true
+		parent.InsertBefore(videoNode(marker), paragraph)
 		parent.RemoveChild(paragraph)
-		restored[id] = true
 		return
+	}
+}
+
+// videoNode rebuilds the swapped element: provider iframes return as
+// iframes, direct files as video elements for the block converter.
+func videoNode(marker videoMarker) *html.Node {
+	if marker.tag == "video" {
+		return &html.Node{
+			Type: html.ElementNode,
+			Data: "video",
+			Attr: []html.Attribute{{Key: "src", Val: marker.src}},
+		}
+	}
+	return &html.Node{
+		Type: html.ElementNode,
+		Data: "iframe",
+		Attr: []html.Attribute{
+			{Key: "src", Val: marker.src},
+			{Key: "title", Val: marker.title},
+		},
 	}
 }
 
@@ -205,9 +242,9 @@ func paragraphSignature(paragraph *html.Node) (string, []string) {
 	return strings.TrimSpace(text.String()), hrefs
 }
 
-func hrefMatches(hrefs []string, id string) bool {
+func hrefMatches(hrefs []string, canonical string) bool {
 	for _, href := range hrefs {
-		if videoID, ok := content.YouTubeVideoID(href); ok && videoID == id {
+		if embed, ok := content.ParseVideoEmbed(href); ok && embed.URL == canonical {
 			return true
 		}
 	}

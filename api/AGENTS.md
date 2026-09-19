@@ -77,6 +77,8 @@ go test -v ./internal/scraper
 - SQLite with FTS5 extension (via modernc.org/sqlite — pure Go, no CGo)
 - Migrations run automatically on startup using Goose
 - Migration files in `internal/database/migrations/`
+- While the v2 API is unreleased, change the schema by editing the existing
+  migrations and resetting the database instead of adding new migration files
 - Data directory: `api/data/` (gitignored)
 
 ## Source Configuration

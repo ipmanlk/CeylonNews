@@ -2,6 +2,39 @@ package content
 
 import "testing"
 
+func TestParseVideoEmbed(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		provider string
+		url      string
+		ok       bool
+	}{
+		{name: "youtube embed", input: "https://www.youtube.com/embed/abc123?feature=oembed", provider: "youtube", url: "https://www.youtube.com/watch?v=abc123", ok: true},
+		{name: "youtube nocookie", input: "https://www.youtube-nocookie.com/embed/abc123", provider: "youtube", url: "https://www.youtube.com/watch?v=abc123", ok: true},
+		{name: "youtu.be", input: "https://youtu.be/abc123", provider: "youtube", url: "https://www.youtube.com/watch?v=abc123", ok: true},
+		{name: "facebook plugin", input: "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fnews%2Fvideos%2F456", provider: "facebook", url: "https://www.facebook.com/news/videos/456", ok: true},
+		{name: "vimeo player", input: "https://player.vimeo.com/video/789", provider: "vimeo", url: "https://vimeo.com/789", ok: true},
+		{name: "direct mp4", input: "https://example.com/clip.mp4", provider: "", url: "https://example.com/clip.mp4", ok: true},
+		{name: "direct mp4 with query", input: "https://example.com/clip.mp4?token=x", provider: "", url: "https://example.com/clip.mp4?token=x", ok: true},
+		{name: "direct m3u8", input: "https://example.com/live/manifest.m3u8", provider: "", url: "https://example.com/live/manifest.m3u8", ok: true},
+		{name: "advertisement iframe", input: "//www.dianomi.com/smartads.epl?id=3387", provider: "", url: "", ok: false},
+		{name: "tracker iframe", input: "https://www.googletagmanager.com/ns.html?id=container", provider: "", url: "", ok: false},
+		{name: "image is not video", input: "https://example.com/photo.jpg", provider: "", url: "", ok: false},
+		{name: "page link is not video", input: "https://example.com/news/today", provider: "", url: "", ok: false},
+		{name: "vimeo channel is not video", input: "https://vimeo.com/channels/news", provider: "", url: "", ok: false},
+		{name: "empty", input: "", provider: "", url: "", ok: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := ParseVideoEmbed(tt.input)
+			if ok != tt.ok || got.Provider != tt.provider || got.URL != tt.url {
+				t.Errorf("ParseVideoEmbed(%q) = (%v, %v), want ({%q %q}, %v)", tt.input, got, ok, tt.provider, tt.url, tt.ok)
+			}
+		})
+	}
+}
+
 func TestYouTubeVideoID(t *testing.T) {
 	tests := []struct {
 		name  string

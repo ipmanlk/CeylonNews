@@ -243,3 +243,63 @@ func TestConvertDropsUnsupportedBlockLinks(t *testing.T) {
 		t.Errorf("unsupported scheme was kept: %+v", blocks[0].Spans[0])
 	}
 }
+
+func TestConvertBuildsVideoEmbeds(t *testing.T) {
+	tests := []struct {
+		name     string
+		html     string
+		provider string
+		url      string
+		blocks   int
+	}{
+		{
+			name:     "facebook plugin",
+			html:     `<p>Watch</p><iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fnews%2Fvideos%2F456" title="FB clip"></iframe>`,
+			provider: "facebook",
+			url:      "https://www.facebook.com/news/videos/456",
+			blocks:   2,
+		},
+		{
+			name:     "vimeo player",
+			html:     `<p>Watch</p><iframe src="https://player.vimeo.com/video/789" title="Vimeo clip"></iframe>`,
+			provider: "vimeo",
+			url:      "https://vimeo.com/789",
+			blocks:   2,
+		},
+		{
+			name:     "direct file iframe",
+			html:     `<p>Watch</p><iframe src="https://example.com/clip.mp4"></iframe>`,
+			provider: "",
+			url:      "https://example.com/clip.mp4",
+			blocks:   2,
+		},
+		{
+			name:     "video element",
+			html:     `<p>Watch</p><video src="https://example.com/clip.mp4"></video>`,
+			provider: "",
+			url:      "https://example.com/clip.mp4",
+			blocks:   2,
+		},
+		{
+			name:     "video element source child",
+			html:     `<p>Watch</p><video><source src="https://example.com/clip.webm"></video>`,
+			provider: "",
+			url:      "https://example.com/clip.webm",
+			blocks:   2,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			blocks, err := Convert(tt.html, fixtureBase)
+			if err != nil {
+				t.Fatalf("Convert failed: %v", err)
+			}
+			if len(blocks) != tt.blocks || blocks[1].Type != TypeEmbed {
+				t.Fatalf("expected an embed block, got %+v", blocks)
+			}
+			if blocks[1].Provider != tt.provider || blocks[1].URL != tt.url {
+				t.Errorf("unexpected embed: %+v", blocks[1])
+			}
+		})
+	}
+}

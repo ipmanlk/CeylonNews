@@ -194,12 +194,13 @@ func buildSanitizer() *bluemonday.Policy {
 		"table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption",
 		"hr", "h1", "h2", "h3", "h4", "h5", "h6",
 		"div", "span", "section", "article", "main", "aside", "header", "footer",
-		"iframe",
+		"iframe", "video", "source",
 	)
 
 	policy.AllowAttrs("href").OnElements("a")
 	policy.AllowAttrs("src", "alt", "width", "height").OnElements("img")
 	policy.AllowAttrs("src", "width", "height", "title").OnElements("iframe")
+	policy.AllowAttrs("src", "poster").OnElements("video", "source")
 	policy.AllowAttrs("colspan", "rowspan").OnElements("td", "th")
 	policy.AllowAttrs("cite").OnElements("blockquote", "q")
 	return policy
@@ -292,6 +293,11 @@ func (c *converter) containerBlocks(nodes []*html.Node, depth int, marks []strin
 			case node.Data == "iframe":
 				flush()
 				if block, ok := embedBlock(node); ok {
+					out = c.add(out, block)
+				}
+			case node.Data == "video":
+				flush()
+				if block, ok := videoBlock(node); ok {
 					out = c.add(out, block)
 				}
 			case node.Data == "hr":
@@ -484,15 +490,37 @@ func (c *converter) imageBlock(node *html.Node, inheritedHref string) (Block, bo
 	return block, true
 }
 
-// embedBlock recognises a YouTube iframe and returns an embed block. Other
-// iframes are dropped.
+// embedBlock recognises a video iframe and returns an embed block. Anything
+// else, such as advertisement iframes, is dropped.
 func embedBlock(node *html.Node) (Block, bool) {
 	src := strings.TrimSpace(attr(node, "src"))
-	provider, canonical, ok := youtubeEmbed(src)
+	embed, ok := ParseVideoEmbed(src)
 	if !ok {
 		return Block{}, false
 	}
-	return Block{Type: TypeEmbed, Provider: provider, URL: canonical, Title: attr(node, "title")}, true
+	return Block{Type: TypeEmbed, Provider: embed.Provider, URL: embed.URL, Title: attr(node, "title")}, true
+}
+
+// videoBlock recognises a direct media file in a video element and returns an
+// embed block for the inline player.
+func videoBlock(node *html.Node) (Block, bool) {
+	if src := strings.TrimSpace(attr(node, "src")); src != "" {
+		if embed, ok := ParseVideoEmbed(src); ok && embed.Provider == "" {
+			return Block{Type: TypeEmbed, URL: embed.URL}, true
+		}
+		return Block{}, false
+	}
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == html.ElementNode && child.Data == "source" {
+			if src := strings.TrimSpace(attr(child, "src")); src != "" {
+				if embed, ok := ParseVideoEmbed(src); ok && embed.Provider == "" {
+					return Block{Type: TypeEmbed, URL: embed.URL}, true
+				}
+			}
+			return Block{}, false
+		}
+	}
+	return Block{}, false
 }
 
 // add appends a block while enforcing the total block cap.
@@ -698,16 +726,6 @@ func resolveImageURL(baseURL, raw string) string {
 	default:
 		return ""
 	}
-}
-
-// youtubeEmbed recognises a YouTube player URL and returns the provider name
-// and the canonical watch URL.
-func youtubeEmbed(raw string) (string, string, bool) {
-	id, ok := YouTubeVideoID(raw)
-	if !ok {
-		return "", "", false
-	}
-	return "youtube", "https://www.youtube.com/watch?v=" + id, true
 }
 
 func positiveInt(raw string) *int {

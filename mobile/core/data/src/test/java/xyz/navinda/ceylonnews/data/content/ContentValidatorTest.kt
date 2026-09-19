@@ -91,4 +91,16 @@ class ContentValidatorTest {
         assertEquals(false, (content.blocks[2] as ContentBlock.ListBlock).ordered)
         assertTrue((content.blocks[3] as ContentBlock.Paragraph).spans.single().marks.isEmpty())
     }
+
+    @Test
+    fun `blank embed fields read as absent`() {
+        val content = parse(
+            """{"type":"embed","provider":"","url":"https://example.test/clip.mp4","title":"  "}"""
+        )
+
+        val embed = content.blocks.single() as ContentBlock.Embed
+        assertEquals("https://example.test/clip.mp4", embed.url)
+        assertNull(embed.provider)
+        assertNull(embed.title)
+    }
 }

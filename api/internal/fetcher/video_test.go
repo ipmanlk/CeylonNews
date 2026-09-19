@@ -33,7 +33,7 @@ func TestSwapVideoIframesHoistsPastWrappers(t *testing.T) {
 	if len(swaps) != 1 {
 		t.Fatalf("expected one swap, got %d", len(swaps))
 	}
-	marker, ok := swaps["abc123"]
+	marker, ok := swaps["https://www.youtube.com/watch?v=abc123"]
 	if !ok || marker.title != "Clip one" {
 		t.Fatalf("expected swap for abc123 with title, got %v", swaps)
 	}
@@ -50,6 +50,43 @@ func TestSwapVideoIframesHoistsPastWrappers(t *testing.T) {
 	}
 	if !strings.Contains(rendered, "dianomi.com") {
 		t.Error("expected the advertisement iframe to be left alone")
+	}
+}
+
+func TestSwapVideoIframesCoversAllProviders(t *testing.T) {
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<iframe title="FB clip" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fnews%2Fvideos%2F456"></iframe>
+		<iframe title="Vimeo clip" src="https://player.vimeo.com/video/789"></iframe>
+		<video src="https://example.com/clip.mp4"></video>
+		<video><source src="https://example.com/multi.webm"><source src="https://example.com/multi.mp4"></video>
+		<iframe src="https://www.googletagmanager.com/ns.html?id=container"></iframe>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	swaps := swapVideoIframes(doc)
+	want := []string{
+		"https://www.facebook.com/news/videos/456",
+		"https://vimeo.com/789",
+		"https://example.com/clip.mp4",
+		"https://example.com/multi.webm",
+	}
+	if len(swaps) != len(want) {
+		t.Fatalf("expected %d swaps, got %v", len(want), swaps)
+	}
+	for _, key := range want {
+		if _, ok := swaps[key]; !ok {
+			t.Errorf("expected a swap for %s, got %v", key, swaps)
+		}
+	}
+	rendered := mustRenderDoc(t, doc)
+	if strings.Count(rendered, "<p>Video: ") != len(want) {
+		t.Errorf("expected %d marker paragraphs, got %s", len(want), rendered)
+	}
+	if !strings.Contains(rendered, "googletagmanager") {
+		t.Error("expected the tracker iframe to be left alone")
 	}
 }
 

@@ -127,7 +127,9 @@ object ContentValidator {
     }
 
     private fun JsonObject.string(key: String): String? =
-        (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        (this[key] as? JsonPrimitive)
+            ?.takeIf { it.isString }
+            ?.content?.takeIf { it.isNotBlank() }
 
     /** A field read that yields null for a missing or non-primitive value. */
     private fun JsonElement?.asPrimitive(): JsonPrimitive? = this as? JsonPrimitive
