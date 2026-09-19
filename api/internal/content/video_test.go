@@ -18,6 +18,8 @@ func TestParseVideoEmbed(t *testing.T) {
 		{name: "direct mp4", input: "https://example.com/clip.mp4", provider: "", url: "https://example.com/clip.mp4", ok: true},
 		{name: "direct mp4 with query", input: "https://example.com/clip.mp4?token=x", provider: "", url: "https://example.com/clip.mp4?token=x", ok: true},
 		{name: "direct m3u8", input: "https://example.com/live/manifest.m3u8", provider: "", url: "https://example.com/live/manifest.m3u8", ok: true},
+		{name: "protocol-relative file", input: "//cdn.example.com/clip.mp4", provider: "", url: "https://cdn.example.com/clip.mp4", ok: true},
+		{name: "lookalike host", input: "https://notyoutube.com/embed/abc123", provider: "", url: "", ok: false},
 		{name: "advertisement iframe", input: "//www.dianomi.com/smartads.epl?id=3387", provider: "", url: "", ok: false},
 		{name: "tracker iframe", input: "https://www.googletagmanager.com/ns.html?id=container", provider: "", url: "", ok: false},
 		{name: "image is not video", input: "https://example.com/photo.jpg", provider: "", url: "", ok: false},

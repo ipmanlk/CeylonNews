@@ -60,10 +60,10 @@ func extractPreservingVideo(pageHTML []byte, opts trafilatura.Options) (*trafila
 func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 	swaps := map[string]videoMarker{}
 	handled := map[*html.Node]bool{}
-	swapNode := func(src, title string, node *html.Node) {
+	swapNode := func(src, title string, node *html.Node) bool {
 		embed, ok := content.ParseVideoEmbed(src)
 		if !ok {
-			return
+			return false
 		}
 		title = strings.TrimSpace(title)
 		if title == "" {
@@ -77,10 +77,11 @@ func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 		anchorNode := hoistPastWrappers(node)
 		if anchorNode.Parent == nil {
 			delete(swaps, embed.URL)
-			return
+			return false
 		}
 		anchorNode.Parent.InsertBefore(paragraph, anchorNode)
 		node.Parent.RemoveChild(node)
+		return true
 	}
 	doc.Find("iframe[src]").Each(func(_ int, s *goquery.Selection) {
 		src, _ := s.Attr("src")
@@ -98,8 +99,9 @@ func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 		if handled[node] {
 			return
 		}
-		handled[node] = true
-		swapNode(src, "", node)
+		if swapNode(src, "", node) {
+			handled[node] = true
+		}
 	})
 	return swaps
 }

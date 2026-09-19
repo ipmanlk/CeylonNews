@@ -53,8 +53,8 @@ func ParseVideoEmbed(raw string) (VideoEmbed, bool) {
 	if canonical, ok := vimeoVideoURL(trimmed); ok {
 		return VideoEmbed{Provider: ProviderVimeo, URL: canonical}, true
 	}
-	if directVideoURL(trimmed) {
-		return VideoEmbed{URL: trimmed}, true
+	if direct, ok := directVideoURL(trimmed); ok {
+		return VideoEmbed{URL: direct}, true
 	}
 	return VideoEmbed{}, false
 }
@@ -70,30 +70,29 @@ func YouTubeVideoID(raw string) (string, bool) {
 	}
 	host := strings.ToLower(parsed.Host)
 	switch {
-	case strings.HasSuffix(host, "youtube.com"), strings.HasSuffix(host, "youtube-nocookie.com"):
+	case isDomain(host, "youtube.com"), isDomain(host, "youtube-nocookie.com"):
 		switch {
 		case strings.HasPrefix(parsed.Path, "/embed/"):
-			return firstPathSegment(strings.TrimPrefix(parsed.Path, "/embed/"))
+			return truncateID(strings.TrimPrefix(parsed.Path, "/embed/"))
 		case parsed.Path == "/watch":
-			return firstQueryValue(parsed.Query().Get("v"))
+			return truncateID(parsed.Query().Get("v"))
 		case strings.HasPrefix(parsed.Path, "/shorts/"):
-			return firstPathSegment(strings.TrimPrefix(parsed.Path, "/shorts/"))
+			return truncateID(strings.TrimPrefix(parsed.Path, "/shorts/"))
 		default:
 			return "", false
 		}
 	case host == "youtu.be":
-		return firstPathSegment(strings.TrimPrefix(parsed.Path, "/"))
+		return truncateID(strings.TrimPrefix(parsed.Path, "/"))
 	default:
 		return "", false
 	}
 }
 
-func firstPathSegment(value string) (string, bool) {
-	return truncateID(value)
-}
-
-func firstQueryValue(value string) (string, bool) {
-	return truncateID(value)
+// isDomain reports whether host is the domain or one of its subdomains.
+// A plain suffix match would also accept lookalikes such as
+// "notyoutube.com".
+func isDomain(host, domain string) bool {
+	return host == domain || strings.HasSuffix(host, "."+domain)
 }
 
 // truncateID cuts a video identifier at the first delimiter and reports
@@ -118,7 +117,7 @@ func facebookVideoURL(raw string) (string, bool) {
 		return "", false
 	}
 	host := strings.ToLower(parsed.Host)
-	if !strings.HasSuffix(host, "facebook.com") || !strings.HasPrefix(parsed.Path, "/plugins/video.php") {
+	if !isDomain(host, "facebook.com") || !strings.HasPrefix(parsed.Path, "/plugins/video.php") {
 		return "", false
 	}
 	if href := parsed.Query().Get("href"); strings.HasPrefix(href, "http") {
@@ -167,11 +166,20 @@ func isDigits(value string) bool {
 	return true
 }
 
-// directVideoURL reports whether raw points at a media file the app plays.
-func directVideoURL(raw string) bool {
-	parsed, err := url.Parse(raw)
-	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
-		return false
+// directVideoURL reports whether raw points at a media file the app plays,
+// returning the URL with an explicit scheme. Protocol-relative sources gain
+// https so the stored link plays without page context.
+func directVideoURL(raw string) (string, bool) {
+	trimmed := raw
+	if strings.HasPrefix(trimmed, "//") {
+		trimmed = "https:" + trimmed
+	}
+	parsed, err := url.Parse(trimmed)
+	if err != nil || parsed.Host == "" {
+		return "", false
+	}
+	if scheme := strings.ToLower(parsed.Scheme); scheme != "http" && scheme != "https" {
+		return "", false
 	}
 	name := parsed.Path
 	if index := strings.LastIndex(name, "/"); index >= 0 {
@@ -181,5 +189,8 @@ func directVideoURL(raw string) bool {
 	if index := strings.LastIndex(name, "."); index >= 0 {
 		extension = strings.ToLower(name[index+1:])
 	}
-	return directVideoExtensions[extension]
+	if !directVideoExtensions[extension] {
+		return "", false
+	}
+	return trimmed, true
 }

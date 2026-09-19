@@ -90,6 +90,24 @@ func TestSwapVideoIframesCoversAllProviders(t *testing.T) {
 	}
 }
 
+func TestSwapVideoIframesFallsBackToSourceChild(t *testing.T) {
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<video src="https://example.com/poster.jpg"><source src="https://example.com/clip.mp4"></video>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	swaps := swapVideoIframes(doc)
+	if len(swaps) != 1 {
+		t.Fatalf("expected the source child to be swapped, got %v", swaps)
+	}
+	if _, ok := swaps["https://example.com/clip.mp4"]; !ok {
+		t.Errorf("expected a swap for the mp4 source, got %v", swaps)
+	}
+}
+
 func TestRestoreVideoIframes(t *testing.T) {
 	swaps := map[string]videoMarker{
 		"abc123": {src: "https://www.youtube.com/embed/abc123", title: "Clip one"},
