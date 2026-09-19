@@ -60,10 +60,20 @@ func TestFtsTriggersTrackArticles(t *testing.T) {
 	}
 	assertSearchCount(t, db, "earthquake", 1)
 
+	if _, err := db.Exec(
+		`UPDATE articles SET title = 'Flood warning issued',
+		 content_text = 'A flood warning covers the river valley.'
+		 WHERE canonical_url = 'https://example.com/a'`,
+	); err != nil {
+		t.Fatalf("failed to update article: %v", err)
+	}
+	assertSearchCount(t, db, "earthquake", 0)
+	assertSearchCount(t, db, "flood", 1)
+
 	if _, err := db.Exec(`DELETE FROM articles WHERE canonical_url = 'https://example.com/a'`); err != nil {
 		t.Fatalf("failed to delete article: %v", err)
 	}
-	assertSearchCount(t, db, "earthquake", 0)
+	assertSearchCount(t, db, "flood", 0)
 }
 
 func assertSearchCount(t *testing.T, db *sql.DB, term string, want int) {

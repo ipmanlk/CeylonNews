@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,8 @@ import androidx.media3.ui.PlayerView
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
+import java.net.URI
+import java.util.Locale
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.data.model.Span
@@ -197,28 +200,28 @@ internal fun ArticleVideoBlock(
 fun playableInline(url: String): Boolean {
     if (url.isBlank()) return false
     val last = url.substringBefore('?').substringBefore('#').substringAfterLast('/')
-    val extension = last.substringAfterLast('.', "").lowercase(java.util.Locale.ROOT)
+    val extension = last.substringAfterLast('.', "").lowercase(Locale.ROOT)
     return extension in INLINE_VIDEO_EXTENSIONS
 }
 
 /** The video id when url is a YouTube watch, embed, shorts or youtu.be link. */
 fun youtubeVideoId(url: String): String? {
-    val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return null
-    val host = uri.host?.lowercase(java.util.Locale.ROOT) ?: return null
-    if (host == "youtu.be") return videoId(uri.path?.trim('/'))
+    val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return null
+    val host = uri.host?.lowercase(Locale.ROOT) ?: return null
+    if (host == "youtu.be") return extractVideoId(uri.path?.trim('/'))
     val youtube = host == "youtube.com" || host.endsWith(".youtube.com") ||
         host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
     if (!youtube) return null
     val path = uri.path.orEmpty()
     return when {
-        path.startsWith("/embed/") -> videoId(path.removePrefix("/embed/"))
-        path.startsWith("/shorts/") -> videoId(path.removePrefix("/shorts/"))
-        path == "/watch" -> videoId(queryValue(uri.query, "v"))
+        path.startsWith("/embed/") -> extractVideoId(path.removePrefix("/embed/"))
+        path.startsWith("/shorts/") -> extractVideoId(path.removePrefix("/shorts/"))
+        path == "/watch" -> extractVideoId(queryValue(uri.query, "v"))
         else -> null
     }
 }
 
-private fun videoId(value: String?): String? {
+private fun extractVideoId(value: String?): String? {
     val trimmed = value?.trim('/')
         ?.substringBefore('/')
         ?.substringBefore('&')
@@ -256,22 +259,26 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
             player.release()
         }
     }
-    AndroidView(
-        factory = { factoryContext ->
-            PlayerView(factoryContext).apply {
-                this.player = player
-                useController = true
-                contentDescription = label
-            }
-        },
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 20.dp)
-            .aspectRatio(16f / 9f)
-            .clip(CnShape.md)
-            .background(CnColors.ViewerBackground)
-            .testTag("inline-player")
-    )
+    // The key rebuilds the view when the block at this position changes, so a
+    // recycled call site never keeps the previous file's player.
+    key(url) {
+        AndroidView(
+            factory = { factoryContext ->
+                PlayerView(factoryContext).apply {
+                    this.player = player
+                    useController = true
+                    contentDescription = label
+                }
+            },
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 20.dp)
+                .aspectRatio(16f / 9f)
+                .clip(CnShape.md)
+                .background(CnColors.ViewerBackground)
+                .testTag("inline-player")
+        )
+    }
 }
 
 /**
@@ -283,30 +290,34 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
 @Composable
 private fun InlineYouTubePlayer(videoId: String, label: String, modifier: Modifier = Modifier) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    AndroidView(
-        factory = { context ->
-            YouTubePlayerView(context).apply {
-                contentDescription = label
-                lifecycle.addObserver(this)
-                addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
-                    override fun onReady(youTubePlayer: YouTubePlayer) {
-                        youTubePlayer.cueVideo(videoId, 0f)
-                    }
-                })
+    // The key rebuilds the player when the block at this position changes, so
+    // a recycled call site never keeps the previous video.
+    key(videoId) {
+        AndroidView(
+            factory = { context ->
+                YouTubePlayerView(context).apply {
+                    contentDescription = label
+                    lifecycle.addObserver(this)
+                    addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
+                        override fun onReady(youTubePlayer: YouTubePlayer) {
+                            youTubePlayer.cueVideo(videoId, 0f)
+                        }
+                    })
+                }
+            },
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 20.dp)
+                .aspectRatio(16f / 9f)
+                .clip(CnShape.md)
+                .background(CnColors.ViewerBackground)
+                .testTag("inline-youtube"),
+            onRelease = { view ->
+                lifecycle.removeObserver(view)
+                view.release()
             }
-        },
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 20.dp)
-            .aspectRatio(16f / 9f)
-            .clip(CnShape.md)
-            .background(CnColors.ViewerBackground)
-            .testTag("inline-youtube"),
-        onRelease = { view ->
-            lifecycle.removeObserver(view)
-            view.release()
-        }
-    )
+        )
+    }
 }
 
 @Composable

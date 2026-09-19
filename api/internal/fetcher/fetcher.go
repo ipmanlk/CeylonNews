@@ -36,8 +36,8 @@ func NewFetcher(httpClient *HTTPClient, browserClient *BrowserAPIClient) *Fetche
 
 func (f *Fetcher) FetchHTML(ctx context.Context, url string, useBrowser bool) ([]byte, error) {
 	if useBrowser {
-		if f.browserClient == nil {
-			return nil, fmt.Errorf("browser fetch of %s needs a browser client", url)
+		if err := f.requireBrowser(url); err != nil {
+			return nil, err
 		}
 		release, err := f.browserPoliteness(ctx, url)
 		if err != nil {
@@ -51,8 +51,8 @@ func (f *Fetcher) FetchHTML(ctx context.Context, url string, useBrowser bool) ([
 
 func (f *Fetcher) FetchHTMLDoc(ctx context.Context, url string, useBrowser bool) (*goquery.Document, error) {
 	if useBrowser {
-		if f.browserClient == nil {
-			return nil, fmt.Errorf("browser fetch of %s needs a browser client", url)
+		if err := f.requireBrowser(url); err != nil {
+			return nil, err
 		}
 		release, err := f.browserPoliteness(ctx, url)
 		if err != nil {
@@ -62,6 +62,15 @@ func (f *Fetcher) FetchHTMLDoc(ctx context.Context, url string, useBrowser bool)
 		return f.browserClient.FetchHTMLDoc(ctx, url)
 	}
 	return f.httpClient.FetchHTMLDoc(ctx, url)
+}
+
+// requireBrowser reports whether a browser fetch can run, naming the URL when
+// no browser client is configured.
+func (f *Fetcher) requireBrowser(url string) error {
+	if f.browserClient == nil {
+		return fmt.Errorf("browser fetch of %s needs a browser client", url)
+	}
+	return nil
 }
 
 // browserPoliteness applies robots.txt and the per-host spacing limiter before
@@ -120,8 +129,8 @@ func (f *Fetcher) FetchRSS(ctx context.Context, url string, maxItems int) ([]*go
 // FetchRSSWithBrowser fetches a feed through the headless browser, for hosts
 // that serve the feed behind a challenge.
 func (f *Fetcher) FetchRSSWithBrowser(ctx context.Context, url string, maxItems int) ([]*gofeed.Item, bool, error) {
-	if f.browserClient == nil {
-		return nil, false, fmt.Errorf("browser fetch of %s needs a browser client", url)
+	if err := f.requireBrowser(url); err != nil {
+		return nil, false, err
 	}
 	release, err := f.browserPoliteness(ctx, url)
 	if err != nil {

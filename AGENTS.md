@@ -11,7 +11,8 @@ independently.
 
 ## Commands
 
-Everything runs through the Makefile at the repo root.
+Everything runs through the Makefile at the repo root. `make help` lists every
+target.
 
 ```bash
 make api-build         # production binary
