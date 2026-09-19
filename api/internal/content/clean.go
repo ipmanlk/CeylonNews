@@ -14,7 +14,7 @@ var (
 	hitCounterExpression       = regexp.MustCompile(`(?i)\bhits(?:\s*ctrl|\s*\.\s*ctrl)\s*\.\s*(?:values|vaues)(?:\s*\.\s*[[:alnum:]_-]+)*`)
 	feedAttributionExpression  = regexp.MustCompile(`(?is)^the\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
 	feedAttributionInline      = regexp.MustCompile(`(?is)\bthe\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
-	titleSuffixExpression      = regexp.MustCompile(`(?i)\s*(?:\|\||\||[-–—:])\s*(?:ada\s+online|bbc\s+news|daily\s+ft|daily\s+mirror|dasatha(?:\s+lanka)?\s+news|hiru\s+news|lankadeepa\s+online|neth\s+news|news\.lk|sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|sri\s+lanka\s+news(?:\s+and\s+headlines?)?|the\s+island)\s*$`)
+	titleSuffixExpression      = regexp.MustCompile(`(?i)\s*(?:(?:VIDEO|PHOTOS)(?:\s*&\s*(?:VIDEO|PHOTOS))?\s+)?(?:\s*(?:\|\||\||I|[-–—:])\s*(?:ada\s+online|bbc\s+news(?:\s+(?:සිංහල|தமிழ்|sinhala|tamil))?|daily\s+ft|daily\s+mirror|dasatha(?:\s+lanka)?\s+news|gagana|ගගන|hiru\s+news|lankadeepa\s+online|neth\s+news|news\.lk|sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|sri\s+lanka\s+news(?:\s+and\s+headlines?)?|the\s+island)|\s+sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|\s+sri\s+lanka\s+news(?:\s+and\s+headlines?)?)\s*$`)
 	clickBoilerplateExpression = regexp.MustCompile(`(?i)^(?:(?:click|tap)\s+(?:here|to\s+read(?:\s+more)?)(?:\s+to\s+continue)?|for\s+more\s+click\s+here|read\s+(?:more|more\s+here|full\s+(?:story|article))|continue\s+reading)[.!…]*$`)
 	viewCounterExpression      = regexp.MustCompile(`(?i)^\s*(?:(?:[-–—:•·]\s*)?(?:views?|hits?)\s*[-:–—]?\s*(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)|(?:[-–—:•·]\s*)?(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)\s+(?:views?|hits?)|[-–—:•·]\s*(?:views?|hits?))\s*$`)
 )
@@ -45,9 +45,11 @@ var boilerplateTokens = []string{
 	"whatsapp",
 }
 
-// CleanTitle removes publisher labels appended to an article title.
+// CleanTitle removes publisher labels appended to an article title. The
+// title is normalised first so separators hidden behind non-breaking spaces
+// match the suffix expression.
 func CleanTitle(title string) string {
-	return NormalizeText(titleSuffixExpression.ReplaceAllString(title, ""))
+	return NormalizeText(titleSuffixExpression.ReplaceAllString(NormalizeText(title), ""))
 }
 
 // CleanHTML removes publisher widgets and template artifacts from an article

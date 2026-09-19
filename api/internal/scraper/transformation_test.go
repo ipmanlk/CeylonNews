@@ -31,6 +31,72 @@ func TestAdaSourceTransformationRemovesPublisherArtifacts(t *testing.T) {
 	}
 }
 
+func TestMawrataSourceTransformationRemovesPublisherArtifacts(t *testing.T) {
+	cfg, err := LoadConfig("../../sources/mawrata.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Mawrata config: %v", err)
+	}
+	if len(cfg.Languages) != 2 {
+		t.Fatalf("expected two Mawrata language configs, got %d", len(cfg.Languages))
+	}
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "video tag", input: "Headline! VIDEO I Sri Lanka Latest News", want: "Headline!"},
+		{name: "non-breaking space", input: "Headline! \u00a0I Sri Lanka Latest News", want: "Headline!"},
+		{name: "video and photos tags", input: "Headline! VIDEO & PHOTOS I Sri Lanka Latest News", want: "Headline!"},
+		{name: "photos tag", input: "Headline!\u00a0PHOTOS I Sri Lanka Latest News", want: "Headline!"},
+		{name: "bare tagline", input: "Headline! Sri Lanka Latest News", want: "Headline!"},
+		{name: "label mid title kept", input: "Headline about Sri Lanka Latest News polls", want: "Headline about Sri Lanka Latest News polls"},
+	}
+	for _, language := range cfg.Languages {
+		t.Run(language.Language, func(t *testing.T) {
+			engine := NewTransformationEngine(language.Transformation)
+			for _, tt := range tests {
+				t.Run(tt.name, func(t *testing.T) {
+					article := &model.ScrapedArticle{Title: tt.input}
+					engine.Transform(article)
+					if article.Title != tt.want {
+						t.Errorf("Transform(%q) = %q, want %q", tt.input, article.Title, tt.want)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestGaganaSourceTransformationRemovesPublisherArtifacts(t *testing.T) {
+	cfg, err := LoadConfig("../../sources/gagana.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Gagana config: %v", err)
+	}
+	if len(cfg.Languages) != 1 {
+		t.Fatalf("expected one Gagana language config, got %d", len(cfg.Languages))
+	}
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "brand suffix", input: "Headline - \u0d9c\u0d9c\u0db1", want: "Headline"},
+		{name: "no suffix", input: "Headline without suffix", want: "Headline without suffix"},
+	}
+	engine := NewTransformationEngine(cfg.Languages[0].Transformation)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			article := &model.ScrapedArticle{Title: tt.input}
+			engine.Transform(article)
+			if article.Title != tt.want {
+				t.Errorf("Transform(%q) = %q, want %q", tt.input, article.Title, tt.want)
+			}
+		})
+	}
+}
+
 func TestSourceBodyPrefixesPreserveHTMLWrappers(t *testing.T) {
 	tests := []struct {
 		name     string

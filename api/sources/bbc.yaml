@@ -15,6 +15,9 @@ languages:
           - type: prepend
             value: https://www.bbc.com
             condition: if_relative
+    extraction:
+      content:
+        prune_selector: figure p, section[data-testid="byline"]
 
   - language: si
     max_items: 5
@@ -26,6 +29,9 @@ languages:
         url_rules:
           - type: filter_prefix
             value: https://www.bbc.com/sinhala/articles/
+    extraction:
+      content:
+        prune_selector: figure p, section[data-testid="byline"]
 
   - language: ta
     max_items: 5
@@ -37,3 +43,6 @@ languages:
         url_rules:
           - type: filter_prefix
             value: https://www.bbc.com/tamil/articles/
+    extraction:
+      content:
+        prune_selector: figure p, section[data-testid="byline"]

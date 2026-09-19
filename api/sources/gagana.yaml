@@ -15,3 +15,12 @@ languages:
           - type: prepend
             value: https://gagana.lk
             condition: if_relative
+    transformation:
+      replace:
+        - field: title
+          pattern: '\s*-\s*ගගන\s*$'
+          replacement: ""
+          regex: true
+      normalize:
+        title: [trim, collapse_spaces]
+        body: [trim, collapse_spaces, remove_empty_paragraphs]

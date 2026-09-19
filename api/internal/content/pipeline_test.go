@@ -97,6 +97,37 @@ func TestPrepareCleansPublisherTitleSuffix(t *testing.T) {
 	}
 }
 
+func TestCleanTitleStripsPublisherSuffixes(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "pipe separator", input: "Storm warning | Sri Lanka Latest News", want: "Storm warning"},
+		{name: "bare I separator", input: "Headline I Sri Lanka Latest News", want: "Headline"},
+		{name: "video tag with I separator", input: "Headline! VIDEO I Sri Lanka Latest News", want: "Headline!"},
+		{name: "photos tag with I separator", input: "Headline! PHOTOS I Sri Lanka Latest News", want: "Headline!"},
+		{name: "video and photos tags", input: "Headline! VIDEO & PHOTOS I Sri Lanka Latest News", want: "Headline!"},
+		{name: "non-breaking spaces", input: "Headline! \u00a0I Sri Lanka Latest News", want: "Headline!"},
+		{name: "no separator tag", input: "Headline! Sri Lanka Latest News", want: "Headline!"},
+		{name: "bbc sinhala service", input: "Headline - BBC News සිංහල", want: "Headline"},
+		{name: "bbc tamil service", input: "Headline - BBC News தமிழ்", want: "Headline"},
+		{name: "bbc bare brand", input: "Headline - BBC News", want: "Headline"},
+		{name: "gagana brand", input: "Headline - ගගන", want: "Headline"},
+		{name: "ada suffix", input: "Headline || ADA Online", want: "Headline"},
+		{name: "label mid title kept", input: "Sri Lanka Latest News polls open today", want: "Sri Lanka Latest News polls open today"},
+		{name: "bare short brand kept", input: "I read Daily Mirror", want: "I read Daily Mirror"},
+		{name: "no suffix", input: "Heavy rain across the island", want: "Heavy rain across the island"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := CleanTitle(tt.input); got != tt.want {
+				t.Errorf("CleanTitle(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestCleanTextCleansFallbackBoilerplate(t *testing.T) {
 	text := "The article body ends here.\nViews - 1234\nRead more\nThe post appeared first on Example News."
 	if got := CleanText(text); got != "The article body ends here." {

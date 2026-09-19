@@ -94,3 +94,56 @@ func TestExtractArticleReadsImageDimensions(t *testing.T) {
 		t.Errorf("unexpected dimensions: %v x %v", article.ImageWidth, article.ImageHeight)
 	}
 }
+
+func TestExtractArticlePrunesCaptionAndByline(t *testing.T) {
+	cfg, err := scraper.LoadConfig("../../sources/bbc.yaml")
+	if err != nil {
+		t.Fatalf("failed to load BBC config: %v", err)
+	}
+	configs := map[string]scraper.ContentConfig{}
+	for _, language := range cfg.Languages {
+		prune := language.Extraction.Content.PruneSelector
+		if prune == "" {
+			t.Errorf("BBC %s has no prune selector", language.Language)
+			continue
+		}
+		configs[language.Language] = language.Extraction.Content
+	}
+	config, ok := configs["si"]
+	if !ok {
+		t.Fatal("BBC si config missing, cannot run extraction")
+	}
+
+	const page = `<!DOCTYPE html><html><head><title>Headline</title></head><body>
+		<main><h1>Headline</h1>
+		<figure><img src="/img/photo.jpg"><div><p>Photo credit, Example Agency</p></div></figure>
+		<section data-testid="byline"><ul>
+		<li>Author, Example News</li>
+		<li>Published <time>16 September 2026</time></li>
+		<li>Reading time: 2 minutes</li>
+		</ul></section>
+		<div><p>First body paragraph with enough real prose to survive extraction and dominate the readable document.</p></div>
+		<div><p>Second body paragraph continuing the story with further detail and background for the reader.</p></div>
+		<div><p>Third body paragraph closing out the fixture so the extractor keeps the content.</p></div>
+		</main>
+	</body></html>`
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, page)
+	}))
+	defer server.Close()
+
+	fetcher := NewFetcher(testClient(5*time.Second), nil)
+	article, err := fetcher.ExtractArticleWithContentConfig(context.Background(), server.URL, config, false)
+	if err != nil {
+		t.Fatalf("ExtractArticleWithContentConfig failed: %v", err)
+	}
+	for _, junk := range []string{"Photo credit", "Author,", "Published", "Reading time"} {
+		if strings.Contains(article.ContentText, junk) {
+			t.Errorf("expected %q to be pruned, got %q", junk, article.ContentText)
+		}
+	}
+	if !strings.Contains(article.ContentText, "First body paragraph") {
+		t.Errorf("expected body prose to be kept, got %q", article.ContentText)
+	}
+}

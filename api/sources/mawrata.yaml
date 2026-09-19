@@ -13,6 +13,10 @@ languages:
         prune_selector: .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
     transformation:
       replace:
+        - field: title
+          pattern: '[\s\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\s\x{00a0}]*&[\s\x{00a0}]*(?:VIDEO|PHOTOS))?[\s\x{00a0}]+)?(?:I[\s\x{00a0}]+)?Sri[\s\x{00a0}]+Lanka[\s\x{00a0}]+Latest[\s\x{00a0}]+News[\s\x{00a0}]*$'
+          replacement: ""
+          regex: true
         - field: body
           pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
           replacement: ""
@@ -36,6 +40,10 @@ languages:
         prune_selector: .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
     transformation:
       replace:
+        - field: title
+          pattern: '[\s\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\s\x{00a0}]*&[\s\x{00a0}]*(?:VIDEO|PHOTOS))?[\s\x{00a0}]+)?(?:I[\s\x{00a0}]+)?Sri[\s\x{00a0}]+Lanka[\s\x{00a0}]+Latest[\s\x{00a0}]+News[\s\x{00a0}]*$'
+          replacement: ""
+          regex: true
         - field: body
           pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
           replacement: ""
