@@ -13,8 +13,8 @@ CeylonNews/
 
 ## Prerequisites
 
-- Go 1.25+
-- JDK 21 and the Android SDK with `ANDROID_HOME` set, for building the app
+- Go 1.25+ (pinned in `api/mise.toml`)
+- JDK 21 (pinned in `mobile/mise.toml`) and the Android SDK with `ANDROID_HOME` set, for building the app
 - Docker, for running the `browser-api` service and the API together
 
 ## Building

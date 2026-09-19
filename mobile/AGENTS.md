@@ -9,7 +9,7 @@ Jetpack Compose. The app reads the Go API in `../api/`.
 - **Platform**: Android only
 - **Min SDK**: 28
 - **Target SDK**: 36 (compile SDK 37)
-- **Build**: AGP 9.x, Kotlin 2.x, Gradle 9.x, JDK 21
+- **Build**: AGP 9.x, Kotlin 2.x, Gradle 9.x, JDK 21 (pinned in `mise.toml`)
 
 ## Project Structure
 
@@ -83,7 +83,8 @@ macrobenchmark module.
 
 ## Icons
 
-Launcher artwork is generated from Phosphor icons under `tools/`. Adaptive icon
+Launcher artwork is generated from Phosphor icons under `tools/` (needs node,
+also pinned in `mise.toml`). Adaptive icon
 resources live in `app/src/main/res/mipmap-anydpi/` and reference the per-density
 `ic_launcher_foreground.png` files and the `@color/ic_launcher_background`
 background. The emblem must stay inside the central 66dp of the 108dp

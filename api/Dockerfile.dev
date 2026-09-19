@@ -1,3 +1,6 @@
+# Keep the Go version in step with api/mise.toml. Mise manages the local
+# toolchain only; the image stays on the official Go base to keep dev
+# containers predictable.
 FROM golang:1.25-alpine
 
 # Pure-Go SQLite (modernc.org/sqlite) — no C toolchain required

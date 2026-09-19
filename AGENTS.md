@@ -73,7 +73,7 @@ air  # uses .air.toml config
 ### Prerequisites
 
 - Android Studio / Android SDK (`ANDROID_HOME` set)
-- JDK 21
+- JDK 21 (pinned in `mobile/mise.toml`)
 
 ### Setup
 

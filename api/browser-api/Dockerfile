@@ -1,3 +1,6 @@
+# Keep the Python version in step with browser-api/mise.toml. Mise manages
+# the local toolchain only; the image stays on the official Python base to
+# keep production builds minimal.
 FROM python:3.11-slim
 
 # Install system dependencies

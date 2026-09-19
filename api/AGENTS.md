@@ -3,7 +3,7 @@
 ## Module
 
 Module path: `ipmanlk/cnapi`
-Go version: 1.25+
+Go version: 1.25+ (pinned in `mise.toml`)
 
 ## Database
 
@@ -109,6 +109,7 @@ languages:
 ## Browser API Service
 
 The `browser-api/` directory contains a Python service for scraping JavaScript-heavy sites.
+It needs Python 3.11 (pinned in `browser-api/mise.toml`).
 
 - Required for sources with `browser = true`
 - Runs as a separate Docker service
