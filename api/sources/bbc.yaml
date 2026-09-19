@@ -6,7 +6,7 @@ languages:
     max_items: 5
     discovery:
       type: html
-      url: https://www.bbc.com/news/topics/cywd23g0gxgt
+      url: https://www.bbc.com/news
       html:
         link_selectors: [a]
         url_rules:

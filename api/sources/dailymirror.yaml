@@ -7,6 +7,7 @@ languages:
     discovery:
       type: rss
       url: https://www.dailymirror.lk/rss/todays_headlines/419
+      browser: true
     validation:
       skip:
         - field: title
@@ -14,6 +15,7 @@ languages:
           value: "An Error Was"
           case_sensitive: false
     extraction:
+      browser: true
       content:
         prune_selector: .social, .share, .related, .recommended, .comments, .comment, .views, .view-count, .advert, .advertisement, .newsletter, .breadcrumb, .ai-summary, .trending
     transformation:

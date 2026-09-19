@@ -97,6 +97,35 @@ func TestGaganaSourceTransformationRemovesPublisherArtifacts(t *testing.T) {
 	}
 }
 
+func TestDailyFTSourceTransformationRemovesDateStamp(t *testing.T) {
+	cfg, err := LoadConfig("../../sources/daily-ft.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Daily FT config: %v", err)
+	}
+	if len(cfg.Languages) != 1 {
+		t.Fatalf("expected one Daily FT language config, got %d", len(cfg.Languages))
+	}
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "date stamp", input: "Saturday Sep 19, 2026 Friday, 18 September 2026 00:04 - - The Cabinet decided.", want: "The Cabinet decided."},
+		{name: "dates in prose kept", input: "The meeting on Friday, 18 September 2026 ended at 00:04.", want: "The meeting on Friday, 18 September 2026 ended at 00:04."},
+	}
+	engine := NewTransformationEngine(cfg.Languages[0].Transformation)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			article := &model.ScrapedArticle{ContentText: tt.input, ContentHTML: "<p>" + tt.input + "</p>"}
+			engine.Transform(article)
+			if article.ContentText != tt.want {
+				t.Errorf("Transform(%q) = %q, want %q", tt.input, article.ContentText, tt.want)
+			}
+		})
+	}
+}
+
 func TestSourceBodyPrefixesPreserveHTMLWrappers(t *testing.T) {
 	tests := []struct {
 		name     string
