@@ -164,6 +164,7 @@ fun SettingsScreen(
                         icon = PhosphorIcons.textAa,
                         value = fontSizeName(state.fontSize),
                         showCaret = true,
+                        showDivider = false,
                         onClick = { dialog = SettingsDialog.FontSize }
                     )
                 }
