@@ -5,12 +5,28 @@ import (
 	"strings"
 )
 
+// VideoProvider names a video host. Direct media files have no provider and
+// play from their own URL.
+type VideoProvider string
+
+const (
+	ProviderYouTube  VideoProvider = "youtube"
+	ProviderFacebook VideoProvider = "facebook"
+	ProviderVimeo    VideoProvider = "vimeo"
+	ProviderDirect   VideoProvider = ""
+)
+
 // VideoEmbed is a playable video source found on an article page: the
-// provider name and the canonical playback URL. Direct media files have an
-// empty provider and play from their own URL.
+// provider name and the canonical playback URL.
 type VideoEmbed struct {
-	Provider string
+	Provider VideoProvider
 	URL      string
+}
+
+// Direct reports whether the embed is a media file rather than a provider
+// page.
+func (embed VideoEmbed) Direct() bool {
+	return embed.Provider == ProviderDirect
 }
 
 // directVideoExtensions are media file extensions the app plays inline. The
@@ -29,13 +45,13 @@ func ParseVideoEmbed(raw string) (VideoEmbed, bool) {
 		return VideoEmbed{}, false
 	}
 	if id, ok := YouTubeVideoID(trimmed); ok {
-		return VideoEmbed{Provider: "youtube", URL: "https://www.youtube.com/watch?v=" + id}, true
+		return VideoEmbed{Provider: ProviderYouTube, URL: "https://www.youtube.com/watch?v=" + id}, true
 	}
 	if canonical, ok := facebookVideoURL(trimmed); ok {
-		return VideoEmbed{Provider: "facebook", URL: canonical}, true
+		return VideoEmbed{Provider: ProviderFacebook, URL: canonical}, true
 	}
 	if canonical, ok := vimeoVideoURL(trimmed); ok {
-		return VideoEmbed{Provider: "vimeo", URL: canonical}, true
+		return VideoEmbed{Provider: ProviderVimeo, URL: canonical}, true
 	}
 	if directVideoURL(trimmed) {
 		return VideoEmbed{URL: trimmed}, true
@@ -73,20 +89,17 @@ func YouTubeVideoID(raw string) (string, bool) {
 }
 
 func firstPathSegment(value string) (string, bool) {
-	value = strings.Trim(strings.TrimPrefix(value, "/"), "/")
-	if index := strings.IndexAny(value, "/?&"); index >= 0 {
-		value = value[:index]
-	}
-	if value == "" {
-		return "", false
-	}
-	return value, true
+	return truncateID(value)
 }
 
 func firstQueryValue(value string) (string, bool) {
-	if value == "" {
-		return "", false
-	}
+	return truncateID(value)
+}
+
+// truncateID cuts a video identifier at the first delimiter and reports
+// whether anything remains.
+func truncateID(value string) (string, bool) {
+	value = strings.Trim(value, "/")
 	if index := strings.IndexAny(value, "/?&"); index >= 0 {
 		value = value[:index]
 	}
@@ -97,7 +110,8 @@ func firstQueryValue(value string) (string, bool) {
 }
 
 // facebookVideoURL recognises a Facebook plugin embed and returns the shared
-// video permalink it points at, falling back to the plugin URL itself.
+// video permalink it points at. A plugin without a permalink carries no
+// playable video, so it reports false instead of keeping a tracker URL.
 func facebookVideoURL(raw string) (string, bool) {
 	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Host == "" {
@@ -110,11 +124,12 @@ func facebookVideoURL(raw string) (string, bool) {
 	if href := parsed.Query().Get("href"); strings.HasPrefix(href, "http") {
 		return href, true
 	}
-	return raw, true
+	return "", false
 }
 
-// vimeoVideoURL recognises a Vimeo player embed and returns the canonical
-// video page.
+// vimeoVideoURL recognises a Vimeo player or page URL and returns the
+// canonical video page. Channel and group paths carry the video ID in their
+// last numeric segment.
 func vimeoVideoURL(raw string) (string, bool) {
 	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Host == "" {
@@ -128,16 +143,28 @@ func vimeoVideoURL(raw string) (string, bool) {
 	default:
 		return "", false
 	}
-	id, ok := firstPathSegment(path)
-	if !ok {
+	segments := strings.Split(strings.Trim(path, "/"), "/")
+	last := len(segments) - 1
+	if last < 0 || !isDigits(segments[last]) {
 		return "", false
 	}
-	for _, digit := range id {
+	// A bare group or channel number names the collection, not a video.
+	if last > 0 && (segments[last-1] == "groups" || segments[last-1] == "channels") {
+		return "", false
+	}
+	return "https://vimeo.com/" + segments[last], true
+}
+
+func isDigits(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, digit := range value {
 		if digit < '0' || digit > '9' {
-			return "", false
+			return false
 		}
 	}
-	return "https://vimeo.com/" + id, true
+	return true
 }
 
 // directVideoURL reports whether raw points at a media file the app plays.

@@ -24,11 +24,16 @@ func TestParseVideoEmbed(t *testing.T) {
 		{name: "page link is not video", input: "https://example.com/news/today", provider: "", url: "", ok: false},
 		{name: "vimeo channel is not video", input: "https://vimeo.com/channels/news", provider: "", url: "", ok: false},
 		{name: "empty", input: "", provider: "", url: "", ok: false},
+		{name: "facebook without permalink", input: "https://www.facebook.com/plugins/video.php", provider: "", url: "", ok: false},
+		{name: "vimeo channel video", input: "https://vimeo.com/channels/staffpicks/789", provider: "vimeo", url: "https://vimeo.com/789", ok: true},
+		{name: "vimeo group video", input: "https://vimeo.com/groups/123/videos/456", provider: "vimeo", url: "https://vimeo.com/456", ok: true},
+		{name: "vimeo channel page", input: "https://vimeo.com/channels/news", provider: "", url: "", ok: false},
+		{name: "vimeo group page", input: "https://vimeo.com/groups/123/rules", provider: "", url: "", ok: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, ok := ParseVideoEmbed(tt.input)
-			if ok != tt.ok || got.Provider != tt.provider || got.URL != tt.url {
+			if ok != tt.ok || string(got.Provider) != tt.provider || got.URL != tt.url {
 				t.Errorf("ParseVideoEmbed(%q) = (%v, %v), want ({%q %q}, %v)", tt.input, got, ok, tt.provider, tt.url, tt.ok)
 			}
 		})

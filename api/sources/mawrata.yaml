@@ -1,6 +1,9 @@
 id: mawrata
 name: Mawrata
 
+# Shared title cleanup for the publisher tagline both feeds append.
+x-title-suffix: &title-suffix '[\s\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\s\x{00a0}]*&[\s\x{00a0}]*(?:VIDEO|PHOTOS))?[\s\x{00a0}]+)?(?:I[\s\x{00a0}]+)?Sri[\s\x{00a0}]+Lanka[\s\x{00a0}]+Latest[\s\x{00a0}]+News[\s\x{00a0}]*$'
+
 languages:
   - language: en
     max_items: 5
@@ -14,7 +17,7 @@ languages:
     transformation:
       replace:
         - field: title
-          pattern: '[\s\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\s\x{00a0}]*&[\s\x{00a0}]*(?:VIDEO|PHOTOS))?[\s\x{00a0}]+)?(?:I[\s\x{00a0}]+)?Sri[\s\x{00a0}]+Lanka[\s\x{00a0}]+Latest[\s\x{00a0}]+News[\s\x{00a0}]*$'
+          pattern: *title-suffix
           replacement: ""
           regex: true
         - field: body
@@ -41,7 +44,7 @@ languages:
     transformation:
       replace:
         - field: title
-          pattern: '[\s\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\s\x{00a0}]*&[\s\x{00a0}]*(?:VIDEO|PHOTOS))?[\s\x{00a0}]+)?(?:I[\s\x{00a0}]+)?Sri[\s\x{00a0}]+Lanka[\s\x{00a0}]+Latest[\s\x{00a0}]+News[\s\x{00a0}]*$'
+          pattern: *title-suffix
           replacement: ""
           regex: true
         - field: body

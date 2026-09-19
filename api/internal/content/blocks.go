@@ -498,29 +498,34 @@ func embedBlock(node *html.Node) (Block, bool) {
 	if !ok {
 		return Block{}, false
 	}
-	return Block{Type: TypeEmbed, Provider: embed.Provider, URL: embed.URL, Title: attr(node, "title")}, true
+	return Block{Type: TypeEmbed, Provider: string(embed.Provider), URL: embed.URL, Title: attr(node, "title")}, true
 }
 
 // videoBlock recognises a direct media file in a video element and returns an
-// embed block for the inline player.
+// embed block for the inline player. Every source child is tried in order, so
+// a fallback file still plays when the first source is not video.
 func videoBlock(node *html.Node) (Block, bool) {
-	if src := strings.TrimSpace(attr(node, "src")); src != "" {
-		if embed, ok := ParseVideoEmbed(src); ok && embed.Provider == "" {
-			return Block{Type: TypeEmbed, URL: embed.URL}, true
-		}
-		return Block{}, false
+	if block, ok := directEmbed(attr(node, "src")); ok {
+		return block, true
 	}
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == html.ElementNode && child.Data == "source" {
-			if src := strings.TrimSpace(attr(child, "src")); src != "" {
-				if embed, ok := ParseVideoEmbed(src); ok && embed.Provider == "" {
-					return Block{Type: TypeEmbed, URL: embed.URL}, true
-				}
+			if block, ok := directEmbed(attr(child, "src")); ok {
+				return block, true
 			}
-			return Block{}, false
 		}
 	}
 	return Block{}, false
+}
+
+// directEmbed returns an embed block when raw points at a media file the app
+// plays inline.
+func directEmbed(raw string) (Block, bool) {
+	embed, ok := ParseVideoEmbed(strings.TrimSpace(raw))
+	if !ok || !embed.Direct() {
+		return Block{}, false
+	}
+	return Block{Type: TypeEmbed, URL: embed.URL}, true
 }
 
 // add appends a block while enforcing the total block cap.

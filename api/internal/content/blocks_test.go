@@ -287,6 +287,13 @@ func TestConvertBuildsVideoEmbeds(t *testing.T) {
 			url:      "https://example.com/clip.webm",
 			blocks:   2,
 		},
+		{
+			name:     "video element falls back to later source",
+			html:     `<p>Watch</p><video><source src="https://example.com/poster.jpg"><source src="https://example.com/clip.mp4"></video>`,
+			provider: "",
+			url:      "https://example.com/clip.mp4",
+			blocks:   2,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

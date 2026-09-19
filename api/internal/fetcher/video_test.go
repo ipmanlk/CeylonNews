@@ -116,17 +116,20 @@ func TestRestoreVideoIframes(t *testing.T) {
 }
 
 func TestExtractArticleKeepsVideoEmbeds(t *testing.T) {
+	// The fixture mirrors the Mawrata exclusive that motivated video support:
+	// WordPress figure-wrapped YouTube embeds carrying the publisher's own
+	// titles, between body paragraphs.
 	const page = `<!DOCTYPE html><html><head><title>Video story</title></head><body>
 		<main><article><h1>Video story</h1>
 		<div class="entry-content">
 		<p>First body paragraph with enough real prose to survive extraction and dominate the readable document.</p>
-		<figure class="wp-block-embed"><div class="wrapper">
-		<iframe title="Clip one" width="500" height="281" src="https://www.youtube.com/embed/abc123?feature=oembed"></iframe>
-		</div></figure>
+		<figure class="wp-block-embed is-type-video is-provider-youtube"><div class="wp-block-embed__wrapper"><div class="jeg_video_container">
+		<iframe title="ස.ජ.බ 22 විරෝධී රැළියට එ.ජ.ප.යත්" width="500" height="281" src="https://www.youtube.com/embed/70cVxeKKGWg?feature=oembed"></iframe>
+		</div></div></figure>
 		<p>Second body paragraph continuing the story with further detail and background for the reader.</p>
-		<figure class="wp-block-embed"><div class="wrapper">
-		<iframe title="Clip two" width="500" height="281" src="https://www.youtube.com/embed/def456"></iframe>
-		</div></figure>
+		<figure class="wp-block-embed is-type-video is-provider-youtube"><div class="wp-block-embed__wrapper"><div class="jeg_video_container">
+		<iframe title="WhatsApp Video 2026 09 17 at 2 29 06 PM" width="500" height="375" src="https://www.youtube.com/embed/uD-dM6vukb4?feature=oembed"></iframe>
+		</div></div></figure>
 		<p>Third body paragraph closing out the fixture so the extractor keeps the content.</p>
 		</div>
 		</article></main>
@@ -145,7 +148,7 @@ func TestExtractArticleKeepsVideoEmbeds(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ExtractArticle failed: %v", err)
 		}
-		assertVideoIframes(t, article.ContentHTML, []string{"abc123", "def456"})
+		assertVideoIframes(t, article.ContentHTML, []string{"70cVxeKKGWg", "uD-dM6vukb4"})
 	})
 
 	t.Run("scoped path", func(t *testing.T) {
@@ -153,7 +156,7 @@ func TestExtractArticleKeepsVideoEmbeds(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ExtractArticleWithContentConfig failed: %v", err)
 		}
-		assertVideoIframes(t, article.ContentHTML, []string{"abc123", "def456"})
+		assertVideoIframes(t, article.ContentHTML, []string{"70cVxeKKGWg", "uD-dM6vukb4"})
 	})
 }
 
