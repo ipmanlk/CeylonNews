@@ -13,8 +13,10 @@ import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 
 /**
- * The embed contract on screen: a playable file shows the inline player, a
- * provider page shows the external tile instead.
+ * The embed contract on screen: a playable file shows the inline player and a
+ * provider without a native player shows the link tile. The YouTube branch
+ * mounts a platform player view and is covered by the URL routing tests
+ * instead.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")
@@ -39,11 +41,11 @@ class ArticleVideoBlockTest {
     }
 
     @Test
-    fun `a provider page shows the external tile`() {
+    fun `a provider without a native player shows the tile`() {
         composeRule.setContent {
             CnTheme(darkTheme = false) {
                 ArticleVideoBlock(
-                    block = embed("https://www.youtube.com/watch?v=abc"),
+                    block = embed("https://www.facebook.com/watch/?v=123"),
                     onOpenExternal = {}
                 )
             }
@@ -61,7 +63,7 @@ class ArticleVideoBlockTest {
     )
 
     private companion object {
-        const val PROVIDER = "YouTube"
+        const val PROVIDER = "Facebook"
         const val PLAYER_TAG = "inline-player"
     }
 }

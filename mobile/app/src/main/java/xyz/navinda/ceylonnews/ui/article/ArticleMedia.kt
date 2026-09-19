@@ -36,6 +36,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.data.model.Span
@@ -164,8 +167,10 @@ internal fun ArticleEmbedBlock(block: ContentBlock.Embed, bodyStyle: TextStyle) 
 }
 
 /**
- * One embed: a direct media file plays inline through Media3, while provider
- * pages keep the external-open tile because only their site can play them.
+ * One embed. A YouTube player runs inside the article through the platform's
+ * embedded player, a direct media file plays through Media3, and a provider
+ * without a native player keeps a tile that opens its page in the in-app
+ * browser.
  */
 @Composable
 internal fun ArticleVideoBlock(
@@ -173,13 +178,18 @@ internal fun ArticleVideoBlock(
     bodyStyle: TextStyle = CnType.body,
     onOpenExternal: () -> Unit
 ) {
-    if (playableInline(block.url)) {
-        InlinePlayer(
-            url = block.url,
-            label = block.title ?: block.provider ?: stringResource(R.string.play_video)
+    val label = block.title ?: block.provider ?: stringResource(R.string.play_video)
+    val videoId = youtubeVideoId(block.url)
+    when {
+        videoId != null -> InlineYouTubePlayer(videoId = videoId, label = label)
+
+        playableInline(block.url) -> InlinePlayer(url = block.url, label = label)
+
+        else -> ExternalVideoTile(
+            block = block,
+            bodyStyle = bodyStyle,
+            onOpenExternal = onOpenExternal
         )
-    } else {
-        ExternalVideoTile(block = block, bodyStyle = bodyStyle, onOpenExternal = onOpenExternal)
     }
 }
 
@@ -190,6 +200,36 @@ fun playableInline(url: String): Boolean {
     val extension = last.substringAfterLast('.', "").lowercase(java.util.Locale.ROOT)
     return extension in INLINE_VIDEO_EXTENSIONS
 }
+
+/** The video id when url is a YouTube watch, embed, shorts or youtu.be link. */
+fun youtubeVideoId(url: String): String? {
+    val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return null
+    val host = uri.host?.lowercase(java.util.Locale.ROOT) ?: return null
+    if (host == "youtu.be") return videoId(uri.path?.trim('/'))
+    val youtube = host == "youtube.com" || host.endsWith(".youtube.com") ||
+        host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
+    if (!youtube) return null
+    val path = uri.path.orEmpty()
+    return when {
+        path.startsWith("/embed/") -> videoId(path.removePrefix("/embed/"))
+        path.startsWith("/shorts/") -> videoId(path.removePrefix("/shorts/"))
+        path == "/watch" -> videoId(queryValue(uri.query, "v"))
+        else -> null
+    }
+}
+
+private fun videoId(value: String?): String? {
+    val trimmed = value?.trim('/')
+        ?.substringBefore('/')
+        ?.substringBefore('&')
+        ?.substringBefore('?')
+    return trimmed?.takeIf { it.isNotBlank() }
+}
+
+private fun queryValue(query: String?, key: String): String? =
+    query?.split('&')?.firstNotNullOfOrNull { pair ->
+        if (pair.substringBefore('=') == key) pair.substringAfter('=', "") else null
+    }
 
 private val INLINE_VIDEO_EXTENSIONS = setOf("mp4", "webm", "m3u8", "mpd", "mov", "m4v")
 
@@ -231,6 +271,41 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
             .clip(CnShape.md)
             .background(CnColors.ViewerBackground)
             .testTag("inline-player")
+    )
+}
+
+/**
+ * The YouTube embed: YouTube's own IFrame player running inside the article
+ * through a lifecycle-aware view, so it pauses with the screen and releases
+ * when the article goes away. The video is cued, never autoplayed, matching
+ * the player on the publisher's page.
+ */
+@Composable
+private fun InlineYouTubePlayer(videoId: String, label: String, modifier: Modifier = Modifier) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    AndroidView(
+        factory = { context ->
+            YouTubePlayerView(context).apply {
+                contentDescription = label
+                lifecycle.addObserver(this)
+                addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
+                    override fun onReady(youTubePlayer: YouTubePlayer) {
+                        youTubePlayer.cueVideo(videoId, 0f)
+                    }
+                })
+            }
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 20.dp)
+            .aspectRatio(16f / 9f)
+            .clip(CnShape.md)
+            .background(CnColors.ViewerBackground)
+            .testTag("inline-youtube"),
+        onRelease = { view ->
+            lifecycle.removeObserver(view)
+            view.release()
+        }
     )
 }
 
