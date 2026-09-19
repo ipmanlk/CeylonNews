@@ -81,7 +81,7 @@ val scannerFiles: ConfigurableFileCollection = files(
         exclude("mobile/**/build/**")
     },
 )
-val scannerAllowlist: File = scannerRoot.resolve("mobile/tools/source-rules.allow")
+val scannerAllowlist: File = scannerRoot.resolve("mobile/source-rules.allow")
 
 val verifySourceRules by tasks.registering {
     group = "verification"
@@ -175,7 +175,7 @@ val verifySourceRules by tasks.registering {
         }
 
         reasonsMissing.forEach {
-            violations += "mobile/tools/source-rules.allow: entry is missing a human-readable reason: $it"
+            violations += "mobile/source-rules.allow: entry is missing a human-readable reason: $it"
         }
 
         if (violations.isNotEmpty()) {

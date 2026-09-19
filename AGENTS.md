@@ -87,14 +87,13 @@ cd mobile
 - `app/` - Compose UI, navigation, widgets and the Hilt application graph
 - `core/designsystem/` - Tokens and Compose components
 - `core/data/` - Room database, Retrofit client, repositories and paging
-- `tools/` - Icon generation and the source-rule allowlist
 
 ### Dependencies
 
 - **Kotlin** and **Jetpack Compose** with Hilt, Room, Paging 3, DataStore
 - **Coil** for images and **Media3** for inline video
 - **Retrofit** and **kotlinx.serialization** for the API client
-- Phosphor Icons and bundled Inter, Malithi Web and Noto Sans Tamil fonts
+- Checked-in Phosphor icon drawables and bundled Inter, Malithi Web and Noto Sans Tamil fonts
 
 ### Release Builds
 

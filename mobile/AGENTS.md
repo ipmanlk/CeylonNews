@@ -21,7 +21,6 @@ mobile/
 │   └── proguard-rules.pro   Release keep rules
 ├── core/designsystem/       Tokens and reusable Compose components
 ├── core/data/               Room, Retrofit, repositories and paging
-├── tools/                   Icon generator and the source-rule allowlist
 ├── build.gradle.kts         Shared build configuration and source rules
 └── version.properties       major/minor/patch feeding versionName/versionCode
 ```
@@ -62,7 +61,7 @@ and the Go backend. It bans in comments: unfinished-work markers, ticket-shaped
 references, ownership/date markers and planning references. It also bans legacy
 web-platform references, coroutine hygiene violations, `!!`, `lateinit` (outside
 tests) and destructive Room migrations. Allowlisted exceptions need a
-human-readable reason in `tools/source-rules.allow`.
+human-readable reason in `source-rules.allow`.
 
 ## Release Builds
 
@@ -83,8 +82,9 @@ macrobenchmark module.
 
 ## Icons
 
-Launcher artwork is generated from Phosphor icons under `tools/` (needs node,
-also pinned in `mise.toml`). Adaptive icon
+UI icons are checked-in VectorDrawables under
+`core/designsystem/src/main/res/drawable/` and exposed through `PhosphorIcons`.
+Adaptive icon
 resources live in `app/src/main/res/mipmap-anydpi/` and reference the per-density
 `ic_launcher_foreground.png` files and the `@color/ic_launcher_background`
 background. The emblem must stay inside the central 66dp of the 108dp
