@@ -1,4 +1,4 @@
-.PHONY: help api-build api-dev api-test api-test-short api-test-integration api-test-race api-test-cover api-lint api-reset-db api-schema-check api-content-rerun api-image-audit api-smoke-live source-test browser-api-test android-build android-test android-lint android-format android-release android-run
+.PHONY: help api-build api-dev api-test api-test-short api-test-integration api-test-race api-test-cover api-lint api-reset-db api-content-rerun api-image-audit api-smoke-live source-test browser-api-test android-build android-test android-lint android-format android-release android-run
 
 help:
 	@echo "Ceylon News - Available Commands"
@@ -11,7 +11,6 @@ help:
 	@echo "  make api-test-cover       - Run all tests with coverage report"
 	@echo "  make api-lint             - Run gofmt, go vet and staticcheck"
 	@echo "  make api-reset-db         - Delete the local DB and rebuild the clean schema"
-	@echo "  make api-schema-check     - Assert the live DB matches the clean schema"
 	@echo "  make api-content-rerun    - Re-run the block converter over older rows"
 	@echo "  make api-image-audit      - Report articles with missing or tiny images"
 	@echo "  make api-smoke-live       - Check a deployed API (needs API_BASE_URL)"
@@ -52,9 +51,6 @@ api-lint:
 
 api-reset-db:
 	cd api && go run ./cmd/reset-db
-
-api-schema-check:
-	cd api && go run ./cmd/schema-check
 
 api-content-rerun:
 	cd api && go run ./cmd/content-rerun

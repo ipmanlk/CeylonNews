@@ -1,19 +1,8 @@
 -- +goose Up
--- The reset replaces the legacy text-timestamp schema with epoch-millisecond
--- INTEGER timestamps. Before the legacy table is dropped, its id watermark is
--- captured so AUTOINCREMENT can resume above every id the old app may still
--- hold in a cached feed or article page.
--- +goose StatementBegin
-CREATE TEMP TABLE _v2_pre_reset_max AS
-    SELECT COALESCE(MAX(id), 0) AS max_id FROM articles;
--- +goose StatementEnd
+-- The initial v2 schema: articles with epoch-millisecond timestamps, an FTS5
+-- trigram index kept in sync by triggers, and the crawl-state tables the
+-- scheduler rewrites between runs.
 
--- The FTS sync triggers live on articles and go with it; the FTS table itself
--- is dropped separately.
-DROP TABLE IF EXISTS articles_fts;
-DROP TABLE IF EXISTS articles;
-
--- +goose StatementBegin
 CREATE TABLE articles (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     source_id     TEXT    NOT NULL,
@@ -37,7 +26,6 @@ CREATE TABLE articles (
     published_at_trusted INTEGER NOT NULL DEFAULT 0,
     updated_at    INTEGER NOT NULL
 );
--- +goose StatementEnd
 
 CREATE INDEX idx_articles_ingested
     ON articles(ingested_at DESC, id DESC);
@@ -47,6 +35,9 @@ CREATE INDEX idx_articles_source_ingested
     ON articles(source_id, ingested_at DESC, id DESC);
 CREATE INDEX idx_articles_retention ON articles(ingested_at);
 
+-- Full-text search over article title, excerpt and body. The trigram tokenizer
+-- is language-agnostic and supports substring matching across English, Sinhala
+-- and Tamil scripts.
 -- +goose StatementBegin
 CREATE VIRTUAL TABLE articles_fts USING fts5(
     title,
@@ -58,6 +49,9 @@ CREATE VIRTUAL TABLE articles_fts USING fts5(
 );
 -- +goose StatementEnd
 
+-- articles_fts is backed by the articles table (content = 'articles'), so it is
+-- synced manually. Each trigger writes a 'delete' row (old values) before an
+-- update or delete, and an insert row (new values) after an insert or update.
 -- +goose StatementBegin
 CREATE TRIGGER articles_fts_insert AFTER INSERT ON articles BEGIN
     INSERT INTO articles_fts(rowid, title, excerpt, content_text)
@@ -81,16 +75,39 @@ CREATE TRIGGER articles_fts_update AFTER UPDATE ON articles BEGIN
 END;
 -- +goose StatementEnd
 
--- sqlite_sequence has no unique constraint, so the watermark is written with a
--- delete/insert rather than an upsert. A zero watermark leaves no seed row.
--- +goose StatementBegin
-DELETE FROM sqlite_sequence WHERE name = 'articles';
-INSERT INTO sqlite_sequence(name, seq)
-    SELECT 'articles', max_id FROM _v2_pre_reset_max WHERE max_id > 0;
-DROP TABLE _v2_pre_reset_max;
--- +goose StatementEnd
+-- Validators for feeds. A feed that answers with an ETag or Last-Modified can
+-- be revalidated cheaply on the next poll instead of downloading its body.
+CREATE TABLE feed_state (
+    url             TEXT PRIMARY KEY,
+    etag            TEXT NOT NULL DEFAULT '',
+    last_modified   TEXT NOT NULL DEFAULT '',
+    updated_at_ms   INTEGER NOT NULL
+);
+
+-- One row per source language, rewritten after every scrape attempt. The
+-- consecutive-failure count drives the scheduler's adaptive backoff.
+CREATE TABLE source_health (
+    source_id            TEXT NOT NULL,
+    language             TEXT NOT NULL,
+    last_attempt_ms      INTEGER NOT NULL DEFAULT 0,
+    last_success_ms      INTEGER,
+    consecutive_failures INTEGER NOT NULL DEFAULT 0,
+    discovered           INTEGER NOT NULL DEFAULT 0,
+    inserted             INTEGER NOT NULL DEFAULT 0,
+    updated              INTEGER NOT NULL DEFAULT 0,
+    skipped              INTEGER NOT NULL DEFAULT 0,
+    skipped_by_reason    TEXT NOT NULL DEFAULT '{}',
+    mean_duration_ms     INTEGER NOT NULL DEFAULT 0,
+    last_error           TEXT NOT NULL DEFAULT '',
+    disabled_reason      TEXT NOT NULL DEFAULT '',
+    image_missing        INTEGER NOT NULL DEFAULT 0,
+    updated_at_ms        INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (source_id, language)
+);
 
 -- +goose Down
+DROP TABLE IF EXISTS source_health;
+DROP TABLE IF EXISTS feed_state;
 DROP TRIGGER IF EXISTS articles_fts_update;
 DROP TRIGGER IF EXISTS articles_fts_delete;
 DROP TRIGGER IF EXISTS articles_fts_insert;

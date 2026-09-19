@@ -1,6 +1,5 @@
 // Command reset-db deletes the local development database file and rebuilds
-// the schema from the embedded migrations. Existing data is discarded, matching
-// the schema-reset model.
+// it from the embedded migrations. Existing data is discarded.
 package main
 
 import (
