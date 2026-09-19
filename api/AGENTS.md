@@ -10,7 +10,6 @@ make api-dev           # run the server against api/.env
 make api-test          # tests, no network
 make api-lint          # gofmt, go vet, staticcheck
 make api-test-race     # tests with the race detector
-make api-reset-db      # delete the local DB and rebuild it
 make api-build         # production binary
 
 make api-test-integration   # live source tests, needs browser-api
@@ -19,8 +18,7 @@ make source-test SRC=bbc    # one source by id, needs browser-api
 
 ## Layout
 
-- `cmd/` — server and operational commands (reset-db, content-rerun,
-  image-audit, smoke).
+- `cmd/` — the server and operational commands.
 - `internal/api` — HTTP handlers and middleware.
 - `internal/scraper` — source config loading, discovery, validation and
   transformation.
