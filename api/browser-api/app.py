@@ -217,6 +217,51 @@ CHALLENGE_BODY_MARKERS = (
     "challenge-platform",
 )
 
+# Installed before each page's own scripts. undetected-chromedriver removes the
+# driver-level automation hooks; this fills the remaining browser-surface gaps.
+# The software renderer and the small default screen are the two tells headless
+# Chrome leaves behind, and some pages read the runtime object Chrome exposes.
+STEALTH_SCRIPT = """
+(() => {
+    const vendor = 'Google Inc. (Intel)';
+    const renderer =
+        'ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), ' +
+        'OpenGL 4.6 (Core Profile) Mesa 23.0.4)';
+    const contexts = [window.WebGLRenderingContext, window.WebGL2RenderingContext].filter(Boolean);
+    const originals = contexts.map((ctor) => ctor.prototype.getParameter);
+    contexts.forEach((ctor, index) => {
+        const original = originals[index];
+        ctor.prototype.getParameter = function getParameter(parameter) {
+            if (parameter === 37445) return vendor;
+            if (parameter === 37446) return renderer;
+            return original.apply(this, [parameter]);
+        };
+    });
+    if (window.chrome && !window.chrome.runtime) {
+        window.chrome.runtime = {
+            id: undefined,
+            connect: () => ({
+                onDisconnect: { addListener() {} },
+                onMessage: { addListener() {} },
+                postMessage() {},
+            }),
+            sendMessage: () => {},
+        };
+    }
+    const screenProto = Object.getPrototypeOf(window.screen);
+    const pin = (name, value) => {
+        Object.defineProperty(screenProto, name, {
+            configurable: true,
+            get: () => value,
+        });
+    };
+    pin('width', window.outerWidth || 1920);
+    pin('availWidth', window.outerWidth || 1920);
+    pin('height', window.outerHeight || 1080);
+    pin('availHeight', window.outerHeight || 1080);
+})();
+"""
+
 # Fetched from inside the page so the request carries the browser's cookies
 # (some feeds sit behind a challenge) and returns the raw body.
 RAW_FETCH_SCRIPT = """
@@ -322,8 +367,12 @@ class BrowserScraper:
             raise ScrapeError(str(error)) from error
 
     def _prepare_driver(self, driver) -> None:
-        # The blocking rules have to be armed before navigation, otherwise the
-        # first paint pays for every blocked asset.
+        # The stealth patch and the blocking rules have to be armed before
+        # navigation, otherwise the first paint runs without them and pays for
+        # every blocked asset.
+        driver.execute_cdp_cmd(
+            "Page.addScriptToEvaluateOnNewDocument", {"source": STEALTH_SCRIPT}
+        )
         driver.execute_cdp_cmd("Network.enable", {})
         driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": BLOCKED_RESOURCE_PATTERNS})
 
@@ -413,7 +462,6 @@ class BrowserScraper:
         options.add_argument("--disable-default-apps")
         options.add_argument("--disable-extensions")
         options.add_argument("--disable-features=Translate,MediaRouter")
-        options.add_argument("--disable-notifications")
         options.add_argument("--disable-popup-blocking")
         options.add_argument("--disable-sync")
         options.add_argument("--metrics-recording-only")
@@ -430,6 +478,9 @@ class BrowserScraper:
             "profile.default_content_setting_values.images": 2,
             "profile.managed_default_content_settings.media_stream": 2,
             "profile.default_content_setting_values.media_stream": 2,
+            # Deny prompts without removing the Notification API, which the
+            # command-line flag would do.
+            "profile.default_content_setting_values.notifications": 2,
         }
         options.add_experimental_option("prefs", prefs)
 
