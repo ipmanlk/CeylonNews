@@ -285,3 +285,24 @@ func TestFetcher_FetchHTMLDoc_emptyBody(t *testing.T) {
 		t.Error("expected error for empty body")
 	}
 }
+
+func TestFetcher_BrowserFetchWithoutClientFails(t *testing.T) {
+	fetcher := NewFetcher(testClient(5*time.Second), nil)
+	ctx := context.Background()
+
+	if _, err := fetcher.FetchHTML(ctx, "https://example.com/story", true); err == nil {
+		t.Error("expected an error for a browser fetch without a browser client")
+	}
+	if _, err := fetcher.FetchHTMLDoc(ctx, "https://example.com/story", true); err == nil {
+		t.Error("expected an error for a browser document fetch without a browser client")
+	}
+}
+
+func TestFetcher_FetchRSSWithBrowserWithoutClientFails(t *testing.T) {
+	fetcher := NewFetcher(testClient(5*time.Second), nil)
+	ctx := context.Background()
+
+	if _, _, err := fetcher.FetchRSSWithBrowser(ctx, "https://example.com/feed", 5); err == nil {
+		t.Error("expected an error for a browser feed fetch without a browser client")
+	}
+}

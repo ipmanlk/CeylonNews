@@ -36,6 +36,9 @@ func NewFetcher(httpClient *HTTPClient, browserClient *BrowserAPIClient) *Fetche
 
 func (f *Fetcher) FetchHTML(ctx context.Context, url string, useBrowser bool) ([]byte, error) {
 	if useBrowser {
+		if f.browserClient == nil {
+			return nil, fmt.Errorf("browser fetch of %s needs a browser client", url)
+		}
 		release, err := f.browserPoliteness(ctx, url)
 		if err != nil {
 			return nil, err
@@ -48,6 +51,9 @@ func (f *Fetcher) FetchHTML(ctx context.Context, url string, useBrowser bool) ([
 
 func (f *Fetcher) FetchHTMLDoc(ctx context.Context, url string, useBrowser bool) (*goquery.Document, error) {
 	if useBrowser {
+		if f.browserClient == nil {
+			return nil, fmt.Errorf("browser fetch of %s needs a browser client", url)
+		}
 		release, err := f.browserPoliteness(ctx, url)
 		if err != nil {
 			return nil, err
@@ -114,6 +120,9 @@ func (f *Fetcher) FetchRSS(ctx context.Context, url string, maxItems int) ([]*go
 // FetchRSSWithBrowser fetches a feed through the headless browser, for hosts
 // that serve the feed behind a challenge.
 func (f *Fetcher) FetchRSSWithBrowser(ctx context.Context, url string, maxItems int) ([]*gofeed.Item, bool, error) {
+	if f.browserClient == nil {
+		return nil, false, fmt.Errorf("browser fetch of %s needs a browser client", url)
+	}
 	release, err := f.browserPoliteness(ctx, url)
 	if err != nil {
 		return nil, false, err
