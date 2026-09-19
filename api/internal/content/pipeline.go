@@ -11,6 +11,11 @@ import (
 const (
 	DefaultMinTextLength  = 200
 	DefaultMaxLinkDensity = 0.5
+	// EmbedTextCredit is the body-text equivalent one embedded video counts
+	// for at the quality gate. A video carries the information weight the
+	// length gate proxies for, so a short video article reads as content
+	// rather than boilerplate.
+	EmbedTextCredit = 200
 )
 
 // GateOptions configures the content-quality gate.
@@ -76,10 +81,12 @@ func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedA
 
 	article.Excerpt = Excerpt(article.ContentText, ExcerptLength)
 
+	embeds := 0
 	if blocks, err := Convert(article.ContentHTML, article.URL); err == nil {
 		article.ContentBlocks = encodeBlocks(blocks)
 		version := BlocksVersion
 		article.ContentBlocksVersion = &version
+		embeds = countEmbeds(blocks)
 	}
 
 	// The stored HTML is sanitised even on the feed-only fallback, where it
@@ -88,18 +95,28 @@ func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedA
 		article.ContentHTML = Sanitize(article.ContentHTML)
 	}
 
-	if reason := evaluateGate(article, defaults); reason != "" {
+	if reason := evaluateGate(article, defaults, embeds); reason != "" {
 		return article, reason
 	}
 	return article, ""
 }
 
-func evaluateGate(article model.ScrapedArticle, defaults GateOptions) string {
+func countEmbeds(blocks []Block) int {
+	count := 0
+	for _, block := range blocks {
+		if block.Type == TypeEmbed {
+			count++
+		}
+	}
+	return count
+}
+
+func evaluateGate(article model.ScrapedArticle, defaults GateOptions, embeds int) string {
 	options := gateOptionsFor(defaults, article.QualityGate)
 	if options.Disabled {
 		return ""
 	}
-	if len([]rune(article.ContentText)) < options.MinTextLength {
+	if len([]rune(article.ContentText))+embeds*EmbedTextCredit < options.MinTextLength {
 		return "short_text"
 	}
 	if LinkDensity(article.ContentHTML) > options.MaxLinkDensity {

@@ -257,3 +257,34 @@ func TestProcessorCountsSkipReasons(t *testing.T) {
 		t.Errorf("expected two short_text skips, got %+v", skipped)
 	}
 }
+
+func TestPrepareKeepsVideoEmbeds(t *testing.T) {
+	article := model.ScrapedArticle{
+		Title:              "Video story",
+		URL:                "https://example.com/story",
+		ContentText:        "Short lead.",
+		ContentHTML:        `<div id="content-body"><p>Short lead.</p><iframe src="https://www.youtube.com/embed/abc123" title="Clip one"></iframe></div>`,
+		ConfiguredLanguage: model.LangEn,
+	}
+
+	prepared, reason := Prepare(article, GateOptions{Disabled: false})
+	if reason != "" {
+		t.Fatalf("video article was gated: %s", reason)
+	}
+	if prepared.ContentBlocks == nil {
+		t.Fatal("expected content blocks")
+	}
+	blocks := *prepared.ContentBlocks
+	if !strings.Contains(blocks, `"type":"embed"`) {
+		t.Errorf("expected an embed block, got %s", blocks)
+	}
+	if !strings.Contains(blocks, "https://www.youtube.com/watch?v=abc123") {
+		t.Errorf("expected the canonical watch URL, got %s", blocks)
+	}
+	if strings.Index(blocks, "Short lead") > strings.Index(blocks, "watch?v=abc123") {
+		t.Errorf("expected the embed after the lead paragraph, got %s", blocks)
+	}
+	if strings.Contains(prepared.ContentText, "Video:") {
+		t.Errorf("expected no marker text in the body, got %q", prepared.ContentText)
+	}
+}

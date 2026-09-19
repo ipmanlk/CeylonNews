@@ -74,7 +74,7 @@ func (f *Fetcher) extractRaw(ctx context.Context, url string, useBrowser bool) (
 		return nil, nil, fmt.Errorf("failed to fetch HTML from %s: %w", url, err)
 	}
 
-	result, err := trafilatura.Extract(bytes.NewReader(html), defaultExtractOpts())
+	result, err := extractPreservingVideo(html, defaultExtractOpts())
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to extract content from %s: %w", url, err)
 	}
@@ -172,6 +172,7 @@ func (f *Fetcher) extractRawWithSelector(ctx context.Context, url, contentSelect
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to fetch HTML doc from %s: %w", url, err)
 	}
+	swaps := swapVideoIframes(doc)
 
 	contentNode, err := f.extractNodeWithSelector(doc, contentSelector)
 	if err != nil {
@@ -182,6 +183,7 @@ func (f *Fetcher) extractRawWithSelector(ctx context.Context, url, contentSelect
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to extract content from %s: %w", url, err)
 	}
+	restoreVideoIframes(result.ContentNode, swaps)
 
 	return result, doc, nil
 }
@@ -387,6 +389,7 @@ func (f *Fetcher) ExtractArticleWithContentConfig(ctx context.Context, url strin
 	if config.ScopeSelector != "" {
 		contentNode = doc.Find(config.ScopeSelector)
 	}
+	swaps := swapVideoIframes(doc)
 
 	if contentNode != nil && contentNode.Length() > 0 {
 		opts := defaultExtractOpts()
@@ -396,6 +399,7 @@ func (f *Fetcher) ExtractArticleWithContentConfig(ctx context.Context, url strin
 		if err != nil {
 			return model.ScrapedArticle{}, fmt.Errorf("failed to extract content: %w", err)
 		}
+		restoreVideoIframes(result.ContentNode, swaps)
 
 		// If title not extracted by selector, use trafilatura's
 		if article.Title == "" {
@@ -431,7 +435,7 @@ func (f *Fetcher) ExtractArticleWithContentConfig(ctx context.Context, url strin
 		opts := defaultExtractOpts()
 		opts.PruneSelector = config.PruneSelector
 
-		result, err := trafilatura.Extract(bytes.NewReader(html), opts)
+		result, err := extractPreservingVideo(html, opts)
 		if err != nil {
 			return model.ScrapedArticle{}, fmt.Errorf("failed to extract content: %w", err)
 		}

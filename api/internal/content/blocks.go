@@ -700,39 +700,14 @@ func resolveImageURL(baseURL, raw string) string {
 	}
 }
 
-// youtubeEmbed recognises a YouTube embed URL and returns the provider name and
-// the canonical watch URL.
+// youtubeEmbed recognises a YouTube player URL and returns the provider name
+// and the canonical watch URL.
 func youtubeEmbed(raw string) (string, string, bool) {
-	parsed, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || parsed.Host == "" {
+	id, ok := YouTubeVideoID(raw)
+	if !ok {
 		return "", "", false
 	}
-	host := strings.ToLower(parsed.Host)
-	switch {
-	case strings.HasSuffix(host, "youtube.com"), strings.HasSuffix(host, "youtube-nocookie.com"):
-		if !strings.HasPrefix(parsed.Path, "/embed/") {
-			return "", "", false
-		}
-	case host == "youtu.be":
-		// youtu.be/<id>
-	default:
-		return "", "", false
-	}
-
-	id := strings.TrimPrefix(parsed.Path, "/embed/")
-	id = strings.TrimPrefix(id, "/")
-	id = strings.Trim(id, "/")
-	if id == "" {
-		return "", "", false
-	}
-	return "youtube", "https://www.youtube.com/watch?v=" + firstSegment(id), true
-}
-
-func firstSegment(value string) string {
-	if index := strings.IndexAny(value, "/?&"); index >= 0 {
-		return value[:index]
-	}
-	return value
+	return "youtube", "https://www.youtube.com/watch?v=" + id, true
 }
 
 func positiveInt(raw string) *int {
