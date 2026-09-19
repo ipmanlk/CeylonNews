@@ -9,21 +9,21 @@ import (
 func TestLoadAllSourceConfigs(t *testing.T) {
 	sourcesDir := "../../sources"
 
-	// Find all TOML files
-	tomlFiles, err := filepath.Glob(filepath.Join(sourcesDir, "*.toml"))
+	// Find all YAML source files
+	yamlFiles, err := filepath.Glob(filepath.Join(sourcesDir, "*.yaml"))
 	if err != nil {
 		t.Fatalf("Failed to glob sources directory: %v", err)
 	}
 
-	if len(tomlFiles) == 0 {
-		t.Fatal("No TOML files found in sources directory")
+	if len(yamlFiles) == 0 {
+		t.Fatal("No YAML files found in sources directory")
 	}
 
-	t.Logf("Found %d source config files", len(tomlFiles))
+	t.Logf("Found %d source config files", len(yamlFiles))
 
 	// Load each config file
 	var errors []error
-	for _, file := range tomlFiles {
+	for _, file := range yamlFiles {
 		name := filepath.Base(file)
 		t.Run(name, func(t *testing.T) {
 			cfg, err := LoadConfig(file)
@@ -65,28 +65,5 @@ func TestLoadAllSourceConfigs(t *testing.T) {
 
 	if len(errors) > 0 {
 		t.Fatalf("\n%d config(s) failed to load:", len(errors))
-	}
-}
-
-func TestConfigLoading(t *testing.T) {
-	// Test loading a specific config
-	sourcesDir := "../../sources"
-	tomlFiles, _ := filepath.Glob(filepath.Join(sourcesDir, "*.toml"))
-
-	if len(tomlFiles) == 0 {
-		t.Skip("No TOML files to test")
-	}
-
-	// Test the first file as a sample
-	testFile := tomlFiles[0]
-	cfg, err := LoadConfig(testFile)
-	if err != nil {
-		t.Fatalf("Failed to load sample config %s: %v", testFile, err)
-	}
-
-	t.Logf("Sample config '%s' loaded:", cfg.Name)
-	t.Logf("  - Languages: %d", len(cfg.Languages))
-	for _, lang := range cfg.Languages {
-		t.Logf("    - %s (max_items: %d)", lang.Language, lang.MaxItems)
 	}
 }

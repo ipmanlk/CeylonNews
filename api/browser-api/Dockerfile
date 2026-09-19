@@ -32,5 +32,9 @@ USER scraper
 # Expose port
 EXPOSE 8000
 
-# Run the application with Gunicorn
-CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:8000", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-", "app:app"]
+# Run the application with Gunicorn. One worker owns one browser, and the
+# threads queue on the service's own semaphore instead of starting more
+# Chrome processes. Threads must outnumber the queue, otherwise every thread
+# is blocked waiting and nobody is left to answer 503 when it is full. The
+# timeout must cover a queue wait plus a slow page.
+CMD ["gunicorn", "-w", "1", "-k", "gthread", "--threads", "16", "-b", "0.0.0.0:8000", "--timeout", "180", "--graceful-timeout", "30", "--access-logfile", "-", "--error-logfile", "-", "app:app"]

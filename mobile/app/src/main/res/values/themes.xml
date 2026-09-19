@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CeylonNews" parent="android:Theme.Material.NoActionBar">
+        <!-- The first frame follows the OS night mode, so a dark system never
+             flashes light (or the reverse) before Compose draws. -->
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+
+    <style name="Theme.CeylonNews.Light" parent="Theme.CeylonNews">
+        <item name="android:windowBackground">@color/window_background_light</item>
+    </style>
+
+    <style name="Theme.CeylonNews.Dark" parent="Theme.CeylonNews">
+        <item name="android:windowBackground">@color/window_background_dark</item>
+    </style>
+
+    <style name="Theme.CeylonNews.Black" parent="Theme.CeylonNews">
+        <item name="android:windowBackground">@color/window_background_black</item>
+    </style>
+
+    <!-- Held until the stored theme is read, so the first frame is already correct. -->
+    <style name="Theme.CeylonNews.Splash" parent="Theme.SplashScreen">
+        <!-- Day/night surface matching the app theme background. -->
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <!-- The adaptive icon carries both the surface and the artwork layers. -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.CeylonNews</item>
+    </style>
+
+    <style name="Theme.CeylonNews.Splash.Light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.CeylonNews.Light</item>
+    </style>
+
+    <style name="Theme.CeylonNews.Splash.Dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.CeylonNews.Dark</item>
+    </style>
+
+    <style name="Theme.CeylonNews.Splash.Black" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.CeylonNews.Black</item>
+    </style>
+</resources>

@@ -1,15 +1,14 @@
+// Package httpx bundles HTTP utility helpers — JSON response encoding,
+// query-parameter parsing, and pagination — shared by the API layer.
 package httpx
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 )
-
-const maxRequestBodyBytes = 1 << 20
 
 func ParseQueryInt(r *http.Request, key string, defaultValue int) (int, error) {
 	value := r.URL.Query().Get(key)
@@ -33,12 +32,20 @@ func ParseQueryString(r *http.Request, key string, defaultValue string) string {
 	return value
 }
 
-func ParseQueryStringPtr(r *http.Request, key string) *string {
+// ParseQueryInt64Ptr returns nil when the parameter is absent, so callers can
+// distinguish "no cursor" from a zero value.
+func ParseQueryInt64Ptr(r *http.Request, key string) (*int64, error) {
 	value := r.URL.Query().Get(key)
 	if value == "" {
-		return nil
+		return nil, nil
 	}
-	return &value
+
+	parsed, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return nil, fmt.Errorf("invalid %s: must be an integer", key)
+	}
+
+	return &parsed, nil
 }
 
 func ParseQueryStrings(r *http.Request, key string) []string {
@@ -47,20 +54,6 @@ func ParseQueryStrings(r *http.Request, key string) []string {
 		return nil
 	}
 	return values
-}
-
-func ParseQueryBool(r *http.Request, key string, defaultValue bool) (bool, error) {
-	value := r.URL.Query().Get(key)
-	if value == "" {
-		return defaultValue, nil
-	}
-
-	boolValue, err := strconv.ParseBool(value)
-	if err != nil {
-		return false, fmt.Errorf("invalid %s: must be a boolean (true/false/1/0)", key)
-	}
-
-	return boolValue, nil
 }
 
 func ParseQueryTime(r *http.Request, key string) (*time.Time, error) {
@@ -89,21 +82,6 @@ func ParsePathInt64(r *http.Request, key string) (int64, error) {
 	}
 
 	return intValue, nil
-}
-
-func DecodeJSON(r *http.Request, v any) error {
-	if r.Body == nil {
-		return fmt.Errorf("request body is empty")
-	}
-
-	r.Body = http.MaxBytesReader(nil, r.Body, maxRequestBodyBytes)
-	defer r.Body.Close()
-
-	if err := json.NewDecoder(r.Body).Decode(v); err != nil {
-		return fmt.Errorf("invalid JSON: %w", err)
-	}
-
-	return nil
 }
 
 func ParseQueryStringsFromCSV(r *http.Request, key string) []string {

@@ -1,0 +1,32 @@
+package xyz.navinda.ceylonnews.nav
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/** The four tabs. Each owns a back stack. */
+@Serializable
+data object Home : NavKey
+
+@Serializable
+data object Search : NavKey
+
+@Serializable
+data object Saved : NavKey
+
+@Serializable
+data object Settings : NavKey
+
+/** Reached from Settings only; it has no tab of its own. */
+@Serializable
+data object ReadHistory : NavKey
+
+@Serializable
+data object Licenses : NavKey
+
+/** An article opened on the active tab's stack. */
+@Serializable
+data class Article(val id: String) : NavKey
+
+/** One source's articles, opened from a card's source badge. */
+@Serializable
+data class SourceFeed(val sourceId: String, val sourceName: String) : NavKey

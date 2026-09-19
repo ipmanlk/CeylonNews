@@ -35,11 +35,6 @@ go.work
 *.md
 !README.md
 
-# CI/CD
-.github/
-.gitlab-ci.yml
-.travis.yml
-
 # Logs
 *.log
 

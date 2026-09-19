@@ -1,0 +1,207 @@
+package xyz.navinda.ceylonnews.ui.history
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnCardCompact
+import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
+import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
+import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
+import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
+import xyz.navinda.ceylonnews.designsystem.components.CnText
+import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
+import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
+import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
+import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
+import xyz.navinda.ceylonnews.ui.common.ArticleImage
+import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.HeaderTitleRow
+
+/** Everything the history screen can ask the app to do. */
+data class HistoryActions(
+    val onOpenArticle: (String) -> Unit,
+    val onRemoveEntry: (String) -> Unit,
+    val onClearHistory: () -> Unit,
+    val onBrowseArticles: () -> Unit
+)
+
+@Composable
+fun HistoryRoute(
+    onOpenArticle: (String) -> Unit,
+    onBrowseArticles: () -> Unit,
+    viewModel: HistoryViewModel = hiltViewModel()
+) {
+    val items = viewModel.history.collectAsLazyPagingItems()
+    HistoryScreen(
+        items = items,
+        actions = HistoryActions(
+            onOpenArticle = onOpenArticle,
+            onRemoveEntry = viewModel::removeEntry,
+            onClearHistory = viewModel::clearHistory,
+            onBrowseArticles = onBrowseArticles
+        )
+    )
+}
+
+@Composable
+fun HistoryScreen(
+    items: LazyPagingItems<ArticleEntity>,
+    actions: HistoryActions,
+    modifier: Modifier = Modifier
+) {
+    val now = remember { System.currentTimeMillis() }
+    val insets = LocalCnInsets.current
+    var headerHeight by remember { mutableIntStateOf(0) }
+    var confirming by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        CnContentColumn {
+            if (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading) {
+                HistoryEmptyState(
+                    onBrowse = actions.onBrowseArticles,
+                    modifier = Modifier.padding(top = headerHeight.dp)
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .cnHazeSource(),
+                    contentPadding = PaddingValues(
+                        top = headerHeight.dp + CnSpacing.md,
+                        bottom = insets.bodyBottom
+                    )
+                ) {
+                    items(
+                        count = items.itemCount,
+                        key = { index -> items.peek(index)?.id ?: "history-$index" },
+                        contentType = { "history" }
+                    ) { index ->
+                        items[index]?.let { article ->
+                            HistoryCard(
+                                article = article,
+                                now = now,
+                                onClick = { actions.onOpenArticle(article.id) },
+                                onRemove = { actions.onRemoveEntry(article.id) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        HistoryHeader(
+            showClear = items.itemCount > 0,
+            onClear = { confirming = true },
+            onHeight = { headerHeight = it }
+        )
+    }
+
+    if (confirming) {
+        CnConfirmDialog(
+            title = stringResource(R.string.history_clear_title),
+            message = stringResource(R.string.history_clear_message),
+            confirmLabel = stringResource(R.string.history_clear),
+            onConfirm = {
+                actions.onClearHistory()
+                confirming = false
+            },
+            onDismiss = { confirming = false }
+        )
+    }
+}
+
+@Composable
+private fun HistoryHeader(showClear: Boolean, onClear: () -> Unit, onHeight: (Int) -> Unit) {
+    val palette = LocalCnColors.current
+    GlassHeader(onHeight = onHeight) {
+        HeaderTitleRow(
+            trailing = if (showClear) {
+                {
+                    CnIconButton(
+                        icon = PhosphorIcons.trash,
+                        contentDescription = stringResource(R.string.history_clear_action),
+                        onClick = onClear,
+                        background = palette.card,
+                        borderColor = palette.border
+                    )
+                }
+            } else {
+                null
+            }
+        ) {
+            CnText(
+                text = stringResource(R.string.history_title),
+                style = CnType.h1,
+                color = palette.textMain,
+                heading = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun HistoryCard(
+    article: ArticleEntity,
+    now: Long,
+    onClick: () -> Unit,
+    onRemove: () -> Unit
+) {
+    val palette = LocalCnColors.current
+    val recency = Formatters.relativeTime(article.ingestedAt, now)
+    CnCardCompact(
+        title = article.title,
+        meta = "${article.sourceName} • $recency",
+        image = { ArticleImage(article.imageUrl, null, Modifier.fillMaxSize()) },
+        onClick = onClick,
+        modifier = Modifier.padding(
+            horizontal = CnSpacing.containerPadding,
+            vertical = CnSpacing.sm
+        ),
+        trailing = {
+            CnIconButton(
+                icon = PhosphorIcons.x,
+                contentDescription = stringResource(R.string.history_remove_entry),
+                onClick = onRemove,
+                size = 36.dp,
+                tint = palette.textMuted,
+                background = palette.card,
+                borderColor = palette.border
+            )
+        }
+    )
+}
+
+@Composable
+private fun HistoryEmptyState(onBrowse: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CnEmptyState(
+            message = stringResource(R.string.history_empty_title),
+            icon = PhosphorIcons.clockCounterClockwise,
+            iconSize = 64.dp,
+            subMessage = stringResource(R.string.history_empty_body),
+            actionLabel = stringResource(R.string.saved_browse),
+            onAction = onBrowse
+        )
+    }
+}

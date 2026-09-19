@@ -1,0 +1,13 @@
+id: the-island
+name: The Island
+
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://island.lk/feed/
+    extraction:
+      browser: true
+      content:
+        scope_selector: .mvp-post-soc-out.right.relative

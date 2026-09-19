@@ -2,10 +2,13 @@ package scraper
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 
-	"ipmanlk/cnapi/internal/fetcher"
+	"ipmanlk/cnapi/internal/content"
+	"ipmanlk/cnapi/internal/fetchpolicy"
 	"ipmanlk/cnapi/internal/model"
 
 	"github.com/mmcdole/gofeed"
@@ -14,11 +17,11 @@ import (
 // Source represents a single news source with scraping capabilities
 type Source struct {
 	config  Config
-	fetcher *fetcher.Fetcher
+	fetcher PageFetcher
 }
 
 // NewSource creates a new Source instance
-func NewSource(cfg Config, f *fetcher.Fetcher) *Source {
+func NewSource(cfg Config, f PageFetcher) *Source {
 	return &Source{config: cfg, fetcher: f}
 }
 
@@ -41,10 +44,20 @@ func (s *Source) Languages() []model.Language {
 func (s *Source) Scrape(ctx context.Context, language model.Language) ([]model.ScrapedArticle, error) {
 	for _, lc := range s.config.Languages {
 		if model.Language(lc.Language) == language {
+			ctx = fetchpolicy.With(ctx, s.fetchPolicy(lc))
 			return s.scrapeLanguage(ctx, lc)
 		}
 	}
 	return nil, nil
+}
+
+// fetchPolicy returns the per-source network settings for one language.
+func (s *Source) fetchPolicy(lc LanguageConfig) fetchpolicy.Policy {
+	return fetchpolicy.Policy{
+		Language:     lc.Language,
+		IgnoreRobots: s.config.Robots.Disabled,
+		CrawlDelay:   s.config.CrawlDelay(),
+	}
 }
 
 // UsesBrowser checks if this source requires a browser for any operation
@@ -72,15 +85,24 @@ func (s *Source) scrapeLanguage(ctx context.Context, lc LanguageConfig) ([]model
 // scrapeRSS handles RSS-based discovery
 func (s *Source) scrapeRSS(ctx context.Context, lc LanguageConfig) ([]model.ScrapedArticle, error) {
 	var items []*gofeed.Item
+	var notModified bool
 	var err error
 
 	if lc.Discovery.Browser {
-		items, err = s.fetcher.FetchRSSWithBrowser(ctx, lc.Discovery.URL, lc.MaxItems)
+		items, _, err = s.fetcher.FetchRSSWithBrowser(ctx, lc.Discovery.URL, lc.MaxItems)
 	} else {
-		items, err = s.fetcher.FetchRSS(ctx, lc.Discovery.URL, lc.MaxItems)
+		items, notModified, err = s.fetcher.FetchRSS(ctx, lc.Discovery.URL, lc.MaxItems)
 	}
 	if err != nil {
 		return nil, err
+	}
+	if notModified {
+		slog.Info("feed unchanged, skipping discovery",
+			"source", s.Name(),
+			"language", lc.Language,
+			"url", lc.Discovery.URL,
+		)
+		return nil, nil
 	}
 
 	return s.extractFromRSSItems(ctx, lc, items)
@@ -93,29 +115,10 @@ func (s *Source) scrapeHTML(ctx context.Context, lc LanguageConfig) ([]model.Scr
 		return nil, err
 	}
 
-	// Check if any selector has title extraction enabled
-	hasTitleExtraction := false
-	for _, sel := range lc.Discovery.HTML.LinkSelectors {
-		if sel.Title != "" {
-			hasTitleExtraction = true
-			break
-		}
-	}
-
-	// Extract links and optionally titles from all selectors
+	// Extract links from all selectors
 	var links []string
-	var titles []string
-
 	for _, sel := range lc.Discovery.HTML.LinkSelectors {
-		if sel.Title != "" {
-			// Extract links with titles for early validation
-			l, t := s.fetcher.ExtractLinksWithTitle(doc, sel.Link, sel.Title)
-			links = append(links, l...)
-			titles = append(titles, t...)
-		} else {
-			// Extract just links
-			links = append(links, s.fetcher.ExtractLinks(doc, sel.Link, "")...)
-		}
+		links = append(links, s.fetcher.ExtractLinks(doc, sel)...)
 	}
 
 	// Apply URL transformation pipeline
@@ -129,61 +132,7 @@ func (s *Source) scrapeHTML(ctx context.Context, lc LanguageConfig) ([]model.Scr
 		links = links[:lc.MaxItems]
 	}
 
-	// Early validation: if titles were extracted, validate before full fetch
-	if hasTitleExtraction && len(titles) > 0 {
-		return s.extractWithEarlyValidation(ctx, lc, links, titles)
-	}
-
-	// Standard extraction without early validation
 	return s.extractFromLinks(ctx, lc, links)
-}
-
-// extractWithEarlyValidation validates titles before full article fetch
-func (s *Source) extractWithEarlyValidation(ctx context.Context, lc LanguageConfig, links []string, titles []string) ([]model.ScrapedArticle, error) {
-	articles := make([]model.ScrapedArticle, 0, len(links))
-	validationEngine := NewValidationEngine(lc.Validation)
-
-	for i, link := range links {
-		// Get title for this link (if available)
-		title := ""
-		if i < len(titles) {
-			title = titles[i]
-		}
-
-		// Early validation on title
-		if title != "" {
-			if keep, reason := validationEngine.ValidateTitle(title); !keep {
-				slog.Debug("skipping article by early validation", "source", s.Name(), "url", link, "reason", reason)
-				continue
-			}
-		}
-
-		// Extract full article
-		article, err := s.extractArticle(ctx, lc, link)
-		if err != nil {
-			slog.Warn("failed to extract article", "source", s.Name(), "url", link, "error", err)
-			continue
-		}
-
-		// Override title if we got it from listing
-		if title != "" {
-			article.Title = title
-		}
-
-		// Late validation (full article)
-		if keep, reason := validationEngine.Validate(&article); !keep {
-			slog.Debug("skipping article by validation", "source", s.Name(), "url", link, "reason", reason)
-			continue
-		}
-
-		// Apply transformations
-		transformationEngine := NewTransformationEngine(lc.Transformation)
-		transformationEngine.Transform(&article)
-
-		articles = append(articles, article)
-	}
-
-	return articles, nil
 }
 
 // extractFromRSSItems processes RSS feed items
@@ -191,7 +140,6 @@ func (s *Source) extractFromRSSItems(ctx context.Context, lc LanguageConfig, ite
 	articles := make([]model.ScrapedArticle, 0, len(items))
 	seen := make(map[string]bool)
 	validationEngine := NewValidationEngine(lc.Validation)
-	transformationEngine := NewTransformationEngine(lc.Transformation)
 
 	for _, item := range items {
 		if seen[item.Link] {
@@ -218,8 +166,24 @@ func (s *Source) extractFromRSSItems(ctx context.Context, lc LanguageConfig, ite
 		}
 
 		if err != nil {
-			slog.Warn("failed to extract article", "source", s.Name(), "url", item.Link, "error", err)
-			continue
+			if errors.Is(err, fetchpolicy.ErrRobotsDisallowed) && !lc.Extraction.Browser {
+				fallback, ok := articleFromFeedItem(item)
+				if !ok {
+					slog.Warn("robots.txt disallows article fetch and the feed carries no body",
+						"source", s.Name(),
+						"url", item.Link,
+					)
+					continue
+				}
+				slog.Info("robots.txt disallows article fetch, using feed content",
+					"source", s.Name(),
+					"url", item.Link,
+				)
+				article = fallback
+			} else {
+				slog.Warn("failed to extract article", "source", s.Name(), "url", item.Link, "error", err)
+				continue
+			}
 		}
 
 		// Check for required fields
@@ -228,29 +192,18 @@ func (s *Source) extractFromRSSItems(ctx context.Context, lc LanguageConfig, ite
 			continue
 		}
 
-		// Late validation
-		if keep, reason := validationEngine.Validate(&article); !keep {
-			slog.Debug("skipping article by validation", "source", s.Name(), "url", item.Link, "reason", reason)
-			continue
-		}
-
-		// Apply transformations
-		transformationEngine.Transform(&article)
-
 		article.SourceID = s.ID()
-		article.Language = model.Language(lc.Language)
+		applyLanguageConfig(&article, lc)
 		articles = append(articles, article)
 	}
 
-	return articles, nil
+	return s.extractPipeline(ctx, lc, articles), nil
 }
 
 // extractFromLinks processes HTML links
 func (s *Source) extractFromLinks(ctx context.Context, lc LanguageConfig, links []string) ([]model.ScrapedArticle, error) {
 	articles := make([]model.ScrapedArticle, 0, len(links))
 	seen := make(map[string]bool)
-	validationEngine := NewValidationEngine(lc.Validation)
-	transformationEngine := NewTransformationEngine(lc.Transformation)
 
 	for _, link := range links {
 		if seen[link] {
@@ -265,26 +218,58 @@ func (s *Source) extractFromLinks(ctx context.Context, lc LanguageConfig, links 
 			continue
 		}
 
-		// Validation
-		if keep, reason := validationEngine.Validate(&article); !keep {
-			slog.Debug("skipping article by validation", "source", s.Name(), "url", link, "reason", reason)
-			continue
-		}
-
-		// Apply transformations
-		transformationEngine.Transform(&article)
-
 		article.SourceID = s.ID()
-		article.Language = model.Language(lc.Language)
+		applyLanguageConfig(&article, lc)
 		articles = append(articles, article)
 	}
 
-	return articles, nil
+	return s.extractPipeline(ctx, lc, articles), nil
+}
+
+// extractPipeline runs each article through validation and transformation.
+// It returns only articles that pass validation.
+func (s *Source) extractPipeline(ctx context.Context, lc LanguageConfig, articles []model.ScrapedArticle) []model.ScrapedArticle {
+	if len(articles) == 0 {
+		return nil
+	}
+
+	result := make([]model.ScrapedArticle, 0, len(articles))
+	validationEngine := NewValidationEngine(lc.Validation)
+	transformationEngine := NewTransformationEngine(lc.Transformation)
+
+	for _, article := range articles {
+		if keep, reason := validationEngine.Validate(&article); !keep {
+			slog.Debug("skipping article by validation", "source", s.Name(), "url", article.URL, "reason", reason)
+			continue
+		}
+
+		transformationEngine.Transform(&article)
+		result = append(result, article)
+	}
+
+	return result
+}
+
+// applyLanguageConfig records the source's configured language and any quality
+// gate overrides on the article. The ingest pipeline uses these to detect a
+// language mismatch and to decide whether the gate applies.
+func applyLanguageConfig(article *model.ScrapedArticle, lc LanguageConfig) {
+	article.Language = model.Language(lc.Language)
+	article.ConfiguredLanguage = model.Language(lc.Language)
+
+	gate := lc.Extraction.Content.Gate
+	if gate.HasAny() {
+		article.QualityGate = &model.QualityGate{
+			Disabled:       gate.Disabled,
+			MinTextLength:  gate.MinTextLength,
+			MaxLinkDensity: gate.MaxLinkDensity,
+		}
+	}
 }
 
 func (s *Source) extractArticle(ctx context.Context, lc LanguageConfig, url string) (model.ScrapedArticle, error) {
 	if lc.Extraction.Content.HasSelectors() {
-		return s.fetcher.ExtractArticleWithContentConfig(ctx, url, s.ID(), lc.Extraction.Content, lc.Extraction.Browser)
+		return s.fetcher.ExtractArticleWithContentConfig(ctx, url, lc.Extraction.Content, lc.Extraction.Browser)
 	}
 
 	return s.fetcher.ExtractArticle(ctx, url, s.ID(), lc.Extraction.Browser)
@@ -301,4 +286,34 @@ func deduplicateStrings(items []string) []string {
 		}
 	}
 	return result
+}
+
+// articleFromFeedItem builds an article from the feed entry alone. It is the
+// fallback when robots.txt allows the feed but forbids the article page.
+func articleFromFeedItem(item *gofeed.Item) (model.ScrapedArticle, bool) {
+	raw := strings.TrimSpace(item.Content)
+	if raw == "" {
+		raw = strings.TrimSpace(item.Description)
+	}
+	text := content.NormalizeText(content.VisibleText(raw))
+	if strings.TrimSpace(item.Title) == "" || text == "" {
+		return model.ScrapedArticle{}, false
+	}
+
+	article := model.ScrapedArticle{
+		Title:       item.Title,
+		URL:         item.Link,
+		ContentText: text,
+		ContentHTML: raw,
+		Extractor:   "feed",
+	}
+	switch {
+	case item.PublishedParsed != nil:
+		published := item.PublishedParsed.UTC()
+		article.PublishedAt = &published
+	case item.UpdatedParsed != nil:
+		updated := item.UpdatedParsed.UTC()
+		article.PublishedAt = &updated
+	}
+	return article, true
 }

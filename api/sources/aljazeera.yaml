@@ -1,0 +1,9 @@
+id: aljazeera
+name: Al Jazeera
+
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://www.aljazeera.com/xml/rss/all.xml

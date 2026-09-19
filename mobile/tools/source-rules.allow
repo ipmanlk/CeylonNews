@@ -1,0 +1,7 @@
+# Source-rule scanner allowlist. Each non-comment line is a path substring that a
+# violation may be ignored for, followed by a human-readable reason after "#".
+# An entry without a reason fails the scanner itself.
+#
+# Example:
+#   api/legacy/foo.go  # the crawler identity string legitimately contains a version tag
+

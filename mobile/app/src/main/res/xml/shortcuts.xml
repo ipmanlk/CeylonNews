@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher long-press entries. The data URI names the tab because static
+     shortcut intents cannot carry extras; back from there returns to Home,
+     matching in-app tab behaviour. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_ph_magnifying_glass_regular"
+        android:shortcutShortLabel="@string/shortcut_search"
+        android:shortcutLongLabel="@string/shortcut_search_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="xyz.navinda.ceylonnews"
+            android:targetClass="xyz.navinda.ceylonnews.MainActivity"
+            android:data="ceylonnews://search" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="saved"
+        android:enabled="true"
+        android:icon="@drawable/ic_ph_bookmark_simple_regular"
+        android:shortcutShortLabel="@string/shortcut_saved"
+        android:shortcutLongLabel="@string/shortcut_saved_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="xyz.navinda.ceylonnews"
+            android:targetClass="xyz.navinda.ceylonnews.MainActivity"
+            android:data="ceylonnews://saved" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_stories"
+        android:enabled="true"
+        android:icon="@drawable/ic_ph_arrow_up_regular"
+        android:shortcutShortLabel="@string/shortcut_new_stories"
+        android:shortcutLongLabel="@string/shortcut_new_stories_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="xyz.navinda.ceylonnews"
+            android:targetClass="xyz.navinda.ceylonnews.MainActivity"
+            android:data="ceylonnews://new-stories" />
+    </shortcut>
+</shortcuts>

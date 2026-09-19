@@ -1,0 +1,6 @@
+# Local agent workspace (transient)
+.pi-subagents/
+.pi/
+
+# Room schema export lock file (created at build time)
+*.lck

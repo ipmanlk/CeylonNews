@@ -2,6 +2,7 @@ package scraper
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 
 	"ipmanlk/cnapi/internal/model"
@@ -124,11 +125,6 @@ func (v *ValidationEngine) matchesRegex(s, pattern string) bool {
 }
 
 func parseIntOrZero(s string) int {
-	var result int
-	for _, c := range s {
-		if c >= '0' && c <= '9' {
-			result = result*10 + int(c-'0')
-		}
-	}
-	return result
+	n, _ := strconv.Atoi(s)
+	return n
 }

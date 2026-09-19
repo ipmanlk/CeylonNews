@@ -1,0 +1,49 @@
+id: mawrata
+name: Mawrata
+
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://mawratanews.lk/feed/
+    extraction:
+      content:
+        scope_selector: .jeg_inner_content
+        prune_selector: .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
+    transformation:
+      replace:
+        - field: body
+          pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
+          replacement: ""
+          regex: true
+        - field: body
+          pattern: '\{\{[^{}]*\}\}'
+          replacement: ""
+          regex: true
+      normalize:
+        title: [trim, collapse_spaces]
+        body: [trim, collapse_spaces, remove_empty_paragraphs]
+
+  - language: si
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://sinhala.mawratanews.lk/feed/
+    extraction:
+      content:
+        scope_selector: .jeg_inner_content
+        prune_selector: .jeg_sharelist, .sharedaddy, .jp-relatedposts, .related, .social, .share, .comments, .comment, .newsletter, .advertisement
+    transformation:
+      replace:
+        - field: body
+          pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
+          replacement: ""
+          regex: true
+        - field: body
+          pattern: '\{\{[^{}]*\}\}'
+          replacement: ""
+          regex: true
+      normalize:
+        title: [trim, collapse_spaces]
+        body: [trim, collapse_spaces, remove_empty_paragraphs]

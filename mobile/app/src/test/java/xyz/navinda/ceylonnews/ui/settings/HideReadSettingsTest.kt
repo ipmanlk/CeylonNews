@@ -1,0 +1,119 @@
+package xyz.navinda.ceylonnews.ui.settings
+
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.flowOf
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.db.FeedItem
+import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.designsystem.CnTheme
+import xyz.navinda.ceylonnews.ui.common.FeedbackController
+import xyz.navinda.ceylonnews.ui.common.LocalFeedback
+import xyz.navinda.ceylonnews.ui.home.HomeActions
+import xyz.navinda.ceylonnews.ui.home.HomeScreen
+import xyz.navinda.ceylonnews.ui.home.HomeUiState
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")
+class HideReadSettingsTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun `home does not show the persistent hide read control`() {
+        composeRule.setContent {
+            val items = flowOf(PagingData.from(listOf(feedItem()))).collectAsLazyPagingItems()
+            HomeScreen(
+                state = HomeUiState(hideRead = true),
+                items = items,
+                actions = homeActions()
+            )
+        }
+
+        composeRule.onNodeWithText("Hide read", substring = true, useUnmergedTree = true)
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `settings exposes hide read`() {
+        val feedback = FeedbackController()
+        composeRule.setContent {
+            CnTheme(darkTheme = false) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalFeedback provides feedback
+                ) {
+                    SettingsScreen(
+                        state = SettingsUiState(hideRead = true),
+                        actions = settingsActions()
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Hide read", substring = true, useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeRule.onNode(
+            SemanticsMatcher("a switch role") {
+                runCatching { it.config[SemanticsProperties.Role] }.getOrNull() == Role.Switch &&
+                    runCatching {
+                        it.config[SemanticsProperties.ToggleableState]
+                    }.getOrNull() == ToggleableState.On
+            },
+            useUnmergedTree = true
+        ).assertIsOn()
+    }
+
+    private fun homeActions() = HomeActions(
+        onToggleSource = {},
+        onClearSources = {},
+        onRefreshSources = {},
+        onOpenArticle = {},
+        onSetHideRead = {},
+        onOpenMenu = {},
+        onOpenSource = { _, _ -> }
+    )
+
+    private fun settingsActions() = SettingsActions(
+        onThemeChange = {},
+        onLanguageChange = {},
+        onCustomFontChange = {},
+        onFontSizeChange = {},
+        onDensityChange = {},
+        onHideReadChange = {},
+        onClearCache = {},
+        onReset = {},
+        onOpenSaved = {},
+        onOpenHistory = {},
+        onOpenLicenses = {}
+    )
+
+    private fun feedItem() = FeedItem(
+        article = ArticleEntity(
+            id = "1",
+            sourceId = "source",
+            sourceName = "Source",
+            title = "Story",
+            url = "https://example.test/1",
+            language = "en",
+            ingestedAt = 1_700_000_000_000,
+            excerpt = null,
+            imageUrl = null,
+            imageWidth = null,
+            imageHeight = null,
+            fetchedAt = 1_700_000_000_000
+        ),
+        isRead = false
+    )
+}

@@ -89,22 +89,14 @@ func replaceAllCaseInsensitive(s, old, new string) string {
 	if old == "" {
 		return s
 	}
-	lowerS := strings.ToLower(s)
-	lowerOld := strings.ToLower(old)
-	var result strings.Builder
-	start := 0
-	for {
-		idx := strings.Index(lowerS[start:], lowerOld)
-		if idx == -1 {
-			result.WriteString(s[start:])
-			break
-		}
-		idx += start
-		result.WriteString(s[start:idx])
-		result.WriteString(new)
-		start = idx + len(old)
+	// A case-insensitive literal match. Folding the whole string before slicing
+	// would mis-index when a Unicode lower-casing changes byte length, so the
+	// match is done by the regexp engine and the replacement is literal.
+	pattern, err := regexp.Compile("(?i)" + regexp.QuoteMeta(old))
+	if err != nil {
+		return strings.ReplaceAll(s, old, new)
 	}
-	return result.String()
+	return pattern.ReplaceAllLiteralString(s, new)
 }
 
 func collapseSpaces(s string) string {

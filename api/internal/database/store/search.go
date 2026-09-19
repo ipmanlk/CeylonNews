@@ -1,17 +1,14 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"ipmanlk/cnapi/internal/model"
 )
-
-type SourceInfo struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
 
 type SearchStore struct {
 	db *sql.DB
@@ -21,17 +18,41 @@ func NewSearchStore(db *sql.DB) *SearchStore {
 	return &SearchStore{db: db}
 }
 
-func (s *SearchStore) Search(filter model.SearchFilter) (*model.Paginated[*model.SearchResult], error) {
-	total, err := s.CountSearchResults(filter)
+func (s *SearchStore) Search(ctx context.Context, filter model.SearchFilter) (*model.Paginated[*model.SearchResult], error) {
+	if filter.Query == "" {
+		return nil, model.ErrEmptyQuery
+	}
+
+	// The trigram tokenizer matches on characters, not bytes, so a short
+	// Sinhala or Tamil query would otherwise slip past a byte-length check.
+	if utf8.RuneCountInString(filter.Query) < model.MinSearchQueryLength {
+		return nil, model.ErrQueryTooShort
+	}
+
+	// If the query consists entirely of special characters that are
+	// stripped by escapeFTSQuery, treat it as empty.
+	escapedQuery := escapeFTSQuery(filter.Query)
+	if escapedQuery == "" {
+		return nil, model.ErrEmptyQuery
+	}
+
+	total, err := s.CountSearchResults(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
 
-	query, args := s.buildSearchQuery(filter)
+	// One extra row tells us whether another page exists without relying on
+	// offset arithmetic against a table that is still being written to.
+	fetchFilter := filter
+	if filter.Limit > 0 {
+		fetchFilter.Limit = filter.Limit + 1
+	}
 
-	rows, err := s.db.Query(query, args...)
+	query, args := s.buildSearchQuery(fetchFilter)
+
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("failed to search articles: %w", err)
+		return nil, fmt.Errorf("%w: %v", model.ErrMalformedQuery, err)
 	}
 	defer rows.Close()
 
@@ -41,18 +62,21 @@ func (s *SearchStore) Search(filter model.SearchFilter) (*model.Paginated[*model
 		err := rows.Scan(
 			&result.ID,
 			&result.SourceID,
+			&result.CanonicalURL,
 			&result.Title,
 			&result.URL,
 			&result.ImageURL,
 			&result.Language,
-			&result.PublishedAt,
-			&result.CreatedAt,
-			&result.UpdatedAt,
+			&result.IngestedAtMillis,
+			&result.PublishedAtMillis,
+			&result.UpdatedAtMillis,
 			&result.RelevanceScore,
+			&result.Snippet,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan search result: %w", err)
 		}
+		applyV1Projection(&result.Article)
 		results = append(results, result)
 	}
 
@@ -60,36 +84,48 @@ func (s *SearchStore) Search(filter model.SearchFilter) (*model.Paginated[*model
 		return nil, fmt.Errorf("error iterating search rows: %w", err)
 	}
 
-	page := (filter.Offset / filter.Limit) + 1
-	if filter.Limit == 0 {
-		page = 1
+	hasNext := false
+	if filter.Limit > 0 && len(results) > filter.Limit {
+		hasNext = true
+		results = results[:filter.Limit]
 	}
 
-	return model.NewPaginated(results, total, page, filter.Limit), nil
+	page := 1
+	if filter.Limit > 0 {
+		page = filter.Offset/filter.Limit + 1
+	}
+
+	paginated := model.NewPaginated(results, total, page, filter.Limit)
+	paginated.HasNext = hasNext
+
+	return paginated, nil
 }
 
-func (s *SearchStore) CountSearchResults(filter model.SearchFilter) (int64, error) {
+func (s *SearchStore) CountSearchResults(ctx context.Context, filter model.SearchFilter) (int64, error) {
 	query, args := s.buildSearchCountQuery(filter)
 
 	var count int64
-	err := s.db.QueryRow(query, args...).Scan(&count)
+	err := s.db.QueryRowContext(ctx, query, args...).Scan(&count)
 	if err != nil {
-		return 0, fmt.Errorf("failed to count search results: %w", err)
+		return 0, fmt.Errorf("%w: %v", model.ErrMalformedQuery, err)
 	}
 
 	return count, nil
 }
 
-func (s *SearchStore) GetAvailableSources() ([]string, error) {
+// GetAvailableSources returns source IDs that have at least one article
+// in the database. This reflects what has been scraped, not what is configured.
+func (s *SearchStore) GetAvailableSources(ctx context.Context) ([]string, error) {
 	query := `SELECT DISTINCT source_id FROM articles ORDER BY source_id`
 
-	rows, err := s.db.Query(query)
+	rows, err := s.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get available sources: %w", err)
 	}
 	defer rows.Close()
 
-	var sources []string
+	// Initialize to an empty slice so JSON marshals as [] rather than null.
+	sources := []string{}
 	for rows.Next() {
 		var source string
 		err := rows.Scan(&source)
@@ -106,16 +142,19 @@ func (s *SearchStore) GetAvailableSources() ([]string, error) {
 	return sources, nil
 }
 
-func (s *SearchStore) GetAvailableLanguages() ([]string, error) {
+// GetAvailableLanguages returns language codes that have at least one article
+// in the database.
+func (s *SearchStore) GetAvailableLanguages(ctx context.Context) ([]string, error) {
 	query := `SELECT DISTINCT language FROM articles ORDER BY language`
 
-	rows, err := s.db.Query(query)
+	rows, err := s.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get available languages: %w", err)
 	}
 	defer rows.Close()
 
-	var languages []string
+	// Initialize to an empty slice so JSON marshals as [] rather than null.
+	languages := []string{}
 	for rows.Next() {
 		var language string
 		err := rows.Scan(&language)
@@ -132,23 +171,26 @@ func (s *SearchStore) GetAvailableLanguages() ([]string, error) {
 	return languages, nil
 }
 
-func (s *SearchStore) GetSourcesByLanguage(language string) ([]SourceInfo, error) {
+// GetSourcesByLanguage returns source IDs with at least one article in the
+// given language. Callers must populate SourceInfo.Name separately.
+func (s *SearchStore) GetSourcesByLanguage(ctx context.Context, language string) ([]model.SourceInfo, error) {
 	query := `SELECT DISTINCT source_id FROM articles WHERE language = ? ORDER BY source_id`
 
-	rows, err := s.db.Query(query, language)
+	rows, err := s.db.QueryContext(ctx, query, language)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get sources by language: %w", err)
 	}
 	defer rows.Close()
 
-	var sources []SourceInfo
+	// Initialize to an empty slice so JSON marshals as [] rather than null.
+	sources := []model.SourceInfo{}
 	for rows.Next() {
 		var sourceID string
 		err := rows.Scan(&sourceID)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan source: %w", err)
 		}
-		sources = append(sources, SourceInfo{ID: sourceID})
+		sources = append(sources, model.SourceInfo{ID: sourceID})
 	}
 
 	if err = rows.Err(); err != nil {
@@ -159,44 +201,21 @@ func (s *SearchStore) GetSourcesByLanguage(language string) ([]SourceInfo, error
 }
 
 func (s *SearchStore) buildSearchQuery(filter model.SearchFilter) (string, []interface{}) {
-	var conditions []string
-	var args []interface{}
+	escapedQuery := escapeFTSQuery(filter.Query)
 
-	if filter.Query != "" {
-		escapedQuery := s.escapeFTSQuery(filter.Query)
-		conditions = append(conditions, "articles_fts MATCH ?")
-		args = append(args, escapedQuery)
+	fc := buildFilterConditions(filter.Languages, filter.SourceIDs, filter.StartDate, filter.EndDate, "a")
+
+	conditions := []string{"articles_fts MATCH ?"}
+	args := []interface{}{escapedQuery}
+	args = append(args, fc.args...)
+	conditions = append(conditions, fc.clauses...)
+
+	if filter.BeforeID != nil {
+		conditions = append(conditions, "a.id < ?")
+		args = append(args, *filter.BeforeID)
 	}
 
-	if len(filter.Languages) > 0 {
-		placeholders := make([]string, len(filter.Languages))
-		for i, lang := range filter.Languages {
-			placeholders[i] = "?"
-			args = append(args, lang)
-		}
-		conditions = append(conditions, fmt.Sprintf("a.language IN (%s)", strings.Join(placeholders, ",")))
-	}
-
-	if len(filter.SourceIDs) > 0 {
-		placeholders := make([]string, len(filter.SourceIDs))
-		for i, source := range filter.SourceIDs {
-			placeholders[i] = "?"
-			args = append(args, source)
-		}
-		conditions = append(conditions, fmt.Sprintf("a.source_id IN (%s)", strings.Join(placeholders, ",")))
-	}
-
-	if filter.StartDate != nil {
-		conditions = append(conditions, "a.published_at >= ?")
-		args = append(args, *filter.StartDate)
-	}
-
-	if filter.EndDate != nil {
-		conditions = append(conditions, "a.published_at <= ?")
-		args = append(args, *filter.EndDate)
-	}
-
-	selectFields := "a.id, a.source_id, a.title, a.url, a.image_url, a.language, a.published_at, a.created_at, a.updated_at, articles_fts.rank"
+	selectFields := "a.id, a.source_id, a.canonical_url, a.title, a.url, a.image_url, a.language, a.ingested_at, a.published_at_ms, a.updated_at, -articles_fts.rank AS rank, snippet(articles_fts, 2, '<b>', '</b>', '...', 64) AS snippet"
 
 	query := `
 		SELECT ` + selectFields + `
@@ -208,60 +227,30 @@ func (s *SearchStore) buildSearchQuery(filter model.SearchFilter) (string, []int
 		query += " WHERE " + strings.Join(conditions, " AND ")
 	}
 
-	if filter.Query != "" {
-		query += " ORDER BY articles_fts.rank, a.id DESC"
-	} else {
-		query += " ORDER BY a.id DESC"
-	}
+	query += " ORDER BY rank DESC, a.id DESC"
 
 	if filter.Limit > 0 {
-		query += fmt.Sprintf(" LIMIT %d", filter.Limit)
+		query += " LIMIT ?"
+		args = append(args, filter.Limit)
 	}
 
 	if filter.Offset > 0 {
-		query += fmt.Sprintf(" OFFSET %d", filter.Offset)
+		query += " OFFSET ?"
+		args = append(args, filter.Offset)
 	}
 
 	return query, args
 }
 
 func (s *SearchStore) buildSearchCountQuery(filter model.SearchFilter) (string, []interface{}) {
-	var conditions []string
-	var args []interface{}
+	escapedQuery := escapeFTSQuery(filter.Query)
 
-	if filter.Query != "" {
-		escapedQuery := s.escapeFTSQuery(filter.Query)
-		conditions = append(conditions, "articles_fts MATCH ?")
-		args = append(args, escapedQuery)
-	}
+	fc := buildFilterConditions(filter.Languages, filter.SourceIDs, filter.StartDate, filter.EndDate, "a")
 
-	if len(filter.Languages) > 0 {
-		placeholders := make([]string, len(filter.Languages))
-		for i, lang := range filter.Languages {
-			placeholders[i] = "?"
-			args = append(args, lang)
-		}
-		conditions = append(conditions, fmt.Sprintf("a.language IN (%s)", strings.Join(placeholders, ",")))
-	}
-
-	if len(filter.SourceIDs) > 0 {
-		placeholders := make([]string, len(filter.SourceIDs))
-		for i, source := range filter.SourceIDs {
-			placeholders[i] = "?"
-			args = append(args, source)
-		}
-		conditions = append(conditions, fmt.Sprintf("a.source_id IN (%s)", strings.Join(placeholders, ",")))
-	}
-
-	if filter.StartDate != nil {
-		conditions = append(conditions, "a.published_at >= ?")
-		args = append(args, *filter.StartDate)
-	}
-
-	if filter.EndDate != nil {
-		conditions = append(conditions, "a.published_at <= ?")
-		args = append(args, *filter.EndDate)
-	}
+	conditions := []string{"articles_fts MATCH ?"}
+	args := []interface{}{escapedQuery}
+	args = append(args, fc.args...)
+	conditions = append(conditions, fc.clauses...)
 
 	query := `
 		SELECT COUNT(*)
@@ -276,52 +265,72 @@ func (s *SearchStore) buildSearchCountQuery(filter model.SearchFilter) (string, 
 	return query, args
 }
 
-func (s *SearchStore) escapeFTSQuery(query string) string {
-	// Escape double quotes for FTS5 phrase search syntax
-	escaped := strings.ReplaceAll(query, `"`, `""`)
-	return `"` + escaped + `"`
+func escapeFTSQuery(query string) string {
+	if query == "" {
+		return ""
+	}
+
+	if looksLikeFTS5Query(query) {
+		return query
+	}
+
+	raw := strings.Fields(query)
+	tokens := make([]string, 0, len(raw))
+	for _, tok := range raw {
+		escaped := escapeFTS5Token(tok)
+		if escaped != "" {
+			tokens = append(tokens, escaped)
+		}
+	}
+	if len(tokens) == 0 {
+		return ""
+	}
+
+	// Prefix match on last token only
+	tokens[len(tokens)-1] += "*"
+	return strings.Join(tokens, " ")
 }
 
-func (s *SearchStore) GetRecentArticles(languages []string, sourceIDs []string, limit int) ([]*model.Article, error) {
-	var conditions []string
-	var args []interface{}
+func looksLikeFTS5Query(s string) bool {
+	return strings.Contains(s, " AND ") || strings.Contains(s, " OR ") ||
+		strings.Contains(s, " NOT ") || strings.Contains(s, " NEAR ") ||
+		strings.Contains(s, ":") || strings.Contains(s, "(") || strings.Contains(s, ")")
+}
 
-	if len(languages) > 0 {
-		placeholders := make([]string, len(languages))
-		for i, lang := range languages {
-			placeholders[i] = "?"
-			args = append(args, lang)
-		}
-		conditions = append(conditions, fmt.Sprintf("language IN (%s)", strings.Join(placeholders, ",")))
-	}
+func escapeFTS5Token(s string) string {
+	s = strings.ReplaceAll(s, `"`, ``)
+	s = strings.ReplaceAll(s, `*`, ``)
+	s = strings.ReplaceAll(s, `(`, ``)
+	s = strings.ReplaceAll(s, `)`, ``)
+	s = strings.ReplaceAll(s, `:`, ``)
+	s = strings.ReplaceAll(s, `^`, ``)
+	s = strings.ReplaceAll(s, `-`, ``)
+	s = strings.ReplaceAll(s, `+`, ``)
+	return s
+}
 
-	if len(sourceIDs) > 0 {
-		placeholders := make([]string, len(sourceIDs))
-		for i, source := range sourceIDs {
-			placeholders[i] = "?"
-			args = append(args, source)
-		}
-		conditions = append(conditions, fmt.Sprintf("source_id IN (%s)", strings.Join(placeholders, ",")))
-	}
+func (s *SearchStore) GetRecentArticles(ctx context.Context, languages []string, sourceIDs []string, limit int) ([]*model.Article, error) {
+	fc := buildFilterConditions(languages, sourceIDs, nil, nil, "")
 
-	selectFields := "id, source_id, title, url, image_url, language, published_at, created_at, updated_at"
+	selectFields := "id, source_id, canonical_url, title, url, image_url, language, ingested_at, published_at_ms, updated_at"
 
 	query := `
 		SELECT ` + selectFields + `
 		FROM articles
 	`
 
-	if len(conditions) > 0 {
-		query += " WHERE " + strings.Join(conditions, " AND ")
+	if len(fc.clauses) > 0 {
+		query += " WHERE " + strings.Join(fc.clauses, " AND ")
 	}
 
 	query += " ORDER BY id DESC"
 
 	if limit > 0 {
-		query += fmt.Sprintf(" LIMIT %d", limit)
+		query += " LIMIT ?"
+		fc.args = append(fc.args, limit)
 	}
 
-	rows, err := s.db.Query(query, args...)
+	rows, err := s.db.QueryContext(ctx, query, fc.args...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get recent articles: %w", err)
 	}
@@ -330,20 +339,10 @@ func (s *SearchStore) GetRecentArticles(languages []string, sourceIDs []string, 
 	var articles []*model.Article
 	for rows.Next() {
 		article := &model.Article{}
-		err := rows.Scan(
-			&article.ID,
-			&article.SourceID,
-			&article.Title,
-			&article.URL,
-			&article.ImageURL,
-			&article.Language,
-			&article.PublishedAt,
-			&article.CreatedAt,
-			&article.UpdatedAt,
-		)
-		if err != nil {
+		if err := scanV1List(rows, article); err != nil {
 			return nil, fmt.Errorf("failed to scan article: %w", err)
 		}
+		applyV1Projection(article)
 		articles = append(articles, article)
 	}
 

@@ -2,17 +2,55 @@ package scraper
 
 import (
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
+	"time"
 
-	"ipmanlk/cnapi/internal/fetcher"
+	"ipmanlk/cnapi/internal/model"
 
-	"github.com/BurntSushi/toml"
+	"gopkg.in/yaml.v3"
 )
 
 // Kebab-case validation regex: starts with letter, followed by letters/numbers/hyphens
 // No consecutive hyphens, no leading/trailing hyphens
 var kebabCaseRegex = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
+
+var knownURLRuleTypes = map[string]bool{
+	"filter_prefix":       true,
+	"filter_not_prefix":   true,
+	"filter_contains":     true,
+	"filter_not_contains": true,
+	"filter_regex":        true,
+	"prepend":             true,
+	"append":              true,
+	"regex_replace":       true,
+	"normalize":           true,
+}
+
+var knownValidationRuleTypes = map[string]bool{
+	"contains":     true,
+	"not_contains": true,
+	"regex":        true,
+	"equals":       true,
+	"not_equals":   true,
+	"min_length":   true,
+	"max_length":   true,
+}
+
+var knownValidationFields = map[string]bool{
+	"title": true,
+	"body":  true,
+	"any":   true,
+}
+
+var knownNormalizeOps = map[string]bool{
+	"trim":                    true,
+	"collapse_spaces":         true,
+	"collapse_newlines":       true,
+	"remove_empty_paragraphs": true,
+	"decode_html_entities":    true,
+}
 
 // ValidateSourceID checks if the source ID follows kebab-case format
 func ValidateSourceID(id string) error {
@@ -28,135 +66,318 @@ func ValidateSourceID(id string) error {
 }
 
 // URLRule represents a single URL transformation rule
+// Fields used per rule type:
+//
+//	Value     - filter_prefix, filter_not_prefix, filter_contains, filter_not_contains,
+//	            filter_regex, prepend, append
+//	Pattern   - regex_replace
+//	Replacement - regex_replace
 type URLRule struct {
-	Type        string `toml:"type"`
-	Value       string `toml:"value"`
-	Pattern     string `toml:"pattern"`
-	Replacement string `toml:"replacement"`
-	Condition   string `toml:"condition"`
-	MatchPolicy string `toml:"match_policy"`
-}
-
-// LinkSelector represents a link selector with optional title extraction
-type LinkSelector struct {
-	Link  string `toml:"link"`
-	Title string `toml:"title"`
+	Type        string `yaml:"type"`
+	Value       string `yaml:"value"`
+	Pattern     string `yaml:"pattern"`
+	Replacement string `yaml:"replacement"`
+	Condition   string `yaml:"condition"`
 }
 
 // HTMLDiscoveryConfig holds HTML-specific discovery settings
 type HTMLDiscoveryConfig struct {
-	LinkSelectors []LinkSelector `toml:"link_selectors"`
-	URLRules      []URLRule      `toml:"url_rules"`
+	LinkSelectors []string  `yaml:"link_selectors"`
+	URLRules      []URLRule `yaml:"url_rules"`
 }
 
 // DiscoveryConfig defines how to discover article URLs
 type DiscoveryConfig struct {
-	Type    string              `toml:"type"`
-	URL     string              `toml:"url"`
-	Browser bool                `toml:"browser"`
-	HTML    HTMLDiscoveryConfig `toml:"html"`
-}
-
-// ContentConfig defines field-specific extraction selectors
-type ContentConfig struct {
-	ScopeSelector string `toml:"scope_selector"`
-	TitleSelector string `toml:"title_selector"`
-	BodySelector  string `toml:"body_selector"`
-	ImageSelector string `toml:"image_selector"`
-	DateSelector  string `toml:"date_selector"`
-	PruneSelector string `toml:"prune_selector"`
+	Type    string              `yaml:"type"`
+	URL     string              `yaml:"url"`
+	Browser bool                `yaml:"browser"`
+	HTML    HTMLDiscoveryConfig `yaml:"html"`
 }
 
 // ExtractionConfig defines how to extract article content
 type ExtractionConfig struct {
-	Browser bool                  `toml:"browser"`
-	Content fetcher.ContentConfig `toml:"content"`
+	Browser bool          `yaml:"browser"`
+	Content ContentConfig `yaml:"content"`
 }
 
 // ValidationRule defines a single validation check
 type ValidationRule struct {
-	Field         string `toml:"field"`
-	Type          string `toml:"type"`
-	Value         string `toml:"value"`
-	Pattern       string `toml:"pattern"`
-	CaseSensitive bool   `toml:"case_sensitive"`
+	Field         string `yaml:"field"`
+	Type          string `yaml:"type"`
+	Value         string `yaml:"value"`
+	Pattern       string `yaml:"pattern"`
+	CaseSensitive bool   `yaml:"case_sensitive"`
 }
 
 // ValidationConfig holds all validation rules
 type ValidationConfig struct {
-	Skip    []ValidationRule `toml:"skip"`
-	Require []ValidationRule `toml:"require"`
+	Skip    []ValidationRule `yaml:"skip"`
+	Require []ValidationRule `yaml:"require"`
 }
 
 // ReplaceRule defines a text replacement operation
 type ReplaceRule struct {
-	Field         string `toml:"field"`
-	Pattern       string `toml:"pattern"`
-	Replacement   string `toml:"replacement"`
-	Regex         bool   `toml:"regex"`
-	CaseSensitive bool   `toml:"case_sensitive"`
+	Field         string `yaml:"field"`
+	Pattern       string `yaml:"pattern"`
+	Replacement   string `yaml:"replacement"`
+	Regex         bool   `yaml:"regex"`
+	CaseSensitive bool   `yaml:"case_sensitive"`
 }
 
 // NormalizeConfig defines normalization operations per field
 type NormalizeConfig struct {
-	Title []string `toml:"title"`
-	Body  []string `toml:"body"`
+	Title []string `yaml:"title"`
+	Body  []string `yaml:"body"`
 }
 
 // TransformationConfig holds all transformation rules
 type TransformationConfig struct {
-	Replace   []ReplaceRule   `toml:"replace"`
-	Normalize NormalizeConfig `toml:"normalize"`
+	Replace   []ReplaceRule   `yaml:"replace"`
+	Normalize NormalizeConfig `yaml:"normalize"`
 }
 
 // LanguageConfig defines a complete pipeline for one language
 type LanguageConfig struct {
-	Language       string               `toml:"language"`
-	MaxItems       int                  `toml:"max_items"`
-	Shared         string               `toml:"shared"`
-	Discovery      DiscoveryConfig      `toml:"discovery"`
-	Extraction     ExtractionConfig     `toml:"extraction"`
-	Validation     ValidationConfig     `toml:"validation"`
-	Transformation TransformationConfig `toml:"transformation"`
-}
-
-// SharedConfig holds reusable configuration templates
-type SharedConfig struct {
-	Discovery      map[string]DiscoveryConfig      `toml:"discovery"`
-	Extraction     map[string]ExtractionConfig     `toml:"extraction"`
-	Validation     map[string]ValidationConfig     `toml:"validation"`
-	Transformation map[string]TransformationConfig `toml:"transformation"`
+	Language       string               `yaml:"language"`
+	MaxItems       int                  `yaml:"max_items"`
+	Discovery      DiscoveryConfig      `yaml:"discovery"`
+	Extraction     ExtractionConfig     `yaml:"extraction"`
+	Validation     ValidationConfig     `yaml:"validation"`
+	Transformation TransformationConfig `yaml:"transformation"`
 }
 
 // Config is the root configuration structure
 type Config struct {
-	ID        string           `toml:"id"`
-	Name      string           `toml:"name"`
-	Shared    SharedConfig     `toml:"shared"`
-	Languages []LanguageConfig `toml:"languages"`
+	ID        string           `yaml:"id"`
+	Name      string           `yaml:"name"`
+	Homepage  string           `yaml:"homepage"`
+	Robots    RobotsConfig     `yaml:"robots"`
+	Languages []LanguageConfig `yaml:"languages"`
 }
 
-// Validate checks if the configuration is valid
+// RobotsConfig controls how the crawler treats robots.txt for one source. The
+// disabled flag is for a source whose owner has granted explicit permission to
+// crawl; the delay overrides whatever robots.txt asks for.
+type RobotsConfig struct {
+	Disabled   bool   `yaml:"disabled"`
+	CrawlDelay string `yaml:"crawl_delay"`
+}
+
+// CrawlDelay parses the configured crawl delay, returning zero when unset.
+func (c Config) CrawlDelay() time.Duration {
+	if c.Robots.CrawlDelay == "" {
+		return 0
+	}
+	delay, err := time.ParseDuration(c.Robots.CrawlDelay)
+	if err != nil {
+		return 0
+	}
+	return delay
+}
+
+// Validate checks the discovery configuration.
+func (d *DiscoveryConfig) Validate() error {
+	var errs []string
+
+	if d.Type != "rss" && d.Type != "html" {
+		errs = append(errs, fmt.Sprintf("discovery.type must be 'rss' or 'html', got %q", d.Type))
+	}
+
+	if d.URL == "" {
+		errs = append(errs, "discovery.url is required")
+	}
+
+	if d.Type == "html" && len(d.HTML.LinkSelectors) == 0 {
+		errs = append(errs, "html.link_selectors is required when discovery.type is 'html'")
+	}
+
+	for ri, rule := range d.HTML.URLRules {
+		if !knownURLRuleTypes[rule.Type] {
+			errs = append(errs, fmt.Sprintf("html.url_rules[%d]: unknown url rule type %q", ri, rule.Type))
+		}
+		if rule.Type == "filter_regex" && rule.Value != "" {
+			if _, err := regexp.Compile(rule.Value); err != nil {
+				errs = append(errs, fmt.Sprintf("html.url_rules[%d]: invalid regex pattern %q: %v", ri, rule.Value, err))
+			}
+		}
+		if rule.Type == "regex_replace" && rule.Pattern != "" {
+			if _, err := regexp.Compile(rule.Pattern); err != nil {
+				errs = append(errs, fmt.Sprintf("html.url_rules[%d]: invalid regex pattern %q: %v", ri, rule.Pattern, err))
+			}
+		}
+	}
+
+	if len(errs) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%s", strings.Join(errs, "\n"))
+}
+
+// Validate checks the validation configuration.
+func (v *ValidationConfig) Validate() error {
+	var errs []string
+
+	for _, vl := range []struct {
+		rules []ValidationRule
+		name  string
+	}{
+		{v.Skip, "validation.skip"},
+		{v.Require, "validation.require"},
+	} {
+		for vi, rule := range vl.rules {
+			rulePrefix := fmt.Sprintf("%s[%d]", vl.name, vi)
+			if !knownValidationRuleTypes[rule.Type] {
+				errs = append(errs, fmt.Sprintf("%s: unknown validation rule type %q", rulePrefix, rule.Type))
+			}
+			if rule.Field != "" && !knownValidationFields[rule.Field] {
+				errs = append(errs, fmt.Sprintf("%s: unknown validation field %q", rulePrefix, rule.Field))
+			}
+			if rule.Type == "regex" && rule.Pattern != "" {
+				if _, err := regexp.Compile(rule.Pattern); err != nil {
+					errs = append(errs, fmt.Sprintf("%s: invalid regex pattern %q: %v", rulePrefix, rule.Pattern, err))
+				}
+			}
+		}
+	}
+
+	if len(errs) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%s", strings.Join(errs, "\n"))
+}
+
+// Validate checks the transformation configuration.
+func (t *TransformationConfig) Validate() error {
+	var errs []string
+
+	for ri, rule := range t.Replace {
+		if rule.Regex && rule.Pattern != "" {
+			if _, err := regexp.Compile(rule.Pattern); err != nil {
+				errs = append(errs, fmt.Sprintf("transformation.replace[%d]: invalid regex pattern %q: %v", ri, rule.Pattern, err))
+			}
+		}
+	}
+
+	for _, field := range []struct {
+		ops  []string
+		name string
+	}{
+		{t.Normalize.Title, "normalize.title"},
+		{t.Normalize.Body, "normalize.body"},
+	} {
+		for oi, op := range field.ops {
+			if !knownNormalizeOps[op] {
+				errs = append(errs, fmt.Sprintf("%s[%d]: unknown normalize operation %q", field.name, oi, op))
+			}
+		}
+	}
+
+	if len(errs) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%s", strings.Join(errs, "\n"))
+}
+
+// Validate checks the language configuration.
+func (l *LanguageConfig) Validate() error {
+	var errs []string
+
+	// Language code validation
+	if l.Language == "" {
+		errs = append(errs, "language is required")
+	} else if !model.IsValidLanguage(l.Language) {
+		errs = append(errs, fmt.Sprintf("language %q must be one of: en, si, ta", l.Language))
+	}
+
+	// Max items validation
+	if l.MaxItems <= 0 {
+		errs = append(errs, "max_items must be > 0")
+	}
+
+	// Delegate to sub-config validators
+	if err := l.Discovery.Validate(); err != nil {
+		errs = append(errs, err.Error())
+	}
+
+	if err := l.Validation.Validate(); err != nil {
+		errs = append(errs, err.Error())
+	}
+
+	if err := l.Transformation.Validate(); err != nil {
+		errs = append(errs, err.Error())
+	}
+
+	if len(errs) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%s", strings.Join(errs, "\n"))
+}
+
+// Validate checks if the configuration is valid and returns all errors at once.
 func (c *Config) Validate() error {
+	var errs []string
+
 	if err := ValidateSourceID(c.ID); err != nil {
-		return err
+		errs = append(errs, err.Error())
 	}
 
 	if c.Name == "" {
-		return fmt.Errorf("source name is required")
+		errs = append(errs, "source name is required")
+	}
+
+	if c.Robots.CrawlDelay != "" {
+		if _, err := time.ParseDuration(c.Robots.CrawlDelay); err != nil {
+			errs = append(errs, fmt.Sprintf("robots.crawl_delay %q is not a duration: %v", c.Robots.CrawlDelay, err))
+		}
 	}
 
 	if len(c.Languages) == 0 {
-		return fmt.Errorf("at least one language configuration is required")
+		errs = append(errs, "at least one language configuration is required")
+	} else {
+		seenLangs := make(map[string]int)
+		for li, lang := range c.Languages {
+			langPrefix := fmt.Sprintf("languages[%d]", li)
+
+			// Duplicate language detection (cross-language state, must stay in Config)
+			if lang.Language != "" {
+				if prevIdx, exists := seenLangs[lang.Language]; exists {
+					errs = append(errs, fmt.Sprintf("%s: duplicate language %q (also at languages[%d])", langPrefix, lang.Language, prevIdx))
+				}
+				seenLangs[lang.Language] = li
+			}
+
+			// Delegate language-level validation
+			if err := lang.Validate(); err != nil {
+				for _, line := range strings.Split(err.Error(), "\n") {
+					if line != "" {
+						if lang.Language != "" {
+							errs = append(errs, fmt.Sprintf("%s/%s: %s", langPrefix, lang.Language, line))
+						} else {
+							errs = append(errs, fmt.Sprintf("%s: %s", langPrefix, line))
+						}
+					}
+				}
+			}
+		}
 	}
 
-	return nil
+	if len(errs) == 0 {
+		return nil
+	}
+	return fmt.Errorf("config validation failed:\n  - %s", strings.Join(errs, "\n  - "))
 }
 
-// LoadConfig loads a Config from TOML file and validates it
+// LoadConfig loads a Config from YAML file and validates it
 func LoadConfig(path string) (*Config, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open config file: %w", err)
+	}
+	defer f.Close()
+
 	var cfg Config
-	if _, err := toml.DecodeFile(path, &cfg); err != nil {
+	decoder := yaml.NewDecoder(f)
+	if err := decoder.Decode(&cfg); err != nil {
 		return nil, fmt.Errorf("failed to decode config: %w", err)
 	}
 
@@ -165,434 +386,5 @@ func LoadConfig(path string) (*Config, error) {
 		return nil, err
 	}
 
-	// Apply shared config inheritance
-	for i := range cfg.Languages {
-		if cfg.Languages[i].Shared != "" {
-			cfg.Languages[i] = mergeWithShared(cfg.Languages[i], cfg.Shared)
-		}
-	}
-
 	return &cfg, nil
-}
-
-// mergeWithShared applies shared config to language config
-func mergeWithShared(lang LanguageConfig, shared SharedConfig) LanguageConfig {
-	if lang.Shared == "" {
-		return lang
-	}
-
-	// Merge discovery config
-	if sharedDiscovery, ok := shared.Discovery[lang.Shared]; ok {
-		lang.Discovery = mergeDiscoveryConfig(lang.Discovery, sharedDiscovery)
-	}
-
-	// Merge extraction config
-	if sharedExtraction, ok := shared.Extraction[lang.Shared]; ok {
-		lang.Extraction = mergeExtractionConfig(lang.Extraction, sharedExtraction)
-	}
-
-	// Merge validation config
-	if sharedValidation, ok := shared.Validation[lang.Shared]; ok {
-		lang.Validation = mergeValidationConfig(lang.Validation, sharedValidation)
-	}
-
-	// Merge transformation config
-	if sharedTransformation, ok := shared.Transformation[lang.Shared]; ok {
-		lang.Transformation = mergeTransformationConfig(lang.Transformation, sharedTransformation)
-	}
-
-	return lang
-}
-
-func mergeDiscoveryConfig(specific, shared DiscoveryConfig) DiscoveryConfig {
-	if specific.Type == "" {
-		specific.Type = shared.Type
-	}
-	if specific.URL == "" {
-		specific.URL = shared.URL
-	}
-	// Browser defaults to false, so we only inherit if explicitly set in shared
-	// (This is a design choice - could also inherit always)
-
-	// Merge HTML config
-	specific.HTML = mergeHTMLDiscoveryConfig(specific.HTML, shared.HTML)
-
-	return specific
-}
-
-func mergeHTMLDiscoveryConfig(specific, shared HTMLDiscoveryConfig) HTMLDiscoveryConfig {
-	// Arrays are replaced, not merged
-	if len(specific.LinkSelectors) == 0 {
-		specific.LinkSelectors = shared.LinkSelectors
-	}
-
-	// URL rules: append specific rules after shared rules
-	if len(specific.URLRules) > 0 {
-		specific.URLRules = append(shared.URLRules, specific.URLRules...)
-	} else {
-		specific.URLRules = shared.URLRules
-	}
-
-	return specific
-}
-
-func mergeExtractionConfig(specific, shared ExtractionConfig) ExtractionConfig {
-	if !specific.Browser {
-		specific.Browser = shared.Browser
-	}
-
-	// Merge content config
-	if specific.Content.ScopeSelector == "" {
-		specific.Content.ScopeSelector = shared.Content.ScopeSelector
-	}
-	if specific.Content.TitleSelector == "" {
-		specific.Content.TitleSelector = shared.Content.TitleSelector
-	}
-	if specific.Content.BodySelector == "" {
-		specific.Content.BodySelector = shared.Content.BodySelector
-	}
-	if specific.Content.ImageSelector == "" {
-		specific.Content.ImageSelector = shared.Content.ImageSelector
-	}
-	if specific.Content.DateSelector == "" {
-		specific.Content.DateSelector = shared.Content.DateSelector
-	}
-	if specific.Content.PruneSelector == "" {
-		specific.Content.PruneSelector = shared.Content.PruneSelector
-	}
-
-	return specific
-}
-
-func mergeValidationConfig(specific, shared ValidationConfig) ValidationConfig {
-	// Append specific rules after shared rules
-	specific.Skip = append(shared.Skip, specific.Skip...)
-	specific.Require = append(shared.Require, specific.Require...)
-	return specific
-}
-
-func mergeTransformationConfig(specific, shared TransformationConfig) TransformationConfig {
-	// Append specific rules after shared rules
-	specific.Replace = append(shared.Replace, specific.Replace...)
-
-	// Merge normalize config
-	if len(specific.Normalize.Title) == 0 {
-		specific.Normalize.Title = shared.Normalize.Title
-	}
-	if len(specific.Normalize.Body) == 0 {
-		specific.Normalize.Body = shared.Normalize.Body
-	}
-
-	return specific
-}
-
-// ApplyURLRules executes the URL transformation pipeline
-func ApplyURLRules(urls []string, rules []URLRule) []string {
-	result := urls
-
-	// Separate filtering and transformation rules
-	var filterRules, transformRules []URLRule
-	for _, rule := range rules {
-		if isFilterRule(rule.Type) {
-			filterRules = append(filterRules, rule)
-		} else {
-			transformRules = append(transformRules, rule)
-		}
-	}
-
-	// Apply filtering rules by type with match_policy support
-	result = applyFilterRulesByType(result, filterRules)
-
-	// Apply transformation rules sequentially
-	for _, rule := range transformRules {
-		result = applyTransformRule(result, rule)
-	}
-
-	return result
-}
-
-// applyFilterRulesByType groups filter rules by type and applies match_policy
-func applyFilterRulesByType(urls []string, rules []URLRule) []string {
-	if len(rules) == 0 {
-		return urls
-	}
-
-	// Group rules by type
-	rulesByType := make(map[string][]URLRule)
-	for _, rule := range rules {
-		rulesByType[rule.Type] = append(rulesByType[rule.Type], rule)
-	}
-
-	result := urls
-	for _, ruleGroup := range rulesByType {
-		result = applyFilterRuleGroup(result, ruleGroup)
-	}
-
-	return result
-}
-
-// applyFilterRuleGroup applies a group of filter rules with match_policy
-// match_policy = "any" (default): URL passes if it matches ANY rule in the group (OR logic)
-// match_policy = "all": URL passes only if it matches ALL rules in the group (AND logic)
-func applyFilterRuleGroup(urls []string, rules []URLRule) []string {
-	if len(rules) == 0 {
-		return urls
-	}
-
-	// Determine match policy - default to "any" if not specified or invalid
-	matchPolicy := "any"
-	if rules[0].MatchPolicy == "all" {
-		matchPolicy = "all"
-	}
-
-	if matchPolicy == "any" {
-		// OR logic: URL passes if it matches ANY rule
-		return applyFilterRulesAny(urls, rules)
-	}
-
-	// AND logic: URL passes only if it matches ALL rules
-	return applyFilterRulesAll(urls, rules)
-}
-
-// applyFilterRulesAny applies OR logic - URL passes if it matches ANY rule
-func applyFilterRulesAny(urls []string, rules []URLRule) []string {
-	if len(rules) == 0 {
-		return urls
-	}
-
-	// Collect all URLs that match at least one rule
-	matched := make(map[string]bool)
-	for _, rule := range rules {
-		matchingURLs := getMatchingURLs(urls, rule)
-		for _, url := range matchingURLs {
-			matched[url] = true
-		}
-	}
-
-	// Return only matched URLs, preserving original order
-	var result []string
-	for _, url := range urls {
-		if matched[url] {
-			result = append(result, url)
-		}
-	}
-	return result
-}
-
-// applyFilterRulesAll applies AND logic - URL passes only if it matches ALL rules
-func applyFilterRulesAll(urls []string, rules []URLRule) []string {
-	if len(rules) == 0 {
-		return urls
-	}
-
-	result := urls
-	for _, rule := range rules {
-		result = applySingleFilterRule(result, rule)
-		if len(result) == 0 {
-			break // Early exit if no URLs remain
-		}
-	}
-	return result
-}
-
-// getMatchingURLs returns URLs that match a filter rule
-func getMatchingURLs(urls []string, rule URLRule) []string {
-	switch rule.Type {
-	case "filter_prefix":
-		return filterByPrefix(urls, rule.Value, "")
-	case "filter_not_prefix":
-		return filterNotByPrefix(urls, rule.Value)
-	case "filter_contains":
-		return filterByContains(urls, rule.Value)
-	case "filter_not_contains":
-		return filterNotByContains(urls, rule.Value)
-	case "filter_regex":
-		return filterByRegex(urls, rule.Value)
-	default:
-		return urls
-	}
-}
-
-// applySingleFilterRule applies a single filter rule
-func applySingleFilterRule(urls []string, rule URLRule) []string {
-	switch rule.Type {
-	case "filter_prefix":
-		return filterByPrefix(urls, rule.Value, "")
-	case "filter_not_prefix":
-		return filterNotByPrefix(urls, rule.Value)
-	case "filter_contains":
-		return filterByContains(urls, rule.Value)
-	case "filter_not_contains":
-		return filterNotByContains(urls, rule.Value)
-	case "filter_regex":
-		return filterByRegex(urls, rule.Value)
-	default:
-		return urls
-	}
-}
-
-func isFilterRule(ruleType string) bool {
-	return strings.HasPrefix(ruleType, "filter_")
-}
-
-func applyTransformRule(urls []string, rule URLRule) []string {
-	switch rule.Type {
-	case "prepend":
-		return prependToURLs(urls, rule.Value, rule.Condition)
-	case "append":
-		return appendToURLs(urls, rule.Value)
-	case "regex_replace":
-		return regexReplaceURLs(urls, rule.Pattern, rule.Replacement)
-	case "normalize":
-		return normalizeURLs(urls)
-	default:
-		return urls
-	}
-}
-
-func filterByPrefix(urls []string, prefix string, matchPolicy string) []string {
-	if prefix == "" {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		if strings.HasPrefix(url, prefix) {
-			result = append(result, url)
-		}
-	}
-	return result
-}
-
-func filterNotByPrefix(urls []string, prefix string) []string {
-	if prefix == "" {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		if !strings.HasPrefix(url, prefix) {
-			result = append(result, url)
-		}
-	}
-	return result
-}
-
-func filterByContains(urls []string, value string) []string {
-	if value == "" {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		if strings.Contains(url, value) {
-			result = append(result, url)
-		}
-	}
-	return result
-}
-
-func filterNotByContains(urls []string, value string) []string {
-	if value == "" {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		if !strings.Contains(url, value) {
-			result = append(result, url)
-		}
-	}
-	return result
-}
-
-func filterByRegex(urls []string, pattern string) []string {
-	if pattern == "" {
-		return urls
-	}
-
-	re, err := regexp.Compile(pattern)
-	if err != nil {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		if re.MatchString(url) {
-			result = append(result, url)
-		}
-	}
-	return result
-}
-
-func prependToURLs(urls []string, prefix string, condition string) []string {
-	if prefix == "" {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		switch condition {
-		case "if_relative":
-			if strings.HasPrefix(url, "/") {
-				result = append(result, prefix+url)
-			} else {
-				result = append(result, url)
-			}
-		case "if_protocol_relative":
-			if strings.HasPrefix(url, "//") {
-				result = append(result, prefix+url)
-			} else {
-				result = append(result, url)
-			}
-		default: // "always" or empty
-			result = append(result, prefix+url)
-		}
-	}
-	return result
-}
-
-func appendToURLs(urls []string, suffix string) []string {
-	if suffix == "" {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		result = append(result, url+suffix)
-	}
-	return result
-}
-
-func regexReplaceURLs(urls []string, pattern, replacement string) []string {
-	if pattern == "" {
-		return urls
-	}
-
-	re, err := regexp.Compile(pattern)
-	if err != nil {
-		return urls
-	}
-
-	var result []string
-	for _, url := range urls {
-		result = append(result, re.ReplaceAllString(url, replacement))
-	}
-	return result
-}
-
-func normalizeURLs(urls []string) []string {
-	var result []string
-	for _, url := range urls {
-		// Remove trailing slash
-		url = strings.TrimSuffix(url, "/")
-		// Ensure protocol is lowercase
-		if strings.HasPrefix(url, "HTTP://") {
-			url = "http://" + url[7:]
-		} else if strings.HasPrefix(url, "HTTPS://") {
-			url = "https://" + url[8:]
-		}
-		result = append(result, url)
-	}
-	return result
 }

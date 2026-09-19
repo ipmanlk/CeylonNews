@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cn_widget_min_width">180dp</dimen>
+    <dimen name="cn_widget_min_height">110dp</dimen>
+    <dimen name="cn_widget_padding">12dp</dimen>
+    <dimen name="cn_widget_item_padding">8dp</dimen>
+    <dimen name="cn_widget_divider">1dp</dimen>
+</resources>

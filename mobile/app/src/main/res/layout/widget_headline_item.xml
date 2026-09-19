@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One cached headline: the title over its source and recency. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_item"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/cn_widget_item_padding"
+    android:paddingBottom="@dimen/cn_widget_item_padding">
+
+    <TextView
+        android:id="@+id/widget_item_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@android:color/transparent"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_item_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@android:color/transparent"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/widget_item_divider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/cn_widget_divider"
+        android:background="@android:color/transparent" />
+</LinearLayout>

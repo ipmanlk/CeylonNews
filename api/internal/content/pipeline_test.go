@@ -1,0 +1,228 @@
+package content
+
+import (
+	"strings"
+	"testing"
+
+	"ipmanlk/cnapi/internal/model"
+)
+
+func TestPrepareFillsDerivedFields(t *testing.T) {
+	article := model.ScrapedArticle{
+		Title:              "Heavy rain",
+		URL:                "https://example.com/story",
+		ContentText:        "  Heavy  rain is expected.  ",
+		ContentHTML:        `<div id="content-body"><p>Heavy rain is expected.</p></div>`,
+		ConfiguredLanguage: model.LangEn,
+	}
+
+	prepared, reason := Prepare(article, GateOptions{Disabled: true})
+	if reason != "" {
+		t.Fatalf("unexpected skip: %s", reason)
+	}
+	if prepared.ContentText != "Heavy rain is expected." {
+		t.Errorf("content text was not normalised: %q", prepared.ContentText)
+	}
+	if prepared.Excerpt != "Heavy rain is expected." {
+		t.Errorf("unexpected excerpt: %q", prepared.Excerpt)
+	}
+	if prepared.ContentBlocks == nil || prepared.ContentBlocksVersion == nil {
+		t.Fatalf("blocks were not produced: %v", prepared.ContentBlocks)
+	}
+	if *prepared.ContentBlocksVersion != BlocksVersion {
+		t.Errorf("unexpected block version: %d", *prepared.ContentBlocksVersion)
+	}
+	if prepared.LanguageSource != LanguageSourceDetected {
+		t.Errorf("unexpected language source: %q", prepared.LanguageSource)
+	}
+}
+
+func TestPrepareCleansArticleProjections(t *testing.T) {
+	article := model.ScrapedArticle{
+		Title: "Sri Lanka clash headlines big sports day",
+		URL:   "https://example.com/story",
+		ContentHTML: `<div id="content-body">
+			<h1>Sri Lanka clash headlines big sports day</h1>
+			<p>The article body has enough prose to explain what happened in this story.</p>
+			<p>Read more <a href="https://example.com/story?utm_source=feed&amp;fbclid=tracking">from the publisher</a>.</p>
+			<p class="more-link">Click here to read more</p>
+			<p>Views - {{hitsCtrl.values.hits}}</p>
+			<p>Views - 1234</p>
+			<p>- {{hitsCtrl.values.hits}} views</p>
+			<p>- ..</p>
+			<p>The post <a href="https://example.com/story">Story</a> appeared first on <a href="https://example.com">Example News</a>.</p>
+		</div>`,
+		ConfiguredLanguage: model.LangEn,
+	}
+
+	prepared, reason := Prepare(article, GateOptions{Disabled: true})
+	if reason != "" {
+		t.Fatalf("unexpected skip: %s", reason)
+	}
+
+	if strings.Contains(prepared.ContentHTML, article.Title) {
+		t.Errorf("repeated title was stored in body: %q", prepared.ContentHTML)
+	}
+	for _, unwanted := range []string{"Click here", "hitsCtrl", "1234", "views", "The post", "utm_source", "fbclid"} {
+		if strings.Contains(prepared.ContentHTML, unwanted) || strings.Contains(prepared.ContentText, unwanted) {
+			t.Errorf("unwanted body data %q survived cleanup: html=%q text=%q", unwanted, prepared.ContentHTML, prepared.ContentText)
+		}
+	}
+	if !strings.Contains(prepared.ContentHTML, `href="https://example.com/story"`) {
+		t.Errorf("tracking query was not removed from body link: %q", prepared.ContentHTML)
+	}
+	if prepared.ContentText != "The article body has enough prose to explain what happened in this story. Read more from the publisher ." {
+		t.Errorf("unexpected cleaned body text: %q", prepared.ContentText)
+	}
+}
+
+func TestPrepareCleansPublisherTitleSuffix(t *testing.T) {
+	article := model.ScrapedArticle{
+		Title:              "Storm warning | Sri Lanka Latest News",
+		URL:                "https://example.com/story",
+		ContentText:        "Storm warning is expected across the island.",
+		ContentHTML:        `<div id="content-body"><h1>Storm warning</h1><p>Storm warning is expected across the island.</p></div>`,
+		ConfiguredLanguage: model.LangEn,
+	}
+
+	prepared, reason := Prepare(article, GateOptions{Disabled: true})
+	if reason != "" {
+		t.Fatalf("unexpected skip: %s", reason)
+	}
+	if prepared.Title != "Storm warning" {
+		t.Fatalf("publisher suffix survived title cleanup: %q", prepared.Title)
+	}
+	if strings.Contains(prepared.ContentHTML, "<h1>") {
+		t.Fatalf("lead title was not removed from the body: %q", prepared.ContentHTML)
+	}
+}
+
+func TestCleanTextCleansFallbackBoilerplate(t *testing.T) {
+	text := "The article body ends here.\nViews - 1234\nRead more\nThe post appeared first on Example News."
+	if got := CleanText(text); got != "The article body ends here." {
+		t.Fatalf("fallback text was not cleaned: %q", got)
+	}
+}
+
+func TestPrepareCleansInlineFeedAttribution(t *testing.T) {
+	article := model.ScrapedArticle{
+		Title:              "Article title",
+		URL:                "https://example.com/story",
+		ContentHTML:        `<div id="content-body"><p>The article body ends here. The post appeared first on Example News.</p></div>`,
+		ConfiguredLanguage: model.LangEn,
+	}
+
+	prepared, reason := Prepare(article, GateOptions{Disabled: true})
+	if reason != "" {
+		t.Fatalf("unexpected skip: %s", reason)
+	}
+	if prepared.ContentText != "The article body ends here." {
+		t.Fatalf("inline attribution survived cleanup: %q", prepared.ContentText)
+	}
+}
+
+func TestPrepareRelabelsWhenDetectionMismatches(t *testing.T) {
+	article := model.ScrapedArticle{
+		Title:              "ශ්‍රී ලංකා කාලගුණය",
+		URL:                "https://example.com/story",
+		ContentText:        "ශ්‍රී ලංකාවේ කාලගුණය අද වැසි සහිත වේ. කාලගුණ දෙපාර්තමේන්තුව පවසයි.",
+		ContentHTML:        `<p>ශ්‍රී ලංකාවේ කාලගුණය අද වැසි සහිත වේ.</p>`,
+		ConfiguredLanguage: model.LangEn,
+	}
+
+	prepared, reason := Prepare(article, GateOptions{Disabled: true})
+	if reason != "" {
+		t.Fatalf("unexpected skip: %s", reason)
+	}
+	if prepared.Language != model.LangSi || prepared.LanguageSource != LanguageSourceMismatch {
+		t.Errorf("expected a Sinhala relabel, got %s/%s", prepared.Language, prepared.LanguageSource)
+	}
+}
+
+func TestPrepareAppliesTheQualityGate(t *testing.T) {
+	long := strings.Repeat("word ", 50) + "end."
+	linkHeavy := `<p><a href="https://example.com/a">` + strings.Repeat("buy now ", 40) + `end.</a></p>`
+	noTerminator := strings.Repeat("word ", 50)
+
+	tests := []struct {
+		name     string
+		article  model.ScrapedArticle
+		override *model.QualityGate
+		want     string
+	}{
+		{
+			name: "short body",
+			article: model.ScrapedArticle{
+				URL: "https://example.com/a", ContentText: "Too short.",
+				ContentHTML: "<p>Too short.</p>", ConfiguredLanguage: model.LangEn,
+			},
+			want: "short_text",
+		},
+		{
+			name: "link heavy",
+			article: model.ScrapedArticle{
+				URL: "https://example.com/b", ContentText: long,
+				ContentHTML: linkHeavy, ConfiguredLanguage: model.LangEn,
+			},
+			want: "link_density",
+		},
+		{
+			name: "no sentence",
+			article: model.ScrapedArticle{
+				URL: "https://example.com/c", ContentText: noTerminator,
+				ContentHTML: "<p>" + noTerminator + "</p>", ConfiguredLanguage: model.LangEn,
+			},
+			want: "no_sentence",
+		},
+		{
+			name: "source disables the gate",
+			article: model.ScrapedArticle{
+				URL: "https://example.com/d", ContentText: "Tiny.",
+				ContentHTML: "<p>Tiny.</p>", ConfiguredLanguage: model.LangEn,
+				QualityGate: &model.QualityGate{Disabled: true},
+			},
+			want: "",
+		},
+		{
+			name: "source lowers the length floor",
+			article: model.ScrapedArticle{
+				URL: "https://example.com/e", ContentText: "A short but complete sentence.",
+				ContentHTML: "<p>A short but complete sentence.</p>", ConfiguredLanguage: model.LangEn,
+				QualityGate: &model.QualityGate{MinTextLength: 10},
+			},
+			want: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, reason := Prepare(tt.article, DefaultGateOptions()); reason != tt.want {
+				t.Errorf("Prepare() skip = %q, want %q", reason, tt.want)
+			}
+		})
+	}
+}
+
+func TestProcessorCountsSkipReasons(t *testing.T) {
+	processor := NewProcessor()
+
+	good := model.ScrapedArticle{
+		URL: "https://example.com/good", Title: "Good",
+		ContentText:        strings.Repeat("sentence. ", 30),
+		ContentHTML:        "<p>" + strings.Repeat("sentence. ", 30) + "</p>",
+		ConfiguredLanguage: model.LangEn,
+	}
+	short := model.ScrapedArticle{
+		URL: "https://example.com/short", Title: "Short",
+		ContentText: "Short.", ContentHTML: "<p>Short.</p>", ConfiguredLanguage: model.LangEn,
+	}
+
+	accepted, skipped := processor.Prepare([]model.ScrapedArticle{good, short, short})
+
+	if len(accepted) != 1 {
+		t.Fatalf("expected one accepted article, got %d", len(accepted))
+	}
+	if skipped["short_text"] != 2 {
+		t.Errorf("expected two short_text skips, got %+v", skipped)
+	}
+}

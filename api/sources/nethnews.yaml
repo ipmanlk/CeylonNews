@@ -1,0 +1,26 @@
+id: neth-news
+name: Neth News
+
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://www.nethnews.lk/feed/
+    transformation:
+      replace:
+        - field: body
+          pattern: '(?is)^(\s*(?:<div[^>]*>\s*)?(?:<p[^>]*>\s*)?)Published\s+'
+          replacement: '$1'
+          regex: true
+        - field: body
+          pattern: '(?is)(?:<p[^>]*>\s*)?The post\b.*?\bappeared\s+first\s+on\b.*?(?:</p>|$)'
+          replacement: ""
+          regex: true
+        - field: body
+          pattern: '\{\{[^{}]*\}\}'
+          replacement: ""
+          regex: true
+      normalize:
+        title: [trim, collapse_spaces]
+        body: [trim, collapse_spaces, remove_empty_paragraphs]

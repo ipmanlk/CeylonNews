@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -8,7 +9,7 @@ import (
 	"ipmanlk/cnapi/internal/model"
 )
 
-func TestArticlesStore_Create(t *testing.T) {
+func TestArticleStore_Create(t *testing.T) {
 	tests := []struct {
 		name        string
 		article     model.ScrapedArticle
@@ -48,12 +49,11 @@ func TestArticlesStore_Create(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			db := setupTestDB(t)
-			defer db.Close()
 
-			store := NewArticlesStore(db)
+			store := NewArticleStore(db)
 
 			// Create the article
-			id, err := store.Create(tt.article)
+			id, err := store.Create(context.Background(), tt.article)
 
 			// Check error expectations
 			if tt.wantErr {
@@ -77,7 +77,7 @@ func TestArticlesStore_Create(t *testing.T) {
 			}
 
 			// Retrieve the article and verify it matches
-			stored, err := store.GetByID(id)
+			stored, err := store.GetByID(context.Background(), id)
 			if err != nil {
 				t.Fatalf("GetByID() failed: %v", err)
 			}
@@ -97,15 +97,14 @@ func TestArticlesStore_Create(t *testing.T) {
 	}
 }
 
-func TestArticlesStore_Create_DuplicateURL(t *testing.T) {
+func TestArticleStore_Create_DuplicateURL(t *testing.T) {
 	db := setupTestDB(t)
-	defer db.Close()
 
-	store := NewArticlesStore(db)
+	store := NewArticleStore(db)
 
 	// Create first article
 	article := newTestArticle()
-	id1, err := store.Create(article)
+	id1, err := store.Create(context.Background(), article)
 	if err != nil {
 		t.Fatalf("First Create() failed: %v", err)
 	}
@@ -115,7 +114,7 @@ func TestArticlesStore_Create_DuplicateURL(t *testing.T) {
 	article2.URL = article.URL // Same URL
 	article2.Title = "Different Title"
 
-	id2, err := store.Create(article2)
+	id2, err := store.Create(context.Background(), article2)
 	if err == nil {
 		t.Errorf("Create() with duplicate URL should fail, but got id: %d", id2)
 	}
@@ -125,7 +124,7 @@ func TestArticlesStore_Create_DuplicateURL(t *testing.T) {
 	}
 
 	// Verify first article still exists and unchanged
-	stored, err := store.GetByID(id1)
+	stored, err := store.GetByID(context.Background(), id1)
 	if err != nil {
 		t.Fatalf("GetByID() failed: %v", err)
 	}
@@ -135,23 +134,22 @@ func TestArticlesStore_Create_DuplicateURL(t *testing.T) {
 	}
 }
 
-func TestArticlesStore_Create_Timestamps(t *testing.T) {
+func TestArticleStore_Create_Timestamps(t *testing.T) {
 	db := setupTestDB(t)
-	defer db.Close()
 
-	store := NewArticlesStore(db)
+	store := NewArticleStore(db)
 
-	before := time.Now()
+	before := time.Now().Add(-time.Millisecond)
 	article := newTestArticle()
 
-	id, err := store.Create(article)
+	id, err := store.Create(context.Background(), article)
 	if err != nil {
 		t.Fatalf("Create() failed: %v", err)
 	}
 
-	after := time.Now()
+	after := time.Now().Add(time.Millisecond)
 
-	stored, err := store.GetByID(id)
+	stored, err := store.GetByID(context.Background(), id)
 	if err != nil {
 		t.Fatalf("GetByID() failed: %v", err)
 	}
@@ -172,20 +170,19 @@ func TestArticlesStore_Create_Timestamps(t *testing.T) {
 	}
 }
 
-func TestArticlesStore_GetByID(t *testing.T) {
+func TestArticleStore_GetByID(t *testing.T) {
 	db := setupTestDB(t)
-	defer db.Close()
 
-	store := NewArticlesStore(db)
+	store := NewArticleStore(db)
 
 	t.Run("existing article", func(t *testing.T) {
 		article := newTestArticle()
-		id, err := store.Create(article)
+		id, err := store.Create(context.Background(), article)
 		if err != nil {
 			t.Fatalf("Create() failed: %v", err)
 		}
 
-		stored, err := store.GetByID(id)
+		stored, err := store.GetByID(context.Background(), id)
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -198,7 +195,7 @@ func TestArticlesStore_GetByID(t *testing.T) {
 	})
 
 	t.Run("non-existing article", func(t *testing.T) {
-		stored, err := store.GetByID(99999)
+		stored, err := store.GetByID(context.Background(), 99999)
 		if err != nil {
 			t.Fatalf("GetByID() should not error for non-existing ID: %v", err)
 		}
@@ -209,20 +206,19 @@ func TestArticlesStore_GetByID(t *testing.T) {
 	})
 }
 
-func TestArticlesStore_GetByURL(t *testing.T) {
+func TestArticleStore_GetByURL(t *testing.T) {
 	db := setupTestDB(t)
-	defer db.Close()
 
-	store := NewArticlesStore(db)
+	store := NewArticleStore(db)
 
 	t.Run("existing article", func(t *testing.T) {
 		article := newTestArticle()
-		_, err := store.Create(article)
+		_, err := store.Create(context.Background(), article)
 		if err != nil {
 			t.Fatalf("Create() failed: %v", err)
 		}
 
-		stored, err := store.GetByURL(article.URL)
+		stored, err := store.GetByURL(context.Background(), article.URL)
 		if err != nil {
 			t.Fatalf("GetByURL() failed: %v", err)
 		}
@@ -235,7 +231,7 @@ func TestArticlesStore_GetByURL(t *testing.T) {
 	})
 
 	t.Run("non-existing article", func(t *testing.T) {
-		stored, err := store.GetByURL("https://nonexistent.com/article")
+		stored, err := store.GetByURL(context.Background(), "https://nonexistent.com/article")
 		if err != nil {
 			t.Fatalf("GetByURL() should not error for non-existing URL: %v", err)
 		}
@@ -246,20 +242,19 @@ func TestArticlesStore_GetByURL(t *testing.T) {
 	})
 }
 
-func TestArticlesStore_ExistsByURL(t *testing.T) {
+func TestArticleStore_ExistsByURL(t *testing.T) {
 	db := setupTestDB(t)
-	defer db.Close()
 
-	store := NewArticlesStore(db)
+	store := NewArticleStore(db)
 
 	article := newTestArticle()
-	_, err := store.Create(article)
+	_, err := store.Create(context.Background(), article)
 	if err != nil {
 		t.Fatalf("Create() failed: %v", err)
 	}
 
 	t.Run("existing article", func(t *testing.T) {
-		exists, err := store.ExistsByURL(article.URL)
+		exists, err := store.ExistsByURL(context.Background(), article.URL)
 		if err != nil {
 			t.Fatalf("ExistsByURL() failed: %v", err)
 		}
@@ -270,7 +265,7 @@ func TestArticlesStore_ExistsByURL(t *testing.T) {
 	})
 
 	t.Run("non-existing article", func(t *testing.T) {
-		exists, err := store.ExistsByURL("https://nonexistent.com/article")
+		exists, err := store.ExistsByURL(context.Background(), "https://nonexistent.com/article")
 		if err != nil {
 			t.Fatalf("ExistsByURL() failed: %v", err)
 		}
@@ -281,15 +276,14 @@ func TestArticlesStore_ExistsByURL(t *testing.T) {
 	})
 }
 
-func TestArticlesStore_Upsert(t *testing.T) {
+func TestArticleStore_Upsert(t *testing.T) {
 	t.Run("insert new article", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		article := newTestArticle()
-		id, err := store.Upsert(article)
+		id, err := store.Upsert(context.Background(), article)
 		if err != nil {
 			t.Fatalf("Upsert() failed: %v", err)
 		}
@@ -299,7 +293,7 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		}
 
 		// Verify article was inserted
-		stored, err := store.GetByID(id)
+		stored, err := store.GetByID(context.Background(), id)
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -313,13 +307,12 @@ func TestArticlesStore_Upsert(t *testing.T) {
 
 	t.Run("update existing article", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create initial article
 		original := newTestArticle()
-		id1, err := store.Create(original)
+		id1, err := store.Create(context.Background(), original)
 		if err != nil {
 			t.Fatalf("Create() failed: %v", err)
 		}
@@ -331,12 +324,12 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		updated := newTestArticle()
 		updated.URL = original.URL // Same URL
 		updated.Title = "Updated Title"
-		updated.ContentText = "Updated content with new information"
-		updated.ContentHTML = "<p>Updated content with new information</p>"
+		updated.ContentText = "Updated content with new information that is deliberately longer than the original body text."
+		updated.ContentHTML = "<p>Updated content with new information that is deliberately longer than the original body text.</p>"
 		newImageURL := "https://example.com/new-image.jpg"
 		updated.ImageURL = &newImageURL
 
-		id2, err := store.Upsert(updated)
+		id2, err := store.Upsert(context.Background(), updated)
 		if err != nil {
 			t.Fatalf("Upsert() failed: %v", err)
 		}
@@ -347,7 +340,7 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		}
 
 		// Verify article was updated
-		stored, err := store.GetByID(id1)
+		stored, err := store.GetByID(context.Background(), id1)
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -366,7 +359,7 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		}
 
 		// Verify only one article exists (no duplicate was created)
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -377,18 +370,17 @@ func TestArticlesStore_Upsert(t *testing.T) {
 
 	t.Run("update preserves CreatedAt but updates UpdatedAt", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create initial article
 		original := newTestArticle()
-		id, err := store.Create(original)
+		id, err := store.Create(context.Background(), original)
 		if err != nil {
 			t.Fatalf("Create() failed: %v", err)
 		}
 
-		firstStored, err := store.GetByID(id)
+		firstStored, err := store.GetByID(context.Background(), id)
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -401,12 +393,12 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		updated.URL = original.URL
 		updated.Title = "Updated Title"
 
-		_, err = store.Upsert(updated)
+		_, err = store.Upsert(context.Background(), updated)
 		if err != nil {
 			t.Fatalf("Upsert() failed: %v", err)
 		}
 
-		secondStored, err := store.GetByID(id)
+		secondStored, err := store.GetByID(context.Background(), id)
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -424,28 +416,27 @@ func TestArticlesStore_Upsert(t *testing.T) {
 
 	t.Run("upsert multiple times with same URL", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		article := newTestArticle()
 
 		// First upsert (insert)
-		id1, err := store.Upsert(article)
+		id1, err := store.Upsert(context.Background(), article)
 		if err != nil {
 			t.Fatalf("First Upsert() failed: %v", err)
 		}
 
 		// Second upsert (update)
 		article.Title = "Updated Once"
-		id2, err := store.Upsert(article)
+		id2, err := store.Upsert(context.Background(), article)
 		if err != nil {
 			t.Fatalf("Second Upsert() failed: %v", err)
 		}
 
 		// Third upsert (update again)
 		article.Title = "Updated Twice"
-		id3, err := store.Upsert(article)
+		id3, err := store.Upsert(context.Background(), article)
 		if err != nil {
 			t.Fatalf("Third Upsert() failed: %v", err)
 		}
@@ -456,7 +447,7 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		}
 
 		// Verify only one article exists
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -465,7 +456,7 @@ func TestArticlesStore_Upsert(t *testing.T) {
 		}
 
 		// Verify final title
-		stored, err := store.GetByID(id1)
+		stored, err := store.GetByID(context.Background(), id1)
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -475,15 +466,14 @@ func TestArticlesStore_Upsert(t *testing.T) {
 	})
 }
 
-func TestArticlesStore_BulkCreate(t *testing.T) {
+func TestArticleStore_BulkCreate(t *testing.T) {
 	t.Run("create multiple valid articles", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		articles := newTestArticles(5)
-		ids, err := store.BulkCreate(articles)
+		ids, err := store.BulkCreate(context.Background(), articles)
 		if err != nil {
 			t.Fatalf("BulkCreate() failed: %v", err)
 		}
@@ -498,7 +488,7 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 				t.Errorf("Invalid ID at index %d: %d", i, id)
 			}
 
-			stored, err := store.GetByID(id)
+			stored, err := store.GetByID(context.Background(), id)
 			if err != nil {
 				t.Fatalf("GetByID(%d) failed: %v", id, err)
 			}
@@ -513,11 +503,10 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 
 	t.Run("empty slice", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
-		ids, err := store.BulkCreate([]model.ScrapedArticle{})
+		ids, err := store.BulkCreate(context.Background(), []model.ScrapedArticle{})
 		if err != nil {
 			t.Fatalf("BulkCreate() with empty slice failed: %v", err)
 		}
@@ -529,13 +518,12 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 
 	t.Run("transaction rollback on duplicate URL", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create first article
 		firstArticle := newTestArticle()
-		_, err := store.Create(firstArticle)
+		_, err := store.Create(context.Background(), firstArticle)
 		if err != nil {
 			t.Fatalf("Create() failed: %v", err)
 		}
@@ -544,13 +532,13 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 		articles := newTestArticles(3)
 		articles[1].URL = firstArticle.URL // Duplicate URL in the middle
 
-		ids, err := store.BulkCreate(articles)
+		ids, err := store.BulkCreate(context.Background(), articles)
 		if err == nil {
 			t.Errorf("BulkCreate() should fail with duplicate URL, got ids: %v", ids)
 		}
 
 		// Verify none of the bulk articles were created (transaction rollback)
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -563,12 +551,11 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 
 	t.Run("large batch", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		articles := newTestArticles(100)
-		ids, err := store.BulkCreate(articles)
+		ids, err := store.BulkCreate(context.Background(), articles)
 		if err != nil {
 			t.Fatalf("BulkCreate() with 100 articles failed: %v", err)
 		}
@@ -578,7 +565,7 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 		}
 
 		// Verify count
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -590,9 +577,8 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 
 	t.Run("mixed languages", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		articles := newTestArticles(3, func(i int, a *model.ScrapedArticle) {
 			switch i {
@@ -605,7 +591,7 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 			}
 		})
 
-		ids, err := store.BulkCreate(articles)
+		ids, err := store.BulkCreate(context.Background(), articles)
 		if err != nil {
 			t.Fatalf("BulkCreate() failed: %v", err)
 		}
@@ -616,12 +602,12 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 
 		// Verify languages
 		for i, id := range ids {
-			stored, err := store.GetByID(id)
+			stored, err := store.GetByID(context.Background(), id)
 			if err != nil {
 				t.Fatalf("GetByID(%d) failed: %v", id, err)
 			}
 
-			expectedLang := string(articles[i].Language)
+			expectedLang := articles[i].Language
 			if stored.Language != expectedLang {
 				t.Errorf("Article %d: expected language %s, got %s", i, expectedLang, stored.Language)
 			}
@@ -629,15 +615,14 @@ func TestArticlesStore_BulkCreate(t *testing.T) {
 	})
 }
 
-func TestArticlesStore_BulkUpsert(t *testing.T) {
+func TestArticleStore_BulkUpsert(t *testing.T) {
 	t.Run("insert all new articles", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		articles := newTestArticles(5)
-		ids, err := store.BulkUpsert(articles)
+		ids, err := store.BulkUpsert(context.Background(), articles)
 		if err != nil {
 			t.Fatalf("BulkUpsert() failed: %v", err)
 		}
@@ -647,7 +632,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		}
 
 		// Verify all articles were created
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -659,13 +644,12 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 	t.Run("update all existing articles", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create initial articles
 		original := newTestArticles(3)
-		_, err := store.BulkCreate(original)
+		_, err := store.BulkCreate(context.Background(), original)
 		if err != nil {
 			t.Fatalf("BulkCreate() failed: %v", err)
 		}
@@ -678,11 +662,11 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 			updated[i] = newTestArticle()
 			updated[i].URL = original[i].URL // Keep same URL
 			updated[i].Title = "Updated Title " + string(rune('A'+i))
-			updated[i].ContentText = "Updated content " + string(rune('A'+i))
-			updated[i].ContentHTML = "<p>Updated content " + string(rune('A'+i)) + "</p>"
+			updated[i].ContentText = "Updated content " + string(rune('A'+i)) + " that is deliberately longer than the original body text."
+			updated[i].ContentHTML = "<p>Updated content " + string(rune('A'+i)) + " that is deliberately longer than the original body text.</p>"
 		}
 
-		updatedIDs, err := store.BulkUpsert(updated)
+		updatedIDs, err := store.BulkUpsert(context.Background(), updated)
 		if err != nil {
 			t.Fatalf("BulkUpsert() failed: %v", err)
 		}
@@ -692,7 +676,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		}
 
 		// Verify only 3 articles exist (no duplicates created)
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -703,7 +687,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 		// Verify updates were applied by checking URLs
 		for i, updatedArticle := range updated {
-			stored, err := store.GetByURL(updatedArticle.URL)
+			stored, err := store.GetByURL(context.Background(), updatedArticle.URL)
 			if err != nil {
 				t.Fatalf("GetByURL() failed: %v", err)
 			}
@@ -726,13 +710,12 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 	t.Run("mix of new and existing articles", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create 2 existing articles
 		existing := newTestArticles(2)
-		_, err := store.BulkCreate(existing)
+		_, err := store.BulkCreate(context.Background(), existing)
 		if err != nil {
 			t.Fatalf("BulkCreate() failed: %v", err)
 		}
@@ -747,7 +730,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		articles[2].Title = "Updated Second"
 		// articles[1], [3], [4] are new
 
-		ids, err := store.BulkUpsert(articles)
+		ids, err := store.BulkUpsert(context.Background(), articles)
 		if err != nil {
 			t.Fatalf("BulkUpsert() failed: %v", err)
 		}
@@ -757,7 +740,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		}
 
 		// Verify total count (2 existing + 3 new = 5)
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -767,7 +750,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		}
 
 		// Verify updates were applied by checking URLs
-		stored, err := store.GetByURL(articles[0].URL)
+		stored, err := store.GetByURL(context.Background(), articles[0].URL)
 		if err != nil {
 			t.Fatalf("GetByURL() failed: %v", err)
 		}
@@ -778,7 +761,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 			t.Errorf("First article not updated: got %s", stored.Title)
 		}
 
-		stored, err = store.GetByURL(articles[2].URL)
+		stored, err = store.GetByURL(context.Background(), articles[2].URL)
 		if err != nil {
 			t.Fatalf("GetByURL() failed: %v", err)
 		}
@@ -791,7 +774,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 		// Verify new articles were created
 		for _, idx := range []int{1, 3, 4} {
-			stored, err := store.GetByURL(articles[idx].URL)
+			stored, err := store.GetByURL(context.Background(), articles[idx].URL)
 			if err != nil {
 				t.Fatalf("GetByURL() failed for new article %d: %v", idx, err)
 			}
@@ -803,11 +786,10 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 	t.Run("empty slice", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
-		ids, err := store.BulkUpsert([]model.ScrapedArticle{})
+		ids, err := store.BulkUpsert(context.Background(), []model.ScrapedArticle{})
 		if err != nil {
 			t.Fatalf("BulkUpsert() with empty slice failed: %v", err)
 		}
@@ -819,13 +801,12 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 	t.Run("large batch with mixed operations", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create 50 existing articles
 		existing := newTestArticles(50)
-		_, err := store.BulkCreate(existing)
+		_, err := store.BulkCreate(context.Background(), existing)
 		if err != nil {
 			t.Fatalf("BulkCreate() failed: %v", err)
 		}
@@ -840,7 +821,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		}
 		// articles[50:100] are new
 
-		ids, err := store.BulkUpsert(articles)
+		ids, err := store.BulkUpsert(context.Background(), articles)
 		if err != nil {
 			t.Fatalf("BulkUpsert() with 100 articles failed: %v", err)
 		}
@@ -850,7 +831,7 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 		}
 
 		// Verify total count (50 updated + 50 new = 100 total)
-		count, err := store.Count(model.ArticleFilter{})
+		count, err := store.Count(context.Background(), model.ArticleFilter{})
 		if err != nil {
 			t.Fatalf("Count() failed: %v", err)
 		}
@@ -862,19 +843,18 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 
 	t.Run("verify CreatedAt preserved on update", func(t *testing.T) {
 		db := setupTestDB(t)
-		defer db.Close()
 
-		store := NewArticlesStore(db)
+		store := NewArticleStore(db)
 
 		// Create initial articles
 		original := newTestArticles(2)
-		originalIDs, err := store.BulkCreate(original)
+		originalIDs, err := store.BulkCreate(context.Background(), original)
 		if err != nil {
 			t.Fatalf("BulkCreate() failed: %v", err)
 		}
 
 		// Get original timestamps
-		firstStored, err := store.GetByID(originalIDs[0])
+		firstStored, err := store.GetByID(context.Background(), originalIDs[0])
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}
@@ -888,13 +868,13 @@ func TestArticlesStore_BulkUpsert(t *testing.T) {
 			updated[i].Title = "Updated Title"
 		}
 
-		_, err = store.BulkUpsert(updated)
+		_, err = store.BulkUpsert(context.Background(), updated)
 		if err != nil {
 			t.Fatalf("BulkUpsert() failed: %v", err)
 		}
 
 		// Verify CreatedAt unchanged but UpdatedAt changed
-		secondStored, err := store.GetByID(originalIDs[0])
+		secondStored, err := store.GetByID(context.Background(), originalIDs[0])
 		if err != nil {
 			t.Fatalf("GetByID() failed: %v", err)
 		}

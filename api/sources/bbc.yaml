@@ -1,0 +1,39 @@
+id: bbc
+name: BBC
+
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: html
+      url: https://www.bbc.com/news/topics/cywd23g0gxgt
+      html:
+        link_selectors: [a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/articles/
+          - type: prepend
+            value: https://www.bbc.com
+            condition: if_relative
+
+  - language: si
+    max_items: 5
+    discovery:
+      type: html
+      url: https://www.bbc.com/sinhala/topics/cg7267dz901t
+      html:
+        link_selectors: [a]
+        url_rules:
+          - type: filter_prefix
+            value: https://www.bbc.com/sinhala/articles/
+
+  - language: ta
+    max_items: 5
+    discovery:
+      type: html
+      url: https://www.bbc.com/tamil/topics/cz74k7p3qw7t
+      html:
+        link_selectors: [a]
+        url_rules:
+          - type: filter_prefix
+            value: https://www.bbc.com/tamil/articles/

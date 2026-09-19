@@ -1,0 +1,183 @@
+package xyz.navinda.ceylonnews.ui.search
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.db.SearchResultItem
+import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnCardStandard
+import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
+import xyz.navinda.ceylonnews.designsystem.components.CnText
+import xyz.navinda.ceylonnews.designsystem.components.cnClickable
+import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
+import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
+import xyz.navinda.ceylonnews.ui.common.ArticleImage
+import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.highlightedText
+
+/** The result list: one standard card per row with a retrying footer. */
+@Composable
+internal fun SearchResults(
+    items: LazyPagingItems<SearchResultItem>,
+    actions: SearchActions,
+    headerHeight: Int,
+    modifier: Modifier = Modifier,
+    onOpenMenu: (ArticleEntity) -> Unit,
+    scrollTick: Int = 0,
+    query: String = "",
+    filters: SearchFilterState = SearchFilterState()
+) {
+    val now = remember { System.currentTimeMillis() }
+    val insets = LocalCnInsets.current
+    val listState = rememberLazyListState()
+    val actionsLabel = stringResource(R.string.menu_actions_label)
+    val sourceClickLabel = stringResource(R.string.menu_source_label)
+    LaunchedEffect(scrollTick) {
+        if (scrollTick > 0) listState.animateScrollToItem(0)
+    }
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = headerHeight.dp,
+            bottom = insets.bodyBottom
+        )
+    ) {
+        item(key = "search-title") {
+            CnSectionTitle(
+                text = stringResource(R.string.search_results_title),
+                modifier = Modifier.padding(
+                    horizontal = CnSpacing.containerPadding,
+                    vertical = CnSpacing.md
+                )
+            )
+        }
+        item(key = "search-filters") {
+            SearchFilterRows(
+                filters = filters,
+                onToggleSource = actions.onToggleSource,
+                onClearSources = actions.onClearSources,
+                onSelectLanguage = actions.onSelectLanguage
+            )
+        }
+        items(
+            count = items.itemCount,
+            key = { index -> items.peek(index)?.article?.id ?: "result-$index" },
+            contentType = { "result" }
+        ) { index ->
+            items[index]?.let { result ->
+                SearchResultCard(
+                    result = result,
+                    query = query,
+                    now = now,
+                    onClick = { actions.onOpenArticle(result.article.id) },
+                    actionsLabel = actionsLabel,
+                    onLongPress = { onOpenMenu(result.article) },
+                    sourceClickLabel = sourceClickLabel,
+                    onOpenSource = actions.onOpenSource
+                )
+            }
+        }
+        item(key = "search-footer") {
+            SearchFooter(items.loadState, items::retry)
+        }
+    }
+}
+
+@Composable
+private fun SearchResultCard(
+    result: SearchResultItem,
+    query: String,
+    now: Long,
+    onClick: () -> Unit,
+    actionsLabel: String = "Show actions",
+    onLongPress: (() -> Unit)? = null,
+    sourceClickLabel: String = "Show source feed",
+    onOpenSource: ((String, String) -> Unit)? = null
+) {
+    val article = result.article
+    val recency = Formatters.relativeTime(article.ingestedAt, now)
+    val palette = LocalCnColors.current
+    val excerpt = result.snippet?.takeIf { it.isNotBlank() }?.let { snippet ->
+        highlightedText(
+            text = snippet,
+            query = query,
+            plain = SpanStyle(color = palette.textSecondary),
+            mark = SpanStyle(color = palette.accent, fontWeight = FontWeight.Bold)
+        )
+    } ?: article.excerpt?.let { androidx.compose.ui.text.AnnotatedString(it) }
+    CnCardStandard(
+        title = article.title,
+        source = article.sourceName,
+        meta = recency,
+        onClick = onClick,
+        modifier = Modifier.padding(
+            horizontal = CnSpacing.containerPadding,
+            vertical = CnSpacing.sm
+        ),
+        image = article.imageUrl?.let { url ->
+            { ArticleImage(url, null, Modifier.fillMaxSize()) }
+        },
+        excerpt = article.excerpt,
+        excerptAnnotated = excerpt,
+        onLongClick = onLongPress,
+        onLongClickLabel = actionsLabel,
+        onSourceClick = onOpenSource?.let { open ->
+            { open(article.sourceId, article.sourceName) }
+        },
+        sourceClickLabel = sourceClickLabel
+    )
+}
+
+@Composable
+private fun SearchFooter(loadState: androidx.paging.CombinedLoadStates, onRetry: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        when {
+            loadState.append is LoadState.Loading -> SearchingRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = CnSpacing.lg)
+            )
+
+            loadState.append is LoadState.Error -> Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.md),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CnText(
+                    text = stringResource(R.string.search_error),
+                    style = CnType.textSm,
+                    color = LocalCnColors.current.textSecondary,
+                    modifier = Modifier.weight(1f)
+                )
+                CnText(
+                    text = stringResource(R.string.search_retry),
+                    style = CnType.textSm,
+                    color = LocalCnColors.current.accent,
+                    modifier = Modifier.cnClickable(onClick = onRetry, role = Role.Button)
+                )
+            }
+        }
+    }
+}

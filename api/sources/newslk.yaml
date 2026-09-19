@@ -1,0 +1,69 @@
+id: news-lk
+name: News.lk
+
+languages:
+  - language: en
+    max_items: 2
+    discovery:
+      type: html
+      url: https://news.lk/news/
+      browser: true
+      html:
+        link_selectors: [article.item h2 a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/
+          - type: prepend
+            value: https://news.lk
+            condition: if_relative
+    extraction:
+      browser: true
+    validation:
+      require:
+        - field: body
+          type: min_length
+          value: 200
+
+  - language: si
+    max_items: 2
+    discovery:
+      type: html
+      url: https://sinhala.news.lk/news/
+      browser: true
+      html:
+        link_selectors: [article.item h2 a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/
+          - type: prepend
+            value: https://sinhala.news.lk
+            condition: if_relative
+    extraction:
+      browser: true
+    validation:
+      require:
+        - field: body
+          type: min_length
+          value: 200
+
+  - language: ta
+    max_items: 2
+    discovery:
+      type: html
+      url: https://tamil.news.lk/news/
+      browser: true
+      html:
+        link_selectors: [article.item h2 a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/
+          - type: prepend
+            value: https://tamil.news.lk
+            condition: if_relative
+    extraction:
+      browser: true
+    validation:
+      require:
+        - field: body
+          type: min_length
+          value: 200

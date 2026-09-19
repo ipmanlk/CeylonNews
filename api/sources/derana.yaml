@@ -1,0 +1,21 @@
+id: derana
+name: Derana
+
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://adaderana.lk/rss.xml
+
+  - language: si
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://sinhala.adaderana.lk/rss.php
+
+  - language: ta
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://adaderanatamil.lk/rss.php

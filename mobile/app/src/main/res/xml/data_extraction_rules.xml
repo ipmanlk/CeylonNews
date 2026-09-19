@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The API 31+ backup rules, matching the older rules: keep the database and the
+  stored preferences. The whole database directory is included so the
+  write-ahead log and shared-memory files travel with the database. The list is
+  an allowlist, so every cache directory is left out automatically.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore" />
+    </device-transfer>
+</data-extraction-rules>

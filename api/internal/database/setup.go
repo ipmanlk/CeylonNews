@@ -1,26 +1,14 @@
+// Package database provides schema setup and migration entry points.
 package database
 
 import (
 	"database/sql"
-	"embed"
 
-	_ "github.com/mattn/go-sqlite3"
-	"github.com/pressly/goose/v3"
+	"ipmanlk/cnapi/internal/database/migrations"
+	_ "modernc.org/sqlite"
 )
 
-//go:embed migrations/*.sql
-var migrationsFS embed.FS
-
+// InitializeDatabase runs all embedded goose migrations.
 func InitializeDatabase(db *sql.DB) error {
-	goose.SetBaseFS(migrationsFS)
-
-	if err := goose.SetDialect("sqlite"); err != nil {
-		return err
-	}
-
-	if err := goose.Up(db, "migrations"); err != nil {
-		return err
-	}
-
-	return nil
+	return migrations.Run(db)
 }

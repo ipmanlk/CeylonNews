@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ceylon News</string>
+    <string name="widget_desc">சமீபத்திய தலைப்புச் செய்திகள்</string>
+    <string name="widget_empty">சேமித்த கதைகள் இன்னும் இல்லை</string>
+    <string name="shortcut_search">தேடல்</string>
+    <string name="shortcut_search_long">கட்டுரைகளைத் தேடு</string>
+    <string name="shortcut_saved">சேமித்தவை</string>
+    <string name="shortcut_saved_long">சேமித்த கட்டுரைகள்</string>
+    <string name="shortcut_new_stories">புதிய செய்திகள்</string>
+    <string name="shortcut_new_stories_long">சமீபத்திய செய்திகள்</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_home">முகப்பு</string>
+    <string name="tab_search">தேடல்</string>
+    <string name="tab_saved">சேமித்தவை</string>
+    <string name="tab_settings">அமைப்புகள்</string>
+
+    <!-- Global feedback -->
+    <string name="offline_banner">நீங்கள் இணையத்தில் இல்லை. சேமித்த உள்ளடக்கம் காட்டப்படுகிறது.</string>
+
+    <!-- Language select -->
+    <string name="language_subtitle">இலங்கை செய்திகளுக்கான உங்கள் தினசரி தொகுப்பு</string>
+    <string name="language_footer">பொது ஊடகங்களிலிருந்து உள்ளடக்கம்; அனைத்து உரிமைகளும் அந்தந்த மூலங்களுக்கே.</string>
+    <string name="language_theme">தீம்</string>
+
+    <!-- Home -->
+    <string name="home_continue_reading">தொடர்ந்து படியுங்கள்</string>
+    <plurals name="home_percent_read">
+        <item quantity="one">%d%% வாசிக்கப்பட்டது</item>
+        <item quantity="other">%d%% வாசிக்கப்பட்டது</item>
+    </plurals>
+    <string name="home_more_stories">மேலும் செய்திகள்</string>
+    <string name="home_featured_page">சிறப்புச் செய்தி %1$d / %2$d</string>
+    <string name="home_featured_select">சிறப்புச் செய்தி %dஐக் காட்டு</string>
+    <string name="home_all_caught_up">நீங்கள் முழுமையாகப் புதுப்பித்துவிட்டீர்கள்!</string>
+    <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
+    <string name="home_error_title">செய்தி ஓடையை ஏற்ற முடியவில்லை</string>
+    <string name="home_error_body">உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்</string>
+    <string name="home_try_again">மீண்டும் முயலுங்கள்</string>
+    <string name="home_error_more">மேலும் ஏற்ற முடியவில்லை</string>
+    <string name="home_retry">மீண்டும் முயல்க</string>
+    <string name="home_source_all">அனைத்தும்</string>
+    <string name="home_hide_read">படித்தவற்றை மறை</string>
+    <string name="home_read">படித்தது</string>
+    <string name="home_all_read_title">படிக்காத கதைகள் இல்லை</string>
+    <string name="home_all_read_body">இங்குள்ள அனைத்தும் ஏற்கனவே படிக்கப்பட்டுவிட்டன. முழு ஓடையையும் பார்க்க படித்தவற்றை மறை என்பதை அணைக்கவும்.</string>
+    <string name="home_show_read">படித்த கதைகளைக் காட்டு</string>
+    <string name="ptr_refreshing">புதுப்பிக்கிறது…</string>
+
+    <!-- Relative times and sizes -->
+    <string name="time_just_now">இப்போது</string>
+    <string name="time_minutes_ago">%d நிமி முன்</string>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%d மணி முன்</item>
+        <item quantity="other">%d மணி முன்</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%d நாள் முன்</item>
+        <item quantity="other">%d நாட்கள் முன்</item>
+    </plurals>
+    <string name="cache_size_zero">0 MB</string>
+    <string name="cache_size_value">%1$.2f MB</string>
+    <plurals name="home_new_stories">
+        <item quantity="one">%d புதிய கதை</item>
+        <item quantity="other">%d புதிய கதைகள்</item>
+    </plurals>
+    <plurals name="read_time_minutes">
+        <item quantity="one">%d நிமி வாசிப்பு</item>
+        <item quantity="other">%d நிமி வாசிப்பு</item>
+    </plurals>
+
+    <!-- Article -->
+    <string name="article_loading">கட்டுரை ஏற்றப்படுகிறது…</string>
+    <string name="article_failed">கட்டுரையை ஏற்ற முடியவில்லை</string>
+    <string name="article_unavailable">இந்தக் கட்டுரை இனி இல்லை</string>
+    <string name="article_go_back">பின்செல்</string>
+    <string name="article_retry">மீண்டும் முயலுங்கள்</string>
+    <string name="article_read_original">%s இல் மூலத்தைப் படியுங்கள்</string>
+    <string name="article_related">தொடர்புடைய கதைகள்</string>
+    <string name="article_share">கட்டுரையைப் பகிர்</string>
+    <string name="article_back">பின்</string>
+    <string name="article_save">கட்டுரையைச் சேமி</string>
+    <string name="article_remove_saved">சேமித்தவற்றிலிருந்து நீக்கு</string>
+    <string name="article_copy_link">இணைப்பை நகலெடு</string>
+    <string name="article_open_original">மூலத்தைத் திற</string>
+    <string name="viewer_close">பார்வையை மூடு</string>
+    <string name="viewer_save">படத்தைச் சேமி</string>
+    <string name="viewer_open">படப் பார்வையைத் திற</string>
+    <string name="viewer_place">படம் %1$d / %2$d</string>
+    <string name="toast_link_copied">இணைப்பு நகலெடுக்கப்பட்டது</string>
+    <string name="toast_gallery_saved">படம் கேலரியில் சேமிக்கப்பட்டது</string>
+    <string name="toast_gallery_failed">படத்தைச் சேமிக்க முடியவில்லை</string>
+    <string name="toast_gallery_denied">கேலரி அனுமதி மறுக்கப்பட்டது</string>
+    <string name="article_text_size">எழுத்து அளவு</string>
+    <string name="text_size_preview">செய்தித் தலைப்புகள் நாளை வடிவமைக்கின்றன.</string>
+    <string name="article_listen">கேளுங்கள்</string>
+    <string name="article_pause">இடைநிறுத்து</string>
+    <string name="article_stop">நிறுத்து</string>
+    <string name="toast_listen_no_voice">இந்த மொழிக்குக் குரல் இல்லை</string>
+    <string name="toast_listen_unavailable">கேட்பது இன்னும் தயாராகவில்லை</string>
+    <string name="toast_listen_no_text">கட்டுரை உரை இல்லை</string>
+    <string name="article_added_on">%s இல் சேர்க்கப்பட்டது</string>
+    <string name="play_video">காணொளியை இயக்கு</string>
+    <string name="toast_no_browser">உலாவி இல்லை</string>
+    <string name="toast_nothing_to_share">பகிர எதுவும் இல்லை</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">கட்டுரைகளைத் தேடுங்கள்…</string>
+    <string name="search_label">கட்டுரைகளைத் தேடுங்கள்</string>
+    <string name="search_language_all">அனைத்து மொழிகள்</string>
+    <string name="search_language_en">ஆங்கிலம்</string>
+    <string name="search_language_si">சிங்களம்</string>
+    <string name="search_language_ta">தமிழ்</string>
+    <string name="search_recent_title">சமீபத்திய தேடல்கள்</string>
+    <string name="search_clear">அழி</string>
+    <string name="search_hint">தேட குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்க</string>
+    <string name="search_initial_neutral">இலங்கை செய்தி மூலங்களில் தேட மேலே தட்டச்சு செய்க</string>
+    <string name="search_loading">தேடுகிறது…</string>
+    <string name="search_results_title">தேடல் முடிவுகள்</string>
+    <string name="search_empty">முடிவுகள் இல்லை</string>
+    <string name="search_error">சேவையகத்தை அடைய முடியவில்லை</string>
+    <string name="search_retry">மீண்டும் முயல்க</string>
+    <string name="search_remove_recent">%s-ஐ நீக்கு</string>
+    <string name="search_clear_recent">சமீபத்திய தேடல்களை அழி</string>
+    <plurals name="search_initial_sources">
+        <item quantity="one">மேலே தட்டச்சு செய்து %d உள்ளூர் செய்தி மூலத்தில் தேடுங்கள்</item>
+        <item quantity="other">மேலே தட்டச்சு செய்து %d உள்ளூர் செய்தி மூலங்களில் தேடுங்கள்</item>
+    </plurals>
+
+    <!-- Saved -->
+    <string name="saved_title">சேமித்த கட்டுரைகள்</string>
+    <string name="saved_empty_title">சேமித்த கட்டுரைகள் இன்னும் இல்லை</string>
+    <string name="saved_empty_body">ஒரு கட்டுரையைச் சேமிக்க அதன் புத்தகக் குறி சின்னத்தைத் தட்டவும்</string>
+    <string name="saved_browse">கட்டுரைகளைப் பார்</string>
+    <string name="saved_search_placeholder">சேமித்த கட்டுரைகளைத் தேடுங்கள்…</string>
+    <string name="saved_search_label">சேமித்த கட்டுரைகளைத் தேடுங்கள்</string>
+    <string name="saved_no_match_title">சேமித்தவற்றில் பொருத்தங்கள் இல்லை</string>
+    <string name="saved_no_match_body">வேறு தலைப்பு அல்லது மூலப் பெயரை முயலுங்கள்</string>
+    <string name="saved_clear_search">தேடலை அழி</string>
+    <string name="saved_removed">நீக்கப்பட்டது</string>
+    <string name="saved_undo">செயல்தவிர்</string>
+    <string name="saved_sort">வரிசை</string>
+    <string name="saved_sort_newest">புதிதாகச் சேமித்தவை</string>
+    <string name="saved_sort_oldest">பழைய சேமிப்புகள்</string>
+    <string name="saved_sort_published">புதிதாக வெளியானவை</string>
+    <string name="saved_folders_all">அனைத்தும்</string>
+    <string name="saved_new_folder">புதிய கோப்புறை</string>
+    <string name="saved_create">உருவாக்கு</string>
+    <string name="saved_move_to">நகர்த்து</string>
+    <string name="saved_no_folder">கோப்புறை இல்லை</string>
+    <string name="saved_delete_folder">கோப்புறையை நீக்கு</string>
+    <string name="saved_delete_folder_body">கட்டுரைகள் கோப்புறைக்கு வெளியே சேமிக்கப்பட்டிருக்கும்.</string>
+    <string name="saved_delete">நீக்கு</string>
+    <string name="saved_select_all">அனைத்தையும் தேர்</string>
+    <string name="saved_remove">நீக்கு</string>
+    <string name="saved_move">நகர்த்து</string>
+    <string name="saved_close_selection">தேர்வை மூடு</string>
+    <plurals name="saved_selected">
+        <item quantity="one">%d தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%d தேர்ந்தெடுக்கப்பட்டது</item>
+    </plurals>
+
+    <!-- Card menu -->
+    <string name="menu_save">சேமி</string>
+    <string name="menu_unsave">சேமிப்பை நீக்கு</string>
+    <string name="menu_share">பகிர்</string>
+    <string name="menu_mark_read">படித்ததாகக் குறி</string>
+    <string name="menu_mark_unread">படிக்காததாகக் குறி</string>
+    <string name="menu_actions_label">செயல்களைக் காட்டு</string>
+    <string name="menu_source_label">மூல ஓடையைக் காட்டு</string>
+    <string name="toast_saved">சேமிக்கப்பட்டது</string>
+    <string name="toast_unsaved">சேமித்தவற்றிலிருந்து நீக்கப்பட்டது</string>
+    <string name="toast_marked_read">படித்ததாகக் குறிக்கப்பட்டது</string>
+    <string name="toast_marked_unread">படிக்காததாகக் குறிக்கப்பட்டது</string>
+
+    <!-- Source feed -->
+    <string name="source_feed_empty_title">கதைகள் இன்னும் இல்லை</string>
+    <string name="source_feed_empty_body">இந்த மூலத்தின் புதிய கட்டுரைகள் இங்கே தோன்றும்</string>
+
+    <!-- Read history -->
+    <string name="history_title">வாசிப்பு வரலாறு</string>
+    <string name="history_empty_title">வாசிப்பு வரலாறு இன்னும் இல்லை</string>
+    <string name="history_empty_body">நீங்கள் படிக்கும் கட்டுரைகள் இங்கே தோன்றும்</string>
+    <string name="history_clear_action">வரலாற்றை அழி</string>
+    <string name="history_clear_title">வரலாற்றை அழி</string>
+    <string name="history_clear_message">அனைத்து வாசிப்பு வரலாற்றையும் அழிக்கவா?</string>
+    <string name="history_clear">அழி</string>
+    <string name="history_remove_entry">வரலாற்றிலிருந்து நீக்கு</string>
+
+    <!-- Settings -->
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="settings_preferences">விருப்பங்கள்</string>
+    <string name="settings_theme">தீம்</string>
+    <string name="theme_system">கணினி இயல்பு</string>
+    <string name="theme_light">வெளிச்சம்</string>
+    <string name="theme_dark">இருள்</string>
+    <string name="theme_black">AMOLED கருப்பு</string>
+    <string name="settings_content_language">உள்ளடக்க மொழி</string>
+    <string name="settings_display">தோற்றம்</string>
+    <string name="settings_script_font">எழுத்துரு</string>
+    <string name="settings_article_text_size">கட்டுரை எழுத்து அளவு</string>
+    <string name="settings_feed">செய்தி ஓடை</string>
+    <string name="settings_feed_density">ஓடை அடர்த்தி</string>
+    <string name="settings_hide_read">படித்த கட்டுரைகளை மறை</string>
+    <string name="feed_density_comfortable">வசதியானது</string>
+    <string name="feed_density_compact">சுருக்கமானது</string>
+    <string name="settings_library">நூலகம்</string>
+    <string name="settings_saved_articles">சேமித்த கட்டுரைகள்</string>
+    <string name="settings_read_history">வாசிப்பு வரலாறு</string>
+    <string name="settings_storage">சேமிப்பகம்</string>
+    <string name="settings_cache_size">தற்காலிக நினைவக அளவு</string>
+    <string name="settings_calculating">கணக்கிடுகிறது…</string>
+    <string name="settings_not_available">கிடைக்கவில்லை</string>
+    <string name="settings_cache_note">கட்டுரைகள் சில மணி நேரம் தற்காலிகமாகச் சேமிக்கப்பட்டு பின்னணியில் தானாகப் புதுப்பிக்கப்படும்.</string>
+    <string name="settings_clear_cache">தற்காலிக நினைவகத்தை அழி</string>
+    <string name="settings_clear_cache_message">அனைத்து தற்காலிகத் தரவையும் அழிக்கவா? தொடக்கத்தில் செயலி மெதுவாக இருக்கலாம்.</string>
+    <string name="settings_clear">அழி</string>
+    <string name="settings_about">பற்றி</string>
+    <string name="settings_version">பதிப்பு</string>
+    <string name="settings_developed_by">உருவாக்கியவர்</string>
+    <string name="settings_developed_by_value">Navinda Dissanayake</string>
+    <string name="settings_web">வலை</string>
+    <string name="settings_mail">மின்னஞ்சல்</string>
+    <string name="settings_contact">தொடர்பு</string>
+    <string name="settings_reset">மீட்டமை</string>
+    <string name="settings_reset_title">செயலியை மீட்டமை</string>
+    <string name="settings_reset_message">இது உங்கள் சேமித்த கட்டுரைகள், வாசிப்பு வரலாறு, தற்காலிகத் தரவு மற்றும் அனைத்து அமைப்புகளையும் அழிக்கும்.</string>
+    <string name="settings_reset_confirm">மீட்டமை</string>
+    <string name="settings_licenses">உரிமங்கள்</string>
+    <string name="settings_legal">சட்டம்</string>
+    <string name="settings_text_size_small">சிறியது</string>
+    <string name="settings_text_size_medium">நடுத்தரம்</string>
+    <string name="settings_text_size_large">பெரியது</string>
+    <string name="settings_text_size_extra_large">மிகப் பெரியது</string>
+    <string name="toast_cache_cleared">தற்காலிக நினைவகம் அழிக்கப்பட்டது</string>
+    <string name="toast_cache_failed">தற்காலிக நினைவகத்தை அழிக்க முடியவில்லை</string>
+
+    <!-- Licenses -->
+    <string name="licenses_title">உரிமங்கள்</string>
+</resources>

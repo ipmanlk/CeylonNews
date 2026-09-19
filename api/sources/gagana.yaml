@@ -1,0 +1,17 @@
+id: gagana
+name: Gagana
+
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      type: html
+      url: https://gagana.lk/news/srilanka
+      html:
+        link_selectors: [div.a-item h4 a]
+        url_rules:
+          - type: filter_prefix
+            value: https://gagana.lk/article/
+          - type: prepend
+            value: https://gagana.lk
+            condition: if_relative

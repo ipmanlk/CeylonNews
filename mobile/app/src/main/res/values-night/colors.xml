@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-frame surface in dark mode, matching the dark theme background. -->
+    <color name="window_background">#0A0A0A</color>
+    <!-- Splash surface in dark mode, matching the dark theme background. -->
+    <color name="splash_background">#0A0A0A</color>
+</resources>

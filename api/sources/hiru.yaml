@@ -1,0 +1,44 @@
+id: hiru-news
+name: Hiru News
+
+# YAML anchors for shared config across all languages
+x-discovery-defaults: &discovery-defaults
+  type: html
+  browser: false
+  html:
+    link_selectors: [a.card-featured, a.card-v1]
+    url_rules:
+      - type: filter_prefix
+        value: https://hirunews.lk/
+
+x-extraction-defaults: &extraction-defaults
+  browser: false
+  content:
+    scope_selector: div.article-content.col-lg-8
+    title_selector: h1.head-title
+    prune_selector: .social-links
+
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://www.hirunews.lk
+    extraction:
+      <<: *extraction-defaults
+
+  - language: en
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://www.hirunews.lk/en/
+    extraction:
+      <<: *extraction-defaults
+
+  - language: ta
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://www.hirunews.lk/tm/
+    extraction:
+      <<: *extraction-defaults

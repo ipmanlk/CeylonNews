@@ -1,3 +1,5 @@
+// Package dto defines HTTP request parsing and validation types for
+// pagination, filtering, and search parameters.
 package dto
 
 import (
@@ -5,12 +7,14 @@ import (
 	"net/http"
 	"time"
 
+	"ipmanlk/cnapi/internal/model"
 	"ipmanlk/cnapi/pkg/httpx"
 )
 
 var (
 	ErrInvalidLanguage  = errors.New("language must be one of: en, si, ta")
 	ErrInvalidDateRange = errors.New("start_date must be before end_date")
+	ErrInvalidCursor    = errors.New("before_id must be a positive integer")
 )
 
 // ArticleFilterRequest represents article filtering parameters from HTTP request
@@ -19,11 +23,14 @@ type ArticleFilterRequest struct {
 	SourceIDs []string
 	StartDate *time.Time
 	EndDate   *time.Time
+	// BeforeID is an exclusive cursor: only articles older than this id are
+	// returned, which keeps paging stable while the scraper inserts new rows.
+	BeforeID *int64
 }
 
 func (f *ArticleFilterRequest) Validate() error {
 	for _, lang := range f.Languages {
-		if !isValidLanguage(lang) {
+		if !model.IsValidLanguage(lang) {
 			return ErrInvalidLanguage
 		}
 	}
@@ -32,6 +39,10 @@ func (f *ArticleFilterRequest) Validate() error {
 		if f.StartDate.After(*f.EndDate) {
 			return ErrInvalidDateRange
 		}
+	}
+
+	if f.BeforeID != nil && *f.BeforeID < 1 {
+		return ErrInvalidCursor
 	}
 
 	return nil
@@ -49,11 +60,17 @@ func ParseArticleFilterRequest(r *http.Request) (*ArticleFilterRequest, error) {
 		return nil, err
 	}
 
+	beforeID, err := httpx.ParseQueryInt64Ptr(r, "before_id")
+	if err != nil {
+		return nil, err
+	}
+
 	req := &ArticleFilterRequest{
 		Languages: httpx.ParseQueryStringsFromCSV(r, "languages"),
 		SourceIDs: httpx.ParseQueryStrings(r, "source_ids"),
 		StartDate: startDate,
 		EndDate:   endDate,
+		BeforeID:  beforeID,
 	}
 
 	if err := req.Validate(); err != nil {
@@ -61,8 +78,4 @@ func ParseArticleFilterRequest(r *http.Request) (*ArticleFilterRequest, error) {
 	}
 
 	return req, nil
-}
-
-func isValidLanguage(lang string) bool {
-	return lang == "en" || lang == "si" || lang == "ta"
 }

@@ -1,821 +1,578 @@
-# Source Configuration Specification v2.0
+# Source Configuration Specification
 
-Each source is defined in a `.toml` file that describes a **pipeline** for discovering, extracting, validating, and transforming news articles.
+Each source is defined in a `.yaml` file that describes a pipeline for discovering,
+extracting, validating, and transforming news articles.
+
+## Pipeline Overview
+
+```
+Discovery  →  Extraction  →  Validation  →  Transformation  →  Shared cleanup  →  Content Gate  →  Storage
+```
+
+| Stage | Description |
+|-------|-------------|
+| **Discovery** | Find article URLs via RSS feed parsing or HTML link extraction |
+| **Extraction** | Fetch each article URL and extract structured content (title, body, image, date) |
+| **Validation** | Configurable skip/require rules that filter articles on title or body |
+| **Transformation** | Source-specific text replacement and normalization applied to title and body |
+| **Shared cleanup** | Removes repeated lead titles, publisher widgets, template counters, feed attribution, and tracking link parameters |
+| **Content Gate** | Hardcoded check — articles missing title or body are dropped after cleanup |
+
+---
 
 ## Source Identification
 
-Each source **must** have a unique, stable identifier (`id`) that never changes, separate from the human-readable display name (`name`).
+Each source has a stable kebab-case `id` and a human-readable `name`.
 
-```toml
-id = "daily-mirror"    # Stable identifier (kebab-case, never changes)
-name = "Daily Mirror"  # Display name (can change anytime)
+```yaml
+id: daily-mirror    # Stable identifier (never changes)
+name: Daily Mirror  # Display name (can change anytime)
 ```
 
-### ID Format (Kebab-Case)
-
-The `id` field **must** follow these rules:
+### ID Format Rules
 
 - **Required**: Must be present and non-empty
 - **Start with letter**: Must begin with a lowercase letter (`a-z`)
-- **Allowed characters**: Only lowercase letters (`a-z`), numbers (`0-9`), and hyphens (`-`)
-- **No consecutive hyphens**: `--` is not allowed
-- **No leading/trailing hyphens**: Cannot start or end with a hyphen
-- **Format regex**: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`
+- **Allowed characters**: Lowercase letters, numbers, hyphens
+- **No consecutive hyphens**: `--` not allowed
+- **No leading/trailing hyphens**
+- **Regex**: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`
 
-**Valid examples:**
-- `bbc`
-- `daily-mirror`
-- `hiru-news`
-- `news-lk`
-- `lanka-deepa-123`
-
-**Invalid examples:**
-- `BBC` (uppercase not allowed)
-- `daily_mirror` (underscore not allowed)
-- `hiru--news` (consecutive hyphens)
-- `-hiru` (leading hyphen)
-- `hiru-` (trailing hyphen)
-- `123-news` (must start with letter)
-- `hiru news` (spaces not allowed)
-
-### Validation Behavior
-
-At startup, the system validates all source configurations:
-- Sources with **invalid or missing IDs** are **skipped** with an error log
-- Sources with **duplicate IDs** cause the application to fail startup
-- The `id` is used for all internal references (database, API filters)
-- The `name` is only used for display purposes in API responses
-
-### Migration Notes
-
-When changing a source's display name:
-- **Safe**: Update the `name` field - existing articles will show the new name immediately
-- **Never change**: The `id` field - this would break all existing article references
-
-If you must change an ID, treat it as creating a new source and deprecating the old one.
-
-## Pipeline Stages
-
-```
-1. DISCOVERY      → Find article URLs (from RSS feed or HTML listing)
-2. EXTRACTION     → Extract content fields (title, body, image, date)
-3. VALIDATION     → Check if article meets criteria (skip if fails)
-4. TRANSFORMATION → Clean/modify extracted content
-5. STORAGE        → Save to database
-```
-
-**Key Principles:**
-- Each language is **independently configured** (different URLs, selectors, rules)
-- Validation runs **early** when possible (before full article fetch)
-- URL transformation is **composable** (chain multiple rules)
-- Rules are **explicit** and **self-documenting**
+Valid: `bbc`, `daily-mirror`, `hiru-news`, `news-lk`, `lanka-deepa-123`
 
 ---
 
-## Configuration Structure
+## Languages
 
-### Top Level
+Each source declares one or more language configurations. Supported language codes:
+`en` (English), `si` (Sinhala), `ta` (Tamil).
 
-```toml
-name = "Source Name"
-
-# Optional: Shared configuration template
-[shared.discovery]
-# ... discovery config
-
-[shared.extraction]
-# ... extraction config
-
-# Per-language configurations
-[[languages]]
-language = "en"
-max_items = 5
-shared = "default"  # optional: reference shared config
-
-[languages.discovery]
-# ... overrides/extends shared config
+```yaml
+languages:
+  - language: si
+    max_items: 5
+    discovery: ...
+    extraction: ...
+    validation: ...
+    transformation: ...
 ```
 
-### Language Configuration
-
-Each `[[languages]]` block defines a complete pipeline for one language.
-
-```toml
-[[languages]]
-language = "en"  # "en", "si", or "ta"
-max_items = 5     # Maximum articles to scrape per run
-shared = "default"  # Optional: inherit from [shared.<name>]
-```
+`max_items` caps the number of articles produced per scrape pass.
 
 ---
 
-## 1. Discovery Phase
+## Discovery
 
-**Purpose:** Find article URLs to scrape
+Two discovery types: `rss` (parse a feed) or `html` (extract links from a page).
 
 ### RSS Discovery
 
-```toml
-[languages.discovery]
-type = "rss"
-url = "https://example.com/feed.xml"
-browser = false  # Use headless browser if feed requires JS
+```yaml
+discovery:
+  type: rss
+  url: https://example.com/feed.xml
+  browser: false   # optional, use headless browser to fetch feed
 ```
 
 ### HTML Discovery
 
-```toml
-[languages.discovery]
-type = "html"
-url = "https://example.com/news"
-browser = false
-
-# Link selectors (object format - one per entry)
-[[languages.discovery.html.link_selectors]]
-link = "a.article-link"
-
-[[languages.discovery.html.link_selectors]]
-link = "div.news a"
-
-# With title extraction for early validation:
-[[languages.discovery.html.link_selectors]]
-link = "h2 a"
-title = "parent:h2"  # Extract title from parent h2 element
-
-[[languages.discovery.html.link_selectors]]
-link = ".card a"
-title = "sibling:h3"  # Extract title from sibling h3 element
-
-# URL transformation pipeline (executed in order)
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "/news/"
-match_policy = "any"  # "any" or "all" (default: "any")
-
-[[languages.discovery.html.url_rules]]
-type = "prepend"
-value = "https://example.com"
-condition = "if_relative"  # "if_relative", "if_protocol_relative", "always"
+```yaml
+discovery:
+  type: html
+  url: https://example.com/news/
+  browser: false
+  html:
+    link_selectors: [a.card, a.article-link]
+    url_rules:
+      - type: filter_prefix
+        value: /news/
 ```
 
-#### Link Selectors
+| Field | Description |
+|-------|-------------|
+| `link_selectors` | CSS selectors to find article links (required for `html` type) |
+| `url_rules` | Filter and transform discovered URLs (optional) |
 
-All link selectors use the object format:
+#### URL Rules
 
-```toml
-[[languages.discovery.html.link_selectors]]
-link = "h2 a"
-title = "parent:h2"  # Optional: enables early validation
-```
+Rules apply in order: **filter** rules first, then **transform** rules.
 
-**Title selector prefixes:**
-- `"self"` or `"."`: Title is the link text itself
-- `"parent:<selector>"`: Title is found in the parent element matching `<selector>`
-- `"sibling:<selector>"`: Title is found in a sibling element matching `<selector>`
-- `"container:<container_selector> <title_selector>"`: Title is found by `<title_selector>` within the closest `<container_selector>`
+| Type | Kind | Description |
+|------|------|-------------|
+| `filter_prefix` | filter | Keep URLs starting with `value` |
+| `filter_not_prefix` | filter | Drop URLs starting with `value` |
+| `filter_contains` | filter | Keep URLs containing `value` |
+| `filter_not_contains` | filter | Drop URLs containing `value` |
+| `filter_regex` | filter | Keep URLs matching regex `value` |
+| `prepend` | transform | Prepend `value` to each URL |
+| `append` | transform | Append `value` to each URL |
+| `regex_replace` | transform | Replace `pattern` with `replacement` |
+| `normalize` | transform | Lowercase protocol, strip trailing slash |
 
-**Examples:**
-```toml
-# Title is the link text itself
-[[languages.discovery.html.link_selectors]]
-link = "h2 a"
-title = "self"
-
-# Title is in the parent h2 element
-[[languages.discovery.html.link_selectors]]
-link = "h2 a"
-title = "parent:h2"
-
-# Title is in a sibling element
-[[languages.discovery.html.link_selectors]]
-link = ".card a.read-more"
-title = "sibling:h3"
-
-# Title is in a specific container (find closest article, then h2 within it)
-[[languages.discovery.html.link_selectors]]
-link = "article.item a"
-title = "container:article.item h2"
-```
-
-#### URL Rule Types
-
-**Filtering Rules** (remove URLs):
-- `filter_prefix`: Keep URLs starting with value
-- `filter_not_prefix`: Remove URLs starting with value
-- `filter_contains`: Keep URLs containing value
-- `filter_not_contains`: Remove URLs containing value
-- `filter_regex`: Keep URLs matching pattern
-
-**Filter Match Policy** (for multiple filters of same type):
-- `match_policy = "any"` (default): Keep URL if it matches ANY rule of this type (OR logic)
-- `match_policy = "all"`: Keep URL only if it matches ALL rules of this type (AND logic)
-
-**Transformation Rules** (modify URLs):
-- `prepend`: Add value to start
-  - `condition = "if_relative"`: Only if starts with `/`
-  - `condition = "if_protocol_relative"`: Only if starts with `//`
-  - `condition = "always"`: Always prepend
-- `append`: Add value to end
-- `regex_replace`: Replace `pattern` with `replacement`
-- `normalize`: Standard cleanup (lowercase protocol, remove trailing slash, etc.)
-
-**Execution Order:** URL rules execute in two phases:
-1. **Filtering phase**: All filtering rules execute first, grouped by type with `match_policy` applied within each group
-2. **Transformation phase**: Transformation rules execute sequentially in definition order
-
-This means all filters run before any transformations, regardless of their order in the config file.
+`prepend` supports an optional `condition` field: `if_relative` (prepend only URLs
+starting with `/`), `if_protocol_relative` (only `//`), or `always` (default).
 
 ---
 
-## 2. Extraction Phase
+## Crawler Politeness
 
-**Purpose:** Extract article content from URL
+Every source is crawled as `CeylonNewsBot/1.0 (+<contact URL>)`, and requests to
+one host are capped and spaced. Set the contact URL with
+`FETCHER_CRAWLER_CONTACT_URL`.
 
-```toml
-[languages.extraction]
-browser = false  # Use headless browser if article requires JS
+robots.txt is fetched once per host per day and honoured for discovery and
+article fetches. `Crawl-delay` is respected when present. A source whose feed is
+disallowed is reported in `source_health.disabled_reason` and backs off; a source
+whose feed is allowed but whose article pages are disallowed falls back to the
+content inside the feed.
 
-[languages.extraction.content]
-# Option A: Scope trafilatura to specific element
-scope_selector = ".article-content"
+A source owner can override the rules:
 
-# Option B: Override individual field extraction
-title_selector = "h1.headline"
-body_selector = ".article-body"
-image_selector = "img.featured-image"
-date_selector = "time[datetime]"
-
-# Option C: Remove unwanted HTML elements before extraction
-prune_selector = ".advertisement, .social-share, aside.related-articles"
-
-# If no selectors specified, trafilatura auto-extracts from full page
+```yaml
+robots:
+  disabled: true        # crawl even when robots.txt disallows (only with permission)
+  crawl_delay: 2s       # override the robots.txt Crawl-delay
 ```
-
-**Field Priority:**
-
-The extraction system uses the following approach:
-
-1. **Individual field selectors** (`title_selector`, `image_selector`, `date_selector`) extract those specific fields directly from the HTML using CSS selectors
-2. **Content extraction** uses either:
-   - `scope_selector`: Trafilatura extracts content within this element only
-   - `body_selector`: Direct extraction from this element
-   - Or full page extraction if neither is specified
-3. **Pruning**: If `prune_selector` is specified, matching elements are removed before content extraction
-4. **RSS precedence**: For RSS discovery, title and date from the feed item take precedence over extracted values
-
-These approaches can be combined. For example, you can use `title_selector` to extract the title directly while using `scope_selector` for the body content.
 
 ---
 
-## 3. Validation Phase
+## Extraction
 
-**Purpose:** Filter out unwanted articles
+Controls how article content is fetched from each discovered URL.
 
-**Timing:**
-- If title extracted during Discovery → validate immediately, skip full fetch if fails
-- Otherwise → validate after Extraction
-
-```toml
-[languages.validation]
-
-# Skip article if ANY rule matches
-[[languages.validation.skip]]
-field = "title"       # "title", "body", "any"
-type = "contains"
-value = "Error"
-case_sensitive = false
-
-[[languages.validation.skip]]
-field = "body"
-type = "regex"
-pattern = "paywall|subscription required"
-case_sensitive = false
-
-# Article must pass ALL require rules
-[[languages.validation.require]]
-field = "title"
-type = "min_length"
-value = 10
-
-[[languages.validation.require]]
-field = "body"
-type = "not_contains"
-value = "advertisement"
-case_sensitive = false
+```yaml
+extraction:
+  browser: false           # use headless browser for JS-rendered content
+  content:
+    scope_selector: div.article-body   # restrict extraction to this container
+    title_selector: h1.head-title      # extract title separately
+    prune_selector: .social-links      # remove elements before extraction
 ```
 
-### Validation Rule Types
-
-**Skip Rules** (any match → discard article):
-- `contains`: Field contains substring
-- `not_contains`: Field does not contain substring
-- `regex`: Field matches regex pattern
-- `equals`: Field exactly equals value
-- `not_equals`: Field does not equal value
-- `min_length`: Field length must be at least value (≥)
-- `max_length`: Field length must be at most value (≤)
-
-**Require Rules** (all must pass → keep article):
-Same types as skip rules, but all must be true.
-
-**Field Options:**
-- `title`: Check only title field
-- `body`: Check only body content
-- `any`: Check if pattern appears in either title or body
+When `scope_selector` is set, extraction is scoped to that container using
+trafilatura. `prune_selector` removes unwanted elements within the scope.
 
 ---
 
-## 4. Transformation Phase
+## Validation
 
-**Purpose:** Clean and normalize extracted content
+Configurable rules that decide whether to keep or skip an article.
 
-```toml
-[languages.transformation]
+### Skip Rules
 
-# Text replacement rules
-[[languages.transformation.replace]]
-field = "title"  # "title" or "body"
-pattern = " - Breaking News.*$"
-replacement = ""
-regex = false
-case_sensitive = false
+If **any** skip rule matches, the article is dropped.
 
-[[languages.transformation.replace]]
-field = "body"
-pattern = "<div class=\"ad\">.*?</div>"
-replacement = ""
-regex = true
-
-# Standard normalization operations
-[languages.transformation.normalize]
-title = ["trim", "collapse_spaces"]
-body = ["trim", "collapse_spaces", "remove_empty_paragraphs"]
+```yaml
+validation:
+  skip:
+    - field: title
+      type: contains
+      value: "An Error Was"
+      case_sensitive: false
 ```
 
-### Transformation Options
+### Require Rules
 
-**Replace Rules:**
-- `field`: "title" or "body"
-- `pattern`: Text to find (string or regex if `regex = true`)
-- `replacement`: Text to replace with
-- `regex`: Treat pattern as regex (default: false)
-- `case_sensitive`: Case-sensitive matching (default: false)
+**All** require rules must pass, otherwise the article is dropped.
 
-**Normalize Operations:**
-- `trim`: Remove leading/trailing whitespace
-- `collapse_spaces`: Convert multiple spaces to single space
-- `collapse_newlines`: Convert multiple newlines to single newline
-- `remove_empty_paragraphs`: Remove `<p></p>` or `<p> </p>`
-- `decode_html_entities`: Convert `&amp;` → `&`, etc.
+```yaml
+validation:
+  require:
+    - field: body
+      type: min_length
+      value: 200
+```
+
+### Rule Types
+
+| Type | Description |
+|------|-------------|
+| `contains` | Pass if field contains `value` |
+| `not_contains` | Pass if field does NOT contain `value` |
+| `regex` | Pass if field matches `pattern` |
+| `equals` | Pass if field equals `value` |
+| `not_equals` | Pass if field does NOT equal `value` |
+| `min_length` | Pass if field length >= `value` (parsed as int) |
+| `max_length` | Pass if field length <= `value` (parsed as int) |
+
+### Field Values
+
+- `title` — check the article title
+- `body` — check the article body text
+- `any` — check both (pass if either matches)
 
 ---
 
-## Shared Configuration
+## Transformation
 
-For sources where multiple languages use similar config:
+Modifications applied to article content after validation.
 
-```toml
-name = "Example Source"
+### Replace Rules
 
-# Define reusable templates
-[shared.discovery.default]
-type = "html"
-browser = false
-
-[[shared.discovery.default.html.link_selectors]]
-link = "a.article-link"
-
-[[shared.discovery.default.html.url_rules]]
-type = "filter_prefix"
-value = "/news/"
-
-# Use in languages
-[[languages]]
-language = "en"
-max_items = 5
-shared = "default"  # Inherits from [shared.discovery.default]
-
-[languages.discovery]
-url = "https://example.com/en/news"  # Override specific fields
-
-[[languages]]
-language = "si"
-max_items = 5
-shared = "default"
-
-[languages.discovery]
-url = "https://example.com/si/news"  # Only URL differs
+```yaml
+transformation:
+  replace:
+    - field: title
+      pattern: " - Breaking News"
+      replacement: ""
+      case_sensitive: false
+    - field: body
+      pattern: "^Published "
+      replacement: ""
+      regex: true
 ```
 
-**Inheritance Rules:**
-- Fields in `[languages.*]` override shared config
-- Arrays are **replaced**, not merged (except `url_rules` which is **appended** to shared rules)
-- Nested objects are **deep merged**
+| Field | Description |
+|-------|-------------|
+| `field` | `title` or `body` |
+| `pattern` | String to find |
+| `replacement` | Replacement text (empty string to remove) |
+| `regex` | If `true`, treat `pattern` as a regular expression |
+| `case_sensitive` | If `false`, match case-insensitively |
+
+### Normalize Operations
+
+Applied in order after replacements.
+
+```yaml
+transformation:
+  normalize:
+    title: [trim, collapse_spaces]
+    body: [trim, collapse_spaces, collapse_newlines]
+```
+
+| Op | Description |
+|----|-------------|
+| `trim` | `strings.TrimSpace` |
+| `collapse_spaces` | Replace multiple spaces with one |
+| `collapse_newlines` | Replace 3+ newlines with 2 |
+| `remove_empty_paragraphs` | Remove `<p></p>` and `<p> </p>` |
+| `decode_html_entities` | `html.UnescapeString` |
+
+---
+
+### Shared Stored-Content Cleanup
+
+After source transformations, the ingest pipeline applies the same cleanup to
+every source before deriving the stored projections. It:
+
+- removes publisher labels appended to titles and a repeated first body heading;
+- removes share, related, comment, advertising, newsletter, and view-counter
+  widgets when they are present in the extracted fragment;
+- removes feed attribution such as `The post ... appeared first on ...` and
+  template expressions such as `{{hitsCtrl.values.hits}}`;
+- strips known tracking parameters and fragments from body links; and
+- derives `content_text`, `excerpt`, and structured blocks from the cleaned HTML
+  so the API projections agree.
+
+Source YAML remains the right place for provider-specific prefixes, labels, and
+selectors. The shared cleanup is deliberately conservative and runs for
+sources without custom rules as well.
+
+---
+
+## YAML Anchors for Shared Config
+
+When multiple languages share the same discovery or extraction settings, use YAML
+anchors (`&`) and aliases (`<<: *`) to avoid repetition.
+
+```yaml
+x-discovery-defaults: &discovery-defaults
+  type: html
+  browser: false
+  html:
+    link_selectors: [a.card-featured, a.card-v1]
+    url_rules:
+      - type: filter_prefix
+        value: https://example.com/
+
+x-extraction-defaults: &extraction-defaults
+  browser: false
+  content:
+    scope_selector: div.article-content
+    title_selector: h1.head-title
+    prune_selector: .social-links
+
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://example.com/si/
+    extraction:
+      <<: *extraction-defaults
+  - language: en
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://example.com/en/
+    extraction:
+      <<: *extraction-defaults
+```
+
+---
+
+## Load-Time Validation
+
+When a source YAML is loaded, every field is validated and **all** errors are
+returned at once (not just the first one). Checks include:
+
+- Source ID is valid kebab-case
+- Name is non-empty
+- At least one language defined
+- No duplicate language codes
+- Language code is one of `en`, `si`, `ta`
+- Discovery type is `rss` or `html`
+- Discovery URL is non-empty
+- `link_selectors` present when type is `html`
+- `max_items > 0`
+- URL rule types are known
+- Regex patterns in `filter_regex` and `regex_replace` compile
+- Validation rule types and fields are known
+- Regex patterns in validation compile
+- Replace regex patterns compile
+- Normalize operations are known
+- Duplicate source IDs across files are reported
+
+Invalid configs are skipped with a warning; the loader continues with valid sources.
 
 ---
 
 ## Complete Examples
 
-### Example 1: Simple RSS Source
+### Simple RSS (lankadeepa)
 
-```toml
-name = "Lankadeepa"
+```yaml
+id: lankadeepa
+name: Lankadeepa
 
-[[languages]]
-language = "si"
-max_items = 5
-
-[languages.discovery]
-type = "rss"
-url = "https://www.lankadeepa.lk/rss/latest_news/1"
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://www.lankadeepa.lk/rss/latest_news/1
+    transformation:
+      replace:
+        - field: body
+          pattern: '^\([^)]+\) '
+          replacement: ""
+          regex: true
 ```
 
-### Example 2: RSS with Validation & Transformation
+### RSS with Validation + Transformation (dailymirror)
 
-```toml
-name = "Daily Mirror"
+```yaml
+id: daily-mirror
+name: Daily Mirror
 
-[[languages]]
-language = "en"
-max_items = 5
-
-[languages.discovery]
-type = "rss"
-url = "https://www.dailymirror.lk/rss/todays_headlines/419"
-
-[languages.extraction]
-browser = true
-
-[languages.validation]
-[[languages.validation.skip]]
-field = "title"
-type = "contains"
-value = "An Error Was"
-case_sensitive = false
-
-[languages.transformation]
-[[languages.transformation.replace]]
-field = "title"
-pattern = " - Breaking News | Daily Mirror"
-replacement = ""
-case_sensitive = false
-
-[languages.transformation.normalize]
-title = ["trim", "collapse_spaces"]
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://www.dailymirror.lk/rss/todays_headlines/419
+    extraction:
+      browser: true
+    validation:
+      skip:
+        - field: title
+          type: contains
+          value: "An Error Was"
+          case_sensitive: false
+    transformation:
+      replace:
+        - field: title
+          pattern: " - Breaking News | Daily Mirror"
+          replacement: ""
+          case_sensitive: false
+      normalize:
+        title: [trim, collapse_spaces]
 ```
 
-### Example 3: HTML with Different URL Rules per Language
+### RSS with Extraction Selectors (mawrata)
 
-```toml
-name = "BBC"
+```yaml
+id: mawrata
+name: Mawrata
 
-[[languages]]
-language = "en"
-max_items = 5
-
-[languages.discovery]
-type = "html"
-url = "https://www.bbc.com/news/topics/cywd23g0gxgt"
-
-[[languages.discovery.html.link_selectors]]
-link = "a"
-
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "/news/articles/"
-
-[[languages.discovery.html.url_rules]]
-type = "prepend"
-value = "https://www.bbc.com"
-condition = "if_relative"
-
-[[languages]]
-language = "si"
-max_items = 5
-
-[languages.discovery]
-type = "html"
-url = "https://www.bbc.com/sinhala/topics/cg7267dz901t"
-
-[[languages.discovery.html.link_selectors]]
-link = "a"
-
-# Different filter - absolute URL
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "https://www.bbc.com/sinhala/articles/"
-
-[[languages]]
-language = "ta"
-max_items = 5
-
-[languages.discovery]
-type = "html"
-url = "https://www.bbc.com/tamil/topics/cz74k7p3qw7t"
-
-[[languages.discovery.html.link_selectors]]
-link = "a"
-
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "https://www.bbc.com/tamil/articles/"
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://mawratanews.lk/feed/
+    extraction:
+      content:
+        scope_selector: .jeg_inner_content
+        prune_selector: .jeg_sharelist
+  - language: si
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://sinhala.mawratanews.lk/feed/
+    extraction:
+      content:
+        scope_selector: .jeg_inner_content
+        prune_selector: .jeg_sharelist
 ```
 
-### Example 4: Complex Multi-Stage with Shared Config
+### HTML Discovery with URL Rules (bbc)
 
-```toml
-name = "Hiru News"
+```yaml
+id: bbc
+name: BBC
 
-# Shared config for all languages
-[shared.discovery.default]
-type = "html"
-browser = false
-
-[[shared.discovery.default.html.link_selectors]]
-link = "a.card-featured"
-
-[[shared.discovery.default.html.link_selectors]]
-link = "a.card-v1"
-
-[[shared.discovery.default.html.url_rules]]
-type = "filter_prefix"
-value = "https://hirunews.lk/"
-
-[[languages]]
-language = "si"
-max_items = 5
-shared = "default"
-
-[languages.discovery]
-url = "https://www.hirunews.lk"
-
-[[languages]]
-language = "en"
-max_items = 5
-shared = "default"
-
-[languages.discovery]
-url = "https://www.hirunews.lk/en/"
-
-[[languages]]
-language = "ta"
-max_items = 5
-shared = "default"
-
-[languages.discovery]
-url = "https://www.hirunews.lk/tm/"
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: html
+      url: https://www.bbc.com/news/topics/cywd23g0gxgt
+      html:
+        link_selectors: [a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/articles/
+          - type: prepend
+            value: https://www.bbc.com
+            condition: if_relative
+  - language: si
+    max_items: 5
+    discovery:
+      type: html
+      url: https://www.bbc.com/sinhala/topics/cg7267dz901t
+      html:
+        link_selectors: [a]
+        url_rules:
+          - type: filter_prefix
+            value: https://www.bbc.com/sinhala/articles/
+  - language: ta
+    max_items: 5
+    discovery:
+      type: html
+      url: https://www.bbc.com/tamil/topics/cz74k7p3qw7t
+      html:
+        link_selectors: [a]
+        url_rules:
+          - type: filter_prefix
+            value: https://www.bbc.com/tamil/articles/
 ```
 
-### Example 5: Different Extraction per Language with Early Validation
+### HTML with Browser Extraction (newslk)
 
-```toml
-name = "News.lk"
+```yaml
+id: news-lk
+name: News.lk
 
-[[languages]]
-language = "en"
-max_items = 2
-
-[languages.discovery]
-type = "html"
-url = "https://news.lk/news/"
-browser = true
-
-# Link selector with title extraction for early validation
-[[languages.discovery.html.link_selectors]]
-link = "article.item h2 a"
-title = "parent:h2"
-
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "/news/"
-
-[[languages.discovery.html.url_rules]]
-type = "prepend"
-value = "https://news.lk"
-condition = "if_relative"
-
-[languages.extraction]
-browser = true
-
-[languages.extraction.content]
-scope_selector = ".article-main-en"  # English-specific structure
-
-[languages.validation]
-[[languages.validation.skip]]
-field = "title"
-type = "contains"
-value = "Premium Members Only"
-
-[[languages.validation.require]]
-field = "body"
-type = "min_length"
-value = 200
-
-[[languages]]
-language = "si"
-max_items = 2
-
-[languages.discovery]
-type = "html"
-url = "https://sinhala.news.lk/news/"
-browser = true
-
-# No title extraction for this language
-[[languages.discovery.html.link_selectors]]
-link = "article.item h2 a"
-
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "/news/"
-
-[[languages.discovery.html.url_rules]]
-type = "prepend"
-value = "https://sinhala.news.lk"
-condition = "if_relative"
-
-[languages.extraction]
-browser = true
-
-[languages.extraction.content]
-scope_selector = ".article-main-si"  # Sinhala-specific structure (different!)
-
-[languages.validation]
-[[languages.validation.require]]
-field = "body"
-type = "min_length"
-value = 200
+languages:
+  - language: en
+    max_items: 2
+    discovery:
+      type: html
+      url: https://news.lk/news/
+      browser: true
+      html:
+        link_selectors: [article.item h2 a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/
+          - type: prepend
+            value: https://news.lk
+            condition: if_relative
+    extraction:
+      browser: true
+    validation:
+      require:
+        - field: body
+          type: min_length
+          value: 200
+  - language: si
+    max_items: 2
+    discovery:
+      type: html
+      url: https://sinhala.news.lk/news/
+      browser: true
+      html:
+        link_selectors: [article.item h2 a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/
+          - type: prepend
+            value: https://sinhala.news.lk
+            condition: if_relative
+    extraction:
+      browser: true
+    validation:
+      require:
+        - field: body
+          type: min_length
+          value: 200
+  - language: ta
+    max_items: 2
+    discovery:
+      type: html
+      url: https://tamil.news.lk/news/
+      browser: true
+      html:
+        link_selectors: [article.item h2 a]
+        url_rules:
+          - type: filter_prefix
+            value: /news/
+          - type: prepend
+            value: https://tamil.news.lk
+            condition: if_relative
+    extraction:
+      browser: true
+    validation:
+      require:
+        - field: body
+          type: min_length
+          value: 200
 ```
 
-### Example 6: Remove Unwanted Content with Prune Selector
+### Multi-Language with YAML Anchors (hiru)
 
-```toml
-name = "Daily Mirror"
+```yaml
+id: hiru-news
+name: Hiru News
 
-[[languages]]
-language = "en"
-max_items = 5
+x-discovery-defaults: &discovery-defaults
+  type: html
+  browser: false
+  html:
+    link_selectors: [a.card-featured, a.card-v1]
+    url_rules:
+      - type: filter_prefix
+        value: https://hirunews.lk/
 
-[languages.discovery]
-type = "rss"
-url = "https://www.dailymirror.lk/rss/todays_headlines/419"
+x-extraction-defaults: &extraction-defaults
+  browser: false
+  content:
+    scope_selector: div.article-content.col-lg-8
+    title_selector: h1.head-title
+    prune_selector: .social-links
 
-[languages.extraction]
-browser = true
-
-[languages.extraction.content]
-# Remove ads, social widgets, and related articles before content extraction
-prune_selector = ".advertisement, .social-share-buttons, aside.related-articles, .newsletter-signup"
-
-[languages.validation]
-[[languages.validation.skip]]
-field = "title"
-type = "contains"
-value = "An Error Was"
-case_sensitive = false
-```
-
----
-
-## Migration Guide
-
-### Breaking Changes from v1
-
-1. **`[title_transform]` removed** → Use `[languages.validation]` and `[languages.transformation]`
-2. **`[languages.listing]` renamed** → Now `[languages.discovery]`
-3. **`[languages.article]` renamed** → Now `[languages.extraction]`
-4. **`url_prefix` + `base_url` removed** → Use `[languages.discovery.html.url_rules]`
-5. **`selector` in article** → Now `[languages.extraction.content.scope_selector]`
-
-### Conversion Example
-
-**Old (v1):**
-```toml
-[title_transform]
-skip = [{ contains = "Error", case_sensitive = false }]
-replace = [{ pattern = " - News", with = "", case_sensitive = false }]
-
-[[languages]]
-language = "en"
-max_items = 5
-
-[languages.listing]
-type = "html"
-url = "https://example.com"
-selectors = ["a.link"]
-url_prefix = "/news/"
-base_url = "https://example.com"
-
-[languages.article]
-browser = true
-selector = ".content"
-```
-
-**New (v2):**
-```toml
-[[languages]]
-language = "en"
-max_items = 5
-
-[languages.discovery]
-type = "html"
-url = "https://example.com"
-
-[languages.discovery.html]
-link_selectors = ["a.link"]
-
-[[languages.discovery.html.url_rules]]
-type = "filter_prefix"
-value = "/news/"
-
-[[languages.discovery.html.url_rules]]
-type = "prepend"
-value = "https://example.com"
-condition = "if_relative"
-
-[languages.extraction]
-browser = true
-
-[languages.extraction.content]
-scope_selector = ".content"
-
-[languages.validation]
-[[languages.validation.skip]]
-field = "title"
-type = "contains"
-value = "Error"
-case_sensitive = false
-
-[languages.transformation]
-[[languages.transformation.replace]]
-field = "title"
-pattern = " - News"
-replacement = ""
-case_sensitive = false
-```
-
----
-
-## Implementation Notes
-
-### URL Rule Execution Order
-
-URL rules execute in two phases:
-
-1. **Filtering phase**: All filtering rules execute first, grouped by type. Within each group, `match_policy` determines how multiple rules combine:
-   - `match_policy = "any"` (default): URL passes if it matches ANY rule in the group (OR logic)
-   - `match_policy = "all"`: URL passes only if it matches ALL rules in the group (AND logic)
-
-2. **Transformation phase**: Transformation rules execute sequentially in the order defined
-
-This two-phase approach means all filters run before any transformations, regardless of their order in the config file.
-
-### Validation Timing
-
-1. **Early validation**: If any `link_selectors` entry has a `title` field, validation runs immediately after title extraction from the listing page, before full article fetch. The title is extracted based on the `title` selector pattern (parent:, sibling:, self, or container-based).
-2. **Late validation**: If no early title available, validation runs after full extraction
-
-### Shared Config Inheritance
-
-When `shared = "name"` is specified:
-1. Start with shared config values
-2. Override with language-specific values
-3. Arrays are **replaced** (not merged), except `url_rules` which is **appended**
-4. Nested tables are **deep merged**
-
-### Default Values
-
-Optional fields have the following defaults:
-
-| Field | Default | Description |
-|-------|---------|-------------|
-| `browser` | `false` | Use HTTP client, not headless browser |
-| `max_items` | `0` (unlimited) | No limit on articles if omitted or 0 |
-| `match_policy` | `"any"` | URL passes if it matches any filter of that type |
-| `condition` (prepend) | `"always"` | Always prepend the value |
-| `case_sensitive` | `false` | Case-insensitive matching |
-| `regex` | `false` | Treat pattern as literal string |
-| `shared` | `""` (none) | No shared config inheritance |
-
-Example:
-```toml
-[shared.discovery.default.html]
-link_selectors = ["a"]
-
-[[shared.discovery.default.html.url_rules]]
-type = "filter_prefix"
-value = "/news/"
-
-[[languages]]
-language = "en"
-shared = "default"
-
-[languages.discovery.html]
-# This REPLACES shared link_selectors
-link_selectors = ["a.article"]
-
-[[languages.discovery.html.url_rules]]
-# This is ADDED to shared url_rules
-# (because url_rules is an array of tables, each [[...]] creates new entry)
-type = "filter_contains"
-value = "article"
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://www.hirunews.lk
+    extraction:
+      <<: *extraction-defaults
+  - language: en
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://www.hirunews.lk/en/
+    extraction:
+      <<: *extraction-defaults
+  - language: ta
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://www.hirunews.lk/tm/
+    extraction:
+      <<: *extraction-defaults
 ```

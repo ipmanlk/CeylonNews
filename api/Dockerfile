@@ -1,6 +1,7 @@
-FROM golang:1.24-alpine AS builder
+FROM golang:1.25-alpine AS builder
 
-RUN apk add --no-cache gcc musl-dev make git
+# Pure-Go SQLite (modernc.org/sqlite) — no C toolchain required
+RUN apk add --no-cache git
 
 WORKDIR /app
 
@@ -10,12 +11,18 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=1 GOOS=linux go build --tags "fts5" -o cnapi ./cmd/server
+# The deployed commit and version are baked in so /api/v2/health reports the
+# exact build that is running.
+ARG GIT_SHA=unknown
+ARG API_VERSION=dev
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -ldflags "-X ipmanlk/cnapi/internal/version.SHA=${GIT_SHA} -X ipmanlk/cnapi/internal/version.Number=${API_VERSION}" \
+    -o cnapi ./cmd/server
 
 FROM alpine:latest
 
-# Install runtime dependencies for SQLite
-RUN apk add --no-cache ca-certificates sqlite
+# wget is used by the container healthcheck
+RUN apk add --no-cache ca-certificates wget
 
 WORKDIR /app
 

@@ -1,0 +1,125 @@
+package xyz.navinda.ceylonnews
+
+import android.app.UiModeManager
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.MutableStateFlow
+import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.data.settings.ThemeLaunchStore
+import xyz.navinda.ceylonnews.nav.DeepLink
+import xyz.navinda.ceylonnews.nav.parseDeepLink
+import xyz.navinda.ceylonnews.nav.tabForShortcut
+import xyz.navinda.ceylonnews.ui.AppViewModel
+import xyz.navinda.ceylonnews.ui.CeylonNewsRoot
+
+/**
+ * The single activity. It draws edge to edge, keeps the splash up until the
+ * stored theme is known (so launch never flashes the wrong colours), and hands
+ * the content to Compose. It is single-task so a link opened while the app
+ * runs routes into the live tree instead of stacking a second app.
+ */
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    private val ready = MutableStateFlow(false)
+    private var pendingLink: DeepLink? by mutableStateOf(null)
+    private val themeLaunchStore: ThemeLaunchStore by lazy {
+        EntryPointAccessors.fromApplication(
+            applicationContext,
+            SplashSettingsEntryPoint::class.java
+        ).themeLaunchStore()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(launchTheme())
+        val splashScreen = installSplashScreen()
+        splashScreen.setKeepOnScreenCondition { !ready.value }
+        super.onCreate(savedInstanceState)
+        pendingLink = parseDeepLink(intent.data)
+        enableEdgeToEdge()
+        setContent {
+            val viewModel: AppViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            // System is resolved here (not stored) so an OS change recomposes
+            // live; the manifest keeps uiMode so the activity never restarts.
+            val resolved = state.theme.resolve(systemDark = isSystemInDarkTheme())
+            val dark = resolved == ThemeChoice.Dark || resolved == ThemeChoice.Black
+            LaunchedEffect(state.loaded, dark) {
+                if (state.loaded) {
+                    themeLaunchStore.write(state.theme)
+                    applyApplicationNightMode(state.theme)
+                    ready.value = true
+                }
+                applyBarIconStyle(dark)
+            }
+            CeylonNewsRoot(
+                state = state,
+                darkTheme = dark,
+                startTab = tabForShortcut(intent.data),
+                deepLink = pendingLink,
+                onConsumeDeepLink = { pendingLink = null }
+            )
+        }
+    }
+
+    private fun launchTheme(): Int {
+        val systemDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val storedTheme = runCatching { themeLaunchStore.read() }.getOrNull()
+            ?: ThemeChoice.System
+        return when (storedTheme.resolve(systemDark)) {
+            ThemeChoice.Light -> R.style.Theme_CeylonNews_Splash_Light
+            ThemeChoice.Dark -> R.style.Theme_CeylonNews_Splash_Dark
+            ThemeChoice.Black -> R.style.Theme_CeylonNews_Splash_Black
+            ThemeChoice.System -> R.style.Theme_CeylonNews_Splash_Light
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingLink = parseDeepLink(intent.data)
+    }
+
+    private fun applyBarIconStyle(dark: Boolean) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        val lightIcons = !dark
+        controller.isAppearanceLightStatusBars = lightIcons
+        controller.isAppearanceLightNavigationBars = lightIcons
+    }
+
+    private fun applyApplicationNightMode(theme: ThemeChoice) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val mode = when (theme) {
+            ThemeChoice.System -> UiModeManager.MODE_NIGHT_AUTO
+            ThemeChoice.Light -> UiModeManager.MODE_NIGHT_NO
+            ThemeChoice.Dark, ThemeChoice.Black -> UiModeManager.MODE_NIGHT_YES
+        }
+        getSystemService(UiModeManager::class.java)?.setApplicationNightMode(mode)
+    }
+}
+
+/** Provides the stored theme before the activity's first Compose frame exists. */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface SplashSettingsEntryPoint {
+    fun themeLaunchStore(): ThemeLaunchStore
+}

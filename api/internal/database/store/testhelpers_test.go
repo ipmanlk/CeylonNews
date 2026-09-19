@@ -6,9 +6,10 @@ import (
 	"testing"
 	"time"
 
+	"ipmanlk/cnapi/internal/database/migrations"
 	"ipmanlk/cnapi/internal/model"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // setupTestDB creates an in-memory SQLite database with migrations applied
@@ -16,87 +17,23 @@ func setupTestDB(t *testing.T) *sql.DB {
 	t.Helper()
 
 	// Create in-memory database with FTS5 support
-	db, err := sql.Open("sqlite3", ":memory:")
+	db, err := sql.Open("sqlite", ":memory:?_pragma=foreign_keys(1)")
 	if err != nil {
 		t.Fatalf("failed to open test database: %v", err)
 	}
 
-	// Enable foreign keys
-	if _, err := db.Exec("PRAGMA foreign_keys = ON"); err != nil {
-		db.Close()
-		t.Fatalf("failed to enable foreign keys: %v", err)
-	}
+	t.Cleanup(func() { db.Close() })
 
-	// Run migrations
-	if err := runTestMigrations(db); err != nil {
-		db.Close()
+	if err := migrations.Run(db); err != nil {
 		t.Fatalf("failed to run migrations: %v", err)
 	}
 
 	return db
 }
 
-// TestSQLiteDriverIsAvailable is a dummy test to ensure the sqlite driver is linked
-func TestSQLiteDriverIsAvailable(t *testing.T) {
-	db, err := sql.Open("sqlite3", ":memory:")
-	if err != nil {
-		t.Fatalf("failed to open sqlite connection: %v", err)
-	}
-	defer db.Close()
-
-	// Simple test query to verify driver works
-	_, err = db.Exec("SELECT 1")
-	if err != nil {
-		t.Fatalf("failed to execute test query: %v", err)
-	}
-}
-
-// runTestMigrations applies the database schema for testing
-func runTestMigrations(db *sql.DB) error {
-	// Execute the migration statements directly
-	statements := []string{
-		`CREATE TABLE articles (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			source_name TEXT NOT NULL,
-			title TEXT NOT NULL,
-			url TEXT NOT NULL UNIQUE,
-			content_text TEXT NOT NULL,
-			content_html TEXT,
-			image_url TEXT,
-			language TEXT NOT NULL CHECK (language IN ('en', 'si', 'ta')),
-			published_at DATETIME NOT NULL,
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-		)`,
-		`CREATE INDEX idx_articles_source_name ON articles(source_name)`,
-		`CREATE INDEX idx_articles_language ON articles(language)`,
-		`CREATE INDEX idx_articles_published_at ON articles(published_at)`,
-		`CREATE INDEX idx_articles_url ON articles(url)`,
-		`CREATE VIRTUAL TABLE articles_fts USING fts5(
-			title,
-			content_text,
-			content='articles',
-			content_rowid='id'
-		)`,
-		`CREATE TRIGGER articles_fts_insert AFTER INSERT ON articles BEGIN
-			INSERT INTO articles_fts(rowid, title, content_text) VALUES (new.id, new.title, new.content_text);
-		END`,
-		`CREATE TRIGGER articles_fts_delete AFTER DELETE ON articles BEGIN
-			INSERT INTO articles_fts(articles_fts, rowid, title, content_text) VALUES('delete', old.id, old.title, old.content_text);
-		END`,
-		`CREATE TRIGGER articles_fts_update AFTER UPDATE ON articles BEGIN
-			INSERT INTO articles_fts(articles_fts, rowid, title, content_text) VALUES('delete', old.id, old.title, old.content_text);
-			INSERT INTO articles_fts(rowid, title, content_text) VALUES (new.id, new.title, new.content_text);
-		END`,
-	}
-
-	for _, stmt := range statements {
-		if _, err := db.Exec(stmt); err != nil {
-			return fmt.Errorf("failed to execute migration statement: %w", err)
-		}
-	}
-
-	return nil
+// timePtr returns a pointer to t for ScrapedArticle.PublishedAt.
+func timePtr(t time.Time) *time.Time {
+	return &t
 }
 
 // newTestArticle creates a test ScrapedArticle with sensible defaults
@@ -112,7 +49,7 @@ func newTestArticle(overrides ...func(*model.ScrapedArticle)) model.ScrapedArtic
 		ContentHTML: "<p>This is test article content with some text to make it realistic.</p>",
 		ImageURL:    &imageURL,
 		Language:    model.LangEn,
-		PublishedAt: now,
+		PublishedAt: &now,
 	}
 
 	// Apply overrides
@@ -158,7 +95,7 @@ func assertArticleEqual(t *testing.T, stored *model.Article, scraped model.Scrap
 	if stored.ContentHTML != scraped.ContentHTML {
 		t.Errorf("ContentHTML mismatch: got %s, want %s", stored.ContentHTML, scraped.ContentHTML)
 	}
-	if stored.Language != string(scraped.Language) {
+	if stored.Language != scraped.Language {
 		t.Errorf("Language mismatch: got %s, want %s", stored.Language, scraped.Language)
 	}
 
@@ -169,12 +106,23 @@ func assertArticleEqual(t *testing.T, stored *model.Article, scraped model.Scrap
 		t.Errorf("ImageURL mismatch: got %s, want %s", *stored.ImageURL, *scraped.ImageURL)
 	}
 
-	// Check published date (truncate to second for comparison since DB might not store nanoseconds)
-	if !stored.PublishedAt.Truncate(time.Second).Equal(scraped.PublishedAt.Truncate(time.Second)) {
-		t.Errorf("PublishedAt mismatch: got %v, want %v", stored.PublishedAt, scraped.PublishedAt)
+	// Check the publisher date: the store keeps the claim as epoch millis, and
+	// a missing claim is stored as NULL.
+	if scraped.PublishedAt == nil {
+		if stored.PublishedAtMillis != nil {
+			t.Errorf("PublishedAtMillis mismatch: got %v, want nil", *stored.PublishedAtMillis)
+		}
+	} else if stored.PublishedAtMillis == nil || *stored.PublishedAtMillis != scraped.PublishedAt.UTC().UnixMilli() {
+		t.Errorf("PublishedAtMillis mismatch: got %v, want %d", stored.PublishedAtMillis, scraped.PublishedAt.UTC().UnixMilli())
 	}
 
-	// Verify timestamps are set
+	// Verify timestamps are set on both the clean and frozen projections.
+	if stored.IngestedAtMillis == 0 {
+		t.Error("IngestedAtMillis is zero")
+	}
+	if stored.UpdatedAtMillis == 0 {
+		t.Error("UpdatedAtMillis is zero")
+	}
 	if stored.CreatedAt.IsZero() {
 		t.Error("CreatedAt is zero")
 	}

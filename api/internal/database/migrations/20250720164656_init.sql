@@ -15,25 +15,29 @@ CREATE TABLE articles (
 );
 -- +goose StatementEnd
 
--- +goose StatementBegin
 CREATE INDEX idx_articles_source_id ON articles(source_id);
 CREATE INDEX idx_articles_language ON articles(language);
 CREATE INDEX idx_articles_published_at ON articles(published_at);
 CREATE INDEX idx_articles_url ON articles(url);
--- +goose StatementEnd
 
+-- Full-text search over article title and body.
+-- The trigram tokenizer is language-agnostic and supports substring
+-- matching across English, Sinhala, and Tamil scripts.
 -- +goose StatementBegin
--- Create FTS (Full Text Search) virtual table for article search
 CREATE VIRTUAL TABLE articles_fts USING fts5(
     title,
     content_text,
+    tokenize='trigram',
     content='articles',
     content_rowid='id'
 );
 -- +goose StatementEnd
 
+-- External-content FTS sync triggers. articles_fts is backed by the articles
+-- table (content='articles'), so it must be kept in sync manually via these
+-- triggers. Each writes a 'delete' row (old values) before an update/delete,
+-- and an insert row (new values) after insert/update.
 -- +goose StatementBegin
--- Create triggers to maintain FTS index
 CREATE TRIGGER articles_fts_insert AFTER INSERT ON articles BEGIN
     INSERT INTO articles_fts(rowid, title, content_text) VALUES (new.id, new.title, new.content_text);
 END;
@@ -53,28 +57,12 @@ END;
 -- +goose StatementEnd
 
 -- +goose Down
-
--- +goose StatementBegin
--- Drop triggers first
 DROP TRIGGER IF EXISTS articles_fts_update;
 DROP TRIGGER IF EXISTS articles_fts_delete;
 DROP TRIGGER IF EXISTS articles_fts_insert;
--- +goose StatementEnd
-
--- +goose StatementBegin
--- Drop FTS virtual table
 DROP TABLE IF EXISTS articles_fts;
--- +goose StatementEnd
-
--- +goose StatementBegin
--- Drop indexes
 DROP INDEX IF EXISTS idx_articles_url;
 DROP INDEX IF EXISTS idx_articles_published_at;
 DROP INDEX IF EXISTS idx_articles_language;
 DROP INDEX IF EXISTS idx_articles_source_id;
--- +goose StatementEnd
-
--- +goose StatementBegin
--- Drop tables
 DROP TABLE IF EXISTS articles;
--- +goose StatementEnd

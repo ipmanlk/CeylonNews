@@ -3,19 +3,12 @@
 ## Module
 
 Module path: `ipmanlk/cnapi`
-Go version: 1.24+
+Go version: 1.25+
 
-## Critical Build Tag
+## Database
 
-**ALL Go commands MUST include `--tags "fts5"`** for SQLite FTS5 support:
-
-```bash
-go build --tags "fts5" -o build/cnapi ./cmd/server
-go test -v --tags "fts5" ./...
-go run --tags "fts5" cmd/server/main.go
-```
-
-Without this tag, builds will fail with SQLite errors.
+This project uses **modernc.org/sqlite** — a pure Go SQLite driver (no CGo required).
+FTS5 full-text search is built in by default, so no build tag is needed.
 
 ## Project Structure
 
@@ -24,17 +17,16 @@ api/
 ├── cmd/server/main.go      # Application entry point
 ├── internal/
 │   ├── app/app.go          # App initialization & lifecycle
-│   ├── api/                # HTTP handlers & routes
+│   ├── api/                # HTTP handlers, middleware, routes
 │   ├── config/             # Environment config loading
 │   ├── database/           # Database migrations & stores
 │   ├── fetcher/            # HTTP + browser API clients
-│   ├── http/               # HTTP utilities
 │   ├── model/              # Data models
 │   ├── scheduler/          # Periodic scraping scheduler
 │   ├── scraper/            # Source config & article scraping
 │   └── service/            # Business logic layer
-├── pkg/                    # Public packages
-├── sources/                # News source TOML configs
+├── pkg/                    # Public packages (httpx)
+├── sources/                # News source configs (YAML)
 └── browser-api/            # Python service for JS-rendered pages
 ```
 
@@ -74,45 +66,44 @@ air  # uses .air.toml config
 
 ```bash
 cd api
-go test -v --tags "fts5" ./...
+go test -v ./...
 
 # Run specific package
-go test -v --tags "fts5" ./internal/scraper
+go test -v ./internal/scraper
 ```
 
 ## Database
 
-- SQLite with FTS5 extension (via mattn/go-sqlite3)
+- SQLite with FTS5 extension (via modernc.org/sqlite — pure Go, no CGo)
 - Migrations run automatically on startup using Goose
 - Migration files in `internal/database/migrations/`
 - Data directory: `api/data/` (gitignored)
 
 ## Source Configuration
 
-News sources are defined in `sources/*.toml`. See `sources/SPEC.md` for full specification.
+News sources are defined in `sources/*.yaml`. See `sources/SPEC.md` for full specification.
 
 Key points:
 - Each source has a unique `id` (kebab-case, never change)
 - Sources support multiple languages (`en`, `si`, `ta`)
-- Pipeline: Discovery → Extraction → Validation → Transformation → Storage
+- Pipeline: Discovery → Extraction → Validation → Transformation → shared cleanup → content gate
 - Discovery types: `rss` or `html`
 - Browser flag for JS-rendered pages
+- YAML anchors (`&defaults`, `<<: *defaults`) for shared config across languages
 
 Example source structure:
-```toml
-id = "daily-mirror"
-name = "Daily Mirror"
+```yaml
+id: daily-mirror
+name: Daily Mirror
 
-[[languages]]
-language = "en"
-max_items = 5
-
-[languages.discovery]
-type = "rss"
-url = "https://www.dailymirror.lk/rss/..."
-
-[languages.extraction]
-browser = true
+languages:
+  - language: en
+    max_items: 5
+    discovery:
+      type: rss
+      url: https://www.dailymirror.lk/rss/...
+    extraction:
+      browser: true
 ```
 
 ## Browser API Service
@@ -120,8 +111,27 @@ browser = true
 The `browser-api/` directory contains a Python service for scraping JavaScript-heavy sites.
 
 - Required for sources with `browser = true`
-- Runs as separate Docker service
+- Runs as a separate Docker service
 - Endpoint: `http://browser-api:8000` (internal) or `http://localhost:8000` (local dev)
+
+## Scrape Pipeline Control
+
+Headless Chrome is the only part of the pipeline that can exhaust a small host, so it is
+bounded at three levels. A misconfiguration in one layer cannot let Chrome run wild:
+
+1. **Worker pool (queue).** `SCHEDULER_HTTP_WORKERS` and `SCHEDULER_BROWSER_WORKERS` bound how
+   many sources are scraped at once. Each worker processes one source's articles in order.
+2. **Client cap.** `FETCHER_BROWSER_MAX_CONCURRENCY` is a hard ceiling on browser fetches in
+   flight, regardless of the pool size; the scheduler's browser workers are capped to match.
+   Transient failures are retried `FETCHER_BROWSER_MAX_ATTEMPTS` times with backoff, honouring
+   `Retry-After`.
+3. **Service limit.** `browser-api` runs one Chrome behind a semaphore
+   (`BROWSER_MAX_CONCURRENCY`), queues at most `BROWSER_MAX_QUEUE` requests before answering
+   `503` + `Retry-After`, and closes Chrome after `BROWSER_IDLE_SHUTDOWN_SECONDS` of quiet.
+   Compose applies `mem_limit`/`cpus`/`shm_size`/`pids_limit` to the container.
+
+Practical guidance: leave `BROWSER_MAX_CONCURRENCY` and `SCHEDULER_BROWSER_WORKERS` at 1 on a
+small VPS. Scaling up multiplies memory, not just throughput.
 
 ## Key Conventions
 
@@ -130,6 +140,11 @@ The `browser-api/` directory contains a Python service for scraping JavaScript-h
 - **Scheduler**: Periodic news scraping (configurable via `SCHEDULER_ENABLED` and `SCHEDULER_SCRAPE_INTERVAL`)
 - **Error handling**: Return errors up the stack, log at appropriate level
 - **Context**: Pass `context.Context` for cancellation/timeouts
+- **Comments**: Describe the current code in plain, present-tense language. Never
+  put plan or decision numbers, document names, ticket or issue numbers, PR or
+  commit references, author names or dates in a comment. `TODO`, `FIXME` and
+  commented-out code are banned. The `verifySourceRules` Gradle task (run from
+  `mobile/`) enforces this for Go and Kotlin.
 
 ## Environment Variables
 
@@ -137,20 +152,34 @@ See `.env.example` for all options. Key ones:
 
 ```bash
 # Database
-DB_DRIVER=sqlite3
+DB_DRIVER=sqlite
 DB_DSN=./data/db.sqlite
 
 # Fetcher
 FETCHER_BROWSER_API_URL=http://localhost:8000
 FETCHER_HTTP_TIMEOUT=15s
+FETCHER_CRAWLER_CONTACT_URL=https://ceylonnews.lk/about
+FETCHER_HOST_MAX_CONCURRENCY=2
+FETCHER_HOST_MIN_SPACING=250ms
+FETCHER_RETRY_MAX_ATTEMPTS=3
+FETCHER_RETRY_BASE_BACKOFF=500ms
 
 # Scheduler
 SCHEDULER_ENABLED=true
 SCHEDULER_SCRAPE_INTERVAL=1h
+SCHEDULER_HTTP_WORKERS=4
+SCHEDULER_BROWSER_WORKERS=1
+SCHEDULER_RETENTION_DAYS=90
+SCHEDULER_JITTER=5m
+SCHEDULER_BACKOFF_BASE=15m
+SCHEDULER_BACKOFF_MAX=6h
+SCHEDULER_COVERAGE_MINIMUM=6
 
 # HTTP Server
 HTTP_HOST=0.0.0.0
 HTTP_PORT=8080
+HTTP_RATE_LIMIT_PER_MINUTE=240
+HTTP_TRUST_PROXY=false
 
 # Logging
 LOG_LEVEL=info

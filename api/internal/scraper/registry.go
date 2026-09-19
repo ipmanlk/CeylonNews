@@ -1,10 +1,13 @@
+// Package scraper loads and validates source YAML configurations and provides
+// the Scraper interface and Registry. Sub-packages handle extraction, validation,
+// and transformation of scraped articles.
 package scraper
 
 import (
 	"context"
 	"fmt"
+	"net/url"
 
-	"ipmanlk/cnapi/internal/fetcher"
 	"ipmanlk/cnapi/internal/model"
 )
 
@@ -28,11 +31,13 @@ type Scraper interface {
 
 type Registry struct {
 	scrapers []Scraper
-	idToName map[string]string // Maps source ID to display name
-	nameToID map[string]string // Maps display name to source ID
+	idToName map[string]string
+	metadata []model.SourceMetadata
 }
 
-func NewRegistry(f *fetcher.Fetcher, sourcesPath string) (*Registry, error) {
+// NewRegistry loads every source config from sourcesPath and returns a Registry
+// of scrapers, each sharing the given page fetcher.
+func NewRegistry(f PageFetcher, sourcesPath string) (*Registry, error) {
 	configs, err := LoadConfigs(sourcesPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load source configs: %w", err)
@@ -40,66 +45,61 @@ func NewRegistry(f *fetcher.Fetcher, sourcesPath string) (*Registry, error) {
 
 	scrapers := make([]Scraper, 0, len(configs))
 	idToName := make(map[string]string, len(configs))
-	nameToID := make(map[string]string, len(configs))
+	metadata := make([]model.SourceMetadata, 0, len(configs))
 	for _, cfg := range configs {
 		scrapers = append(scrapers, NewSource(cfg, f))
 		idToName[cfg.ID] = cfg.Name
-		nameToID[cfg.Name] = cfg.ID
+		metadata = append(metadata, model.SourceMetadata{
+			ID:        cfg.ID,
+			Name:      cfg.Name,
+			Homepage:  homepageFor(cfg),
+			Languages: configuredLanguages(cfg),
+		})
 	}
 
-	return &Registry{scrapers: scrapers, idToName: idToName, nameToID: nameToID}, nil
+	return &Registry{scrapers: scrapers, idToName: idToName, metadata: metadata}, nil
 }
 
+// GetScrapers returns all registered scrapers.
 func (r *Registry) GetScrapers() []Scraper {
 	return r.scrapers
 }
 
-func (r *Registry) GetScraperByID(id string) Scraper {
-	for _, s := range r.scrapers {
-		if s.ID() == id {
-			return s
-		}
-	}
-	return nil
-}
-
-func (r *Registry) GetScraperByName(name string) Scraper {
-	for _, s := range r.scrapers {
-		if s.Name() == name {
-			return s
-		}
-	}
-	return nil
-}
-
+// GetSourceNameByID returns the display name for a source ID.
 func (r *Registry) GetSourceNameByID(id string) (string, bool) {
 	name, exists := r.idToName[id]
 	return name, exists
 }
 
-func (r *Registry) GetSourceIDByName(name string) (string, bool) {
-	id, exists := r.nameToID[name]
-	return id, exists
+// AllSources returns the configured identity of every source.
+func (r *Registry) AllSources() []model.SourceMetadata {
+	return r.metadata
 }
 
-func (r *Registry) GetIDToNameMap() map[string]string {
-	// Return a copy to prevent external modification
-	result := make(map[string]string, len(r.idToName))
-	for k, v := range r.idToName {
-		result[k] = v
-	}
-	return result
-}
-
-func (r *Registry) GetScrapersByLanguage(language string) []Scraper {
-	var filtered []Scraper
-	for _, s := range r.scrapers {
-		for _, lang := range s.Languages() {
-			if string(lang) == language {
-				filtered = append(filtered, s)
-				break
-			}
+// configuredLanguages lists the languages a source is configured for.
+func configuredLanguages(cfg Config) []string {
+	languages := make([]string, 0, len(cfg.Languages))
+	for _, lang := range cfg.Languages {
+		if lang.Language != "" {
+			languages = append(languages, lang.Language)
 		}
 	}
-	return filtered
+	return languages
+}
+
+// homepageFor returns the configured homepage, falling back to the origin of
+// the first discovery URL so every source has a stable link.
+func homepageFor(cfg Config) string {
+	if cfg.Homepage != "" {
+		return cfg.Homepage
+	}
+	for _, lang := range cfg.Languages {
+		if lang.Discovery.URL == "" {
+			continue
+		}
+		if parsed, err := url.Parse(lang.Discovery.URL); err == nil && parsed.Host != "" {
+			return parsed.Scheme + "://" + parsed.Host
+		}
+	}
+	return ""
 }

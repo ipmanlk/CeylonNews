@@ -1,3 +1,5 @@
+// Package app wires together configuration, database, HTTP server, and
+// scheduler into a single runnable application.
 package app
 
 import (
@@ -6,11 +8,15 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"time"
 
 	"ipmanlk/cnapi/internal/api"
 	"ipmanlk/cnapi/internal/config"
+	"ipmanlk/cnapi/internal/content"
 	"ipmanlk/cnapi/internal/database"
+	"ipmanlk/cnapi/internal/database/store"
 	"ipmanlk/cnapi/internal/fetcher"
+	"ipmanlk/cnapi/internal/fetchstats"
 	"ipmanlk/cnapi/internal/scheduler"
 	"ipmanlk/cnapi/internal/scraper"
 	"ipmanlk/cnapi/internal/service"
@@ -19,7 +25,6 @@ import (
 type App struct {
 	Config     *config.Config
 	DB         *sql.DB
-	Store      *database.Store
 	Scheduler  *scheduler.Scheduler
 	HTTPServer *api.Server
 	Logger     *slog.Logger
@@ -46,47 +51,99 @@ func New(ctx context.Context) (*App, error) {
 		return nil, fmt.Errorf("failed to run database migrations: %w", err)
 	}
 
-	store := database.NewStore(db)
+	articleStore := store.NewArticleStore(db)
+	searchStore := store.NewSearchStore(db)
+	scrapeStore := store.NewScrapeStore(db)
+	stats := fetchstats.New()
 
-	httpClient := fetcher.NewHTTPClient(cfg.Fetcher.HTTPTimeout)
-	browserClient := fetcher.NewBrowserAPIClient(
-		cfg.Fetcher.BrowserAPIURL,
-		cfg.Fetcher.BrowserTimeout,
-		cfg.Fetcher.BrowserWaitTime,
-	)
-	fetch := fetcher.NewFetcher(httpClient, browserClient)
+	httpClient := fetcher.NewHTTPClientWithOptions(fetcher.HTTPClientOptions{
+		Timeout:   cfg.Fetcher.HTTPTimeout,
+		UserAgent: fetcher.BuildCrawlerUserAgent(cfg.Fetcher.CrawlerContactURL),
+		Retry: fetcher.RetryPolicy{
+			MaxAttempts: cfg.Fetcher.RetryMaxAttempts,
+			BaseBackoff: cfg.Fetcher.RetryBaseBackoff,
+			MaxBackoff:  10 * time.Second,
+		},
+		Limiter: fetcher.NewHostLimiter(fetcher.HostLimiterOptions{
+			MaxConcurrent: cfg.Fetcher.HostMaxConcurrency,
+			MinSpacing:    cfg.Fetcher.HostMinSpacing,
+		}),
+		FeedState: scrapeStore,
+		Stats:     stats,
+	})
+	browserClient := fetcher.NewBrowserAPIClient(fetcher.BrowserAPIClientOptions{
+		APIURL:        cfg.Fetcher.BrowserAPIURL,
+		Timeout:       cfg.Fetcher.BrowserTimeout,
+		WaitTimeSec:   cfg.Fetcher.BrowserWaitTime,
+		MaxConcurrent: cfg.Fetcher.BrowserMaxConcurrency,
+		MaxAttempts:   cfg.Fetcher.BrowserMaxAttempts,
+	})
+	f := fetcher.NewFetcher(httpClient, browserClient)
 
-	scraperRegistry, err := scraper.NewRegistry(fetch, cfg.SourcesPath)
+	scraperRegistry, err := scraper.NewRegistry(f, cfg.SourcesPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize scraper registry: %w", err)
 	}
 
 	scrapeService := service.NewScrapeService(scraperRegistry)
-	articleService := service.NewArticleService(store.Articles)
-	searchService := service.NewSearchService(store.Search, scraperRegistry)
+	contentProcessor := content.NewProcessor()
+
+	// The client already refuses to run more browser fetches than configured;
+	// keeping the worker pool at the same size means tasks queue in the pool
+	// instead of blocking goroutines on the semaphore.
+	browserWorkers := min(cfg.Scheduler.BrowserWorkers, cfg.Fetcher.BrowserMaxConcurrency)
+	if browserWorkers != cfg.Scheduler.BrowserWorkers {
+		slog.Info("capping browser workers at the fetch concurrency limit",
+			"configured", cfg.Scheduler.BrowserWorkers,
+			"effective", browserWorkers,
+		)
+	}
 
 	sched := scheduler.New(
 		scrapeService,
-		articleService,
-		cfg.Scheduler.ScrapeInterval,
-		cfg.Scheduler.HTTPWorkers,
-		cfg.Scheduler.BrowserWorkers,
+		articleStore,
+		articleStore,
+		contentProcessor,
+		scheduler.Options{
+			Interval:        cfg.Scheduler.ScrapeInterval,
+			HTTPWorkers:     cfg.Scheduler.HTTPWorkers,
+			BrowserWorkers:  browserWorkers,
+			RetentionDays:   cfg.Scheduler.RetentionDays,
+			Jitter:          cfg.Scheduler.Jitter,
+			BackoffBase:     cfg.Scheduler.BackoffBase,
+			BackoffMax:      cfg.Scheduler.BackoffMax,
+			CoverageMinimum: cfg.Scheduler.CoverageMinimum,
+			Health:          scrapeStore,
+			Stats:           stats,
+		},
 	)
 
 	httpConfig := api.Config{
-		Host:            cfg.HTTP.Host,
-		Port:            cfg.HTTP.Port,
-		ReadTimeout:     cfg.HTTP.ReadTimeout,
-		WriteTimeout:    cfg.HTTP.WriteTimeout,
-		IdleTimeout:     cfg.HTTP.IdleTimeout,
-		ShutdownTimeout: cfg.HTTP.ShutdownTimeout,
+		Host:               cfg.HTTP.Host,
+		Port:               cfg.HTTP.Port,
+		ReadTimeout:        cfg.HTTP.ReadTimeout,
+		WriteTimeout:       cfg.HTTP.WriteTimeout,
+		IdleTimeout:        cfg.HTTP.IdleTimeout,
+		ShutdownTimeout:    cfg.HTTP.ShutdownTimeout,
+		RateLimitPerMinute: cfg.HTTP.RateLimitPerMinute,
+		RateLimitBurst:     cfg.HTTP.RateLimitBurst,
+		TrustProxy:         cfg.HTTP.TrustProxy,
 	}
-	httpServer := api.NewServer(articleService, searchService, scraperRegistry, httpConfig)
+	httpServer := api.NewServer(api.Dependencies{
+		Articles:   articleStore,
+		Search:     searchStore,
+		Sources:    scraperRegistry,
+		V2Articles: articleStore,
+		V2Search:   searchStore,
+		Coverage:   searchStore,
+		Catalog:    scraperRegistry,
+		DBPinger:   db,
+		Health:     scrapeStore,
+	}, httpConfig)
 
 	app := &App{
 		Config:     cfg,
 		DB:         db,
-		Store:      store,
 		Scheduler:  sched,
 		HTTPServer: httpServer,
 		Logger:     logger,
@@ -153,7 +210,9 @@ func setupLogger(cfg config.LoggerConfig) *slog.Logger {
 }
 
 func initDatabase(cfg config.DatabaseConfig) (*sql.DB, error) {
-	db, err := sql.Open(cfg.Driver, cfg.DSN)
+	dsn := database.DSN(cfg.Driver, cfg.DSN)
+
+	db, err := sql.Open(cfg.Driver, dsn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}

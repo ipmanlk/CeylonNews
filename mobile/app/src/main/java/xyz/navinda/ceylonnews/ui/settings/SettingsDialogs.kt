@@ -1,0 +1,159 @@
+package xyz.navinda.ceylonnews.ui.settings
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.model.ArticleFontSize
+import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnDialog
+import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
+import xyz.navinda.ceylonnews.designsystem.components.CnText
+import xyz.navinda.ceylonnews.designsystem.components.cnClickable
+import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
+import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.ui.language.Languages
+
+/** The modal a settings row or button can open. */
+internal enum class SettingsDialog {
+    Theme,
+    Language,
+    Density,
+    FontSize,
+    ClearCache,
+    Reset,
+    Contact
+}
+
+internal const val WEB_URL = "https://www.navinda.me"
+internal const val MAIL_URL = "mailto:hi@navinda.me"
+
+@Composable
+internal fun LanguageDialog(
+    current: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_content_language)
+    ) {
+        Languages.choices.forEach { language ->
+            DialogChoiceRow(
+                label = Languages.endonym(language),
+                selected = language.code == current,
+                onClick = { onSelect(language.code) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+internal fun FontSizeDialog(
+    current: ArticleFontSize,
+    onSelect: (ArticleFontSize) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_article_text_size)
+    ) {
+        ArticleFontSize.entries.forEach { size ->
+            DialogChoiceRow(
+                label = fontSizeName(size),
+                selected = size == current,
+                onClick = { onSelect(size) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+internal fun DensityDialog(
+    current: FeedDensity,
+    onSelect: (FeedDensity) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_feed_density)
+    ) {
+        FeedDensity.entries.forEach { density ->
+            DialogChoiceRow(
+                label = densityName(density),
+                selected = density == current,
+                onClick = { onSelect(density) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+internal fun ContactDialog(onWeb: () -> Unit, onMail: () -> Unit, onDismiss: () -> Unit) {
+    CnDialog(onDismiss = onDismiss, title = stringResource(R.string.settings_contact)) {
+        CnSettingRow(
+            label = stringResource(R.string.settings_web),
+            showCaret = true,
+            onClick = {
+                onWeb()
+                onDismiss()
+            }
+        )
+        CnSettingRow(
+            label = stringResource(R.string.settings_mail),
+            showCaret = true,
+            showDivider = false,
+            onClick = {
+                onMail()
+                onDismiss()
+            }
+        )
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+private fun DialogChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    val palette = LocalCnColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .cnClickable(onClick = onClick, role = Role.Button, pressedScale = 1f)
+            .padding(vertical = 14.dp)
+    ) {
+        CnText(
+            text = label,
+            style = CnType.settingLabel,
+            color = if (selected) palette.accent else palette.textMain
+        )
+    }
+}
+
+@Composable
+internal fun densityName(density: FeedDensity): String = stringResource(
+    when (density) {
+        FeedDensity.Comfortable -> R.string.feed_density_comfortable
+        FeedDensity.Compact -> R.string.feed_density_compact
+    }
+)
+
+@Composable
+internal fun fontSizeName(size: ArticleFontSize): String = stringResource(
+    when (size) {
+        ArticleFontSize.Small -> R.string.settings_text_size_small
+        ArticleFontSize.Medium -> R.string.settings_text_size_medium
+        ArticleFontSize.Large -> R.string.settings_text_size_large
+        ArticleFontSize.ExtraLarge -> R.string.settings_text_size_extra_large
+    }
+)

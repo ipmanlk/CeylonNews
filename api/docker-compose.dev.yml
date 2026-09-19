@@ -1,4 +1,3 @@
-version: "3.9"
 
 services:
   api:
@@ -11,26 +10,33 @@ services:
       - "2345:2345"
     environment:
       - ENV=development
-      - DB_DRIVER=sqlite3
+      - DB_DRIVER=sqlite
       - DB_DSN=./data/db.sqlite
       - DB_MAX_OPEN_CONNS=25
       - DB_MAX_IDLE_CONNS=5
       - DB_CONN_MAX_LIFETIME=5m
       - FETCHER_HTTP_TIMEOUT=15s
       - FETCHER_BROWSER_API_URL=http://browser-api:8000
-      - FETCHER_BROWSER_TIMEOUT=60s
+      - FETCHER_BROWSER_TIMEOUT=120s
       - FETCHER_BROWSER_WAIT_TIME=15
+      - FETCHER_BROWSER_MAX_CONCURRENCY=1
       - LOG_LEVEL=debug
       - LOG_FORMAT=json
       - LOG_ADD_SOURCE=true
       - SCHEDULER_ENABLED=true
       - SCHEDULER_SCRAPE_INTERVAL=1h
+      - SCHEDULER_HTTP_WORKERS=4
+      - SCHEDULER_BROWSER_WORKERS=1
+      - SCHEDULER_RETENTION_DAYS=90
       - HTTP_HOST=0.0.0.0
       - HTTP_PORT=8080
       - HTTP_READ_TIMEOUT=30s
       - HTTP_WRITE_TIMEOUT=30s
       - HTTP_IDLE_TIMEOUT=120s
       - HTTP_SHUTDOWN_TIMEOUT=15s
+      - HTTP_RATE_LIMIT_PER_MINUTE=240
+      - HTTP_RATE_LIMIT_BURST=60
+      - HTTP_TRUST_PROXY=false
     volumes:
       # Mount source code for hot reload
       - ./:/app
@@ -52,6 +58,16 @@ services:
     container_name: browser-api-dev
     ports:
       - "8000:8000"
+    environment:
+      - BROWSER_MAX_CONCURRENCY=1
+      - BROWSER_MAX_QUEUE=8
+      - BROWSER_QUEUE_TIMEOUT=30
+      - BROWSER_IDLE_SHUTDOWN_SECONDS=300
+      - BROWSER_WAIT_TIME_MAX=20
+    mem_limit: 1g
+    cpus: 1.0
+    shm_size: "512mb"
+    pids_limit: 256
     networks:
       - ceylonnews
     restart: unless-stopped
