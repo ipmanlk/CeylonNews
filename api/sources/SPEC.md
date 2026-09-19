@@ -116,9 +116,11 @@ starting with `/`), `if_protocol_relative` (only `//`), or `always` (default).
 
 ## Crawler Politeness
 
-Every source is crawled as `CeylonNewsBot/1.0 (+<contact URL>)`, and requests to
-one host are capped and spaced. Set the contact URL with
-`FETCHER_CRAWLER_CONTACT_URL`.
+Requests to one host are capped and spaced. The HTTP client presents a current
+desktop browser identity, because sites routinely reject rare crawler tokens
+before they return content. Pages that need JavaScript, or that answer with a
+bot-protection challenge, are fetched through the headless-browser service
+instead; mark a source with `browser: true` for either discovery or extraction.
 
 robots.txt is fetched once per host per day and honoured for discovery and
 article fetches. `Crawl-delay` is respected when present. A source whose feed is

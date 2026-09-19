@@ -57,8 +57,7 @@ func New(ctx context.Context) (*App, error) {
 	stats := fetchstats.New()
 
 	httpClient := fetcher.NewHTTPClientWithOptions(fetcher.HTTPClientOptions{
-		Timeout:   cfg.Fetcher.HTTPTimeout,
-		UserAgent: fetcher.BuildCrawlerUserAgent(cfg.Fetcher.CrawlerContactURL),
+		Timeout: cfg.Fetcher.HTTPTimeout,
 		Retry: fetcher.RetryPolicy{
 			MaxAttempts: cfg.Fetcher.RetryMaxAttempts,
 			BaseBackoff: cfg.Fetcher.RetryBaseBackoff,

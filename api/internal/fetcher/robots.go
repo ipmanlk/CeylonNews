@@ -153,7 +153,7 @@ func parseRobotsGroups(body string) []robotsGroup {
 }
 
 // robotsProductToken extracts the product token from a user agent such as
-// "CeylonNewsBot/1.0 (+https://example.com)".
+// "ExampleBot/1.0 (+https://example.com)".
 func robotsProductToken(userAgent string) string {
 	token := userAgent
 	if idx := strings.IndexAny(token, "/ \t"); idx >= 0 {

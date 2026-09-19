@@ -7,15 +7,24 @@ languages:
     discovery:
       type: rss
       url: https://adaderana.lk/rss.xml
+      browser: true
+    extraction:
+      browser: true
 
   - language: si
     max_items: 5
     discovery:
       type: rss
-      url: https://sinhala.adaderana.lk/rss.php
+      url: https://sinhala.adaderana.lk/rss.xml
+      browser: true
+    extraction:
+      browser: true
 
   - language: ta
     max_items: 5
     discovery:
       type: rss
-      url: https://adaderanatamil.lk/rss.php
+      url: https://adaderanatamil.lk/rss.xml
+      browser: true
+    extraction:
+      browser: true

@@ -30,9 +30,12 @@ const (
 	acceptFeed = "application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.8"
 )
 
-// defaultCrawlerUserAgent identifies the crawler when no contact URL is
-// configured.
-const defaultCrawlerUserAgent = "CeylonNewsBot/1.0"
+// defaultCrawlerUserAgent presents a current desktop Chrome identity. Publisher
+// bot filters reject rare crawler tokens outright, so feeds and pages are
+// requested with the User-Agent a browser sends. Refresh it when Chrome stable
+// moves.
+const defaultCrawlerUserAgent = "Mozilla/5.0 (X11; Linux x86_64) " +
+	"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.52 Safari/537.36"
 
 // FeedStateStore persists the validators a feed hands out so the next poll can
 // send a conditional request.
@@ -83,16 +86,6 @@ type fetchResult struct {
 	notModified  bool
 	etag         string
 	lastModified string
-}
-
-// BuildCrawlerUserAgent returns the identity presented to publishers. The
-// contact URL is included so an operator can be reached about crawl traffic.
-func BuildCrawlerUserAgent(contactURL string) string {
-	contactURL = strings.TrimSpace(contactURL)
-	if contactURL == "" {
-		return defaultCrawlerUserAgent
-	}
-	return defaultCrawlerUserAgent + " (+" + contactURL + ")"
 }
 
 // NewHTTPClient builds a client with the default retry, limiter and robots

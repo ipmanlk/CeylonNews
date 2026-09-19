@@ -52,8 +52,6 @@ type FetcherConfig struct {
 	BrowserWaitTime       int
 	BrowserMaxConcurrency int
 	BrowserMaxAttempts    int
-	// CrawlerContactURL is published in the crawler's User-Agent.
-	CrawlerContactURL string
 	// HostMaxConcurrency and HostMinSpacing throttle requests per host.
 	HostMaxConcurrency int
 	HostMinSpacing     time.Duration
@@ -100,7 +98,6 @@ func Load() (*Config, error) {
 			BrowserWaitTime:       getEnvInt("FETCHER_BROWSER_WAIT_TIME", 15),
 			BrowserMaxConcurrency: getEnvInt("FETCHER_BROWSER_MAX_CONCURRENCY", 1),
 			BrowserMaxAttempts:    getEnvInt("FETCHER_BROWSER_MAX_ATTEMPTS", 2),
-			CrawlerContactURL:     getEnv("FETCHER_CRAWLER_CONTACT_URL", "https://ceylonnews.lk/about"),
 			HostMaxConcurrency:    getEnvInt("FETCHER_HOST_MAX_CONCURRENCY", 2),
 			HostMinSpacing:        getEnvDuration("FETCHER_HOST_MIN_SPACING", 250*time.Millisecond),
 			RetryMaxAttempts:      getEnvInt("FETCHER_RETRY_MAX_ATTEMPTS", 3),
