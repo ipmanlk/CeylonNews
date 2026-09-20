@@ -17,6 +17,25 @@ var (
 	titleSuffixExpression      = regexp.MustCompile(`(?i)\s*(?:(?:VIDEO|PHOTOS)(?:\s*&\s*(?:VIDEO|PHOTOS))?\s+)?(?:\s*(?:\|\||\||I|[-–—:])\s*(?:ada\s+online|bbc\s+news(?:\s+(?:සිංහල|தமிழ்|sinhala|tamil))?|daily\s+ft|daily\s+mirror|dasatha(?:\s+lanka)?\s+news|gagana|ගගන|hiru\s+news|lankadeepa\s+online|neth\s+news|news\.lk|sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|sri\s+lanka\s+news(?:\s+and\s+headlines?)?|the\s+island)|\s+sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|\s+sri\s+lanka\s+news(?:\s+and\s+headlines?)?)\s*$`)
 	clickBoilerplateExpression = regexp.MustCompile(`(?i)^(?:(?:click|tap)\s+(?:here|to\s+read(?:\s+more)?)(?:\s+to\s+continue)?|for\s+more\s+click\s+here|read\s+(?:more|more\s+here|full\s+(?:story|article))|continue\s+reading)[.!…]*$`)
 	viewCounterExpression      = regexp.MustCompile(`(?i)^\s*(?:(?:[-–—:•·]\s*)?(?:views?|hits?)(?:\(s\))?\s*[-:–—]?\s*(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)|(?:[-–—:•·]\s*)?(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)\s+(?:views?|hits?)(?:\(s\))?|[-–—:•·]\s*(?:views?|hits?)(?:\(s\))?|(?:views?|hits?)(?:\(s\))?\s*[:–—]?)\s*$`)
+	counterWordExpression      = regexp.MustCompile(`(?i)^(?:views?|hits?|comments?)(?:\(s\))?$`)
+	// titleCounterExpression strips a trailing view, hit or comment counter a
+	// publisher appended to a headline. A separating dash, colon, bar or
+	// parenthesis is required so ordinary headline words never match.
+	titleCounterExpression = regexp.MustCompile(`(?i)\s*(?:[-–—:|·]\s*|\(\s*)(?:[0-9][0-9,]*\s*)?(?:views?|hits?|comments?)(?:\(s\))?\s*\)?\s*$`)
+	// metaPrefixToken matches one dateline or hit-counter token inside a meta
+	// prefix glued to the first body words. Real words in any script match no
+	// alternative and therefore end the prefix.
+	metaPrefixToken = regexp.MustCompile(`(?i)^(?:\{\{[^{}]*\}\}|[0-9][0-9,]*|[-–—:•·.,()|/]+|\s+|(?:views?|hits?|comments?)(?:\(s\))?)`)
+	// gluedDatelineExpression matches a letter-free dateline prefix such as
+	// "- 20 09 2026 - 12:34 - .." sitting directly in front of the body.
+	// Every digit group must be followed by separator punctuation, so a body
+	// that starts with a bare clock time ("12:34 - ...") or a plain year is
+	// left alone, and the letter-free classes can never run into prose.
+	gluedDatelineExpression = regexp.MustCompile(`^[\s,.\-/()-]*(?:[0-9][0-9,]*[\s,.\-/()-]+)+[0-9]{1,2}:[0-9]{2}[\s,.\-/()-]*`)
+
+	// maxMetaPrefixBytes bounds how far a glued meta prefix may run before
+	// stripping is abandoned.
+	maxMetaPrefixBytes = 256
 )
 
 var boilerplateTokens = []string{
@@ -45,11 +64,15 @@ var boilerplateTokens = []string{
 	"whatsapp",
 }
 
-// CleanTitle removes publisher labels appended to an article title. The
-// title is normalised first so separators hidden behind non-breaking spaces
-// match the suffix expression.
+// CleanTitle removes publisher labels appended to an article title, hit
+// counters glued to the headline and template artifacts. The title is
+// normalised first so separators hidden behind non-breaking spaces match the
+// suffix expression.
 func CleanTitle(title string) string {
-	return NormalizeText(titleSuffixExpression.ReplaceAllString(NormalizeText(title), ""))
+	title = NormalizeText(title)
+	title = cleanTemplateText(title)
+	title = titleCounterExpression.ReplaceAllString(title, "")
+	return NormalizeText(titleSuffixExpression.ReplaceAllString(title, ""))
 }
 
 // CleanHTML removes publisher widgets and template artifacts from an article
@@ -61,7 +84,7 @@ func CleanHTML(rawHTML, title string) string {
 
 	doc, err := html.Parse(strings.NewReader(rawHTML))
 	if err != nil {
-		return Sanitize(rawHTML)
+		return Sanitize(cleanTemplateText(rawHTML))
 	}
 
 	root := findElementByID(doc, "content-body")
@@ -74,11 +97,12 @@ func CleanHTML(rawHTML, title string) string {
 
 	cleanNode(root)
 	removeDuplicateLeadTitle(root, title)
+	stripLeadingMetaFromNode(root)
 
 	var fragment strings.Builder
 	for child := root.FirstChild; child != nil; child = child.NextSibling {
 		if err := html.Render(&fragment, child); err != nil {
-			return Sanitize(rawHTML)
+			return Sanitize(cleanTemplateText(rawHTML))
 		}
 	}
 
@@ -98,6 +122,7 @@ func CleanText(text string) string {
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")
 	text = cleanTemplateText(text)
+	text = stripLeadingMetaPrefix(text)
 	text = feedAttributionInline.ReplaceAllString(text, "")
 
 	lines := strings.Split(text, "\n")
@@ -209,6 +234,123 @@ func cleanTemplateText(text string) string {
 	text = templateWithViewCounter.ReplaceAllString(text, "")
 	text = hitCounterExpression.ReplaceAllString(text, "")
 	return templateExpression.ReplaceAllString(text, "")
+}
+
+// stripLeadingMetaPrefix removes a dateline or hit-counter prefix glued to the
+// first words of a body, such as
+// "- 20 09 2026 - 12:34 - {{hitsCtrl.values.hits}} views - ..".
+//
+// The prefix is only stripped when it contains a template expression or a
+// counter word that sits ahead of a later separator run, so a body that merely
+// starts with a date, a time or a number is left untouched.
+func stripLeadingMetaPrefix(text string) string {
+	trimmed := strings.TrimLeft(text, " \t\r\n")
+	offset := len(text) - len(trimmed)
+
+	cut := 0
+	// A letter-free dateline ("- 20 09 2026 - 12:34 - ..") strips directly;
+	// it cannot reach past the punctuation into prose.
+	if loc := gluedDatelineExpression.FindStringIndex(trimmed); loc != nil {
+		cut = loc[1]
+	}
+	if walkCut := metaPrefixWalkEnd(trimmed); walkCut > cut {
+		cut = walkCut
+	}
+	if cut == 0 {
+		return text
+	}
+	return text[offset+cut:]
+}
+
+// metaPrefixWalkEnd walks letter-free meta tokens from the start of the text
+// and reports how far a glued counter prefix extends. The prefix only counts
+// when it contains a template expression or a counter word that sits ahead of
+// a later separator run, so a body that merely starts with a number is left
+// untouched.
+func metaPrefixWalkEnd(trimmed string) int {
+	consumed := 0
+	counterEnd := -1
+	lastSeparatorEnd := -1
+
+	for consumed < len(trimmed) && consumed < maxMetaPrefixBytes {
+		loc := metaPrefixToken.FindStringIndex(trimmed[consumed:])
+		if loc == nil {
+			break
+		}
+		end := consumed + loc[1]
+		token := trimmed[consumed:end]
+		switch {
+		case strings.HasPrefix(token, "{{") || counterWordExpression.MatchString(token):
+			counterEnd = end
+		case isMetaSeparatorRun(token):
+			lastSeparatorEnd = end
+		}
+		consumed = end
+	}
+
+	if counterEnd < 0 || lastSeparatorEnd <= counterEnd {
+		return 0
+	}
+	return consumed
+}
+
+// isMetaSeparatorRun reports whether a token is made up entirely of
+// punctuation and whitespace, ignoring pure whitespace so a counter word
+// followed only by spaces still counts as trailing rather than enclosed.
+// stripLeadingMetaFromNode applies the glued meta prefix strip to the first
+// non-empty text node in document order, so a dateline or hit counter that
+// survived extraction cannot lead the stored body. The node is removed when
+// nothing but the meta prefix remains.
+func stripLeadingMetaFromNode(root *html.Node) {
+	node := firstTextNode(root)
+	if node == nil {
+		return
+	}
+	stripped := stripLeadingMetaPrefix(node.Data)
+	if strings.TrimSpace(stripped) == "" {
+		if node.Parent != nil {
+			node.Parent.RemoveChild(node)
+		}
+		return
+	}
+	node.Data = stripped
+}
+
+func firstTextNode(node *html.Node) *html.Node {
+	if node.Type == html.TextNode && strings.TrimSpace(node.Data) != "" {
+		return node
+	}
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if found := firstTextNode(child); found != nil {
+			return found
+		}
+	}
+	return nil
+}
+
+func isMetaSeparatorRun(token string) bool {
+	if strings.TrimSpace(token) == "" {
+		return false
+	}
+	for _, r := range token {
+		switch {
+		case r >= '0' && r <= '9':
+			return false
+		case isMetaPunctuation(r) || r == ' ' || r == '\t' || r == '\r' || r == '\n':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func isMetaPunctuation(r rune) bool {
+	switch r {
+	case '-', '–', '—', ':', '•', '·', '.', ',', '(', ')', '|', '/':
+		return true
+	default:
+		return false
+	}
 }
 
 func isBoilerplateElement(node *html.Node) bool {

@@ -4,12 +4,43 @@ package scraper_test
 
 import (
 	"context"
+	"regexp"
+	"strings"
 	"testing"
 	"time"
 
+	"ipmanlk/cnapi/internal/content"
 	"ipmanlk/cnapi/internal/fetcher"
+	"ipmanlk/cnapi/internal/model"
 	"ipmanlk/cnapi/internal/scraper"
 )
+
+// junkPatterns are scraper artifacts that must never reach a stored title or
+// body: template expressions, hit-counter objects and counter remnants.
+var junkPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`\{\{`),
+	regexp.MustCompile(`(?i)hitsctrl`),
+	regexp.MustCompile(`(?i)\bviews?\s*[-–—]\s*\.\.`),
+}
+
+// assertJunkFree fails the test when any stored projection of the article
+// still carries scraper artifacts after the content pipeline ran.
+func assertJunkFree(t *testing.T, name string, index int, a model.ScrapedArticle) {
+	t.Helper()
+	fields := map[string]string{
+		"title":        a.Title,
+		"excerpt":      a.Excerpt,
+		"content_text": a.ContentText,
+		"content_html": a.ContentHTML,
+	}
+	for field, value := range fields {
+		for _, pattern := range junkPatterns {
+			if pattern.MatchString(value) {
+				t.Errorf("%s article %d: %s contains %q: %.160q", name, index, field, pattern, value)
+			}
+		}
+	}
+}
 
 func TestSources(t *testing.T) {
 	if testing.Short() {
@@ -62,6 +93,13 @@ func TestSources(t *testing.T) {
 					t.Error("first article has empty URL")
 				}
 				t.Logf("%s/%s: %d articles (first: %q)", s.ID(), lang, len(articles), a.Title)
+
+				// Every article must leave the content pipeline without
+				// scraper artifacts in the title or body.
+				for i, article := range articles {
+					cleaned, _ := content.Prepare(article, content.GateOptions{Disabled: true})
+					assertJunkFree(t, name, i, cleaned)
+				}
 			})
 		}
 	}

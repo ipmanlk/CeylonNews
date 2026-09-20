@@ -66,7 +66,9 @@ const insertColumns = `source_id, canonical_url, url, title, excerpt, content_te
 
 // materialChange is the SQL predicate that decides whether an upsert really
 // changed anything. It ignores a shorter incoming body and an absent image, so
-// a worse re-scrape neither downgrades content nor churns updated_at.
+// a worse re-scrape neither downgrades content nor churns updated_at. Stored
+// text carrying scraper artifacts counts as changeable so a clean re-scrape
+// can repair it.
 const materialChange = `(
 	(excluded.title <> '' AND excluded.title IS NOT articles.title)
 	OR length(excluded.content_text) > length(articles.content_text)
@@ -74,20 +76,28 @@ const materialChange = `(
 	OR (excluded.image_url IS NOT NULL AND excluded.image_url IS NOT articles.image_url)
 	OR excluded.language <> articles.language
 	OR (articles.published_at_ms IS NULL AND excluded.published_at_ms IS NOT NULL)
+	OR (articles.excerpt LIKE '%{{%' AND excluded.excerpt NOT LIKE '%{{%')
+	OR (articles.content_text LIKE '%{{%' AND excluded.content_text NOT LIKE '%{{%')
+	OR (articles.content_html LIKE '%{{%' AND excluded.content_html NOT LIKE '%{{%')
 )`
 
 // guardedUpdate keeps the better of the existing and incoming fields and only
-// bumps updated_at when materialChange is true.
+// bumps updated_at when materialChange is true. Text fields additionally
+// prefer the incoming value when the stored one carries template artifacts,
+// so dirty rows converge to clean without a manual database reset.
 const guardedUpdate = `
 	ON CONFLICT(canonical_url) DO UPDATE SET
 		source_id = excluded.source_id,
 		url = excluded.url,
 		title = COALESCE(NULLIF(excluded.title, ''), articles.title),
 		excerpt = CASE WHEN length(excluded.excerpt) > length(articles.excerpt)
+			OR (articles.excerpt LIKE '%{{%' AND excluded.excerpt NOT LIKE '%{{%')
 			THEN excluded.excerpt ELSE articles.excerpt END,
 		content_text = CASE WHEN length(excluded.content_text) > length(articles.content_text)
+			OR (articles.content_text LIKE '%{{%' AND excluded.content_text NOT LIKE '%{{%')
 			THEN excluded.content_text ELSE articles.content_text END,
 		content_html = CASE WHEN length(excluded.content_html) > length(articles.content_html)
+			OR (articles.content_html LIKE '%{{%' AND excluded.content_html NOT LIKE '%{{%')
 			THEN excluded.content_html ELSE articles.content_html END,
 		content_blocks = COALESCE(excluded.content_blocks, articles.content_blocks),
 		content_blocks_version = COALESCE(excluded.content_blocks_version, articles.content_blocks_version),

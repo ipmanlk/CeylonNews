@@ -888,3 +888,91 @@ func TestArticleStore_BulkUpsert(t *testing.T) {
 		}
 	})
 }
+
+func TestArticleStore_UpsertRepairsJunkText(t *testing.T) {
+	t.Run("clean re-scrape replaces stored template junk regardless of length", func(t *testing.T) {
+		db := setupTestDB(t)
+		store := NewArticleStore(db)
+
+		junkBody := "- 20 09 2026 - 12:34 - {{hitsCtrl.values.hits}} views - .. " +
+			"මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
+		dirty := newTestArticle(func(a *model.ScrapedArticle) {
+			a.ContentText = junkBody
+			a.ContentHTML = "<p>" + junkBody + "</p>"
+			a.Excerpt = junkBody
+		})
+		id, err := store.Create(context.Background(), dirty)
+		if err != nil {
+			t.Fatalf("Create() failed: %v", err)
+		}
+
+		time.Sleep(10 * time.Millisecond)
+
+		cleanBody := "මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
+		repaired := newTestArticle()
+		repaired.URL = dirty.URL
+		repaired.ContentText = cleanBody
+		repaired.ContentHTML = "<p>" + cleanBody + "</p>"
+		repaired.Excerpt = cleanBody
+
+		if _, err := store.Upsert(context.Background(), repaired); err != nil {
+			t.Fatalf("Upsert() failed: %v", err)
+		}
+
+		stored, err := store.GetByID(context.Background(), id)
+		if err != nil {
+			t.Fatalf("GetByID() failed: %v", err)
+		}
+		for field, got := range map[string]string{
+			"content_text": stored.ContentText,
+			"content_html": stored.ContentHTML,
+		} {
+			if strings.Contains(got, "{{") || strings.Contains(got, "12:34") {
+				t.Errorf("%s kept the dirty value: %q", field, got)
+			}
+		}
+		if stored.ContentText != cleanBody {
+			t.Errorf("content_text = %q, want %q", stored.ContentText, cleanBody)
+		}
+
+		var excerpt *string
+		if err := db.QueryRowContext(context.Background(),
+			`SELECT excerpt FROM articles WHERE id = ?`, id).Scan(&excerpt); err != nil {
+			t.Fatalf("excerpt query failed: %v", err)
+		}
+		if excerpt == nil || strings.Contains(*excerpt, "{{") || strings.Contains(*excerpt, "12:34") {
+			t.Errorf("excerpt kept the dirty value: %v", excerpt)
+		}
+	})
+
+	t.Run("shorter clean re-scrape without stored junk still keeps the longer body", func(t *testing.T) {
+		db := setupTestDB(t)
+		store := NewArticleStore(db)
+
+		original := newTestArticle()
+		id, err := store.Create(context.Background(), original)
+		if err != nil {
+			t.Fatalf("Create() failed: %v", err)
+		}
+
+		time.Sleep(10 * time.Millisecond)
+
+		shorter := newTestArticle()
+		shorter.URL = original.URL
+		shorter.ContentText = "Short clean body."
+		shorter.ContentHTML = "<p>Short clean body.</p>"
+		shorter.Excerpt = "Short clean body."
+
+		if _, err := store.Upsert(context.Background(), shorter); err != nil {
+			t.Fatalf("Upsert() failed: %v", err)
+		}
+
+		stored, err := store.GetByID(context.Background(), id)
+		if err != nil {
+			t.Fatalf("GetByID() failed: %v", err)
+		}
+		if stored.ContentText != original.ContentText {
+			t.Errorf("content_text was downgraded: %q", stored.ContentText)
+		}
+	})
+}

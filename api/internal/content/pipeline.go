@@ -64,6 +64,9 @@ func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedA
 	} else {
 		article.ContentText = CleanText(article.ContentText)
 	}
+	// Datelines and hit counters can survive extraction glued to the first
+	// body words; the same strip runs here for text derived from HTML.
+	article.ContentText = stripLeadingMetaPrefix(article.ContentText)
 	article.ContentText = removeLeadingTitle(article.ContentText, article.Title)
 
 	configured := article.ConfiguredLanguage
