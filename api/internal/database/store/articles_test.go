@@ -976,3 +976,60 @@ func TestArticleStore_UpsertRepairsJunkText(t *testing.T) {
 		}
 	})
 }
+
+func TestArticleStore_ListDirtyTextAndCleanedProjection(t *testing.T) {
+	db := setupTestDB(t)
+	store := NewArticleStore(db)
+
+	dirtyBody := "- 20 09 2026 - 12:34 - {{hitsCtrl.values.hits}} views - .. " +
+		"මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
+	dirty := newTestArticle(func(a *model.ScrapedArticle) {
+		a.Title = "මහවැලිය පිටාර ගලයි - {{hitsCtrl.values.hits}} views"
+		a.ContentText = dirtyBody
+		a.ContentHTML = "<p>" + dirtyBody + "</p>"
+		a.Excerpt = dirtyBody
+	})
+	dirtyID, err := store.Create(context.Background(), dirty)
+	if err != nil {
+		t.Fatalf("Create() failed: %v", err)
+	}
+
+	clean := newTestArticle()
+	clean.URL = "https://example.com/clean-article"
+	if _, err := store.Create(context.Background(), clean); err != nil {
+		t.Fatalf("Create() failed: %v", err)
+	}
+
+	dirtyRows, err := store.ListDirtyText(context.Background(), 0, 100)
+	if err != nil {
+		t.Fatalf("ListDirtyText() failed: %v", err)
+	}
+	if len(dirtyRows) != 1 || dirtyRows[0].ID != dirtyID {
+		t.Fatalf("ListDirtyText() = %+v, want only the dirty article %d", dirtyRows, dirtyID)
+	}
+
+	cleanBody := "මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
+	if err := store.UpdateCleanedProjection(context.Background(), dirtyID,
+		"මහවැලිය පිටාර ගලයි", "<p>"+cleanBody+"</p>", cleanBody, cleanBody,
+		`[{"type":"paragraph"}]`, 1); err != nil {
+		t.Fatalf("UpdateCleanedProjection() failed: %v", err)
+	}
+
+	remaining, err := store.ListDirtyText(context.Background(), 0, 100)
+	if err != nil {
+		t.Fatalf("ListDirtyText() failed: %v", err)
+	}
+	if len(remaining) != 0 {
+		t.Errorf("ListDirtyText() still reports %d dirty rows: %+v", len(remaining), remaining)
+	}
+
+	var title, contentHTML string
+	if err := db.QueryRowContext(context.Background(),
+		`SELECT title, content_html FROM articles WHERE id = ?`, dirtyID).
+		Scan(&title, &contentHTML); err != nil {
+		t.Fatalf("query failed: %v", err)
+	}
+	if title != "මහවැලිය පිටාර ගලයි" || contentHTML != "<p>"+cleanBody+"</p>" {
+		t.Errorf("cleaned projection not stored: title=%q html=%q", title, contentHTML)
+	}
+}

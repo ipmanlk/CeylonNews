@@ -3,6 +3,7 @@ package content
 import (
 	"encoding/json"
 	"log/slog"
+	"strings"
 
 	"ipmanlk/cnapi/internal/model"
 )
@@ -97,11 +98,27 @@ func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedA
 	if article.ContentHTML != "" {
 		article.ContentHTML = Sanitize(article.ContentHTML)
 	}
-
 	if reason := evaluateGate(article, defaults, embeds); reason != "" {
 		return article, reason
 	}
 	return article, ""
+}
+
+// CleanStoredArticle re-runs the title and body cleanup over a stored
+// article's projections and returns the fields that should be written back.
+// The content-rerun command uses it to repair rows stored before a cleanup
+// improvement, so the operation must be idempotent on already-clean rows.
+func CleanStoredArticle(title, contentHTML, contentText string) (cleanTitle, cleanHTML, cleanText string) {
+	cleanTitle = CleanTitle(title)
+	cleanHTML = CleanHTML(contentHTML, cleanTitle)
+	if strings.TrimSpace(cleanHTML) != "" {
+		cleanText = NormalizeText(VisibleText(cleanHTML))
+	} else {
+		cleanText = CleanText(contentText)
+	}
+	cleanText = stripLeadingMetaPrefix(cleanText)
+	cleanText = removeLeadingTitle(cleanText, cleanTitle)
+	return cleanTitle, cleanHTML, cleanText
 }
 
 func countEmbeds(blocks []Block) int {

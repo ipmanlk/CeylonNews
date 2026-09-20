@@ -69,6 +69,74 @@ func (s *ArticleStore) UpdateContentProjection(ctx context.Context, id int64, co
 	return nil
 }
 
+// DirtyTextRow is the stored projection of one article whose title, excerpt,
+// body text or body HTML still carries scraper artifacts that a cleaning pass
+// must rewrite.
+type DirtyTextRow struct {
+	ID          int64
+	URL         string
+	Title       string
+	ContentHTML string
+	ContentText string
+	Excerpt     *string
+}
+
+// ListDirtyText returns articles whose stored projections still carry template
+// artifacts, in id order, starting after afterID.
+func (s *ArticleStore) ListDirtyText(ctx context.Context, afterID int64, limit int) ([]DirtyTextRow, error) {
+	query := `SELECT id, url, title, COALESCE(content_html, ''), content_text, excerpt
+		FROM articles
+		WHERE id > ? AND (
+			title LIKE '%{{%' OR title LIKE '%hitsCtrl%'
+			OR excerpt LIKE '%{{%' OR excerpt LIKE '%hitsCtrl%'
+			OR content_text LIKE '%{{%' OR content_text LIKE '%hitsCtrl%'
+			OR content_html LIKE '%{{%' OR content_html LIKE '%hitsCtrl%'
+		)
+		ORDER BY id LIMIT ?`
+
+	rows, err := s.db.QueryContext(ctx, query, afterID, limit)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list dirty text: %w", err)
+	}
+	defer rows.Close()
+
+	var dirty []DirtyTextRow
+	for rows.Next() {
+		var row DirtyTextRow
+		if err := rows.Scan(&row.ID, &row.URL, &row.Title, &row.ContentHTML, &row.ContentText, &row.Excerpt); err != nil {
+			return nil, fmt.Errorf("failed to scan dirty text: %w", err)
+		}
+		dirty = append(dirty, row)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating dirty text: %w", err)
+	}
+	return dirty, nil
+}
+
+// UpdateCleanedProjection rewrites every text projection of one article after
+// a cleaning pass. The write is idempotent: running it twice with the same
+// cleaned output leaves the same row.
+func (s *ArticleStore) UpdateCleanedProjection(ctx context.Context, id int64, title, contentHTML, contentText, excerpt, blocks string, version int64) error {
+	query := `UPDATE articles
+		SET title = ?, content_html = ?, content_text = ?, excerpt = ?, content_blocks = ?, content_blocks_version = ?
+		WHERE id = ?`
+
+	var excerptValue any
+	if excerpt != "" {
+		excerptValue = excerpt
+	}
+	var blocksValue any
+	if blocks != "" {
+		blocksValue = blocks
+	}
+
+	if _, err := s.db.ExecContext(ctx, query, title, contentHTML, contentText, excerptValue, blocksValue, version, id); err != nil {
+		return fmt.Errorf("failed to update cleaned projection: %w", err)
+	}
+	return nil
+}
+
 // CountStaleContent reports how many articles still need conversion.
 func (s *ArticleStore) CountStaleContent(ctx context.Context, currentVersion int64) (int64, error) {
 	var count int64
