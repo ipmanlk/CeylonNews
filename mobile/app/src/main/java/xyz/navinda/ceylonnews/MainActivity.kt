@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +53,10 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { !ready.value }
         super.onCreate(savedInstanceState)
         pendingLink = parseDeepLink(intent.data)
-        enableEdgeToEdge()
+        // Draws edge to edge without the deprecated window-bar APIs that
+        // enableEdgeToEdge still calls on older platforms. Transparent bar
+        // colours and the cutout mode come from the theme instead.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val viewModel: AppViewModel = hiltViewModel()
             val state by viewModel.state.collectAsStateWithLifecycle()
