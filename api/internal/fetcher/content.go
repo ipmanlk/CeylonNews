@@ -2,6 +2,7 @@ package fetcher
 
 import (
 	"net/url"
+	"path"
 	"strconv"
 	"strings"
 
@@ -43,11 +44,13 @@ func CleanContentHTML(contentHTML, baseURL string, imageURL *string) string {
 	})
 
 	// The hero image repeats as the first body image when the thumbnail was
-	// taken from the article's lead image.
+	// taken from the article's lead image. Publishers such as the BBC serve
+	// one photo through several size recipes, so the comparison matches the
+	// file identity rather than the full path.
 	if imageURL != nil {
-		heroPath := imagePath(baseURL, *imageURL)
+		hero := imageIdentity(baseURL, *imageURL)
 		first := root.Find("img").First()
-		if heroPath != "" && first.Length() > 0 && imagePath(baseURL, first.AttrOr("src", "")) == heroPath {
+		if hero != "" && first.Length() > 0 && imageIdentity(baseURL, first.AttrOr("src", "")) == hero {
 			first.Remove()
 		}
 	}
@@ -94,8 +97,21 @@ func urlPath(raw string) string {
 	return raw
 }
 
-func imagePath(baseURL, raw string) string {
-	return urlPath(resolveAgainst(baseURL, raw))
+// imageIdentity reduces an image URL to the file it points at: the base name
+// with query and format suffixes removed, lowercased. One photo repackaged
+// through different size recipes ("news/1200/x.jpg" vs "ace/ws/640/x.jpg.webp")
+// then compares equal, so the hero dedup catches it.
+func imageIdentity(baseURL, raw string) string {
+	base := strings.ToLower(path.Base(urlPath(resolveAgainst(baseURL, raw))))
+	for {
+		ext := path.Ext(base)
+		switch ext {
+		case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif":
+			base = strings.TrimSuffix(base, ext)
+		default:
+			return base
+		}
+	}
 }
 
 // resolveAgainst makes a relative URL absolute against the article URL, keeping
