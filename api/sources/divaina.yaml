@@ -15,3 +15,12 @@ languages:
     extraction:
       content:
         prune_selector: .s-title-sticky, .social, .share, .related, .comments, .advertisement
+    transformation:
+      replace:
+        - field: body
+          pattern: '(?is)^(\s*(?:<[^>]+>\s*)*)\([^)]+\)\s+'
+          replacement: '$1'
+          regex: true
+      normalize:
+        title: [trim, collapse_spaces]
+        body: [trim, collapse_spaces, remove_empty_paragraphs]

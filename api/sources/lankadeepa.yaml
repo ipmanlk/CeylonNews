@@ -10,7 +10,7 @@ languages:
     transformation:
       replace:
         - field: body
-          pattern: '(?is)^(\s*(?:<div[^>]*>\s*)?(?:<p[^>]*>\s*)?)\([^)]+\)\s+'
+          pattern: '(?is)^(\s*(?:<[^>]+>\s*)*)\([^)]+\)\s+'
           replacement: '$1'
           regex: true
         - field: body

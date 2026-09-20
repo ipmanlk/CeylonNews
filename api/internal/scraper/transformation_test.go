@@ -505,3 +505,65 @@ func TestMawrataSourceTransformationRemovesBodyTagline(t *testing.T) {
 		})
 	}
 }
+
+func TestDailyMirrorSourceTransformationRemovesDateline(t *testing.T) {
+	cfg, err := LoadConfig("../../sources/dailymirror.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Daily Mirror config: %v", err)
+	}
+	if len(cfg.Languages) != 1 {
+		t.Fatalf("expected one Daily Mirror language config, got %d", len(cfg.Languages))
+	}
+	engine := NewTransformationEngine(cfg.Languages[0].Transformation)
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "city dateline", input: "Colombo, Sep 18 (Daily Mirror) - Sri Lankan team has won the match.", want: "Sri Lankan team has won the match."},
+		{name: "abbreviated dateline", input: "SEP.18 (Mirror Sports) - Sri Lanka and India reached the semi-finals.", want: "Sri Lanka and India reached the semi-finals."},
+		{name: "bbc credit", input: "BBC - England continued their impressive T20 form.", want: "England continued their impressive T20 form."},
+		{name: "dateline inside html", input: "<p>Colombo, Sep 18 (Daily Mirror) - Sri Lankan team has won.</p>", want: "<p>Sri Lankan team has won.</p>"},
+		{name: "plain body kept", input: "Colombo is the capital of Sri Lanka.", want: "Colombo is the capital of Sri Lanka."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			article := &model.ScrapedArticle{ContentText: tt.input, ContentHTML: tt.input}
+			engine.Transform(article)
+			if article.ContentText != tt.want {
+				t.Errorf("Transform(%q) = %q, want %q", tt.input, article.ContentText, tt.want)
+			}
+		})
+	}
+}
+
+func TestDivainaSourceTransformationRemovesByline(t *testing.T) {
+	cfg, err := LoadConfig("../../sources/divaina.yaml")
+	if err != nil {
+		t.Fatalf("failed to load Divaina config: %v", err)
+	}
+	if len(cfg.Languages) != 1 {
+		t.Fatalf("expected one Divaina language config, got %d", len(cfg.Languages))
+	}
+	engine := NewTransformationEngine(cfg.Languages[0].Transformation)
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "leading byline", input: "(Author Name) The body text follows here.", want: "The body text follows here."},
+		{name: "byline inside html", input: "<p>(Author Name) The body text follows here.</p>", want: "<p>The body text follows here.</p>"},
+		{name: "plain body kept", input: "The body text follows here.", want: "The body text follows here."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			article := &model.ScrapedArticle{ContentText: tt.input, ContentHTML: tt.input}
+			engine.Transform(article)
+			if article.ContentText != tt.want {
+				t.Errorf("Transform(%q) = %q, want %q", tt.input, article.ContentText, tt.want)
+			}
+		})
+	}
+}
