@@ -5,6 +5,9 @@ package scraper_test
 import (
 	"context"
 	"fmt"
+	"net/url"
+	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -64,6 +67,46 @@ func assertJunkFree(t *testing.T, name string, index int, a model.ScrapedArticle
 			if pattern.MatchString(value) {
 				t.Errorf("%s article %d: %s contains %q: %.160q", name, index, field, pattern, value)
 			}
+		}
+	}
+}
+
+// assertNoHeroDuplicate fails when the body starts with the thumbnail served
+// under another size recipe, the duplicate the hero-image dedup must remove.
+func assertNoHeroDuplicate(t *testing.T, name string, index int, a model.ScrapedArticle) {
+	t.Helper()
+	if a.ImageURL == nil || *a.ImageURL == "" {
+		return
+	}
+	blocks, err := content.Convert(a.ContentHTML, a.URL)
+	if err != nil || len(blocks) == 0 || blocks[0].Type != content.TypeImage {
+		return
+	}
+	thumbnail := imageFileIdentity(*a.ImageURL)
+	lead := imageFileIdentity(blocks[0].URL)
+	if thumbnail != "" && lead != "" && thumbnail == lead {
+		t.Errorf("%s article %d: body starts with the thumbnail %q", name, index, *a.ImageURL)
+	}
+}
+
+// imageFileIdentity reduces an image URL to its file name with format suffixes
+// removed, mirroring the hero-image dedup's identity comparison.
+func imageFileIdentity(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	base := strings.ToLower(path.Base(parsed.Path))
+	for {
+		ext := filepath.Ext(base)
+		switch ext {
+		case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif":
+			base = strings.TrimSuffix(base, ext)
+		default:
+			if base == "." || base == "/" {
+				return ""
+			}
+			return base
 		}
 	}
 }
@@ -265,6 +308,7 @@ func TestSources(t *testing.T) {
 						continue
 					}
 					assertJunkFree(t, name, i, prepared)
+					assertNoHeroDuplicate(t, name, i, prepared)
 					pipelineCount++
 				}
 				t.Logf("%s: %d articles through the pipeline, %d junk-free", name, len(articles), pipelineCount)
