@@ -16,6 +16,21 @@ make api-test-integration   # live source tests, needs browser-api
 make source-test SRC=bbc    # one source by id, needs browser-api
 ```
 
+The integration tests scrape up to ten live articles per source and language
+and fail when any title, excerpt, body text or body HTML keeps a template
+expression, hit-counter object or counter remnant after the content pipeline.
+Sources whose feeds or pages only serve real HTML to a browser skip when the
+browser-api service is absent; a source that is reachable but yields fewer
+than five articles fails.
+
+After deploying a cleanup change, rows stored by the old binary keep their
+artifacts until the scraper revisits them. Repair them immediately with:
+
+```bash
+go run ./cmd/content-rerun -clean -dry-run   # list the affected rows
+go run ./cmd/content-rerun -clean            # rewrite them
+```
+
 ## Layout
 
 - `cmd/` — the server and operational commands.
