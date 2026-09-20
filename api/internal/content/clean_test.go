@@ -138,6 +138,59 @@ func TestCleanTextDropsStandaloneCounterLines(t *testing.T) {
 	}
 }
 
+func TestCleanTextDropsStandaloneCreditLines(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "reporter byline paragraph",
+			input: "(අංජුල මහික වීරරත්න)\nඅග්රාමාත්ය කාර්යාලයීය සුබසාධක සංගමය ලේ දන් දෙයි.",
+			want:  "අග්රාමාත්ය කාර්යාලයීය සුබසාධක සංගමය ලේ දන් දෙයි.",
+		},
+		{
+			name:  "photo credit paragraph",
+			input: "(ඡායාරූප – ලංකාදීප)\nමෙහි සිදුවීම විස්තර කරන කතාව මෙන්න.",
+			want:  "මෙහි සිදුවීම විස්තර කරන කතාව මෙන්න.",
+		},
+		{
+			name:  "parenthetical opening prose survives",
+			input: "(20) දින අලුයම සිට ඇදහැලෙන අධික වර්ෂාව",
+			want:  "(20) දින අලුයම සිට ඇදහැලෙන අධික වර්ෂාව",
+		},
+		{
+			name:  "inline parentheses survive",
+			input: "මහවැලි ගඟ (ඉහළ ධාරා) අවට ගංවතුර අවධානමක්.",
+			want:  "මහවැලි ගඟ (ඉහළ ධාරා) අවට ගංවතුර අවධානමක්.",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := CleanText(tt.input); got != tt.want {
+				t.Errorf("CleanText(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCleanHTMLDropsBylineParagraphAfterImage(t *testing.T) {
+	raw := `<div id="content-body">` +
+		`<p><img src="https://example.com/lead.jpg"/></p>` +
+		`<p>(අංජුල මහික වීරරත්න)</p>` +
+		`<p>අග්රාමාත්ය කාර්යාලයීය සුබසාධක සංගමය සංවිධානය කරන ලද ලේ දන්දීමේ කඳවුර අද ආරම්භ විය. බොහෝ දෙනෙක් එක් වූහ.</p></div>`
+
+	cleaned := CleanHTML(raw, "title")
+	if strings.Contains(cleaned, "අංජුල") {
+		t.Errorf("byline paragraph survived: %s", cleaned)
+	}
+	text := NormalizeText(VisibleText(cleaned))
+	if !strings.HasPrefix(text, "අග්රාමාත්ය කාර්යාලයීය") {
+		t.Errorf("visible text = %q, want the body prose", text)
+	}
+}
+
 func TestCleanHTMLRemovesCounterWidget(t *testing.T) {
 	raw := `<p><span class="sr-time">- 20 09 2026 - 12:34</span>` +
 		`<span class="sr-views">- {{hitsCtrl.values.hits}} views</span>` +

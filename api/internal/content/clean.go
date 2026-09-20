@@ -9,12 +9,16 @@ import (
 )
 
 var (
-	templateExpression         = regexp.MustCompile(`(?is)\{\{[^{}]*\}\}`)
-	templateWithViewCounter    = regexp.MustCompile(`(?is)\bviews?\s*[-:–—]?\s*\{\{[^{}]*\}\}\s*`)
-	hitCounterExpression       = regexp.MustCompile(`(?i)\bhits(?:\s*ctrl|\s*\.\s*ctrl)\s*\.\s*(?:values|vaues)(?:\s*\.\s*[[:alnum:]_-]+)*`)
-	feedAttributionExpression  = regexp.MustCompile(`(?is)^the\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
-	feedAttributionInline      = regexp.MustCompile(`(?is)\bthe\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
-	titleSuffixExpression      = regexp.MustCompile(`(?i)\s*(?:(?:VIDEO|PHOTOS)(?:\s*&\s*(?:VIDEO|PHOTOS))?\s+)?(?:\s*(?:\|\||\||I|[-–—:])\s*(?:ada\s+online|bbc\s+news(?:\s+(?:සිංහල|தமிழ்|sinhala|tamil))?|daily\s+ft|daily\s+mirror|dasatha(?:\s+lanka)?\s+news|gagana|ගගන|hiru\s+news|lankadeepa\s+online|neth\s+news|news\.lk|sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|sri\s+lanka\s+news(?:\s+and\s+headlines?)?|the\s+island)|\s+sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|\s+sri\s+lanka\s+news(?:\s+and\s+headlines?)?)\s*$`)
+	templateExpression        = regexp.MustCompile(`(?is)\{\{[^{}]*\}\}`)
+	templateWithViewCounter   = regexp.MustCompile(`(?is)\bviews?\s*[-:–—]?\s*\{\{[^{}]*\}\}\s*`)
+	hitCounterExpression      = regexp.MustCompile(`(?i)\bhits(?:\s*ctrl|\s*\.\s*ctrl)\s*\.\s*(?:values|vaues)(?:\s*\.\s*[[:alnum:]_-]+)*`)
+	feedAttributionExpression = regexp.MustCompile(`(?is)^the\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
+	feedAttributionInline     = regexp.MustCompile(`(?is)\bthe\s+post\b.+?\bappeared\s+first\s+on\b.+$`)
+	titleSuffixExpression     = regexp.MustCompile(`(?i)\s*(?:(?:VIDEO|PHOTOS)(?:\s*&\s*(?:VIDEO|PHOTOS))?\s+)?(?:\s*(?:\|\||\||I|[-–—:])\s*(?:ada\s+online|bbc\s+news(?:\s+(?:සිංහල|தமிழ்|sinhala|tamil))?|daily\s+ft|daily\s+mirror|dasatha(?:\s+lanka)?\s+news|gagana|ගගන|hiru\s+news|lankadeepa\s+online|neth\s+news|news\.lk|sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|sri\s+lanka\s+news(?:\s+and\s+headlines?)?|the\s+island)|\s+sri\s+lanka\s+latest(?:\s+breaking)?\s+news(?:\s+and\s+headlines?)?|\s+sri\s+lanka\s+news(?:\s+and\s+headlines?)?)\s*$`)
+	// parenCreditExpression matches text that is only a parenthesised credit,
+	// such as a reporter byline or a photo credit standing alone in a
+	// paragraph. Publishers never carry article prose in this shape.
+	parenCreditExpression      = regexp.MustCompile(`^\([^)]{1,120}\)$`)
 	clickBoilerplateExpression = regexp.MustCompile(`(?i)^(?:(?:click|tap)\s+(?:here|to\s+read(?:\s+more)?)(?:\s+to\s+continue)?|for\s+more\s+click\s+here|read\s+(?:more|more\s+here|full\s+(?:story|article))|continue\s+reading)[.!…]*$`)
 	viewCounterExpression      = regexp.MustCompile(`(?i)^\s*(?:(?:[-–—:•·]\s*)?(?:views?|hits?)(?:\(s\))?\s*[-:–—]?\s*(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)|(?:[-–—:•·]\s*)?(?:\{\{[^{}]*\}\}|[0-9][0-9,\s]*)\s+(?:views?|hits?)(?:\(s\))?|[-–—:•·]\s*(?:views?|hits?)(?:\(s\))?|(?:views?|hits?)(?:\(s\))?\s*[:–—]?)\s*$`)
 	counterWordExpression      = regexp.MustCompile(`(?i)^(?:views?|hits?|comments?)(?:\(s\))?$`)
@@ -382,6 +386,9 @@ func isStandaloneBoilerplate(text string) bool {
 		return true
 	}
 	if viewCounterExpression.MatchString(text) {
+		return true
+	}
+	if parenCreditExpression.MatchString(text) {
 		return true
 	}
 	switch strings.ToLower(text) {

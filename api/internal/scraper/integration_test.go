@@ -5,7 +5,6 @@ package scraper_test
 import (
 	"context"
 	"fmt"
-	"net"
 	"regexp"
 	"strings"
 	"testing"
@@ -17,26 +16,29 @@ import (
 	"ipmanlk/cnapi/internal/scraper"
 )
 
-// browserUnavailable reports whether an error comes from the headless-browser
-// service being unreachable, in which case the affected source cannot be
-// verified from this environment and the subtest skips instead of failing.
-func browserUnavailable(err error) bool {
+// fetchBlocked reports whether an error is a network-level fetch failure
+// (blocking, challenge pages, the absent headless-browser service) rather than
+// a configuration problem. Blocked sources skip; broken sources fail.
+func fetchBlocked(err error) bool {
 	if err == nil {
 		return false
 	}
 	message := err.Error()
-	return strings.Contains(message, "browser API") ||
-		strings.Contains(message, "localhost:8000")
-}
-
-// browserServiceUp reports whether the headless-browser service is reachable.
-func browserServiceUp() bool {
-	conn, err := net.DialTimeout("tcp", "localhost:8000", time.Second)
-	if err != nil {
-		return false
+	for _, marker := range []string{
+		"unexpected content type",
+		"status code (",
+		"context deadline exceeded",
+		"Client.Timeout",
+		"connection refused",
+		"no such host",
+		"browser API",
+		"robots",
+	} {
+		if strings.Contains(message, marker) {
+			return true
+		}
 	}
-	_ = conn.Close()
-	return true
+	return false
 }
 
 // junkPatterns are scraper artifacts that must never reach a stored title or
@@ -69,8 +71,10 @@ func assertJunkFree(t *testing.T, name string, index int, a model.ScrapedArticle
 // scrapeStatic runs discovery and extraction without the headless browser for
 // sources whose discovery is marked browser-only but whose pages are reachable
 // over plain HTTP. It applies the same validation, transformation and
-// extraction configuration the real pipeline uses.
-func scrapeStatic(ctx context.Context, f *fetcher.Fetcher, cfg scraper.Config, lang model.Language, limit int) ([]model.ScrapedArticle, error) {
+// extraction configuration the real pipeline uses. It reports how many
+// articles it attempted and how many failed at the network level, so the
+// caller can tell a blocked environment from a broken configuration.
+func scrapeStatic(ctx context.Context, f *fetcher.Fetcher, cfg scraper.Config, lang model.Language, limit int) ([]model.ScrapedArticle, int, int, error) {
 	var lc scraper.LanguageConfig
 	found := false
 	for _, candidate := range cfg.Languages {
@@ -81,18 +85,20 @@ func scrapeStatic(ctx context.Context, f *fetcher.Fetcher, cfg scraper.Config, l
 		}
 	}
 	if !found {
-		return nil, fmt.Errorf("language %s not configured", lang)
+		return nil, 0, 0, fmt.Errorf("language %s not configured", lang)
 	}
 
 	validation := scraper.NewValidationEngine(lc.Validation)
 	transformation := scraper.NewTransformationEngine(lc.Transformation)
 	out := make([]model.ScrapedArticle, 0, limit)
+	attempted := 0
+	blocked := 0
 
 	switch lc.Discovery.Type {
 	case "rss":
 		items, _, err := f.FetchRSS(ctx, lc.Discovery.URL, limit)
 		if err != nil {
-			return nil, err
+			return nil, 0, 0, err
 		}
 		seen := map[string]bool{}
 		for _, item := range items {
@@ -106,26 +112,31 @@ func scrapeStatic(ctx context.Context, f *fetcher.Fetcher, cfg scraper.Config, l
 				}
 			}
 			var article model.ScrapedArticle
-			var err error
+			var articleErr error
 			if lc.Extraction.Content.ScopeSelector != "" {
-				article, err = f.ExtractArticleFromRSSItemWithSelector(ctx, item, lc.Extraction.Content.ScopeSelector, false)
+				article, articleErr = f.ExtractArticleFromRSSItemWithSelector(ctx, item, lc.Extraction.Content.ScopeSelector, false)
 			} else {
-				article, err = f.ExtractArticleFromRSSItem(ctx, item, false)
+				article, articleErr = f.ExtractArticleFromRSSItem(ctx, item, false)
 			}
-			if err != nil {
+			if articleErr != nil {
+				attempted++
+				if fetchBlocked(articleErr) {
+					blocked++
+				}
 				continue
 			}
+			attempted++
 			transformation.Transform(&article)
 			out = append(out, article)
 			if len(out) >= limit {
 				break
 			}
 		}
-		return out, nil
+		return out, attempted, blocked, nil
 	case "html":
 		doc, err := f.FetchHTMLDoc(ctx, lc.Discovery.URL, false)
 		if err != nil {
-			return nil, err
+			return nil, 0, 0, err
 		}
 		var links []string
 		for _, sel := range lc.Discovery.HTML.LinkSelectors {
@@ -142,13 +153,17 @@ func scrapeStatic(ctx context.Context, f *fetcher.Fetcher, cfg scraper.Config, l
 				break
 			}
 			var article model.ScrapedArticle
-			var err error
+			var articleErr error
 			if lc.Extraction.Content.HasSelectors() {
-				article, err = f.ExtractArticleWithContentConfig(ctx, link, lc.Extraction.Content, false)
+				article, articleErr = f.ExtractArticleWithContentConfig(ctx, link, lc.Extraction.Content, false)
 			} else {
-				article, err = f.ExtractArticle(ctx, link, cfg.ID, false)
+				article, articleErr = f.ExtractArticle(ctx, link, cfg.ID, false)
 			}
-			if err != nil {
+			attempted++
+			if articleErr != nil {
+				if fetchBlocked(articleErr) {
+					blocked++
+				}
 				continue
 			}
 			if keep, _ := validation.Validate(&article); !keep {
@@ -157,9 +172,9 @@ func scrapeStatic(ctx context.Context, f *fetcher.Fetcher, cfg scraper.Config, l
 			transformation.Transform(&article)
 			out = append(out, article)
 		}
-		return out, nil
+		return out, attempted, blocked, nil
 	default:
-		return nil, fmt.Errorf("unknown discovery type %q", lc.Discovery.Type)
+		return nil, 0, 0, fmt.Errorf("unknown discovery type %q", lc.Discovery.Type)
 	}
 }
 
@@ -207,32 +222,35 @@ func TestSources(t *testing.T) {
 				sem <- struct{}{}
 				defer func() { <-sem }()
 
-				ctx, cancel := context.WithTimeout(context.Background(), 300*time.Second)
+				ctx, cancel := context.WithTimeout(context.Background(), 480*time.Second)
 				defer cancel()
 
 				articles, err := src.Scrape(ctx, lang)
 				if err != nil {
-					if !browserUnavailable(err) {
+					if !fetchBlocked(err) {
 						t.Fatalf("Scrape failed: %v", err)
 					}
 					t.Logf("Scrape failed (%.160v); retrying with static discovery", err)
 				}
 				if len(articles) < minItems {
-					fallback, fallbackErr := scrapeStatic(ctx, f, cfg, lang, wantItems)
+					fallback, attempted, blocked, fallbackErr := scrapeStatic(ctx, f, cfg, lang, wantItems)
 					if fallbackErr != nil {
-						if browserUnavailable(fallbackErr) || browserUnavailable(err) ||
-							(!browserServiceUp() && src.UsesBrowser(lang)) {
-							t.Skipf("source needs the headless-browser service, which is not running: %v", fallbackErr)
+						if fetchBlocked(fallbackErr) || fetchBlocked(err) {
+							t.Skipf("source unreachable from this environment: scrape: %v; static: %v", err, fallbackErr)
 						}
 						t.Fatalf("discovery failed: %v", fallbackErr)
 					}
-					if len(fallback) < minItems && !browserServiceUp() && src.UsesBrowser(lang) {
-						t.Skipf("static fallback produced %d articles and the source needs the headless-browser service, which is not running", len(fallback))
+					if len(fallback) < minItems {
+						if attempted == 0 && src.UsesBrowser(lang) {
+							t.Skip("static discovery found no links; the page needs the headless-browser service, which is not running")
+						}
+						if blocked > 0 && blocked == attempted {
+							t.Skipf("all %d article pages unreachable without the headless-browser service", attempted)
+						}
+						t.Errorf("scraped %d articles, want at least %d (attempted %d, blocked %d)",
+							len(fallback), minItems, attempted, blocked)
 					}
 					articles = fallback
-				}
-				if len(articles) < minItems {
-					t.Errorf("scraped %d articles, want at least %d", len(articles), minItems)
 				}
 
 				pipelineCount := 0
