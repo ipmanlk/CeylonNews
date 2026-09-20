@@ -23,15 +23,45 @@ func TestCleanContentHTMLRemovesHeroServedUnderAnotherRecipe(t *testing.T) {
 	// The og:image and the body image can carry different size recipes and
 	// format suffixes while pointing at the same file, as on ichef.bbci.co.uk.
 	hero := "https://ichef.bbci.co.uk/news/1200/branded_sinhala/861f/live/be493ae0-b264-11f1-a430-4d16ee157c41.jpg"
-	html := `<figure><img src="https://ichef.bbci.co.uk/ace/ws/640/cpsprodpb/861f/live/be493ae0-b264-11f1-a430-4d16ee157c41.jpg.webp" alt="x"></figure><p>මහවැලි ගංගාවේ ඉහළ ධාරා.</p>`
+	html := `<figure class="css-1qn0xuy"><div style="padding-bottom:74.49%">` +
+		`<img src="https://ichef.bbci.co.uk/ace/ws/640/cpsprodpb/861f/live/be493ae0-b264-11f1-a430-4d16ee157c41.jpg.webp" alt="x">` +
+		`</div><figcaption>ඡායාරූප මූලාශ්‍රය, Getty Images</figcaption></figure><p>මහවැලි ගංගාවේ ඉහළ ධාරා.</p>`
 
 	got := CleanContentHTML(html, "https://www.bbc.com/sinhala/articles/1", &hero)
 
 	if strings.Contains(got, "be493ae0") {
 		t.Errorf("expected the hero image removed despite the recipe URL, got %s", got)
 	}
+	if strings.Contains(got, "Getty Images") {
+		t.Errorf("expected the orphaned caption removed with the hero, got %s", got)
+	}
 	if !strings.Contains(got, "මහවැලි ගංගාවේ") {
 		t.Errorf("expected body text kept, got %s", got)
+	}
+}
+
+func TestCleanContentHTMLKeepsFigureWithOwnText(t *testing.T) {
+	hero := "https://example.com/img/photo.jpg"
+	html := `<figure><img src="/img/photo.jpg"><p>Chart notes in prose.</p></figure><p>Story text.</p>`
+
+	got := CleanContentHTML(html, "https://example.com/article", &hero)
+
+	if strings.Contains(got, "photo.jpg") {
+		t.Errorf("expected hero image removed, got %s", got)
+	}
+	if !strings.Contains(got, "Chart notes in prose.") {
+		t.Errorf("expected the figure's own text kept, got %s", got)
+	}
+}
+
+func TestCleanContentHTMLKeepsDataURIImages(t *testing.T) {
+	hero := "https://example.com/img/photo.jpg"
+	html := `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><p>Story text.</p>`
+
+	got := CleanContentHTML(html, "https://example.com/article", &hero)
+
+	if !strings.Contains(got, "data:image/gif") {
+		t.Errorf("expected the data URI image kept, got %s", got)
 	}
 }
 

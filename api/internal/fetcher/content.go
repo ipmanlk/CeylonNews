@@ -46,12 +46,18 @@ func CleanContentHTML(contentHTML, baseURL string, imageURL *string) string {
 	// The hero image repeats as the first body image when the thumbnail was
 	// taken from the article's lead image. Publishers such as the BBC serve
 	// one photo through several size recipes, so the comparison matches the
-	// file identity rather than the full path.
+	// file identity rather than the full path. The caption describes the
+	// removed image, so the figure goes with it when nothing but the caption
+	// is left.
 	if imageURL != nil {
 		hero := imageIdentity(baseURL, *imageURL)
 		first := root.Find("img").First()
 		if hero != "" && first.Length() > 0 && imageIdentity(baseURL, first.AttrOr("src", "")) == hero {
+			figure := first.Closest("figure")
 			first.Remove()
+			if figure.Length() > 0 && figure.Find("img").Length() == 0 && !figureHasOwnText(figure) {
+				figure.Remove()
+			}
 		}
 	}
 
@@ -100,18 +106,39 @@ func urlPath(raw string) string {
 // imageIdentity reduces an image URL to the file it points at: the base name
 // with query and format suffixes removed, lowercased. One photo repackaged
 // through different size recipes ("news/1200/x.jpg" vs "ace/ws/640/x.jpg.webp")
-// then compares equal, so the hero dedup catches it.
+// then compares equal, so the hero dedup catches it. Data URIs and URLs
+// without a file name return "" and never match.
 func imageIdentity(baseURL, raw string) string {
-	base := strings.ToLower(path.Base(urlPath(resolveAgainst(baseURL, raw))))
+	resolved := resolveAgainst(baseURL, raw)
+	if resolved == "" {
+		return ""
+	}
+	base := strings.ToLower(path.Base(urlPath(resolved)))
 	for {
 		ext := path.Ext(base)
 		switch ext {
 		case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif":
 			base = strings.TrimSuffix(base, ext)
 		default:
+			if base == "." || base == "/" {
+				return ""
+			}
 			return base
 		}
 	}
+}
+
+// figureHasOwnText reports whether the figure holds text outside its caption,
+// which would be lost if the figure were removed along with the hero image.
+func figureHasOwnText(figure *goquery.Selection) bool {
+	own := ""
+	figure.Contents().Each(func(_ int, child *goquery.Selection) {
+		if child.Filter("figcaption").Length() > 0 {
+			return
+		}
+		own += child.Text()
+	})
+	return strings.TrimSpace(own) != ""
 }
 
 // resolveAgainst makes a relative URL absolute against the article URL, keeping
