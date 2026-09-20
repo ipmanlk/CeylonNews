@@ -6,10 +6,12 @@ x-discovery-defaults: &discovery-defaults
   type: html
   browser: false
   html:
-    link_selectors: [a.card-featured, a.card-v1]
+    link_selectors:
+      - a.card-featured
+      - 'a[class*="card-v"]'
     url_rules:
-      - type: filter_prefix
-        value: https://hirunews.lk/
+      - type: filter_regex
+        value: '^https://(www\.)?hirunews\.lk/'
 
 x-extraction-defaults: &extraction-defaults
   browser: false
