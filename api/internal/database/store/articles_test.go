@@ -945,6 +945,43 @@ func TestArticleStore_UpsertRepairsJunkText(t *testing.T) {
 		}
 	})
 
+	t.Run("clean re-scrape replaces stored artifact text without templates", func(t *testing.T) {
+		for name, junkBody := range map[string]string{
+			"hit counter without braces": "hitsCtrl.values.hits views " + cleanTestBody,
+			"counter remnant":            "- 1,234 views - .. " + cleanTestBody,
+		} {
+			t.Run(name, func(t *testing.T) {
+				db := setupTestDB(t)
+				store := NewArticleStore(db)
+
+				dirty := newTestArticle(func(a *model.ScrapedArticle) {
+					a.ContentText = junkBody
+					a.Excerpt = junkBody
+				})
+				id, err := store.Create(context.Background(), dirty)
+				if err != nil {
+					t.Fatalf("Create() failed: %v", err)
+				}
+
+				repaired := newTestArticle()
+				repaired.URL = dirty.URL
+				repaired.ContentText = cleanTestBody
+				repaired.Excerpt = cleanTestBody
+				if _, err := store.Upsert(context.Background(), repaired); err != nil {
+					t.Fatalf("Upsert() failed: %v", err)
+				}
+
+				stored, err := store.GetByID(context.Background(), id)
+				if err != nil {
+					t.Fatalf("GetByID() failed: %v", err)
+				}
+				if stored.ContentText != cleanTestBody {
+					t.Errorf("content_text = %q, want %q", stored.ContentText, cleanTestBody)
+				}
+			})
+		}
+	})
+
 	t.Run("shorter clean re-scrape without stored junk still keeps the longer body", func(t *testing.T) {
 		db := setupTestDB(t)
 		store := NewArticleStore(db)
@@ -977,59 +1014,54 @@ func TestArticleStore_UpsertRepairsJunkText(t *testing.T) {
 	})
 }
 
-func TestArticleStore_ListDirtyTextAndCleanedProjection(t *testing.T) {
+func TestArticleStore_ListTextProjections(t *testing.T) {
 	db := setupTestDB(t)
 	store := NewArticleStore(db)
 
-	dirtyBody := "- 20 09 2026 - 12:34 - {{hitsCtrl.values.hits}} views - .. " +
-		"මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
-	dirty := newTestArticle(func(a *model.ScrapedArticle) {
-		a.Title = "මහවැලිය පිටාර ගලයි - {{hitsCtrl.values.hits}} views"
-		a.ContentText = dirtyBody
-		a.ContentHTML = "<p>" + dirtyBody + "</p>"
-		a.Excerpt = dirtyBody
-	})
-	dirtyID, err := store.Create(context.Background(), dirty)
+	first := newTestArticle()
+	firstID, err := store.Create(context.Background(), first)
 	if err != nil {
 		t.Fatalf("Create() failed: %v", err)
 	}
 
-	clean := newTestArticle()
-	clean.URL = "https://example.com/clean-article"
-	if _, err := store.Create(context.Background(), clean); err != nil {
+	second := newTestArticle()
+	second.URL = "https://example.com/second-article"
+	secondID, err := store.Create(context.Background(), second)
+	if err != nil {
 		t.Fatalf("Create() failed: %v", err)
 	}
 
-	dirtyRows, err := store.ListDirtyText(context.Background(), 0, 100)
+	rows, err := store.ListTextProjections(context.Background(), 0, 100)
 	if err != nil {
-		t.Fatalf("ListDirtyText() failed: %v", err)
+		t.Fatalf("ListTextProjections() failed: %v", err)
 	}
-	if len(dirtyRows) != 1 || dirtyRows[0].ID != dirtyID {
-		t.Fatalf("ListDirtyText() = %+v, want only the dirty article %d", dirtyRows, dirtyID)
+	if len(rows) != 2 || rows[0].ID != firstID || rows[1].ID != secondID {
+		t.Fatalf("ListTextProjections() = %+v, want both articles in id order", rows)
 	}
 
+	afterFirst, err := store.ListTextProjections(context.Background(), firstID, 100)
+	if err != nil {
+		t.Fatalf("ListTextProjections() failed: %v", err)
+	}
+	if len(afterFirst) != 1 || afterFirst[0].ID != secondID {
+		t.Fatalf("ListTextProjections(after %d) = %+v, want only the second article", firstID, afterFirst)
+	}
+
+	title, contentHTML := "මහවැලිය පිටාර ගලයි", "<p>මහවැලි ගංගාවේ</p>"
 	cleanBody := "මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
-	if err := store.UpdateCleanedProjection(context.Background(), dirtyID,
-		"මහවැලිය පිටාර ගලයි", "<p>"+cleanBody+"</p>", cleanBody, cleanBody,
+	if err := store.UpdateCleanedProjection(context.Background(), firstID,
+		title, contentHTML, cleanBody, cleanBody,
 		`[{"type":"paragraph"}]`, 1); err != nil {
 		t.Fatalf("UpdateCleanedProjection() failed: %v", err)
 	}
 
-	remaining, err := store.ListDirtyText(context.Background(), 0, 100)
-	if err != nil {
-		t.Fatalf("ListDirtyText() failed: %v", err)
-	}
-	if len(remaining) != 0 {
-		t.Errorf("ListDirtyText() still reports %d dirty rows: %+v", len(remaining), remaining)
-	}
-
-	var title, contentHTML string
+	var gotTitle, gotHTML string
 	if err := db.QueryRowContext(context.Background(),
-		`SELECT title, content_html FROM articles WHERE id = ?`, dirtyID).
-		Scan(&title, &contentHTML); err != nil {
+		`SELECT title, content_html FROM articles WHERE id = ?`, firstID).
+		Scan(&gotTitle, &gotHTML); err != nil {
 		t.Fatalf("query failed: %v", err)
 	}
-	if title != "මහවැලිය පිටාර ගලයි" || contentHTML != "<p>"+cleanBody+"</p>" {
-		t.Errorf("cleaned projection not stored: title=%q html=%q", title, contentHTML)
+	if gotTitle != title || gotHTML != contentHTML {
+		t.Errorf("cleaned projection not stored: title=%q html=%q", gotTitle, gotHTML)
 	}
 }

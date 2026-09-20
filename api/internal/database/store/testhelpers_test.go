@@ -36,6 +36,10 @@ func timePtr(t time.Time) *time.Time {
 	return &t
 }
 
+// cleanTestBody is body prose with no scraper artifacts, used as the repair
+// target in upsert and cleaning tests.
+const cleanTestBody = "මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
+
 // newTestArticle creates a test ScrapedArticle with sensible defaults
 func newTestArticle(overrides ...func(*model.ScrapedArticle)) model.ScrapedArticle {
 	now := time.Now().Truncate(time.Second)

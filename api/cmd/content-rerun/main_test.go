@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"ipmanlk/cnapi/internal/content"
 	"ipmanlk/cnapi/internal/database"
 	"ipmanlk/cnapi/internal/database/store"
 	"ipmanlk/cnapi/internal/model"
@@ -13,7 +14,8 @@ import (
 
 // TestRunCleanRepairsDirtyRows proves the cleaning pass end to end: a database
 // holding rows stored before a cleanup improvement gets its projections
-// rewritten, and a second run changes nothing.
+// rewritten, including rows whose dirt is a counter remnant rather than a
+// template, and a second run changes nothing.
 func TestRunCleanRepairsDirtyRows(t *testing.T) {
 	db, err := sql.Open("sqlite", ":memory:")
 	if err != nil {
@@ -25,17 +27,35 @@ func TestRunCleanRepairsDirtyRows(t *testing.T) {
 	}
 
 	articles := store.NewArticleStore(db)
-	dirtyBody := "- 20 09 2026 - 12:34 - {{hitsCtrl.values.hits}} views - .. " +
-		"මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
-	dirty := model.ScrapedArticle{
+	prose := "මහවැලි ගංගාවේ ඉහළ ධාරා ප්රදේශයට අධික වර්ෂාපතනය හේතුවෙන් ගංවතුර අවධානමක් පවතී."
+
+	templateBody := "- 20 09 2026 - 12:34 - {{hitsCtrl.values.hits}} views - .. " + prose
+	templateDirty := model.ScrapedArticle{
 		SourceID:    "ada",
 		Title:       "මහවැලිය පිටාර ගලයි - {{hitsCtrl.values.hits}} views",
 		URL:         "https://www.ada.lk/breaking_news/11-424282",
-		ContentText: dirtyBody,
-		ContentHTML: "<p>" + dirtyBody + "</p>",
+		ContentText: templateBody,
+		ContentHTML: "<p>" + templateBody + "</p>",
 		Language:    model.LangSi,
 	}
-	dirtyID, err := articles.Create(context.Background(), dirty)
+	templateID, err := articles.Create(context.Background(), templateDirty)
+	if err != nil {
+		t.Fatalf("Create() failed: %v", err)
+	}
+
+	// The remnant row carries no template expression: the dirt is a counter
+	// remnant and a glued dateline, the shape the upsert guard cannot match
+	// in SQL.
+	remnantBody := "- 20 09 2026 - 12:34 -  views - .. " + prose
+	remnantDirty := model.ScrapedArticle{
+		SourceID:    "ada",
+		Title:       "ගංවතුර අවධානම - 1,234 views",
+		URL:         "https://www.ada.lk/breaking_news/12-424283",
+		ContentText: remnantBody,
+		ContentHTML: "<p>" + remnantBody + "</p>",
+		Language:    model.LangSi,
+	}
+	remnantID, err := articles.Create(context.Background(), remnantDirty)
 	if err != nil {
 		t.Fatalf("Create() failed: %v", err)
 	}
@@ -45,40 +65,59 @@ func TestRunCleanRepairsDirtyRows(t *testing.T) {
 		t.Fatalf("runClean() failed: %v", err)
 	}
 
-	remaining, err := articles.ListDirtyText(ctx, 0, 100)
-	if err != nil {
-		t.Fatalf("ListDirtyText() failed: %v", err)
-	}
-	if len(remaining) != 0 {
-		t.Fatalf("runClean left %d dirty rows: %+v", len(remaining), remaining)
-	}
-
-	stored, err := articles.GetByID(ctx, dirtyID)
+	templateStored, err := articles.GetByID(ctx, templateID)
 	if err != nil {
 		t.Fatalf("GetByID() failed: %v", err)
 	}
-	if stored == nil {
-		t.Fatal("GetByID() returned nil")
+	if templateStored == nil {
+		t.Fatal("GetByID() returned nil for the template row")
 	}
-	if strings.Contains(stored.Title, "{{") || stored.Title != "මහවැලිය පිටාර ගලයි" {
-		t.Errorf("title = %q, want the cleaned headline", stored.Title)
+	if templateStored.Title != "මහවැලිය පිටාර ගලයි" {
+		t.Errorf("title = %q, want the cleaned headline", templateStored.Title)
 	}
-	if strings.Contains(stored.ContentText, "{{") || strings.Contains(stored.ContentText, "12:34") {
-		t.Errorf("content_text = %q, want the cleaned body", stored.ContentText)
+	if strings.Contains(templateStored.ContentText, "{{") || strings.Contains(templateStored.ContentText, "12:34") {
+		t.Errorf("content_text = %q, want the cleaned body", templateStored.ContentText)
 	}
-	if !strings.Contains(stored.ContentText, "මහවැලි ගංගාවේ") {
-		t.Errorf("content_text = %q, want the body prose", stored.ContentText)
+	if !strings.Contains(templateStored.ContentText, "මහවැලි ගංගාවේ") {
+		t.Errorf("content_text = %q, want the body prose", templateStored.ContentText)
 	}
 
-	// A repeated run must change nothing: the pass is idempotent.
+	remnantStored, err := articles.GetByID(ctx, remnantID)
+	if err != nil {
+		t.Fatalf("GetByID() failed: %v", err)
+	}
+	if remnantStored == nil {
+		t.Fatal("GetByID() returned nil for the remnant row")
+	}
+	if remnantStored.Title != "ගංවතුර අවධානම" {
+		t.Errorf("title = %q, want the headline without the counter", remnantStored.Title)
+	}
+	if remnantStored.ContentText != prose {
+		t.Errorf("content_text = %q, want the prose without the dateline or counter", remnantStored.ContentText)
+	}
+
+	// A repeated run must change nothing: the pass is idempotent on the exact
+	// dirty definition it uses.
 	if err := runClean(ctx, db, 10, 0, false); err != nil {
 		t.Fatalf("second runClean() failed: %v", err)
 	}
-	again, err := articles.ListDirtyText(ctx, 0, 100)
+	projections, err := articles.ListTextProjections(ctx, 0, 100)
 	if err != nil {
-		t.Fatalf("ListDirtyText() failed: %v", err)
+		t.Fatalf("ListTextProjections() failed: %v", err)
 	}
-	if len(again) != 0 {
-		t.Errorf("second run left %d dirty rows", len(again))
+	if len(projections) != 2 {
+		t.Fatalf("ListTextProjections() = %d rows, want 2", len(projections))
+	}
+	for _, row := range projections {
+		title, cleanHTML, cleanText := content.CleanStoredArticle(row.Title, row.ContentHTML, row.ContentText)
+		excerpt := content.Excerpt(cleanText, content.ExcerptLength)
+		storedExcerpt := ""
+		if row.Excerpt != nil {
+			storedExcerpt = *row.Excerpt
+		}
+		if title != row.Title || cleanHTML != row.ContentHTML ||
+			cleanText != row.ContentText || excerpt != storedExcerpt {
+			t.Errorf("second run left row %d dirty: title=%q text=%q", row.ID, row.Title, row.ContentText)
+		}
 	}
 }

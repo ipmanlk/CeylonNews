@@ -60,15 +60,7 @@ func gateOptionsFor(defaults GateOptions, override *model.QualityGate) GateOptio
 func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedArticle, string) {
 	article.Title = CleanTitle(article.Title)
 	article.ContentHTML = CleanHTML(article.ContentHTML, article.Title)
-	if article.ContentHTML != "" {
-		article.ContentText = NormalizeText(VisibleText(article.ContentHTML))
-	} else {
-		article.ContentText = CleanText(article.ContentText)
-	}
-	// Datelines and hit counters can survive extraction glued to the first
-	// body words; the same strip runs here for text derived from HTML.
-	article.ContentText = stripLeadingMetaPrefix(article.ContentText)
-	article.ContentText = removeLeadingTitle(article.ContentText, article.Title)
+	article.ContentText = deriveBodyText(article.ContentHTML, article.ContentText, article.Title)
 
 	configured := article.ConfiguredLanguage
 	if configured == "" {
@@ -93,15 +85,25 @@ func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedA
 		embeds = countEmbeds(blocks)
 	}
 
-	// The stored HTML is sanitised even on the feed-only fallback, where it
-	// arrives straight from the publisher's feed.
-	if article.ContentHTML != "" {
-		article.ContentHTML = Sanitize(article.ContentHTML)
-	}
 	if reason := evaluateGate(article, defaults, embeds); reason != "" {
 		return article, reason
 	}
 	return article, ""
+}
+
+// deriveBodyText builds the plain body text from a cleaned HTML projection,
+// falling back to cleaning the plain text when no HTML survived. Text derived
+// from HTML gets one meta prefix strip because VisibleText glues a dateline
+// that ends one element to the prose that starts the next; CleanText already
+// strips its own input.
+func deriveBodyText(cleanHTML, fallbackText, title string) string {
+	var text string
+	if strings.TrimSpace(cleanHTML) != "" {
+		text = stripLeadingMetaPrefix(NormalizeText(VisibleText(cleanHTML)))
+	} else {
+		text = CleanText(fallbackText)
+	}
+	return removeLeadingTitle(text, title)
 }
 
 // CleanStoredArticle re-runs the title and body cleanup over a stored
@@ -111,13 +113,7 @@ func Prepare(article model.ScrapedArticle, defaults GateOptions) (model.ScrapedA
 func CleanStoredArticle(title, contentHTML, contentText string) (cleanTitle, cleanHTML, cleanText string) {
 	cleanTitle = CleanTitle(title)
 	cleanHTML = CleanHTML(contentHTML, cleanTitle)
-	if strings.TrimSpace(cleanHTML) != "" {
-		cleanText = NormalizeText(VisibleText(cleanHTML))
-	} else {
-		cleanText = CleanText(contentText)
-	}
-	cleanText = stripLeadingMetaPrefix(cleanText)
-	cleanText = removeLeadingTitle(cleanText, cleanTitle)
+	cleanText = deriveBodyText(cleanHTML, contentText, cleanTitle)
 	return cleanTitle, cleanHTML, cleanText
 }
 

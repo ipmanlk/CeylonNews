@@ -24,7 +24,11 @@ browser-api service is absent; a source that is reachable but yields fewer
 than five articles fails.
 
 After deploying a cleanup change, rows stored by the old binary keep their
-artifacts until the scraper revisits them. Repair them immediately with:
+artifacts until the scraper revisits them. If artifacts survive a deploy, first
+check that the running container is actually the new build: compare the GitSHA
+reported by `/api/v2/health` against the commit you meant to deploy. A stale
+container without a rebuild reproduces every artifact the fix removed. Repair
+stored rows immediately with:
 
 ```bash
 go run ./cmd/content-rerun -clean -dry-run   # list the affected rows

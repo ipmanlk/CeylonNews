@@ -49,32 +49,35 @@ func main() {
 	}
 }
 
-// runClean walks the articles whose stored projections still carry scraper
-// artifacts, re-runs the content cleanup over each one, and rewrites every
-// changed projection including the structured blocks. An interrupted run
-// resumes where it stopped and a repeated run makes no further changes.
+// runClean walks every article, re-runs the content cleanup over the stored
+// projections, and rewrites every row whose cleaned output differs, including
+// its structured blocks. Comparing against re-cleaned output is the exact
+// dirty definition, so remnant shapes the upsert guard cannot see in SQL are
+// still repaired. An interrupted run resumes where it stopped and a repeated
+// run makes no further changes.
 func runClean(ctx context.Context, db *sql.DB, batchSize int, maxRows int64, dryRun bool) error {
 	articleStore := store.NewArticleStore(db)
 
-	fmt.Println("walking articles with scraper artifacts in stored text")
+	fmt.Println("walking articles to compare stored text against re-cleaned output")
 
 	var lastID int64
+	var scanned int64
 	var cleaned int64
 	var failed int64
 	start := time.Now()
 
 	for {
-		if maxRows > 0 && cleaned+failed >= maxRows {
+		if maxRows > 0 && scanned >= maxRows {
 			break
 		}
 		limit := batchSize
 		if maxRows > 0 {
-			if left := maxRows - (cleaned + failed); int64(limit) > left {
+			if left := maxRows - scanned; int64(limit) > left {
 				limit = int(left)
 			}
 		}
 
-		rows, err := articleStore.ListDirtyText(ctx, lastID, limit)
+		rows, err := articleStore.ListTextProjections(ctx, lastID, limit)
 		if err != nil {
 			return err
 		}
@@ -84,6 +87,7 @@ func runClean(ctx context.Context, db *sql.DB, batchSize int, maxRows int64, dry
 
 		for _, row := range rows {
 			lastID = row.ID
+			scanned++
 
 			storedExcerpt := ""
 			if row.Excerpt != nil {
@@ -91,6 +95,10 @@ func runClean(ctx context.Context, db *sql.DB, batchSize int, maxRows int64, dry
 			}
 			title, cleanHTML, cleanText := content.CleanStoredArticle(row.Title, row.ContentHTML, row.ContentText)
 			excerpt := content.Excerpt(cleanText, content.ExcerptLength)
+			if title == row.Title && cleanHTML == row.ContentHTML &&
+				cleanText == row.ContentText && excerpt == storedExcerpt {
+				continue
+			}
 
 			blocks, err := content.Convert(cleanHTML, row.URL)
 			if err != nil {
@@ -102,12 +110,6 @@ func runClean(ctx context.Context, db *sql.DB, batchSize int, maxRows int64, dry
 			if err != nil {
 				failed++
 				fmt.Fprintf(os.Stderr, "article %d: encoding failed: %v\n", row.ID, err)
-				continue
-			}
-
-			if !dryRun &&
-				title == row.Title && cleanHTML == row.ContentHTML &&
-				cleanText == row.ContentText && excerpt == storedExcerpt {
 				continue
 			}
 
@@ -123,10 +125,10 @@ func runClean(ctx context.Context, db *sql.DB, batchSize int, maxRows int64, dry
 			cleaned++
 		}
 
-		fmt.Printf("cleaned %d of %d (failed %d)\n", cleaned, cleaned+int64(len(rows)), failed)
+		fmt.Printf("scanned=%d cleaned=%d failed=%d\n", scanned, cleaned, failed)
 	}
 
-	fmt.Printf("done: cleaned=%d failed=%d elapsed=%s\n", cleaned, failed, time.Since(start).Round(time.Second))
+	fmt.Printf("done: scanned=%d cleaned=%d failed=%d elapsed=%s\n", scanned, cleaned, failed, time.Since(start).Round(time.Second))
 	return nil
 }
 

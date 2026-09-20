@@ -8,6 +8,10 @@ import (
 	"golang.org/x/net/html"
 )
 
+// metaPunctuationClass is the separator character set shared by the meta
+// prefix token regex and the separator-run check, so the two cannot drift.
+const metaPunctuationClass = `-–—:•·.,()|/`
+
 var (
 	templateExpression        = regexp.MustCompile(`(?is)\{\{[^{}]*\}\}`)
 	templateWithViewCounter   = regexp.MustCompile(`(?is)\bviews?\s*[-:–—]?\s*\{\{[^{}]*\}\}\s*`)
@@ -29,7 +33,7 @@ var (
 	// metaPrefixToken matches one dateline or hit-counter token inside a meta
 	// prefix glued to the first body words. Real words in any script match no
 	// alternative and therefore end the prefix.
-	metaPrefixToken = regexp.MustCompile(`(?i)^(?:\{\{[^{}]*\}\}|[0-9][0-9,]*|[-–—:•·.,()|/]+|\s+|(?:views?|hits?|comments?)(?:\(s\))?)`)
+	metaPrefixToken = regexp.MustCompile(`(?i)^(?:\{\{[^{}]*\}\}|[0-9][0-9,]*|[` + metaPunctuationClass + `]+|\s+|(?:views?|hits?|comments?)(?:\(s\))?)`)
 	// gluedDatelineExpression matches a letter-free dateline prefix such as
 	// "- 20 09 2026 - 12:34 - .." sitting directly in front of the body.
 	// Every digit group must be followed by separator punctuation, so a body
@@ -231,10 +235,6 @@ func cleanNode(node *html.Node) {
 }
 
 func cleanTemplateText(text string) string {
-	hasTemplate := templateExpression.MatchString(text)
-	if !hasTemplate && !hitCounterExpression.MatchString(text) {
-		return text
-	}
 	text = templateWithViewCounter.ReplaceAllString(text, "")
 	text = hitCounterExpression.ReplaceAllString(text, "")
 	return templateExpression.ReplaceAllString(text, "")
@@ -298,9 +298,6 @@ func metaPrefixWalkEnd(trimmed string) int {
 	return consumed
 }
 
-// isMetaSeparatorRun reports whether a token is made up entirely of
-// punctuation and whitespace, ignoring pure whitespace so a counter word
-// followed only by spaces still counts as trailing rather than enclosed.
 // stripLeadingMetaFromNode applies the glued meta prefix strip to the first
 // non-empty text node in document order, so a dateline or hit counter that
 // survived extraction cannot lead the stored body. The node is removed when
@@ -332,6 +329,9 @@ func firstTextNode(node *html.Node) *html.Node {
 	return nil
 }
 
+// isMetaSeparatorRun reports whether a token is made up entirely of
+// punctuation and whitespace, ignoring pure whitespace so a counter word
+// followed only by spaces still counts as trailing rather than enclosed.
 func isMetaSeparatorRun(token string) bool {
 	if strings.TrimSpace(token) == "" {
 		return false
@@ -349,12 +349,7 @@ func isMetaSeparatorRun(token string) bool {
 }
 
 func isMetaPunctuation(r rune) bool {
-	switch r {
-	case '-', '–', '—', ':', '•', '·', '.', ',', '(', ')', '|', '/':
-		return true
-	default:
-		return false
-	}
+	return strings.ContainsRune(metaPunctuationClass, r)
 }
 
 func isBoilerplateElement(node *html.Node) bool {

@@ -6,11 +6,12 @@ import (
 	"fmt"
 )
 
-// StaleContentRow is the body of one article whose structured blocks were
-// produced by an older converter, or never produced at all.
-type StaleContentRow struct {
+// ProjectionRow is the stored text projection of one article, shared by the
+// conversion walk and the cleaning pass.
+type ProjectionRow struct {
 	ID          int64
 	URL         string
+	Title       string
 	ContentHTML string
 	ContentText string
 	Excerpt     *string
@@ -18,8 +19,8 @@ type StaleContentRow struct {
 
 // ListStaleContent returns articles whose content_blocks_version is missing or
 // older than currentVersion, in id order, starting after afterID.
-func (s *ArticleStore) ListStaleContent(ctx context.Context, currentVersion, afterID int64, limit int) ([]StaleContentRow, error) {
-	query := `SELECT id, url, content_html, content_text, excerpt
+func (s *ArticleStore) ListStaleContent(ctx context.Context, currentVersion, afterID int64, limit int) ([]ProjectionRow, error) {
+	query := `SELECT id, url, title, COALESCE(content_html, ''), content_text, excerpt
 		FROM articles
 		WHERE (content_blocks_version IS NULL OR content_blocks_version < ?) AND id > ?
 		ORDER BY id LIMIT ?`
@@ -30,14 +31,12 @@ func (s *ArticleStore) ListStaleContent(ctx context.Context, currentVersion, aft
 	}
 	defer rows.Close()
 
-	var stale []StaleContentRow
+	var stale []ProjectionRow
 	for rows.Next() {
-		var row StaleContentRow
-		var contentHTML sql.NullString
-		if err := rows.Scan(&row.ID, &row.URL, &contentHTML, &row.ContentText, &row.Excerpt); err != nil {
+		var row ProjectionRow
+		if err := rows.Scan(&row.ID, &row.URL, &row.Title, &row.ContentHTML, &row.ContentText, &row.Excerpt); err != nil {
 			return nil, fmt.Errorf("failed to scan stale content: %w", err)
 		}
-		row.ContentHTML = contentHTML.String
 		stale = append(stale, row)
 	}
 	if err := rows.Err(); err != nil {
@@ -69,49 +68,34 @@ func (s *ArticleStore) UpdateContentProjection(ctx context.Context, id int64, co
 	return nil
 }
 
-// DirtyTextRow is the stored projection of one article whose title, excerpt,
-// body text or body HTML still carries scraper artifacts that a cleaning pass
-// must rewrite.
-type DirtyTextRow struct {
-	ID          int64
-	URL         string
-	Title       string
-	ContentHTML string
-	ContentText string
-	Excerpt     *string
-}
-
-// ListDirtyText returns articles whose stored projections still carry template
-// artifacts, in id order, starting after afterID.
-func (s *ArticleStore) ListDirtyText(ctx context.Context, afterID int64, limit int) ([]DirtyTextRow, error) {
+// ListTextProjections returns every article's text projections in id order,
+// starting after afterID. The cleaning pass compares each row against
+// re-cleaned output, so the store leaves the dirty definition to the caller
+// instead of duplicating it in SQL.
+func (s *ArticleStore) ListTextProjections(ctx context.Context, afterID int64, limit int) ([]ProjectionRow, error) {
 	query := `SELECT id, url, title, COALESCE(content_html, ''), content_text, excerpt
 		FROM articles
-		WHERE id > ? AND (
-			title LIKE '%{{%' OR title LIKE '%hitsCtrl%'
-			OR excerpt LIKE '%{{%' OR excerpt LIKE '%hitsCtrl%'
-			OR content_text LIKE '%{{%' OR content_text LIKE '%hitsCtrl%'
-			OR content_html LIKE '%{{%' OR content_html LIKE '%hitsCtrl%'
-		)
+		WHERE id > ?
 		ORDER BY id LIMIT ?`
 
 	rows, err := s.db.QueryContext(ctx, query, afterID, limit)
 	if err != nil {
-		return nil, fmt.Errorf("failed to list dirty text: %w", err)
+		return nil, fmt.Errorf("failed to list text projections: %w", err)
 	}
 	defer rows.Close()
 
-	var dirty []DirtyTextRow
+	var projections []ProjectionRow
 	for rows.Next() {
-		var row DirtyTextRow
+		var row ProjectionRow
 		if err := rows.Scan(&row.ID, &row.URL, &row.Title, &row.ContentHTML, &row.ContentText, &row.Excerpt); err != nil {
-			return nil, fmt.Errorf("failed to scan dirty text: %w", err)
+			return nil, fmt.Errorf("failed to scan text projection: %w", err)
 		}
-		dirty = append(dirty, row)
+		projections = append(projections, row)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("error iterating dirty text: %w", err)
+		return nil, fmt.Errorf("error iterating text projections: %w", err)
 	}
-	return dirty, nil
+	return projections, nil
 }
 
 // UpdateCleanedProjection rewrites every text projection of one article after
