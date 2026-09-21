@@ -220,8 +220,8 @@
     <string name="settings_version">Version</string>
     <string name="settings_developed_by">Developed By</string>
     <string name="settings_developed_by_value">Navinda Dissanayake</string>
-    <string name="settings_web">Web</string>
-    <string name="settings_mail">Mail</string>
+    <string name="settings_web">Website</string>
+    <string name="settings_mail">Email</string>
     <string name="settings_contact">Contact</string>
     <string name="settings_reset">Reset</string>
     <string name="settings_reset_title">Reset App</string>

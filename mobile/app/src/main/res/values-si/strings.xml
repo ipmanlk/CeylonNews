@@ -220,8 +220,8 @@
     <string name="settings_version">අනුවාදය</string>
     <string name="settings_developed_by">සංවර්ධනය කළේ</string>
     <string name="settings_developed_by_value">Navinda Dissanayake</string>
-    <string name="settings_web">වෙබ්</string>
-    <string name="settings_mail">තැපෑල</string>
+    <string name="settings_web">වෙබ් අඩවිය</string>
+    <string name="settings_mail">ඊමේල්</string>
     <string name="settings_contact">සම්බන්ධ වන්න</string>
     <string name="settings_reset">යළි සකසන්න</string>
     <string name="settings_reset_title">යෙදුම යළි සකසන්න</string>

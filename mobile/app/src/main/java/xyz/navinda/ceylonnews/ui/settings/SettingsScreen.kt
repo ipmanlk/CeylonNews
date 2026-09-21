@@ -241,13 +241,20 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_developed_by),
                         value = stringResource(R.string.settings_developed_by_value)
                     )
+                }
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_contact))
+                CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_web),
+                        value = "minihq.app",
                         showCaret = true,
                         onClick = { openLink(WEB_URL) }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_mail),
+                        value = "support@minihq.app",
                         showCaret = true,
                         showDivider = false,
                         onClick = { openLink(MAIL_URL) }

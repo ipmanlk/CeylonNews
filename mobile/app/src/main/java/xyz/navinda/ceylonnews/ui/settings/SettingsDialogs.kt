@@ -33,8 +33,8 @@ internal enum class SettingsDialog {
     Contact
 }
 
-internal const val WEB_URL = "https://www.navinda.me"
-internal const val MAIL_URL = "mailto:hi@navinda.me"
+internal const val WEB_URL = "https://minihq.app"
+internal const val MAIL_URL = "mailto:support@minihq.app"
 
 @Composable
 internal fun LanguageDialog(
@@ -104,6 +104,7 @@ internal fun ContactDialog(onWeb: () -> Unit, onMail: () -> Unit, onDismiss: () 
     CnDialog(onDismiss = onDismiss, title = stringResource(R.string.settings_contact)) {
         CnSettingRow(
             label = stringResource(R.string.settings_web),
+            value = "minihq.app",
             showCaret = true,
             onClick = {
                 onWeb()
@@ -112,6 +113,7 @@ internal fun ContactDialog(onWeb: () -> Unit, onMail: () -> Unit, onDismiss: () 
         )
         CnSettingRow(
             label = stringResource(R.string.settings_mail),
+            value = "support@minihq.app",
             showCaret = true,
             showDivider = false,
             onClick = {
