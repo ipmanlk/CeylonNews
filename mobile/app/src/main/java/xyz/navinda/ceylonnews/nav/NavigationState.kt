@@ -106,6 +106,13 @@ class NavigationState internal constructor(
     }
 
     /**
+     * True while the active tab shows its root. There the NavDisplay stops
+     * handling back — its stack cannot pop — so the shell must take the press
+     * and move the user to Home instead of letting the activity close.
+     */
+    fun atRoot(): Boolean = stack(active).size <= 1
+
+    /**
      * Back from a tab root goes to Home; back from Home's root leaves the app.
      * This is the Android convention the app follows instead of the browser's.
      */

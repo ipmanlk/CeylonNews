@@ -73,12 +73,12 @@ internal fun FeaturedCarousel(
         items.size
     )
 
-    LaunchedEffect(lifecycle, pagerState, items.size) {
+    LaunchedEffect(lifecycle, pagerState, items) {
         if (items.size < 2) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             snapshotFlow { pagerState.currentPage to pagerState.isScrollInProgress }
                 .collectLatest { (page, isScrolling) ->
-                    if (isScrolling) return@collectLatest
+                    if (isScrolling || items.isEmpty()) return@collectLatest
                     delay(FEATURED_AUTO_ADVANCE_MILLIS)
                     if (!pagerState.isScrollInProgress) {
                         scope.launch {
@@ -103,9 +103,12 @@ internal fun FeaturedCarousel(
                     .semantics { contentDescription = pageLabel }
                     .testTag("featuredPager"),
                 beyondViewportPageCount = 1,
-                key = { index -> items[index].article.id }
+                // The list swaps while the pager still holds a page past the
+                // new count, so both reads tolerate the missing index for the
+                // frame until the state catches up.
+                key = { index -> items.getOrNull(index)?.article?.id ?: "featured-page-$index" }
             ) { page ->
-                val item = items[page]
+                val item = items.getOrNull(page) ?: return@HorizontalPager
                 FeedCard(
                     index = 0,
                     item = item,

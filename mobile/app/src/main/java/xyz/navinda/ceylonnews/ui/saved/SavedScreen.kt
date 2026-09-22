@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +57,9 @@ import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
+import xyz.navinda.ceylonnews.ui.common.at
 
 /** Everything the saved screen can ask the app to do. */
 data class SavedActions(
@@ -150,7 +152,17 @@ fun SavedScreen(
     var newFolderOpen by remember { mutableStateOf(false) }
     var moveOpen by remember { mutableStateOf(false) }
     val selecting = selection.isNotEmpty()
-    val listState = rememberLazyListState()
+    // Held with a plain remember: the keyed scroll restore below owns
+    // surviving dispose, and the built-in index saver would clamp against the
+    // briefly empty reload and land the list somewhere wrong.
+    val listState = remember { LazyListState() }
+    KeyedScrollRestore(
+        listState = listState,
+        indexOfKey = { key -> savedRowFor(items, key) },
+        contentSettled = {
+            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+        }
+    )
     LaunchedEffect(scrollTick) {
         if (scrollTick > 0) listState.animateScrollToItem(0)
     }
@@ -212,7 +224,7 @@ fun SavedScreen(
                         key = { index -> items.peek(index)?.articleId ?: "saved-$index" },
                         contentType = { "saved" }
                     ) { index ->
-                        items[index]?.let { saved ->
+                        items.at(index)?.let { saved ->
                             val selected = saved.articleId in selection
                             AnimatedVisibility(
                                 visible = saved.articleId !in removing,
@@ -298,6 +310,20 @@ fun SavedScreen(
         }
     }
 }
+
+/**
+ * The lazy row of a saved key: the search, sort and folder rows sit above the
+ * saved cards, so the paging index shifts by [HEADER_ROWS].
+ */
+private fun savedRowFor(items: LazyPagingItems<SavedEntity>, key: String): Int {
+    for (index in 0 until items.itemCount) {
+        if (items.peek(index)?.articleId == key) return HEADER_ROWS + index
+    }
+    return -1
+}
+
+/** The rows composed above the saved cards. */
+private const val HEADER_ROWS = 3
 
 @Composable
 private fun SavedCard(

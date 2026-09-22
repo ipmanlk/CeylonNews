@@ -26,6 +26,29 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `a non-home tab at its root is at the back edge`() {
+        val state = state()
+        state.select(TopLevelRoute.Settings)
+
+        assertTrue(state.atRoot())
+
+        state.push(ReadHistory)
+
+        assertFalse(state.atRoot())
+    }
+
+    @Test
+    fun `home is at the back edge only at its root`() {
+        val state = state()
+
+        assertTrue(state.atRoot())
+
+        state.push(Article("231446"))
+
+        assertFalse(state.atRoot())
+    }
+
+    @Test
     fun `back from home at its root leaves the app`() {
         val state = state()
         var exited = false

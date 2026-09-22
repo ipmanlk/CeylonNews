@@ -59,7 +59,8 @@ class ArticleViewModel @Inject constructor(
     private val articleRepository: ArticleRepository,
     private val libraryRepository: LibraryRepository,
     private val settings: SettingsRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    val speech: ArticleTts
 ) : ViewModel() {
     private val id = MutableStateFlow("")
     private val related = MutableStateFlow<List<ArticleSummary>>(emptyList())

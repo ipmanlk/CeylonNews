@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -117,6 +118,13 @@ private fun MainScaffold(
     val platformActions = rememberPlatformActions()
     val hazeState = rememberHazeState()
     val exit: () -> Unit = { (context as? Activity)?.finish() }
+    // Back from a tab root belongs to the shell: the NavDisplay only handles
+    // back once its stack can pop, so without this the press would fall
+    // through and close the app instead of moving to Home.
+    BackHandler(
+        enabled = navigation.active != TopLevelRoute.Home && navigation.atRoot(),
+        onBack = { navigation.popOrExit(exit) }
+    )
     val rail = useRailNavigation()
     val insets = if (rail) systemInsets.copy(railNavigation = true) else systemInsets
     val tabs = navItems()

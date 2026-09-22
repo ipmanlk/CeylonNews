@@ -1,0 +1,125 @@
+package xyz.navinda.ceylonnews.ui.home
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import xyz.navinda.ceylonnews.data.db.FeedItem
+import xyz.navinda.ceylonnews.data.db.ResumeEntry
+import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+
+/**
+ * The feed row list is the single source the LazyColumn and the scroll restore
+ * share, so its key sequence must match the rows the screen composes.
+ */
+class FeedRowsTest {
+    @Test
+    fun `home rows run pills through footer with story indices`() {
+        val stories = (1..9).map { item(it.toString()) }
+        val rows = homeFeedRows(
+            items = stories,
+            resume = null,
+            showAllRead = false,
+            includeCarousel = true
+        )
+
+        assertEquals(
+            listOf(
+                "pills", "featured-carousel", "5", "6", "7", "8",
+                "more-stories", "9", "footer"
+            ),
+            rows.map { it.key }
+        )
+        assertEquals(
+            listOf(true, true, true, true, false),
+            rows.filterIsInstance<FeedRow.Story>().map { it.featured }
+        )
+        assertEquals(
+            listOf(4, 5, 6, 7, 8),
+            rows.filterIsInstance<FeedRow.Story>().map { it.snapshotIndex }
+        )
+    }
+
+    @Test
+    fun `resume and all-read slots sit between pills and the stories`() {
+        val rows = homeFeedRows(
+            items = listOf(item("1")),
+            resume = ResumeEntry(item("9").article, scroll = 0.4f),
+            showAllRead = true,
+            includeCarousel = false
+        )
+
+        assertEquals(
+            listOf("pills", "resume-9", "all-read", "1", "more-stories", "footer"),
+            rows.map { it.key }
+        )
+    }
+
+    @Test
+    fun `the more-stories title hides when nothing follows`() {
+        val rows = homeFeedRows(
+            items = listOf(item("1"), item("2"), item("3"), item("4")),
+            resume = null,
+            showAllRead = false,
+            includeCarousel = true
+        )
+
+        assertEquals(false, rows.filterIsInstance<FeedRow.MoreStories>().single().visible)
+    }
+
+    @Test
+    fun `an empty feed still keeps pills, the title and footer`() {
+        val rows = homeFeedRows(
+            items = emptyList(),
+            resume = null,
+            showAllRead = false,
+            includeCarousel = true
+        )
+
+        assertEquals(listOf("pills", "more-stories", "footer"), rows.map { it.key })
+    }
+
+    @Test
+    fun `source rows open with the empty state and have no pills`() {
+        val rows = sourceFeedRows(items = emptyList(), showEmpty = true)
+
+        assertEquals(listOf("source-empty", "footer"), rows.map { it.key })
+    }
+
+    @Test
+    fun `source rows split featured and compact bands`() {
+        val rows = sourceFeedRows(
+            items = (1..9).map { item(it.toString()) },
+            showEmpty = false
+        )
+
+        assertEquals(
+            listOf("featured-carousel", "5", "6", "7", "8", "9", "footer"),
+            rows.map { it.key }
+        )
+        assertEquals(
+            listOf(true, true, true, true, false),
+            rows.filterIsInstance<FeedRow.Story>().map { it.featured }
+        )
+        assertEquals(
+            listOf(4, 5, 6, 7, 8),
+            rows.filterIsInstance<FeedRow.Story>().map { it.snapshotIndex }
+        )
+    }
+
+    private fun item(id: String) = FeedItem(
+        article = ArticleEntity(
+            id = id,
+            sourceId = "source",
+            sourceName = "Source",
+            title = "Story $id",
+            url = "https://example.test/$id",
+            language = "en",
+            ingestedAt = 1_700_000_000_000 - 3_600_000,
+            excerpt = "A short summary for story $id.",
+            imageUrl = null,
+            imageWidth = null,
+            imageHeight = null,
+            fetchedAt = 1_700_000_000_000 - 3_600_000
+        ),
+        isRead = false
+    )
+}

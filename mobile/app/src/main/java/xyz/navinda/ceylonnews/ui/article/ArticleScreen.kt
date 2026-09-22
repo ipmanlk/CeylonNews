@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
@@ -85,18 +84,24 @@ fun ArticleRoute(
     val uriHandler = remember(platform) { PlatformUriHandler(platform) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var listenState by remember { mutableStateOf(ListenState.Idle) }
-    val tts = remember(context) { ArticleTts(context) { listenState = it } }
-    DisposableEffect(Unit) { onDispose { tts.shutdown() } }
+    val speech = viewModel.speech
+    val listenState by speech.listenState.collectAsStateWithLifecycle()
+    val spokenCodes by speech.spokenCodes.collectAsStateWithLifecycle()
+    LaunchedEffect(id) { speech.ensureArticle(id) }
+    DisposableEffect(id) { onDispose { speech.stopSession(id) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) tts.stop()
+            if (event == Lifecycle.Event.ON_STOP) speech.stop()
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    // The reader only offers the voice when the engine is connected and speaks
+    // the article's language.
+    val canListen = state.article?.language?.let { language ->
+        ttsLocale(language).language in spokenCodes
+    } == true
     val actions = ArticleActions(
         onBack = onBack,
         onRetry = viewModel::retry,
@@ -134,21 +139,24 @@ fun ArticleRoute(
             articleId = id,
             startFraction = startFraction,
             onProgress = { viewModel.saveScroll(id, it) },
+            showListen = canListen,
             listenState = listenState,
             onListenPlay = {
                 val text = state.blocks.plainText().takeIf { it.isNotBlank() }
                 if (text == null) {
                     feedback.showToast(noText)
                 } else {
-                    when (tts.speak(text, state.article?.language)) {
-                        SpeakResult.Spoken -> Unit
-                        SpeakResult.NoVoice -> feedback.showToast(noVoice)
-                        SpeakResult.NotReady -> feedback.showToast(listenUnavailable)
+                    scope.launch {
+                        when (speech.speak(text, state.article?.language)) {
+                            SpeakResult.Spoken -> Unit
+                            SpeakResult.NoVoice -> feedback.showToast(noVoice)
+                            SpeakResult.NotReady -> feedback.showToast(listenUnavailable)
+                        }
                     }
                 }
             },
-            onListenPause = { tts.pause() },
-            onListenStop = { tts.stop() }
+            onListenPause = { speech.pause() },
+            onListenStop = { speech.stop() }
         )
     }
 }
@@ -167,6 +175,7 @@ fun ArticleScreen(
     articleId: String = "",
     startFraction: Float? = null,
     onProgress: (Float?) -> Unit = {},
+    showListen: Boolean = false,
     listenState: ListenState = ListenState.Idle,
     onListenPlay: () -> Unit = {},
     onListenPause: () -> Unit = {},
@@ -198,18 +207,20 @@ fun ArticleScreen(
                 startFraction = startFraction,
                 onProgress = onProgress
             )
-            ListenControls(
-                state = listenState,
-                onPlay = onListenPlay,
-                onPause = onListenPause,
-                onStop = onListenStop,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(
-                        end = LocalCnInsets.current.articleButtonSide,
-                        bottom = LocalCnInsets.current.feedbackBottom
-                    )
-            )
+            if (showListen) {
+                ListenControls(
+                    state = listenState,
+                    onPlay = onListenPlay,
+                    onPause = onListenPause,
+                    onStop = onListenStop,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(
+                            end = LocalCnInsets.current.articleButtonSide,
+                            bottom = LocalCnInsets.current.feedbackBottom
+                        )
+                )
+            }
         }
     }
 }

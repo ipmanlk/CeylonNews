@@ -1,5 +1,8 @@
 package xyz.navinda.ceylonnews.ui.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -95,6 +98,34 @@ class FeaturedCarouselTest {
 
         composeRule.onNodeWithTag("featuredPageIndicator-1", useUnmergedTree = true)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+    }
+
+    @Test
+    fun `shrinking the stories while the pager sits on a later page stays safe`() {
+        var stories by mutableStateOf(listOf(item("1"), item("2"), item("3")))
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            FeaturedCarousel(
+                items = stories,
+                now = NOW,
+                onOpenArticle = {},
+                onOpenMenu = {},
+                onOpenSource = { _, _ -> },
+                readLabel = "Read",
+                actionsLabel = "Show actions",
+                sourceClickLabel = "Show source feed"
+            )
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("featuredPageIndicator-2", useUnmergedTree = true)
+            .performClick()
+        // The scroll animation is now in flight with the frame clock frozen,
+        // matching a user who changes the source filter mid-swipe.
+        stories = listOf(item("9"))
+        composeRule.mainClock.advanceTimeBy(FEATURED_AUTO_ADVANCE_MILLIS + 1_000)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Story 9", useUnmergedTree = true).assertIsDisplayed()
     }
 
     private fun item(id: String) = FeedItem(

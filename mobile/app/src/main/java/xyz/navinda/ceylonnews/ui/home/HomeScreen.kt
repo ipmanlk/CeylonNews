@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -45,7 +45,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
+import xyz.navinda.ceylonnews.ui.common.at
 
 /** Everything the home screen can ask the app to do. */
 data class HomeActions(
@@ -99,7 +101,25 @@ fun HomeScreen(
     resume: ResumeEntry? = null
 ) {
     val now = rememberHomeNow()
-    val listState = rememberLazyListState()
+    // Held with a plain remember: the keyed scroll restore below owns
+    // surviving dispose, and the built-in index saver would clamp against the
+    // briefly empty reload and land the list somewhere wrong.
+    val listState = remember { LazyListState() }
+    val snapshot = items.itemSnapshotList
+    val rows = homeFeedRows(
+        items = snapshot.items,
+        resume = resume,
+        showAllRead = snapshot.size == 0 && state.hideRead &&
+            items.loadState.refresh !is LoadState.Loading,
+        includeCarousel = state.density == FeedDensity.Comfortable
+    )
+    KeyedScrollRestore(
+        listState = listState,
+        indexOfKey = { key -> rows.indexOfFirst { it.key == key } },
+        contentSettled = {
+            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+        }
+    )
     var headerHeight by remember { mutableIntStateOf(0) }
     val platform = LocalPlatformActions.current
     LaunchedEffect(scrollTick) {
@@ -150,6 +170,7 @@ fun HomeScreen(
                 HomeContent(
                     state = state,
                     items = items,
+                    rows = rows,
                     actions = actions,
                     now = now,
                     listState = listState,
@@ -157,8 +178,7 @@ fun HomeScreen(
                     onOpenMenu = {
                         platform.haptics.tick()
                         actions.onOpenMenu(it)
-                    },
-                    resume = resume
+                    }
                 )
             }
         }
@@ -206,12 +226,12 @@ private fun HomeHeader(scrolled: Boolean, date: String, onHeight: (Int) -> Unit)
 private fun HomeContent(
     state: HomeUiState,
     items: LazyPagingItems<FeedItem>,
+    rows: List<FeedRow>,
     actions: HomeActions,
     now: Long,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: LazyListState,
     headerHeight: Int,
-    onOpenMenu: (FeedItem) -> Unit,
-    resume: ResumeEntry? = null
+    onOpenMenu: (FeedItem) -> Unit
 ) {
     val refresh = items.loadState.refresh
     when {
@@ -226,12 +246,12 @@ private fun HomeContent(
         else -> HomeList(
             state = state,
             items = items,
+            rows = rows,
             actions = actions,
             now = now,
             listState = listState,
             headerHeight = headerHeight,
-            onOpenMenu = onOpenMenu,
-            resume = resume
+            onOpenMenu = onOpenMenu
         )
     }
 }
@@ -240,22 +260,17 @@ private fun HomeContent(
 private fun HomeList(
     state: HomeUiState,
     items: LazyPagingItems<FeedItem>,
+    rows: List<FeedRow>,
     actions: HomeActions,
     now: Long,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: LazyListState,
     headerHeight: Int,
-    onOpenMenu: (FeedItem) -> Unit,
-    resume: ResumeEntry? = null
+    onOpenMenu: (FeedItem) -> Unit
 ) {
     val insets = LocalCnInsets.current
-    // The snapshot supplies stable counts and keys while card bodies use the
-    // paging accessor so viewport hints can trigger the next page. Paging drops
-    // items before layout runs, and reading past the end of a snapshot is unsafe.
-    val snapshot = items.itemSnapshotList
-    val sections = splitFeedItems(
-        items = snapshot.items,
-        includeCarousel = state.density == FeedDensity.Comfortable
-    )
+    // The rows are built from the snapshot while card bodies use the paging
+    // accessor so viewport hints can trigger the next page. Reading past the
+    // end of a snapshot is unsafe while a filter change swaps the list.
     val readLabel = stringResource(R.string.home_read)
     val actionsLabel = stringResource(R.string.menu_actions_label)
     val sourceClickLabel = stringResource(R.string.menu_source_label)
@@ -264,104 +279,81 @@ private fun HomeList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = headerHeight.dp, bottom = insets.bodyBottom)
     ) {
-        item(key = "pills") {
-            SourcePillsRow(
-                sources = state.sources,
-                selectedIds = state.selectedIds,
-                onToggle = actions.onToggleSource,
-                onClear = actions.onClearSources
-            )
-        }
-        resume?.let { entry ->
-            item(key = "resume-${entry.article.id}") {
-                ResumeRow(
-                    entry = entry,
-                    now = now,
-                    onOpen = { actions.onOpenArticle(entry.article.id) }
-                )
+        rows.forEach { row ->
+            when (row) {
+                FeedRow.Pills -> item(key = row.key) {
+                    SourcePillsRow(
+                        sources = state.sources,
+                        selectedIds = state.selectedIds,
+                        onToggle = actions.onToggleSource,
+                        onClear = actions.onClearSources
+                    )
+                }
+
+                is FeedRow.Resume -> item(key = row.key) {
+                    ResumeRow(
+                        entry = row.entry,
+                        now = now,
+                        onOpen = { actions.onOpenArticle(row.entry.article.id) }
+                    )
+                }
+
+                FeedRow.AllRead -> item(key = row.key) {
+                    AllRead(onShowRead = { actions.onSetHideRead(false) })
+                }
+
+                is FeedRow.Carousel -> item(key = row.key, contentType = "featured") {
+                    FeaturedCarousel(
+                        items = row.stories,
+                        now = now,
+                        onOpenArticle = actions.onOpenArticle,
+                        onOpenMenu = onOpenMenu,
+                        onOpenSource = actions.onOpenSource,
+                        readLabel = readLabel,
+                        actionsLabel = actionsLabel,
+                        sourceClickLabel = sourceClickLabel
+                    )
+                }
+
+                is FeedRow.Story -> item(
+                    key = row.key,
+                    contentType = if (row.featured) "featured" else "compact"
+                ) {
+                    items.at(row.snapshotIndex)?.let { item ->
+                        FeedCard(
+                            index = row.snapshotIndex,
+                            item = item,
+                            now = now,
+                            onClick = { actions.onOpenArticle(item.article.id) },
+                            readLabel = readLabel,
+                            actionsLabel = actionsLabel,
+                            onLongPress = { onOpenMenu(item) },
+                            sourceClickLabel = sourceClickLabel,
+                            onOpenSource = actions.onOpenSource,
+                            density = state.density
+                        )
+                    }
+                }
+
+                is FeedRow.MoreStories -> item(key = row.key) {
+                    if (row.visible) {
+                        CnSectionTitle(
+                            text = stringResource(R.string.home_more_stories),
+                            modifier = Modifier.padding(horizontal = CnSpacing.containerPadding)
+                        )
+                    }
+                }
+
+                FeedRow.Footer -> item(key = row.key) {
+                    HomeFooter(
+                        loadState = items.loadState,
+                        itemCount = items.itemCount,
+                        onRetry = items::retry
+                    )
+                }
+
+                FeedRow.Empty -> Unit
             }
-        }
-        if (snapshot.size == 0 && state.hideRead &&
-            items.loadState.refresh !is LoadState.Loading
-        ) {
-            item(key = "all-read") {
-                AllRead(onShowRead = { actions.onSetHideRead(false) })
-            }
-        }
-        if (sections.carousel.isNotEmpty()) {
-            item(key = "featured-carousel", contentType = "featured") {
-                FeaturedCarousel(
-                    items = sections.carousel,
-                    now = now,
-                    onOpenArticle = actions.onOpenArticle,
-                    onOpenMenu = onOpenMenu,
-                    onOpenSource = actions.onOpenSource,
-                    readLabel = readLabel,
-                    actionsLabel = actionsLabel,
-                    sourceClickLabel = sourceClickLabel
-                )
-            }
-        }
-        items(
-            count = sections.featured.size,
-            key = { index ->
-                snapshot.getOrNull(sections.featuredStart + index)?.article?.id
-                    ?: "featured-$index"
-            },
-            contentType = { "featured" }
-        ) { index ->
-            items[sections.featuredStart + index]?.let { item ->
-                FeedCard(
-                    index = index,
-                    item = item,
-                    now = now,
-                    onClick = { actions.onOpenArticle(item.article.id) },
-                    readLabel = readLabel,
-                    actionsLabel = actionsLabel,
-                    onLongPress = { onOpenMenu(item) },
-                    sourceClickLabel = sourceClickLabel,
-                    onOpenSource = actions.onOpenSource,
-                    density = state.density
-                )
-            }
-        }
-        item(key = "more-stories") {
-            if (sections.moreCount > 0) {
-                CnSectionTitle(
-                    text = stringResource(R.string.home_more_stories),
-                    modifier = Modifier.padding(horizontal = CnSpacing.containerPadding)
-                )
-            }
-        }
-        items(
-            count = sections.moreCount,
-            key = { offset ->
-                snapshot.getOrNull(sections.moreStart + offset)?.article?.id
-                    ?: "compact-$offset"
-            },
-            contentType = { "compact" }
-        ) { offset ->
-            items[sections.moreStart + offset]?.let { item ->
-                FeedCard(
-                    index = sections.moreStart + offset,
-                    item = item,
-                    now = now,
-                    onClick = { actions.onOpenArticle(item.article.id) },
-                    readLabel = readLabel,
-                    actionsLabel = actionsLabel,
-                    onLongPress = { onOpenMenu(item) },
-                    sourceClickLabel = sourceClickLabel,
-                    onOpenSource = actions.onOpenSource,
-                    density = state.density
-                )
-            }
-        }
-        item(key = "footer") {
-            HomeFooter(
-                loadState = items.loadState,
-                itemCount = items.itemCount,
-                onRetry = items::retry
-            )
         }
     }
 }

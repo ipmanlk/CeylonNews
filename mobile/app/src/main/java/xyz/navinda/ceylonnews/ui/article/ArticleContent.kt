@@ -51,6 +51,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
+import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.contentFont
@@ -205,7 +206,7 @@ private fun ArticlePanel(
     val palette = LocalCnColors.current
     val insets = LocalCnInsets.current
     val family = contentFont(state.contentLanguage, state.customFont)
-    val bodyStyle = CnType.articleBodyStyle(state.fontSizeSp).copy(fontFamily = family)
+    val bodyStyle = CnType.articleBodyStyle(state.fontSizeSp).withContentFont(family)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -227,7 +228,7 @@ private fun ArticlePanel(
             SourceBadgeRow(sourceName = article.sourceName)
             CnText(
                 text = article.title,
-                style = CnType.articleTitle.copy(fontFamily = family),
+                style = CnType.articleTitle.withContentFont(family),
                 color = palette.textMain,
                 modifier = Modifier.padding(bottom = CnSpacing.lg)
             )

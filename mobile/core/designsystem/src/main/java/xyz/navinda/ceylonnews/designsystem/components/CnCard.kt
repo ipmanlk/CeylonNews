@@ -38,6 +38,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentFont
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
+import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 
 /**
  * The circled check that marks a read story. Every feed card puts it at the
@@ -115,7 +116,7 @@ fun CnCardHero(
         ) {
             CnText(
                 text = title,
-                style = CnType.heroTitle.copy(fontFamily = LocalCnContentFont.current),
+                style = CnType.heroTitle.withContentFont(LocalCnContentFont.current),
                 color = if (isRead) palette.heroMeta else palette.onAccent,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
@@ -226,7 +227,7 @@ fun CnCardStandard(
                 Column {
                     CnText(
                         text = title,
-                        style = CnType.standardTitle.copy(fontFamily = LocalCnContentFont.current),
+                        style = CnType.standardTitle.withContentFont(LocalCnContentFont.current),
                         color = if (isRead) palette.textSecondary else palette.textMain,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
@@ -310,7 +311,7 @@ fun CnCardCompact(
         Column(modifier = Modifier.weight(1f)) {
             CnText(
                 text = title,
-                style = CnType.compactTitle.copy(fontFamily = LocalCnContentFont.current),
+                style = CnType.compactTitle.withContentFont(LocalCnContentFont.current),
                 color = if (isRead) palette.textSecondary else palette.textMain,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

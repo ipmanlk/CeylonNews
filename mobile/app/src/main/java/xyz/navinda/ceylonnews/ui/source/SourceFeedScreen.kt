@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -40,13 +40,16 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
+import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.home.FeaturedCarousel
 import xyz.navinda.ceylonnews.ui.home.FeedCard
+import xyz.navinda.ceylonnews.ui.home.FeedRow
 import xyz.navinda.ceylonnews.ui.home.HomeError
 import xyz.navinda.ceylonnews.ui.home.HomeFooter
 import xyz.navinda.ceylonnews.ui.home.HomeSkeleton
-import xyz.navinda.ceylonnews.ui.home.splitFeedItems
+import xyz.navinda.ceylonnews.ui.home.sourceFeedRows
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
 data class SourceFeedUiState(val sourceId: String = "", val sourceName: String = "")
@@ -91,7 +94,22 @@ fun SourceFeedScreen(
     modifier: Modifier = Modifier
 ) {
     val now = remember { System.currentTimeMillis() }
-    val listState = rememberLazyListState()
+    // Held with a plain remember: the keyed scroll restore below owns
+    // surviving dispose, and the built-in index saver would clamp against the
+    // briefly empty reload and land the list somewhere wrong.
+    val listState = remember { LazyListState() }
+    val snapshot = items.itemSnapshotList
+    val rows = sourceFeedRows(
+        items = snapshot.items,
+        showEmpty = snapshot.size == 0 && items.loadState.refresh !is LoadState.Loading
+    )
+    KeyedScrollRestore(
+        listState = listState,
+        indexOfKey = { key -> rows.indexOfFirst { it.key == key } },
+        contentSettled = {
+            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+        }
+    )
     var headerHeight by remember { mutableIntStateOf(0) }
     val platform = LocalPlatformActions.current
     val scrolled by remember {
@@ -105,6 +123,7 @@ fun SourceFeedScreen(
             SourceFeedContent(
                 state = state,
                 items = items,
+                rows = rows,
                 actions = actions,
                 now = now,
                 listState = listState,
@@ -162,9 +181,10 @@ private fun SourceFeedHeader(
 private fun SourceFeedContent(
     state: SourceFeedUiState,
     items: LazyPagingItems<FeedItem>,
+    rows: List<FeedRow>,
     actions: SourceFeedActions,
     now: Long,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: LazyListState,
     headerHeight: Int,
     onOpenMenu: (FeedItem) -> Unit
 ) {
@@ -180,6 +200,7 @@ private fun SourceFeedContent(
 
         else -> SourceFeedList(
             items = items,
+            rows = rows,
             actions = actions,
             now = now,
             listState = listState,
@@ -192,18 +213,17 @@ private fun SourceFeedContent(
 @Composable
 private fun SourceFeedList(
     items: LazyPagingItems<FeedItem>,
+    rows: List<FeedRow>,
     actions: SourceFeedActions,
     now: Long,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: LazyListState,
     headerHeight: Int,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val insets = LocalCnInsets.current
-    // The snapshot supplies stable counts and keys while card bodies use the
-    // paging accessor so viewport hints can trigger the next page. Paging drops
-    // items before layout runs, and reading past the end of a snapshot is unsafe.
-    val snapshot = items.itemSnapshotList
-    val sections = splitFeedItems(items = snapshot.items, includeCarousel = true)
+    // The rows are built from the snapshot while card bodies use the paging
+    // accessor so viewport hints can trigger the next page. Reading past the
+    // end of a snapshot is unsafe while a filter change swaps the list.
     val readLabel = stringResource(R.string.home_read)
     val actionsLabel = stringResource(R.string.menu_actions_label)
     val sourceClickLabel = stringResource(R.string.menu_source_label)
@@ -214,75 +234,52 @@ private fun SourceFeedList(
             .cnHazeSource(),
         contentPadding = PaddingValues(top = headerHeight.dp, bottom = insets.bodyBottom)
     ) {
-        if (snapshot.size == 0 && items.loadState.refresh !is LoadState.Loading) {
-            item(key = "source-empty") {
-                SourceEmptyState()
+        rows.forEach { row ->
+            when (row) {
+                FeedRow.Empty -> item(key = row.key) { SourceEmptyState() }
+
+                is FeedRow.Carousel -> item(key = row.key, contentType = "featured") {
+                    FeaturedCarousel(
+                        items = row.stories,
+                        now = now,
+                        onOpenArticle = actions.onOpenArticle,
+                        onOpenMenu = onOpenMenu,
+                        onOpenSource = actions.onOpenSource,
+                        readLabel = readLabel,
+                        actionsLabel = actionsLabel,
+                        sourceClickLabel = sourceClickLabel
+                    )
+                }
+
+                is FeedRow.Story -> item(
+                    key = row.key,
+                    contentType = if (row.featured) "featured" else "compact"
+                ) {
+                    items.at(row.snapshotIndex)?.let { item ->
+                        FeedCard(
+                            index = row.snapshotIndex,
+                            item = item,
+                            now = now,
+                            onClick = { actions.onOpenArticle(item.article.id) },
+                            readLabel = readLabel,
+                            actionsLabel = actionsLabel,
+                            onLongPress = { onOpenMenu(item) },
+                            sourceClickLabel = sourceClickLabel,
+                            onOpenSource = actions.onOpenSource
+                        )
+                    }
+                }
+
+                FeedRow.Footer -> item(key = row.key) {
+                    HomeFooter(
+                        loadState = items.loadState,
+                        itemCount = items.itemCount,
+                        onRetry = items::retry
+                    )
+                }
+
+                FeedRow.Pills, FeedRow.AllRead, is FeedRow.Resume, is FeedRow.MoreStories -> Unit
             }
-        }
-        if (sections.carousel.isNotEmpty()) {
-            item(key = "featured-carousel", contentType = "featured") {
-                FeaturedCarousel(
-                    items = sections.carousel,
-                    now = now,
-                    onOpenArticle = actions.onOpenArticle,
-                    onOpenMenu = onOpenMenu,
-                    onOpenSource = actions.onOpenSource,
-                    readLabel = readLabel,
-                    actionsLabel = actionsLabel,
-                    sourceClickLabel = sourceClickLabel
-                )
-            }
-        }
-        items(
-            count = sections.featured.size,
-            key = { index ->
-                snapshot.getOrNull(sections.featuredStart + index)?.article?.id
-                    ?: "featured-$index"
-            },
-            contentType = { "featured" }
-        ) { index ->
-            items[sections.featuredStart + index]?.let { item ->
-                FeedCard(
-                    index = index,
-                    item = item,
-                    now = now,
-                    onClick = { actions.onOpenArticle(item.article.id) },
-                    readLabel = readLabel,
-                    actionsLabel = actionsLabel,
-                    onLongPress = { onOpenMenu(item) },
-                    sourceClickLabel = sourceClickLabel,
-                    onOpenSource = actions.onOpenSource
-                )
-            }
-        }
-        items(
-            count = sections.moreCount,
-            key = { offset ->
-                snapshot.getOrNull(sections.moreStart + offset)?.article?.id
-                    ?: "compact-$offset"
-            },
-            contentType = { "compact" }
-        ) { offset ->
-            items[sections.moreStart + offset]?.let { item ->
-                FeedCard(
-                    index = sections.moreStart + offset,
-                    item = item,
-                    now = now,
-                    onClick = { actions.onOpenArticle(item.article.id) },
-                    readLabel = readLabel,
-                    actionsLabel = actionsLabel,
-                    onLongPress = { onOpenMenu(item) },
-                    sourceClickLabel = sourceClickLabel,
-                    onOpenSource = actions.onOpenSource
-                )
-            }
-        }
-        item(key = "footer") {
-            HomeFooter(
-                loadState = items.loadState,
-                itemCount = items.itemCount,
-                onRetry = items::retry
-            )
         }
     }
 }

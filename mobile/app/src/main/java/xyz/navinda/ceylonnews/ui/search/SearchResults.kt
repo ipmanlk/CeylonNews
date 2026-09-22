@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -33,6 +33,8 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
+import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.highlightedText
 
 /** The result list: one standard card per row with a retrying footer. */
@@ -49,7 +51,17 @@ internal fun SearchResults(
 ) {
     val now = remember { System.currentTimeMillis() }
     val insets = LocalCnInsets.current
-    val listState = rememberLazyListState()
+    // Held with a plain remember: the keyed scroll restore below owns
+    // surviving dispose, and the built-in index saver would clamp against the
+    // briefly empty reload and land the list somewhere wrong.
+    val listState = remember { LazyListState() }
+    KeyedScrollRestore(
+        listState = listState,
+        indexOfKey = { key -> resultRowFor(items, key) },
+        contentSettled = {
+            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+        }
+    )
     val actionsLabel = stringResource(R.string.menu_actions_label)
     val sourceClickLabel = stringResource(R.string.menu_source_label)
     LaunchedEffect(scrollTick) {
@@ -85,7 +97,7 @@ internal fun SearchResults(
             key = { index -> items.peek(index)?.article?.id ?: "result-$index" },
             contentType = { "result" }
         ) { index ->
-            items[index]?.let { result ->
+            items.at(index)?.let { result ->
                 SearchResultCard(
                     result = result,
                     query = query,
@@ -103,6 +115,20 @@ internal fun SearchResults(
         }
     }
 }
+
+/**
+ * The lazy row of a result key: the title and filter rows sit above the
+ * results, so the paging index shifts by [HEADER_ROWS].
+ */
+private fun resultRowFor(items: LazyPagingItems<SearchResultItem>, key: String): Int {
+    for (index in 0 until items.itemCount) {
+        if (items.peek(index)?.article?.id == key) return HEADER_ROWS + index
+    }
+    return -1
+}
+
+/** The rows composed above the results. */
+private const val HEADER_ROWS = 2
 
 @Composable
 private fun SearchResultCard(

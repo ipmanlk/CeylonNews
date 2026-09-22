@@ -1,11 +1,13 @@
 package xyz.navinda.ceylonnews.designsystem.tokens
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import xyz.navinda.ceylonnews.designsystem.R
 
 /**
@@ -62,3 +64,19 @@ object CnFonts {
  * one switch reaches every card title and the article itself.
  */
 val LocalCnContentFont = staticCompositionLocalOf { CnFonts.Inter }
+
+/**
+ * The type token for content text, paired with the [family] that renders it.
+ * Letter spacing breaks the shaping of the script faces — stacked conjuncts
+ * split into separate glyphs and vowel signs detach from their consonants —
+ * so the Sinhala and Tamil faces drop the tracking the tokens carry for
+ * Latin text.
+ */
+fun TextStyle.withContentFont(family: FontFamily): TextStyle = copy(
+    fontFamily = family,
+    letterSpacing = if (family == CnFonts.Sinhala || family == CnFonts.Tamil) {
+        0.sp
+    } else {
+        letterSpacing
+    }
+)
