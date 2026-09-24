@@ -114,7 +114,7 @@ func TestCleanTitleStripsPublisherSuffixes(t *testing.T) {
 		{name: "bbc tamil service", input: "Headline - BBC News தமிழ்", want: "Headline"},
 		{name: "bbc bare brand", input: "Headline - BBC News", want: "Headline"},
 		{name: "gagana brand", input: "Headline - ගගන", want: "Headline"},
-		{name: "mawrata feed title", input: "රාන්ගේ ක්‍රිකට් අතුරු කමිටුවට එරෙහිව ප්‍රමෝද්‍ය මිලියන 75ක් වන්දි ඉල්ලා නඩු දමයි! I Sri Lanka Latest News", want: "රාන්ගේ ක්රිකට් අතුරු කමිටුවට එරෙහිව ප්රමෝද්ය මිලියන 75ක් වන්දි ඉල්ලා නඩු දමයි!"},
+		{name: "mawrata feed title", input: "රාන්ගේ ක්‍රිකට් අතුරු කමිටුවට එරෙහිව ප්‍රමෝද්‍ය මිලියන 75ක් වන්දි ඉල්ලා නඩු දමයි! I Sri Lanka Latest News", want: "රාන්ගේ ක්‍රිකට් අතුරු කමිටුවට එරෙහිව ප්‍රමෝද්‍ය මිලියන 75ක් වන්දි ඉල්ලා නඩු දමයි!"},
 		{name: "bbc tamil feed title", input: "கைது செய்யப்பட்டது ஏன்? - BBC News தமிழ்", want: "கைது செய்யப்பட்டது ஏன்?"},
 		{name: "ada suffix", input: "Headline || ADA Online", want: "Headline"},
 		{name: "label mid title kept", input: "Sri Lanka Latest News polls open today", want: "Sri Lanka Latest News polls open today"},

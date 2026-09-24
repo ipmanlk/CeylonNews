@@ -1,6 +1,9 @@
 package content
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNormalizeTextDecodesAndCollapses(t *testing.T) {
 	tests := []struct {
@@ -10,7 +13,9 @@ func TestNormalizeTextDecodesAndCollapses(t *testing.T) {
 	}{
 		{"entities", "Fish &amp; chips &lt;today&gt;", "Fish & chips <today>"},
 		{"whitespace", "  a \n\t b\u00a0c  ", "a b c"},
-		{"zero width", "Sri\u200dLanka\ufeff", "SriLanka"},
+		{"zero width noise", "Sri\u200bLanka\ufeff", "SriLanka"},
+		{"joiner kept for sinhala ligatures", "ප\u0dca\u200dර ශ\u0dca\u200dරී", "ප\u0dca\u200dර ශ\u0dca\u200dරී"},
+		{"non-joiner kept", "ක\u0dca\u200cෂ", "ක\u0dca\u200cෂ"},
 		{"empty", "   ", ""},
 	}
 	for _, tt := range tests {
@@ -74,6 +79,47 @@ func TestExcerptNeverReturnsMarkupOrEmpty(t *testing.T) {
 	}
 	if len([]rune(got)) > 4 {
 		t.Errorf("excerpt exceeded the limit: %q", got)
+	}
+}
+
+func TestExcerptHardCutStaysInsideACluster(t *testing.T) {
+	// A conjunct with no joiner repeats every three runes, so the hard cut at
+	// 200 lands between a consonant and its virama. The cut must back up to
+	// the cluster boundary instead of leaving a dangling mark.
+	body := strings.Repeat("ක\u0dcaෂ", 250)
+
+	got := Excerpt(body, 200)
+
+	if got == "" {
+		t.Fatal("expected a non-empty excerpt")
+	}
+	if !strings.HasPrefix(body, got) {
+		t.Errorf("excerpt is not a prefix of the body: %q", got)
+	}
+	runes := []rune(got)
+	if last := runes[len(runes)-1]; joinsPreviousCluster(last) {
+		t.Errorf("excerpt ends on a mark that continues the previous cluster: %q", got)
+	}
+}
+
+func TestClusterCutBacksUpToClusterBoundaries(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"plain text keeps its last rune", "අයිතිය", "අයිතිය"},
+		{"dangling virama is dropped", "ක\u0dca", "ක"},
+		{"joiner only cluster keeps the base", "ප\u0dca\u200d", "ප"},
+		{"full conjunct with joiner is kept", "ප\u0dca\u200dර", "ප\u0dca\u200dර"},
+		{"vowel sign is dropped", "කා", "ක"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := string(clusterCut([]rune(tt.input))); got != tt.want {
+				t.Errorf("clusterCut(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
 	}
 }
 

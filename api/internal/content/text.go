@@ -12,11 +12,12 @@ import (
 const ExcerptLength = 200
 
 // zeroWidth characters are formatting noise that search engines and readers
-// should never see. Some are also invisible in source text.
+// should never see. U+200C and U+200D are deliberately kept: complex scripts
+// such as Sinhala need the zero width joiner to form consonant ligatures
+// (conjuncts, rakaransaya, yansaya) and the zero width non-joiner to block
+// them, so removing either breaks the spelling.
 var zeroWidth = strings.NewReplacer(
 	"\u200b", "",
-	"\u200c", "",
-	"\u200d", "",
 	"\u2060", "",
 	"\ufeff", "",
 	"\u180e", "",
@@ -69,7 +70,25 @@ func Excerpt(text string, limit int) string {
 	if cut := lastSpace(window); cut > 0 {
 		return strings.TrimSpace(string(window[:cut]))
 	}
-	return strings.TrimSpace(string(window))
+	return strings.TrimSpace(string(clusterCut(window)))
+}
+
+// clusterCut backs a hard cut up to the nearest grapheme boundary, so a
+// truncated excerpt never ends on a dangling combining mark or inside a
+// conjunct that needs its zero width joiner.
+func clusterCut(window []rune) []rune {
+	cut := len(window)
+	for cut > 0 && joinsPreviousCluster(window[cut-1]) {
+		cut--
+	}
+	return window[:cut]
+}
+
+// joinsPreviousCluster reports whether the rune continues the cluster before
+// it: combining marks, and the joiners complex scripts rely on to form
+// conjuncts.
+func joinsPreviousCluster(r rune) bool {
+	return unicode.In(r, unicode.Mn, unicode.Mc, unicode.Me) || r == '\u200c' || r == '\u200d'
 }
 
 // sentenceTerminators end a sentence in the languages this service indexes.
