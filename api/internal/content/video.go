@@ -126,7 +126,18 @@ func facebookVideoURL(raw string) (string, bool) {
 	var permalink string
 	switch {
 	case strings.HasPrefix(parsed.Path, "/plugins/video.php"):
-		permalink = parsed.Query().Get("href")
+		href := parsed.Query().Get("href")
+		if !strings.HasPrefix(href, "http") {
+			return "", false
+		}
+		// The plugin only renders Facebook videos; an href pointing at
+		// another host is not a video embed, so drop it rather than
+		// store a tile that can never play.
+		hrefParsed, err := url.Parse(href)
+		if err != nil || !isDomain(strings.ToLower(hrefParsed.Host), "facebook.com") {
+			return "", false
+		}
+		permalink = href
 	case strings.HasPrefix(parsed.Path, "/reel/"):
 		if id, ok := truncateID(strings.TrimPrefix(parsed.Path, "/reel/")); ok {
 			permalink = "https://www.facebook.com/reel/" + id

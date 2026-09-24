@@ -29,6 +29,7 @@ func TestParseVideoEmbed(t *testing.T) {
 		{name: "vimeo channel is not video", input: "https://vimeo.com/channels/news", provider: "", url: "", ok: false},
 		{name: "empty", input: "", provider: "", url: "", ok: false},
 		{name: "facebook without permalink", input: "https://www.facebook.com/plugins/video.php", provider: "", url: "", ok: false},
+		{name: "facebook plugin with foreign href", input: "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fexample.com%2Fclip", provider: "", url: "", ok: false},
 		{name: "vimeo channel video", input: "https://vimeo.com/channels/staffpicks/789", provider: "vimeo", url: "https://vimeo.com/789", ok: true},
 		{name: "vimeo group video", input: "https://vimeo.com/groups/123/videos/456", provider: "vimeo", url: "https://vimeo.com/456", ok: true},
 		{name: "vimeo channel page", input: "https://vimeo.com/channels/news", provider: "", url: "", ok: false},
