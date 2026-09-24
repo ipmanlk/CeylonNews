@@ -520,27 +520,31 @@ func TestSearchStore_Search_specialChars(t *testing.T) {
 		t.Fatalf("Create() failed: %v", err)
 	}
 
-	// Search queries containing punctuation handled by escapeFTS5Token.
-	// Characters like +, -, ^ are stripped from tokens before FTS5 matching.
-	// Other punctuation such as . ! ? # $ @ & cause FTS5 syntax errors and are
-	// not handled by the current escaping mechanism.
+	// Search queries containing punctuation are matched literally: every
+	// term is a double-quoted FTS5 string, so characters like + - ^ : are
+	// part of the term instead of query syntax. A query that finds the
+	// article asserts the match, not just the absence of a syntax error.
 	tests := []struct {
 		name  string
 		query string
+		want  int
 	}{
-		{"plus sign stripped", "C++"},
-		{"hyphen stripped", "quick-witted"},
-		{"numbers only", "2024 Edition"},
+		{"plus sign literal", "C++", 1},
+		{"hyphen literal", "quick-witted", 0},
+		{"numbers only", "2024 Edition", 1},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := searchStore.Search(context.Background(), model.SearchFilter{
+			result, err := searchStore.Search(context.Background(), model.SearchFilter{
 				Query: tt.query,
 				Limit: 10,
 			})
 			if err != nil {
 				t.Errorf("Search() with query %q failed: %v", tt.query, err)
+			}
+			if tt.want == 1 && result.Total < 1 {
+				t.Errorf("expected a literal match for %q, got %d results", tt.query, result.Total)
 			}
 		})
 	}
@@ -1171,25 +1175,66 @@ func TestSearchStore_Search_relevanceScorePositive(t *testing.T) {
 	}
 }
 
-func TestSearchStore_Search_allTokensStripped(t *testing.T) {
-	// If the user searches for only special characters that get
-	// stripped (e.g., "+++"), all tokens become empty after escaping.
-	// escapeFTSQuery should return "" and Search should return an error.
+func TestSearchStore_Search_punctuationOnlyQueryIsLiteral(t *testing.T) {
+	// A query made only of punctuation is a literal search now that every
+	// term is quoted; it runs without a syntax error and finds nothing.
+	db := setupTestDB(t)
+	searchStore := NewSearchStore(db)
+
+	result, err := searchStore.Search(context.Background(), model.SearchFilter{
+		Query: "+++ ^^^ ---",
+		Limit: 10,
+	})
+	if err != nil {
+		t.Fatalf("expected a clean literal search, got error: %v", err)
+	}
+	if result.Total != 0 {
+		t.Errorf("expected no results for a punctuation-only query, got %d", result.Total)
+	}
+}
+
+func TestSearchStore_Search_operatorOnlyQueryIsRejected(t *testing.T) {
+	// A query made only of boolean keywords has no searchable terms; the
+	// store reports the clean required-query error instead of an FTS5
+	// syntax error.
 	db := setupTestDB(t)
 	searchStore := NewSearchStore(db)
 
 	_, err := searchStore.Search(context.Background(), model.SearchFilter{
-		Query: "+++ ^^^ ---",
+		Query: "AND OR NOT",
 		Limit: 10,
 	})
 	if err == nil {
-		t.Error("expected error for query with all tokens stripped, got nil")
+		t.Fatal("expected an error for an operator-only query, got nil")
 	}
-	// The error should be the clean "search query is required" error,
-	// not an FTS5 syntax error from passing literal "*" to SQLite.
-	if err != nil && !strings.Contains(err.Error(), "search query is required") {
-		if strings.Contains(err.Error(), "syntax error") {
-			t.Errorf("got raw FTS5 syntax error (escapeFTSQuery likely passed '*'): %v", err)
-		}
+	if !strings.Contains(err.Error(), "search query is required") {
+		t.Errorf("expected the clean required-query error, got: %v", err)
+	}
+}
+
+func TestEscapeFTSQuery(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"empty", "", ""},
+		{"single term is quoted and prefixed", "cricket", `"cricket" *`},
+		{"reserved characters stay in the term", "කොළඹ: මිල ගණන", `"කොළඹ:" "මිල" "ගණන" *`},
+		{"embedded quotes are doubled", `say "hello" now`, `"say" """hello""" "now" *`},
+		{"uppercase operators pass through", "Apple OR Samsung", `"Apple" OR "Samsung" *`},
+		{"lowercase operators are terms", "apple or samsung", `"apple" "or" "samsung" *`},
+		{"leading operator collapses", "OR apple", `"apple" *`},
+		{"trailing operator collapses", "apple OR", `"apple" *`},
+		{"repeated operators collapse", "apple AND AND samsung", `"apple" AND "samsung" *`},
+		{"operator only query is empty", "AND OR NOT", ""},
+		{"hyphen stays literal", "quick-witted", `"quick-witted" *`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := escapeFTSQuery(tt.input); got != tt.want {
+				t.Errorf("escapeFTSQuery(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
 	}
 }

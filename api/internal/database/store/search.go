@@ -29,8 +29,8 @@ func (s *SearchStore) Search(ctx context.Context, filter model.SearchFilter) (*m
 		return nil, model.ErrQueryTooShort
 	}
 
-	// If the query consists entirely of special characters that are
-	// stripped by escapeFTSQuery, treat it as empty.
+	// A query made only of boolean keywords carries no searchable terms;
+	// treat it as empty.
 	escapedQuery := escapeFTSQuery(filter.Query)
 	if escapedQuery == "" {
 		return nil, model.ErrEmptyQuery
@@ -265,48 +265,51 @@ func (s *SearchStore) buildSearchCountQuery(filter model.SearchFilter) (string, 
 	return query, args
 }
 
+// escapeFTSQuery turns a user query into an FTS5 expression. Every term is
+// wrapped in a double-quoted FTS5 string — embedded double quotes doubled —
+// so reserved characters such as colons, parens, hyphens and stars stay part
+// of the term instead of changing the query's meaning, which is how the FTS5
+// grammar expects arbitrary strings to be written. The uppercase boolean
+// keywords AND, OR and NOT pass through as operators, since FTS5 reserves
+// them case-sensitively; a dangling or repeated operator collapses to the
+// implicit AND around it. The last term gets a prefix star outside its
+// quotes, so a partial word still matches.
 func escapeFTSQuery(query string) string {
 	if query == "" {
 		return ""
 	}
 
-	if looksLikeFTS5Query(query) {
-		return query
+	isOperator := func(field string) bool {
+		return field == "AND" || field == "OR" || field == "NOT"
 	}
 
-	raw := strings.Fields(query)
-	tokens := make([]string, 0, len(raw))
-	for _, tok := range raw {
-		escaped := escapeFTS5Token(tok)
-		if escaped != "" {
-			tokens = append(tokens, escaped)
+	fields := strings.Fields(query)
+	terms := make([]string, 0, len(fields))
+	lastWasTerm := false
+	for _, field := range fields {
+		if isOperator(field) {
+			if lastWasTerm {
+				terms = append(terms, field)
+				lastWasTerm = false
+			}
+			continue
+		}
+		terms = append(terms, `"`+strings.ReplaceAll(field, `"`, `""`)+`"`)
+		lastWasTerm = true
+	}
+	if !lastWasTerm {
+		// The expression ends on an operator with no term after it; drop
+		// operators until a term closes the expression.
+		for len(terms) > 0 && isOperator(terms[len(terms)-1]) {
+			terms = terms[:len(terms)-1]
 		}
 	}
-	if len(tokens) == 0 {
+	if len(terms) == 0 {
 		return ""
 	}
 
-	// Prefix match on last token only
-	tokens[len(tokens)-1] += "*"
-	return strings.Join(tokens, " ")
-}
-
-func looksLikeFTS5Query(s string) bool {
-	return strings.Contains(s, " AND ") || strings.Contains(s, " OR ") ||
-		strings.Contains(s, " NOT ") || strings.Contains(s, " NEAR ") ||
-		strings.Contains(s, ":") || strings.Contains(s, "(") || strings.Contains(s, ")")
-}
-
-func escapeFTS5Token(s string) string {
-	s = strings.ReplaceAll(s, `"`, ``)
-	s = strings.ReplaceAll(s, `*`, ``)
-	s = strings.ReplaceAll(s, `(`, ``)
-	s = strings.ReplaceAll(s, `)`, ``)
-	s = strings.ReplaceAll(s, `:`, ``)
-	s = strings.ReplaceAll(s, `^`, ``)
-	s = strings.ReplaceAll(s, `-`, ``)
-	s = strings.ReplaceAll(s, `+`, ``)
-	return s
+	terms[len(terms)-1] += " *"
+	return strings.Join(terms, " ")
 }
 
 func (s *SearchStore) GetRecentArticles(ctx context.Context, languages []string, sourceIDs []string, limit int) ([]*model.Article, error) {
