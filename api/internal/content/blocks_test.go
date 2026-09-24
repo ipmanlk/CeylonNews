@@ -256,7 +256,14 @@ func TestConvertBuildsVideoEmbeds(t *testing.T) {
 			name:     "facebook plugin",
 			html:     `<p>Watch</p><iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fnews%2Fvideos%2F456" title="FB clip"></iframe>`,
 			provider: "facebook",
-			url:      "https://www.facebook.com/news/videos/456",
+			url:      "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fnews%2Fvideos%2F456&show_text=false",
+			blocks:   2,
+		},
+		{
+			name:     "facebook reel iframe",
+			html:     `<p>Watch</p><iframe src="https://web.facebook.com/reel/1544813924115389/"></iframe>`,
+			provider: "facebook",
+			url:      "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1544813924115389&show_text=false",
 			blocks:   2,
 		},
 		{

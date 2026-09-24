@@ -37,7 +37,7 @@ var directVideoExtensions = map[string]bool{
 }
 
 // ParseVideoEmbed recognises a playable video source: YouTube players,
-// Facebook plugin embeds, Vimeo players and direct media files. Advertisement
+// Facebook video embeds, Vimeo players and direct media files. Advertisement
 // and tracker iframes never match.
 func ParseVideoEmbed(raw string) (VideoEmbed, bool) {
 	trimmed := strings.TrimSpace(raw)
@@ -108,22 +108,45 @@ func truncateID(value string) (string, bool) {
 	return value, true
 }
 
-// facebookVideoURL recognises a Facebook plugin embed and returns the shared
-// video permalink it points at. A plugin without a permalink carries no
-// playable video, so it reports false instead of keeping a tracker URL.
+// facebookVideoURL recognises a Facebook video source and returns the plugin
+// player URL that plays it. Reel and watch permalinks sit behind a Facebook
+// login once opened outside Facebook, while the plugin player renders the
+// same video without one, so every recognised source resolves to its player.
+// Recognised sources are the plugin embed itself, reel permalinks and watch
+// links on facebook.com hosts. Anything else reports false, so advertisement
+// and tracker iframes never match.
 func facebookVideoURL(raw string) (string, bool) {
 	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Host == "" {
 		return "", false
 	}
-	host := strings.ToLower(parsed.Host)
-	if !isDomain(host, "facebook.com") || !strings.HasPrefix(parsed.Path, "/plugins/video.php") {
+	if !isDomain(strings.ToLower(parsed.Host), "facebook.com") {
 		return "", false
 	}
-	if href := parsed.Query().Get("href"); strings.HasPrefix(href, "http") {
-		return href, true
+	var permalink string
+	switch {
+	case strings.HasPrefix(parsed.Path, "/plugins/video.php"):
+		permalink = parsed.Query().Get("href")
+	case strings.HasPrefix(parsed.Path, "/reel/"):
+		if id, ok := truncateID(strings.TrimPrefix(parsed.Path, "/reel/")); ok {
+			permalink = "https://www.facebook.com/reel/" + id
+		}
+	case parsed.Path == "/watch" || strings.HasPrefix(parsed.Path, "/watch/"):
+		if id := parsed.Query().Get("v"); id != "" {
+			permalink = "https://www.facebook.com/watch?v=" + url.QueryEscape(id)
+		}
 	}
-	return "", false
+	if !strings.HasPrefix(permalink, "http") {
+		return "", false
+	}
+	return facebookPluginPlayer(permalink), true
+}
+
+// facebookPluginPlayer builds the standalone plugin player URL for a video
+// permalink. It is the one Facebook page that plays a video without a
+// Facebook login, which is what a browser outside Facebook needs.
+func facebookPluginPlayer(permalink string) string {
+	return "https://www.facebook.com/plugins/video.php?href=" + url.QueryEscape(permalink) + "&show_text=false"
 }
 
 // vimeoVideoURL recognises a Vimeo player or page URL and returns the

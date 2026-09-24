@@ -17,7 +17,7 @@ import (
 // BlocksVersion is the converter revision stored with every converted body.
 // Rows whose stored version is older are rewritten by the content re-run
 // command.
-const BlocksVersion int64 = 1
+const BlocksVersion int64 = 2
 
 // Block type names in the API contract.
 const (

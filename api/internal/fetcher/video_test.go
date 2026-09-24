@@ -68,7 +68,7 @@ func TestSwapVideoIframesCoversAllProviders(t *testing.T) {
 	doc := mustParseDoc(t, page)
 	swaps := swapVideoIframes(doc)
 	want := []string{
-		"https://www.facebook.com/news/videos/456",
+		"https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fnews%2Fvideos%2F456&show_text=false",
 		"https://vimeo.com/789",
 		"https://example.com/clip.mp4",
 		"https://example.com/multi.webm",
