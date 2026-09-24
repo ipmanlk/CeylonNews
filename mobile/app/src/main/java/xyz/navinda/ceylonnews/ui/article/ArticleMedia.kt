@@ -181,7 +181,9 @@ internal fun ArticleVideoBlock(
     bodyStyle: TextStyle = CnType.body,
     onOpenExternal: () -> Unit
 ) {
-    val label = block.title ?: block.provider ?: stringResource(R.string.play_video)
+    val label = block.title.takeUnless { it.isNullOrBlank() || it.startsWith("http") }
+        ?: block.provider?.replaceFirstChar { it.uppercase() }
+        ?: stringResource(R.string.play_video)
     val videoId = youtubeVideoId(block.url)
     when {
         videoId != null -> InlineYouTubePlayer(videoId = videoId, label = label)
@@ -327,7 +329,9 @@ private fun ExternalVideoTile(
     onOpenExternal: () -> Unit
 ) {
     val palette = LocalCnColors.current
-    val label = block.title ?: block.provider ?: stringResource(R.string.play_video)
+    val label = block.title.takeUnless { it.isNullOrBlank() || it.startsWith("http") }
+        ?: block.provider?.replaceFirstChar { it.uppercase() }
+        ?: stringResource(R.string.play_video)
     Box(
         modifier = Modifier
             .fillMaxWidth()
