@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.designsystem.tokens.withoutScriptTracking
 
 /**
  * The single text primitive. It takes a type token and colours it from the
@@ -34,7 +35,11 @@ fun CnText(
     BasicText(
         text = text,
         modifier = modifier.semantics { if (heading) heading() },
-        style = style.copy(color = color, textAlign = textAlign ?: style.textAlign),
+        style = style.withoutScriptTracking(text).copy(
+            color = color,
+            textAlign =
+                textAlign ?: style.textAlign
+        ),
         maxLines = maxLines,
         overflow = overflow,
         onTextLayout = onTextLayout
@@ -60,7 +65,11 @@ fun CnText(
     BasicText(
         text = text,
         modifier = modifier.semantics { if (heading) heading() },
-        style = style.copy(color = color, textAlign = textAlign ?: style.textAlign),
+        style = style.withoutScriptTracking(text).copy(
+            color = color,
+            textAlign =
+                textAlign ?: style.textAlign
+        ),
         maxLines = maxLines,
         overflow = overflow,
         onTextLayout = onTextLayout
