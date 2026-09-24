@@ -76,6 +76,15 @@ func Excerpt(text string, limit int) string {
 // clusterCut backs a hard cut up to the nearest grapheme boundary, so a
 // truncated excerpt never ends on a dangling combining mark or inside a
 // conjunct that needs its zero width joiner.
+//
+// The boundary test is deliberately simpler than full UAX #29 grapheme
+// segmentation. The segmentation libraries reachable from Go implement the
+// Unicode 15.0 rules, which predate the GB9c Indic conjunct rule, so they
+// would still place a cluster boundary between a virama and the consonant of
+// a conjunct such as ක්ෂ — and a cut there would leave the dangling virama
+// this function exists to prevent. Backing up over every combining mark and
+// joiner is stricter than the standard for the scripts this service serves,
+// and costs nothing for Latin text.
 func clusterCut(window []rune) []rune {
 	cut := len(window)
 	for cut > 0 && joinsPreviousCluster(window[cut-1]) {
