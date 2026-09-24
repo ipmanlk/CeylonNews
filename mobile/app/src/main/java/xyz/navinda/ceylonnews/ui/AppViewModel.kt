@@ -12,12 +12,12 @@ import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.platform.NetworkMonitor
 
-/** The theme, the content font and the first-run decision the whole app starts from. */
+/** The theme, the content text rules and the first-run decision the whole app starts from. */
 data class AppUiState(
     val loaded: Boolean = false,
     val theme: ThemeChoice = ThemeChoice.System,
     val showLanguage: Boolean = false,
-    val customFont: Boolean? = null,
+    val customFont: Boolean = false,
     val contentLanguage: String? = null
 )
 

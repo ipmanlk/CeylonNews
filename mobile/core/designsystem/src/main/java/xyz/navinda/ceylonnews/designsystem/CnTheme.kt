@@ -11,13 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import dev.chrisbanes.haze.HazeState
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
-import xyz.navinda.ceylonnews.designsystem.tokens.CnFonts
+import xyz.navinda.ceylonnews.designsystem.tokens.CnContentText
 import xyz.navinda.ceylonnews.designsystem.tokens.CnMotion
 import xyz.navinda.ceylonnews.designsystem.tokens.CnPalette
-import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentFont
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentText
 
 /** The active palette. Screens read colours from here instead of naming hex values. */
 val LocalCnColors = staticCompositionLocalOf { CnColors.Light }
@@ -37,9 +36,9 @@ val LocalCnBlurEnabled = staticCompositionLocalOf { true }
 val LocalCnHazeState = staticCompositionLocalOf<HazeState?> { null }
 
 /**
- * Applies the palette, the content font, animates the palette across a theme
- * change and paints the window background so the first frame is already in the
- * stored theme. The cross-fade uses the same duration and curve as the
+ * Applies the palette, the content text rules, animates the palette across a
+ * theme change and paints the window background so the first frame is already
+ * in the stored theme. The cross-fade uses the same duration and curve as the
  * stylesheet.
  */
 @Composable
@@ -47,13 +46,13 @@ fun CnTheme(
     darkTheme: Boolean = false,
     amoled: Boolean = false,
     blurEnabled: Boolean = true,
-    contentFont: FontFamily = CnFonts.Inter,
+    contentText: CnContentText = CnContentText.Default,
     content: @Composable () -> Unit
 ) {
     val palette = rememberAnimatedPalette(darkTheme, amoled)
     CompositionLocalProvider(
         LocalCnColors provides palette,
-        LocalCnContentFont provides contentFont,
+        LocalCnContentText provides contentText,
         LocalCnBlurEnabled provides
             (blurEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2)
     ) {

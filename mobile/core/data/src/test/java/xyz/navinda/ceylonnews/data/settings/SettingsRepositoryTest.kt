@@ -44,27 +44,27 @@ class SettingsRepositoryTest {
 
         assertEquals(ThemeChoice.System, settings.theme)
         assertNull(settings.language)
-        assertNull(settings.customFont)
+        assertFalse(settings.customFont)
         assertEquals(ArticleFontSize.Medium, settings.articleFontSize)
         assertFalse(settings.firstRunCompleted)
         assertTrue(settings.recentSearches.isEmpty())
     }
 
     @Test
-    fun `the first language choice turns the custom font on`() = runTest {
+    fun `a language choice leaves the script font off`() = runTest {
         repository.setLanguage("si")
 
         val settings = repository.current()
         assertEquals("si", settings.language)
-        assertEquals(true, settings.customFont)
+        assertFalse(settings.customFont)
     }
 
     @Test
     fun `a font choice survives a later language change`() = runTest {
-        repository.setCustomFont(false)
+        repository.setCustomFont(true)
         repository.setLanguage("en")
 
-        assertEquals(false, repository.current().customFont)
+        assertEquals(true, repository.current().customFont)
     }
 
     @Test

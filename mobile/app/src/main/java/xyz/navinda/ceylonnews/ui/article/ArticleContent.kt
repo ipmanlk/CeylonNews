@@ -47,6 +47,7 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
+import xyz.navinda.ceylonnews.designsystem.tokens.CnContentText
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -54,7 +55,6 @@ import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.Formatters
-import xyz.navinda.ceylonnews.ui.common.contentFont
 import xyz.navinda.ceylonnews.ui.common.readMinutes
 
 /** The share of an article that counts as read to the end. */
@@ -205,8 +205,8 @@ private fun ArticlePanel(
     val article = state.article ?: return
     val palette = LocalCnColors.current
     val insets = LocalCnInsets.current
-    val family = contentFont(state.contentLanguage, state.customFont)
-    val bodyStyle = CnType.articleBodyStyle(state.fontSizeSp).withContentFont(family)
+    val content = CnContentText.of(state.contentLanguage, state.customFont)
+    val bodyStyle = CnType.articleBodyStyle(state.fontSizeSp).withContentFont(content)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,7 +228,7 @@ private fun ArticlePanel(
             SourceBadgeRow(sourceName = article.sourceName)
             CnText(
                 text = article.title,
-                style = CnType.articleTitle.withContentFont(family),
+                style = CnType.articleTitle.withContentFont(content),
                 color = palette.textMain,
                 modifier = Modifier.padding(bottom = CnSpacing.lg)
             )

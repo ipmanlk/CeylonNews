@@ -48,7 +48,7 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(
             theme = stored.theme,
             language = stored.language ?: "en",
-            customFont = stored.customFont != false,
+            customFont = stored.customFont,
             fontSize = stored.articleFontSize,
             density = stored.feedDensity,
             hideRead = stored.hideRead,

@@ -33,6 +33,7 @@ import xyz.navinda.ceylonnews.designsystem.components.CnNavItem
 import xyz.navinda.ceylonnews.designsystem.components.CnNavRail
 import xyz.navinda.ceylonnews.designsystem.components.CnOfflineBanner
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
+import xyz.navinda.ceylonnews.designsystem.tokens.CnContentText
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.designsystem.tokens.cnSystemInsets
@@ -54,7 +55,6 @@ import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.FeedbackHost
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
-import xyz.navinda.ceylonnews.ui.common.contentFont
 import xyz.navinda.ceylonnews.ui.common.rememberPlatformActions
 import xyz.navinda.ceylonnews.ui.history.HistoryRoute
 import xyz.navinda.ceylonnews.ui.home.HomeRoute
@@ -66,8 +66,8 @@ import xyz.navinda.ceylonnews.ui.settings.SettingsRoute
 import xyz.navinda.ceylonnews.ui.source.SourceFeedRoute
 
 /**
- * The app root. It applies the stored theme and content font, sends a first-run
- * user to the language choice, and otherwise shows the tab shell.
+ * The app root. It applies the stored theme and content text rules, sends a
+ * first-run user to the language choice, and otherwise shows the tab shell.
  */
 @Composable
 fun CeylonNewsRoot(
@@ -77,11 +77,11 @@ fun CeylonNewsRoot(
     deepLink: DeepLink? = null,
     onConsumeDeepLink: () -> Unit = {}
 ) {
-    val contentFont = contentFont(state.contentLanguage, state.customFont)
+    val contentText = CnContentText.of(state.contentLanguage, state.customFont)
     CnTheme(
         darkTheme = darkTheme,
         amoled = state.theme == ThemeChoice.Black,
-        contentFont = contentFont
+        contentText = contentText
     ) {
         if (state.showLanguage) {
             LanguageRoute()

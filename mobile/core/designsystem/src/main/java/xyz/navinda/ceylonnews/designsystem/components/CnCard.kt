@@ -36,7 +36,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnShadows
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
-import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentFont
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentText
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
 import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 
@@ -116,7 +116,7 @@ fun CnCardHero(
         ) {
             CnText(
                 text = title,
-                style = CnType.heroTitle.withContentFont(LocalCnContentFont.current),
+                style = CnType.heroTitle.withContentFont(LocalCnContentText.current),
                 color = if (isRead) palette.heroMeta else palette.onAccent,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
@@ -227,7 +227,7 @@ fun CnCardStandard(
                 Column {
                     CnText(
                         text = title,
-                        style = CnType.standardTitle.withContentFont(LocalCnContentFont.current),
+                        style = CnType.standardTitle.withContentFont(LocalCnContentText.current),
                         color = if (isRead) palette.textSecondary else palette.textMain,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
@@ -311,7 +311,7 @@ fun CnCardCompact(
         Column(modifier = Modifier.weight(1f)) {
             CnText(
                 text = title,
-                style = CnType.compactTitle.withContentFont(LocalCnContentFont.current),
+                style = CnType.compactTitle.withContentFont(LocalCnContentText.current),
                 color = if (isRead) palette.textSecondary else palette.textMain,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

@@ -2,59 +2,90 @@ package xyz.navinda.ceylonnews.ui.common
 
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.navinda.ceylonnews.designsystem.tokens.CnContentText
 import xyz.navinda.ceylonnews.designsystem.tokens.CnFonts
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
+import xyz.navinda.ceylonnews.designsystem.tokens.withoutScriptTracking
 
 /**
- * The content-font contract: an unset or enabled setting renders the bundled
- * script face for the content language, and only an explicit off falls back
- * to the interface face.
+ * The content text contract: the script-font setting starts off and renders
+ * through the interface face and the system's own shaping; an explicit on
+ * switches to the bundled script face. Either way, script content drops the
+ * letter tracking that would split its shaping.
  */
 class ContentFontTest {
     @Test
-    fun `sinhala and tamil default to their script faces`() {
-        assertEquals(CnFonts.Sinhala, contentFont("si", null))
-        assertEquals(CnFonts.Tamil, contentFont("ta", null))
+    fun `the script font starts off and uses the interface face`() {
+        assertEquals(CnFonts.Inter, CnContentText.of("si", customFont = false).family)
+        assertEquals(CnFonts.Inter, CnContentText.of("ta", customFont = false).family)
+        assertEquals(CnFonts.Inter, CnContentText.of("en", customFont = false).family)
     }
 
     @Test
-    fun `an enabled setting keeps the script faces`() {
-        assertEquals(CnFonts.Sinhala, contentFont("si", true))
-        assertEquals(CnFonts.Tamil, contentFont("ta", true))
-        assertEquals(CnFonts.English, contentFont("en", true))
+    fun `an enabled setting uses the bundled face for the language`() {
+        assertEquals(CnFonts.Sinhala, CnContentText.of("si", customFont = true).family)
+        assertEquals(CnFonts.Tamil, CnContentText.of("ta", customFont = true).family)
+        assertEquals(CnFonts.English, CnContentText.of("en", customFont = true).family)
     }
 
     @Test
-    fun `an explicit off falls back to the interface face`() {
-        assertEquals(CnFonts.Inter, contentFont("si", false))
-        assertEquals(CnFonts.Inter, contentFont("ta", false))
-        assertEquals(CnFonts.Inter, contentFont("en", false))
+    fun `unknown languages use the interface face even when enabled`() {
+        assertEquals(CnFonts.Inter, CnContentText.of("xx", customFont = true).family)
+        assertEquals(CnFonts.Inter, CnContentText.of(null, customFont = true).family)
+        assertFalse(CnContentText.of(null, customFont = true).script)
     }
 
     @Test
-    fun `unknown languages use the interface face`() {
-        assertEquals(CnFonts.Inter, contentFont("xx", null))
-        assertEquals(CnFonts.Inter, contentFont(null, null))
+    fun `sinhala and tamil content is script content`() {
+        assertTrue(CnContentText.of("si", customFont = false).script)
+        assertTrue(CnContentText.of("ta", customFont = false).script)
+        assertFalse(CnContentText.of("en", customFont = false).script)
     }
 
     @Test
-    fun `script faces drop letter spacing and latin keeps it`() {
-        assertEquals(0.sp, CnType.articleTitle.withContentFont(CnFonts.Sinhala).letterSpacing)
-        assertEquals(0.sp, CnType.articleTitle.withContentFont(CnFonts.Tamil).letterSpacing)
+    fun `script content drops letter spacing and latin keeps it`() {
+        assertEquals(
+            0.sp,
+            CnType.articleTitle.withContentFont(
+                CnContentText.of("si", customFont = false)
+            ).letterSpacing
+        )
+        assertEquals(
+            0.sp,
+            CnType.articleTitle.withContentFont(
+                CnContentText.of("si", customFont = true)
+            ).letterSpacing
+        )
         assertEquals(
             CnType.articleTitle.letterSpacing,
-            CnType.articleTitle.withContentFont(CnFonts.English).letterSpacing
+            CnType.articleTitle.withContentFont(
+                CnContentText.of("en", customFont = false)
+            ).letterSpacing
         )
     }
 
     @Test
-    fun `pairing a token with a face keeps the token's size and weight`() {
-        val paired = CnType.articleBodyStyle(21).withContentFont(CnFonts.Sinhala)
+    fun `pairing a token with content keeps the token's size and weight`() {
+        val content = CnContentText.of("si", customFont = true)
+        val paired = CnType.articleBodyStyle(21).withContentFont(content)
 
         assertEquals(CnType.articleBodyStyle(21).fontSize, paired.fontSize)
         assertEquals(CnType.articleBodyStyle(21).lineHeight, paired.lineHeight)
         assertEquals(CnFonts.Sinhala, paired.fontFamily)
+    }
+
+    @Test
+    fun `chrome text carrying sinhala or tamil drops tracking`() {
+        val tracked = CnType.sectionTitle
+        assertEquals(0.sp, tracked.withoutScriptTracking("ආශ්‍රිත පුවත්").letterSpacing)
+        assertEquals(0.sp, tracked.withoutScriptTracking("செய்திகள்").letterSpacing)
+        assertEquals(
+            tracked.letterSpacing,
+            tracked.withoutScriptTracking("More stories").letterSpacing
+        )
     }
 }

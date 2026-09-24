@@ -25,9 +25,8 @@ import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.network.CnJson
 
 /**
- * Reads and writes the small set of user choices. The custom-font value has
- * three states: unset, off and on, so the first language choice can turn the
- * custom font on without overwriting a user who turned it off.
+ * Reads and writes the small set of user choices. The script-font setting
+ * starts off; turning it on opts the content into the bundled script faces.
  *
  * The DataStore is injected rather than taken from the context so a test can use
  * an isolated store.
@@ -68,16 +67,9 @@ class SettingsRepository @Inject constructor(
         themeLaunchStore.write(theme)
     }
 
-    /**
-     * Stores the language. The first time a language is chosen the custom font
-     * turns on, matching the behaviour the old app had.
-     */
-    suspend fun setLanguage(language: String) = dataStore.edit { preferences ->
-        preferences[Keys.contentLanguage] = language
-        if (preferences[Keys.customFont] == null) {
-            preferences[Keys.customFont] = "true"
-        }
-    }
+    /** Stores the language. The script-font setting is left as the user set it. */
+    suspend fun setLanguage(language: String) =
+        dataStore.edit { it[Keys.contentLanguage] = language }
 
     suspend fun setCustomFont(enabled: Boolean) =
         dataStore.edit { it[Keys.customFont] = enabled.toString() }
@@ -143,7 +135,7 @@ class SettingsRepository @Inject constructor(
         return UserSettings(
             theme = ThemeChoice.fromValue(preferences[Keys.theme]),
             language = preferences[Keys.contentLanguage],
-            customFont = preferences[Keys.customFont]?.toBooleanStrictOrNull(),
+            customFont = preferences[Keys.customFont]?.toBooleanStrictOrNull() ?: false,
             selectedSourceIds = sourceIds,
             recentSearches = decodeList(preferences[Keys.recentSearches]),
             articleFontSize = ArticleFontSize.fromValue(preferences[Keys.articleFontSize]),

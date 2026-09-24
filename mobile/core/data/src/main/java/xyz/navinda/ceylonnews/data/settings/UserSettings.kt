@@ -9,7 +9,7 @@ import xyz.navinda.ceylonnews.data.model.ThemeChoice
 data class UserSettings(
     val theme: ThemeChoice = ThemeChoice.System,
     val language: String? = null,
-    val customFont: Boolean? = null,
+    val customFont: Boolean = false,
     val selectedSourceIds: Map<String, List<String>> = emptyMap(),
     val recentSearches: List<String> = emptyList(),
     val articleFontSize: ArticleFontSize = ArticleFontSize.Medium,

@@ -34,7 +34,7 @@ data class ArticleUiState(
     val saved: Boolean = false,
     val related: List<ArticleSummary> = emptyList(),
     val fontSizeSp: Int = 17,
-    val customFont: Boolean? = null,
+    val customFont: Boolean = false,
     val contentLanguage: String? = null,
     val notFound: Boolean = false,
     val failed: Boolean = false
@@ -44,7 +44,7 @@ data class ArticleUiState(
 
 private data class ArticleMeta(
     val fontSizeSp: Int,
-    val customFont: Boolean?,
+    val customFont: Boolean,
     val contentLanguage: String?,
     val error: ApiError?
 )
