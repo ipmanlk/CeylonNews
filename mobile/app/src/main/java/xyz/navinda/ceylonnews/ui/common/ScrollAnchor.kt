@@ -12,8 +12,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.filter
 
-/** The first visible row of a lazily composed list, held by its key. */
-internal data class ScrollAnchor(val key: String, val offset: Int)
+/** The first visible row and its neighbors, held by key across list changes. */
+internal data class ScrollAnchor(
+    val key: String,
+    val offset: Int,
+    val followingKeys: List<String> = emptyList()
+)
 
 /**
  * The saved position of a list and whether it still waits to be applied. Only
@@ -24,7 +28,7 @@ private data class ScrollLatch(val anchor: ScrollAnchor?, val fromRestore: Boole
 
 private val LatchSaver = listSaver<ScrollLatch, Any>(
     save = { latch ->
-        latch.anchor?.let { listOf(it.key, it.offset) } ?: emptyList()
+        latch.anchor?.let { listOf(it.key, it.offset) + it.followingKeys } ?: emptyList()
     },
     restore = { saved ->
         ScrollLatch(
@@ -33,7 +37,8 @@ private val LatchSaver = listSaver<ScrollLatch, Any>(
             } else {
                 ScrollAnchor(
                     saved[0] as String,
-                    saved[1] as Int
+                    saved[1] as Int,
+                    saved.drop(2).map { it as String }
                 )
             },
             fromRestore = true
@@ -49,10 +54,13 @@ private val LatchSaver = listSaver<ScrollLatch, Any>(
  * briefly empty list, so the deeper the scroll the further the restore drifts.
  * The position is instead recorded as the first visible row's key plus its
  * offset, and reapplied with [LazyListState.scrollToItem] once that row is back
- * in the loaded snapshot.
+ * in the loaded snapshot. If the row was removed, the first surviving visible
+ * neighbor becomes the new anchor instead of sending the reader to the top.
  *
  * [indexOfKey] maps a recorded key to its current row index, or -1 when the row
- * is not loaded. [contentSettled] reports that the list reached stable content;
+ * is not loaded. [followingKeysOf] supplies nearby rows when the anchor fills
+ * the viewport and no following row is visible.
+ * [contentSettled] reports that the list reached stable content;
  * a key still missing then is gone, and the restore gives up so tracking can
  * resume. Screens using this should hold the list state with a plain
  * `remember { LazyListState() }` so the index saver does not race the restore.
@@ -61,11 +69,13 @@ private val LatchSaver = listSaver<ScrollLatch, Any>(
 internal fun KeyedScrollRestore(
     listState: LazyListState,
     indexOfKey: (String) -> Int,
-    contentSettled: () -> Boolean
+    contentSettled: () -> Boolean,
+    followingKeysOf: (String) -> List<String> = { emptyList() }
 ) {
     var latch by rememberSaveable(stateSaver = LatchSaver) { mutableStateOf(ScrollLatch(null)) }
     val lookup by rememberUpdatedState(indexOfKey)
     val settled by rememberUpdatedState(contentSettled)
+    val following by rememberUpdatedState(followingKeysOf)
     val pending = latch.fromRestore
 
     // Records the anchor while the list is interactive. While a restore is
@@ -78,7 +88,13 @@ internal fun KeyedScrollRestore(
             if (first == null) {
                 null
             } else {
-                ScrollAnchor(first.key.toString(), listState.firstVisibleItemScrollOffset)
+                val nextKeys = following(first.key.toString()) +
+                    listState.layoutInfo.visibleItemsInfo.drop(1).map { it.key.toString() }
+                ScrollAnchor(
+                    first.key.toString(),
+                    listState.firstVisibleItemScrollOffset,
+                    nextKeys.distinct().take(8)
+                )
             }
         }.collect { recorded ->
             if (!latch.fromRestore) latch = ScrollLatch(recorded)
@@ -94,6 +110,11 @@ internal fun KeyedScrollRestore(
                 val index = lookup(saved.key)
                 if (index >= 0) {
                     listState.scrollToItem(index, saved.offset)
+                } else {
+                    val next = saved.followingKeys.firstNotNullOfOrNull { key ->
+                        lookup(key).takeIf { it >= 0 }
+                    }
+                    if (next != null) listState.scrollToItem(next)
                 }
             }
             latch = ScrollLatch(null)

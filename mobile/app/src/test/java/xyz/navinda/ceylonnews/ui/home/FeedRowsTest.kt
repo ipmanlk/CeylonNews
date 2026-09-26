@@ -48,8 +48,17 @@ class FeedRowsTest {
         )
 
         assertEquals(
-            listOf("pills", "resume-9", "all-read", "1", "more-stories", "footer"),
+            listOf("pills", "resume", "all-read", "1", "more-stories", "footer"),
             rows.map { it.key }
+        )
+        assertEquals(
+            rows.map { it.key },
+            homeFeedRows(
+                items = listOf(item("1")),
+                resume = ResumeEntry(item("8").article, scroll = 0.2f),
+                showAllRead = true,
+                includeCarousel = false
+            ).map { it.key }
         )
     }
 

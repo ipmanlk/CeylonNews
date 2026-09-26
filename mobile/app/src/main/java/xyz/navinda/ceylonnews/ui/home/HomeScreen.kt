@@ -118,6 +118,11 @@ fun HomeScreen(
         indexOfKey = { key -> rows.indexOfFirst { it.key == key } },
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+        },
+        followingKeysOf = { key ->
+            rows.indexOfFirst { it.key == key }.takeIf { it >= 0 }
+                ?.let { rows.drop(it + 1).take(8).map(FeedRow::key) }
+                ?: emptyList()
         }
     )
     var headerHeight by remember { mutableIntStateOf(0) }

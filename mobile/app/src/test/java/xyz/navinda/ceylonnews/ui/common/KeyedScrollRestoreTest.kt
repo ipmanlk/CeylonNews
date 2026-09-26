@@ -37,6 +37,8 @@ class KeyedScrollRestoreTest {
     private var mounted by mutableStateOf(true)
     private var loaded by mutableStateOf(false)
     private var settled by mutableStateOf(false)
+    private var feedKeys by mutableStateOf(listOf("pills") + (0 until 50).map { "story-$it" })
+    private var feedRowHeight by mutableStateOf(48.dp)
 
     private val lifetimes = AtomicInteger(0)
 
@@ -71,6 +73,88 @@ class KeyedScrollRestoreTest {
         }
         composeRule.waitForIdle()
         assertEquals("row-30", currentState!!.layoutInfo.visibleItemsInfo.first().key)
+    }
+
+    @Test
+    fun `returning to the feed stays near a story hidden after reading`() {
+        loaded = true
+        settled = true
+        composeRule.setContent { ChangingFeedHost() }
+        composeRule.waitForIdle()
+        assertEquals("story-29", currentState!!.layoutInfo.visibleItemsInfo.first().key)
+        assertEquals("story-30", currentState!!.layoutInfo.visibleItemsInfo.getOrNull(1)?.key)
+
+        mounted = false
+        composeRule.waitForIdle()
+        loaded = false
+        settled = false
+        feedKeys = listOf("pills", "resume") +
+            (0 until 50).filter { it != 29 }.map { "story-$it" }
+        mounted = true
+        composeRule.waitForIdle()
+        loaded = true
+        settled = true
+        composeRule.waitForIdle()
+        assertEquals("story-30", currentState!!.layoutInfo.visibleItemsInfo.firstOrNull()?.key)
+    }
+
+    @Test
+    fun `a removed full-screen card restores to the next feed story`() {
+        feedRowHeight = 1200.dp
+        loaded = true
+        settled = true
+        composeRule.setContent { ChangingFeedHost() }
+        composeRule.waitForIdle()
+        assertEquals("story-29", currentState!!.layoutInfo.visibleItemsInfo.first().key)
+        assertEquals(1, currentState!!.layoutInfo.visibleItemsInfo.size)
+
+        mounted = false
+        composeRule.waitForIdle()
+        loaded = false
+        settled = false
+        feedKeys = listOf("pills", "resume") +
+            (0 until 50).filter { it != 29 }.map { "story-$it" }
+        mounted = true
+        composeRule.waitForIdle()
+        loaded = true
+        settled = true
+        composeRule.waitForIdle()
+        assertEquals("story-30", currentState!!.layoutInfo.visibleItemsInfo.firstOrNull()?.key)
+    }
+
+    @Composable
+    private fun ChangingFeedHost() {
+        val holder = rememberSaveableStateHolder()
+        if (mounted) holder.SaveableStateProvider(ENTRY) { ChangingFeedList() }
+    }
+
+    @Composable
+    private fun ChangingFeedList() {
+        val first = remember { lifetimes.getAndIncrement() == 0 }
+        val listState = remember(first) {
+            if (first) LazyListState(30, 24) else LazyListState()
+        }
+        SideEffect { currentState = listState }
+        KeyedScrollRestore(
+            listState = listState,
+            indexOfKey = { key -> feedKeys.indexOf(key) },
+            contentSettled = { settled },
+            followingKeysOf = { key ->
+                feedKeys.indexOf(key).takeIf { it >= 0 }
+                    ?.let { feedKeys.drop(it + 1).take(8) }
+                    ?: emptyList()
+            }
+        )
+        LazyColumn(state = listState) {
+            if (loaded) {
+                items(feedKeys.size, key = { feedKeys[it] }) { index ->
+                    BasicText(
+                        text = feedKeys[index],
+                        modifier = Modifier.fillMaxWidth().height(feedRowHeight)
+                    )
+                }
+            }
+        }
     }
 
     @Composable

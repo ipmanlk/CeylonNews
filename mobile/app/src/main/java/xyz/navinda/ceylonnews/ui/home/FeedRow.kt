@@ -18,7 +18,7 @@ internal sealed interface FeedRow {
 
     /** The continue-reading row. */
     data class Resume(val entry: ResumeEntry) : FeedRow {
-        override val key: String = "resume-${entry.article.id}"
+        override val key: String = "resume"
     }
 
     /** The state shown when every loaded story is read. */
