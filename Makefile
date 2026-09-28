@@ -14,7 +14,7 @@ help:
 	@echo "  make api-content-rerun    - Re-run the block converter over older rows"
 	@echo "  make api-image-audit      - Report articles with missing or tiny images"
 	@echo "  make api-smoke-live       - Check a deployed API (needs API_BASE_URL)"
-	@echo "  make browser-api-test     - Run the browser service tests (no Chrome needed)"
+	@echo "  make browser-api-test     - Run the browser service tests (no engine needed)"
 	@echo "  make android-build        - Build the Android debug APK"
 	@echo "  make android-test         - Run the JVM unit tests"
 	@echo "  make android-lint         - Run the formatting, lint and source-rule gates"
@@ -64,7 +64,7 @@ api-smoke-live:
 	cd api && go run ./cmd/smoke -base-url "$${API_BASE_URL:?set API_BASE_URL to the deployment root}" -expect-sha "$${EXPECT_SHA:-unknown}"
 
 browser-api-test:
-	cd api/browser-api && python3 -m pytest -q
+	cd api/browser-api && go test ./...
 
 android-build:
 	cd mobile && ./gradlew :app:assembleDebug

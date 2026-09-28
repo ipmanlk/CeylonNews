@@ -62,11 +62,9 @@ services:
       - BROWSER_MAX_CONCURRENCY=1
       - BROWSER_MAX_QUEUE=8
       - BROWSER_QUEUE_TIMEOUT=30
-      - BROWSER_IDLE_SHUTDOWN_SECONDS=300
       - BROWSER_WAIT_TIME_MAX=20
     mem_limit: 1g
     cpus: 1.0
-    shm_size: "512mb"
     pids_limit: 256
     networks:
       - ceylonnews
@@ -75,10 +73,8 @@ services:
       test:
         [
           "CMD",
-          "wget",
-          "--no-verbose",
-          "--tries=1",
-          "--spider",
+          "/app/browser-api",
+          "-healthcheck",
           "http://localhost:8000/health",
         ]
       interval: 30s

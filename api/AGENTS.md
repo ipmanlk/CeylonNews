@@ -46,8 +46,8 @@ go run ./cmd/content-rerun -clean            # rewrite them
 - `internal/database` — migrations and stores.
 - `internal/scheduler` — periodic scraping and retention.
 - `sources/` — one YAML per news source; see `sources/SPEC.md`.
-- `browser-api/` — Python service that renders JS-heavy pages in headless
-  Chrome.
+- `browser-api/` — Go service that renders JS-heavy pages with the obscura
+  headless engine.
 
 ## Data
 
@@ -67,12 +67,13 @@ cd api
 docker compose -f docker-compose.dev.yml up browser-api -d
 ```
 
-Headless Chrome is the only part of the pipeline that can exhaust a small host,
-so it is bounded at three levels: the scheduler worker pool
-(`SCHEDULER_HTTP_WORKERS`, `SCHEDULER_BROWSER_WORKERS`), a client-wide cap
-(`FETCHER_BROWSER_MAX_CONCURRENCY`), and a semaphore inside the service
-(`BROWSER_MAX_CONCURRENCY`, `BROWSER_MAX_QUEUE`). On a small VPS leave browser
-concurrency at 1; scaling multiplies memory, not throughput.
+The service runs one obscura process per scrape, always in stealth mode so
+bot-protected sites see a real Chrome TLS handshake. Feeds are answered from
+the raw response body; other pages are read from the rendered DOM after the
+page goes network-quiet plus a bounded settle window (`BROWSER_SETTLE_MAX`).
+A semaphore (`BROWSER_MAX_CONCURRENCY`) and a bounded queue
+(`BROWSER_MAX_QUEUE`, `BROWSER_QUEUE_TIMEOUT`) keep a burst from multiplying
+processes; on a small VPS leave concurrency at 1.
 
 ## Conventions
 

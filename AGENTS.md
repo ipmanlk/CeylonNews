@@ -19,7 +19,7 @@ make api-build         # production binary
 make api-dev           # development server
 make api-test          # Go tests, no network
 make api-lint          # gofmt, go vet, staticcheck
-make browser-api-test  # browser service tests, no Chrome
+make browser-api-test  # browser service tests, no engine
 
 make android-build     # debug APK
 make android-test      # JVM unit tests

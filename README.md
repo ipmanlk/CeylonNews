@@ -73,7 +73,7 @@ Signing material is kept outside the repository; see
 ## Technologies
 
 - Go, SQLite (FTS5 via `modernc.org/sqlite`), Goose migrations
-- Python, Flask and undetected-chromedriver for JS-rendered sources
+- Obscura headless engine for JS-rendered sources
 - Kotlin, Jetpack Compose, Hilt, Room, Paging 3, Coil, Media3
 
 ## Links

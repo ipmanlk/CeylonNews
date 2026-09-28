@@ -1,7 +1,3 @@
-# Python build artifacts
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
-*.egg-info/
+# Go build artifacts
+browser-api
+*.test
