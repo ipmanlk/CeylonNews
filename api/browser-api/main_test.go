@@ -101,9 +101,14 @@ func TestScrapeSuccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	called := strings.Count(string(calls), "fetch https://example.com")
-	if called != 1 {
-		t.Fatalf("expected exactly one engine call, log: %s", calls)
+	logged := string(calls)
+	if called := strings.Count(logged, "fetch https://example.com"); called != 1 {
+		t.Fatalf("expected exactly one engine call, log: %s", logged)
+	}
+	// The caller's wait budget and the fixed navigation timeout reach the
+	// engine as flags.
+	if !strings.Contains(logged, "--wait 5") || !strings.Contains(logged, "--timeout 60") {
+		t.Fatalf("wait and timeout flags not forwarded, args: %s", logged)
 	}
 }
 
@@ -211,18 +216,38 @@ func TestScrapeQueueFullIsRejected(t *testing.T) {
 	})
 	ts := newTestServer(t, cfg)
 
-	// Hold the only slot with a slow scrape, then confirm a second request
-	// arriving while it runs is shed immediately with a retry hint.
-	firstDone := make(chan struct{})
+	// Start a slow scrape and wait until it actually holds the slot. The
+	// service reports that state on the health endpoint, so the test never
+	// races on a sleep.
+	firstDone := make(chan error, 1)
 	go func() {
-		defer close(firstDone)
-		status, payload, _ := get(t, ts, "/scrape?url=https://busy.example")
-		if status != http.StatusOK {
-			t.Errorf("first scrape should succeed, got %d: %v", status, payload)
+		resp, err := http.Get(ts.URL + "/scrape?url=https://busy.example")
+		if err != nil {
+			firstDone <- err
+			return
 		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			firstDone <- fmt.Errorf("first scrape: status %d", resp.StatusCode)
+			return
+		}
+		firstDone <- nil
 	}()
-	time.Sleep(300 * time.Millisecond)
 
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		_, health, _ := get(t, ts, "/health")
+		if health["active"] == float64(1) {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("slow scrape never became active")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	// A request arriving while the slot is held and the queue is disabled
+	// is shed immediately with a retry hint.
 	status, payload, headers := get(t, ts, "/scrape?url=https://second.example")
 	if status != http.StatusServiceUnavailable {
 		t.Fatalf("expected 503 while the queue is full, got %d: %v", status, payload)
@@ -230,7 +255,9 @@ func TestScrapeQueueFullIsRejected(t *testing.T) {
 	if headers.Get("Retry-After") != "30" {
 		t.Fatalf("expected a Retry-After hint, headers: %v", headers)
 	}
-	<-firstDone
+	if err := <-firstDone; err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestScrapeWaitTimeClampedToMaximum(t *testing.T) {
@@ -352,4 +379,29 @@ func TestGateSnapshotCountsWaiters(t *testing.T) {
 		t.Fatalf("waiter should get the slot: %v", err)
 	}
 	g.release()
+}
+
+func TestRunHealthcheck(t *testing.T) {
+	healthy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(healthy.Close)
+	if code := runHealthcheck([]string{healthy.URL}); code != 0 {
+		t.Fatalf("healthy endpoint should exit 0, got %d", code)
+	}
+
+	unhealthy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(unhealthy.Close)
+	if code := runHealthcheck([]string{unhealthy.URL}); code != 1 {
+		t.Fatalf("unhealthy endpoint should exit 1, got %d", code)
+	}
+
+	if code := runHealthcheck([]string{"http://127.0.0.1:1/health"}); code != 1 {
+		t.Fatalf("unreachable endpoint should exit 1, got %d", code)
+	}
+	if code := runHealthcheck(nil); code != 2 {
+		t.Fatalf("missing arguments should exit 2, got %d", code)
+	}
 }

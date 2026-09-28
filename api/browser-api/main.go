@@ -183,29 +183,43 @@ func newScraper(cfg config) *scraper {
 }
 
 // scrape fetches one page, retrying once before giving up. Each attempt is a
-// fresh process, so a retry starts from a clean state.
-func (s *scraper) scrape(url string, waitTime float64) (string, error) {
+// fresh process, and cancelling the caller's context stops the running engine.
+func (s *scraper) scrape(ctx context.Context, url string, waitTime float64) (string, error) {
 	if err := s.gate.acquire(s.cfg.queueTimeout); err != nil {
 		return "", err
 	}
 	defer s.gate.release()
 
+	// A request may have been abandoned while it waited for its turn.
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+
 	s.pages.Add(1)
-	html, err := s.fetch(url, waitTime)
-	if err != nil {
-		slog.Warn("scrape failed, retrying once", "url", url, "error", err)
-		html, err = s.fetch(url, waitTime)
+	html, err := s.fetch(ctx, url, waitTime)
+	if err == nil {
+		return html, nil
+	}
+	if ctx.Err() != nil {
+		// Cancellation is not a page failure, so there is nothing to retry.
+		return "", ctx.Err()
+	}
+
+	slog.Warn("scrape failed, retrying once", "url", url, "error", err)
+	html, err = s.fetch(ctx, url, waitTime)
+	if err != nil && ctx.Err() != nil {
+		return "", ctx.Err()
 	}
 	return html, err
 }
 
-func (s *scraper) fetch(url string, waitTime float64) (string, error) {
+func (s *scraper) fetch(ctx context.Context, url string, waitTime float64) (string, error) {
 	args := []string{"fetch", url, "--quiet", "--stealth"}
 	// Feed URLs are answered from the raw response body: the navigation
 	// itself carries whatever cookies the site sets, and the XML needs no
 	// rendering. Everything else is read from the rendered DOM after the
 	// page goes network-quiet plus a fixed settle window, which lets scripts
-	// that fetch their data after the load event finish painting.
+	// that fetch their data after the load event finish rendering.
 	if looksLikeFeed(url) {
 		args = append(args, "--dump", "original", "--wait-until", "domcontentloaded")
 	} else {
@@ -218,7 +232,7 @@ func (s *scraper) fetch(url string, waitTime float64) (string, error) {
 	)
 
 	budget := time.Duration(navTimeoutSeconds+wait+15) * time.Second
-	ctx, cancel := context.WithTimeout(context.Background(), budget)
+	ctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 
 	var out, errOut bytes.Buffer
@@ -243,9 +257,8 @@ func (s *scraper) fetch(url string, waitTime float64) (string, error) {
 // clampWait turns the caller's wait budget into the fixed settle window the
 // engine waits after the page goes network-quiet. The caller sends the
 // maximum seconds a page may take to settle, so the service may return
-// sooner: the settle window is capped at BROWSER_SETTLE_MAX because a
-// network-quiet page that has not settled after a few seconds is not going
-// to, and invalid values fall back to the default.
+// sooner; the window is capped at BROWSER_SETTLE_MAX because the pages here
+// finish their late data fetches within a few seconds of going quiet.
 func clampWait(waitTime float64, cfg config) float64 {
 	if waitTime <= 0 || math.IsNaN(waitTime) {
 		waitTime = cfg.defaultWaitTime
@@ -306,7 +319,7 @@ func (s *server) handleScrape(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	html, err := s.scraper.scrape(targetURL, waitTime)
+	html, err := s.scraper.scrape(r.Context(), targetURL, waitTime)
 	if err != nil {
 		if errors.Is(err, errQueueFull) || errors.Is(err, errQueueTimeout) {
 			w.Header().Set("Retry-After", "30")
@@ -314,6 +327,10 @@ func (s *server) handleScrape(w http.ResponseWriter, r *http.Request) {
 				"success": false,
 				"error":   err.Error(),
 			})
+			return
+		}
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			// The caller disconnected; there is nobody left to answer.
 			return
 		}
 		slog.Error("scrape failed", "url", targetURL, "error", err)

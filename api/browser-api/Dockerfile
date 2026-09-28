@@ -1,6 +1,5 @@
 # Build the HTTP service, then ship it next to a pinned obscura release
-# binary. The whole runtime is two static binaries on a minimal base, which
-# keeps the image far smaller than the Chrome install it replaces.
+# binary. The whole runtime is two static binaries on a minimal base.
 
 FROM golang:1.25-bookworm AS builder
 WORKDIR /src
@@ -21,7 +20,7 @@ RUN case "${TARGETARCH}" in \
         arm64) archive_arch=aarch64 ;; \
         *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
-    && curl -fsSL --retry 3 -o /tmp/obscura.tar.gz \
+    && curl -fsSL --proto '=https' --retry 3 -o /tmp/obscura.tar.gz \
         "https://github.com/h4ckf0r0day/obscura/releases/download/v${OBSCURA_VERSION}/obscura-${archive_arch}-linux-stealth.tar.gz" \
     && tar -xzf /tmp/obscura.tar.gz -C /tmp \
     && mkdir -p /out \

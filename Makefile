@@ -48,6 +48,7 @@ api-test-cover:
 
 api-lint:
 	cd api && test -z "$$(gofmt -l .)" && go vet ./... && staticcheck ./...
+	cd api/browser-api && test -z "$$(gofmt -l .)" && go vet ./... && staticcheck ./...
 
 api-reset-db:
 	cd api && go run ./cmd/reset-db
@@ -64,7 +65,7 @@ api-smoke-live:
 	cd api && go run ./cmd/smoke -base-url "$${API_BASE_URL:?set API_BASE_URL to the deployment root}" -expect-sha "$${EXPECT_SHA:-unknown}"
 
 browser-api-test:
-	cd api/browser-api && go test ./...
+	cd api/browser-api && go test -race ./...
 
 android-build:
 	cd mobile && ./gradlew :app:assembleDebug

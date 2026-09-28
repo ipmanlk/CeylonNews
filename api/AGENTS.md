@@ -71,9 +71,11 @@ The service runs one obscura process per scrape, always in stealth mode so
 bot-protected sites see a real Chrome TLS handshake. Feeds are answered from
 the raw response body; other pages are read from the rendered DOM after the
 page goes network-quiet plus a bounded settle window (`BROWSER_SETTLE_MAX`).
-A semaphore (`BROWSER_MAX_CONCURRENCY`) and a bounded queue
-(`BROWSER_MAX_QUEUE`, `BROWSER_QUEUE_TIMEOUT`) keep a burst from multiplying
-processes; on a small VPS leave concurrency at 1.
+Outside the tracker domains the stealth transport blocks, page assets still
+load, so ad-heavy pages can take tens of seconds to go quiet. A semaphore
+(`BROWSER_MAX_CONCURRENCY`) and a bounded queue (`BROWSER_MAX_QUEUE`,
+`BROWSER_QUEUE_TIMEOUT`) keep a burst from multiplying processes; on a small
+VPS leave concurrency at 1.
 
 ## Conventions
 
