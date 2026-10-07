@@ -53,8 +53,8 @@ go run ./cmd/content-rerun -clean            # rewrite them
 
 SQLite through `modernc.org/sqlite` (pure Go, FTS5 included). The Goose
 migrations are embedded and run on startup;
-`internal/database/migrations/` holds a single initial migration that defines
-the whole schema.
+`internal/database/migrations/` holds the schema migrations: an initial
+migration that defines the whole schema and later ones that repair stored data.
 
 ## Browser API
 

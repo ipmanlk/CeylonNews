@@ -12,9 +12,12 @@ import (
 	"ipmanlk/cnapi/internal/service"
 )
 
-// fakeTask is one source language the fake scrape service can produce.
+// fakeTask is one source language the fake scrape service can produce. id is
+// the stable identifier the filter is called with and the name is the display
+// name; they differ so a regression to keying health by name is caught.
 type fakeTask struct {
-	source   string
+	id       string
+	name     string
 	language model.Language
 	success  bool
 	err      error
@@ -38,15 +41,16 @@ func (f *fakeScrapeService) ScrapeAllConcurrent(_ context.Context, _, _, _ int, 
 		defer close(results)
 		for _, task := range f.tasks {
 			if filter != nil {
-				if skip, reason := filter(task.source, task.language); skip {
+				if skip, reason := filter(task.id, task.language); skip {
 					f.mu.Lock()
-					f.skipped[task.source] = reason
+					f.skipped[task.id] = reason
 					f.mu.Unlock()
 					continue
 				}
 			}
 			results <- service.ScrapeResult{
-				Source:       task.source,
+				SourceID:     task.id,
+				SourceName:   task.name,
 				Language:     task.language,
 				Success:      task.success,
 				Error:        task.err,
@@ -149,8 +153,8 @@ func TestSchedulerBacksOffFailingSourceAndRecovers(t *testing.T) {
 
 	articles := []model.ScrapedArticle{{SourceID: "bbc", Title: "Story", URL: "https://example.com/1", ContentText: "body"}}
 	scraper := newFakeScrapeService(
-		fakeTask{source: "bbc", language: model.LangEn, success: true, articles: articles},
-		fakeTask{source: "cnn", language: model.LangEn, success: true, articles: articles},
+		fakeTask{id: "bbc", name: "BBC", language: model.LangEn, success: true, articles: articles},
+		fakeTask{id: "cnn", name: "CNN", language: model.LangEn, success: true, articles: articles},
 	)
 
 	sched := New(scraper, &fakeArticleService{}, nil, nil, Options{
@@ -204,7 +208,8 @@ func TestSchedulerBacksOffFailingSourceAndRecovers(t *testing.T) {
 func TestSchedulerRecordsFailureHealth(t *testing.T) {
 	health := newFakeHealthStore()
 	scraper := newFakeScrapeService(fakeTask{
-		source:   "bbc",
+		id:       "bbc",
+		name:     "BBC",
 		language: model.LangEn,
 		success:  false,
 		err:      errors.New("connection refused"),

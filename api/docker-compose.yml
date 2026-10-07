@@ -44,7 +44,10 @@ services:
     restart: unless-stopped
     depends_on:
       browser-api:
-        condition: service_healthy
+        # The API serves HTTP sources even when the browser service is down,
+        # and its health endpoint reports the degraded browser path. Waiting
+        # for service_healthy would turn a browser outage into a full outage.
+        condition: service_started
 
   browser-api:
     build:

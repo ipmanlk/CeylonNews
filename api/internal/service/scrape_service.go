@@ -15,8 +15,11 @@ import (
 )
 
 type ScrapeResult struct {
-	Articles     []model.ScrapedArticle
-	Source       string
+	Articles []model.ScrapedArticle
+	// SourceID is the stable source identifier, used to key health rows and
+	// adaptive backoff. SourceName is the display name, used in logs.
+	SourceID     string
+	SourceName   string
 	Language     model.Language
 	ArticleCount int
 	Success      bool
@@ -130,11 +133,12 @@ func (s *ScrapeService) worker(ctx context.Context, tasks <-chan scrapeTask, res
 			articles, err := task.scraper.Scrape(ctx, task.language)
 
 			result := ScrapeResult{
-				Source:   task.scraper.Name(),
-				Language: task.language,
-				Success:  err == nil,
-				Error:    err,
-				Duration: time.Since(start),
+				SourceID:   task.scraper.ID(),
+				SourceName: task.scraper.Name(),
+				Language:   task.language,
+				Success:    err == nil,
+				Error:      err,
+				Duration:   time.Since(start),
 			}
 			if errors.Is(err, fetchpolicy.ErrRobotsDisallowed) {
 				result.DisabledReason = "robots_disallowed"
@@ -178,7 +182,8 @@ func (s *ScrapeService) worker(ctx context.Context, tasks <-chan scrapeTask, res
 					}
 
 					batchResult := ScrapeResult{
-						Source:       task.scraper.Name(),
+						SourceID:     task.scraper.ID(),
+						SourceName:   task.scraper.Name(),
 						Language:     task.language,
 						Articles:     articles[i:end],
 						ArticleCount: end - i,

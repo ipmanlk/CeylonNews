@@ -472,13 +472,20 @@ func (h *V2Handler) fillSourceHealth(ctx context.Context, payload *dto.V2Health)
 	}
 
 	total := len(h.catalog.AllSources())
+	known := make(map[string]bool, total)
+	for _, source := range h.catalog.AllSources() {
+		known[source.ID] = true
+	}
+
 	unhealthy := map[string]bool{}
 	var lastAttempt int64
 	for _, row := range rows {
 		if row.LastAttemptMillis > lastAttempt {
 			lastAttempt = row.LastAttemptMillis
 		}
-		if row.ConsecutiveFailures > 0 {
+		// Health is keyed by source ID. Rows written under an old key, or for
+		// a source that no longer exists, must not skew the healthy count.
+		if row.ConsecutiveFailures > 0 && known[row.SourceID] {
 			unhealthy[row.SourceID] = true
 		}
 	}

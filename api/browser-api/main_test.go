@@ -14,9 +14,10 @@ import (
 
 // fakeEngine writes a shell script that stands in for the obscura binary.
 // Every invocation appends its arguments to the log file, so tests can assert
-// on the exact command the service built. Setting FAKE_ENGINE_MODE changes
-// what the fake does: "empty" prints nothing, "flaky" fails on the first
-// call and succeeds afterwards, "fail" always fails, and "slow" sleeps.
+// on the exact command the service built. The startup probe (--version) always
+// succeeds. Setting FAKE_ENGINE_MODE changes what a page fetch does: "empty"
+// prints nothing, "flaky" fails on the first fetch and succeeds afterwards,
+// "fail" always fails, and "slow" sleeps.
 func fakeEngine(t *testing.T, extraEnv ...string) (bin, logPath string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -28,6 +29,7 @@ func fakeEngine(t *testing.T, extraEnv ...string) (bin, logPath string) {
 	for _, pair := range extraEnv {
 		script.WriteString(fmt.Sprintf("export %q\n", pair))
 	}
+	script.WriteString("if [ \"$1\" = \"--version\" ]; then echo 'obscura test'; exit 0; fi\n")
 	script.WriteString("case \"${FAKE_ENGINE_MODE:-}\" in\n")
 	script.WriteString("  empty) exit 0 ;;\n")
 	script.WriteString("  flaky) [ -f \"" + filepath.Join(dir, "called.once") + "\" ] || { touch \"" + filepath.Join(dir, "called.once") + "\"; echo boom >&2; exit 1; } ;;\n")
@@ -307,13 +309,58 @@ func TestHealthReportsGateState(t *testing.T) {
 	if status != http.StatusOK {
 		t.Fatalf("status %d", status)
 	}
-	for _, field := range []string{"status", "browser_ready", "pages_fetched", "uptime_seconds", "active", "waiting", "concurrency", "max_queue"} {
+	for _, field := range []string{
+		"status", "browser_ready", "pages_fetched", "uptime_seconds",
+		"active", "waiting", "concurrency", "max_queue",
+		"scrapes_ok", "scrapes_failed", "consecutive_failures",
+		"last_error", "last_error_at", "last_success_at",
+	} {
 		if _, ok := payload[field]; !ok {
 			t.Fatalf("health response missing %q: %v", field, payload)
 		}
 	}
 	if payload["status"] != "healthy" || payload["browser_ready"] != true {
 		t.Fatalf("unexpected health payload: %v", payload)
+	}
+}
+
+// TestHealthUnhealthyWhenEngineCannotRun checks that an engine binary which
+// cannot run makes the service answer unhealthy, so the container healthcheck
+// fails instead of passing while every scrape 500s.
+func TestHealthUnhealthyWhenEngineCannotRun(t *testing.T) {
+	cfg := testConfig(filepath.Join(t.TempDir(), "missing-obscura"), nil)
+	ts := newTestServer(t, cfg)
+
+	status, payload, _ := get(t, ts, "/health")
+	if status != http.StatusServiceUnavailable {
+		t.Fatalf("expected 503 when the engine cannot run, got %d: %v", status, payload)
+	}
+	if payload["status"] != "unhealthy" || payload["browser_ready"] != false {
+		t.Fatalf("unexpected health payload: %v", payload)
+	}
+}
+
+// TestHealthTracksFailedScrapes checks that runtime scrape failures are
+// visible on the health endpoint even while the engine itself is ready.
+func TestHealthTracksFailedScrapes(t *testing.T) {
+	bin, _ := fakeEngine(t, "FAKE_ENGINE_MODE=fail")
+	ts := newTestServer(t, testConfig(bin, nil))
+
+	if status, _, _ := get(t, ts, "/scrape?url=https://example.com"); status != http.StatusInternalServerError {
+		t.Fatal("scrape should fail")
+	}
+	status, payload, _ := get(t, ts, "/health")
+	if status != http.StatusOK {
+		t.Fatalf("a ready engine should stay healthy, got %d: %v", status, payload)
+	}
+	if payload["scrapes_failed"] != float64(1) {
+		t.Fatalf("expected scrapes_failed 1, got %v", payload["scrapes_failed"])
+	}
+	if payload["consecutive_failures"] != float64(1) {
+		t.Fatalf("expected consecutive_failures 1, got %v", payload["consecutive_failures"])
+	}
+	if payload["last_error"] == "" {
+		t.Fatalf("expected last_error to be set: %v", payload)
 	}
 }
 

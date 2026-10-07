@@ -49,7 +49,9 @@ services:
     restart: unless-stopped
     depends_on:
       browser-api:
-        condition: service_healthy
+        # Serve the API even when the browser service is down; the API health
+        # endpoint reports the degraded browser path.
+        condition: service_started
 
   browser-api:
     build:

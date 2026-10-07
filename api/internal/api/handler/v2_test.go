@@ -69,6 +69,14 @@ type stubPinger struct{ err error }
 
 func (s *stubPinger) PingContext(context.Context) error { return s.err }
 
+type stubHealthReader struct {
+	rows []model.SourceHealth
+}
+
+func (s *stubHealthReader) ListSourceHealth(context.Context) ([]model.SourceHealth, error) {
+	return s.rows, nil
+}
+
 func testV2Handler(articles *stubV2Articles, search *stubV2Search) *V2Handler {
 	if articles == nil {
 		articles = &stubV2Articles{}
@@ -477,6 +485,38 @@ func TestV2HealthDegradedWhenDatabaseIsDown(t *testing.T) {
 	body := decodeJSON(t, recorder)
 	if body["db"] != "error" {
 		t.Errorf("expected db=error, got %v", body["db"])
+	}
+}
+
+// TestV2HealthCountsOnlyKnownSourceIDs checks that a health row stored under a
+// key the catalog does not know, such as a display name left by an older build,
+// does not deflate the healthy source count.
+func TestV2HealthCountsOnlyKnownSourceIDs(t *testing.T) {
+	handler := NewV2Handler(
+		&stubV2Articles{},
+		&stubV2Search{},
+		&stubCoverage{},
+		stubResolver{},
+		&stubCatalog{sources: []model.SourceMetadata{
+			{ID: "derana", Name: "Derana"},
+			{ID: "bbc", Name: "BBC"},
+		}},
+		&stubPinger{},
+		&stubHealthReader{rows: []model.SourceHealth{
+			{SourceID: "Derana", Language: "en", ConsecutiveFailures: 5, LastAttemptMillis: 2000},
+			{SourceID: "bbc", Language: "en", ConsecutiveFailures: 2, LastAttemptMillis: 1000},
+		}},
+	)
+
+	recorder := httptest.NewRecorder()
+	handler.Health(recorder, httptest.NewRequest(http.MethodGet, "/api/v2/health", nil))
+
+	body := decodeJSON(t, recorder)
+	if body["sources_total"] != float64(2) {
+		t.Errorf("expected sources_total 2, got %v", body["sources_total"])
+	}
+	if body["sources_healthy"] != float64(1) {
+		t.Errorf("expected sources_healthy 1 (only bbc is unhealthy), got %v", body["sources_healthy"])
 	}
 }
 

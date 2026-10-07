@@ -290,11 +290,11 @@ func (s *Scheduler) scrapeAndStoreAll(ctx context.Context) {
 	skippedByReason := map[string]int{}
 
 	for result := range resultChan {
-		key := healthKey(result.Source, string(result.Language))
+		key := healthKey(result.SourceID, string(result.Language))
 		acc, ok := accumulators[key]
 		if !ok {
 			acc = &sourceAccumulator{
-				sourceID:       result.Source,
+				sourceID:       result.SourceID,
 				language:       string(result.Language),
 				skippedReasons: map[string]int{},
 			}
@@ -346,7 +346,7 @@ func (s *Scheduler) scrapeAndStoreAll(ctx context.Context) {
 		if err != nil {
 			slog.Error("failed to store articles batch",
 				"error", err,
-				"source", result.Source,
+				"source", result.SourceName,
 				"language", result.Language,
 				"article_count", len(articles),
 			)
@@ -360,7 +360,7 @@ func (s *Scheduler) scrapeAndStoreAll(ctx context.Context) {
 		acc.updated += stats.Updated
 
 		slog.Debug("stored articles batch",
-			"source", result.Source,
+			"source", result.SourceName,
 			"language", result.Language,
 			"scraped", len(result.Articles),
 			"inserted", stats.Inserted,

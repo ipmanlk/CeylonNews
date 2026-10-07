@@ -166,6 +166,15 @@ type scraper struct {
 	ready   atomic.Bool
 	pages   atomic.Int64
 	started time.Time
+
+	// statsMu guards the outcome counters the health endpoint reports.
+	statsMu     sync.Mutex
+	scrapesOK   int64
+	scrapesFail int64
+	consecFail  int
+	lastErr     string
+	lastErrAt   time.Time
+	lastOKAt    time.Time
 }
 
 func newScraper(cfg config) *scraper {
@@ -174,17 +183,94 @@ func newScraper(cfg config) *scraper {
 		gate:    newGate(cfg.maxConcurrency, cfg.maxQueue),
 		started: time.Now(),
 	}
-	// The binary is checked once at startup so the health endpoint can
-	// report a broken deployment instead of failing on the first scrape.
-	if info, err := os.Stat(cfg.obscuraBin); err == nil && !info.IsDir() {
+	// The engine is exercised once at startup, so a deployment whose binary
+	// cannot run reports unhealthy instead of claiming to be healthy until the
+	// first scrape fails.
+	if err := probeEngine(cfg.obscuraBin); err != nil {
+		slog.Warn("engine probe failed; browser scrapes will fail until it runs",
+			"path", cfg.obscuraBin, "error", err)
+	} else {
 		s.ready.Store(true)
 	}
 	return s
 }
 
-// scrape fetches one page, retrying once before giving up. Each attempt is a
-// fresh process, and cancelling the caller's context stops the running engine.
+// probeEngine runs the engine's version command once to confirm the binary can
+// actually start, not merely that the file exists. It catches a missing shared
+// library, a wrong architecture or a broken binary.
+func probeEngine(bin string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, bin, "--version")
+	var errOut bytes.Buffer
+	cmd.Stderr = &errOut
+	if err := cmd.Run(); err != nil {
+		detail := strings.TrimSpace(errOut.String())
+		if detail == "" {
+			detail = err.Error()
+		}
+		return errors.New(detail)
+	}
+	return nil
+}
+
+// scraperStats is a snapshot of the scrape outcome counters.
+type scraperStats struct {
+	OK         int64
+	Failed     int64
+	ConsecFail int
+	LastErr    string
+	LastErrAt  time.Time
+	LastOKAt   time.Time
+}
+
+func (s *scraper) healthStats() scraperStats {
+	s.statsMu.Lock()
+	defer s.statsMu.Unlock()
+	return scraperStats{
+		OK:         s.scrapesOK,
+		Failed:     s.scrapesFail,
+		ConsecFail: s.consecFail,
+		LastErr:    s.lastErr,
+		LastErrAt:  s.lastErrAt,
+		LastOKAt:   s.lastOKAt,
+	}
+}
+
+// recordOutcome updates the health counters with the result of one scrape. A
+// caller that disconnected is not a service failure and is not counted.
+func (s *scraper) recordOutcome(err error) {
+	s.statsMu.Lock()
+	defer s.statsMu.Unlock()
+
+	now := time.Now().UTC()
+	if err == nil {
+		s.scrapesOK++
+		s.consecFail = 0
+		s.lastOKAt = now
+		return
+	}
+	if errors.Is(err, context.Canceled) {
+		return
+	}
+	s.scrapesFail++
+	s.consecFail++
+	s.lastErr = err.Error()
+	s.lastErrAt = now
+}
+
+// scrape fetches one page, retrying once before giving up, and records the
+// outcome for the health endpoint.
 func (s *scraper) scrape(ctx context.Context, url string, waitTime float64) (string, error) {
+	html, err := s.scrapePage(ctx, url, waitTime)
+	s.recordOutcome(err)
+	return html, err
+}
+
+// scrapePage fetches one page, retrying once before giving up. Each attempt is
+// a fresh process, and cancelling the caller's context stops the running engine.
+func (s *scraper) scrapePage(ctx context.Context, url string, waitTime float64) (string, error) {
 	if err := s.gate.acquire(s.cfg.queueTimeout); err != nil {
 		return "", err
 	}
@@ -351,16 +437,43 @@ func (s *server) handleScrape(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) handleHealth(w http.ResponseWriter, _ *http.Request) {
 	snapshot := s.scraper.gate.snapshot()
-	writeJSON(w, http.StatusOK, map[string]any{
-		"status":         "healthy",
-		"browser_ready":  s.scraper.ready.Load(),
-		"pages_fetched":  s.scraper.pages.Load(),
-		"uptime_seconds": math.Round(time.Since(s.scraper.started).Seconds()*10) / 10,
-		"active":         snapshot["active"],
-		"waiting":        snapshot["waiting"],
-		"concurrency":    snapshot["concurrency"],
-		"max_queue":      snapshot["max_queue"],
+	stats := s.scraper.healthStats()
+	ready := s.scraper.ready.Load()
+
+	// An engine that cannot run means the service cannot do its one job, so it
+	// answers unhealthy and the container healthcheck fails instead of passing.
+	status := "healthy"
+	code := http.StatusOK
+	if !ready {
+		status = "unhealthy"
+		code = http.StatusServiceUnavailable
+	}
+
+	writeJSON(w, code, map[string]any{
+		"status":               status,
+		"browser_ready":        ready,
+		"pages_fetched":        s.scraper.pages.Load(),
+		"uptime_seconds":       math.Round(time.Since(s.scraper.started).Seconds()*10) / 10,
+		"active":               snapshot["active"],
+		"waiting":              snapshot["waiting"],
+		"concurrency":          snapshot["concurrency"],
+		"max_queue":            snapshot["max_queue"],
+		"scrapes_ok":           stats.OK,
+		"scrapes_failed":       stats.Failed,
+		"consecutive_failures": stats.ConsecFail,
+		"last_error":           stats.LastErr,
+		"last_error_at":        formatHealthTime(stats.LastErrAt),
+		"last_success_at":      formatHealthTime(stats.LastOKAt),
 	})
+}
+
+// formatHealthTime renders a timestamp for the health payload, or an empty
+// string when the event has not happened yet.
+func formatHealthTime(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.Format(time.RFC3339)
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload map[string]any) {
@@ -426,10 +539,6 @@ func main() {
 	setupLogging(cfg)
 
 	s := newScraper(cfg)
-	if !s.ready.Load() {
-		slog.Warn("engine binary not found; scrapes will fail until it is available",
-			"path", cfg.obscuraBin)
-	}
 
 	httpServer := &http.Server{
 		Addr:              cfg.listenAddr,
@@ -441,6 +550,7 @@ func main() {
 	slog.Info("browser fetch service listening",
 		"addr", cfg.listenAddr,
 		"engine", cfg.obscuraBin,
+		"engine_ready", s.ready.Load(),
 		"concurrency", cfg.maxConcurrency,
 		"max_queue", cfg.maxQueue,
 	)
