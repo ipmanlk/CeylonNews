@@ -29,8 +29,9 @@ repositories own data sources.
 
 Article videos render inside the article. Direct media files play through
 Media3; YouTube links play through `android-youtube-player`, a wrapper around
-YouTube's official IFrame player. Facebook and Vimeo have no native player, so
-they keep a tile that opens in the in-app browser.
+YouTube's official IFrame player. Facebook and Vimeo ship no native Android
+player, so their official IFrame page renders in `ProviderEmbedPlayer`, the one
+WebView the source rules allow.
 
 ## Source rules
 

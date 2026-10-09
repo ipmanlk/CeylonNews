@@ -91,7 +91,7 @@ internal fun ArticleBlock(
 
         is ContentBlock.Table -> ArticleTableBlock(block, bodyStyle)
 
-        is ContentBlock.Embed -> ArticleEmbedBlock(block, bodyStyle)
+        is ContentBlock.Embed -> ArticleEmbedBlock(block)
     }
 }
 

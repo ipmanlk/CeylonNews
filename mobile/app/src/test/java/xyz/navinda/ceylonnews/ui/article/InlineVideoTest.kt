@@ -17,7 +17,10 @@ class InlineVideoTest {
         assertTrue(playableInline("https://example.test/clip.mp4"))
         assertTrue(playableInline("https://example.test/clip." + "mp4".uppercase() + "?token=abc"))
         assertTrue(playableInline("https://example.test/stream.m3u8"))
+        assertTrue(playableInline("https://example.test/stream.mpd"))
         assertTrue(playableInline("https://example.test/clip.webm"))
+        assertTrue(playableInline("https://example.test/clip.mov"))
+        assertTrue(playableInline("https://example.test/clip.m4v"))
         assertTrue(playableInline("https://example.test/clip.mp4#t=10"))
     }
 
@@ -36,11 +39,16 @@ class InlineVideoTest {
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://www.youtube.com/watch?list=PLrAXtmErZgOeiKm4&v=dQw4w9WgXcQ&feature=share" to
                 "dQw4w9WgXcQ",
+            "https://www.youtube.com/watch/?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://www.youtube.com/embed/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://www.youtube-nocookie.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://youtu.be/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://www.youtube.com/shorts/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
-            "https://m.youtube.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ"
+            "https://www.youtube.com/live/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/v/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://music.youtube.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ"
         )
         cases.forEach { (url, expected) ->
             assertEquals("for $url", expected, youtubeVideoId(url))
@@ -62,5 +70,30 @@ class InlineVideoTest {
         rejected.forEach { url ->
             assertNull("for $url", youtubeVideoId(url))
         }
+    }
+
+    @Test
+    fun `vimeo pages resolve to the provider player`() {
+        assertEquals(
+            "https://player.vimeo.com/video/123",
+            providerEmbedUrl("https://vimeo.com/123")
+        )
+        assertEquals(
+            "https://player.vimeo.com/video/123",
+            providerEmbedUrl("https://player.vimeo.com/video/123")
+        )
+        assertEquals("123", vimeoVideoId("https://vimeo.com/123"))
+        assertNull(vimeoVideoId("https://vimeo.com/channels/news"))
+        assertNull(vimeoVideoId("https://example.test/123"))
+    }
+
+    @Test
+    fun `provider pages pass through unchanged`() {
+        val facebook = "https://www.facebook.com/plugins/video.php?href=x&show_text=false"
+        assertEquals(facebook, providerEmbedUrl(facebook))
+        assertEquals(
+            "https://example.test/clip.mp4",
+            providerEmbedUrl("https://example.test/clip.mp4")
+        )
     }
 }

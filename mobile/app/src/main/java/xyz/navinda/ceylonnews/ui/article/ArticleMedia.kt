@@ -2,7 +2,6 @@ package xyz.navinda.ceylonnews.ui.article
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -34,6 +32,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -46,13 +46,10 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.data.model.Span
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
-import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
-import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
-import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 
 /** The article body's media blocks: images with captions, tables and embeds. */
 @Composable
@@ -160,42 +157,47 @@ private fun RowScope.TableCell(spans: List<Span>, header: Boolean, bodyStyle: Te
 }
 
 @Composable
-internal fun ArticleEmbedBlock(block: ContentBlock.Embed, bodyStyle: TextStyle) {
-    val uriHandler = LocalUriHandler.current
-    ArticleVideoBlock(
-        block = block,
-        bodyStyle = bodyStyle,
-        onOpenExternal = { uriHandler.openUri(block.url) }
-    )
+internal fun ArticleEmbedBlock(block: ContentBlock.Embed) {
+    ArticleVideoBlock(block = block)
 }
 
 /**
  * One embed. A YouTube player runs inside the article through the platform's
  * embedded player, a direct media file plays through Media3, and a provider
- * without a native player keeps a tile that opens its page in the in-app
- * browser.
+ * without a native player, such as Facebook or Vimeo, plays through its own
+ * IFrame page in the provider player.
  */
 @Composable
-internal fun ArticleVideoBlock(
-    block: ContentBlock.Embed,
-    bodyStyle: TextStyle = CnType.body,
-    onOpenExternal: () -> Unit
-) {
+internal fun ArticleVideoBlock(block: ContentBlock.Embed) {
     val label = block.title.takeUnless { it.isNullOrBlank() || it.startsWith("http") }
         ?: block.provider?.replaceFirstChar { it.uppercase() }
         ?: stringResource(R.string.play_video)
     val videoId = youtubeVideoId(block.url)
     when {
         videoId != null -> InlineYouTubePlayer(videoId = videoId, label = label)
-
         playableInline(block.url) -> InlinePlayer(url = block.url, label = label)
-
-        else -> ExternalVideoTile(
-            block = block,
-            bodyStyle = bodyStyle,
-            onOpenExternal = onOpenExternal
-        )
+        else -> ProviderEmbedPlayer(url = providerEmbedUrl(block.url), label = label)
     }
+}
+
+/** The embed URL a provider page plays from, or the URL itself when unknown. */
+fun providerEmbedUrl(url: String): String {
+    val vimeoId = vimeoVideoId(url)
+    return if (vimeoId != null) "https://player.vimeo.com/video/$vimeoId" else url
+}
+
+/** The video id when url is a Vimeo page or player link. */
+fun vimeoVideoId(url: String): String? {
+    val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return null
+    val host = uri.host?.lowercase(Locale.ROOT) ?: return null
+    val path = uri.path.orEmpty()
+    val candidate = when {
+        host == "player.vimeo.com" && path.startsWith("/video/") -> path.removePrefix("/video/")
+        host == "vimeo.com" || host.endsWith(".vimeo.com") -> path.trim('/').substringAfterLast('/')
+        else -> return null
+    }
+    val id = candidate.substringBefore('/').substringBefore('?')
+    return id.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
 }
 
 /** A direct media file plays inline when its extension says it is one. */
@@ -217,8 +219,10 @@ fun youtubeVideoId(url: String): String? {
     val path = uri.path.orEmpty()
     return when {
         path.startsWith("/embed/") -> extractVideoId(path.removePrefix("/embed/"))
+        path.startsWith("/live/") -> extractVideoId(path.removePrefix("/live/"))
+        path.startsWith("/v/") -> extractVideoId(path.removePrefix("/v/"))
         path.startsWith("/shorts/") -> extractVideoId(path.removePrefix("/shorts/"))
-        path == "/watch" -> extractVideoId(queryValue(uri.query, "v"))
+        path.trimEnd('/') == "/watch" -> extractVideoId(queryValue(uri.query, "v"))
         else -> null
     }
 }
@@ -243,14 +247,26 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val player = remember(url) {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(url))
-            playWhenReady = false
-            prepare()
-        }
+        ExoPlayer.Builder(context)
+            // Audio focus makes a second player, or the reader's speech, take
+            // over and pause this one instead of both playing at once.
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                    .build(),
+                true
+            )
+            .setHandleAudioBecomingNoisy(true)
+            .build()
+            .apply {
+                setMediaItem(MediaItem.fromUri(url))
+                playWhenReady = false
+                prepare()
+            }
     }
-    // Leaving the foreground pauses; leaving the screen releases. The player
-    // never survives its composition, so two embeds cannot play at once.
+    // Leaving the foreground pauses; leaving the screen releases. Audio focus
+    // stops a second embed, or the reader's speech, from playing underneath.
     DisposableEffect(lifecycle, player) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) player.pause()
@@ -262,7 +278,7 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
         }
     }
     // The key rebuilds the view when the block at this position changes, so a
-    // recycled call site never keeps the previous file's player.
+    // replaced block never keeps the previous file's player.
     key(url) {
         AndroidView(
             factory = { factoryContext ->
@@ -278,7 +294,10 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
                 .aspectRatio(16f / 9f)
                 .clip(CnShape.md)
                 .background(CnColors.ViewerBackground)
-                .testTag("inline-player")
+                .testTag("inline-player"),
+            onRelease = { view ->
+                view.player = null
+            }
         )
     }
 }
@@ -293,7 +312,7 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
 private fun InlineYouTubePlayer(videoId: String, label: String, modifier: Modifier = Modifier) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // The key rebuilds the player when the block at this position changes, so
-    // a recycled call site never keeps the previous video.
+    // a replaced block never keeps the previous video.
     key(videoId) {
         AndroidView(
             factory = { context ->
@@ -314,57 +333,11 @@ private fun InlineYouTubePlayer(videoId: String, label: String, modifier: Modifi
                 .clip(CnShape.md)
                 .background(CnColors.ViewerBackground)
                 .testTag("inline-youtube"),
+            update = { view -> view.contentDescription = label },
             onRelease = { view ->
                 lifecycle.removeObserver(view)
                 view.release()
             }
         )
-    }
-}
-
-@Composable
-private fun ExternalVideoTile(
-    block: ContentBlock.Embed,
-    bodyStyle: TextStyle,
-    onOpenExternal: () -> Unit
-) {
-    val palette = LocalCnColors.current
-    val label = block.title.takeUnless { it.isNullOrBlank() || it.startsWith("http") }
-        ?: block.provider?.replaceFirstChar { it.uppercase() }
-        ?: stringResource(R.string.play_video)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 20.dp)
-            .aspectRatio(16f / 9f)
-            .clip(CnShape.md)
-            .background(palette.cardHover)
-            .cnClickable(
-                onClick = onOpenExternal,
-                role = Role.Button,
-                onClickLabel = label,
-                pressedScale = 1f
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(16.dp)
-        ) {
-            CnIcon(
-                icon = PhosphorIcons.arrowSquareOut,
-                contentDescription = null,
-                size = 32.dp,
-                tint = palette.accent
-            )
-            CnText(
-                text = label,
-                style = bodyStyle.copy(fontWeight = FontWeight.W700),
-                color = palette.textMain,
-                maxLines = 2,
-                textAlign = TextAlign.Center
-            )
-        }
     }
 }

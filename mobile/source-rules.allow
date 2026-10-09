@@ -4,4 +4,5 @@
 #
 # Example:
 #   api/legacy/foo.go  # the crawler identity string legitimately contains a version tag
+mobile/app/src/main/java/xyz/navinda/ceylonnews/ui/article/ProviderEmbedPlayer.kt  # Facebook and Vimeo embeds have no native Android player, so their official IFrame page renders in a WebView
 

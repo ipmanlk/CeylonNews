@@ -13,9 +13,9 @@ import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 
 /**
- * The embed contract on screen: a playable file shows the inline player and a
- * provider without a native player shows the link tile. The YouTube branch
- * mounts a platform player view and is covered by the URL routing tests
+ * The embed contract on screen: a playable file shows the Media3 player, and a
+ * provider without a native player shows the provider player. The YouTube
+ * branch mounts a platform player view and is covered by the URL routing tests
  * instead.
  */
 @RunWith(AndroidJUnit4::class)
@@ -28,10 +28,7 @@ class ArticleVideoBlockTest {
     fun `a playable file shows the inline player`() {
         composeRule.setContent {
             CnTheme(darkTheme = false) {
-                ArticleVideoBlock(
-                    block = embed("https://example.test/clip.mp4"),
-                    onOpenExternal = {}
-                )
+                ArticleVideoBlock(block = embed("https://example.test/clip.mp4"))
             }
         }
 
@@ -41,18 +38,15 @@ class ArticleVideoBlockTest {
     }
 
     @Test
-    fun `a provider without a native player shows the tile`() {
+    fun `a provider without a native player shows the provider player`() {
         composeRule.setContent {
             CnTheme(darkTheme = false) {
-                ArticleVideoBlock(
-                    block = embed("https://www.facebook.com/watch/?v=123"),
-                    onOpenExternal = {}
-                )
+                ArticleVideoBlock(block = embed("https://www.facebook.com/watch/?v=123"))
             }
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(PROVIDER, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag(PROVIDER_TAG, useUnmergedTree = true).assertExists()
         composeRule.onNodeWithTag(PLAYER_TAG, useUnmergedTree = true).assertDoesNotExist()
     }
 
@@ -65,5 +59,6 @@ class ArticleVideoBlockTest {
     private companion object {
         const val PROVIDER = "Facebook"
         const val PLAYER_TAG = "inline-player"
+        const val PROVIDER_TAG = "inline-provider"
     }
 }
