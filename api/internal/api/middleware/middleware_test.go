@@ -312,7 +312,8 @@ func TestCachePolicyForV2Directives(t *testing.T) {
 		{"/api/v2/articles/42", "max-age=3600"},
 		{"/api/v2/articles/42/related", "max-age=300"},
 		{"/api/v2/search", "max-age=60"},
-		{"/api/v2/sources", "max-age=86400"},
+		{"/api/v2/sources", "max-age=60"},
+		{"/api/v2/sources", "stale-while-revalidate=300"},
 	}
 
 	for _, test := range tests {

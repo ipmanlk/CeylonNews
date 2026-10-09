@@ -394,7 +394,7 @@ func (h *V2Handler) Sources(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	coverage, err := h.coverage.ListSourceCoverage(r.Context(), language)
+	coverage, err := h.coverage.ListSourceCoverage(r.Context(), "")
 	if err != nil {
 		slog.Error("failed to list source coverage", "error", err)
 		h.problem(w, r, http.StatusInternalServerError, "internal_error", "failed to retrieve sources")
@@ -427,6 +427,18 @@ func (h *V2Handler) Sources(w http.ResponseWriter, r *http.Request) {
 		items[index].Languages = append(items[index].Languages, entry.Language)
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].ID < items[j].ID })
+	if language != "" {
+		filtered := make([]dto.V2Source, 0, len(items))
+		for _, source := range items {
+			for _, coveredLanguage := range source.Languages {
+				if coveredLanguage == language {
+					filtered = append(filtered, source)
+					break
+				}
+			}
+		}
+		items = filtered
+	}
 
 	httpx.RespondJSON(w, http.StatusOK, dto.V2SourcesEnvelope{
 		Items:       items,

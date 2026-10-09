@@ -77,7 +77,7 @@ func cachePolicyFor(path string) cachePolicy {
 	case path == "/api/v2/search":
 		return cachePolicy{"public, max-age=60", true}
 	case path == "/api/v2/sources":
-		return cachePolicy{"public, max-age=86400", true}
+		return cachePolicy{"public, max-age=60, stale-while-revalidate=300", true}
 	default:
 		return cachePolicy{}
 	}

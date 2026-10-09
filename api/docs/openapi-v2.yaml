@@ -152,6 +152,7 @@ paths:
       operationId: listSources
       tags: [Sources]
       summary: Sources with article coverage
+      description: Only sources with at least one article are returned. Each source includes every language in which it has articles. The optional language parameter filters the returned sources without narrowing each source's languages list.
       parameters:
         - $ref: "#/components/parameters/Language"
       responses:

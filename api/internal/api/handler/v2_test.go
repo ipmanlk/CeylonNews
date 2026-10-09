@@ -52,10 +52,12 @@ func (s *stubV2Search) SearchV2(context.Context, model.SearchQueryV2) ([]*model.
 }
 
 type stubCoverage struct {
-	entries []model.SourceCoverage
+	entries           []model.SourceCoverage
+	requestedLanguage string
 }
 
-func (s *stubCoverage) ListSourceCoverage(context.Context, string) ([]model.SourceCoverage, error) {
+func (s *stubCoverage) ListSourceCoverage(_ context.Context, language string) ([]model.SourceCoverage, error) {
+	s.requestedLanguage = language
 	return s.entries, nil
 }
 
@@ -421,14 +423,15 @@ func TestV2SearchMalformedQueryIsBadRequest(t *testing.T) {
 }
 
 func TestV2SourcesMergesCoverageAndCatalog(t *testing.T) {
+	coverage := &stubCoverage{entries: []model.SourceCoverage{
+		{SourceID: "second", Language: "si", Count: 3},
+		{SourceID: "example", Language: "en", Count: 5},
+		{SourceID: "example", Language: "ta", Count: 2},
+	}}
 	handler := NewV2Handler(
 		&stubV2Articles{},
 		&stubV2Search{},
-		&stubCoverage{entries: []model.SourceCoverage{
-			{SourceID: "second", Language: "si", Count: 3},
-			{SourceID: "example", Language: "en", Count: 5},
-			{SourceID: "example", Language: "ta", Count: 2},
-		}},
+		coverage,
 		stubResolver{},
 		&stubCatalog{sources: []model.SourceMetadata{
 			{ID: "example", Name: "Example News", Homepage: "https://example.com"},
@@ -450,8 +453,87 @@ func TestV2SourcesMergesCoverageAndCatalog(t *testing.T) {
 		t.Errorf("unexpected first source: %v", first)
 	}
 	languages := first["languages"].([]any)
-	if len(languages) != 2 {
-		t.Errorf("expected 2 languages for example, got %v", languages)
+	if len(languages) != 2 || languages[0] != "en" || languages[1] != "ta" {
+		t.Errorf("expected all observed languages for example, got %v", languages)
+	}
+	if coverage.requestedLanguage != "" {
+		t.Errorf("expected full language coverage query, got %q", coverage.requestedLanguage)
+	}
+}
+
+func TestV2SourcesLanguageFilterPreservesFullCoverage(t *testing.T) {
+	coverage := &stubCoverage{entries: []model.SourceCoverage{
+		{SourceID: "example", Language: "en", Count: 5},
+		{SourceID: "example", Language: "ta", Count: 2},
+		{SourceID: "second", Language: "si", Count: 3},
+	}}
+	handler := NewV2Handler(
+		&stubV2Articles{},
+		&stubV2Search{},
+		coverage,
+		stubResolver{},
+		&stubCatalog{sources: []model.SourceMetadata{
+			{ID: "example", Name: "Example News"},
+			{ID: "second", Name: "Second News"},
+		}},
+		&stubPinger{},
+	)
+
+	recorder := httptest.NewRecorder()
+	handler.Sources(recorder, httptest.NewRequest(http.MethodGet, "/api/v2/sources?language=en", nil))
+
+	body := decodeJSON(t, recorder)
+	items := body["items"].([]any)
+	if len(items) != 1 {
+		t.Fatalf("expected one English source, got %d", len(items))
+	}
+	item := items[0].(map[string]any)
+	if item["id"] != "example" {
+		t.Fatalf("expected example source, got %v", item["id"])
+	}
+	languages := item["languages"].([]any)
+	if len(languages) != 2 || languages[0] != "en" || languages[1] != "ta" {
+		t.Errorf("expected full observed languages in filtered result, got %v", languages)
+	}
+	if coverage.requestedLanguage != "" {
+		t.Errorf("expected full language coverage query, got %q", coverage.requestedLanguage)
+	}
+}
+
+func TestV2SourcesRejectsUnsupportedLanguage(t *testing.T) {
+	handler := testV2Handler(nil, nil)
+
+	recorder := httptest.NewRecorder()
+	handler.Sources(recorder, httptest.NewRequest(http.MethodGet, "/api/v2/sources?language=fr", nil))
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", recorder.Code)
+	}
+	body := decodeJSON(t, recorder)
+	if body["code"] != "invalid_language" {
+		t.Errorf("unexpected error code: %v", body["code"])
+	}
+}
+
+func TestV2SourcesLanguageFilterWithNoCoverageReturnsEmptyList(t *testing.T) {
+	handler := NewV2Handler(
+		&stubV2Articles{},
+		&stubV2Search{},
+		&stubCoverage{entries: []model.SourceCoverage{
+			{SourceID: "example", Language: "en", Count: 5},
+		}},
+		stubResolver{},
+		&stubCatalog{},
+		&stubPinger{},
+	)
+
+	recorder := httptest.NewRecorder()
+	handler.Sources(recorder, httptest.NewRequest(http.MethodGet, "/api/v2/sources?language=si", nil))
+
+	body := decodeJSON(t, recorder)
+	items, ok := body["items"].([]any)
+	if !ok || items == nil || len(items) != 0 {
+		t.Errorf("expected an empty source list, got %v", body["items"])
 	}
 }
 
