@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
 import xyz.navinda.ceylonnews.data.db.entity.SourceEntity
 
@@ -21,4 +22,13 @@ interface SourceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(sources: List<SourceEntity>)
+
+    @Query("DELETE FROM sources")
+    suspend fun deleteAll()
+
+    @Transaction
+    suspend fun replaceAll(sources: List<SourceEntity>) {
+        deleteAll()
+        upsertAll(sources)
+    }
 }

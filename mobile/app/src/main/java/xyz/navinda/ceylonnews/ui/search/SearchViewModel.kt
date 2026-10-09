@@ -166,7 +166,7 @@ class SearchViewModel @Inject constructor(
                     ?: Language.En
                 if (language.value != storedLanguage) {
                     language.value = storedLanguage
-                    sourceRepository.refresh(storedLanguage)
+                    sourceRepository.refresh()
                 }
             }
         }
@@ -189,7 +189,7 @@ class SearchViewModel @Inject constructor(
         }
         viewModelScope.launch {
             languageOverride.collect { override ->
-                if (override != null) sourceRepository.refresh(override)
+                if (override != null) sourceRepository.refresh()
             }
         }
     }

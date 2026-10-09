@@ -3,10 +3,11 @@ package xyz.navinda.ceylonnews.data.repository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.SourceEntity
 import xyz.navinda.ceylonnews.data.mapper.toEntity
-import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.network.ApiCall
 import xyz.navinda.ceylonnews.data.network.CeylonNewsApi
 import xyz.navinda.ceylonnews.data.paging.Freshness
@@ -19,24 +20,24 @@ class SourceRepository @Inject constructor(
     private val database: CnDatabase,
     private val clock: Clock
 ) {
+    private val refreshMutex = Mutex()
+
     fun observeAll(): Flow<List<SourceEntity>> = database.sourceDao().observeAll()
 
     /**
-     * Refreshes the source list when the requested language is not covered by
-     * the cached rows or the cache has aged past its window.
+     * Refreshes the complete source catalog when the cache has aged or a
+     * caller requests a forced refresh.
      */
-    suspend fun refresh(language: Language?): Result<Unit> {
+    suspend fun refresh(force: Boolean = false): Result<Unit> = refreshMutex.withLock {
         val dao = database.sourceDao()
         val now = clock.nowMillis()
-        val requested = language?.code
-        val covered = requested == null || dao.all().any { source ->
-            source.languages.split(',').any { it.trim() == requested }
-        }
         val fresh = !Freshness.isStale(dao.latestFetchedAt(), now, Freshness.SOURCES_MILLIS)
-        if (covered && fresh) return Result.success(Unit)
+        if (!force && fresh) return@withLock Result.success(Unit)
 
-        return ApiCall.safe { api.sources(requested) }.map { envelope ->
-            dao.upsertAll(envelope.items.map { it.toEntity(now) })
+        ApiCall.safe {
+            api.sources(language = null, cacheControl = "no-cache".takeIf { force })
+        }.map { envelope ->
+            dao.replaceAll(envelope.items.map { it.toEntity(now) })
         }
     }
 }

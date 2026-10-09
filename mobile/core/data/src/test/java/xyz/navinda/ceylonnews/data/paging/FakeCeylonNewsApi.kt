@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.paging
 
+import java.io.IOException
 import xyz.navinda.ceylonnews.data.network.ApiError
 import xyz.navinda.ceylonnews.data.network.CeylonNewsApi
 import xyz.navinda.ceylonnews.data.network.dto.ArticleDetailDto
@@ -12,12 +13,16 @@ import xyz.navinda.ceylonnews.data.network.dto.SourcesEnvelope
 class FakeCeylonNewsApi : CeylonNewsApi {
     var response: ListEnvelope<ArticleDto> = ListEnvelope()
     var searchResponse: ListEnvelope<ArticleDto> = ListEnvelope()
+    var sourcesResponse: SourcesEnvelope = SourcesEnvelope()
+    var sourceFailure: IOException? = null
     var failure: ApiError? = null
     val requestedCursors = mutableListOf<String?>()
     val requestedCacheControls = mutableListOf<String?>()
     val requestedQueries = mutableListOf<String>()
     val requestedLanguages = mutableListOf<String?>()
     val requestedSourceIds = mutableListOf<List<String>>()
+    val requestedSourceLanguages = mutableListOf<String?>()
+    val requestedSourceCacheControls = mutableListOf<String?>()
 
     override suspend fun feed(
         cursor: String?,
@@ -72,7 +77,12 @@ class FakeCeylonNewsApi : CeylonNewsApi {
     override suspend fun sources(
         language: String?,
         cacheControl: String?
-    ): SourcesEnvelope = error("sources is not used in these tests")
+    ): SourcesEnvelope {
+        requestedSourceLanguages += language
+        requestedSourceCacheControls += cacheControl
+        sourceFailure?.let { throw it }
+        return sourcesResponse
+    }
 
     override suspend fun health(): HealthDto = error("health is not used in these tests")
 }

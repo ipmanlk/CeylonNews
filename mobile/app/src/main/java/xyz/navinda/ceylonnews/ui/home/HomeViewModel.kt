@@ -110,7 +110,7 @@ class HomeViewModel @Inject constructor(
                     initialized = true
                     language.value = storedLanguage
                     selected.value = stored.sourcesFor(storedLanguage.code).toSet()
-                    sourceRepository.refresh(storedLanguage)
+                    sourceRepository.refresh()
                 }
             }
         }
@@ -160,7 +160,7 @@ class HomeViewModel @Inject constructor(
     /** Reloads the source list so the pills and the feed both see a fresh set. */
     fun refreshSources() {
         viewModelScope.launch {
-            sourceRepository.refresh(language.value)
+            sourceRepository.refresh(force = true)
         }
     }
 }

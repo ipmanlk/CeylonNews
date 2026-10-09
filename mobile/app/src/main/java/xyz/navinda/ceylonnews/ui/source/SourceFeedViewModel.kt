@@ -61,7 +61,7 @@ class SourceFeedViewModel @Inject constructor(
                     ?: Language.En
                 if (language.value != storedLanguage) {
                     language.value = storedLanguage
-                    sourceRepository.refresh(storedLanguage)
+                    sourceRepository.refresh()
                 }
             }
         }
