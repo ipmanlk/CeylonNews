@@ -131,7 +131,8 @@ android {
         disable += setOf(
             "OldTargetApi",
             "AndroidGradlePluginVersion",
-            "NewerVersionAvailable"
+            "NewerVersionAvailable",
+            "GradleDependency"
         )
     }
 }
