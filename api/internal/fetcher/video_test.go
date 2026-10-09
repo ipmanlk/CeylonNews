@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"ipmanlk/cnapi/internal/content"
 	"ipmanlk/cnapi/internal/scraper"
 
 	"github.com/PuerkitoBio/goquery"
@@ -108,6 +109,118 @@ func TestSwapVideoIframesFallsBackToSourceChild(t *testing.T) {
 	}
 }
 
+func TestSwapVideoIframesReadsLazyPlaceholder(t *testing.T) {
+	// The WordPress "Lazy Load for Videos" plugin leaves a placeholder div and
+	// hides the real iframe inside noscript, which the parser stores as text.
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<figure class="wp-block-embed is-type-video is-provider-youtube"><div class="wp-block-embed__wrapper">
+		<div class="rll-youtube-player" data-src="https://www.youtube.com/embed/lazy123" data-id="lazy123" data-query="feature=oembed"></div><noscript><iframe title="Lazy clip" width="696" height="392" src="https://www.youtube.com/embed/lazy123?feature=oembed"></iframe></noscript>
+		</div></figure>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	swaps := swapVideoIframes(doc)
+	if len(swaps) != 1 {
+		t.Fatalf("expected one swap, got %v", swaps)
+	}
+	if _, ok := swaps["https://www.youtube.com/watch?v=lazy123"]; !ok {
+		t.Fatalf("expected a swap for lazy123, got %v", swaps)
+	}
+
+	rendered := mustRenderDoc(t, doc)
+	if strings.Contains(rendered, "<iframe") || strings.Contains(rendered, "<noscript") {
+		t.Errorf("expected the placeholder and fallback removed, got %s", rendered)
+	}
+	if strings.Count(rendered, "<p>Video: ") != 1 {
+		t.Errorf("expected exactly one marker paragraph, got %s", rendered)
+	}
+	if strings.Index(rendered, "Video: ") > strings.Index(rendered, "<figure") {
+		t.Error("expected the marker hoisted before the figure wrapper")
+	}
+}
+
+func TestSwapVideoIframesReadsLiteSpeedLazyIframe(t *testing.T) {
+	// Divaina serves the iframe but blanks its src and parks the player URL in
+	// data-litespeed-src until the cache script runs.
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<div class="pvideo-embed"><div class="embed-holder">
+		<iframe data-lazyloaded="1" src="about:blank" title="Live clip" width="738" height="415" data-litespeed-src="https://www.youtube.com/embed/vO7Ttm6P7hA?feature=oembed" allowfullscreen></iframe>
+		</div></div>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	swaps := swapVideoIframes(doc)
+	if len(swaps) != 1 {
+		t.Fatalf("expected one swap, got %v", swaps)
+	}
+	marker, ok := swaps["https://www.youtube.com/watch?v=vO7Ttm6P7hA"]
+	if !ok || marker.title != "Live clip" {
+		t.Fatalf("expected a swap for the lazy iframe, got %v", swaps)
+	}
+}
+
+func TestSwapVideoIframesReadsLiteYouTubeID(t *testing.T) {
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<lite-youtube videoid="lite1234567" title="Lite clip"></lite-youtube>
+		<div class="yt-lazy" data-id="notavideoid"></div>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	swaps := swapVideoIframes(doc)
+	if len(swaps) != 1 {
+		t.Fatalf("expected one swap, got %v", swaps)
+	}
+	if _, ok := swaps["https://www.youtube.com/watch?v=lite1234567"]; !ok {
+		t.Fatalf("expected the bare id swapped, got %v", swaps)
+	}
+}
+
+func TestSwapVideoIframesReadsNoscriptFallback(t *testing.T) {
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<noscript><iframe title="Fallback clip" src="https://www.youtube.com/embed/noscript1?feature=oembed"></iframe></noscript>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	swaps := swapVideoIframes(doc)
+	if len(swaps) != 1 {
+		t.Fatalf("expected one swap, got %v", swaps)
+	}
+	marker, ok := swaps["https://www.youtube.com/watch?v=noscript1"]
+	if !ok || marker.title != "Fallback clip" {
+		t.Fatalf("expected a swap for noscript1 with its title, got %v", swaps)
+	}
+	if rendered := mustRenderDoc(t, doc); !strings.Contains(rendered, "<p>Video: Fallback clip") {
+		t.Errorf("expected a marker paragraph, got %s", rendered)
+	}
+}
+
+func TestSwapVideoIframesIgnoresLazyImages(t *testing.T) {
+	const page = `<!DOCTYPE html><html><head><title>T</title></head><body>
+		<main><article><h1>Headline</h1>
+		<p>Body paragraph with enough real prose to anchor the fixture.</p>
+		<img class="lazy" data-src="https://example.com/photo.jpg" src="data:image/gif;base64,R0lGOD">
+		<div class="ad" data-url="https://ads.example.com/slot"></div>
+		</article></main>
+	</body></html>`
+
+	doc := mustParseDoc(t, page)
+	if swaps := swapVideoIframes(doc); len(swaps) != 0 {
+		t.Fatalf("expected lazy images and ads ignored, got %v", swaps)
+	}
+}
+
 func TestRestoreVideoIframes(t *testing.T) {
 	swaps := map[string]videoMarker{
 		"abc123": {src: "https://www.youtube.com/embed/abc123", title: "Clip one"},
@@ -200,6 +313,54 @@ func assertVideoIframes(t *testing.T, contentHTML string, ids []string) {
 	}
 	if strings.Contains(contentHTML, "Video: Clip") {
 		t.Errorf("expected no marker text to leak, got %q", contentHTML)
+	}
+}
+
+func TestExtractArticleKeepsLazyVideoEmbed(t *testing.T) {
+	// Dasatha Lanka serves the YouTube embed through the WordPress lazy-load
+	// plugin, which leaves a data-src placeholder and hides the real iframe in
+	// noscript. The video must still reach the stored body and convert to an
+	// embed block.
+	const page = `<!DOCTYPE html><html><head><title>Lazy video story</title></head><body>
+		<main><article><h1>Lazy video story</h1>
+		<div class="entry-content">
+		<p>First body paragraph with enough real prose to survive extraction and dominate the readable document.</p>
+		<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+		<div class="rll-youtube-player" data-src="https://www.youtube.com/embed/lazy456" data-id="lazy456" data-query="feature=oembed"></div><noscript><iframe title="Lazy clip" width="696" height="392" src="https://www.youtube.com/embed/lazy456?feature=oembed"></iframe></noscript>
+		</div></figure>
+		<p>Second body paragraph continuing the story with further detail and background for the reader.</p>
+		</div>
+		</article></main>
+	</body></html>`
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, page)
+	}))
+	defer server.Close()
+
+	fetcher := NewFetcher(testClient(5*time.Second), nil)
+	article, err := fetcher.ExtractArticle(context.Background(), server.URL, "test", false)
+	if err != nil {
+		t.Fatalf("ExtractArticle failed: %v", err)
+	}
+	assertVideoIframes(t, article.ContentHTML, []string{"lazy456"})
+
+	blocks, err := content.Convert(article.ContentHTML, article.URL)
+	if err != nil {
+		t.Fatalf("Convert failed: %v", err)
+	}
+	var embed *content.Block
+	for i := range blocks {
+		if blocks[i].Type == content.TypeEmbed {
+			embed = &blocks[i]
+			break
+		}
+	}
+	if embed == nil {
+		t.Fatalf("expected an embed block, got %+v", blocks)
+	}
+	if embed.Provider != string(content.ProviderYouTube) || embed.URL != "https://www.youtube.com/watch?v=lazy456" {
+		t.Errorf("unexpected embed block: %+v", *embed)
 	}
 }
 

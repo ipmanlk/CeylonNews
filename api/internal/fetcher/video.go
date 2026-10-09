@@ -57,6 +57,13 @@ func extractPreservingVideo(pageHTML []byte, opts trafilatura.Options) (*trafila
 // trafilatura cleans those elements. Anything the provider registry does not
 // recognise, such as advertisement and tracker iframes, is left for
 // trafilatura to drop.
+//
+// Videos reach a page in three shapes. A plain iframe or video element is
+// swapped directly. A lazy-load placeholder, such as the WordPress "Lazy Load
+// for Videos" div that carries the player URL in data-src, is swapped from
+// that attribute because the real iframe it stands in for is loaded by script.
+// A noscript fallback, which the parser stores as text rather than markup, is
+// parsed on its own so the iframe inside it is seen.
 func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 	swaps := map[string]videoMarker{}
 	handled := map[*html.Node]bool{}
@@ -64,6 +71,15 @@ func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 		embed, ok := content.ParseVideoEmbed(src)
 		if !ok {
 			return false
+		}
+		if node.Parent == nil {
+			return false
+		}
+		if _, exists := swaps[embed.URL]; exists {
+			// One marker per video is enough. Drop a duplicate placeholder or
+			// fallback so its marker text never leaks into the article.
+			node.Parent.RemoveChild(node)
+			return true
 		}
 		title = strings.TrimSpace(title)
 		if title == "" {
@@ -103,7 +119,101 @@ func swapVideoIframes(doc *goquery.Document) map[string]videoMarker {
 			handled[node] = true
 		}
 	})
+	doc.Find(lazyVideoSelector).Each(func(_ int, s *goquery.Selection) {
+		if src := lazyVideoSource(s); src != "" {
+			swapNode(src, s.AttrOr("data-title", s.AttrOr("title", "")), s.Get(0))
+		}
+	})
+	doc.Find("noscript").Each(func(_ int, s *goquery.Selection) {
+		if src, title := videoInFragment(s.Text()); src != "" {
+			swapNode(src, title, s.Get(0))
+		}
+	})
 	return swaps
+}
+
+// lazyVideoSelector matches the elements a lazy-load player leaves in place of
+// the real iframe: the WordPress wrapper, generic data-attribute placeholders
+// and the lite-youtube-embed custom element. A value only counts when it
+// resolves to a recognised provider, so lazy images and unrelated data
+// attributes are ignored.
+const lazyVideoSelector = "[data-src], [data-video-src], [data-video-url], [data-embed], [data-url], [data-litespeed-src], [videoid], [data-videoid], [data-video-id], [data-youtube-id], lite-youtube"
+
+// lazyVideoSource reads the player URL a lazy placeholder carries, or builds
+// one from a bare YouTube id when the element names itself as a YouTube player
+// (lite-youtube-embed and the like). A value only counts when it resolves to a
+// recognised provider, so lazy images and unrelated data attributes are
+// ignored.
+func lazyVideoSource(s *goquery.Selection) string {
+	for _, attr := range []string{"data-video-src", "data-video-url", "data-embed", "data-litespeed-src", "data-src", "data-url"} {
+		value := strings.TrimSpace(s.AttrOr(attr, ""))
+		if value == "" {
+			continue
+		}
+		if _, ok := content.ParseVideoEmbed(value); ok {
+			return value
+		}
+	}
+	if !isYouTubePlaceholder(s) {
+		return ""
+	}
+	for _, attr := range []string{"videoid", "data-videoid", "data-video-id", "data-youtube-id", "data-id"} {
+		if id := strings.TrimSpace(s.AttrOr(attr, "")); isYouTubeID(id) {
+			return "https://www.youtube.com/watch?v=" + id
+		}
+	}
+	return ""
+}
+
+// isYouTubePlaceholder reports whether the element presents itself as a
+// YouTube player, so a bare id attribute on it can be read as a video id.
+func isYouTubePlaceholder(s *goquery.Selection) bool {
+	if s.Get(0).Data == "lite-youtube" {
+		return true
+	}
+	hint := strings.ToLower(s.AttrOr("class", "") + " " + s.AttrOr("id", ""))
+	return strings.Contains(hint, "youtube")
+}
+
+// isYouTubeID reports whether value has the shape of a YouTube video id: eleven
+// characters from the URL-safe alphabet.
+func isYouTubeID(value string) bool {
+	if len(value) != 11 {
+		return false
+	}
+	for _, r := range value {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// videoInFragment finds the first playable video inside an HTML fragment and
+// returns its source and title. The HTML parser keeps noscript content as text
+// when scripting is enabled, so a fallback iframe inside noscript never
+// reaches the document tree and must be parsed on its own.
+func videoInFragment(fragment string) (string, string) {
+	if !strings.Contains(fragment, "<") {
+		return "", ""
+	}
+	inner, err := goquery.NewDocumentFromReader(strings.NewReader("<html><body>" + fragment + "</body></html>"))
+	if err != nil {
+		return "", ""
+	}
+	var src, title string
+	inner.Find("iframe[src], video[src], video source[src]").EachWithBreak(func(_ int, s *goquery.Selection) bool {
+		candidate := s.AttrOr("src", "")
+		if _, ok := content.ParseVideoEmbed(candidate); !ok {
+			return true
+		}
+		src = candidate
+		title = s.AttrOr("title", "")
+		return false
+	})
+	return src, title
 }
 
 // hoistPastWrappers walks up from node past wrapper elements that carry no
@@ -144,6 +254,11 @@ func isTransparentWrapper(parent, target *html.Node) bool {
 		// A caption stays with its figure; only the marker moves out, so the
 		// video keeps its position without losing the caption.
 		if child.Type == html.ElementNode && child.Data == "figcaption" {
+			continue
+		}
+		// A noscript fallback holds the same video the marker stands in for,
+		// so it does not keep the marker inside the wrapper.
+		if child.Type == html.ElementNode && child.Data == "noscript" {
 			continue
 		}
 		return false

@@ -74,7 +74,11 @@ func YouTubeVideoID(raw string) (string, bool) {
 		switch {
 		case strings.HasPrefix(parsed.Path, "/embed/"):
 			return truncateID(strings.TrimPrefix(parsed.Path, "/embed/"))
-		case parsed.Path == "/watch":
+		case strings.HasPrefix(parsed.Path, "/live/"):
+			return truncateID(strings.TrimPrefix(parsed.Path, "/live/"))
+		case strings.HasPrefix(parsed.Path, "/v/"):
+			return truncateID(strings.TrimPrefix(parsed.Path, "/v/"))
+		case parsed.Path == "/watch" || parsed.Path == "/watch/":
 			return truncateID(parsed.Query().Get("v"))
 		case strings.HasPrefix(parsed.Path, "/shorts/"):
 			return truncateID(strings.TrimPrefix(parsed.Path, "/shorts/"))
