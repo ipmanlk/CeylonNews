@@ -31,16 +31,8 @@ internal data class ScrollAnchor(
  */
 private data class ScrollLatch(val anchor: ScrollAnchor?, val fromRestore: Boolean = false)
 
-/**
- * One scroll position sample; [scrolling] marks the end of a gesture or fling,
- * and [totalItems] makes a page insert observable even when the first row stays.
- */
-private data class ScrollSample(
-    val key: String,
-    val offset: Int,
-    val scrolling: Boolean,
-    val totalItems: Int
-)
+/** One scroll position sample; [scrolling] marks the end of a gesture or fling. */
+private data class ScrollSample(val key: String, val offset: Int, val scrolling: Boolean)
 
 private val LatchSaver = listSaver<ScrollLatch, Any>(
     save = { latch ->
@@ -138,8 +130,7 @@ internal fun KeyedScrollRestore(
                 ScrollSample(
                     key = first.key.toString(),
                     offset = listState.firstVisibleItemScrollOffset,
-                    scrolling = listState.isScrollInProgress,
-                    totalItems = listState.layoutInfo.totalItemsCount
+                    scrolling = listState.isScrollInProgress
                 )
             }
         }.collect { sample ->
