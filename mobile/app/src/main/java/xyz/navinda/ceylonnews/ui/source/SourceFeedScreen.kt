@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -30,7 +31,6 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
@@ -43,8 +43,10 @@ import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
+import xyz.navinda.ceylonnews.ui.home.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.home.FeaturedCarousel
 import xyz.navinda.ceylonnews.ui.home.FeedCard
+import xyz.navinda.ceylonnews.ui.home.FeedEmptyState
 import xyz.navinda.ceylonnews.ui.home.FeedRow
 import xyz.navinda.ceylonnews.ui.home.HomeError
 import xyz.navinda.ceylonnews.ui.home.HomeFooter
@@ -52,14 +54,22 @@ import xyz.navinda.ceylonnews.ui.home.HomeSkeleton
 import xyz.navinda.ceylonnews.ui.home.sourceFeedRows
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
-data class SourceFeedUiState(val sourceId: String = "", val sourceName: String = "")
+data class SourceFeedUiState(
+    val sourceId: String = "",
+    val sourceName: String = "",
+    val refreshing: Boolean = false,
+    val archiveLoading: Boolean = false,
+    val archiveExhausted: Boolean = false
+)
 
 /** Everything the source feed can ask the app to do. */
 data class SourceFeedActions(
     val onBack: () -> Unit,
     val onOpenArticle: (String) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
-    val onOpenSource: (String, String) -> Unit
+    val onOpenSource: (String, String) -> Unit,
+    val onRefresh: () -> Unit,
+    val onLoadOlder: () -> Unit
 )
 
 @Composable
@@ -73,14 +83,23 @@ fun SourceFeedRoute(
 ) {
     LaunchedEffect(sourceId) { viewModel.openSource(sourceId) }
     val items = viewModel.feed.collectAsLazyPagingItems()
+    val refreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     SourceFeedScreen(
-        state = SourceFeedUiState(sourceId = sourceId, sourceName = sourceName),
+        state = SourceFeedUiState(
+            sourceId = sourceId,
+            sourceName = sourceName,
+            refreshing = refreshing,
+            archiveLoading = viewModel.archiveLoading.collectAsStateWithLifecycle().value,
+            archiveExhausted = viewModel.archiveExhausted.collectAsStateWithLifecycle().value
+        ),
         items = items,
         actions = SourceFeedActions(
             onBack = onBack,
             onOpenArticle = onOpenArticle,
             onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource
+            onOpenSource = onOpenSource,
+            onRefresh = viewModel::refreshSource,
+            onLoadOlder = viewModel::loadOlder
         )
     )
     CardMenuDialog(menu = viewModel.menu)
@@ -98,16 +117,26 @@ fun SourceFeedScreen(
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
     val listState = remember { LazyListState() }
-    val snapshot = items.itemSnapshotList
-    val rows = sourceFeedRows(
-        items = snapshot.items,
-        showEmpty = snapshot.size == 0 && items.loadState.refresh !is LoadState.Loading
-    )
+    val feedItems = items.itemSnapshotList.items
+    val showEmpty = feedItems.isEmpty() && items.loadState.refresh !is LoadState.Loading
+    val rows = remember(feedItems, showEmpty) {
+        sourceFeedRows(items = feedItems, showEmpty = showEmpty)
+    }
+    val rowKeys = remember(rows) { rows.map(FeedRow::key) }
+    val rowIndex = remember(rowKeys) { rowKeys.withIndex().associate { it.value to it.index } }
     KeyedScrollRestore(
         listState = listState,
-        indexOfKey = { key -> rows.indexOfFirst { it.key == key } },
+        indexOfKey = { key -> rowIndex[key] ?: -1 },
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+        },
+        followingKeysOf = { key ->
+            val index = rowIndex[key] ?: -1
+            if (index < 0) {
+                emptyList()
+            } else {
+                rowKeys.subList(index + 1, minOf(index + 9, rowKeys.size)).toList()
+            }
         }
     )
     var headerHeight by remember { mutableIntStateOf(0) }
@@ -119,20 +148,31 @@ fun SourceFeedScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        CnContentColumn {
-            SourceFeedContent(
-                state = state,
-                items = items,
-                rows = rows,
-                actions = actions,
-                now = now,
-                listState = listState,
-                headerHeight = headerHeight,
-                onOpenMenu = {
-                    platform.haptics.tick()
-                    actions.onOpenMenu(it)
-                }
-            )
+        CnPullToRefresh(
+            refreshing = state.refreshing,
+            onRefresh = {
+                platform.haptics.tick()
+                actions.onRefresh()
+                items.refresh()
+            },
+            modifier = Modifier.fillMaxSize(),
+            topOffset = headerHeight.dp
+        ) {
+            CnContentColumn {
+                SourceFeedContent(
+                    state = state,
+                    items = items,
+                    rows = rows,
+                    actions = actions,
+                    now = now,
+                    listState = listState,
+                    headerHeight = headerHeight,
+                    onOpenMenu = {
+                        platform.haptics.tick()
+                        actions.onOpenMenu(it)
+                    }
+                )
+            }
         }
         SourceFeedHeader(
             sourceName = state.sourceName,
@@ -199,6 +239,7 @@ private fun SourceFeedContent(
             }
 
         else -> SourceFeedList(
+            state = state,
             items = items,
             rows = rows,
             actions = actions,
@@ -212,6 +253,7 @@ private fun SourceFeedContent(
 
 @Composable
 private fun SourceFeedList(
+    state: SourceFeedUiState,
     items: LazyPagingItems<FeedItem>,
     rows: List<FeedRow>,
     actions: SourceFeedActions,
@@ -236,7 +278,9 @@ private fun SourceFeedList(
     ) {
         rows.forEach { row ->
             when (row) {
-                FeedRow.Empty -> item(key = row.key) { SourceEmptyState() }
+                FeedRow.Empty -> item(key = row.key, contentType = "empty") {
+                    FeedEmptyState(isSourceFeed = true, onRefresh = actions.onRefresh)
+                }
 
                 is FeedRow.Carousel -> item(key = row.key, contentType = "featured") {
                     FeaturedCarousel(
@@ -270,33 +314,19 @@ private fun SourceFeedList(
                     }
                 }
 
-                FeedRow.Footer -> item(key = row.key) {
+                FeedRow.Footer -> item(key = row.key, contentType = "footer") {
                     HomeFooter(
                         loadState = items.loadState,
                         itemCount = items.itemCount,
-                        onRetry = items::retry
+                        onRetry = items::retry,
+                        onLoadOlder = actions.onLoadOlder,
+                        archiveLoading = state.archiveLoading,
+                        archiveExhausted = state.archiveExhausted
                     )
                 }
 
                 FeedRow.Pills, FeedRow.AllRead, is FeedRow.Resume, is FeedRow.MoreStories -> Unit
             }
         }
-    }
-}
-
-/** A source with nothing cached yet. */
-@Composable
-private fun SourceEmptyState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.xl),
-        contentAlignment = Alignment.Center
-    ) {
-        CnEmptyState(
-            message = stringResource(R.string.source_feed_empty_title),
-            icon = PhosphorIcons.newspaperClipping,
-            subMessage = stringResource(R.string.source_feed_empty_body)
-        )
     }
 }

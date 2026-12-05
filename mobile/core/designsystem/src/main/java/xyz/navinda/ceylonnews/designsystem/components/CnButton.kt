@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -167,6 +169,7 @@ fun CnButton(
  * A circular icon button. It is 44 dp so it matches the stylesheet, and its
  * touch target reaches the 48 dp minimum through the surrounding padding.
  */
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun CnIconButton(
     icon: PhosphorIcon,
@@ -192,7 +195,9 @@ fun CnIconButton(
                 tints = listOf(HazeTint(color = background, blendMode = BlendMode.SrcOver)),
                 blurRadius = 20.dp
             )
-        )
+        ) {
+            inputScale = HazeInputScale.Fixed(0.5f)
+        }
     } else {
         Modifier.background(background)
     }

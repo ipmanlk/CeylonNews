@@ -1,0 +1,203 @@
+{
+    "id": "news-lk",
+    "name": "News.lk",
+    "revision": 4,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://news.lk/news/",
+                "browser": true,
+                "link_selectors": [
+                    "article.item h2 a"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "/news/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "prepend",
+                        "value": "https://news.lk",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "if_relative"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": [
+                    {
+                        "field": "body",
+                        "type": "min_length",
+                        "value": "200",
+                        "pattern": "",
+                        "case_sensitive": false
+                    }
+                ]
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "news.lk",
+            "archive": {
+                "type": "none",
+                "reason": "REST redirects; audit pending"
+            }
+        },
+        {
+            "language": "si",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://sinhala.news.lk/news?format=feed",
+                "browser": false,
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "https://sinhala.news.lk/news/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "prepend",
+                        "value": "https://sinhala.news.lk",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "if_relative"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": [
+                    {
+                        "field": "body",
+                        "type": "min_length",
+                        "value": "200",
+                        "pattern": "",
+                        "case_sensitive": false
+                    }
+                ]
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "news.lk",
+            "archive": {
+                "type": "none",
+                "reason": "REST redirects; audit pending"
+            }
+        },
+        {
+            "language": "ta",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://tamil.news.lk/news?format=feed",
+                "browser": false,
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "https://tamil.news.lk/news/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "prepend",
+                        "value": "https://tamil.news.lk",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "if_relative"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": [
+                    {
+                        "field": "body",
+                        "type": "min_length",
+                        "value": "200",
+                        "pattern": "",
+                        "case_sensitive": false
+                    }
+                ]
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "news.lk",
+            "archive": {
+                "type": "none",
+                "reason": "REST redirects; audit pending"
+            }
+        }
+    ]
+}

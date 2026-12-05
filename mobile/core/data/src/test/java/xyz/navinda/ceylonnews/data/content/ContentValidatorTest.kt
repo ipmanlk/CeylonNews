@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.data.model.Mark
-import xyz.navinda.ceylonnews.data.network.CnJson
+import xyz.navinda.ceylonnews.data.serialization.CnJson
 
 class ContentValidatorTest {
     private fun parse(vararg blocks: String) =

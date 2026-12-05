@@ -53,7 +53,8 @@ import xyz.navinda.ceylonnews.ui.common.at
 data class HomeActions(
     val onToggleSource: (String) -> Unit,
     val onClearSources: () -> Unit,
-    val onRefreshSources: () -> Unit,
+    val onRefreshFeed: () -> Unit,
+    val onLoadOlder: () -> Unit,
     val onOpenArticle: (String) -> Unit,
     val onSetHideRead: (Boolean) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
@@ -78,7 +79,8 @@ fun HomeRoute(
         actions = HomeActions(
             onToggleSource = viewModel::toggleSource,
             onClearSources = viewModel::clearSources,
-            onRefreshSources = viewModel::refreshSources,
+            onRefreshFeed = viewModel::refreshFeed,
+            onLoadOlder = viewModel::loadOlder,
             onOpenArticle = onOpenArticle,
             onSetHideRead = viewModel::setHideRead,
             onOpenMenu = viewModel::openMenu,
@@ -105,24 +107,36 @@ fun HomeScreen(
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
     val listState = remember { LazyListState() }
-    val snapshot = items.itemSnapshotList
-    val rows = homeFeedRows(
-        items = snapshot.items,
-        resume = resume,
-        showAllRead = snapshot.size == 0 && state.hideRead &&
-            items.loadState.refresh !is LoadState.Loading,
-        includeCarousel = state.density == FeedDensity.Comfortable
-    )
+    val feedItems = items.itemSnapshotList.items
+    val showAllRead = feedItems.isEmpty() && state.hideRead &&
+        items.loadState.refresh !is LoadState.Loading
+    val includeCarousel = state.density == FeedDensity.Comfortable
+    // Rows keep their identity while the paging snapshot, resume card and
+    // density stay put, so scrolling does not rebuild the list or hand the
+    // carousel a new stories list.
+    val rows = remember(feedItems, resume, showAllRead, includeCarousel) {
+        homeFeedRows(
+            items = feedItems,
+            resume = resume,
+            showAllRead = showAllRead,
+            includeCarousel = includeCarousel
+        )
+    }
+    val rowKeys = remember(rows) { rows.map(FeedRow::key) }
+    val rowIndex = remember(rowKeys) { rowKeys.withIndex().associate { it.value to it.index } }
     KeyedScrollRestore(
         listState = listState,
-        indexOfKey = { key -> rows.indexOfFirst { it.key == key } },
+        indexOfKey = { key -> rowIndex[key] ?: -1 },
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
         },
         followingKeysOf = { key ->
-            rows.indexOfFirst { it.key == key }.takeIf { it >= 0 }
-                ?.let { rows.drop(it + 1).take(8).map(FeedRow::key) }
-                ?: emptyList()
+            val index = rowIndex[key] ?: -1
+            if (index < 0) {
+                emptyList()
+            } else {
+                rowKeys.subList(index + 1, minOf(index + 9, rowKeys.size)).toList()
+            }
         }
     )
     var headerHeight by remember { mutableIntStateOf(0) }
@@ -142,30 +156,40 @@ fun HomeScreen(
         snapshotFlow {
             items.itemSnapshotList.items.firstOrNull()?.article?.id to
                 listState.firstVisibleItemIndex
-        }.collect { (_, firstVisible) ->
-            tracker.onSnapshot(items.itemSnapshotList.items.map { it.article }, firstVisible)
+        }.collect { (topId, firstVisible) ->
+            tracker.onSnapshot(
+                topId,
+                firstVisible,
+                indexOfId = { id ->
+                    items.itemSnapshotList.items.indexOfFirst { it.article.id == id }
+                },
+                isLiveRow = { index ->
+                    items.itemSnapshotList.items.getOrNull(index)
+                        ?.article?.discoveredVia == "feed"
+                }
+            )
             newCount = tracker.count
         }
     }
     LaunchedEffect(newCount) { onNewStories(newCount) }
-    val refreshing = remember { mutableStateOf(false) }
+    val localRefreshing = remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(items) {
         snapshotFlow { items.loadState.refresh }.collect { refresh ->
-            if (refreshing.value && refresh !is LoadState.Loading) {
+            if (localRefreshing.value && refresh !is LoadState.Loading) {
                 delay(400)
-                refreshing.value = false
+                localRefreshing.value = false
             }
         }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
         CnPullToRefresh(
-            refreshing = refreshing.value,
+            refreshing = localRefreshing.value || state.refreshing,
             onRefresh = {
-                refreshing.value = true
+                localRefreshing.value = true
                 platform.haptics.tick()
-                actions.onRefreshSources()
+                actions.onRefreshFeed()
                 items.refresh()
             },
             modifier = Modifier.cnHazeSource(),
@@ -286,7 +310,7 @@ private fun HomeList(
     ) {
         rows.forEach { row ->
             when (row) {
-                FeedRow.Pills -> item(key = row.key) {
+                FeedRow.Pills -> item(key = row.key, contentType = "pills") {
                     SourcePillsRow(
                         sources = state.sources,
                         selectedIds = state.selectedIds,
@@ -295,7 +319,7 @@ private fun HomeList(
                     )
                 }
 
-                is FeedRow.Resume -> item(key = row.key) {
+                is FeedRow.Resume -> item(key = row.key, contentType = "resume") {
                     ResumeRow(
                         entry = row.entry,
                         now = now,
@@ -303,7 +327,7 @@ private fun HomeList(
                     )
                 }
 
-                FeedRow.AllRead -> item(key = row.key) {
+                FeedRow.AllRead -> item(key = row.key, contentType = "all-read") {
                     AllRead(onShowRead = { actions.onSetHideRead(false) })
                 }
 
@@ -340,7 +364,7 @@ private fun HomeList(
                     }
                 }
 
-                is FeedRow.MoreStories -> item(key = row.key) {
+                is FeedRow.MoreStories -> item(key = row.key, contentType = "section") {
                     if (row.visible) {
                         CnSectionTitle(
                             text = stringResource(R.string.home_more_stories),
@@ -349,15 +373,24 @@ private fun HomeList(
                     }
                 }
 
-                FeedRow.Footer -> item(key = row.key) {
+                FeedRow.Footer -> item(key = row.key, contentType = "footer") {
                     HomeFooter(
                         loadState = items.loadState,
                         itemCount = items.itemCount,
-                        onRetry = items::retry
+                        onRetry = items::retry,
+                        onLoadOlder = actions.onLoadOlder,
+                        archiveLoading = state.archiveLoading,
+                        archiveExhausted = state.archiveExhausted
                     )
                 }
 
-                FeedRow.Empty -> Unit
+                FeedRow.Empty -> item(key = row.key) {
+                    if (state.noSourcesSelected) {
+                        NoSourcesSelected(onShowAll = actions.onClearSources)
+                    } else {
+                        FeedEmptyState(onRefresh = actions.onRefreshFeed)
+                    }
+                }
             }
         }
     }

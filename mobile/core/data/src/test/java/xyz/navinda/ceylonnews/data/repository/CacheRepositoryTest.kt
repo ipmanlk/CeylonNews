@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.data.repository
 
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.test.runTest
@@ -16,10 +16,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
+import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
-import xyz.navinda.ceylonnews.data.db.entity.FeedMetaEntity
 import xyz.navinda.ceylonnews.data.db.entity.HistoryEntity
 import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
 
@@ -29,6 +29,7 @@ class CacheRepositoryTest {
     private lateinit var database: CnDatabase
     private lateinit var httpCache: FakeHttpCache
     private lateinit var imageCache: FakeImageCache
+    private lateinit var savedImages: FakeSavedImageStore
     private lateinit var repository: CacheRepository
 
     @Before
@@ -36,10 +37,11 @@ class CacheRepositoryTest {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             CnDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver()).build()
+        ).setDriver(BundledSQLiteDriver()).build()
         httpCache = FakeHttpCache(size = 100)
         imageCache = FakeImageCache(size = 200)
-        repository = CacheRepository(database, httpCache, imageCache)
+        savedImages = FakeSavedImageStore(size = 300)
+        repository = CacheRepository(database, httpCache, imageCache, savedImages)
     }
 
     @After
@@ -52,7 +54,7 @@ class CacheRepositoryTest {
         seed()
 
         val readAndCached = 2 * BLOCKS.toByteArray(Charsets.UTF_8).size.toLong()
-        assertEquals(100 + 200 + readAndCached, repository.sizeBytes())
+        assertEquals(100 + 200 + 300 + readAndCached, repository.sizeBytes())
     }
 
     @Test
@@ -83,13 +85,13 @@ class CacheRepositoryTest {
 
         assertTrue(httpCache.cleared)
         assertTrue(imageCache.cleared)
+        assertEquals(false, savedImages.cleared)
         assertNotNull(database.articleDao().byId("saved"))
         assertNotNull(database.articleDao().byId("read"))
         assertNull(database.articleDao().byId("cached"))
         assertNotNull(database.articleContentDao().byArticleId("saved"))
         assertNull(database.articleContentDao().byArticleId("read"))
         assertNull(database.articleContentDao().byArticleId("cached"))
-        assertNull(database.feedMetaDao().get("feed:en:x"))
     }
 
     private suspend fun seed() {
@@ -110,7 +112,6 @@ class CacheRepositoryTest {
         database.articleContentDao().upsert(content("saved"))
         database.articleContentDao().upsert(content("read"))
         database.articleContentDao().upsert(content("cached"))
-        database.feedMetaDao().upsert(FeedMetaEntity("feed:en:x", lastRefreshedAt = 1))
     }
 
     private fun article(id: String) = ArticleEntity(
@@ -148,6 +149,17 @@ class CacheRepositoryTest {
         var cleared = false
         override suspend fun sizeBytes(): Long = size
         override suspend fun clear() {
+            cleared = true
+        }
+    }
+
+    private class FakeSavedImageStore(var size: Long) : SavedImageStore {
+        var cleared = false
+        override suspend fun pin(articleId: String, imageUrl: String, referer: String?) = null
+        override suspend fun unpin(articleId: String) = Unit
+        override suspend fun pruneOrphans(savedArticleIds: Set<String>) = Unit
+        override suspend fun sizeBytes(): Long = size
+        override suspend fun clearAll() {
             cleared = true
         }
     }

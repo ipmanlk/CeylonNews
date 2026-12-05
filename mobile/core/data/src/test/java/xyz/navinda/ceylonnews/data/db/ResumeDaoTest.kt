@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.data.db
 
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.IOException
@@ -31,7 +31,7 @@ class ResumeDaoTest {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             CnDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver()).build()
+        ).setDriver(BundledSQLiteDriver()).build()
     }
 
     @After

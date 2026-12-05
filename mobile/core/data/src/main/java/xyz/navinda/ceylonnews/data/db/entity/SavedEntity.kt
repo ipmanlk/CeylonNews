@@ -24,5 +24,25 @@ data class SavedEntity(
     @ColumnInfo(name = "ingested_at")
     val ingestedAt: Long,
     @ColumnInfo(name = "folder_id")
-    val folderId: String? = null
+    val folderId: String? = null,
+    @ColumnInfo(name = "image_referer")
+    val imageReferer: String? = null,
+    @ColumnInfo(name = "published_at")
+    val publishedAt: Long? = null,
+    @ColumnInfo(name = "time_precision", defaultValue = "'day'")
+    val timePrecision: String = "day",
+    @ColumnInfo(name = "time_confidence", defaultValue = "0")
+    val timeConfidence: Int = 0,
+    @ColumnInfo(name = "time_source")
+    val timeSource: String? = null,
+    @ColumnInfo(name = "time_kind", defaultValue = "'added'")
+    val timeKind: String = "added",
+    @ColumnInfo(name = "time_status", defaultValue = "'missing'")
+    val timeStatus: String = "missing",
+    @ColumnInfo(name = "published_raw")
+    val publishedRaw: String? = null,
+    @ColumnInfo(name = "published_zone")
+    val publishedZone: String? = null,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: Long? = null
 )

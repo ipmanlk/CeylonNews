@@ -2,7 +2,7 @@ package xyz.navinda.ceylonnews.data.content
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonElement
-import xyz.navinda.ceylonnews.data.network.CnJson
+import xyz.navinda.ceylonnews.data.serialization.CnJson
 
 /** Stores and reloads the raw block JSON that sits between the API and the parser. */
 object ContentCodec {

@@ -1,0 +1,115 @@
+package xyz.navinda.ceylonnews.ingest.extraction
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.config.ContentConfig
+import xyz.navinda.ceylonnews.ingest.config.ExtractionConfig
+import xyz.navinda.ceylonnews.ingest.time.TimeSource
+
+class ArticleExtractorTest {
+    private val url = "https://news.example/article/one"
+
+    @Test
+    fun `selector extraction applies scope prune metadata and repeated hero removal`() {
+        val html = """
+            <html><head>
+              <link rel="canonical" href="https://news.example/article/one?utm_source=home">
+              <meta property="article:published_time" content="2026-12-04T08:00:00Z">
+              <meta property="og:description" content="Story summary">
+            </head><body>
+              <main><h1>Story headline</h1>
+                <div class="article-body"><h2>Story headline</h2>
+                  <p>A complete news sentence with useful detail for readers.</p>
+                  <div class="social">Share this story</div>
+                  <img src="/lead.jpg" width="800" height="500">
+                </div>
+              </main>
+            </body></html>
+        """.trimIndent()
+        val config = ExtractionConfig(
+            content = ContentConfig(
+                scopeSelector = ".article-body",
+                titleSelector = "main h1",
+                pruneSelector = ".social"
+            )
+        )
+
+        val article = ArticleExtractor.extract(html, url, config)
+
+        assertEquals("Story headline", article.title)
+        assertEquals("https://news.example/article/one", article.canonicalUrl)
+        assertEquals("Story summary", article.excerpt)
+        assertEquals("2026-12-04T08:00:00Z", article.publishedRaw)
+        assertEquals(TimeSource.PageMeta, article.publishedSource)
+        assertEquals("selector", article.extractor)
+        assertNotNull(article.image)
+        assertFalse(article.bodyHtml.contains("Share this story"))
+        assertFalse(article.bodyHtml.contains("lead.jpg"))
+        assertTrue(article.bodyHtml.contains("complete news sentence"))
+    }
+
+    @Test
+    fun `readability extraction uses structured page metadata`() {
+        val html = """
+            <html><head>
+              <script type="application/ld+json">
+                {"@type":"NewsArticle","headline":"Schema headline",
+                 "datePublished":"2026-12-04T09:00:00Z",
+                 "dateModified":"2026-12-04T09:30:00Z"}
+              </script>
+            </head><body>
+              <article><h1>Schema headline</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+                <p>${"Additional reporting details. ".repeat(12)}</p>
+              </article>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(html, url, ExtractionConfig())
+
+        assertEquals("Schema headline", article.title)
+        assertEquals("2026-12-04T09:00:00Z", article.publishedRaw)
+        assertEquals("2026-12-04T09:30:00Z", article.updatedRaw)
+        assertEquals(TimeSource.PageJsonLd, article.publishedSource)
+        assertEquals(TimeSource.PageJsonLd, article.updatedSource)
+        assertEquals(ArticleExtractor.EXTRACTION_VERSION, article.extractionVersion)
+        assertEquals("readability4j", article.extractor)
+        assertTrue(article.bodyHtml.contains("substantial sentence"))
+    }
+
+    @Test
+    fun `a missing configured scope is a hard extraction failure`() {
+        val error = runCatching {
+            ArticleExtractor.extract(
+                "<h1>Headline</h1><p>Body sentence.</p>",
+                url,
+                ExtractionConfig(content = ContentConfig(scopeSelector = ".missing"))
+            )
+        }.exceptionOrNull()
+
+        assertTrue(error is ArticleExtractionException)
+        assertEquals("scope_not_found", error?.message)
+    }
+
+    @Test
+    fun `configured image selector participates in image selection`() {
+        val html = """
+            <html><head><meta name="lead" content="https://cdn.example/lead.jpg"></head>
+            <body><h1>Headline</h1><main class="article"><p>${"Useful report. ".repeat(
+            20
+        )}</p></main></body>
+            </html>
+        """.trimIndent()
+        val article = ArticleExtractor.extract(
+            html,
+            url,
+            ExtractionConfig(content = ContentConfig(imageSelector = "meta[name=lead]"))
+        )
+
+        assertEquals("https://cdn.example/lead.jpg", article.image?.url)
+        assertEquals("configured", article.image?.source)
+    }
+}

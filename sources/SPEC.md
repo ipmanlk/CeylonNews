@@ -1,0 +1,390 @@
+# Source Configuration Specification
+
+Each source is defined in a `.json` file that describes a pipeline for discovering,
+extracting, validating, and transforming news articles.
+
+## Pipeline Overview
+
+```
+Discovery  →  Extraction  →  Validation  →  Transformation  →  Shared cleanup  →  Content Gate  →  Storage
+```
+
+| Stage | Description |
+|-------|-------------|
+| **Discovery** | Find article URLs via RSS feed parsing or HTML link extraction |
+| **Extraction** | Fetch each article URL and extract structured content (title, body, image, date) |
+| **Validation** | Configurable skip/require rules that filter articles on title or body |
+| **Transformation** | Source-specific text replacement and normalization applied to title and body |
+| **Shared cleanup** | Removes repeated lead titles, publisher widgets, template counters, feed attribution, and tracking link parameters |
+| **Content Gate** | Hardcoded check — articles missing title or body are dropped after cleanup |
+
+---
+
+## Source Identification
+
+Each source has a stable kebab-case `id` and a human-readable `name`.
+
+```yaml
+id: daily-mirror    # Stable identifier (never changes)
+name: Daily Mirror  # Display name (can change anytime)
+```
+
+### ID Format Rules
+
+- **Required**: Must be present and non-empty
+- **Start with letter**: Must begin with a lowercase letter (`a-z`)
+- **Allowed characters**: Lowercase letters, numbers, hyphens
+- **No consecutive hyphens**: `--` not allowed
+- **No leading/trailing hyphens**
+- **Regex**: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`
+
+Valid: `bbc`, `daily-mirror`, `hiru-news`, `news-lk`, `lanka-deepa-123`
+
+---
+
+## Languages
+
+Each source declares one or more language configurations. Supported language codes:
+`en` (English), `si` (Sinhala), `ta` (Tamil).
+
+```yaml
+languages:
+  - language: si
+    max_items: 5
+    discovery: ...
+    extraction: ...
+    validation: ...
+    transformation: ...
+```
+
+`max_items` caps the number of articles produced per scrape pass.
+
+Browser-enabled language pipelines must declare `site_host` as a bare lowercase
+root domain, such as `themorning.lk`. The renderer uses it as the trusted first-party
+origin for the source page and its subdomains. The discovery URL host must match it
+or be one of its subdomains; do not include a scheme, path, port or wildcard.
+
+---
+
+## Discovery
+
+Two discovery types: `rss` (parse a feed) or `html` (extract links from a page).
+
+### RSS Discovery
+
+```yaml
+discovery:
+  type: rss
+  url: https://example.com/feed.xml
+  browser: false   # optional, use headless browser to fetch feed
+```
+
+### HTML Discovery
+
+```yaml
+discovery:
+  type: html
+  url: https://example.com/news/
+  browser: false
+  html:
+    link_selectors: [a.card, a.article-link]
+    url_rules:
+      - type: filter_prefix
+        value: /news/
+```
+
+| Field | Description |
+|-------|-------------|
+| `link_selectors` | CSS selectors to find article links (required for `html` type) |
+| `url_rules` | Filter and transform discovered URLs (optional) |
+
+#### URL Rules
+
+Rules apply in order: **filter** rules first, then **transform** rules.
+
+| Type | Kind | Description |
+|------|------|-------------|
+| `filter_prefix` | filter | Keep URLs starting with `value` |
+| `filter_not_prefix` | filter | Drop URLs starting with `value` |
+| `filter_contains` | filter | Keep URLs containing `value` |
+| `filter_not_contains` | filter | Drop URLs containing `value` |
+| `filter_regex` | filter | Keep URLs matching regex `value` |
+| `prepend` | transform | Prepend `value` to each URL |
+| `append` | transform | Append `value` to each URL |
+| `regex_replace` | transform | Replace `pattern` with `replacement` |
+| `normalize` | transform | Lowercase protocol, strip trailing slash |
+
+`prepend` supports an optional `condition` field: `if_relative` (prepend only URLs
+starting with `/`), `if_protocol_relative` (only `//`), or `always` (default).
+
+---
+
+## Archive
+
+Each language pipeline declares how the app may walk older articles after the
+newest page. `archive.type` is required: use `none` with a reason when the
+publisher exposes no pagination, so the app can say so instead of guessing.
+
+```yaml
+archive:
+  type: wordpress-rest          # wordpress-rest | feed-page | listing-page | none
+  transport: http               # http | browser
+  url: https://example.lk/wp-json/wp/v2/posts
+  page_size: 50                 # 10-100, wordpress-rest only
+  fields: date_gmt,link,title,excerpt
+  param: paged                  # feed-page and listing-page query parameter
+  first_page: 2
+  path: /page/{page}/           # listing-page alternative to param
+  max_pages_per_run: 2          # 1-3
+  max_age_days: 365             # 1-3650
+```
+
+- **wordpress-rest** — `per_page` plus a `before` date cursor, newest first.
+  Uses `date_gmt` for ordering and requests only the listed fields.
+- **feed-page** — asks for the next feed page with `param`, e.g. `?paged=2`.
+- **listing-page** — follows `path` with `{page}` or the `param` query value.
+- **none** — requires a `reason` of at most 120 characters.
+
+Rules: the archive URL must be https and share the discovery registrable domain;
+`transport: browser` requires `site_host` and only runs in the foreground; the
+per-run page, age and byte limits are enforced by the app, and a missing cursor
+is seeded from the oldest stored article. The per-publisher daily attempt cap is
+shared by every language and entry point.
+
+Do not enable an archive block without evidence: walk at least three pages and
+confirm they are older, distinct and parse cleanly (the source audit does this).
+
+---
+
+## Crawler Politeness
+
+Requests to one host are capped and spaced. The HTTP client presents a current
+desktop browser identity, because sites routinely reject rare crawler tokens
+before they return content. Pages that need JavaScript, or that answer with a
+bot-protection challenge, are fetched through the headless-browser service
+instead; mark a source with `browser: true` for either discovery or extraction.
+
+robots.txt is fetched once per host per day and honoured for discovery and
+article fetches. `Crawl-delay` is respected when present. A source whose feed is
+disallowed is reported in `source_health.disabled_reason` and backs off; a source
+whose feed is allowed but whose article pages are disallowed falls back to the
+content inside the feed.
+
+A source owner can override the rules:
+
+```yaml
+robots:
+  disabled: true        # crawl even when robots.txt disallows (only with permission)
+  crawl_delay: 2s       # override the robots.txt Crawl-delay
+```
+
+---
+
+## Extraction
+
+Controls how article content is fetched from each discovered URL.
+
+```yaml
+extraction:
+  browser: false           # use headless browser for JS-rendered content
+  allow_scripts: []        # approved third-party script hosts
+  allow_xhr: []            # approved third-party fetch/XHR hosts
+  content:
+    scope_selector: div.article-body   # restrict extraction to this container
+    title_selector: h1.head-title      # extract title separately
+    prune_selector: .social-links      # remove elements before extraction
+```
+
+When `scope_selector` is set, extraction is scoped to that container using
+trafilatura. `prune_selector` removes unwanted elements within the scope.
+The renderer allows first-party resources by default. `allow_scripts` and
+`allow_xhr` list bare third-party host names for their matching request type;
+one list does not authorize the other. Advertising, tracking, image, media,
+font and iframe requests remain blocked or replaced by placeholders.
+
+---
+
+## Validation
+
+Configurable rules that decide whether to keep or skip an article.
+
+### Skip Rules
+
+If **any** skip rule matches, the article is dropped.
+
+```yaml
+validation:
+  skip:
+    - field: title
+      type: contains
+      value: "An Error Was"
+      case_sensitive: false
+```
+
+### Require Rules
+
+**All** require rules must pass, otherwise the article is dropped.
+
+```yaml
+validation:
+  require:
+    - field: body
+      type: min_length
+      value: 200
+```
+
+### Rule Types
+
+| Type | Description |
+|------|-------------|
+| `contains` | Pass if field contains `value` |
+| `not_contains` | Pass if field does NOT contain `value` |
+| `regex` | Pass if field matches `pattern` |
+| `equals` | Pass if field equals `value` |
+| `not_equals` | Pass if field does NOT equal `value` |
+| `min_length` | Pass if field length >= `value` (parsed as int) |
+| `max_length` | Pass if field length <= `value` (parsed as int) |
+
+### Field Values
+
+- `title` — check the article title
+- `body` — check the article body text
+- `any` — check both (pass if either matches)
+
+---
+
+## Transformation
+
+Modifications applied to article content after validation.
+
+### Replace Rules
+
+```yaml
+transformation:
+  replace:
+    - field: title
+      pattern: " - Breaking News"
+      replacement: ""
+      case_sensitive: false
+    - field: body
+      pattern: "^Published "
+      replacement: ""
+      regex: true
+```
+
+| Field | Description |
+|-------|-------------|
+| `field` | `title` or `body` |
+| `pattern` | String to find |
+| `replacement` | Replacement text (empty string to remove) |
+| `regex` | If `true`, treat `pattern` as a regular expression |
+| `case_sensitive` | If `false`, match case-insensitively |
+
+### Normalize Operations
+
+Applied in order after replacements.
+
+```yaml
+transformation:
+  normalize:
+    title: [trim, collapse_spaces]
+    body: [trim, collapse_spaces, collapse_newlines]
+```
+
+| Op | Description |
+|----|-------------|
+| `trim` | `strings.TrimSpace` |
+| `collapse_spaces` | Replace multiple spaces with one |
+| `collapse_newlines` | Replace 3+ newlines with 2 |
+| `remove_empty_paragraphs` | Remove `<p></p>` and `<p> </p>` |
+| `decode_html_entities` | `html.UnescapeString` |
+
+---
+
+### Shared Stored-Content Cleanup
+
+After source transformations, the ingest pipeline applies the same cleanup to
+every source before deriving the stored projections. It:
+
+- removes publisher labels appended to titles and a repeated first body heading;
+- removes share, related, comment, advertising, newsletter, and view-counter
+  widgets when they are present in the extracted fragment;
+- removes feed attribution such as `The post ... appeared first on ...` and
+  template expressions such as `{{hitsCtrl.values.hits}}`;
+- strips known tracking parameters and fragments from body links; and
+- derives `content_text`, `excerpt`, and structured blocks from the cleaned HTML
+  so the API projections agree.
+
+Source YAML remains the right place for provider-specific prefixes, labels, and
+selectors. The shared cleanup is deliberately conservative and runs for
+sources without custom rules as well.
+
+---
+
+## YAML Anchors for Shared Config
+
+When multiple languages share the same discovery or extraction settings, use YAML
+anchors (`&`) and aliases (`<<: *`) to avoid repetition.
+
+```yaml
+x-discovery-defaults: &discovery-defaults
+  type: html
+  browser: false
+  html:
+    link_selectors: [a.card-featured, a.card-v1]
+    url_rules:
+      - type: filter_prefix
+        value: https://example.com/
+
+x-extraction-defaults: &extraction-defaults
+  browser: false
+  content:
+    scope_selector: div.article-content
+    title_selector: h1.head-title
+    prune_selector: .social-links
+
+languages:
+  - language: si
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://example.com/si/
+    extraction:
+      <<: *extraction-defaults
+  - language: en
+    max_items: 5
+    discovery:
+      <<: *discovery-defaults
+      url: https://example.com/en/
+    extraction:
+      <<: *extraction-defaults
+```
+
+---
+
+## Load-Time Validation
+
+When a source YAML is loaded, every field is validated and **all** errors are
+returned at once (not just the first one). Checks include:
+
+- Source ID is valid kebab-case
+- Name is non-empty
+- At least one language defined
+- No duplicate language codes
+- Language code is one of `en`, `si`, `ta`
+- Discovery type is `rss` or `html`
+- Discovery URL is non-empty
+- `link_selectors` present when type is `html`
+- `max_items > 0`
+- Archive type is known; `none` carries a reason
+- Archive URL is https and shares the discovery registrable domain
+- Archive page, age and run caps are in range
+- URL rule types are known
+- Regex patterns in `filter_regex` and `regex_replace` compile
+- Validation rule types and fields are known
+- Regex patterns in validation compile
+- Replace regex patterns compile
+- Normalize operations are known
+- Duplicate source IDs across files are reported
+
+Invalid configs are skipped with a warning; the loader continues with valid sources.

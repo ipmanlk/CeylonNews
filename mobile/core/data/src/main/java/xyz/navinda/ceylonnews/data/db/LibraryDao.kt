@@ -43,7 +43,8 @@ interface LibraryDao {
     fun savedPagingOldest(folderId: String?): PagingSource<Int, SavedEntity>
 
     @Query(
-        "SELECT * FROM saved_articles WHERE (:folderId IS NULL OR folder_id = :folderId) ORDER BY ingested_at DESC"
+        "SELECT * FROM saved_articles WHERE (:folderId IS NULL OR folder_id = :folderId) " +
+            "ORDER BY COALESCE(published_at, ingested_at) DESC, saved_at DESC"
     )
     fun savedPagingPublished(folderId: String?): PagingSource<Int, SavedEntity>
 
@@ -64,6 +65,9 @@ interface LibraryDao {
 
     @Query("SELECT * FROM saved_articles WHERE article_id = :articleId")
     suspend fun saved(articleId: String): SavedEntity?
+
+    @Query("SELECT article_id FROM saved_articles")
+    suspend fun savedArticleIds(): List<String>
 
     @Query("SELECT title FROM saved_articles ORDER BY saved_at DESC LIMIT 50")
     fun observeSavedTitles(): Flow<List<String>>
@@ -121,18 +125,6 @@ interface LibraryDao {
         """
     )
     fun observeResume(): Flow<ResumeEntry?>
-
-    // Two reads can share a timestamp, so the rowid breaks the tie and the kept
-    // set matches the order the history is shown in.
-    @Query(
-        """
-        DELETE FROM read_history
-        WHERE article_id NOT IN (
-            SELECT article_id FROM read_history ORDER BY read_at DESC, rowid DESC LIMIT :keep
-        )
-        """
-    )
-    suspend fun trimHistory(keep: Int): Int
 
     @Query("DELETE FROM read_history")
     suspend fun clearHistory()

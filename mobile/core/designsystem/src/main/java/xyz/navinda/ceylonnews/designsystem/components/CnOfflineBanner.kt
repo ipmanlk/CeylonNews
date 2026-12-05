@@ -7,7 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -28,31 +28,32 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
 
 /**
- * The "you are offline" pill. It sits above the bottom bar with a soft shadow
- * and a crossed-out wifi glyph, and fades in with a short rise.
+ * A theme-aware offline notice. The app shell anchors it above the bottom bar.
  */
 @Composable
 fun CnOfflineBanner(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    message: String = "You're offline. Showing saved articles."
+    message: String = "You are offline. Showing cached content."
 ) {
     val palette = LocalCnColors.current
     AnimatedVisibility(
         visible = visible,
+        modifier = modifier,
         enter = fadeIn(tween(CnMotion.toastMs)) +
             slideInVertically(tween(CnMotion.toastMs)) { height -> height },
         exit = fadeOut(tween(CnMotion.toastMs)) +
             slideOutVertically(tween(CnMotion.toastMs)) { height -> height }
     ) {
         Row(
-            modifier = modifier
+            modifier = Modifier
                 .widthIn(max = 360.dp)
-                .cnShadow(CnShadows.md, CnShape.full)
-                .clip(CnShape.full)
-                .background(palette.textMain)
+                .cnShadow(CnShadows.md, CnShape.lg)
+                .clip(CnShape.lg)
+                .background(palette.card)
+                .border(1.dp, palette.border, CnShape.lg)
                 .semantics { liveRegion = LiveRegionMode.Polite }
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
         ) {
@@ -60,9 +61,9 @@ fun CnOfflineBanner(
                 icon = PhosphorIcons.wifiSlash,
                 contentDescription = null,
                 size = 20.dp,
-                tint = palette.card
+                tint = palette.accent
             )
-            CnText(text = message, style = CnType.offlineBanner, color = palette.card)
+            CnText(text = message, style = CnType.offlineBanner, color = palette.textMain)
         }
     }
 }

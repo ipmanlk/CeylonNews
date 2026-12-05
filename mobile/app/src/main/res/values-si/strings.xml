@@ -35,6 +35,12 @@
     <string name="home_featured_select">විශේෂාංග පුවත %d පෙන්වන්න</string>
     <string name="home_all_caught_up">ඔබ සම්පූර්ණයෙන්ම යාවත්කාලීනයි!</string>
     <string name="home_loading_more">තවත් පූරණය වෙමින්…</string>
+    <string name="home_load_older">පැරණි පුවත් ලබා ගන්න</string>
+    <string name="home_loading_older">පැරණි පුවත් ලබා ගනිමින්…</string>
+    <string name="home_no_older">මෙම මූලාශ්‍රයෙන් පැරණි පුවත් නොමැත</string>
+    <string name="home_no_sources_title">මූලාශ්‍ර කිසිවක් තෝරා නැත</string>
+    <string name="home_no_sources_body">පෙරහන් පේළියෙන් අවම වශයෙන් එක් මූලාශ්‍රයක් තෝරන්න, නැතහොත් සියල්ල පෙන්වන්න.</string>
+    <string name="home_no_sources_show_all">සියල්ල පෙන්වන්න</string>
     <string name="home_error_title">පුවත් සංග්‍රහය පූරණය කළ නොහැකි විය</string>
     <string name="home_error_body">ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න</string>
     <string name="home_try_again">නැවත උත්සාහ කරන්න</string>
@@ -100,7 +106,6 @@
     <string name="toast_listen_no_voice">මෙම භාෂාව සඳහා හඬක් නොමැත</string>
     <string name="toast_listen_unavailable">සවන්දීම තවම සූදානම් නැත</string>
     <string name="toast_listen_no_text">ලිපියේ පෙළ නොමැත</string>
-    <string name="article_added_on">%s හි එකතු කරන ලදී</string>
     <string name="play_video">වීඩියෝව නරඹන්න</string>
     <string name="toast_no_browser">බ්‍රවුසරයක් නොමැත</string>
     <string name="toast_nothing_to_share">බෙදාගැනීමට කිසිවක් නැත</string>
@@ -177,6 +182,8 @@
     <!-- Source feed -->
     <string name="source_feed_empty_title">තවම පුවත් නැත</string>
     <string name="source_feed_empty_body">මෙම මූලාශ්‍රයේ නව ලිපි මෙහි දිස්වේ</string>
+    <string name="feed_empty_body">නව පුවත් මෙහි දිස්වනු ඇත</string>
+    <string name="feed_empty_refresh">යාවත්කාලීන කරන්න</string>
 
     <!-- Read history -->
     <string name="history_title">කියවූ ඉතිහාසය</string>
@@ -202,17 +209,44 @@
     <string name="settings_article_text_size">ලිපි අකුරු ප්‍රමාණය</string>
     <string name="settings_feed">පුවත් සංග්‍රහය</string>
     <string name="settings_feed_density">සංග්‍රහ ඝනත්වය</string>
+    <string name="settings_refresh_interval">යාවත්කාලීන කාල පරතරය</string>
+    <string name="settings_refresh_30">මිනිත්තු 30</string>
+    <string name="settings_refresh_60">පැය 1</string>
+    <string name="settings_refresh_120">පැය 2</string>
+    <string name="settings_refresh_180">පැය 3</string>
+    <string name="settings_fetch_older">පැරණි පුවත් ලබා ගන්න</string>
+    <string name="settings_archive_unavailable">සංරක්ෂණයක් නොමැත</string>
+    <string name="settings_archive_autofill">Wi-Fi හරහා පැරණි පුවත් බාගන්න</string>
+    <string name="settings_mobile_data">යාවත්කාලීන කිරීමට ජංගම දත්ත භාවිත කරන්න</string>
     <string name="settings_hide_read">කියවූ පුවත් සඟවන්න</string>
     <string name="feed_density_comfortable">පහසු</string>
     <string name="feed_density_compact">සංක්ෂිප්ත</string>
     <string name="settings_library">පුස්තකාලය</string>
     <string name="settings_saved_articles">සුරකින ලද ලිපි</string>
     <string name="settings_read_history">කියවූ ඉතිහාසය</string>
+    <string name="settings_source_status">මූලාශ්‍ර තත්ත්වය</string>
+    <plurals name="settings_source_status_value">
+        <item quantity="one">පුවත් මූලාශ්‍ර %1$d • බණ්ඩල් v%2$d</item>
+        <item quantity="other">පුවත් මූලාශ්‍ර %1$d • බණ්ඩල් v%2$d</item>
+    </plurals>
+    <string name="settings_check_source_updates">මූලාශ්‍ර යාවත්කාලීන පරීක්ෂා කරන්න</string>
+    <string name="settings_reset_source_list">මූලාශ්‍ර ලැයිස්තුව යළි පිහිටුවන්න</string>
+    <string name="settings_source_update_complete">මූලාශ්‍ර පරීක්ෂාව සම්පූර්ණයි</string>
+    <string name="settings_source_update_failed">මූලාශ්‍ර යාවත්කාලීන පරීක්ෂා කළ නොහැකි විය</string>
+    <string name="settings_source_reset_complete">බණ්ඩල් කළ මූලාශ්‍ර ලැයිස්තුව යළි පිහිටුවන ලදී</string>
+    <string name="settings_source_reset_failed">මූලාශ්‍ර ලැයිස්තුව යළි පිහිටුවිය නොහැකි විය</string>
+    <string name="settings_share_diagnostics">රෝග විනිශ්චය තොරතුරු බෙදාගන්න</string>
+    <string name="settings_share_diagnostics_title">Ceylon News රෝග විනිශ්චය</string>
+    <string name="settings_share_diagnostics_failed">රෝග විනිශ්චය තොරතුරු සකස් කර බෙදාගත නොහැකි විය</string>
     <string name="settings_storage">ගබඩා</string>
     <string name="settings_cache_size">කෑෂ් ප්‍රමාණය</string>
     <string name="settings_calculating">ගණනය කරමින්…</string>
     <string name="settings_not_available">නොමැත</string>
-    <string name="settings_cache_note">ලිපි පැය කිහිපයක් කෑෂ් කර පසුබිමේ ස්වයංක්‍රීයව නැවුම් වේ.</string>
+    <string name="settings_storage_articles">ලිපි අන්තර්ගතය</string>
+    <string name="settings_storage_http">HTTP ප්‍රතිචාර</string>
+    <string name="settings_storage_images">පෙන්වූ රූප</string>
+    <string name="settings_storage_saved_images">සුරැකි රූප</string>
+    <string name="settings_cache_note">මැකීමෙන් තාවකාලික ලිපි අන්තර්ගතය සහ කෑෂ් ඉවත් වේ. සුරැකි ලිපි හා රූප පවතී.</string>
     <string name="settings_clear_cache">කෑෂ් මකන්න</string>
     <string name="settings_clear_cache_message">සියලු කෑෂ් දත්ත මකා දමන්නද? මෙය මුලදී යෙදුම මන්දගාමී කළ හැක.</string>
     <string name="settings_clear">මකන්න</string>

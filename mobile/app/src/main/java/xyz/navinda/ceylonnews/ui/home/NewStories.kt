@@ -12,7 +12,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnText
@@ -30,25 +29,37 @@ import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
  */
 class NewStoriesTracker {
     private var baselineTopId: String? = null
+    private var lastTopId: String? = null
 
     var count: Int = 0
         private set
 
     val visible: Boolean get() = count > 0
 
-    /** Recomputes the count from the current snapshot and scroll position. */
-    fun onSnapshot(items: List<ArticleEntity>, firstVisibleIndex: Int) {
-        val topId = items.firstOrNull()?.id
+    /**
+     * Recomputes the count from the current top row and scroll position. The
+     * row search runs only when the top row actually changed, so ordinary
+     * scrolling does not walk the snapshot on every first-visible change.
+     */
+    fun onSnapshot(
+        topId: String?,
+        firstVisibleIndex: Int,
+        indexOfId: (String) -> Int,
+        isLiveRow: (Int) -> Boolean = { true }
+    ) {
         if (firstVisibleIndex == 0) {
             baselineTopId = topId
+            lastTopId = topId
             count = 0
             return
         }
         val baseline = baselineTopId ?: return
-        if (topId == null || topId == baseline) return
+        if (topId == null || topId == baseline || topId == lastTopId) return
 
         // The old top row's new position is the number of rows inserted above it.
-        count = items.indexOfFirst { it.id == baseline }.coerceAtLeast(0)
+        lastTopId = topId
+        val baselineIndex = indexOfId(baseline).coerceAtLeast(0)
+        count = (0 until baselineIndex).count(isLiveRow)
     }
 
     /** Clears the count once the reader has seen the new rows. */

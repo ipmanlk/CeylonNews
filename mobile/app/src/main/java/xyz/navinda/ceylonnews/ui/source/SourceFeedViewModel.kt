@@ -9,19 +9,24 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.CardMenuState
 import xyz.navinda.ceylonnews.data.repository.FeedRepository
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
+import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.platform.NetworkMonitor
 
 /**
  * One source's articles. It reuses the home feed's pager with a single source
@@ -32,10 +37,16 @@ class SourceFeedViewModel @Inject constructor(
     private val feedRepository: FeedRepository,
     private val sourceRepository: SourceRepository,
     private val settings: SettingsRepository,
+    private val refreshCoordinator: RefreshCoordinator,
+    private val networkMonitor: NetworkMonitor,
     libraryRepository: LibraryRepository
 ) : ViewModel() {
     private val sourceId = MutableStateFlow("")
     private val language = MutableStateFlow(Language.En)
+    private val refreshing = MutableStateFlow(false)
+    val archiveLoading = MutableStateFlow(false)
+    val archiveExhausted = MutableStateFlow(false)
+    val isRefreshing = refreshing.asStateFlow()
 
     /** The long-press menu, shared with the feed and search. */
     val menu = CardMenuState(libraryRepository, viewModelScope)
@@ -70,6 +81,54 @@ class SourceFeedViewModel @Inject constructor(
     /** Points the pager at one source. */
     fun openSource(id: String) {
         sourceId.value = id
+    }
+
+    /** Loads one older page for this source. */
+    fun loadOlder() {
+        val id = sourceId.value
+        if (id.isBlank() || archiveLoading.value) return
+        viewModelScope.launch {
+            archiveLoading.value = true
+            try {
+                if (!networkMonitor.isOnline.first()) return@launch
+                if (networkMonitor.isMetered() && !settings.current().allowMobileData) {
+                    return@launch
+                }
+                val report = refreshCoordinator.archive(
+                    language = language.value.code,
+                    sourceIds = setOf(id),
+                    reason = ArchiveReason.Manual,
+                    foreground = true,
+                    maxPages = 2
+                ).getOrNull()
+                if (report == null || report.inserted == 0) {
+                    archiveExhausted.value = true
+                }
+            } finally {
+                archiveLoading.value = false
+            }
+        }
+    }
+
+    /** Refreshes this source while the screen can host browser extraction. */
+    fun refreshSource() {
+        val id = sourceId.value
+        if (id.isBlank() || refreshing.value) return
+        refreshing.value = true
+        viewModelScope.launch {
+            try {
+                if (!networkMonitor.isOnline.first()) return@launch
+                sourceRepository.refresh()
+                refreshCoordinator.refresh(
+                    language = language.value.code,
+                    sourceIds = setOf(id),
+                    foreground = true,
+                    force = true
+                )
+            } finally {
+                refreshing.value = false
+            }
+        }
     }
 
     /** Opens the long-press menu for one row. */

@@ -19,3 +19,5 @@ rootProject.name = "CeylonNews"
 include(":app")
 include(":core:designsystem")
 include(":core:data")
+include(":core:ingest")
+include(":tools:sources")

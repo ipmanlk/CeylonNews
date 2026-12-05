@@ -1,0 +1,85 @@
+{
+    "id": "neth-news",
+    "name": "Neth News",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "si",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://www.nethnews.lk/feed/",
+                "browser": false,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [
+                    {
+                        "field": "body",
+                        "pattern": "(?is)^(\\s*(?:<div[^>]*>\\s*)?(?:<p[^>]*>\\s*)?)Published\\s+",
+                        "replacement": "$1",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "(?is)(?:<p[^>]*>\\s*)?The post\\b.*?\\bappeared\\s+first\\s+on\\b.*?(?:</p>|$)",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "\\{\\{[^{}]*\\}\\}",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    }
+                ],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "archive": {
+                "type": "wordpress-rest",
+                "transport": "http",
+                "url": "https://www.nethnews.lk/wp-json/wp/v2/posts",
+                "page_size": 50,
+                "fields": "date_gmt,link,title,excerpt",
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}

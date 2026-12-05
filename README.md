@@ -1,80 +1,52 @@
 # Ceylon News
 
-Your daily aggregator for Sri Lankan news. A Go backend scrapes and serves the
-articles; a native Kotlin app built with Jetpack Compose reads them.
+Ceylon News is a native Android app for Sri Lankan news. The app discovers
+publisher feeds, extracts article content on device, and keeps summaries,
+reading state and cached bodies in a local Room database.
 
 ## Layout
 
-- `api/` — Go API, scraper scheduler and the browser-api service.
-- `mobile/` — Android app (Kotlin and Jetpack Compose, Gradle).
+- `mobile/` — Android app, ingest engine, local database and source tooling.
+- `sources/` — validated JSON source pipelines and the source schema.
 
 ## Prerequisites
 
-- Go 1.25+ (`api/mise.toml`)
-- JDK 21 and the Android SDK with `ANDROID_HOME` set, for the app
-- Docker, for the browser-api service and the full stack
+- JDK 21 and the Android SDK with `ANDROID_HOME` set
+- Android SDK 37 and Gradle 9
 
 ## Build
 
-All targets run from the repo root.
+Run targets from the repository root:
 
 ```bash
-# Backend
-make api-build         # production binary
-make api-dev           # development server
-make api-test          # tests, no network
-make browser-api-test  # browser service tests, no Chrome
-
-# Android
-make android-build     # debug APK
-make android-test      # JVM unit tests
-make android-lint      # formatting, lint and source-rule gates
-make android-release   # release bundle (AAB)
+make sources-validate   # validate all sources and language pipelines
+make sources-bundle     # build the deterministic app bundle
+make android-build      # debug APK
+make android-test       # JVM unit tests
+make android-lint       # formatting, lint and source-rule gates
+make android-release    # release AAB
 ```
 
-## Backend
+The app ships with the validated source bundle, so it can open its local catalog
+without a source-update service. Foreground article extraction uses an
+Activity-hosted Android System WebView for the sources that require JavaScript;
+background work stays on network feeds and cached content.
 
-```bash
-cd api
-cp .env.example .env
+## Android modules
 
-# Sources marked browser = true need the headless-browser service
-docker compose -f docker-compose.dev.yml up browser-api -d
+- `app/` — Compose UI, WorkManager refresh, widget and Hilt wiring.
+- `core/data/` — Room storage, local paging/search and refresh coordination.
+- `core/ingest/` — source configuration, HTTP/RSS/HTML discovery, extraction,
+  cleanup, images and timestamp resolution.
+- `tools/sources/` — validates and packages the catalog in `sources/`.
 
-make api-dev
-```
-
-Or run the whole stack in Docker:
-
-```bash
-cd api
-docker compose -f docker-compose.dev.yml up   # API :8080, browser-api :8000
-```
-
-## Android
-
-```bash
-cd mobile
-./gradlew :app:assembleDebug
-```
+See [`AGENTS.md`](AGENTS.md), [`mobile/AGENTS.md`](mobile/AGENTS.md) and
+[`sources/SPEC.md`](sources/SPEC.md) for project rules and source configuration.
 
 ## Release
 
-Signing material is kept outside the repository; see
-[`mobile/AGENTS.md`](mobile/AGENTS.md). The app version comes from
-`mobile/version.properties`.
-
-## Docs
-
-- [`api/AGENTS.md`](api/AGENTS.md) — backend commands, layout and pipeline.
-- [`api/sources/SPEC.md`](api/sources/SPEC.md) — source configuration.
-- [`mobile/AGENTS.md`](mobile/AGENTS.md) — app modules, gates and release.
-
-## Technologies
-
-- Go, SQLite (FTS5 via `modernc.org/sqlite`), Goose migrations
-- Obscura headless engine for JS-rendered sources
-- Kotlin, Jetpack Compose, Hilt, Room, Paging 3, Coil, Media3
+Signing material stays outside the repository. See [`mobile/AGENTS.md`](mobile/AGENTS.md)
+and `mobile/version.properties`.
 
 ## Links
 

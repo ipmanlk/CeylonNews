@@ -14,7 +14,7 @@ import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
  * recency, capped to what fits, each opening its article link.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
+@Config(sdk = [36], qualifiers = "en-rUS")
 class HeadlinesWidgetTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -27,7 +27,7 @@ class HeadlinesWidgetTest {
                 article("new", ingestedAt = 9_000),
                 article("newest", ingestedAt = 10_000)
             ),
-            now = 10_000 + 120_000,
+            now = 10_000 + 30L * 86_400_000L,
             limit = 2
         )
 
@@ -36,10 +36,15 @@ class HeadlinesWidgetTest {
                 WidgetRow(
                     "newest",
                     "Title newest",
-                    "Source • 2 min ago",
-                    "ceylonnews://article/newest"
+                    "Source • Jan 1, 1970",
+                    "ceylonnews://article?url=https%3A%2F%2Fexample.test%2Fnewest"
                 ),
-                WidgetRow("new", "Title new", "Source • 2 min ago", "ceylonnews://article/new")
+                WidgetRow(
+                    "new",
+                    "Title new",
+                    "Source • Jan 1, 1970",
+                    "ceylonnews://article?url=https%3A%2F%2Fexample.test%2Fnew"
+                )
             ),
             rows
         )
@@ -54,8 +59,7 @@ class HeadlinesWidgetTest {
             limit = 4
         )
 
-        assertEquals(1, rows.size)
-        assertEquals(true, rows.first().meta.contains("1970"))
+        assertEquals("Source • Jan 1, 1970", rows.single().meta)
     }
 
     private fun article(id: String, ingestedAt: Long) = ArticleEntity(

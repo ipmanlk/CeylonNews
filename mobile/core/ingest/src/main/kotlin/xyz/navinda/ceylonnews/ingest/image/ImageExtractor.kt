@@ -1,0 +1,261 @@
+package xyz.navinda.ceylonnews.ingest.image
+
+import java.net.URI
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+
+data class ArticleImage(
+    val url: String,
+    val width: Int?,
+    val height: Int?,
+    val referer: String,
+    val source: String
+)
+
+/** Chooses a usable lead image from page metadata, feed metadata, or article HTML. */
+object ImageExtractor {
+    private val json = Json { ignoreUnknownKeys = true }
+    private val smallImageClass = Regex(
+        "(?:^|[-_\\s])(logo|avatar|icon|advert|advertisement|sponsor|promo)(?:$|[-_\\s])",
+        RegexOption.IGNORE_CASE
+    )
+    private val tinyLimit = 64
+
+    fun extract(
+        pageHtml: String,
+        contentHtml: String,
+        pageUrl: String,
+        fallbackUrl: String? = null,
+        blockedHosts: Set<String> = emptySet(),
+        configuredUrl: String? = null
+    ): ArticleImage? = extract(
+        Jsoup.parse(pageHtml, pageUrl),
+        contentHtml,
+        pageUrl,
+        fallbackUrl,
+        blockedHosts,
+        configuredUrl
+    )
+
+    fun extract(
+        page: org.jsoup.nodes.Document,
+        contentHtml: String,
+        pageUrl: String,
+        fallbackUrl: String? = null,
+        blockedHosts: Set<String> = emptySet(),
+        configuredUrl: String? = null
+    ): ArticleImage? {
+        val content = Jsoup.parseBodyFragment(contentHtml, pageUrl)
+        val candidates = mutableListOf<Candidate>()
+        val ogWidth = dimension(page.selectFirst("meta[property=og:image:width]")?.attr("content"))
+        val ogHeight = dimension(
+            page.selectFirst("meta[property=og:image:height]")?.attr("content")
+        )
+        page.select("meta[property=og:image], meta[property=og:image:secure_url]").forEach {
+            candidates += Candidate(it.attr("content"), ogWidth, ogHeight, "open_graph")
+        }
+        page.select("meta[name=twitter:image], meta[property=twitter:image]").forEach {
+            candidates += Candidate(it.attr("content"), null, null, "twitter")
+        }
+        page.select("script[type=application/ld+json]").forEach { script ->
+            runCatching { json.parseToJsonElement(script.data()) }.getOrNull()?.let { value ->
+                structuredImages(value).forEach { url ->
+                    candidates += Candidate(url, null, null, "json_ld")
+                }
+            }
+        }
+        page.getAllElements().filter { it.tagName().startsWith("media:") }.forEach { element ->
+            candidates += Candidate(
+                element.attr("url").ifBlank { element.attr("href") },
+                dimension(element.attr("width")),
+                dimension(element.attr("height")),
+                "media"
+            )
+        }
+        fallbackUrl?.let { candidates += Candidate(it, null, null, "feed") }
+        configuredUrl?.let { candidates += Candidate(it, null, null, "configured") }
+        candidates += imageElements(content).mapNotNull { element ->
+            val source = imageSource(element) ?: return@mapNotNull null
+            Candidate(
+                source.url,
+                dimension(element.attr("width")) ?: source.width,
+                dimension(element.attr("height")),
+                "body",
+                element
+            )
+        }
+
+        val accepted = candidates.mapNotNull { candidate ->
+            val resolved = resolve(candidate.url, pageUrl) ?: return@mapNotNull null
+            if (isRejected(resolved, candidate, blockedHosts)) return@mapNotNull null
+            candidate.copy(url = resolved)
+        }
+        val selected = accepted.firstOrNull { it.width != null && it.width >= 400 }
+            ?: accepted.firstOrNull()
+            ?: return null
+        val dimensions = findDimensions(page, content, selected.url)
+        return ArticleImage(
+            selected.url,
+            selected.width ?: dimensions.first,
+            selected.height ?: dimensions.second,
+            pageUrl,
+            selected.source
+        )
+    }
+
+    fun removeRepeatedHero(contentHtml: String, heroUrl: String, pageUrl: String): String {
+        val document = Jsoup.parseBodyFragment(contentHtml)
+        val hero = resolve(heroUrl, pageUrl) ?: return contentHtml
+        document.select("img").toList().forEach { image ->
+            val source = imageSource(image)?.url ?: return@forEach
+            if (sameResource(resolve(source, pageUrl), hero)) {
+                val figure = image.closest("figure")
+                if (figure != null && figure.select("img").size == 1) {
+                    figure.remove()
+                } else {
+                    image.remove()
+                }
+            }
+        }
+        return document.body().html()
+    }
+
+    private fun imageElements(document: org.jsoup.nodes.Document): List<Element> =
+        document.select("img")
+
+    private fun imageSource(image: Element): SrcsetCandidate? {
+        val pictureSource = image.closest("picture")?.select("source[srcset]")
+            ?.firstNotNullOfOrNull { parseSrcset(it.attr("srcset")).lastOrNull() }
+        return parseSrcset(image.attr("srcset")).lastOrNull()
+            ?: parseSrcset(image.attr("data-srcset")).lastOrNull()
+            ?: pictureSource
+            ?: listOf("data-src", "data-original", "data-lazy-src", "src")
+                .firstNotNullOfOrNull { attribute ->
+                    image.attr(attribute)
+                        .takeIf(String::isNotBlank)
+                        ?.let { SrcsetCandidate(it, null) }
+                }
+    }
+
+    private fun parseSrcset(value: String): List<SrcsetCandidate> = value.split(',')
+        .mapNotNull { part ->
+            val values = part.trim().split(Regex("\\s+"))
+            values.firstOrNull()?.takeIf(String::isNotBlank)?.let { url ->
+                val width = values.getOrNull(1)?.removeSuffix("w")?.toIntOrNull()
+                SrcsetCandidate(url, width)
+            }
+        }
+        .sortedBy { it.width ?: 0 }
+
+    private fun structuredImages(value: JsonElement): List<String> =
+        when (value) {
+            is JsonArray -> value.flatMap(::structuredImages)
+
+            is JsonObject -> value.flatMap { (key, child) ->
+                if (key.equals("image", ignoreCase = true)) {
+                    imageValues(child)
+                } else {
+                    structuredImages(child)
+                }
+            }
+
+            else -> emptyList()
+        }
+
+    private fun imageValues(value: JsonElement): List<String> = when (value) {
+        is JsonPrimitive -> listOfNotNull(value.content.takeIf { value.isString })
+
+        is JsonArray -> value.flatMap(::imageValues)
+
+        is JsonObject -> value.entries.flatMap { (key, child) ->
+            if (
+                key.equals("url", ignoreCase = true) ||
+                key.equals("contentUrl", ignoreCase = true)
+            ) {
+                imageValues(child)
+            } else {
+                emptyList()
+            }
+        }
+    }
+
+    private fun findDimensions(
+        page: org.jsoup.nodes.Document,
+        content: org.jsoup.nodes.Document,
+        url: String
+    ): Pair<Int?, Int?> {
+        (page.select("img") + content.select("img")).forEach { image ->
+            val candidate = imageSource(image)?.url ?: return@forEach
+            if (sameResource(resolve(candidate, page.baseUri()), url)) {
+                return dimension(image.attr("width")) to dimension(image.attr("height"))
+            }
+        }
+        return null to null
+    }
+
+    private fun isRejected(url: String, candidate: Candidate, blockedHosts: Set<String>): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return true
+        val host = uri.host?.lowercase().orEmpty()
+        val path = uri.path.orEmpty().lowercase()
+        if (uri.scheme !in setOf("http", "https") || host.isBlank()) return true
+        if (path.substringBefore('?').endsWith(".svg")) return true
+        if (blockedHosts.any { host == it || host.endsWith(".$it") }) return true
+        val element = candidate.element
+        if (element != null) {
+            val attributes = listOf("class", "id", "alt")
+                .joinToString(" ") { element.attr(it) }
+            if (smallImageClass.containsMatchIn(attributes)) return true
+            if (element.parents().take(5).any { parent ->
+                    smallImageClass.containsMatchIn(parent.attr("class") + " " + parent.attr("id"))
+                }
+            ) {
+                return true
+            }
+        }
+        if ((candidate.width != null && candidate.width < tinyLimit) ||
+            (candidate.height != null && candidate.height < tinyLimit)
+        ) {
+            return true
+        }
+        return false
+    }
+
+    private fun resolve(raw: String, baseUrl: String): String? = runCatching {
+        val base = URI(baseUrl)
+        val uri = base.resolve(raw.trim()).normalize()
+        if (uri.scheme?.lowercase() !in setOf("http", "https") || uri.host.isNullOrBlank()) {
+            return null
+        }
+        val canonical = URI(
+            uri.scheme.lowercase(),
+            null,
+            uri.host.lowercase(),
+            uri.port,
+            uri.path,
+            null,
+            null
+        ).toASCIIString()
+        if (uri.rawQuery == null) canonical else "$canonical?${uri.rawQuery}"
+    }.getOrNull()
+
+    private fun sameResource(first: String?, second: String): Boolean = first?.let {
+        runCatching { URI(it).let { uri -> uri.host to uri.path } }.getOrNull()
+    } == runCatching { URI(second).let { it.host to it.path } }.getOrNull()
+
+    private fun dimension(raw: String?): Int? = raw?.trim()?.takeWhile(Char::isDigit)
+        ?.toIntOrNull()?.takeIf { it > 0 }
+
+    private data class Candidate(
+        val url: String,
+        val width: Int?,
+        val height: Int?,
+        val source: String,
+        val element: Element? = null
+    )
+    private data class SrcsetCandidate(val url: String, val width: Int?)
+}

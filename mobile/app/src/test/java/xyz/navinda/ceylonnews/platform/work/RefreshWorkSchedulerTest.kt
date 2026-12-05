@@ -1,0 +1,51 @@
+package xyz.navinda.ceylonnews.platform.work
+
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RefreshWorkSchedulerTest {
+    @Test
+    fun `feed refresh follows the mobile data preference`() {
+        assertEquals(
+            NetworkType.CONNECTED,
+            RefreshWorkScheduler.feedConstraints(allowMobileData = true).requiredNetworkType
+        )
+        assertEquals(
+            NetworkType.UNMETERED,
+            RefreshWorkScheduler.feedConstraints(allowMobileData = false).requiredNetworkType
+        )
+    }
+
+    @Test
+    fun `body prefetch requires unmetered network battery and storage`() {
+        val constraints = RefreshWorkScheduler.bodyPrefetchConstraints()
+
+        assertEquals(NetworkType.UNMETERED, constraints.requiredNetworkType)
+        assertTrue(constraints.requiresBatteryNotLow())
+        assertTrue(constraints.requiresStorageNotLow())
+    }
+
+    @Test
+    fun `immediate feed refresh requires a connected network only`() {
+        val constraints = RefreshWorkScheduler.connectedConstraints()
+
+        assertEquals(NetworkType.CONNECTED, constraints.requiredNetworkType)
+        assertFalse(constraints.requiresBatteryNotLow())
+        assertFalse(constraints.requiresStorageNotLow())
+    }
+
+    @Test
+    fun `unique work uses update keep and append-or-replace policies`() {
+        assertEquals(ExistingPeriodicWorkPolicy.UPDATE, RefreshWorkScheduler.periodicWorkPolicy())
+        assertEquals(ExistingWorkPolicy.KEEP, RefreshWorkScheduler.immediateWorkPolicy())
+        assertEquals(
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            RefreshWorkScheduler.bodyPrefetchWorkPolicy()
+        )
+    }
+}

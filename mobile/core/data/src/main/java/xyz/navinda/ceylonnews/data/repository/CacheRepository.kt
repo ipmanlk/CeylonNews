@@ -7,7 +7,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
+import xyz.navinda.ceylonnews.data.cache.NoopSavedImageStore
+import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.db.CnDatabase
+
+data class CacheUsage(
+    val articleBytes: Long,
+    val httpBytes: Long,
+    val imageBytes: Long,
+    val savedImageBytes: Long
+) {
+    val totalBytes: Long
+        get() = articleBytes + httpBytes + imageBytes + savedImageBytes
+}
 
 /**
  * The size and clearing rules for the Settings screen. The size is the HTTP
@@ -19,12 +31,21 @@ import xyz.navinda.ceylonnews.data.db.CnDatabase
 class CacheRepository @Inject constructor(
     private val database: CnDatabase,
     private val httpCache: HttpCache,
-    private val imageCache: ImageCache
+    private val imageCache: ImageCache,
+    private val savedImages: SavedImageStore
 ) {
-    suspend fun sizeBytes(): Long = withContext(Dispatchers.IO) {
-        httpCache.sizeBytes() +
-            imageCache.sizeBytes() +
-            database.articleContentDao().cachedBytes()
+    constructor(database: CnDatabase, httpCache: HttpCache, imageCache: ImageCache) :
+        this(database, httpCache, imageCache, NoopSavedImageStore)
+
+    suspend fun sizeBytes(): Long = usage().totalBytes
+
+    suspend fun usage(): CacheUsage = withContext(Dispatchers.IO) {
+        CacheUsage(
+            articleBytes = database.articleContentDao().cachedBytes(),
+            httpBytes = httpCache.sizeBytes(),
+            imageBytes = imageCache.sizeBytes(),
+            savedImageBytes = savedImages.sizeBytes()
+        )
     }
 
     suspend fun clear() {
@@ -35,11 +56,16 @@ class CacheRepository @Inject constructor(
         database.withWriteTransaction {
             database.articleContentDao().deleteCached()
             database.articleDao().deleteCached()
-            // The list bookkeeping refers to rows that were just removed and to
-            // results the user can rebuild with one search, so it goes too.
-            database.feedMetaDao().clearAll()
-            database.searchDao().clearAll()
-            database.remoteKeyDao().clearAll()
+            database.articleSearchDao().clearIndex()
+            database.articleSearchDao().rebuildIndex()
         }
     }
+
+    suspend fun clearImageCache() = imageCache.clear()
+
+    suspend fun clearHttpCache() = httpCache.clear()
+
+    suspend fun imageCacheBytes(): Long = imageCache.sizeBytes()
+
+    suspend fun httpCacheBytes(): Long = withContext(Dispatchers.IO) { httpCache.sizeBytes() }
 }

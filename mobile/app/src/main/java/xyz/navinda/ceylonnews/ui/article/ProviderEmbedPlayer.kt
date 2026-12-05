@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ui.article
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -46,7 +47,15 @@ internal fun ProviderEmbedPlayer(url: String, label: String, modifier: Modifier 
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onRenderProcessGone(
+                    view: WebView,
+                    detail: android.webkit.RenderProcessGoneDetail
+                ): Boolean {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    return true
+                }
+            }
             loadUrl(url)
         }
     }

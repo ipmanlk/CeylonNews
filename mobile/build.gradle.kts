@@ -17,6 +17,7 @@ buildscript {
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.hilt) apply false
@@ -62,22 +63,13 @@ subprojects {
     }
 }
 
-// The project-specific rules no off-the-shelf tool covers: comments describe the
-// current code in plain language and never point at planning documents, tickets,
-// decisions, dates or authors; no legacy web platforms; coroutine and null-safety
-// hygiene; and the Kotlin file-length budget. Function-length and nesting budgets
-// stay review checks.
-// The scanner walks the repository root, because it checks the Android sources
-// and the Go backend together. Test sources are scanned for the comment rules as
-// well, so a planning or ticket reference cannot hide in a test; the whole-line
-// hygiene rules and the length budget stay limited to production code, because a
-// test may legitimately use lateinit and run long.
+// The scanner checks source comments, Android boundaries, null safety and
+// production file length. Test sources share the comment checks.
 val scannerRoot: File = rootProject.projectDir.parentFile
 val scannerFiles: ConfigurableFileCollection = files(
     fileTree(scannerRoot) {
         include("mobile/**/*.kt")
         include("mobile/**/*.kts")
-        include("api/**/*.go")
         exclude("mobile/**/build/**")
     },
 )
@@ -85,7 +77,7 @@ val scannerAllowlist: File = scannerRoot.resolve("mobile/source-rules.allow")
 
 val verifySourceRules by tasks.registering {
     group = "verification"
-    description = "Scans Kotlin and Go sources for the project's source-level rules."
+    description = "Scans Kotlin sources for the project's source-level rules."
     inputs.files(scannerFiles)
     inputs.file(scannerAllowlist)
 

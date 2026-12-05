@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
+import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 
@@ -13,11 +14,15 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 class AppResetRepository @Inject constructor(
     private val database: CnDatabase,
     private val settings: SettingsRepository,
-    private val cacheRepository: CacheRepository
+    private val cacheRepository: CacheRepository,
+    private val savedImages: SavedImageStore,
+    private val generation: IngestGeneration
 ) {
     suspend fun reset() {
+        generation.invalidateDatabase()
         cacheRepository.clear()
         database.clearAllTables()
+        savedImages.clearAll()
         settings.reset()
     }
 }

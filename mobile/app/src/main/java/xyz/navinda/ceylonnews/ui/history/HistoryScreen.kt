@@ -35,9 +35,10 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
-import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.HeaderTitleRow
+import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
+import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 /** Everything the history screen can ask the app to do. */
 data class HistoryActions(
@@ -168,11 +169,18 @@ private fun HistoryCard(
     onRemove: () -> Unit
 ) {
     val palette = LocalCnColors.current
-    val recency = Formatters.relativeTime(article.ingestedAt, now)
+    val recency = articleTimeLabel(article.timeDisplay(), now)
     CnCardCompact(
         title = article.title,
         meta = "${article.sourceName} • $recency",
-        image = { ArticleImage(article.imageUrl, null, Modifier.fillMaxSize()) },
+        image = {
+            ArticleImage(
+                article.imageUrl,
+                null,
+                Modifier.fillMaxSize(),
+                referer = article.imageReferer
+            )
+        },
         onClick = onClick,
         modifier = Modifier.padding(
             horizontal = CnSpacing.containerPadding,

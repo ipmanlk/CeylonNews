@@ -34,7 +34,7 @@ fun CnText(
 ) {
     BasicText(
         text = text,
-        modifier = modifier.semantics { if (heading) heading() },
+        modifier = if (heading) modifier.semantics { heading() } else modifier,
         style = style.withoutScriptTracking(text).copy(
             color = color,
             textAlign =
@@ -64,7 +64,7 @@ fun CnText(
 ) {
     BasicText(
         text = text,
-        modifier = modifier.semantics { if (heading) heading() },
+        modifier = if (heading) modifier.semantics { heading() } else modifier,
         style = style.withoutScriptTracking(text).copy(
             color = color,
             textAlign =

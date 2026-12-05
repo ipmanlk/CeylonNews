@@ -11,6 +11,11 @@ import xyz.navinda.ceylonnews.data.cache.ImageCache
 @Singleton
 class CoilImageCache @Inject constructor(@ApplicationContext private val context: Context) :
     ImageCache {
+    companion object {
+        const val SOFT_BUDGET_BYTES = 55L * 1024 * 1024
+        const val HARD_BUDGET_BYTES = 75L * 1024 * 1024
+    }
+
     override suspend fun sizeBytes(): Long =
         SingletonImageLoader.get(context).diskCache?.size ?: 0L
 

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -21,12 +22,15 @@ import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.data.db.ResumeEntry
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.CardMenuState
 import xyz.navinda.ceylonnews.data.repository.FeedRepository
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
+import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.platform.NetworkMonitor
 
 /** The filter row and which pills are on. */
 data class HomeUiState(
@@ -34,7 +38,12 @@ data class HomeUiState(
     val sources: List<SourcePill> = emptyList(),
     val selectedIds: Set<String> = emptySet(),
     val hideRead: Boolean = false,
-    val density: FeedDensity = FeedDensity.Comfortable
+    val density: FeedDensity = FeedDensity.Comfortable,
+    val refreshing: Boolean = false,
+    val archiveLoading: Boolean = false,
+    val archiveExhausted: Boolean = false,
+    /** True when the reader explicitly deselected every source. */
+    val noSourcesSelected: Boolean = false
 )
 
 /**
@@ -47,10 +56,17 @@ class HomeViewModel @Inject constructor(
     private val feedRepository: FeedRepository,
     private val sourceRepository: SourceRepository,
     private val settings: SettingsRepository,
-    private val libraryRepository: LibraryRepository
+    private val libraryRepository: LibraryRepository,
+    private val refreshCoordinator: RefreshCoordinator,
+    private val networkMonitor: NetworkMonitor
 ) : ViewModel() {
     private val language = MutableStateFlow(Language.En)
-    private val selected = MutableStateFlow(emptySet<String>())
+
+    /** null shows every source for the language; an empty set shows none. */
+    private val selected = MutableStateFlow<Set<String>?>(null)
+    private val refreshing = MutableStateFlow(false)
+    private val archiveLoading = MutableStateFlow(false)
+    private val archiveExhausted = MutableStateFlow(false)
     private var initialized = false
 
     /** The long-press menu, shared with search and saved. */
@@ -78,11 +94,22 @@ class HomeViewModel @Inject constructor(
             HomeUiState(
                 language = lang,
                 sources = sources,
-                selectedIds = chosen,
+                selectedIds = chosen ?: emptySet(),
+                noSourcesSelected = chosen != null && chosen.isEmpty(),
                 hideRead = hidden,
                 density = compact
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+        }
+            .combine(refreshing) { current, isRefreshing ->
+                current.copy(refreshing = isRefreshing)
+            }
+            .combine(archiveLoading) { current, loading ->
+                current.copy(archiveLoading = loading)
+            }
+            .combine(archiveExhausted) { current, exhausted ->
+                current.copy(archiveExhausted = exhausted)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     /** The newest unfinished article for the resume card, separate from the
      * feed state so it never holds up the first paint. */
@@ -109,15 +136,16 @@ class HomeViewModel @Inject constructor(
                 if (!initialized || language.value != storedLanguage) {
                     initialized = true
                     language.value = storedLanguage
-                    selected.value = stored.sourcesFor(storedLanguage.code).toSet()
+                    selected.value = stored.sourcesFor(storedLanguage.code)?.toSet()
                     sourceRepository.refresh()
                 }
             }
         }
         viewModelScope.launch {
             availableSources.collect { sources ->
-                val pruned = HomeFilters.prune(selected.value, sources)
-                if (pruned != selected.value) {
+                val current = selected.value ?: return@collect
+                val pruned = HomeFilters.prune(current, sources)
+                if (pruned != current) {
                     selected.value = pruned
                     settings.setSelectedSourceIds(language.value.code, pruned.toList())
                 }
@@ -127,7 +155,8 @@ class HomeViewModel @Inject constructor(
 
     /** Turns one source pill on or off and stores the choice for this language. */
     fun toggleSource(id: String) {
-        val updated = selected.value.toMutableSet().apply {
+        val current = selected.value ?: state.value.sources.mapTo(mutableSetOf()) { it.id }
+        val updated = current.toMutableSet().apply {
             if (!add(id)) remove(id)
         }
         persistSelection(updated)
@@ -135,7 +164,7 @@ class HomeViewModel @Inject constructor(
 
     /** Clears the filter so every source for the language is shown again. */
     fun clearSources() {
-        persistSelection(emptySet())
+        persistSelection(null)
     }
 
     /** Opens the long-press menu for one feed row. */
@@ -150,17 +179,57 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun persistSelection(ids: Set<String>) {
+    private fun persistSelection(ids: Set<String>?) {
         selected.value = ids
+        archiveExhausted.value = false
         viewModelScope.launch {
-            settings.setSelectedSourceIds(language.value.code, ids.toList())
+            settings.setSelectedSourceIds(language.value.code, ids?.toList())
         }
     }
 
-    /** Reloads the source list so the pills and the feed both see a fresh set. */
-    fun refreshSources() {
+    /** Loads one older page for the current selection. */
+    fun loadOlder() {
+        if (archiveLoading.value) return
         viewModelScope.launch {
-            sourceRepository.refresh(force = true)
+            archiveLoading.value = true
+            try {
+                if (!networkMonitor.isOnline.first()) return@launch
+                if (networkMonitor.isMetered() && !settings.current().allowMobileData) {
+                    return@launch
+                }
+                val report = refreshCoordinator.archive(
+                    language = language.value.code,
+                    sourceIds = selected.value,
+                    reason = ArchiveReason.Depth,
+                    foreground = true,
+                    maxPages = 2
+                ).getOrNull()
+                if (report == null || report.inserted == 0) {
+                    archiveExhausted.value = true
+                }
+            } finally {
+                archiveLoading.value = false
+            }
+        }
+    }
+
+    /** Refreshes the active feed while the screen can host browser extraction. */
+    fun refreshFeed() {
+        if (refreshing.value) return
+        viewModelScope.launch {
+            refreshing.value = true
+            try {
+                if (!networkMonitor.isOnline.first()) return@launch
+                sourceRepository.refresh()
+                refreshCoordinator.refresh(
+                    language = language.value.code,
+                    sourceIds = selected.value,
+                    foreground = true,
+                    force = true
+                )
+            } finally {
+                refreshing.value = false
+            }
         }
     }
 }

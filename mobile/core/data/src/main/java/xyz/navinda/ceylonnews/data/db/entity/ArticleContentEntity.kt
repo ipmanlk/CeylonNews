@@ -32,5 +32,15 @@ data class ArticleContentEntity(
     @ColumnInfo(name = "content_text")
     val contentText: String?,
     @ColumnInfo(name = "fetched_at")
-    val fetchedAt: Long
+    val fetchedAt: Long,
+    @ColumnInfo(name = "blocks_gzip")
+    val blocksGzip: ByteArray? = null,
+    @ColumnInfo(name = "body_bytes", defaultValue = "0")
+    val bodyBytes: Int = 0,
+    @ColumnInfo(name = "extractor")
+    val extractor: String? = null,
+    @ColumnInfo(name = "content_hash")
+    val contentHash: String? = null,
+    @ColumnInfo(name = "body_html")
+    val bodyHtml: String? = null
 )

@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
@@ -49,6 +50,19 @@ class HeadlinesWidget : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) {
         scope.cancel()
+    }
+
+    companion object {
+        fun refresh(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, HeadlinesWidget::class.java))
+            if (ids.isEmpty()) return
+            context.sendBroadcast(
+                Intent(context, HeadlinesWidget::class.java)
+                    .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            )
+        }
     }
 
     private fun views(context: Context, id: Int): RemoteViews {

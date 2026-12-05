@@ -2,7 +2,7 @@ package xyz.navinda.ceylonnews.data.db
 
 import androidx.paging.PagingSource
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.IOException
@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,7 +36,7 @@ class ArticleDaoTest {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             CnDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver()).build()
+        ).setDriver(BundledSQLiteDriver()).build()
         dao = database.articleDao()
     }
 
@@ -71,6 +73,181 @@ class ArticleDaoTest {
         val ids = dao.feed().first().map { it.id }
 
         assertEquals(listOf("2", "1"), ids)
+    }
+
+    @Test
+    fun `archive summaries are not automatic content targets`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "live", ingestedAt = 2_000),
+                article(id = "old", ingestedAt = 1_000, discoveredVia = "archive")
+            )
+        )
+
+        val targets = dao.needingContent("en", 10).map { it.id }
+
+        assertEquals(listOf("live"), targets)
+    }
+
+    @Test
+    fun `widget skips undated archive rows`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "live", ingestedAt = 1_000),
+                article(id = "old", ingestedAt = 9_000, discoveredVia = "archive")
+            )
+        )
+
+        val ids = dao.latest(4).map { it.id }
+
+        assertEquals(listOf("live"), ids)
+    }
+
+    @Test
+    fun `per source pruning keeps the newest rows of each source`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "a1", ingestedAt = 1_000, sourceId = "a"),
+                article(id = "a2", ingestedAt = 2_000, sourceId = "a"),
+                article(id = "a3", ingestedAt = 3_000, sourceId = "a"),
+                article(id = "b1", ingestedAt = 1_000, sourceId = "b"),
+                article(id = "b2", ingestedAt = 2_000, sourceId = "b"),
+                article(id = "b3", ingestedAt = 3_000, sourceId = "b")
+            )
+        )
+
+        dao.pruneUnprotectedPerSource(language = "en", cutoff = 0, keepPerSource = 2)
+
+        val remaining = dao.feed().first().map { it.id }.sorted()
+        assertEquals(listOf("a2", "a3", "b2", "b3"), remaining)
+    }
+
+    @Test
+    fun `backup trim removes only the oldest unprotected archive rows`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "live", ingestedAt = 4_000),
+                article(id = "old1", ingestedAt = 1_000, discoveredVia = "archive"),
+                article(id = "old2", ingestedAt = 2_000, discoveredVia = "archive"),
+                article(id = "old3", ingestedAt = 3_000, discoveredVia = "archive")
+            )
+        )
+
+        val removed = dao.deleteOldestArchive(2)
+
+        assertEquals(2, removed)
+        val remaining = dao.feed().first().map { it.id }.sorted()
+        assertEquals(listOf("live", "old3"), remaining)
+    }
+
+    @Test
+    fun `extraction diagnostics aggregate cached content states`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "1", ingestedAt = 1_000),
+                article(id = "2", ingestedAt = 2_000).copy(state = "content"),
+                article(id = "3", ingestedAt = 3_000).copy(state = "content")
+            )
+        )
+
+        assertEquals(
+            listOf(
+                ExtractionDiagnosticCount("source", "en", "content", 2),
+                ExtractionDiagnosticCount("source", "en", "summary", 1)
+            ),
+            dao.extractionDiagnostics()
+        )
+    }
+
+    @Test
+    fun `timestamp diagnostics include only recent raw low or missing values`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "1", ingestedAt = 1_000).copy(
+                    publishedRaw = "bad date",
+                    timeStatus = "low",
+                    timeSource = "meta",
+                    rowUpdatedAt = 3_000
+                ),
+                article(id = "2", ingestedAt = 2_000).copy(
+                    publishedRaw = "2026-12-04",
+                    timeStatus = "high",
+                    rowUpdatedAt = 2_000
+                )
+            )
+        )
+
+        assertEquals(
+            listOf(TimestampDiagnostic("source", "en", "bad date", "low", "meta")),
+            dao.timestampDiagnostics()
+        )
+    }
+
+    @Test
+    fun `rejection diagnostics count active reasons without exposing urls`() = runTest {
+        database.rejectedUrlDao().reject(
+            xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity(
+                normalizedUrl = "https://example.test/private",
+                sourceId = "source",
+                language = "en",
+                reason = "quality_gate",
+                expiresAt = 2_000
+            )
+        )
+
+        assertEquals(
+            listOf(DiagnosticCount("quality_gate", 1)),
+            database.rejectedUrlDao().diagnosticReasonCounts(now = 1_000)
+        )
+        assertEquals(
+            emptyList<DiagnosticCount>(),
+            database.rejectedUrlDao().diagnosticReasonCounts(now = 2_000)
+        )
+    }
+
+    @Test
+    fun `expired source leases recover and only the active owner commits validators`() = runTest {
+        val stateDao = database.sourceStateDao()
+
+        assertTrue(stateDao.tryClaim("source", "en", "worker-a", now = 100, until = 200))
+        assertFalse(stateDao.tryClaim("source", "en", "worker-b", now = 150, until = 250))
+        assertTrue(stateDao.tryClaim("source", "en", "worker-b", now = 201, until = 300))
+        assertEquals(
+            1,
+            stateDao.complete(
+                sourceId = "source",
+                language = "en",
+                owner = "worker-b",
+                etag = "fixture-etag",
+                lastModified = "fixture-date",
+                nextDueAt = 900,
+                now = 300,
+                discoveredCount = 5,
+                acceptedCount = 3,
+                transferBytes = 700
+            )
+        )
+        assertEquals(
+            0,
+            stateDao.complete(
+                sourceId = "source",
+                language = "en",
+                owner = "worker-a",
+                etag = "stale-etag",
+                lastModified = null,
+                nextDueAt = 1_000,
+                now = 301,
+                discoveredCount = 0,
+                acceptedCount = 0,
+                transferBytes = 0
+            )
+        )
+
+        val state = stateDao.get("source", "en")
+        assertEquals("fixture-etag", state?.etag)
+        assertEquals("fixture-date", state?.lastModified)
+        assertEquals(5, state?.discoveredCount)
+        assertEquals(3, state?.acceptedCount)
     }
 
     @Test
@@ -159,10 +336,13 @@ class ArticleDaoTest {
         id: String,
         ingestedAt: Long,
         contentFetchedAt: Long? = null,
-        wordCount: Int? = null
+        wordCount: Int? = null,
+        sourceId: String = "source",
+        discoveredVia: String = "feed",
+        publishedAt: Long? = null
     ) = ArticleEntity(
         id = id,
-        sourceId = "source",
+        sourceId = sourceId,
         sourceName = "Source",
         title = "Title $id",
         url = "https://example.test/$id",
@@ -174,6 +354,8 @@ class ArticleDaoTest {
         imageHeight = null,
         fetchedAt = ingestedAt,
         contentFetchedAt = contentFetchedAt,
-        wordCount = wordCount
+        wordCount = wordCount,
+        discoveredVia = discoveredVia,
+        publishedAt = publishedAt
     )
 }

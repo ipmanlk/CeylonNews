@@ -1,0 +1,99 @@
+package xyz.navinda.ceylonnews.ui.saved
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnCardCompact
+import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
+import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
+import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
+import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
+import xyz.navinda.ceylonnews.ui.common.ArticleImage
+import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
+import xyz.navinda.ceylonnews.ui.common.timeDisplay
+
+@Composable
+internal fun SavedCard(
+    saved: SavedEntity,
+    now: Long,
+    onOpen: () -> Unit,
+    onUnsave: () -> Unit,
+    actionsLabel: String = "Show actions",
+    onLongPress: (() -> Unit)? = null,
+    selected: Boolean = false
+) {
+    val palette = LocalCnColors.current
+    val recency = articleTimeLabel(saved.timeDisplay(), now)
+    val savedAgo = Formatters.relativeTime(saved.savedAt, now)
+    CnCardCompact(
+        title = saved.title,
+        meta = "${saved.sourceName} • $recency",
+        metaSecondary = "Saved $savedAgo",
+        image = {
+            ArticleImage(
+                saved.imageUrl,
+                null,
+                Modifier.fillMaxSize(),
+                referer = saved.imageReferer
+            )
+        },
+        onClick = onOpen,
+        modifier = Modifier.padding(
+            horizontal = CnSpacing.containerPadding,
+            vertical = CnSpacing.sm
+        ),
+        trailing = {
+            CnIconButton(
+                icon = PhosphorIcons.bookmarkSimple,
+                contentDescription = stringResource(R.string.article_remove_saved),
+                onClick = onUnsave,
+                size = 36.dp,
+                tint = palette.onAccent,
+                background = palette.accent,
+                borderColor = palette.accent,
+                fill = true
+            )
+        },
+        onLongClick = onLongPress,
+        onLongClickLabel = actionsLabel,
+        selected = selected
+    )
+}
+
+@Composable
+internal fun SavedEmptyState(onBrowse: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CnEmptyState(
+            message = stringResource(R.string.saved_empty_title),
+            icon = PhosphorIcons.bookmarkSimple,
+            iconSize = 64.dp,
+            subMessage = stringResource(R.string.saved_empty_body),
+            actionLabel = stringResource(R.string.saved_browse),
+            onAction = onBrowse
+        )
+    }
+}
+
+/** A query with no matches: distinct from the empty library, with a way back. */
+@Composable
+internal fun SavedNoMatchState(onClear: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CnEmptyState(
+            message = stringResource(R.string.saved_no_match_title),
+            icon = PhosphorIcons.magnifyingGlass,
+            iconSize = 64.dp,
+            subMessage = stringResource(R.string.saved_no_match_body),
+            actionLabel = stringResource(R.string.saved_clear_search),
+            onAction = onClear
+        )
+    }
+}

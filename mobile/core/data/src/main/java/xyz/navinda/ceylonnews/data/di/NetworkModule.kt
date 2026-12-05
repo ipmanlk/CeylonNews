@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.data.di
 
 import android.content.Context
-import android.os.Build
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,39 +12,46 @@ import javax.inject.Singleton
 import okhttp3.Cache
 import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.OkHttpHttpCache
-import xyz.navinda.ceylonnews.data.network.CeylonNewsApi
-import xyz.navinda.ceylonnews.data.network.CnApiClient
+import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
+import xyz.navinda.ceylonnews.ingest.http.IngestHttpClient
+import xyz.navinda.ceylonnews.ingest.http.RobotsCache
 
-/** Builds the v2 client and its disk cache. */
+/** Builds the bounded HTTP client used by on-device ingestion. */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-    /** The qualifier the app module uses to hand over its build-time base URL. */
-    const val API_BASE_URL = "api_base_url"
-
-    private const val CACHE_SIZE_BYTES = 10L * 1024 * 1024
+    private const val INGEST_CACHE = "ingest_http_cache"
+    private const val HTTP_CACHE_BYTES = 30L * 1024 * 1024
 
     @Provides
     @Singleton
-    fun provideHttpCache(@ApplicationContext context: Context): Cache =
-        Cache(File(context.cacheDir, "http_cache"), CACHE_SIZE_BYTES)
+    @Named(INGEST_CACHE)
+    fun provideIngestCache(@ApplicationContext context: Context): Cache =
+        Cache(File(context.cacheDir, "ingest_http_cache"), HTTP_CACHE_BYTES)
 
     @Provides
     @Singleton
-    fun provideHttpCacheStore(cache: Cache): HttpCache = OkHttpHttpCache(cache)
+    fun provideHttpCacheStore(@Named(INGEST_CACHE) cache: Cache): HttpCache =
+        OkHttpHttpCache(cache)
 
     @Provides
     @Singleton
-    fun provideApi(
-        cache: Cache,
-        @ApplicationContext context: Context,
-        @Named(API_BASE_URL) baseUrl: String
-    ): CeylonNewsApi = CnApiClient.create(baseUrl, userAgent(context), cache)
+    @Named(INGEST_CACHE)
+    fun provideIngestClient(@Named(INGEST_CACHE) cache: Cache): okhttp3.OkHttpClient =
+        IngestHttpClient.create(cache, INGEST_USER_AGENT)
 
-    private fun userAgent(context: Context): String {
-        val version = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "0"
-        return "CeylonNews/$version (Android ${Build.VERSION.SDK_INT})"
-    }
+    @Provides
+    @Singleton
+    fun provideIngestFetcher(
+        @Named(INGEST_CACHE) client: okhttp3.OkHttpClient
+    ): HttpFetcher = HttpFetcher(client)
+
+    @Provides
+    @Singleton
+    fun provideRobotsCache(fetcher: HttpFetcher): RobotsCache =
+        RobotsCache(fetcher, INGEST_USER_AGENT)
+
+    private const val INGEST_USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 CeylonNews"
 }

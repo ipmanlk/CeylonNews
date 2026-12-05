@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,9 +32,16 @@ fun Modifier.pressScale(
         animationSpec = animationSpec,
         label = "pressScale"
     )
-    return graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+    // The layer exists only while the press animation is moving. A card at
+    // rest draws straight into its parent instead of through a render node.
+    val scaled by remember { derivedStateOf { scale != 1f } }
+    return if (scaled) {
+        graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+    } else {
+        this
     }
 }
 

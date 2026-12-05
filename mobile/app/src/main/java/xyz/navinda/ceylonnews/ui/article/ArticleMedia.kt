@@ -56,7 +56,8 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 internal fun ArticleImageBlock(
     block: ContentBlock.Image,
     bodyStyle: TextStyle,
-    onImageClick: (ContentBlock.Image) -> Unit = {}
+    onImageClick: (ContentBlock.Image) -> Unit = {},
+    imageReferer: String? = null
 ) {
     val palette = LocalCnColors.current
     val uriHandler = LocalUriHandler.current
@@ -72,7 +73,7 @@ internal fun ArticleImageBlock(
             Box(
                 modifier = Modifier.cnClickable(onClick = { uriHandler.openUri(href) })
             ) {
-                ArticleImageSlot(block, imageModifier)
+                ArticleImageSlot(block, imageModifier, imageReferer)
             }
         } else {
             Box(
@@ -83,7 +84,7 @@ internal fun ArticleImageBlock(
                     pressedScale = 1f
                 )
             ) {
-                ArticleImageSlot(block, imageModifier)
+                ArticleImageSlot(block, imageModifier, imageReferer)
             }
         }
         block.caption?.let { caption ->
@@ -100,12 +101,17 @@ internal fun ArticleImageBlock(
 }
 
 @Composable
-private fun ArticleImageSlot(block: ContentBlock.Image, modifier: Modifier) {
+private fun ArticleImageSlot(
+    block: ContentBlock.Image,
+    modifier: Modifier,
+    imageReferer: String?
+) {
     xyz.navinda.ceylonnews.ui.common.ArticleImage(
         url = block.url,
         contentDescription = block.alt.ifBlank { null },
         modifier = modifier,
-        contentScale = ContentScale.Fit
+        contentScale = ContentScale.Fit,
+        referer = imageReferer
     )
 }
 

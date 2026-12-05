@@ -32,10 +32,11 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
-import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
+import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.highlightedText
+import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 /** The result list: one standard card per row with a retrying footer. */
 @Composable
@@ -142,7 +143,7 @@ private fun SearchResultCard(
     onOpenSource: ((String, String) -> Unit)? = null
 ) {
     val article = result.article
-    val recency = Formatters.relativeTime(article.ingestedAt, now)
+    val recency = articleTimeLabel(article.timeDisplay(), now)
     val palette = LocalCnColors.current
     val excerpt = result.snippet?.takeIf { it.isNotBlank() }?.let { snippet ->
         highlightedText(
@@ -162,7 +163,14 @@ private fun SearchResultCard(
             vertical = CnSpacing.sm
         ),
         image = article.imageUrl?.let { url ->
-            { ArticleImage(url, null, Modifier.fillMaxSize()) }
+            {
+                ArticleImage(
+                    url,
+                    null,
+                    Modifier.fillMaxSize(),
+                    referer = article.imageReferer
+                )
+            }
         },
         excerpt = article.excerpt,
         excerptAnnotated = excerpt,

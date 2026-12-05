@@ -1,6 +1,6 @@
 # AGENTS.md — Android app
 
-Native Android client for Ceylon News, Kotlin and Jetpack Compose. Package
+Native Android app for Ceylon News, Kotlin and Jetpack Compose. Package
 `xyz.navinda.ceylonnews`; minSdk 28, targetSdk 36, compileSdk 37; AGP 9, Kotlin
 2, Gradle 9 and JDK 21 (pinned in `mise.toml`).
 
@@ -17,28 +17,31 @@ make android-run       # install the debug app on a device
 
 ## Modules
 
-- `app/` — screens, view models, navigation, widget and the Hilt graph.
+- `app/` — screens, view models, navigation, widget, background work and Hilt.
 - `core/designsystem/` — tokens and reusable Compose components. UI only; never
   imports `core:data` or app code.
-- `core/data/` — Room, Retrofit, repositories and paging. Never imports UI.
+- `core/data/` — Room, local repositories and source refresh coordination. Never
+  imports Compose.
+- `core/ingest/` — pure Kotlin source validation, discovery, extraction,
+  cleanup, timestamps and resource policy.
+- `tools/sources/` — validates the JSON source catalog and builds its bundle.
 
 `ArchitectureTest` enforces these boundaries. View models expose state;
 repositories own data sources.
 
-## Video embeds
+## Browser rendering
 
-Article videos render inside the article. Direct media files play through
-Media3; YouTube links play through `android-youtube-player`, a wrapper around
-YouTube's official IFrame player. Facebook and Vimeo ship no native Android
-player, so their official IFrame page renders in `ProviderEmbedPlayer`, the one
-WebView the source rules allow.
+The Activity-hosted source renderer is the only extraction path that imports
+`android.webkit`. It keeps the browser offscreen, applies `ResourcePolicy`, and
+stops work when the Activity backgrounds. The existing provider embed player
+uses official IFrame pages for video sources. Both exceptions need reasons in
+`source-rules.allow`.
 
 ## Source rules
 
-`verifySourceRules` walks the Go and Kotlin sources and bans legacy web
-platforms (WebView and friends), unfinished work markers, ticket/date/author
-references in comments, `!!`, `lateinit` outside tests and destructive Room
-migrations. A deliberate exception needs a reason in `source-rules.allow`.
+`verifySourceRules` bans unfinished work markers, ticket/date/author references
+in comments, `!!`, `lateinit` outside tests and destructive Room migrations. A
+deliberate web-platform exception needs a reason in `source-rules.allow`.
 
 ## Release
 

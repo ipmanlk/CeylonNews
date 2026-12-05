@@ -4,7 +4,7 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
-/** One read-history entry. History keeps only the newest two hundred rows. */
+/** One durable read-history entry. */
 @Entity(tableName = "read_history")
 data class HistoryEntity(
     @PrimaryKey

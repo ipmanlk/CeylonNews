@@ -3,13 +3,15 @@ package xyz.navinda.ceylonnews.ui.common
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlin.math.abs
 import kotlinx.coroutines.flow.filter
 
 /** The first visible row and its neighbors, held by key across list changes. */
@@ -25,6 +27,9 @@ internal data class ScrollAnchor(
  * recorded while scrolling are writes, not requests.
  */
 private data class ScrollLatch(val anchor: ScrollAnchor?, val fromRestore: Boolean = false)
+
+/** One scroll position sample; [scrolling] marks the end of a gesture or fling. */
+private data class ScrollSample(val key: String, val offset: Int, val scrolling: Boolean)
 
 private val LatchSaver = listSaver<ScrollLatch, Any>(
     save = { latch ->
@@ -64,6 +69,9 @@ private val LatchSaver = listSaver<ScrollLatch, Any>(
  * a key still missing then is gone, and the restore gives up so tracking can
  * resume. Screens using this should hold the list state with a plain
  * `remember { LazyListState() }` so the index saver does not race the restore.
+ *
+ * An offset is written only after it moves far enough to matter or the list
+ * comes to rest, so a scroll frame does not rewrite the saved anchor.
  */
 @Composable
 internal fun KeyedScrollRestore(
@@ -72,11 +80,14 @@ internal fun KeyedScrollRestore(
     contentSettled: () -> Boolean,
     followingKeysOf: (String) -> List<String> = { emptyList() }
 ) {
-    var latch by rememberSaveable(stateSaver = LatchSaver) { mutableStateOf(ScrollLatch(null)) }
+    val latch = rememberSaveable(stateSaver = LatchSaver) { mutableStateOf(ScrollLatch(null)) }
     val lookup by rememberUpdatedState(indexOfKey)
     val settled by rememberUpdatedState(contentSettled)
     val following by rememberUpdatedState(followingKeysOf)
-    val pending = latch.fromRestore
+    // The composition watches only the restore flag. Writing a new anchor
+    // during a scroll therefore updates saved state without recomposing the
+    // screen on every offset change.
+    val pending by remember { derivedStateOf { latch.value.fromRestore } }
 
     // Records the anchor while the list is interactive. While a restore is
     // pending the early frames describe the reloading list, not the user's
@@ -88,16 +99,25 @@ internal fun KeyedScrollRestore(
             if (first == null) {
                 null
             } else {
-                val nextKeys = following(first.key.toString()) +
-                    listState.layoutInfo.visibleItemsInfo.drop(1).map { it.key.toString() }
-                ScrollAnchor(
-                    first.key.toString(),
-                    listState.firstVisibleItemScrollOffset,
-                    nextKeys.distinct().take(8)
+                ScrollSample(
+                    key = first.key.toString(),
+                    offset = listState.firstVisibleItemScrollOffset,
+                    scrolling = listState.isScrollInProgress
                 )
             }
-        }.collect { recorded ->
-            if (!latch.fromRestore) latch = ScrollLatch(recorded)
+        }.collect { sample ->
+            if (sample == null || latch.value.fromRestore) return@collect
+            val previous = latch.value.anchor
+            val moved = previous == null ||
+                previous.key != sample.key ||
+                abs(previous.offset - sample.offset) >= ANCHOR_WRITE_DISTANCE ||
+                !sample.scrolling
+            if (!moved) return@collect
+            val nextKeys = following(sample.key) +
+                listState.layoutInfo.visibleItemsInfo.drop(1).map { it.key.toString() }
+            latch.value = ScrollLatch(
+                ScrollAnchor(sample.key, sample.offset, nextKeys.distinct().take(8))
+            )
         }
     }
 
@@ -105,7 +125,7 @@ internal fun KeyedScrollRestore(
     LaunchedEffect(listState, pending) {
         if (!pending) return@LaunchedEffect
         snapshotFlow { settled() }.filter { it }.collect {
-            val saved = latch.anchor
+            val saved = latch.value.anchor
             if (saved != null) {
                 val index = lookup(saved.key)
                 if (index >= 0) {
@@ -117,7 +137,10 @@ internal fun KeyedScrollRestore(
                     if (next != null) listState.scrollToItem(next)
                 }
             }
-            latch = ScrollLatch(null)
+            latch.value = ScrollLatch(null)
         }
     }
 }
+
+/** How far the first visible offset may drift before it is written again. */
+private const val ANCHOR_WRITE_DISTANCE = 32

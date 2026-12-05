@@ -10,13 +10,17 @@ data class UserSettings(
     val theme: ThemeChoice = ThemeChoice.System,
     val language: String? = null,
     val customFont: Boolean = false,
-    val selectedSourceIds: Map<String, List<String>> = emptyMap(),
+    /** null means every source for the language; an empty list means none. */
+    val selectedSourceIds: Map<String, List<String>?> = emptyMap(),
     val recentSearches: List<String> = emptyList(),
     val articleFontSize: ArticleFontSize = ArticleFontSize.Medium,
     val firstRunCompleted: Boolean = false,
     val hideRead: Boolean = false,
     val savedSort: SavedSort = SavedSort.NewestSaved,
-    val feedDensity: FeedDensity = FeedDensity.Comfortable
+    val feedDensity: FeedDensity = FeedDensity.Comfortable,
+    val refreshIntervalMinutes: Int = 60,
+    val allowMobileData: Boolean = true,
+    val archiveAutoFill: Boolean = false
 ) {
-    fun sourcesFor(language: String): List<String> = selectedSourceIds[language].orEmpty()
+    fun sourcesFor(language: String): List<String>? = selectedSourceIds[language]
 }

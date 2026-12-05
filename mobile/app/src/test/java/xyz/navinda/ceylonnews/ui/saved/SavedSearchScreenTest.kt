@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ui.saved
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -14,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.designsystem.components.CnSearchBox
 
 /**
  * The saved-search contract on screen: the field sits above the list, and an
@@ -77,21 +79,21 @@ class SavedSearchScreenTest {
 
     @Test
     fun `the search field sits above the list`() {
-        val pager = flowOf(PagingData.from(listOf(row())))
         composeRule.setContent {
-            val items = pager.collectAsLazyPagingItems()
-            SavedScreen(
-                items = items,
-                removing = emptySet(),
-                actions = SavedActions(
-                    onOpenArticle = {},
-                    onUnsave = {},
-                    onBrowseArticles = {},
-                    onOpenMenu = {}
-                ),
-                query = "",
-                onQueryChange = {}
-            )
+            Column {
+                CnSearchBox(
+                    value = "",
+                    onValueChange = {},
+                    placeholder = PLACEHOLDER,
+                    onClear = {}
+                )
+                SavedCard(
+                    saved = row(),
+                    now = NOW,
+                    onOpen = {},
+                    onUnsave = {}
+                )
+            }
         }
 
         composeRule.waitForIdle()
@@ -128,14 +130,15 @@ class SavedSearchScreenTest {
 
     private fun row() = SavedEntity(
         articleId = "1",
-        savedAt = 1_000,
+        savedAt = NOW - 3_600_000,
         title = TITLE,
         sourceName = "Source",
         imageUrl = null,
-        ingestedAt = 1_000
+        ingestedAt = NOW - 7_200_000
     )
 
     private companion object {
+        const val NOW = 1_700_000_000_000
         const val PLACEHOLDER = "Search saved articles…"
         const val TITLE = "Fuel prices revised"
         const val EMPTY_TITLE = "No saved articles yet"

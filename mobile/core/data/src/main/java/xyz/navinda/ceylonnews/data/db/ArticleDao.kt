@@ -16,8 +16,26 @@ import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface ArticleDao {
-    @Query("SELECT * FROM articles ORDER BY ingested_at DESC, id DESC")
+    @Query("SELECT * FROM articles ORDER BY sort_at DESC, id DESC")
     fun feed(): Flow<List<ArticleEntity>>
+
+    @Query(
+        """
+        SELECT source_id, language, published_raw, time_status, time_source
+        FROM articles
+        WHERE published_raw IS NOT NULL AND time_status IN ('missing', 'low')
+        ORDER BY row_updated_at DESC
+        LIMIT 10
+        """
+    )
+    suspend fun timestampDiagnostics(): List<TimestampDiagnostic>
+
+    @Query(
+        "SELECT source_id, language, state AS outcome, COUNT(*) AS total " +
+            "FROM articles GROUP BY source_id, language, state " +
+            "ORDER BY source_id, language, state"
+    )
+    suspend fun extractionDiagnostics(): List<ExtractionDiagnosticCount>
 
     @Query(
         """
@@ -26,7 +44,8 @@ interface ArticleDao {
         WHERE language = :language
           AND (:allSources = 1 OR source_id IN (:sourceIds))
           AND (:hideRead = 0 OR NOT EXISTS(SELECT 1 FROM read_history h WHERE h.article_id = a.id))
-        ORDER BY ingested_at DESC, id DESC
+          AND a.state != 'rejected'
+        ORDER BY sort_at DESC, id DESC
         """
     )
     fun feedPaging(
@@ -40,8 +59,40 @@ interface ArticleDao {
     suspend fun byId(id: String): ArticleEntity?
 
     /** The newest cached articles for the headlines widget. */
-    @Query("SELECT * FROM articles ORDER BY ingested_at DESC, id DESC LIMIT :limit")
+    @Query(
+        "SELECT * FROM articles " +
+            "WHERE NOT (discovered_via = 'archive' AND published_at IS NULL) " +
+            "ORDER BY sort_at DESC, id DESC LIMIT :limit"
+    )
     suspend fun latest(limit: Int): List<ArticleEntity>
+
+    @Query(
+        """
+        SELECT a.* FROM articles a
+        LEFT JOIN article_content c ON c.article_id = a.id
+        WHERE a.language = :language AND c.article_id IS NULL AND a.state != 'rejected'
+          AND a.discovered_via != 'archive'
+        ORDER BY a.sort_at DESC, a.id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun needingContent(language: String, limit: Int): List<ArticleEntity>
+
+    @Query(
+        """
+        SELECT * FROM articles
+        WHERE id != :articleId AND (:language IS NULL OR language = :language)
+        ORDER BY CASE WHEN source_id = :sourceId THEN 0 ELSE 1 END,
+          sort_at DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun related(
+        articleId: String,
+        sourceId: String,
+        language: String?,
+        limit: Int
+    ): List<ArticleEntity>
 
     @Query("SELECT * FROM articles WHERE id = :id")
     fun observeById(id: String): Flow<ArticleEntity?>
@@ -64,6 +115,27 @@ interface ArticleDao {
 
     @Query("UPDATE articles SET content_fetched_at = :fetchedAt WHERE id = :id")
     suspend fun markContentFetched(id: String, fetchedAt: Long)
+
+    @Query(
+        """
+        UPDATE articles SET claim_owner = :owner, claim_until = :until
+        WHERE id = :id AND (claim_until IS NULL OR claim_until <= :now OR claim_owner = :owner)
+        """
+    )
+    suspend fun claimArticle(id: String, owner: String, now: Long, until: Long): Int
+
+    @Query(
+        "UPDATE articles SET claim_owner = NULL, claim_until = NULL " +
+            "WHERE id = :id AND claim_owner = :owner"
+    )
+    suspend fun releaseArticle(id: String, owner: String): Int
+
+    @Query(
+        "DELETE FROM articles WHERE id = :id " +
+            "AND id NOT IN (SELECT article_id FROM saved_articles) " +
+            "AND id NOT IN (SELECT article_id FROM read_history)"
+    )
+    suspend fun deleteRejected(id: String): Int
 
     @Query("DELETE FROM articles")
     suspend fun deleteAll(): Int
@@ -97,4 +169,106 @@ interface ArticleDao {
         """
     )
     suspend fun prune(cutoff: Long, keep: Int): Int
+
+    @Query("SELECT DISTINCT language FROM articles ORDER BY language")
+    suspend fun languagesWithArticles(): List<String>
+
+    /** Keeps the newest unprotected summaries for one language and removes old rows. */
+    @Query(
+        """
+        DELETE FROM articles
+        WHERE language = :language
+          AND id NOT IN (SELECT article_id FROM saved_articles)
+          AND id NOT IN (SELECT article_id FROM read_history)
+          AND (
+            first_seen_at < :cutoff OR id IN (
+              SELECT id FROM articles
+              WHERE language = :language
+                AND id NOT IN (SELECT article_id FROM saved_articles)
+                AND id NOT IN (SELECT article_id FROM read_history)
+              ORDER BY sort_at DESC, id DESC
+              LIMIT -1 OFFSET :keepPerLanguage
+            )
+          )
+        """
+    )
+    suspend fun pruneUnprotected(language: String, cutoff: Long, keepPerLanguage: Int): Int
+
+    /**
+     * Keeps the newest unprotected summaries per source and removes the rest.
+     * Busy publishers cannot crowd the quieter ones out of the retained window.
+     */
+    @Query(
+        """
+        DELETE FROM articles
+        WHERE language = :language
+          AND id NOT IN (SELECT article_id FROM saved_articles)
+          AND id NOT IN (SELECT article_id FROM read_history)
+          AND id IN (
+            SELECT id FROM (
+              SELECT id,
+                ROW_NUMBER() OVER (
+                  PARTITION BY source_id ORDER BY sort_at DESC, id DESC
+                ) AS position,
+                sort_at
+              FROM articles
+              WHERE language = :language
+                AND id NOT IN (SELECT article_id FROM saved_articles)
+                AND id NOT IN (SELECT article_id FROM read_history)
+            )
+            WHERE position > :keepPerSource OR sort_at < :cutoff
+          )
+        """
+    )
+    suspend fun pruneUnprotectedPerSource(
+        language: String,
+        cutoff: Long,
+        keepPerSource: Int
+    ): Int
+
+    @Query("UPDATE articles SET body_requested = 1 WHERE id = :id")
+    suspend fun markBodyRequested(id: String)
+
+    /**
+     * Removes the oldest unprotected archive summaries. It is the fallback when
+     * the database grows past the cloud-backup ceiling, and it never touches a
+     * saved row, a read row or a live-feed row.
+     */
+    @Query(
+        """
+        DELETE FROM articles
+        WHERE id IN (
+          SELECT id FROM articles
+          WHERE discovered_via = 'archive'
+            AND id NOT IN (SELECT article_id FROM saved_articles)
+            AND id NOT IN (SELECT article_id FROM read_history)
+          ORDER BY sort_at ASC, id ASC
+          LIMIT :limit
+        )
+        """
+    )
+    suspend fun deleteOldestArchive(limit: Int): Int
+
+    @Query(
+        "SELECT MIN(sort_at) FROM articles " +
+            "WHERE source_id = :sourceId AND language = :language AND state != 'rejected'"
+    )
+    suspend fun oldestSortAt(sourceId: String, language: String): Long?
+
+    @Query(
+        "SELECT MAX(sort_at) FROM articles " +
+            "WHERE source_id = :sourceId AND language = :language AND state != 'rejected'"
+    )
+    suspend fun newestSortAt(sourceId: String, language: String): Long?
+
+    /** Removes expired unprotected summaries during a hard-storage recovery. */
+    @Query(
+        """
+        DELETE FROM articles
+        WHERE first_seen_at < :cutoff
+          AND id NOT IN (SELECT article_id FROM saved_articles)
+          AND id NOT IN (SELECT article_id FROM read_history)
+        """
+    )
+    suspend fun pruneUnprotectedBefore(cutoff: Long): Int
 }

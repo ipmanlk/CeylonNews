@@ -4,7 +4,10 @@ import androidx.paging.PagingSource
 import androidx.room3.withWriteTransaction
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
+import xyz.navinda.ceylonnews.data.cache.NoopSavedImageStore
+import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.HistoryTitle
 import xyz.navinda.ceylonnews.data.db.ResumeEntry
@@ -22,8 +25,12 @@ import xyz.navinda.ceylonnews.data.time.Clock
 @Singleton
 class LibraryRepository @Inject constructor(
     private val database: CnDatabase,
-    private val clock: Clock
+    private val clock: Clock,
+    private val savedImages: SavedImageStore
 ) {
+    constructor(database: CnDatabase, clock: Clock) :
+        this(database, clock, NoopSavedImageStore)
+
     fun isSaved(articleId: String): Flow<Boolean> = database.libraryDao().observeIsSaved(articleId)
 
     /** Saved rows in the reader's chosen order, optionally inside one folder. */
@@ -65,18 +72,42 @@ class LibraryRepository @Inject constructor(
     fun observeHistoryTitles(): Flow<List<HistoryTitle>> =
         database.libraryDao().observeHistoryTitles()
 
-    suspend fun save(article: ArticleEntity) = database.libraryDao().save(
-        SavedEntity(
-            articleId = article.id,
-            savedAt = clock.nowMillis(),
-            title = article.title,
-            sourceName = article.sourceName,
-            imageUrl = article.imageUrl,
-            ingestedAt = article.ingestedAt
+    suspend fun save(article: ArticleEntity) {
+        val imageUrl = article.imageUrl?.let { url ->
+            try {
+                savedImages.pin(article.id, url, article.imageReferer) ?: url
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                url
+            }
+        }
+        database.libraryDao().save(
+            SavedEntity(
+                articleId = article.id,
+                savedAt = clock.nowMillis(),
+                title = article.title,
+                sourceName = article.sourceName,
+                imageUrl = imageUrl,
+                ingestedAt = article.ingestedAt,
+                imageReferer = article.imageReferer,
+                publishedAt = article.publishedAt,
+                timePrecision = article.timePrecision,
+                timeConfidence = article.timeConfidence,
+                timeSource = article.timeSource,
+                timeKind = article.timeKind,
+                timeStatus = article.timeStatus,
+                publishedRaw = article.publishedRaw,
+                publishedZone = article.publishedZone,
+                updatedAt = article.updatedAt
+            )
         )
-    )
+    }
 
-    suspend fun unsave(articleId: String) = database.libraryDao().unsave(articleId)
+    suspend fun unsave(articleId: String) {
+        database.libraryDao().unsave(articleId)
+        savedImages.unpin(articleId)
+    }
 
     /** Whether the article has a read-history entry. */
     suspend fun isRead(articleId: String): Boolean = database.libraryDao().isRead(articleId)
@@ -84,13 +115,9 @@ class LibraryRepository @Inject constructor(
     /** Deletes the read-history entry, so the article reads as unread again. */
     suspend fun forgetRead(articleId: String) = database.libraryDao().forgetRead(articleId)
 
-    /** Records a read and keeps only the newest entries in one transaction. */
-    suspend fun recordRead(articleId: String) {
-        database.withWriteTransaction {
-            database.libraryDao().recordRead(HistoryEntity(articleId, clock.nowMillis()))
-            database.libraryDao().trimHistory(HISTORY_MAX)
-        }
-    }
+    /** Records a read without removing older history entries. */
+    suspend fun recordRead(articleId: String) =
+        database.libraryDao().recordRead(HistoryEntity(articleId, clock.nowMillis()))
 
     /** Removes one history entry; the article row and any saved copy stay. */
     suspend fun removeFromHistory(articleId: String) =
@@ -108,13 +135,4 @@ class LibraryRepository @Inject constructor(
 
     /** The newest unfinished article for the resume card, if there is one. */
     fun observeResume(): Flow<ResumeEntry?> = database.libraryDao().observeResume()
-
-    companion object {
-        /**
-         * The history cap. A row is an id plus a timestamp (about 60 bytes, so
-         * 200 rows cost about 12 KB); bodies are never pinned by history, so a
-         * longer history costs no body storage.
-         */
-        const val HISTORY_MAX = 200
-    }
 }

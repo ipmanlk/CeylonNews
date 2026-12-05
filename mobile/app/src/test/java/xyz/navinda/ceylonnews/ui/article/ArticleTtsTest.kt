@@ -2,11 +2,13 @@ package xyz.navinda.ceylonnews.ui.article
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -55,9 +57,7 @@ class ArticleTtsTest {
 
         backend.readiness.value = EngineReadiness.Ready
 
-        withTimeout(5_000) {
-            tts.spokenCodes.first { it == setOf("si", "en") }
-        }
+        awaitSpokenCodes(tts) { it == setOf("si", "en") }
     }
 
     @Test
@@ -65,11 +65,11 @@ class ArticleTtsTest {
         val backend = FakeSpeechBackend()
         backend.readiness.value = EngineReadiness.Ready
         val tts = ArticleTts(backend)
-        withTimeout(5_000) { tts.spokenCodes.first { it.isNotEmpty() } }
+        awaitSpokenCodes(tts) { it.isNotEmpty() }
 
         backend.readiness.value = EngineReadiness.Failed
 
-        withTimeout(5_000) { tts.spokenCodes.first { it.isEmpty() } }
+        awaitSpokenCodes(tts) { it.isEmpty() }
     }
 
     @Test
@@ -202,5 +202,14 @@ class ArticleTtsTest {
         tts.stopSession("b")
 
         assertEquals(ListenState.Idle, tts.listenState.value)
+    }
+
+    private suspend fun awaitSpokenCodes(
+        tts: ArticleTts,
+        predicate: (Set<String>) -> Boolean
+    ) {
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) { tts.spokenCodes.first(predicate) }
+        }
     }
 }

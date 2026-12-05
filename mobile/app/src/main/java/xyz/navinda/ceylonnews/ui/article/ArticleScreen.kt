@@ -66,11 +66,12 @@ data class ArticleActions(
 @Composable
 fun ArticleRoute(
     id: String,
+    url: String? = null,
     onOpenArticle: (String) -> Unit,
     onBack: () -> Unit,
     viewModel: ArticleViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(id) { viewModel.load(id) }
+    LaunchedEffect(id, url) { viewModel.load(id, url) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val startFraction by viewModel.startScroll.collectAsStateWithLifecycle(initialValue = null)
     val platform = LocalPlatformActions.current
@@ -136,9 +137,9 @@ fun ArticleRoute(
         ArticleScreen(
             state = state,
             actions = actions,
-            articleId = id,
+            articleId = state.article?.id ?: id,
             startFraction = startFraction,
-            onProgress = { viewModel.saveScroll(id, it) },
+            onProgress = { viewModel.saveScroll(state.article?.id ?: id, it) },
             showListen = canListen,
             listenState = listenState,
             onListenPlay = {

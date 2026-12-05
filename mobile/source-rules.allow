@@ -1,8 +1,5 @@
-# Source-rule scanner allowlist. Each non-comment line is a path substring that a
-# violation may be ignored for, followed by a human-readable reason after "#".
-# An entry without a reason fails the scanner itself.
-#
-# Example:
-#   api/legacy/foo.go  # the crawler identity string legitimately contains a version tag
-mobile/app/src/main/java/xyz/navinda/ceylonnews/ui/article/ProviderEmbedPlayer.kt  # Facebook and Vimeo embeds have no native Android player, so their official IFrame page renders in a WebView
-
+# Source-rule scanner exceptions. Each entry needs a reason after #.
+mobile/app/src/main/java/xyz/navinda/ceylonnews/ui/article/ProviderEmbedPlayer.kt  # Facebook and Vimeo embeds use their official IFrame pages
+mobile/app/build.gradle.kts  # The app declares AndroidX WebKit for source rendering
+mobile/app/src/main/java/xyz/navinda/ceylonnews/platform/browser/BrowserRenderSession.kt  # This activity-hosted renderer is the only extraction path that uses WebView
+mobile/app/src/main/java/xyz/navinda/ceylonnews/platform/browser/BrowserResourcePolicy.kt  # Resource request classification belongs to the renderer

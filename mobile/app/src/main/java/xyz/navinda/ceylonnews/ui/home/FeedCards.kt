@@ -44,8 +44,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnMotion
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
-import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.readMinutes
+import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 /** The horizontal source filter. "All" is active while nothing is selected. */
 @Composable
@@ -101,7 +102,7 @@ fun FeedCard(
     cardBottomPadding: Dp = 32.dp
 ) {
     val article = item.article
-    val recency = Formatters.relativeTime(article.ingestedAt, now)
+    val recency = articleTimeLabel(article.timeDisplay(), now)
     val minutes = readMinutes(article.language, article.wordCount, article.excerpt)
     val readTime = minutes?.let {
         pluralStringResource(R.plurals.read_time_minutes, it, it)
@@ -121,7 +122,8 @@ fun FeedCard(
                         article.imageUrl,
                         null,
                         Modifier.fillMaxSize(),
-                        placeholderCaption = ""
+                        placeholderCaption = "",
+                        referer = article.imageReferer
                     )
                 },
                 onClick = onClick,
@@ -142,7 +144,14 @@ fun FeedCard(
                 source = article.sourceName,
                 meta = recency,
                 metaSecondary = readTime,
-                image = { ArticleImage(article.imageUrl, null, Modifier.fillMaxSize()) },
+                image = {
+                    ArticleImage(
+                        article.imageUrl,
+                        null,
+                        Modifier.fillMaxSize(),
+                        referer = article.imageReferer
+                    )
+                },
                 onClick = onClick,
                 modifier = cardModifier.padding(bottom = CnSpacing.lg),
                 excerpt = article.excerpt,
@@ -159,7 +168,14 @@ fun FeedCard(
             CardRecipe.Compact -> CnCardCompact(
                 title = article.title,
                 meta = "${article.sourceName} • $meta",
-                image = { ArticleImage(article.imageUrl, null, Modifier.fillMaxSize()) },
+                image = {
+                    ArticleImage(
+                        article.imageUrl,
+                        null,
+                        Modifier.fillMaxSize(),
+                        referer = article.imageReferer
+                    )
+                },
                 onClick = onClick,
                 modifier = cardModifier.padding(bottom = CnSpacing.lg),
                 isRead = item.isRead,
@@ -192,27 +208,31 @@ private fun FeedEntrance(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    var entered by rememberSaveable { mutableStateOf(false) }
-    val settled = entered || FeedEntranceSession.finished
-    val progress = remember { Animatable(if (settled) 1f else 0f) }
+    var entered by rememberSaveable { mutableStateOf(FeedEntranceSession.finished) }
+    val progress = remember { Animatable(if (entered) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (settled) return@LaunchedEffect
+        if (entered) return@LaunchedEffect
+        // Cards composed after the first frame of the entrance settle
+        // immediately; only the cards already on screen run the stagger.
+        FeedEntranceSession.finish()
         delay(staggerDelay(index).toLong())
         progress.animateTo(
             targetValue = 1f,
             animationSpec = CnMotion.enterTween(CnMotion.feedEnterMs)
         )
         entered = true
-        FeedEntranceSession.finish()
     }
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                alpha = progress.value
-                translationY = (1f - progress.value) * CnMotion.feedEnterRiseDp * density
-            }
-    ) {
+    // The layer exists only while the entrance animates; a settled card draws
+    // straight into its parent instead of compositing through a render node.
+    val entrance = if (entered) {
+        Modifier
+    } else {
+        Modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * CnMotion.feedEnterRiseDp * density
+        }
+    }
+    Box(modifier = modifier.fillMaxWidth().then(entrance)) {
         content()
     }
 }
@@ -225,9 +245,9 @@ private fun staggerDelay(index: Int): Int = when (index) {
 }
 
 /**
- * The session gate for the feed entrance. The first card to finish settles
- * every later card, so paging loads and tab switches never replay the
- * entrance.
+ * The session gate for the feed entrance. The first card to start settles
+ * every card composed later, so paging loads, tab switches and cards scrolled
+ * into view during the entrance never replay it.
  */
 internal object FeedEntranceSession {
     var finished: Boolean = false

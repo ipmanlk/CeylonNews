@@ -39,6 +39,13 @@ class NetworkMonitor @Inject constructor(@ApplicationContext private val context
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
+    /** True when the active connection is metered, so settings can gate it. */
+    fun isMetered(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
     private fun ConnectivityManager.hasValidatedNetwork(): Boolean {
         val network = activeNetwork ?: return false
         val capabilities = getNetworkCapabilities(network) ?: return false

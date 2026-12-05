@@ -1,0 +1,177 @@
+{
+    "id": "mawrata",
+    "name": "Mawrata",
+    "revision": 2,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://mawratanews.lk/feed/",
+                "browser": false,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": ".entry-content",
+                    "prune_selector": ".entry-header, .jeg_sharelist, .jeg_share_top_container, .jeg_share_bottom_container, .sharedaddy, .jp-relatedposts, .jnews_prev_next_container, .jnews_related_post_container, .jeg_ad, .related, .social, .share, .comments, .comment, .newsletter, .advertisement",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [
+                    {
+                        "field": "title",
+                        "pattern": "[\\s\\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\\s\\x{00a0}]*&[\\s\\x{00a0}]*(?:VIDEO|PHOTOS))?[\\s\\x{00a0}]+)?(?:I[\\s\\x{00a0}]+)?Sri[\\s\\x{00a0}]+Lanka[\\s\\x{00a0}]+Latest[\\s\\x{00a0}]+News[\\s\\x{00a0}]*$",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "(?is)(?:<p[^>]*>\\s*)?The post\\b.*?\\bappeared\\s+first\\s+on\\b.*?(?:</p>|$)",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "(?i)\\s*Sri Lanka Latest News\\s*",
+                        "replacement": " ",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "\\{\\{[^{}]*\\}\\}",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    }
+                ],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "archive": {
+                "type": "feed-page",
+                "transport": "http",
+                "url": "https://mawratanews.lk/feed/",
+                "param": "paged",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        },
+        {
+            "language": "si",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://sinhala.mawratanews.lk/feed/",
+                "browser": false,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": ".entry-content",
+                    "prune_selector": ".entry-header, .jeg_sharelist, .jeg_share_top_container, .jeg_share_bottom_container, .sharedaddy, .jp-relatedposts, .jnews_prev_next_container, .jnews_related_post_container, .jeg_ad, .related, .social, .share, .comments, .comment, .newsletter, .advertisement",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [
+                    {
+                        "field": "title",
+                        "pattern": "[\\s\\x{00a0}]*(?:(?:VIDEO|PHOTOS)(?:[\\s\\x{00a0}]*&[\\s\\x{00a0}]*(?:VIDEO|PHOTOS))?[\\s\\x{00a0}]+)?(?:I[\\s\\x{00a0}]+)?Sri[\\s\\x{00a0}]+Lanka[\\s\\x{00a0}]+Latest[\\s\\x{00a0}]+News[\\s\\x{00a0}]*$",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "(?is)(?:<p[^>]*>\\s*)?The post\\b.*?\\bappeared\\s+first\\s+on\\b.*?(?:</p>|$)",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "(?i)\\s*Sri Lanka Latest News\\s*",
+                        "replacement": " ",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "\\{\\{[^{}]*\\}\\}",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    }
+                ],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "archive": {
+                "type": "feed-page",
+                "transport": "http",
+                "url": "https://sinhala.mawratanews.lk/feed/",
+                "param": "paged",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}

@@ -39,7 +39,8 @@ fun ArticleBody(
     bodyStyle: TextStyle,
     language: String?,
     modifier: Modifier = Modifier,
-    onImageClick: (ContentBlock.Image) -> Unit = {}
+    onImageClick: (ContentBlock.Image) -> Unit = {},
+    imageReferer: String? = null
 ) {
     val proseStyle = bodyStyle.justified(language)
     Column(modifier = modifier.fillMaxWidth()) {
@@ -48,7 +49,8 @@ fun ArticleBody(
                 block = block,
                 bodyStyle = bodyStyle,
                 proseStyle = proseStyle,
-                onImageClick = onImageClick
+                onImageClick = onImageClick,
+                imageReferer = imageReferer
             )
         }
     }
@@ -59,7 +61,8 @@ internal fun ArticleBlock(
     block: ContentBlock,
     bodyStyle: TextStyle,
     proseStyle: TextStyle,
-    onImageClick: (ContentBlock.Image) -> Unit = {}
+    onImageClick: (ContentBlock.Image) -> Unit = {},
+    imageReferer: String? = null
 ) {
     when (block) {
         is ContentBlock.Paragraph ->
@@ -75,9 +78,21 @@ internal fun ArticleBlock(
                 .padding(top = 28.dp, bottom = 16.dp)
         )
 
-        is ContentBlock.ListBlock -> ListBlock(block, bodyStyle, proseStyle, onImageClick)
+        is ContentBlock.ListBlock -> ListBlock(
+            block,
+            bodyStyle,
+            proseStyle,
+            onImageClick,
+            imageReferer
+        )
 
-        is ContentBlock.Quote -> QuoteBlock(block, bodyStyle, proseStyle, onImageClick)
+        is ContentBlock.Quote -> QuoteBlock(
+            block,
+            bodyStyle,
+            proseStyle,
+            onImageClick,
+            imageReferer
+        )
 
         is ContentBlock.Divider -> Box(
             modifier = Modifier
@@ -87,7 +102,7 @@ internal fun ArticleBlock(
                 .background(LocalCnColors.current.border)
         )
 
-        is ContentBlock.Image -> ArticleImageBlock(block, bodyStyle, onImageClick)
+        is ContentBlock.Image -> ArticleImageBlock(block, bodyStyle, onImageClick, imageReferer)
 
         is ContentBlock.Table -> ArticleTableBlock(block, bodyStyle)
 
@@ -119,7 +134,8 @@ private fun ListBlock(
     block: ContentBlock.ListBlock,
     bodyStyle: TextStyle,
     proseStyle: TextStyle,
-    onImageClick: (ContentBlock.Image) -> Unit = {}
+    onImageClick: (ContentBlock.Image) -> Unit = {},
+    imageReferer: String? = null
 ) {
     val palette = LocalCnColors.current
     Column(
@@ -141,7 +157,7 @@ private fun ListBlock(
                         if (child is ContentBlock.Paragraph) {
                             ParagraphBlock(child.spans, proseStyle, bottomMargin = 0.dp)
                         } else {
-                            ArticleBlock(child, bodyStyle, proseStyle, onImageClick)
+                            ArticleBlock(child, bodyStyle, proseStyle, onImageClick, imageReferer)
                         }
                     }
                 }
@@ -155,7 +171,8 @@ private fun QuoteBlock(
     block: ContentBlock.Quote,
     bodyStyle: TextStyle,
     proseStyle: TextStyle,
-    onImageClick: (ContentBlock.Image) -> Unit = {}
+    onImageClick: (ContentBlock.Image) -> Unit = {},
+    imageReferer: String? = null
 ) {
     val palette = LocalCnColors.current
     Row(
@@ -179,7 +196,8 @@ private fun QuoteBlock(
                         child,
                         bodyStyle.copy(fontStyle = FontStyle.Italic),
                         proseStyle.copy(fontStyle = FontStyle.Italic),
-                        onImageClick
+                        onImageClick,
+                        imageReferer
                     )
                 }
             }

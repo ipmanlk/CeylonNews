@@ -9,52 +9,34 @@ import kotlinx.coroutines.flow.Flow
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.network.CeylonNewsApi
-import xyz.navinda.ceylonnews.data.paging.FeedRemoteMediator
-import xyz.navinda.ceylonnews.data.paging.ListKey
-import xyz.navinda.ceylonnews.data.time.Clock
 
-/**
- * The home feed. It returns cached rows from Room and lets the mediator fetch
- * new pages; a different filter set builds a different list with its own cursor
- * bookkeeping.
- */
+/** Returns cached rows from Room for the selected local feed filters. */
 @Singleton
-class FeedRepository @Inject constructor(
-    private val api: CeylonNewsApi,
-    private val database: CnDatabase,
-    private val clock: Clock
-) {
+class FeedRepository @Inject constructor(private val database: CnDatabase) {
     private companion object {
-        const val PAGE_SIZE = 10
-        const val PREFETCH_DISTANCE = 3
+        const val PAGE_SIZE = 30
+        const val PREFETCH_DISTANCE = 10
     }
 
-    @OptIn(androidx.paging.ExperimentalPagingApi::class)
     fun pagingData(
         language: Language,
-        sourceIds: Set<String>,
+        sourceIds: Set<String>?,
         hideRead: Boolean
     ): Flow<PagingData<FeedItem>> {
-        val listKey = ListKey.feed(language.code, sourceIds)
         val config = PagingConfig(
             pageSize = PAGE_SIZE,
             prefetchDistance = PREFETCH_DISTANCE,
+            // A local feed query is cheap, so the first load covers two pages.
+            // The reader then scrolls through a stable list instead of meeting
+            // a page boundary while the first screens are still settling.
+            initialLoadSize = PAGE_SIZE * 2,
             enablePlaceholders = false
         )
-        val mediator = FeedRemoteMediator(
-            api = api,
-            database = database,
-            clock = clock,
-            listKey = listKey,
-            language = language.code,
-            sourceIds = sourceIds.toList()
-        )
-        return Pager(config, remoteMediator = mediator) {
+        return Pager(config) {
             database.articleDao().feedPaging(
                 language = language.code,
-                sourceIds = sourceIds.toList(),
-                allSources = if (sourceIds.isEmpty()) 1 else 0,
+                sourceIds = sourceIds?.toList() ?: emptyList(),
+                allSources = if (sourceIds == null) 1 else 0,
                 hideRead = if (hideRead) 1 else 0
             )
         }.flow

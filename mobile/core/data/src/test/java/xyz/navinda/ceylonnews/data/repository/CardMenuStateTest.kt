@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.data.repository
 
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
@@ -33,7 +33,7 @@ class CardMenuStateTest {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             CnDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver()).build()
+        ).setDriver(BundledSQLiteDriver()).build()
         library = LibraryRepository(database, Clock { 1_000L })
     }
 

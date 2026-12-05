@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.nav
 
 import android.net.Uri
+import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
 
 /** The intent data URI scheme shortcuts and deep links share. */
 const val SHORTCUT_SCHEME = "ceylonnews"
@@ -10,17 +11,25 @@ sealed interface DeepLink {
     data class Tab(val route: TopLevelRoute) : DeepLink
 
     data class Article(val id: String) : DeepLink
+
+    data class ArticleUrl(val url: String) : DeepLink
 }
 
 /**
  * Reads a deep link off its data URI. Articles travel as
- * `ceylonnews://article/<id>`; anything else with the scheme resolves to its
+ * `ceylonnews://article?url=<publisher-url>`; the older
+ * `ceylonnews://article/<id>` form remains supported. Anything else with the scheme resolves to its
  * tab, and anything without the scheme (or without an id) resolves to nothing
  * so the app opens as normal.
  */
 fun parseDeepLink(data: Uri?): DeepLink? {
     if (data?.scheme != SHORTCUT_SCHEME) return null
     if (data.host == "article") {
+        data.getQueryParameter("url")?.let { rawUrl ->
+            val canonical = UrlRules.canonicalize(rawUrl)
+                ?.takeIf { it.startsWith("https://") }
+            if (canonical != null) return DeepLink.ArticleUrl(canonical)
+        }
         return data.pathSegments.firstOrNull()
             ?.takeIf { it.isNotBlank() }
             ?.let(DeepLink::Article)

@@ -101,5 +101,12 @@ data class ArticleSummary(
     val excerpt: String?,
     val imageUrl: String?,
     val imageWidth: Int?,
-    val imageHeight: Int?
+    val imageHeight: Int?,
+    val imageReferer: String? = null,
+    val publishedAtMillis: Long? = null,
+    val updatedAtMillis: Long? = null,
+    val timePrecision: String = "day",
+    val timeConfidence: Int = 0,
+    val timeKind: String = "added",
+    val timeStatus: String = "missing"
 )

@@ -91,6 +91,7 @@ class NavigationState internal constructor(
         when (link) {
             is DeepLink.Tab -> select(link.route)
             is DeepLink.Article -> push(Article(link.id))
+            is DeepLink.ArticleUrl -> push(Article(id = "", url = link.url))
         }
     }
 

@@ -1,0 +1,72 @@
+{
+    "id": "the-morning",
+    "name": "The Morning",
+    "revision": 2,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.themorning.lk/categories/news",
+                "browser": true,
+                "link_selectors": [
+                    "a"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "/articles/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "prepend",
+                        "value": "https://www.themorning.lk",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "if_relative"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "allow_xhr": [
+                    "firestore.googleapis.com"
+                ],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "themorning.lk",
+            "archive": {
+                "type": "none",
+                "reason": "publisher blocks REST; browser rendering only"
+            }
+        }
+    ]
+}

@@ -1,17 +1,16 @@
 package xyz.navinda.ceylonnews.ui.settings
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.flowOf
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,28 +63,43 @@ class HideReadSettingsTest {
 
         composeRule.onNodeWithText("Hide read", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
-        composeRule.onNode(
-            SemanticsMatcher("a switch role") {
-                runCatching { it.config[SemanticsProperties.Role] }.getOrNull() == Role.Switch &&
-                    runCatching {
-                        it.config[SemanticsProperties.ToggleableState]
-                    }.getOrNull() == ToggleableState.On
-            },
-            useUnmergedTree = true
-        ).assertIsOn()
+        composeRule.onNodeWithText("Hide read articles").assertIsOn()
+    }
+
+    @Test
+    fun `settings can share diagnostics`() {
+        var shared = false
+        composeRule.setContent {
+            CnTheme(darkTheme = false) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalFeedback provides FeedbackController()
+                ) {
+                    SettingsScreen(
+                        state = SettingsUiState(),
+                        actions = settingsActions(onShareDiagnostics = { shared = true })
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Share diagnostics")
+            .performSemanticsAction(SemanticsActions.OnClick) { click -> click() }
+
+        composeRule.runOnIdle { assertTrue(shared) }
     }
 
     private fun homeActions() = HomeActions(
         onToggleSource = {},
         onClearSources = {},
-        onRefreshSources = {},
+        onRefreshFeed = {},
+        onLoadOlder = {},
         onOpenArticle = {},
         onSetHideRead = {},
         onOpenMenu = {},
         onOpenSource = { _, _ -> }
     )
 
-    private fun settingsActions() = SettingsActions(
+    private fun settingsActions(onShareDiagnostics: () -> Unit = {}) = SettingsActions(
         onThemeChange = {},
         onLanguageChange = {},
         onCustomFontChange = {},
@@ -93,6 +107,11 @@ class HideReadSettingsTest {
         onDensityChange = {},
         onHideReadChange = {},
         onClearCache = {},
+        onRefreshIntervalChange = {},
+        onMobileDataChange = {},
+        onCheckSourceUpdates = {},
+        onResetSourceList = {},
+        onShareDiagnostics = onShareDiagnostics,
         onReset = {},
         onOpenSaved = {},
         onOpenHistory = {},

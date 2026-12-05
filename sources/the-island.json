@@ -1,0 +1,58 @@
+{
+    "id": "the-island",
+    "name": "The Island",
+    "revision": 2,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://island.lk/feed/",
+                "browser": false,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": "#mvp-content-main",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "island.lk",
+            "archive": {
+                "type": "wordpress-rest",
+                "transport": "http",
+                "url": "https://island.lk/wp-json/wp/v2/posts",
+                "page_size": 50,
+                "fields": "date_gmt,link,title,excerpt",
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}

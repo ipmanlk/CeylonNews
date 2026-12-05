@@ -73,7 +73,7 @@ internal fun FeaturedCarousel(
         items.size
     )
 
-    LaunchedEffect(lifecycle, pagerState, items) {
+    LaunchedEffect(lifecycle, pagerState, items.size) {
         if (items.size < 2) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             snapshotFlow { pagerState.currentPage to pagerState.isScrollInProgress }
@@ -102,10 +102,9 @@ internal fun FeaturedCarousel(
                     .height(featuredPagerHeight(maxWidth))
                     .semantics { contentDescription = pageLabel }
                     .testTag("featuredPager"),
-                beyondViewportPageCount = 1,
-                // The list swaps while the pager still holds a page past the
-                // new count, so both reads tolerate the missing index for the
-                // frame until the state catches up.
+                // The pages are full hero cards with images, so only the page
+                // on screen is composed; the pager builds the next one as the
+                // gesture starts instead of paying for it on every feed frame.
                 key = { index -> items.getOrNull(index)?.article?.id ?: "featured-page-$index" }
             ) { page ->
                 val item = items.getOrNull(page) ?: return@HorizontalPager

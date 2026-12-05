@@ -111,4 +111,15 @@ class NewStoriesTrackerTest {
         imageHeight = null,
         fetchedAt = 1_700_000_000_000
     )
+
+    private fun NewStoriesTracker.onSnapshot(
+        items: List<ArticleEntity>,
+        firstVisibleIndex: Int
+    ) {
+        onSnapshot(
+            items.firstOrNull()?.id,
+            firstVisibleIndex,
+            indexOfId = { id -> items.indexOfFirst { it.id == id } }
+        )
+    }
 }

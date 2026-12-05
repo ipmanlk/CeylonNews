@@ -16,24 +16,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.navinda.ceylonnews.BuildConfig
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
-import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
 import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingsCard
@@ -45,60 +41,7 @@ import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
-import xyz.navinda.ceylonnews.ui.common.LocalFeedback
-import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
-import xyz.navinda.ceylonnews.ui.language.Languages
-
-/** Everything the settings screen can ask the app to do. */
-data class SettingsActions(
-    val onThemeChange: (ThemeChoice) -> Unit,
-    val onLanguageChange: (String) -> Unit,
-    val onCustomFontChange: (Boolean) -> Unit,
-    val onFontSizeChange: (ArticleFontSize) -> Unit,
-    val onDensityChange: (FeedDensity) -> Unit,
-    val onHideReadChange: (Boolean) -> Unit,
-    val onClearCache: (onResult: (Boolean) -> Unit) -> Unit,
-    val onReset: () -> Unit,
-    val onOpenSaved: () -> Unit,
-    val onOpenHistory: () -> Unit,
-    val onOpenLicenses: () -> Unit
-)
-
-@Composable
-fun SettingsRoute(
-    onOpenSaved: () -> Unit,
-    onOpenHistory: () -> Unit,
-    onOpenLicenses: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel()
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val feedback = LocalFeedback.current
-    val cacheCleared = stringResource(R.string.toast_cache_cleared)
-    val cacheFailed = stringResource(R.string.toast_cache_failed)
-    SettingsScreen(
-        state = state,
-        actions = SettingsActions(
-            onThemeChange = viewModel::setTheme,
-            onLanguageChange = viewModel::setLanguage,
-            onCustomFontChange = viewModel::setCustomFont,
-            onFontSizeChange = viewModel::setArticleFontSize,
-            onDensityChange = viewModel::setFeedDensity,
-            onHideReadChange = viewModel::setHideRead,
-            onClearCache = { onResult ->
-                viewModel.clearCache { cleared ->
-                    feedback.showToast(if (cleared) cacheCleared else cacheFailed)
-                    onResult(cleared)
-                }
-            },
-            onReset = viewModel::reset,
-            onOpenSaved = onOpenSaved,
-            onOpenHistory = onOpenHistory,
-            onOpenLicenses = onOpenLicenses
-        )
-    )
-}
 
 @Composable
 fun SettingsScreen(
@@ -180,11 +123,65 @@ fun SettingsScreen(
                         onClick = { dialog = SettingsDialog.Density }
                     )
                     CnSettingRow(
+                        label = stringResource(R.string.settings_refresh_interval),
+                        icon = PhosphorIcons.clockCounterClockwise,
+                        value = refreshIntervalName(state.refreshIntervalMinutes),
+                        showCaret = true,
+                        onClick = { dialog = SettingsDialog.RefreshInterval }
+                    )
+                    CnSettingRow(
                         label = stringResource(R.string.settings_hide_read),
                         icon = PhosphorIcons.newspaperClipping,
-                        showDivider = false,
                         toggleChecked = state.hideRead,
                         onToggleChange = actions.onHideReadChange
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_archive_autofill),
+                        icon = PhosphorIcons.clockCounterClockwise,
+                        toggleChecked = state.archiveAutoFill,
+                        onToggleChange = actions.onArchiveAutoFillChange
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_mobile_data),
+                        icon = PhosphorIcons.wifiSlash,
+                        showDivider = false,
+                        toggleChecked = state.allowMobileData,
+                        onToggleChange = actions.onMobileDataChange
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_source_status))
+                CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_source_status),
+                        value = pluralStringResource(
+                            R.plurals.settings_source_status_value,
+                            state.sourceCount,
+                            state.sourceCount,
+                            state.sourceBundleVersion
+                        )
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_check_source_updates),
+                        showCaret = true,
+                        onClick = {
+                            actions.onCheckSourceUpdates { _, _ -> }
+                        }
+                    )
+                    ArchiveFetchRow(onClick = { dialog = SettingsDialog.ArchiveSources })
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_reset_source_list),
+                        showCaret = true,
+                        onClick = {
+                            actions.onResetSourceList { }
+                        }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_share_diagnostics),
+                        showCaret = true,
+                        showDivider = false,
+                        onClick = actions.onShareDiagnostics
                     )
                 }
 
@@ -213,6 +210,23 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_cache_size),
                         icon = PhosphorIcons.hardDrive,
                         value = cacheValue(state.cache),
+                        showDivider = true
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_storage_articles),
+                        value = cacheBucket(state.cache) { it.articleBytes }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_storage_http),
+                        value = cacheBucket(state.cache) { it.httpBytes }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_storage_images),
+                        value = cacheBucket(state.cache) { it.imageBytes }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_storage_saved_images),
+                        value = cacheBucket(state.cache) { it.savedImageBytes },
                         showDivider = true
                     )
                     CnSettingRow(
@@ -335,6 +349,15 @@ fun SettingsScreen(
             onDismiss = { dialog = null }
         )
 
+        SettingsDialog.RefreshInterval -> RefreshIntervalDialog(
+            current = state.refreshIntervalMinutes,
+            onSelect = {
+                actions.onRefreshIntervalChange(it)
+                dialog = null
+            },
+            onDismiss = { dialog = null }
+        )
+
         SettingsDialog.ClearCache -> CnConfirmDialog(
             title = stringResource(R.string.settings_clear_cache),
             message = stringResource(R.string.settings_clear_cache_message),
@@ -357,6 +380,15 @@ fun SettingsScreen(
             onDismiss = { dialog = null }
         )
 
+        SettingsDialog.ArchiveSources -> ArchiveSourcesDialog(
+            sources = state.archiveSources,
+            onSelect = { sourceId ->
+                actions.onFetchOlder(sourceId)
+                dialog = null
+            },
+            onDismiss = { dialog = null }
+        )
+
         SettingsDialog.Contact -> ContactDialog(
             onWeb = { openLink(WEB_URL) },
             onMail = { openLink(MAIL_URL) },
@@ -365,30 +397,4 @@ fun SettingsScreen(
 
         null -> Unit
     }
-}
-
-/** Opens a link through the platform seam and toasts when nothing can handle it. */
-@Composable
-private fun rememberOpenLink(): (String) -> Unit {
-    val platform = LocalPlatformActions.current
-    val feedback = LocalFeedback.current
-    val noBrowser = stringResource(R.string.toast_no_browser)
-    return { url ->
-        if (!platform.links.open(url)) {
-            feedback.showToast(noBrowser)
-        }
-    }
-}
-
-@Composable
-private fun cacheValue(state: CacheSizeState): String = when (state) {
-    CacheSizeState.Loading -> stringResource(R.string.settings_calculating)
-    is CacheSizeState.Value -> Formatters.cacheSize(state.bytes)
-    CacheSizeState.Unavailable -> stringResource(R.string.settings_not_available)
-}
-
-@Composable
-private fun languageName(code: String): String {
-    val language = Language.fromCode(code).takeIf { it != Language.Unknown } ?: Language.En
-    return Languages.endonym(language)
 }

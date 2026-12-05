@@ -8,10 +8,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -27,6 +30,8 @@ import xyz.navinda.ceylonnews.data.settings.ThemeLaunchStore
 import xyz.navinda.ceylonnews.nav.DeepLink
 import xyz.navinda.ceylonnews.nav.parseDeepLink
 import xyz.navinda.ceylonnews.nav.tabForShortcut
+import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
+import xyz.navinda.ceylonnews.platform.browser.BrowserRendererHost
 import xyz.navinda.ceylonnews.ui.AppViewModel
 import xyz.navinda.ceylonnews.ui.CeylonNewsRoot
 
@@ -45,6 +50,12 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             SplashSettingsEntryPoint::class.java
         ).themeLaunchStore()
+    }
+    private val browserRenderSession: BrowserRenderSession by lazy {
+        EntryPointAccessors.fromApplication(
+            applicationContext,
+            SplashSettingsEntryPoint::class.java
+        ).browserRenderSession()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,13 +83,16 @@ class MainActivity : ComponentActivity() {
                 }
                 applyBarIconStyle(dark)
             }
-            CeylonNewsRoot(
-                state = state,
-                darkTheme = dark,
-                startTab = tabForShortcut(intent.data),
-                deepLink = pendingLink,
-                onConsumeDeepLink = { pendingLink = null }
-            )
+            Box(Modifier.fillMaxSize()) {
+                BrowserRendererHost(browserRenderSession)
+                CeylonNewsRoot(
+                    state = state,
+                    darkTheme = dark,
+                    startTab = tabForShortcut(intent.data),
+                    deepLink = pendingLink,
+                    onConsumeDeepLink = { pendingLink = null }
+                )
+            }
         }
     }
 
@@ -99,6 +113,16 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         pendingLink = parseDeepLink(intent.data)
+    }
+
+    override fun onStop() {
+        browserRenderSession.cancelForBackground()
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        browserRenderSession.resumeForForeground()
     }
 
     private fun applyBarIconStyle(dark: Boolean) {
@@ -124,4 +148,5 @@ class MainActivity : ComponentActivity() {
 @InstallIn(SingletonComponent::class)
 interface SplashSettingsEntryPoint {
     fun themeLaunchStore(): ThemeLaunchStore
+    fun browserRenderSession(): BrowserRenderSession
 }

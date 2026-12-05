@@ -20,7 +20,6 @@ import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.network.ApiError
 import xyz.navinda.ceylonnews.data.paging.Freshness
 import xyz.navinda.ceylonnews.data.repository.ArticleRepository
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
@@ -46,8 +45,13 @@ private data class ArticleMeta(
     val fontSizeSp: Int,
     val customFont: Boolean,
     val contentLanguage: String?,
-    val error: ApiError?
+    val failure: ArticleFailure?
 )
+
+private enum class ArticleFailure {
+    NotFound,
+    Retryable
+}
 
 /**
  * The article detail. It reads the cached row and body immediately, refreshes
@@ -64,14 +68,14 @@ class ArticleViewModel @Inject constructor(
 ) : ViewModel() {
     private val id = MutableStateFlow("")
     private val related = MutableStateFlow<List<ArticleSummary>>(emptyList())
-    private val error = MutableStateFlow<ApiError?>(null)
+    private val error = MutableStateFlow<ArticleFailure?>(null)
 
     private val meta = combine(settings.settings, error) { stored, failure ->
         ArticleMeta(
             fontSizeSp = stored.articleFontSize.sizeSp,
             customFont = stored.customFont,
             contentLanguage = stored.language,
-            error = failure
+            failure = failure
         )
     }
 
@@ -91,16 +95,17 @@ class ArticleViewModel @Inject constructor(
             fontSizeSp = metaState.fontSizeSp,
             customFont = metaState.customFont,
             contentLanguage = metaState.contentLanguage,
-            notFound = metaState.error is ApiError.Http && metaState.error.status == 404,
-            failed = article == null && metaState.error != null
+            notFound = metaState.failure == ArticleFailure.NotFound,
+            failed = metaState.failure == ArticleFailure.Retryable
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArticleUiState())
 
     /** Called once by the route with the id from the navigation key. */
-    fun load(articleId: String) {
-        if (id.value == articleId) return
-        id.value = articleId
-        startLoad(articleId)
+    fun load(articleId: String, articleUrl: String? = null) {
+        val requestKey = articleUrl?.let { "url:$it" } ?: articleId
+        if (id.value == requestKey) return
+        id.value = requestKey
+        startLoad(requestKey, articleUrl)
     }
 
     /** Re-runs the fetch for the current article after a failure. */
@@ -110,24 +115,34 @@ class ArticleViewModel @Inject constructor(
         startLoad(articleId)
     }
 
-    private fun startLoad(articleId: String) {
+    private fun startLoad(articleId: String, articleUrl: String? = null) {
         error.value = null
         viewModelScope.launch {
-            val cached = articleRepository.summary(articleId).first()
+            val resolvedId = articleUrl?.let { articleRepository.idForUrl(it) }
+                ?: articleId.takeUnless { it.startsWith("url:") }
+            if (resolvedId == null || resolvedId.isBlank()) {
+                error.value = ArticleFailure.NotFound
+                related.value = emptyList()
+                return@launch
+            }
+            if (id.value != resolvedId) id.value = resolvedId
+            val cached = articleRepository.summary(resolvedId).first()
+            if (cached == null) {
+                error.value = ArticleFailure.NotFound
+                related.value = emptyList()
+                return@launch
+            }
             val now = clock.nowMillis()
-            val summaryStale = cached == null ||
-                Freshness.isStale(cached.fetchedAt, now, Freshness.ARTICLE_MILLIS)
-            val bodyStale = cached?.contentFetchedAt == null ||
+            val bodyStale = cached.contentFetchedAt == null ||
                 Freshness.isStale(cached.contentFetchedAt, now, Freshness.ARTICLE_MILLIS)
-            if (summaryStale || bodyStale) {
-                articleRepository.refresh(articleId).onFailure {
-                    error.value = it as? ApiError ?: ApiError.Network()
+            if (bodyStale) {
+                val hadContent = articleRepository.content(resolvedId).first() != null
+                articleRepository.refresh(resolvedId).onFailure {
+                    if (!hadContent) error.value = ArticleFailure.Retryable
                 }
             }
-            if (cached != null || error.value == null) {
-                libraryRepository.recordRead(articleId)
-            }
-            fetchRelated(articleId)
+            libraryRepository.recordRead(resolvedId)
+            fetchRelated(resolvedId)
         }
     }
 

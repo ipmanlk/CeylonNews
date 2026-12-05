@@ -1,0 +1,162 @@
+package xyz.navinda.ceylonnews.sources
+
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.security.KeyFactory
+import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.PKCS8EncodedKeySpec
+import java.time.Instant
+import java.util.Base64
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import xyz.navinda.ceylonnews.ingest.config.SourceBundle
+import xyz.navinda.ceylonnews.ingest.config.SourceBundleLoader
+import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
+import xyz.navinda.ceylonnews.ingest.config.SourceConfig
+import xyz.navinda.ceylonnews.ingest.config.SourceValidator
+
+/** Validates and bundles the curated source configurations. */
+object SourcesTool {
+    private val json = Json {
+        prettyPrint = true
+        explicitNulls = false
+        encodeDefaults = true
+    }
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        require(args.isNotEmpty()) { usage }
+        when (args[0]) {
+            "validate" -> {
+                require(args.size == 2) { usage }
+                validate(File(args[1]))
+            }
+
+            "build" -> {
+                require(args.size == 6) { usage }
+                build(
+                    File(args[1]),
+                    File(args[2]),
+                    args[3].toLong(),
+                    args[4],
+                    Instant.parse(args[5]).toString()
+                )
+            }
+
+            "sign" -> {
+                require(args.size == 5) { usage }
+                sign(File(args[1]), File(args[2]), File(args[3]), args[4])
+            }
+
+            "verify" -> {
+                require(args.size == 4) { usage }
+                verify(File(args[1]), File(args[2]), File(args[3]))
+            }
+
+            else -> error(usage)
+        }
+    }
+
+    private fun validate(directory: File) {
+        val bundle = readBundle(directory)
+        val languages = bundle.sources.sumOf { it.languages.size }
+        println("Valid: ${bundle.sources.size} sources, $languages language pipelines")
+    }
+
+    private fun build(
+        directory: File,
+        output: File,
+        version: Long,
+        keyId: String,
+        publishedAt: String
+    ) {
+        val sourceBundle = readBundle(directory).copy(
+            bundleVersion = version,
+            publishedAt = publishedAt,
+            keyId = keyId
+        )
+        val errors = SourceValidator.validate(sourceBundle)
+        require(errors.isEmpty()) { errors.joinToString("\n") }
+        output.parentFile?.mkdirs()
+        output.writeText(json.encodeToString(SourceBundle.serializer(), sourceBundle) + "\n")
+        println("Built ${sourceBundle.sources.size} sources into $output")
+    }
+
+    private fun sign(input: File, output: File, keyFile: File, keyId: String) {
+        require(input.isFile) { "Bundle not found: $input" }
+        require(keyFile.isFile) { "Signing key not found: $keyFile" }
+        val bundle = SourceBundleLoader.parse(input.readText())
+        require(bundle.keyId == keyId) { "Bundle key_id does not match signing key id" }
+        val pem = keyFile.readText()
+            .replace("-----BEGIN PRIVATE KEY-----", "")
+            .replace("-----END PRIVATE KEY-----", "")
+            .filterNot(Char::isWhitespace)
+        val key = KeyFactory.getInstance("EC").generatePrivate(
+            PKCS8EncodedKeySpec(Base64.getDecoder().decode(pem))
+        )
+        val signer = Signature.getInstance("SHA256withECDSA")
+        signer.initSign(key)
+        signer.update(input.readBytes())
+        val signature = Base64.getEncoder().encodeToString(signer.sign())
+        output.parentFile?.mkdirs()
+        val detached = "$keyId\n$signature\n"
+        output.writeText(detached, StandardCharsets.US_ASCII)
+        val digest = sha256(input.readBytes())
+        val digestSignature = File(output.parentFile, "signatures/$digest.sig")
+        digestSignature.parentFile?.mkdirs()
+        digestSignature.writeText(detached, StandardCharsets.US_ASCII)
+        println("Signed $input into $output with key $keyId")
+    }
+
+    private fun verify(directory: File, bundleFile: File, signatureFile: File) {
+        val curated = readBundle(directory)
+        val bundle = SourceBundleSignature(SourceBundleSignature.productionKeys).verify(
+            bundleFile.readBytes(),
+            signatureFile.readBytes()
+        )
+        val digestSignature = File(
+            bundleFile.parentFile,
+            "signatures/${sha256(bundleFile.readBytes())}.sig"
+        )
+        require(
+            digestSignature.isFile && digestSignature.readBytes().contentEquals(
+                signatureFile.readBytes()
+            )
+        ) { "Missing or mismatched content-addressed signature: $digestSignature" }
+        require(bundle.sources == curated.sources) {
+            "Signed bundle is stale; run make sources-bundle after changing source JSON"
+        }
+        println(
+            "Verified signed bundle ${bundle.bundleVersion} with ${bundle.sources.size} sources"
+        )
+    }
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+        .digest(bytes)
+        .joinToString("") { "%02x".format(it) }
+
+    private fun readBundle(directory: File): SourceBundle {
+        require(directory.isDirectory) { "Source JSON directory not found: $directory" }
+        val files = directory.listFiles { file -> file.extension == "json" }
+            ?.filterNot { it.name == "bundle.json" }
+            ?.sortedBy(File::getName)
+            .orEmpty()
+        require(files.isNotEmpty()) { "No source JSON files found in $directory" }
+        val sources = files.map { file ->
+            runCatching { json.decodeFromString(SourceConfig.serializer(), file.readText()) }
+                .getOrElse { error("${file.name}: ${it.message}") }
+        }
+        val bundle = SourceBundle(bundleVersion = 1, sources = sources)
+        val errors = SourceValidator.validate(bundle)
+        require(errors.isEmpty()) { errors.joinToString("\n") }
+        return bundle
+    }
+
+    private val usage = """Usage:
+        validate <directory>
+        build <directory> <output> <version> <key-id> <published-at>
+        sign <bundle> <signature-output> <private-key-pem> <key-id>
+        verify <directory> <bundle> <signature>
+    """.trimIndent()
+}

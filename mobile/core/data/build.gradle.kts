@@ -50,7 +50,15 @@ room3 {
     schemaDirectory(layout.projectDirectory.dir("schemas"))
 }
 
+configurations.configureEach {
+    if (name.contains("UnitTestRuntimeClasspath")) {
+        exclude(group = "androidx.sqlite", module = "sqlite-bundled")
+    }
+}
+
 dependencies {
+    implementation(project(":core:ingest"))
+    runtimeOnly(project(path = ":tools:sources", configuration = "sourceBundleElements"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
@@ -58,7 +66,7 @@ dependencies {
 
     implementation(libs.androidx.room3.runtime)
     implementation(libs.androidx.room3.paging)
-    implementation(libs.androidx.sqlite.framework)
+    implementation(libs.androidx.sqlite.bundled)
     ksp(libs.androidx.room3.compiler)
 
     implementation(libs.hilt.android)
@@ -68,8 +76,9 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.okhttp)
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -79,5 +88,6 @@ dependencies {
     testImplementation(libs.androidx.room3.runtime)
     testImplementation(libs.androidx.paging.testing)
     testImplementation(libs.androidx.room3.testing)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.okhttp.mockwebserver)
 }

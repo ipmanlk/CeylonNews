@@ -3,14 +3,12 @@ package xyz.navinda.ceylonnews.designsystem.tokens
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 
@@ -38,13 +36,11 @@ object CnShadows {
 }
 
 /**
- * Paints a soft shadow behind the element, following [shape]. Compose's own
- * elevation uses Android's rendering, which is darker and drops differently, so
- * this draws the shadow directly with a blurred shape. The shadow is built once
- * and reused until the element changes size, which keeps scrolling cheap.
- *
- * The shape itself is drawn in the shadow colour first; the element's own
- * background is painted over it, leaving only the blurred edge showing.
+ * Draws a soft shadow behind the element, following [shape]. The framework's
+ * drop shadow caches the blurred shape by size, shape and colour, so a card
+ * scrolling through the feed reuses one shadow instead of rasterising a blur on
+ * every frame. The stylesheet's blur, drop and strength map directly onto the
+ * shadow parameters, which keeps the design equal to the previous custom draw.
  */
 @Composable
 fun Modifier.cnShadow(
@@ -53,25 +49,13 @@ fun Modifier.cnShadow(
     dark: Boolean = LocalCnColors.current.isDark
 ): Modifier {
     val alpha = if (dark) shadow.alphaDark else shadow.alphaLight
-    return drawWithCache {
-        val path = Path().apply {
-            addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache))
-        }
-        val paint = android.graphics.Paint().apply {
-            isAntiAlias = true
-            color = android.graphics.Color.BLACK
-            val shadowColour = android.graphics.Color.argb(
-                (alpha * 255).toInt(),
-                0,
-                0,
-                0
-            )
-            setShadowLayer(shadow.blur.toPx(), 0f, shadow.dy.toPx(), shadowColour)
-        }
-        onDrawBehind {
-            drawIntoCanvas { canvas ->
-                canvas.nativeCanvas.drawPath(path.asAndroidPath(), paint)
-            }
-        }
-    }
+    return dropShadow(
+        shape = shape,
+        shadow = Shadow(
+            radius = shadow.blur,
+            spread = 0.dp,
+            offset = DpOffset(x = 0.dp, y = shadow.dy),
+            color = Color.Black.copy(alpha = alpha)
+        )
+    )
 }

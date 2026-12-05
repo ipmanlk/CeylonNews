@@ -35,6 +35,12 @@
     <string name="home_featured_select">சிறப்புச் செய்தி %dஐக் காட்டு</string>
     <string name="home_all_caught_up">நீங்கள் முழுமையாகப் புதுப்பித்துவிட்டீர்கள்!</string>
     <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
+    <string name="home_load_older">பழைய செய்திகளை ஏற்று</string>
+    <string name="home_loading_older">பழைய செய்திகள் ஏற்றப்படுகின்றன…</string>
+    <string name="home_no_older">இந்த மூலத்தில் பழைய செய்திகள் இல்லை</string>
+    <string name="home_no_sources_title">மூலங்கள் எதுவும் தேர்ந்தெடுக்கப்படவில்லை</string>
+    <string name="home_no_sources_body">வடிகட்டி வரிசையில் குறைந்தது ஒரு மூலத்தைத் தேர்ந்தெடுக்கவும் அல்லது அனைத்தையும் காட்டவும்.</string>
+    <string name="home_no_sources_show_all">அனைத்தையும் காட்டு</string>
     <string name="home_error_title">செய்தி ஓடையை ஏற்ற முடியவில்லை</string>
     <string name="home_error_body">உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்</string>
     <string name="home_try_again">மீண்டும் முயலுங்கள்</string>
@@ -100,7 +106,6 @@
     <string name="toast_listen_no_voice">இந்த மொழிக்குக் குரல் இல்லை</string>
     <string name="toast_listen_unavailable">கேட்பது இன்னும் தயாராகவில்லை</string>
     <string name="toast_listen_no_text">கட்டுரை உரை இல்லை</string>
-    <string name="article_added_on">%s இல் சேர்க்கப்பட்டது</string>
     <string name="play_video">காணொளியை இயக்கு</string>
     <string name="toast_no_browser">உலாவி இல்லை</string>
     <string name="toast_nothing_to_share">பகிர எதுவும் இல்லை</string>
@@ -177,6 +182,8 @@
     <!-- Source feed -->
     <string name="source_feed_empty_title">கதைகள் இன்னும் இல்லை</string>
     <string name="source_feed_empty_body">இந்த மூலத்தின் புதிய கட்டுரைகள் இங்கே தோன்றும்</string>
+    <string name="feed_empty_body">புதிய செய்திகள் இங்கே தோன்றும்</string>
+    <string name="feed_empty_refresh">புதுப்பிக்கவும்</string>
 
     <!-- Read history -->
     <string name="history_title">வாசிப்பு வரலாறு</string>
@@ -202,17 +209,44 @@
     <string name="settings_article_text_size">கட்டுரை எழுத்து அளவு</string>
     <string name="settings_feed">செய்தி ஓடை</string>
     <string name="settings_feed_density">ஓடை அடர்த்தி</string>
+    <string name="settings_refresh_interval">புதுப்பிப்பு இடைவெளி</string>
+    <string name="settings_refresh_30">30 நிமிடங்கள்</string>
+    <string name="settings_refresh_60">1 மணி நேரம்</string>
+    <string name="settings_refresh_120">2 மணி நேரம்</string>
+    <string name="settings_refresh_180">3 மணி நேரம்</string>
+    <string name="settings_fetch_older">பழைய செய்திகளை ஏற்று</string>
+    <string name="settings_archive_unavailable">காப்பகம் இல்லை</string>
+    <string name="settings_archive_autofill">Wi-Fi இல் பழைய செய்திகளைப் பதிவிறக்கு</string>
+    <string name="settings_mobile_data">புதுப்பிக்க மொபைல் தரவைப் பயன்படுத்து</string>
     <string name="settings_hide_read">படித்த கட்டுரைகளை மறை</string>
     <string name="feed_density_comfortable">வசதியானது</string>
     <string name="feed_density_compact">சுருக்கமானது</string>
     <string name="settings_library">நூலகம்</string>
     <string name="settings_saved_articles">சேமித்த கட்டுரைகள்</string>
     <string name="settings_read_history">வாசிப்பு வரலாறு</string>
+    <string name="settings_source_status">செய்தி மூல நிலை</string>
+    <plurals name="settings_source_status_value">
+        <item quantity="one">%1$d செய்தி மூலங்கள் • தொகுப்பு v%2$d</item>
+        <item quantity="other">%1$d செய்தி மூலங்கள் • தொகுப்பு v%2$d</item>
+    </plurals>
+    <string name="settings_check_source_updates">செய்தி மூல புதுப்பிப்புகளைச் சரிபார்</string>
+    <string name="settings_reset_source_list">செய்தி மூலப் பட்டியலை மீட்டமை</string>
+    <string name="settings_source_update_complete">செய்தி மூலப் பட்டியல் சரிபார்க்கப்பட்டது</string>
+    <string name="settings_source_update_failed">செய்தி மூல புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை</string>
+    <string name="settings_source_reset_complete">தொகுக்கப்பட்ட செய்தி மூலப் பட்டியல் மீட்டமைக்கப்பட்டது</string>
+    <string name="settings_source_reset_failed">செய்தி மூலப் பட்டியலை மீட்டமைக்க முடியவில்லை</string>
+    <string name="settings_share_diagnostics">கண்டறிதல் விவரங்களைப் பகிரவும்</string>
+    <string name="settings_share_diagnostics_title">Ceylon News கண்டறிதல்</string>
+    <string name="settings_share_diagnostics_failed">கண்டறிதல் விவரங்களைத் தயாரிக்க அல்லது பகிர முடியவில்லை</string>
     <string name="settings_storage">சேமிப்பகம்</string>
     <string name="settings_cache_size">தற்காலிக நினைவக அளவு</string>
     <string name="settings_calculating">கணக்கிடுகிறது…</string>
     <string name="settings_not_available">கிடைக்கவில்லை</string>
-    <string name="settings_cache_note">கட்டுரைகள் சில மணி நேரம் தற்காலிகமாகச் சேமிக்கப்பட்டு பின்னணியில் தானாகப் புதுப்பிக்கப்படும்.</string>
+    <string name="settings_storage_articles">கட்டுரை உள்ளடக்கம்</string>
+    <string name="settings_storage_http">HTTP பதில்கள்</string>
+    <string name="settings_storage_images">ஏற்றிய படங்கள்</string>
+    <string name="settings_storage_saved_images">சேமித்த படங்கள்</string>
+    <string name="settings_cache_note">அழிப்பது தற்காலிகக் கட்டுரை உள்ளடக்கத்தையும் தற்காலிகத் தரவையும் நீக்கும். சேமித்த கட்டுரைகளும் படங்களும் இருக்கும்.</string>
     <string name="settings_clear_cache">தற்காலிக நினைவகத்தை அழி</string>
     <string name="settings_clear_cache_message">அனைத்து தற்காலிகத் தரவையும் அழிக்கவா? தொடக்கத்தில் செயலி மெதுவாக இருக்கலாம்.</string>
     <string name="settings_clear">அழி</string>

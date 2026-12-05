@@ -56,7 +56,7 @@ import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 
 /** One photo the viewer can show, with its spoken description if it has one. */
-data class ViewerImage(val url: String?, val description: String?)
+data class ViewerImage(val url: String?, val description: String?, val imageReferer: String? = null)
 
 /**
  * Every viewable photo in reading order: the hero first, then each body image
@@ -66,22 +66,28 @@ data class ViewerImage(val url: String?, val description: String?)
 fun viewerImages(
     heroUrl: String?,
     heroAlt: String?,
-    blocks: List<ContentBlock>
+    blocks: List<ContentBlock>,
+    imageReferer: String? = null
 ): List<ViewerImage> {
     val hero = heroUrl?.takeIf { it.isNotBlank() }?.let { url ->
-        ViewerImage(url, heroAlt?.takeIf { it.isNotBlank() })
+        ViewerImage(url, heroAlt?.takeIf { it.isNotBlank() }, imageReferer)
     }
-    return listOfNotNull(hero) + blocks.flatMap(::blockImages)
+    return listOfNotNull(hero) + blocks.flatMap { block -> blockImages(block, imageReferer) }
 }
 
-private fun blockImages(block: ContentBlock): List<ViewerImage> = when (block) {
+private fun blockImages(
+    block: ContentBlock,
+    imageReferer: String?
+): List<ViewerImage> = when (block) {
     is ContentBlock.Image -> listOf(
-        ViewerImage(block.url, block.alt.takeIf { it.isNotBlank() })
+        ViewerImage(block.url, block.alt.takeIf { it.isNotBlank() }, imageReferer)
     )
 
-    is ContentBlock.ListBlock -> block.items.flatten().flatMap(::blockImages)
+    is ContentBlock.ListBlock -> block.items.flatten().flatMap { child ->
+        blockImages(child, imageReferer)
+    }
 
-    is ContentBlock.Quote -> block.blocks.flatMap(::blockImages)
+    is ContentBlock.Quote -> block.blocks.flatMap { child -> blockImages(child, imageReferer) }
 
     else -> emptyList()
 }
@@ -259,6 +265,7 @@ private fun ZoomableImage(
     ArticleImage(
         url = image.url,
         contentDescription = image.description ?: place,
+        referer = image.imageReferer,
         modifier = modifier
             .pointerInput(Unit) {
                 detectTapGestures(

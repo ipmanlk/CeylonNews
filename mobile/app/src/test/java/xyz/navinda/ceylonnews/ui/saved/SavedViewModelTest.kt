@@ -2,14 +2,17 @@ package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -23,12 +26,7 @@ import xyz.navinda.ceylonnews.MainDispatcherRule
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
-import xyz.navinda.ceylonnews.data.network.CeylonNewsApi
-import xyz.navinda.ceylonnews.data.network.dto.ArticleDetailDto
-import xyz.navinda.ceylonnews.data.network.dto.ArticleDto
-import xyz.navinda.ceylonnews.data.network.dto.HealthDto
-import xyz.navinda.ceylonnews.data.network.dto.ListEnvelope
-import xyz.navinda.ceylonnews.data.network.dto.SourcesEnvelope
+import xyz.navinda.ceylonnews.data.repository.ArticleContentRefresher
 import xyz.navinda.ceylonnews.data.repository.ArticleRepository
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
@@ -54,7 +52,7 @@ class SavedViewModelTest {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             CnDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver()).build()
+        ).setDriver(BundledSQLiteDriver()).build()
         settingsFile = File.createTempFile("cn-saved-settings", ".preferences_pb")
         settingsFile.delete()
         val dataStore = PreferenceDataStoreFactory.create(
@@ -64,9 +62,8 @@ class SavedViewModelTest {
         viewModel = SavedViewModel(
             libraryRepository = LibraryRepository(database, clock),
             articleRepository = ArticleRepository(
-                api = UnusedApi(),
                 database = database,
-                clock = clock
+                contentRefresher = ArticleContentRefresher { Result.success(Unit) }
             ),
             settingsRepository = SettingsRepository(dataStore),
             clock = clock
@@ -182,8 +179,10 @@ class SavedViewModelTest {
         database.libraryDao().save(saved("1"))
         viewModel.toggleSelection("1")
         runCurrent()
+        assertEquals(setOf("1"), viewModel.selection.value)
 
         viewModel.moveSelected("tech")
+        withContext(Dispatchers.IO) { delay(50) }
         runCurrent()
 
         assertEquals("tech", database.libraryDao().saved("1")?.folderId)
@@ -213,52 +212,4 @@ class SavedViewModelTest {
         imageUrl = null,
         ingestedAt = 1
     )
-
-    private class UnusedApi : CeylonNewsApi {
-        override suspend fun feed(
-            cursor: String?,
-            pageSize: Int,
-            language: String?,
-            sourceIds: String?,
-            since: String?,
-            includeExcerpt: Boolean,
-            cacheControl: String?
-        ): ListEnvelope<ArticleDto> = error("not used")
-
-        override suspend fun article(
-            id: String,
-            includeContentText: Boolean,
-            cacheControl: String?
-        ): ArticleDetailDto = error("not used")
-
-        override suspend fun related(
-            id: String,
-            limit: Int,
-            language: String?,
-            cacheControl: String?
-        ): ListEnvelope<ArticleDto> = error("not used")
-
-        override suspend fun recent(
-            sourceId: String?,
-            language: String?,
-            pageSize: Int,
-            cacheControl: String?
-        ): ListEnvelope<ArticleDto> = error("not used")
-
-        override suspend fun search(
-            query: String,
-            cursor: String?,
-            pageSize: Int,
-            language: String?,
-            sourceIds: String?,
-            cacheControl: String?
-        ): ListEnvelope<ArticleDto> = error("not used")
-
-        override suspend fun sources(
-            language: String?,
-            cacheControl: String?
-        ): SourcesEnvelope = error("not used")
-
-        override suspend fun health(): HealthDto = error("not used")
-    }
 }

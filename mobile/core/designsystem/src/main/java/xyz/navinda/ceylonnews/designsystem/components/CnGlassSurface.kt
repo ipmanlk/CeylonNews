@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -46,6 +48,7 @@ enum class CnGlassEdge {
  * a background colour; otherwise it paints the flat translucent colour, which
  * is the fallback below API 31.
  */
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun CnGlassSurface(
     modifier: Modifier = Modifier,
@@ -67,7 +70,11 @@ fun CnGlassSurface(
                 ),
                 blurRadius = blurRadius
             )
-        )
+        ) {
+            // The bar is translucent enough that half-resolution samples are
+            // invisible, while the blur pass covers a quarter of the pixels.
+            inputScale = HazeInputScale.Fixed(0.5f)
+        }
     } else {
         Modifier.background(palette.glassBackground, shape)
     }
@@ -75,7 +82,7 @@ fun CnGlassSurface(
         modifier = modifier
             .then(surface)
             .glassEdge(edge = edge, color = palette.glassBorder)
-            .clip(shape),
+            .then(if (shape == RectangleShape) Modifier else Modifier.clip(shape)),
         content = content
     )
 }

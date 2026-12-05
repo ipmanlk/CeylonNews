@@ -1,0 +1,52 @@
+{
+    "id": "aljazeera",
+    "name": "Al Jazeera",
+    "revision": 2,
+    "timezone": "UTC",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://www.aljazeera.com/xml/rss/all.xml",
+                "browser": false,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "prune_selector": ".article-info, .article-header, .article-dates, .contributors-list, .byline, .rich-share, .update-reading-list, .most-read, .related, .newsletter, .advertisement",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "archive": {
+                "type": "none",
+                "reason": "feed exposes no older pages"
+            }
+        }
+    ]
+}

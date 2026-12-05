@@ -1,0 +1,311 @@
+package xyz.navinda.ceylonnews.ingest.discovery
+
+import java.net.InetAddress
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.Dns
+import okhttp3.OkHttpClient
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
+import xyz.navinda.ceylonnews.ingest.config.DiscoveryType
+import xyz.navinda.ceylonnews.ingest.config.ExtractionConfig
+import xyz.navinda.ceylonnews.ingest.config.SourceConfig
+import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
+import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
+import xyz.navinda.ceylonnews.ingest.http.RequestGate
+import xyz.navinda.ceylonnews.ingest.http.RobotsDecision
+import xyz.navinda.ceylonnews.ingest.http.RobotsEvaluator
+
+class SourceIngestorTest {
+    @Test
+    fun `discovery redirects stay within the publisher domain`() = runTest {
+        val server = MockWebServer()
+        server.enqueue(
+            MockResponse.Builder()
+                .code(302)
+                .addHeader("Location", "https://metadata.example.net/latest")
+                .build()
+        )
+        server.start()
+        try {
+            val client = OkHttpClient.Builder()
+                .dns(Dns { listOf(InetAddress.getByName("127.0.0.1")) })
+                .build()
+            val url = server.url("/feed")
+                .newBuilder()
+                .host("news.example.com")
+                .build()
+            val language = language(url.toString()).copy(siteHost = "news.example.com")
+            val result = runCatching {
+                ingestor(client = client).discover(source(), language)
+            }
+            val failure = (result.exceptionOrNull() as? SourceIngestException)?.failure
+
+            assertEquals(IngestFailureKind.Blocked, failure?.kind)
+            assertEquals("publisher_host_rejected", failure?.detail)
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `feed discovery stores validators and applies item cap and order`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .addHeader("ETag", "feed-v1")
+                .addHeader("Last-Modified", "Thu, 03 Dec 2026 12:00:00 GMT")
+                .body(
+                    feed(
+                        """
+                    <item><title>First</title><link>${server.url("/one")}</link>
+                      <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate></item>
+                    <item><title>Second</title><link>${server.url("/two")}</link></item>
+                    <item><title>Third</title><link>${server.url("/three")}</link></item>
+                        """.trimIndent()
+                    )
+                )
+                .build()
+        )
+        try {
+            val ingestor = ingestor()
+            val batch = ingestor.discover(
+                source(),
+                language(server.url("/feed.xml").toString()).copy(maxItems = 2)
+            )
+
+            assertEquals(2, batch.candidates.size)
+            assertEquals("First", batch.candidates[0].title)
+            assertEquals(0, batch.candidates[0].feedPosition)
+            assertEquals("Second", batch.candidates[1].title)
+            assertEquals("feed-v1", batch.validators.etag)
+            assertEquals("Thu, 03 Dec 2026 12:00:00 GMT", batch.validators.lastModified)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `audit item cap can exceed the configured refresh cap`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    feed(
+                        """
+                    <item><title>First</title><link>${server.url("/one")}</link></item>
+                    <item><title>Second</title><link>${server.url("/two")}</link></item>
+                        """.trimIndent()
+                    )
+                )
+                .build()
+        )
+        try {
+            val batch = ingestor().discover(
+                source(),
+                language(server.url("/feed.xml").toString()).copy(maxItems = 1),
+                maxItemsOverride = 2
+            )
+
+            assertEquals(2, batch.candidates.size)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `discovery sends conditional validators and preserves them after not modified`() = runTest {
+        val server = MockWebServer()
+        server.enqueue(MockResponse.Builder().code(304).build())
+        server.start()
+        try {
+            val validators = SourceValidators("feed-v2", "Thu, 03 Dec 2026 12:00:00 GMT")
+            val batch = ingestor().discover(
+                source(),
+                language(server.url("/feed.xml").toString()),
+                validators
+            )
+            val request = server.takeRequest(1, TimeUnit.SECONDS)
+
+            assertTrue(batch.notModified)
+            assertTrue(batch.candidates.isEmpty())
+            assertEquals(validators, batch.validators)
+            assertEquals("feed-v2", request?.headers?.get("If-None-Match"))
+            assertEquals(validators.lastModified, request?.headers?.get("If-Modified-Since"))
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `browser discovery waits for foreground and does not fetch in background`() = runTest {
+        var renderCount = 0
+        var renderedRequest: BrowserRenderRequest? = null
+        val browser = SourceBrowserRenderer { request ->
+            renderedRequest = request
+            renderCount++
+            feed("<item><title>Story</title><link>https://news.example/story</link></item>")
+        }
+        val source = source()
+        val language = language("https://news.example/feed.xml").copy(
+            discovery = DiscoveryConfig(
+                type = DiscoveryType.Rss,
+                url = "https://news.example/feed.xml",
+                browser = true
+            ),
+            siteHost = "news.example",
+            extraction = ExtractionConfig(allowXhr = listOf("firestore.googleapis.com"))
+        )
+        val ingestor = ingestor(browser = browser)
+
+        val deferred = ingestor.discover(source, language)
+        assertEquals(0, renderCount)
+        val foreground = ingestor.discover(source, language, foreground = true)
+
+        assertTrue(deferred.browserDeferred)
+        assertEquals(1, foreground.candidates.size)
+        assertEquals(1, renderCount)
+        assertEquals(listOf("firestore.googleapis.com"), renderedRequest?.allowXhr)
+        assertEquals("news.example", renderedRequest?.siteHost)
+    }
+
+    @Test
+    fun `browser discovery preserves typed renderer failures`() = runTest {
+        val browser = SourceBrowserRenderer { request ->
+            throw IllegalStateException(
+                "renderer failed",
+                SourceIngestException(
+                    IngestFailure(
+                        IngestFailureKind.BrowserUnavailable,
+                        request.url,
+                        detail = "activity_unavailable"
+                    )
+                )
+            )
+        }
+        val source = source()
+        val language = language("https://news.example/feed.xml").copy(
+            discovery = DiscoveryConfig(
+                type = DiscoveryType.Rss,
+                url = "https://news.example/feed.xml",
+                browser = true
+            )
+        )
+        val result = runCatching {
+            ingestor(browser = browser).discover(source, language, foreground = true)
+        }
+        val failure = (result.exceptionOrNull() as? SourceIngestException)?.failure
+
+        assertEquals(IngestFailureKind.BrowserUnavailable, failure?.kind)
+        assertEquals("activity_unavailable", failure?.detail)
+    }
+
+    @Test
+    fun `robots denial uses feed content fallback when available`() = runTest {
+        val blocked = ingestor(robots = RobotsEvaluator { _, _ -> RobotsDecision(false, 0) })
+        val page = blocked.extractArticle(
+            source(),
+            language("https://news.example/feed.xml"),
+            SourceArticleCandidate(
+                url = "https://news.example/story",
+                title = "Story",
+                excerpt = "A complete feed sentence.",
+                contentHtml = null,
+                feedPublishedRaw = null,
+                feedUpdatedRaw = null,
+                imageUrl = null,
+                feedPosition = 0
+            )
+        )
+
+        assertEquals("feed", page?.extractor)
+        assertFalse(page?.bodyHtml.isNullOrBlank())
+    }
+
+    @Test
+    fun `missing article page uses its feed summary`() = runTest {
+        val browser = SourceBrowserRenderer { request ->
+            throw SourceIngestException(
+                IngestFailure(IngestFailureKind.Http, request.url, status = 404)
+            )
+        }
+        val language = language("https://news.example/feed.xml").copy(
+            siteHost = "news.example",
+            extraction = ExtractionConfig(browser = true)
+        )
+        val page = ingestor(browser = browser).extractArticle(
+            source(),
+            language,
+            SourceArticleCandidate(
+                url = "https://news.example/story",
+                title = "Story",
+                excerpt = "A complete feed sentence.",
+                contentHtml = null,
+                feedPublishedRaw = null,
+                feedUpdatedRaw = null,
+                imageUrl = null,
+                feedPosition = 0
+            ),
+            foreground = true
+        )
+
+        assertEquals("feed", page?.extractor)
+        assertTrue(page?.bodyHtml?.contains("A complete feed sentence.") == true)
+    }
+
+    @Test
+    fun `article links outside the publisher return feed content without fetching`() = runTest {
+        var robotsChecks = 0
+        val restricted = ingestor(
+            robots = RobotsEvaluator { _, _ ->
+                robotsChecks++
+                RobotsDecision(true, 0)
+            }
+        )
+        val page = restricted.extractArticle(
+            source(),
+            language("https://news.example/feed.xml"),
+            SourceArticleCandidate(
+                url = "https://metadata.example/latest",
+                title = "Story",
+                excerpt = "A complete feed sentence.",
+                contentHtml = null,
+                feedPublishedRaw = null,
+                feedUpdatedRaw = null,
+                imageUrl = null,
+                feedPosition = 0
+            )
+        )
+
+        assertEquals("feed", page?.extractor)
+        assertEquals(0, robotsChecks)
+    }
+
+    private fun ingestor(
+        robots: RobotsEvaluator = RobotsEvaluator { _, _ -> RobotsDecision(true, 0) },
+        browser: SourceBrowserRenderer? = null,
+        client: OkHttpClient = OkHttpClient.Builder().build()
+    ): SourceIngestor {
+        val gate = RequestGate(minimumHostSpacingMillis = 0, wait = {})
+        return SourceIngestor(HttpFetcher(client, gate, retryDelay = {}), robots, browser)
+    }
+
+    private fun source() = SourceConfig(id = "news-example", name = "News Example", revision = 1)
+
+    private fun language(url: String) = SourceLanguage(
+        language = "en",
+        discovery = DiscoveryConfig(type = DiscoveryType.Rss, url = url)
+    )
+
+    private fun feed(items: String) = """
+        <rss version="2.0"><channel><title>Example</title>$items</channel></rss>
+    """.trimIndent()
+}

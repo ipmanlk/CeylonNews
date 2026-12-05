@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.ContentBlock
@@ -54,8 +55,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
-import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.readMinutes
+import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 /** The share of an article that counts as read to the end. */
 internal const val FINISHED_FRACTION = 0.98f
@@ -78,7 +80,8 @@ fun ArticleContent(
         viewerImages(
             heroUrl = state.article?.imageUrl,
             heroAlt = state.article?.title,
-            blocks = state.blocks
+            blocks = state.blocks,
+            imageReferer = state.article?.imageReferer
         )
     }
     val openImage: (Int) -> Unit = { index ->
@@ -190,7 +193,8 @@ private fun ArticleHero(state: ArticleUiState, onImageClick: (() -> Unit)? = nul
             url = article.imageUrl,
             contentDescription = null,
             modifier = imageModifier,
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
+            referer = article.imageReferer
         )
     }
 }
@@ -233,7 +237,8 @@ private fun ArticlePanel(
                 modifier = Modifier.padding(bottom = CnSpacing.lg)
             )
             ArticleMetaRow(
-                ingestedAt = article.ingestedAt,
+                article = article,
+                now = now,
                 readMinutes = readMinutes(
                     article.language,
                     article.wordCount,
@@ -251,7 +256,8 @@ private fun ArticlePanel(
                 blocks = state.blocks,
                 bodyStyle = bodyStyle,
                 language = state.contentLanguage,
-                onImageClick = onImageClick
+                onImageClick = onImageClick,
+                imageReferer = article.imageReferer
             )
             ReadOriginalButton(
                 sourceName = article.sourceName,
@@ -283,9 +289,13 @@ private fun SourceBadgeRow(sourceName: String) {
 }
 
 @Composable
-private fun ArticleMetaRow(ingestedAt: Long, readMinutes: Int?) {
+private fun ArticleMetaRow(
+    article: ArticleEntity,
+    now: Long,
+    readMinutes: Int?
+) {
     val palette = LocalCnColors.current
-    val addedLabel = stringResource(R.string.article_added_on, Formatters.ingestDate(ingestedAt))
+    val timeLabel = articleTimeLabel(article.timeDisplay(), now)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CnSpacing.lg)
@@ -297,11 +307,11 @@ private fun ArticleMetaRow(ingestedAt: Long, readMinutes: Int?) {
             tint = palette.textSecondary
         )
         CnText(
-            text = Formatters.ingestDate(ingestedAt),
+            text = timeLabel,
             style = CnType.articleMeta,
             color = palette.textSecondary,
             modifier = Modifier.semantics {
-                contentDescription = addedLabel
+                contentDescription = timeLabel
             }
         )
         if (readMinutes != null) {
@@ -363,11 +373,18 @@ private fun RelatedSection(related: List<ArticleSummary>, now: Long, onClick: (S
                 .padding(top = CnSpacing.xl, bottom = CnSpacing.lg)
         )
         related.forEach { summary ->
-            val recency = Formatters.relativeTime(summary.ingestedAtMillis, now)
+            val recency = articleTimeLabel(summary.timeDisplay(), now)
             CnCardCompact(
                 title = summary.title,
                 meta = "${summary.sourceName} • $recency",
-                image = { ArticleImage(summary.imageUrl, null, Modifier.fillMaxSize()) },
+                image = {
+                    ArticleImage(
+                        summary.imageUrl,
+                        null,
+                        Modifier.fillMaxSize(),
+                        referer = summary.imageReferer
+                    )
+                },
                 onClick = { onClick(summary.id) },
                 modifier = Modifier.padding(bottom = CnSpacing.md)
             )

@@ -75,7 +75,7 @@ class FeedRowsTest {
     }
 
     @Test
-    fun `an empty feed still keeps pills, the title and footer`() {
+    fun `an empty feed shows an empty state between pills and the footer`() {
         val rows = homeFeedRows(
             items = emptyList(),
             resume = null,
@@ -83,14 +83,32 @@ class FeedRowsTest {
             includeCarousel = true
         )
 
-        assertEquals(listOf("pills", "more-stories", "footer"), rows.map { it.key })
+        assertEquals(
+            listOf("pills", "empty-feed", "more-stories", "footer"),
+            rows.map { it.key }
+        )
+    }
+
+    @Test
+    fun `the all-read state replaces the empty feed state`() {
+        val rows = homeFeedRows(
+            items = emptyList(),
+            resume = null,
+            showAllRead = true,
+            includeCarousel = true
+        )
+
+        assertEquals(
+            listOf("pills", "all-read", "more-stories", "footer"),
+            rows.map { it.key }
+        )
     }
 
     @Test
     fun `source rows open with the empty state and have no pills`() {
         val rows = sourceFeedRows(items = emptyList(), showEmpty = true)
 
-        assertEquals(listOf("source-empty", "footer"), rows.map { it.key })
+        assertEquals(listOf("empty-feed", "footer"), rows.map { it.key })
     }
 
     @Test

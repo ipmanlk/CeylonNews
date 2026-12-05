@@ -28,13 +28,57 @@ internal enum class SettingsDialog {
     Language,
     Density,
     FontSize,
+    RefreshInterval,
     ClearCache,
     Reset,
-    Contact
+    Contact,
+    ArchiveSources
 }
 
 internal const val WEB_URL = "https://minihq.app"
 internal const val MAIL_URL = "mailto:support@minihq.app"
+
+@Composable
+internal fun ArchiveFetchRow(onClick: () -> Unit) {
+    CnSettingRow(
+        label = stringResource(R.string.settings_fetch_older),
+        showCaret = true,
+        showDivider = false,
+        onClick = onClick
+    )
+}
+
+@Composable
+internal fun ArchiveSourcesDialog(
+    sources: List<ArchiveSourceOption>,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_fetch_older)
+    ) {
+        if (sources.isEmpty()) {
+            CnText(
+                text = stringResource(R.string.settings_archive_unavailable),
+                style = CnType.textSm,
+                color = LocalCnColors.current.textSecondary
+            )
+        }
+        sources.sortedBy { it.name }.forEach { source ->
+            DialogChoiceRow(
+                label = if (source.canArchive) {
+                    source.name
+                } else {
+                    "${source.name} · ${stringResource(R.string.settings_archive_unavailable)}"
+                },
+                selected = false,
+                onClick = { if (source.canArchive) onSelect(source.id) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
 
 @Composable
 internal fun LanguageDialog(
@@ -100,6 +144,27 @@ internal fun DensityDialog(
 }
 
 @Composable
+internal fun RefreshIntervalDialog(
+    current: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_refresh_interval)
+    ) {
+        listOf(30, 60, 120, 180).forEach { minutes ->
+            DialogChoiceRow(
+                label = refreshIntervalName(minutes),
+                selected = minutes == current,
+                onClick = { onSelect(minutes) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
 internal fun ContactDialog(onWeb: () -> Unit, onMail: () -> Unit, onDismiss: () -> Unit) {
     CnDialog(onDismiss = onDismiss, title = stringResource(R.string.settings_contact)) {
         CnSettingRow(
@@ -157,5 +222,15 @@ internal fun fontSizeName(size: ArticleFontSize): String = stringResource(
         ArticleFontSize.Medium -> R.string.settings_text_size_medium
         ArticleFontSize.Large -> R.string.settings_text_size_large
         ArticleFontSize.ExtraLarge -> R.string.settings_text_size_extra_large
+    }
+)
+
+@Composable
+internal fun refreshIntervalName(minutes: Int): String = stringResource(
+    when (minutes) {
+        30 -> R.string.settings_refresh_30
+        120 -> R.string.settings_refresh_120
+        180 -> R.string.settings_refresh_180
+        else -> R.string.settings_refresh_60
     }
 )

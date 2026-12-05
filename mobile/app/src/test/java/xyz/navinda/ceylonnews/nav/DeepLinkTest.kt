@@ -23,6 +23,26 @@ class DeepLinkTest {
     }
 
     @Test
+    fun `article links can resolve a publisher URL`() {
+        assertEquals(
+            DeepLink.ArticleUrl("https://example.test/story"),
+            parseDeepLink(
+                android.net.Uri.parse(
+                    "ceylonnews://article?url=https%3A%2F%2Fexample.test%2Fstory%3Futm_source%3Dapp"
+                )
+            )
+        )
+    }
+
+    @Test
+    fun `article links reject non secure publisher URLs`() {
+        assertEquals(
+            DeepLink.Article("old-id"),
+            parseDeepLink(android.net.Uri.parse("ceylonnews://article/old-id?url=http://bad"))
+        )
+    }
+
+    @Test
     fun `tab links resolve to their tab`() {
         assertEquals(
             DeepLink.Tab(TopLevelRoute.Search),

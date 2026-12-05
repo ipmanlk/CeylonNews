@@ -40,4 +40,34 @@ class ArchitectureTest {
 
         assertTrue("data layer imported Compose: $offending", offending.isEmpty())
     }
+
+    @Test
+    fun `ingest core does not import Android APIs`() {
+        val offending = scope.files
+            .filter { it.path.contains("/core/ingest/") }
+            .flatMap { file ->
+                file.imports
+                    .filter { import -> import.name.startsWith("android.") }
+                    .map { import -> "${file.path} -> ${import.name}" }
+            }
+
+        assertTrue("ingest core imported Android: $offending", offending.isEmpty())
+    }
+
+    @Test
+    fun `only the renderer and publisher embed player import android webkit`() {
+        val permitted = listOf(
+            "/platform/browser/",
+            "/ui/article/ProviderEmbedPlayer.kt"
+        )
+        val offending = scope.files
+            .flatMap { file ->
+                file.imports
+                    .filter { import -> import.name.startsWith("android.webkit") }
+                    .filterNot { permitted.any { path -> file.path.contains(path) } }
+                    .map { import -> "${file.path} -> ${import.name}" }
+            }
+
+        assertTrue("android.webkit escaped the renderer: $offending", offending.isEmpty())
+    }
 }

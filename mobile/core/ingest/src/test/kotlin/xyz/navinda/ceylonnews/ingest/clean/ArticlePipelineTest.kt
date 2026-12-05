@@ -1,0 +1,160 @@
+package xyz.navinda.ceylonnews.ingest.clean
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
+import xyz.navinda.ceylonnews.ingest.config.DiscoveryType
+import xyz.navinda.ceylonnews.ingest.config.QualityGateConfig
+import xyz.navinda.ceylonnews.ingest.config.ReplaceRule
+import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
+import xyz.navinda.ceylonnews.ingest.config.TextField
+import xyz.navinda.ceylonnews.ingest.config.ValidationConfig
+import xyz.navinda.ceylonnews.ingest.config.ValidationField
+import xyz.navinda.ceylonnews.ingest.config.ValidationRule
+import xyz.navinda.ceylonnews.ingest.config.ValidationRuleType
+import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
+
+class ArticlePipelineTest {
+    @Test
+    fun `pipeline cleans blocks excerpt and detects language`() {
+        val story = "A complete report describes useful details about the event. ".repeat(8)
+        val page = page(
+            title = "Breaking: story - Daily Mirror",
+            html = "<div id=\"content-body\"><h2>Breaking: story</h2><p>$story</p></div>"
+        )
+        val source = source(language = "si", gate = QualityGateConfig(disabled = true))
+
+        val prepared = ArticlePipeline.prepare(page, source)
+
+        assertTrue(prepared.accepted)
+        assertEquals("Breaking: story", prepared.title)
+        assertEquals("mismatch", prepared.languageSource)
+        assertEquals("en", prepared.language)
+        assertFalse(prepared.blocksJson.isBlank())
+        assertFalse(prepared.bodyText.startsWith("Breaking: story"))
+        assertTrue(prepared.excerpt.length <= Text.EXCERPT_LENGTH)
+    }
+
+    @Test
+    fun `pipeline applies source replacement before cleanup`() {
+        val page = page(
+            title = "Original title",
+            html = "<p>Replacement phrase appears in this complete sentence.</p>"
+        )
+        val source = source().copy(
+            transformation = xyz.navinda.ceylonnews.ingest.config.TransformationConfig(
+                replace = listOf(
+                    ReplaceRule(
+                        field = TextField.Title,
+                        pattern = "Original",
+                        replacement = "Updated"
+                    )
+                )
+            )
+        )
+
+        assertEquals("Updated title", ArticlePipeline.prepare(page, source).title)
+    }
+
+    @Test
+    fun `pipeline rejects skip matches and short body quality failures`() {
+        val skipSource = source().copy(
+            validation = ValidationConfig(
+                skip = listOf(
+                    ValidationRule(
+                        field = ValidationField.Title,
+                        type = ValidationRuleType.Contains,
+                        value = "duplicate"
+                    )
+                )
+            )
+        )
+        val duplicate = ArticlePipeline.prepare(
+            page("Duplicate headline", "<p>Useful text.</p>"),
+            skipSource
+        )
+        assertEquals("skip rule matched: contains on title", duplicate.rejectionReason)
+
+        val shortSource = source(gate = QualityGateConfig(minTextLength = 300))
+        val short = ArticlePipeline.prepare(
+            page("Short headline", "<p>Only one short sentence.</p>"),
+            shortSource
+        )
+        assertEquals("short_text", short.rejectionReason)
+    }
+
+    @Test
+    fun `short publisher feed content remains available as a feed-only article`() {
+        val feedPage = page("Brief news", "<p>A short publisher summary.</p>").copy(
+            extractor = "feed"
+        )
+
+        val prepared = ArticlePipeline.prepare(
+            feedPage,
+            source(gate = QualityGateConfig(minTextLength = 300))
+        )
+
+        assertTrue(prepared.accepted)
+        assertEquals("feed", prepared.extractor)
+        assertEquals("A short publisher summary.", prepared.bodyText)
+    }
+
+    @Test
+    fun `quality rejected publisher page falls back to its feed summary`() {
+        val articlePage = page("Brief news", "<p>Only one short sentence.</p>")
+        val feedPage = page("Brief news", "<p>A short publisher summary.</p>").copy(
+            extractor = "feed"
+        )
+
+        val prepared = ArticlePipeline.prepare(
+            articlePage,
+            source(gate = QualityGateConfig(minTextLength = 300)),
+            feedFallbackPage = feedPage
+        )
+
+        assertTrue(prepared.accepted)
+        assertEquals("feed", prepared.extractor)
+        assertEquals("A short publisher summary.", prepared.bodyText)
+    }
+
+    @Test
+    fun `quality rejected publisher page falls back to its metadata excerpt`() {
+        val articlePage = page("Brief news", "<p>Only one short sentence.</p>").copy(
+            excerpt = "A publisher description that is shorter than the full article body."
+        )
+
+        val prepared = ArticlePipeline.prepare(
+            articlePage,
+            source(gate = QualityGateConfig(minTextLength = 300))
+        )
+
+        assertTrue(prepared.accepted)
+        assertEquals("summary", prepared.extractor)
+        assertEquals(articlePage.excerpt, prepared.bodyText)
+    }
+
+    private fun source(
+        language: String = "en",
+        gate: QualityGateConfig? = null
+    ) = SourceLanguage(
+        language = language,
+        discovery = DiscoveryConfig(
+            type = DiscoveryType.Rss,
+            url = "https://news.example/feed.xml"
+        ),
+        qualityGate = gate
+    )
+
+    private fun page(title: String, html: String) = ExtractedArticlePage(
+        title = title,
+        canonicalUrl = "https://news.example/story",
+        excerpt = null,
+        publishedRaw = null,
+        updatedRaw = null,
+        image = null,
+        bodyHtml = html,
+        extractor = "fixture"
+    )
+}

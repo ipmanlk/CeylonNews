@@ -1,0 +1,62 @@
+{
+    "id": "sunday-times",
+    "name": "Sunday Times",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.sundaytimes.lk/",
+                "browser": false,
+                "link_selectors": [
+                    "a"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_regex",
+                        "value": "^https://www\\.sundaytimes\\.lk/\\d{6}/[a-z-]+/[a-z0-9-]+\\.html$",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "prune_selector": "h1, .subnav, .hitAddBlock, .related, .comments, .advertisement",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "archive": {
+                "type": "none",
+                "reason": "legacy WordPress without REST"
+            }
+        }
+    ]
+}

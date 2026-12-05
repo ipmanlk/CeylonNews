@@ -31,15 +31,63 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 internal fun HomeFooter(
     loadState: androidx.paging.CombinedLoadStates,
     itemCount: Int,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onLoadOlder: (() -> Unit)? = null,
+    archiveLoading: Boolean = false,
+    archiveExhausted: Boolean = false
 ) {
     val append = loadState.append
     Column(modifier = Modifier.fillMaxWidth()) {
         when {
             append is LoadState.Loading -> LoadingMoreRow()
+
             append is LoadState.Error -> AppendErrorRow(onRetry = onRetry)
-            append.endOfPaginationReached && itemCount > 0 -> AllCaughtUpRow()
+
+            append.endOfPaginationReached && itemCount > 0 && archiveLoading ->
+                LoadingOlderRow()
+
+            append.endOfPaginationReached && itemCount > 0 && onLoadOlder != null &&
+                !archiveExhausted -> LoadOlderRow(onLoadOlder)
+
+            append.endOfPaginationReached && itemCount > 0 ->
+                AllCaughtUpRow(exhausted = archiveExhausted)
         }
+    }
+}
+
+@Composable
+private fun LoadOlderRow(onLoadOlder: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.lg),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        CnButton(
+            text = stringResource(R.string.home_load_older),
+            onClick = onLoadOlder,
+            variant = CnButtonVariant.Outline,
+            autoWidth = true
+        )
+    }
+}
+
+@Composable
+private fun LoadingOlderRow() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = CnSpacing.lg),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CnSpinner(size = 24.dp)
+        Spacer(modifier = Modifier.width(CnSpacing.md))
+        CnText(
+            text = stringResource(R.string.home_loading_older),
+            style = CnType.textSm,
+            color = LocalCnColors.current.textSecondary
+        )
     }
 }
 
@@ -90,9 +138,13 @@ private fun AppendErrorRow(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun AllCaughtUpRow() {
+private fun AllCaughtUpRow(exhausted: Boolean) {
     CnText(
-        text = stringResource(R.string.home_all_caught_up),
+        text = if (exhausted) {
+            stringResource(R.string.home_no_older)
+        } else {
+            stringResource(R.string.home_all_caught_up)
+        },
         style = CnType.emptyState,
         color = LocalCnColors.current.textSecondary,
         modifier = Modifier
@@ -114,6 +166,50 @@ internal fun HomeError(onRetry: () -> Unit) {
             subMessage = stringResource(R.string.home_error_body),
             actionLabel = stringResource(R.string.home_try_again),
             onAction = onRetry
+        )
+    }
+}
+
+@Composable
+internal fun NoSourcesSelected(onShowAll: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.xl),
+        contentAlignment = Alignment.Center
+    ) {
+        CnEmptyState(
+            message = stringResource(R.string.home_no_sources_title),
+            icon = PhosphorIcons.newspaperClipping,
+            subMessage = stringResource(R.string.home_no_sources_body),
+            actionLabel = stringResource(R.string.home_no_sources_show_all),
+            onAction = onShowAll
+        )
+    }
+}
+
+@Composable
+internal fun FeedEmptyState(
+    isSourceFeed: Boolean = false,
+    onRefresh: (() -> Unit)? = null
+) {
+    val subtitle = if (isSourceFeed) {
+        R.string.source_feed_empty_body
+    } else {
+        R.string.feed_empty_body
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.xl),
+        contentAlignment = Alignment.Center
+    ) {
+        CnEmptyState(
+            message = stringResource(R.string.source_feed_empty_title),
+            icon = PhosphorIcons.newspaperClipping,
+            subMessage = stringResource(subtitle),
+            actionLabel = onRefresh?.let { stringResource(R.string.feed_empty_refresh) },
+            onAction = onRefresh
         )
     }
 }

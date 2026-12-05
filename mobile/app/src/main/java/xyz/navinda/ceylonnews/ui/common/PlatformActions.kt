@@ -34,6 +34,9 @@ interface Haptics {
 interface ShareLauncher {
     /** Opens the share sheet for one article. Returns false when nothing can receive it. */
     fun share(title: String, url: String): Boolean
+
+    /** Opens the share sheet for user-created plain text. */
+    fun shareText(title: String, text: String): Boolean = false
 }
 
 interface LinkOpener {
@@ -80,6 +83,9 @@ fun rememberPlatformActions(): PlatformActions {
                     title: String,
                     url: String
                 ): Boolean = context.sendShare(title, url)
+
+                override fun shareText(title: String, text: String): Boolean =
+                    context.sendShareText(title, text)
             },
             links = object : LinkOpener {
                 override fun open(url: String): Boolean = context.openLink(url)
@@ -97,6 +103,15 @@ private fun Context.sendShare(title: String, url: String): Boolean {
     return runCatching {
         startActivity(chooser)
     }.isSuccess
+}
+
+private fun Context.sendShareText(title: String, text: String): Boolean {
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_SUBJECT, title)
+        .putExtra(Intent.EXTRA_TEXT, text)
+    val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    return runCatching { startActivity(chooser) }.isSuccess
 }
 
 private fun Context.openLink(url: String): Boolean {

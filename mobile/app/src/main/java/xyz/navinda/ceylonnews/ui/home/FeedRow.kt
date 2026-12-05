@@ -26,9 +26,9 @@ internal sealed interface FeedRow {
         override val key: String = "all-read"
     }
 
-    /** The state shown when a source has nothing cached yet. */
+    /** The state shown when the feed has no cached stories. */
     data object Empty : FeedRow {
-        override val key: String = "source-empty"
+        override val key: String = "empty-feed"
     }
 
     /** The featured carousel band. */
@@ -66,7 +66,11 @@ internal fun homeFeedRows(
     val sections = splitFeedItems(items, includeCarousel)
     val rows = mutableListOf<FeedRow>(FeedRow.Pills)
     resume?.let { rows += FeedRow.Resume(it) }
-    if (showAllRead) rows += FeedRow.AllRead
+    if (showAllRead) {
+        rows += FeedRow.AllRead
+    } else if (items.isEmpty()) {
+        rows += FeedRow.Empty
+    }
     rows += storyRows(items, sections, withMoreStoriesTitle = true)
     return rows
 }

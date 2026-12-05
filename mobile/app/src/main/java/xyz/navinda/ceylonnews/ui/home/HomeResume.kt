@@ -44,7 +44,14 @@ internal fun ResumeRow(entry: ResumeEntry, now: Long, onOpen: () -> Unit) {
                 title = article.title,
                 meta = "${article.sourceName} • " +
                     pluralStringResource(R.plurals.home_percent_read, percent, percent),
-                image = { ArticleImage(article.imageUrl, null, Modifier.fillMaxSize()) },
+                image = {
+                    ArticleImage(
+                        article.imageUrl,
+                        null,
+                        Modifier.fillMaxSize(),
+                        referer = article.imageReferer
+                    )
+                },
                 onClick = onOpen
             )
             ReadingProgressBar(

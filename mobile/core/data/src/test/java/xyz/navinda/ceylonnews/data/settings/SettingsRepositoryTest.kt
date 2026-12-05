@@ -104,6 +104,24 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `refresh interval and mobile data preference persist`() = runTest {
+        assertEquals(60, repository.current().refreshIntervalMinutes)
+        assertTrue(repository.current().allowMobileData)
+
+        repository.setRefreshIntervalMinutes(120)
+        repository.setAllowMobileData(false)
+
+        assertEquals(120, repository.current().refreshIntervalMinutes)
+        assertFalse(repository.current().allowMobileData)
+    }
+
+    @Test
+    fun `unsupported refresh intervals are rejected`() = runTest {
+        assertTrue(runCatching { repository.setRefreshIntervalMinutes(10) }.isFailure)
+        assertEquals(60, repository.current().refreshIntervalMinutes)
+    }
+
+    @Test
     fun `recent searches dedupe, cap and drop short queries`() = runTest {
         repository.addRecentSearch("ab")
         repository.addRecentSearch("cricket")

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.IOException
 import javax.inject.Inject
@@ -22,7 +23,7 @@ import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
-import xyz.navinda.ceylonnews.data.network.CnJson
+import xyz.navinda.ceylonnews.data.serialization.CnJson
 
 /**
  * Reads and writes the small set of user choices. The script-font setting
@@ -53,6 +54,9 @@ class SettingsRepository @Inject constructor(
         val hideRead = booleanPreferencesKey("hide_read")
         val savedSort = stringPreferencesKey("saved_sort")
         val feedDensity = stringPreferencesKey("feed_density")
+        val refreshIntervalMinutes = intPreferencesKey("refresh_interval_minutes")
+        val allowMobileData = booleanPreferencesKey("allow_mobile_data")
+        val archiveAutoFill = booleanPreferencesKey("archive_auto_fill")
 
         fun sourceIds(language: String) = stringPreferencesKey("selected_source_ids_$language")
     }
@@ -74,9 +78,13 @@ class SettingsRepository @Inject constructor(
     suspend fun setCustomFont(enabled: Boolean) =
         dataStore.edit { it[Keys.customFont] = enabled.toString() }
 
-    suspend fun setSelectedSourceIds(language: String, sourceIds: List<String>) =
+    suspend fun setSelectedSourceIds(language: String, sourceIds: List<String>?) =
         dataStore.edit { preferences ->
-            preferences[Keys.sourceIds(language)] = CnJson.encodeToString(sourceIds)
+            if (sourceIds == null) {
+                preferences.remove(Keys.sourceIds(language))
+            } else {
+                preferences[Keys.sourceIds(language)] = CnJson.encodeToString(sourceIds)
+            }
         }
 
     suspend fun setArticleFontSize(size: ArticleFontSize) =
@@ -93,6 +101,17 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setFeedDensity(density: FeedDensity) =
         dataStore.edit { it[Keys.feedDensity] = density.value }
+
+    suspend fun setRefreshIntervalMinutes(minutes: Int) {
+        require(minutes in REFRESH_INTERVALS) { "unsupported_refresh_interval" }
+        dataStore.edit { it[Keys.refreshIntervalMinutes] = minutes }
+    }
+
+    suspend fun setAllowMobileData(allow: Boolean) =
+        dataStore.edit { it[Keys.allowMobileData] = allow }
+
+    suspend fun setArchiveAutoFill(enabled: Boolean) =
+        dataStore.edit { it[Keys.archiveAutoFill] = enabled }
 
     /** Adds a search term to the front, de-duplicated and capped at five. */
     suspend fun addRecentSearch(query: String) {
@@ -128,9 +147,10 @@ class SettingsRepository @Inject constructor(
 
     private fun toUserSettings(preferences: Preferences): UserSettings {
         val languages = Language.entries.map { it.code }.filter { it.isNotEmpty() }
-        val sourceIds = languages.associateWith { code ->
-            decodeList(preferences[Keys.sourceIds(code)])
-        }.filterValues { it.isNotEmpty() }
+        val sourceIds = languages.mapNotNull { code ->
+            val raw = preferences[Keys.sourceIds(code)] ?: return@mapNotNull null
+            code to decodeList(raw)
+        }.toMap()
 
         return UserSettings(
             theme = ThemeChoice.fromValue(preferences[Keys.theme]),
@@ -142,7 +162,11 @@ class SettingsRepository @Inject constructor(
             firstRunCompleted = preferences[Keys.firstRunCompleted] ?: false,
             hideRead = preferences[Keys.hideRead] ?: false,
             savedSort = SavedSort.fromValue(preferences[Keys.savedSort]),
-            feedDensity = FeedDensity.fromValue(preferences[Keys.feedDensity])
+            feedDensity = FeedDensity.fromValue(preferences[Keys.feedDensity]),
+            refreshIntervalMinutes = preferences[Keys.refreshIntervalMinutes]
+                ?.takeIf { it in REFRESH_INTERVALS } ?: DEFAULT_REFRESH_INTERVAL,
+            allowMobileData = preferences[Keys.allowMobileData] ?: true,
+            archiveAutoFill = preferences[Keys.archiveAutoFill] ?: false
         )
     }
 
@@ -153,5 +177,10 @@ class SettingsRepository @Inject constructor(
                 logger.warn("ignoring a malformed stored list", error)
                 emptyList()
             }
+    }
+
+    private companion object {
+        val REFRESH_INTERVALS = setOf(30, 60, 120, 180)
+        const val DEFAULT_REFRESH_INTERVAL = 60
     }
 }

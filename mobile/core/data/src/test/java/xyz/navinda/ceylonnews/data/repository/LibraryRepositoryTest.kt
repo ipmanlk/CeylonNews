@@ -2,7 +2,7 @@ package xyz.navinda.ceylonnews.data.repository
 
 import androidx.paging.PagingSource
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
@@ -26,7 +26,7 @@ import xyz.navinda.ceylonnews.data.time.Clock
 /**
  * Saved articles and read history are local and durable. The snapshot a user
  * saved must still be listed after the cached article row is gone, and history
- * must stay capped at the newest thirty reads.
+ * remains intact until the reader removes it.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -40,7 +40,7 @@ class LibraryRepositoryTest {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             CnDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver()).build()
+        ).setDriver(BundledSQLiteDriver()).build()
         repository = LibraryRepository(database, Clock { now })
     }
 
@@ -129,7 +129,7 @@ class LibraryRepositoryTest {
     }
 
     @Test
-    fun `recordRead keeps the newest two hundred entries`() = runTest {
+    fun `recordRead keeps entries until the reader removes them`() = runTest {
         repeat(205) { index ->
             now = 1_000L + index
             repository.recordRead("article-$index")
@@ -137,9 +137,9 @@ class LibraryRepositoryTest {
 
         val history = repository.observeHistory().first()
 
-        assertEquals(200, history.size)
+        assertEquals(205, history.size)
         assertEquals("article-204", history.first().articleId)
-        assertEquals("article-5", history.last().articleId)
+        assertEquals("article-0", history.last().articleId)
     }
 
     @Test

@@ -173,6 +173,7 @@ private fun MainScaffold(
                 message = stringResource(R.string.offline_banner),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .padding(horizontal = CnSpacing.containerPadding)
                     .padding(bottom = insets.feedbackBottom)
             )
             FeedbackHost(feedback)
@@ -236,6 +237,7 @@ private fun NavigationHost(
 
                 is Article -> ArticleRoute(
                     id = key.id,
+                    url = key.url,
                     onOpenArticle = openArticle,
                     onBack = { navigation.popOrExit(onExit) }
                 )

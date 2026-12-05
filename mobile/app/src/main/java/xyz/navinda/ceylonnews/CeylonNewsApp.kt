@@ -2,11 +2,25 @@ package xyz.navinda.ceylonnews
 
 import android.app.Application
 import android.content.Context
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import okhttp3.OkHttp
 import okio.Path.Companion.toOkioPath
+import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.platform.CoilImageCache
+import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
 /**
  * The application object. Hilt builds the dependency graph here, so nothing else
@@ -16,13 +30,51 @@ import okio.Path.Companion.toOkioPath
 @HiltAndroidApp
 class CeylonNewsApp :
     Application(),
-    SingletonImageLoader.Factory {
+    SingletonImageLoader.Factory,
+    Configuration.Provider {
+    override fun onCreate() {
+        super.onCreate()
+        OkHttp.initialize(this)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val settings = EntryPointAccessors.fromApplication(
+                this@CeylonNewsApp,
+                SettingsEntryPoint::class.java
+            ).settings().current()
+            RefreshWorkScheduler.schedulePeriodic(
+                this@CeylonNewsApp,
+                settings.refreshIntervalMinutes,
+                settings.allowMobileData
+            )
+            RefreshWorkScheduler.scheduleSourceBundleUpdates(this@CeylonNewsApp)
+        }
+    }
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(
+                EntryPointAccessors.fromApplication(this, WorkerFactoryEntryPoint::class.java)
+                    .workerFactory()
+            )
+            .build()
+
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
         .diskCache {
             DiskCache.Builder()
                 .directory(context.cacheDir.resolve("image_cache").toOkioPath())
-                .maxSizeBytes(64L * 1024 * 1024)
+                .maxSizeBytes(CoilImageCache.HARD_BUDGET_BYTES)
                 .build()
         }
         .build()
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface WorkerFactoryEntryPoint {
+    fun workerFactory(): HiltWorkerFactory
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface SettingsEntryPoint {
+    fun settings(): SettingsRepository
 }

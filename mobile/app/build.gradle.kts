@@ -9,6 +9,12 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
+configurations.configureEach {
+    if (name.contains("UnitTestRuntimeClasspath")) {
+        exclude(group = "androidx.sqlite", module = "sqlite-bundled")
+    }
+}
+
 // The version is owned by version.properties so the app and the About screen
 // read the same numbers. versionCode is major * 10000 + minor * 100 + patch,
 // continuing the numbering the previous release used.
@@ -18,12 +24,6 @@ val versionProperties = Properties().apply {
 val versionMajor = versionProperties.getProperty("major").toInt()
 val versionMinor = versionProperties.getProperty("minor").toInt()
 val versionPatch = versionProperties.getProperty("patch").toInt()
-
-// The production API host. A debug build can point at a local server with
-// -PapiBaseUrl=http://10.0.2.2:8080 without touching this constant; the debug
-// manifest permits cleartext to that host only.
-val releaseApiBaseUrl = "https://cnapi.navinda.me"
-val debugApiBaseUrl = (findProperty("apiBaseUrl") as String?) ?: releaseApiBaseUrl
 
 // Release signing material lives outside the repository so the keystore and its
 // passwords never reach version control. The default home is
@@ -87,9 +87,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -100,7 +97,6 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            buildConfigField("String", "API_BASE_URL", "\"$releaseApiBaseUrl\"")
         }
     }
 
@@ -147,6 +143,10 @@ kotlin {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))
+    implementation(project(":core:ingest"))
+    implementation(libs.androidx.webkit)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -181,6 +181,7 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.okhttp)
 
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
@@ -193,8 +194,10 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
@@ -203,6 +206,8 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.konsist)
     testImplementation(libs.androidx.room3.runtime)
-    testImplementation(libs.androidx.sqlite.framework)
     testImplementation(project(":core:data"))
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.espresso.core)
 }

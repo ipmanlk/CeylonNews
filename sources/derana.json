@@ -1,0 +1,134 @@
+{
+    "id": "derana",
+    "name": "Derana",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://adaderana.lk/rss.xml",
+                "browser": true,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "adaderana.lk",
+            "archive": {
+                "type": "none",
+                "reason": "publisher blocks REST; feed has no older pages"
+            }
+        },
+        {
+            "language": "si",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://sinhala.adaderana.lk/rss.xml",
+                "browser": true,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "adaderana.lk",
+            "archive": {
+                "type": "none",
+                "reason": "publisher blocks REST; feed has no older pages"
+            }
+        },
+        {
+            "language": "ta",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://adaderanatamil.lk/rss.xml",
+                "browser": true,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": true,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "site_host": "adaderanatamil.lk",
+            "archive": {
+                "type": "none",
+                "reason": "publisher blocks REST; feed has no older pages"
+            }
+        }
+    ]
+}

@@ -1,0 +1,181 @@
+{
+    "id": "bbc",
+    "name": "BBC",
+    "revision": 2,
+    "timezone": "UTC",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.bbc.com/news",
+                "browser": false,
+                "link_selectors": [
+                    "a"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "/news/articles/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "prepend",
+                        "value": "https://www.bbc.com",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "if_relative"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "prune_selector": "figure p, section[data-testid=\"byline\"], [data-e2e$=\"-heading\"], [data-e2e=\"podcast-promo\"], [data-e2e=\"advertisement\"], [data-e2e=\"article-lite-site-link\"], [data-testid=\"portrait-video-carousel\"], [data-testid=\"most-read\"], [data-testid=\"top-stories\"], [data-testid=\"features\"], [data-testid=\"topic-discovery\"], [data-testid=\"promo-link\"], [data-testid=\"promo-button\"], [data-testid=\"frosted-promo-0\"]",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "archive": {
+                "type": "none",
+                "reason": "front page repeats under ?page=2; no paginated archive"
+            }
+        },
+        {
+            "language": "si",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.bbc.com/sinhala/topics/cg7267dz901t",
+                "browser": false,
+                "link_selectors": [
+                    "a"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "https://www.bbc.com/sinhala/articles/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "prune_selector": "figure p, section[data-testid=\"byline\"], [data-e2e$=\"-heading\"], [data-e2e=\"podcast-promo\"], [data-e2e=\"advertisement\"], [data-e2e=\"article-lite-site-link\"], [data-testid=\"portrait-video-carousel\"], [data-testid=\"most-read\"], [data-testid=\"top-stories\"], [data-testid=\"features\"], [data-testid=\"topic-discovery\"], [data-testid=\"promo-link\"], [data-testid=\"promo-button\"], [data-testid=\"frosted-promo-0\"]",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "archive": {
+                "type": "listing-page",
+                "transport": "http",
+                "url": "https://www.bbc.com/sinhala/topics/cg7267dz901t",
+                "param": "page",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        },
+        {
+            "language": "ta",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t",
+                "browser": false,
+                "link_selectors": [
+                    "a"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_prefix",
+                        "value": "https://www.bbc.com/tamil/articles/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    }
+                ]
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "prune_selector": "figure p, section[data-testid=\"byline\"], [data-e2e$=\"-heading\"], [data-e2e=\"podcast-promo\"], [data-e2e=\"advertisement\"], [data-e2e=\"article-lite-site-link\"], [data-testid=\"portrait-video-carousel\"], [data-testid=\"most-read\"], [data-testid=\"top-stories\"], [data-testid=\"features\"], [data-testid=\"topic-discovery\"], [data-testid=\"promo-link\"], [data-testid=\"promo-button\"], [data-testid=\"frosted-promo-0\"]",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [],
+                    "body": []
+                }
+            },
+            "archive": {
+                "type": "listing-page",
+                "transport": "http",
+                "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t",
+                "param": "page",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}
