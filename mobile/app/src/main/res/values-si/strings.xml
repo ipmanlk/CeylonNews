@@ -134,6 +134,7 @@
 
     <!-- Saved -->
     <string name="saved_title">සුරකින ලද ලිපි</string>
+    <string name="saved_time">සුරකින ලදී %1$s</string>
     <string name="saved_empty_title">තවම සුරකින ලද ලිපි නැත</string>
     <string name="saved_empty_body">ලිපියක් සුරැකීමට එහි පිටු සලකුණු නිරූපකය තට්ටු කරන්න</string>
     <string name="saved_browse">ලිපි බලන්න</string>

@@ -134,6 +134,7 @@
 
     <!-- Saved -->
     <string name="saved_title">Saved Articles</string>
+    <string name="saved_time">Saved %1$s</string>
     <string name="saved_empty_title">No saved articles yet</string>
     <string name="saved_empty_body">Tap the bookmark icon on any article to save it</string>
     <string name="saved_browse">Browse Articles</string>

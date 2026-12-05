@@ -134,6 +134,7 @@
 
     <!-- Saved -->
     <string name="saved_title">சேமித்த கட்டுரைகள்</string>
+    <string name="saved_time">சேமிக்கப்பட்டது %1$s</string>
     <string name="saved_empty_title">சேமித்த கட்டுரைகள் இன்னும் இல்லை</string>
     <string name="saved_empty_body">ஒரு கட்டுரையைச் சேமிக்க அதன் புத்தகக் குறி சின்னத்தைத் தட்டவும்</string>
     <string name="saved_browse">கட்டுரைகளைப் பார்</string>

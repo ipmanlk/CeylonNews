@@ -37,7 +37,7 @@ internal fun SavedCard(
     CnCardCompact(
         title = saved.title,
         meta = "${saved.sourceName} • $recency",
-        metaSecondary = "Saved $savedAgo",
+        metaSecondary = stringResource(R.string.saved_time, savedAgo),
         image = {
             ArticleImage(
                 saved.imageUrl,
