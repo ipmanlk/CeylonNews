@@ -164,8 +164,7 @@ fun SavedScreen(
         indexOfKey = { key -> savedRowFor(items, key) },
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
-        },
-        scrollOffsetAdjustment = headerHeight.dp + CnSpacing.md
+        }
     )
     LaunchedEffect(scrollTick) {
         if (scrollTick > 0) listState.animateScrollToItem(0)

@@ -25,7 +25,7 @@ class FeedArticleAdapterTest {
         assertNotNull(page)
         assertEquals("feed", page?.extractor)
         assertEquals("https://cdn.example/lead.jpg", page?.image?.url)
-        assertTrue(page?.bodyHtml?.contains("A complete sentence") == true)
+        assertTrue(page?.bodyHtml?.contains("A complete sentence") ?: false)
         assertNull(page?.publishedRaw)
     }
 

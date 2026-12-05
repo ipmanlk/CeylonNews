@@ -141,8 +141,7 @@ fun HomeScreen(
             } else {
                 rowKeys.subList(index + 1, minOf(index + 9, rowKeys.size)).toList()
             }
-        },
-        scrollOffsetAdjustment = headerHeight.dp
+        }
     )
     val platform = LocalPlatformActions.current
     LaunchedEffect(scrollTick) {

@@ -12,13 +12,13 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The first visible row and its neighbors, held by key across list changes. */
 internal data class ScrollAnchor(
@@ -34,7 +34,10 @@ internal data class ScrollAnchor(
  */
 private data class ScrollLatch(val anchor: ScrollAnchor?, val fromRestore: Boolean = false)
 
-/** One scroll position sample; [scrolling] marks the end of a gesture or fling. */
+/**
+ * One scroll position sample; [scrolling] marks the end of a gesture or fling,
+ * and [totalItems] makes a page insert observable even when the first row stays.
+ */
 private data class ScrollSample(
     val key: String,
     val offset: Int,
@@ -84,8 +87,6 @@ private val LatchSaver = listSaver<ScrollLatch, Any>(
  * a key still missing then is gone, and the restore gives up so tracking can
  * resume. Screens using this should hold the list state with a plain
  * `remember { LazyListState() }` so the index saver does not race the restore.
- * [scrollOffsetAdjustment] is the list's top content padding; restoring a row
- * that was scrolled under the padded header needs it added to the offset.
  *
  * An offset is written only while a gesture is in flight or when it ends, so a
  * content change under a resting list cannot replace the saved anchor.
@@ -95,15 +96,12 @@ internal fun KeyedScrollRestore(
     listState: LazyListState,
     indexOfKey: (String) -> Int,
     contentSettled: () -> Boolean,
-    followingKeysOf: (String) -> List<String> = { emptyList() },
-    scrollOffsetAdjustment: Dp = 0.dp
+    followingKeysOf: (String) -> List<String> = { emptyList() }
 ) {
     val latch = rememberSaveable(stateSaver = LatchSaver) { mutableStateOf(ScrollLatch(null)) }
     val lookup by rememberUpdatedState(indexOfKey)
     val settled by rememberUpdatedState(contentSettled)
     val following by rememberUpdatedState(followingKeysOf)
-    val adjustment by rememberUpdatedState(scrollOffsetAdjustment)
-    val density = LocalDensity.current
     // The composition watches only the restore flag. Writing a new anchor
     // during a scroll therefore updates saved state without recomposing the
     // screen on every offset change.
@@ -118,18 +116,14 @@ internal fun KeyedScrollRestore(
         // reload may not have measured the card yet, and the first scroll
         // otherwise lands one row short.
         listState.scrollToItem(index)
-        var target = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-        var tries = 0
-        while ((target == null || target.size == 0) && tries < 8) {
-            withFrameNanos { }
-            target = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-            tries++
+        withTimeoutOrNull(MEASURE_WAIT_MILLIS) {
+            snapshotFlow { listState.layoutInfo.visibleItemsInfo }
+                .first { items -> items.any { it.index == index && it.size > 0 } }
         }
-        val adjusted = if (index == 0 && offset == 0) {
-            0
-        } else {
-            offset + with(density) { adjustment.toPx() }.roundToInt()
-        }
+        // firstVisibleItemScrollOffset is measured from the viewport top, while
+        // scrollToItem counts from the content start after the top padding.
+        val padding = listState.layoutInfo.beforeContentPadding
+        val adjusted = if (index == 0 && offset == 0) 0 else offset + padding
         listState.scrollToItem(index, adjusted)
     }
 
@@ -229,3 +223,6 @@ internal fun KeyedScrollRestore(
 
 /** How far the first visible offset may drift before it is written again. */
 private const val ANCHOR_WRITE_DISTANCE = 32
+
+/** How long to wait for a freshly scrolled row to be measured before applying its offset. */
+private const val MEASURE_WAIT_MILLIS = 300L

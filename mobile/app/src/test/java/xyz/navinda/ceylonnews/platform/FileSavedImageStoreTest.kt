@@ -14,6 +14,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,7 +41,7 @@ class FileSavedImageStoreTest {
 
         assertTrue(savedUrl.orEmpty().startsWith("file://"))
         assertEquals(4L, store.sizeBytes())
-        assertTrue(store.pin(articleId, "https://publisher.example/other.jpg", null) == savedUrl)
+        assertEquals(savedUrl, store.pin(articleId, "https://publisher.example/other.jpg", null))
 
         store.unpin(articleId)
 
@@ -78,7 +79,7 @@ class FileSavedImageStoreTest {
 
         repeat(3) { index ->
             val id = index.toString(16).padStart(64, '0')
-            assertTrue(store.pin(id, "https://publisher.example/$index.jpg", null) != null)
+            assertNotNull(store.pin(id, "https://publisher.example/$index.jpg", null))
         }
 
         assertEquals(15L * 1024 * 1024, store.sizeBytes())

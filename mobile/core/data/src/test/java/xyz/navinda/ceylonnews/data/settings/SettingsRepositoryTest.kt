@@ -64,7 +64,7 @@ class SettingsRepositoryTest {
         repository.setCustomFont(true)
         repository.setLanguage("en")
 
-        assertEquals(true, repository.current().customFont)
+        assertTrue(repository.current().customFont)
     }
 
     @Test

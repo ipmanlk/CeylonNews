@@ -258,7 +258,7 @@ class SourceIngestorTest {
         )
 
         assertEquals("feed", page?.extractor)
-        assertTrue(page?.bodyHtml?.contains("A complete feed sentence.") == true)
+        assertTrue(page?.bodyHtml?.contains("A complete feed sentence.") ?: false)
     }
 
     @Test

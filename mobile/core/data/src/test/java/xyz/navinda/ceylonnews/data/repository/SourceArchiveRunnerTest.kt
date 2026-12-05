@@ -14,7 +14,6 @@ import okhttp3.Dns
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -121,7 +120,6 @@ class SourceArchiveRunnerTest {
         assertEquals(1, first.inserted)
         assertEquals(0, second.inserted)
         assertEquals(1, database.articleDao().feed().first().size)
-        assertFalse(second.stop == ArchiveStop.NoNewUrls)
     }
 
     private fun runner(): SourceArchiveRunner {

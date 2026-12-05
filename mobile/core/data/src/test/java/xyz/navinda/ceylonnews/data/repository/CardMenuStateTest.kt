@@ -75,11 +75,11 @@ class CardMenuStateTest {
         menu.open(item("1", read = false))
 
         assertTrue(menu.toggleRead())
-        assertTrue(menu.article.value?.isRead == true)
+        assertTrue(menu.article.value?.isRead ?: false)
         assertTrue(library.isRead("1"))
 
         assertFalse(menu.toggleRead())
-        assertFalse(menu.article.value?.isRead == true)
+        assertFalse(menu.article.value?.isRead ?: false)
         assertFalse(library.isRead("1"))
     }
 

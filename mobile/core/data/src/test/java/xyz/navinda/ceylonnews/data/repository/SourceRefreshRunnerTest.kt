@@ -81,7 +81,7 @@ class SourceRefreshRunnerTest {
                 budget = budget()
             )
 
-            assertTrue(result.failure == null)
+            assertNull(result.failure)
             assertEquals(1, database.articleDao().count())
             assertEquals("feed-v1", database.sourceStateDao().get("example", "en")?.etag)
             assertNull(database.sourceStateDao().get("example", "en")?.leaseOwner)

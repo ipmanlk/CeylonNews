@@ -71,13 +71,8 @@ class RefreshCoordinator @Inject constructor(
             .flatMap { source -> source.languages.map { source to it } }
             .filter { (_, pipeline) -> language == null || pipeline.language == language }
         val lastRuns = candidates.associate { (source, pipeline) ->
-            stateKey(source.id, pipeline.language) to
-                (
-                    database.sourceStateDao().get(
-                        source.id,
-                        pipeline.language
-                    )?.archiveLastRunAt ?: 0L
-                    )
+            val state = database.sourceStateDao().get(source.id, pipeline.language)
+            stateKey(source.id, pipeline.language) to (state?.archiveLastRunAt ?: 0L)
         }
         val sources = candidates.sortedBy { (source, pipeline) ->
             lastRuns[stateKey(source.id, pipeline.language)] ?: 0L
