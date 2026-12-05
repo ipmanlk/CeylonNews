@@ -59,9 +59,6 @@ object PhosphorIcons {
         R.drawable.ic_ph_clock_counter_clockwise_fill
     )
 
-    /** An envelope, used for the contact link. */
-    val envelope = PhosphorIcon(R.drawable.ic_ph_envelope_regular)
-
     /** A gear with both outline and solid variants, used for settings. */
     val gear = PhosphorIcon(
         R.drawable.ic_ph_gear_regular,
@@ -133,40 +130,4 @@ object PhosphorIcons {
 
     /** A stop square, used by the listen controls. */
     val stop = PhosphorIcon(R.drawable.ic_ph_stop_regular)
-
-    /** Every icon in the inventory, for the preview sheet. */
-    val all: List<PhosphorIcon> = listOf(
-        arrowLeft,
-        arrowSquareOut,
-        bookmark,
-        bookmarkSimple,
-        broom,
-        checkCircle,
-        calendarBlank,
-        caretRight,
-        copy,
-        downloadSimple,
-        clockCounterClockwise,
-        envelope,
-        gear,
-        hardDrive,
-        house,
-        magnifyingGlass,
-        moon,
-        newspaper,
-        newspaperClipping,
-        textAa,
-        textT,
-        translate,
-        trash,
-        warningCircle,
-        wifiSlash,
-        x,
-        xCircle,
-        arrowUp,
-        shareNetwork,
-        pause,
-        play,
-        stop
-    )
 }

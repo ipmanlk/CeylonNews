@@ -157,9 +157,6 @@ interface SourceStateDao {
     )
     suspend fun failArchive(sourceId: String, language: String, error: String)
 
-    @Query("DELETE FROM source_state WHERE source_id = :sourceId")
-    suspend fun deleteForSource(sourceId: String)
-
     @Query("DELETE FROM source_state WHERE source_id NOT IN (:sourceIds)")
     suspend fun deleteMissingSources(sourceIds: List<String>)
 }

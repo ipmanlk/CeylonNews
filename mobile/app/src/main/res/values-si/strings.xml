@@ -47,7 +47,6 @@
     <string name="home_error_more">තවත් පූරණය කළ නොහැකි විය</string>
     <string name="home_retry">යළි උත්සාහ</string>
     <string name="home_source_all">සියල්ල</string>
-    <string name="home_hide_read">කියවූ ඒවා සඟවන්න</string>
     <string name="home_read">කියවූ</string>
     <string name="home_all_read_title">නොකියවූ පුවත් නැත</string>
     <string name="home_all_read_body">මෙහි ඇති සියල්ල දැනටමත් කියවා ඇත. සම්පූර්ණ සංග්‍රහය බැලීමට කියවූ ඒවා සඟවන්න අක්‍රිය කරන්න.</string>

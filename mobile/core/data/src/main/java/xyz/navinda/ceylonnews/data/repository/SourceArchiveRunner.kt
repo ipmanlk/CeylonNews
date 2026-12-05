@@ -7,9 +7,6 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity
 import xyz.navinda.ceylonnews.data.time.Clock
@@ -65,8 +62,7 @@ class SourceArchiveRunner @Inject constructor(
         source: SourceConfig,
         language: SourceLanguage,
         reason: ArchiveReason,
-        foreground: Boolean,
-        targetAt: Long? = null
+        foreground: Boolean
     ): ArchiveResult {
         val config = language.archive
         val skip = ArchiveResult(source.id, language.language, 0, ArchiveStop.None, "none")
@@ -75,6 +71,7 @@ class SourceArchiveRunner @Inject constructor(
             return skip.copy(stop = ArchiveStop.BrowserDeferred)
         }
         val databaseToken = generation.databaseToken()
+        val catalogToken = generation.catalogToken()
         val stateDao = database.sourceStateDao()
         val owner = UUID.randomUUID().toString()
         val now = clock.nowMillis()
@@ -91,7 +88,7 @@ class SourceArchiveRunner @Inject constructor(
             }
             val storedOldest = database.articleDao()
                 .oldestSortAt(source.id, language.language) ?: now
-            val effectiveTarget = targetAt ?: state?.gapTargetAt
+            val effectiveTarget = state?.gapTargetAt
             val anchor = when (reason) {
                 // A gap walk starts at the newest row and moves back until it
                 // meets the stored head, so it never skips the missing window.
@@ -169,7 +166,7 @@ class SourceArchiveRunner @Inject constructor(
             } else {
                 0
             }
-            val stopUrls = decodeUrls(state?.gapStopUrls)
+            val stopUrls = UrlListCodec.decode(state?.gapStopUrls)
             val gapReached = reason == ArchiveReason.Gap && effectiveTarget != null &&
                 (oldestSort <= effectiveTarget || page.candidates.any { it.url in stopUrls })
             val stop = when {
@@ -178,7 +175,9 @@ class SourceArchiveRunner @Inject constructor(
                 page.newCandidates == 0 && emptyPages >= 2 -> ArchiveStop.NoNewUrls
                 else -> ArchiveStop.None
             }
-            if (databaseToken != generation.databaseToken()) {
+            if (databaseToken != generation.databaseToken() ||
+                catalogToken != generation.catalogToken()
+            ) {
                 return skip
             }
             database.withWriteTransaction {
@@ -234,7 +233,7 @@ class SourceArchiveRunner @Inject constructor(
                     language.language,
                     "incomplete",
                     message,
-                    targetAt ?: state?.gapTargetAt,
+                    state?.gapTargetAt,
                     null,
                     state?.gapStopUrls,
                     clock.nowMillis()
@@ -250,13 +249,6 @@ class SourceArchiveRunner @Inject constructor(
         } finally {
             stateDao.release(source.id, language.language, owner)
         }
-    }
-
-    private fun decodeUrls(raw: String?): Set<String> {
-        if (raw.isNullOrBlank()) return emptySet()
-        return runCatching {
-            archiveJson.decodeFromString(ListSerializer(String.serializer()), raw).toSet()
-        }.getOrDefault(emptySet())
     }
 
     /** Stable fingerprint of the archive rules, so a config change resets cursors. */
@@ -277,7 +269,6 @@ class SourceArchiveRunner @Inject constructor(
     }
 
     private companion object {
-        val archiveJson = Json { ignoreUnknownKeys = true }
         const val LEASE_MILLIS = 8 * 60_000L
         const val ANCHOR_STEP_MILLIS = 1_000L
     }

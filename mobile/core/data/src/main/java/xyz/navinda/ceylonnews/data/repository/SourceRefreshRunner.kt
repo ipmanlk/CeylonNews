@@ -6,11 +6,10 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 import xyz.navinda.ceylonnews.data.db.CnDatabase
+import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
+import xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePipeline
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePreparationInput
@@ -22,6 +21,7 @@ import xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate
 import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestException
 import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestor
 import xyz.navinda.ceylonnews.ingest.discovery.SourceValidators
+import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampInput
 import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampPipeline
 import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
@@ -82,7 +82,7 @@ class SourceRefreshRunner @Inject constructor(
         browser: Boolean,
         budget: RefreshBudget,
         owner: String,
-        previous: xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity?
+        previous: SourceStateEntity?
     ): SourceRefreshResult {
         val sourceState = database.sourceStateDao()
         val now = clock.nowMillis()
@@ -97,7 +97,8 @@ class SourceRefreshRunner @Inject constructor(
             return SourceRefreshResult(discovered = batch.candidates.size)
         }
         val databaseToken = generation.databaseToken()
-        val previousHead = decodeHead(previous?.headUrls)
+        val catalogToken = generation.catalogToken()
+        val previousHead = UrlListCodec.decode(previous?.headUrls)
         val previousNewest = database.articleDao()
             .newestSortAt(source.id, language.language) ?: 0L
         val resolvedTimes = resolveFeedTimes(source, language, batch, now)
@@ -132,7 +133,9 @@ class SourceRefreshRunner @Inject constructor(
             previousNewest > 0L &&
             batch.candidates.size >= language.maxItems &&
             !headOverlaps
-        if (databaseToken != generation.databaseToken()) {
+        if (databaseToken != generation.databaseToken() ||
+            catalogToken != generation.catalogToken()
+        ) {
             return SourceRefreshResult()
         }
         database.withWriteTransaction {
@@ -140,7 +143,7 @@ class SourceRefreshRunner @Inject constructor(
             sourceState.recordHead(
                 source.id,
                 language.language,
-                encodeUrls(headUrls),
+                UrlListCodec.encode(headUrls),
                 previousNewest
             )
             if (gapDetected) {
@@ -155,7 +158,7 @@ class SourceRefreshRunner @Inject constructor(
                     "no_url_overlap",
                     target,
                     null,
-                    encodeUrls(previousHead.toList()),
+                    UrlListCodec.encode(previousHead.toList()),
                     now
                 )
             }
@@ -186,17 +189,6 @@ class SourceRefreshRunner @Inject constructor(
         )
     }
 
-    private fun encodeUrls(urls: List<String>): String =
-        runCatching { archiveJson.encodeToString(ListSerializer(String.serializer()), urls) }
-            .getOrDefault("[]")
-
-    private fun decodeHead(raw: String?): Set<String> {
-        if (raw.isNullOrBlank()) return emptySet()
-        return runCatching {
-            archiveJson.decodeFromString(ListSerializer(String.serializer()), raw).toSet()
-        }.getOrDefault(emptySet())
-    }
-
     private fun resolveFeedTimes(
         source: SourceConfig,
         language: SourceLanguage,
@@ -222,10 +214,8 @@ class SourceRefreshRunner @Inject constructor(
         language: SourceLanguage,
         sourceRevision: Int,
         now: Long
-    ): List<Pair<SourceArticleCandidate, xyz.navinda.ceylonnews.data.db.entity.ArticleEntity>> {
-        val targets = mutableListOf<
-            Pair<SourceArticleCandidate, xyz.navinda.ceylonnews.data.db.entity.ArticleEntity>
-            >()
+    ): List<Pair<SourceArticleCandidate, ArticleEntity>> {
+        val targets = mutableListOf<Pair<SourceArticleCandidate, ArticleEntity>>()
         batch.candidates.take(language.headItems).forEach { candidate ->
             if (database.rejectedUrlDao().isRejected(candidate.url, now)) return@forEach
             val id = articleStore.existingArticleId(candidate.url) ?: return@forEach
@@ -244,9 +234,7 @@ class SourceRefreshRunner @Inject constructor(
         foreground: Boolean,
         browser: Boolean,
         budget: RefreshBudget,
-        targets: List<
-            Pair<SourceArticleCandidate, xyz.navinda.ceylonnews.data.db.entity.ArticleEntity>
-            >
+        targets: List<Pair<SourceArticleCandidate, ArticleEntity>>
     ): Pair<Int, Int> {
         val extracted = mutableListOf<ExtractedTarget>()
         for ((candidate, article) in targets) {
@@ -364,12 +352,11 @@ class SourceRefreshRunner @Inject constructor(
 
     private data class ExtractedTarget(
         val candidate: SourceArticleCandidate,
-        val article: xyz.navinda.ceylonnews.data.db.entity.ArticleEntity,
-        val page: xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
+        val article: ArticleEntity,
+        val page: ExtractedArticlePage
     )
 
     private companion object {
-        val archiveJson = Json { ignoreUnknownKeys = true }
         const val HEAD_URL_LIMIT = 20
         const val GAP_MAX_DAYS = 7L
         const val DAY_MILLIS = 24 * 60 * 60_000L

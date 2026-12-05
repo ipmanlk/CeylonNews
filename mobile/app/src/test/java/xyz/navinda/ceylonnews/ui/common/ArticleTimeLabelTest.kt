@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Instant
+import java.time.Month
 import java.time.ZoneId
+import java.time.format.TextStyle
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -37,11 +40,37 @@ class ArticleTimeLabelTest {
         assertEquals("Dec 5, 2026", label(now - 2 * 3_600_000, dateOnly = true))
     }
 
-    private fun label(timestamp: Long, dateOnly: Boolean = false): String = articleTimeLabel(
+    @Test
+    fun `an old story localizes its month name`() {
+        val old = now - 30L * 86_400_000L
+        val sinhala = Locale.forLanguageTag("si")
+        val tamil = Locale.forLanguageTag("ta")
+
+        assertTrue(
+            "expected a Sinhala month in ${label(old, locale = sinhala)}",
+            label(
+                old,
+                locale = sinhala
+            ).contains(Month.NOVEMBER.getDisplayName(TextStyle.SHORT, sinhala))
+        )
+        assertTrue(
+            "expected a Tamil month in ${label(old, locale = tamil)}",
+            label(
+                old,
+                locale = tamil
+            ).contains(Month.NOVEMBER.getDisplayName(TextStyle.SHORT, tamil))
+        )
+    }
+
+    private fun label(
+        timestamp: Long,
+        dateOnly: Boolean = false,
+        locale: Locale = Locale.US
+    ): String = articleTimeLabel(
         context = context,
         display = ArticleTimeDisplay(timestamp, dateOnly),
         now = now,
         zone = zone,
-        locale = Locale.US
+        locale = locale
     )
 }

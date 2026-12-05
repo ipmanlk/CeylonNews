@@ -113,9 +113,6 @@ interface ArticleDao {
     )
     suspend fun contentStamps(ids: List<String>): List<ArticleContentStamp>
 
-    @Query("UPDATE articles SET content_fetched_at = :fetchedAt WHERE id = :id")
-    suspend fun markContentFetched(id: String, fetchedAt: Long)
-
     @Query(
         """
         UPDATE articles SET claim_owner = :owner, claim_until = :until
@@ -226,9 +223,6 @@ interface ArticleDao {
         keepPerSource: Int
     ): Int
 
-    @Query("UPDATE articles SET body_requested = 1 WHERE id = :id")
-    suspend fun markBodyRequested(id: String)
-
     /**
      * Removes the oldest unprotected archive summaries. It is the fallback when
      * the database grows past the cloud-backup ceiling, and it never touches a
@@ -260,15 +254,4 @@ interface ArticleDao {
             "WHERE source_id = :sourceId AND language = :language AND state != 'rejected'"
     )
     suspend fun newestSortAt(sourceId: String, language: String): Long?
-
-    /** Removes expired unprotected summaries during a hard-storage recovery. */
-    @Query(
-        """
-        DELETE FROM articles
-        WHERE first_seen_at < :cutoff
-          AND id NOT IN (SELECT article_id FROM saved_articles)
-          AND id NOT IN (SELECT article_id FROM read_history)
-        """
-    )
-    suspend fun pruneUnprotectedBefore(cutoff: Long): Int
 }

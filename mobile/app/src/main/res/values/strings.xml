@@ -47,7 +47,6 @@
     <string name="home_error_more">Couldn\'t load more</string>
     <string name="home_retry">Retry</string>
     <string name="home_source_all">All</string>
-    <string name="home_hide_read">Hide read</string>
     <string name="home_read">Read</string>
     <string name="home_all_read_title">No unread stories</string>
     <string name="home_all_read_body">Everything here is already read. Turn Hide read off to browse the full feed.</string>

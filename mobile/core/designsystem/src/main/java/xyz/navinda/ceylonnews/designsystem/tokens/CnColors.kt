@@ -153,9 +153,6 @@ object CnColors {
         )
     }
 
-    /** The accent gradient brush, angled from the top left to the bottom right. */
-    fun accentBrush(palette: CnPalette): Brush = Brush.linearGradient(palette.accentGradient)
-
     /** The dark gradient laid over a hero image so white text stays readable. */
     fun heroOverlayBrush(palette: CnPalette): Brush =
         Brush.verticalGradient(palette.heroOverlay.reversed())

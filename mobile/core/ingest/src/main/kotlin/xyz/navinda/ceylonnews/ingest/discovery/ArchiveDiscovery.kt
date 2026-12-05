@@ -183,9 +183,9 @@ internal class ArchiveDiscovery(
     ): List<SourceArticleCandidate> = when (config.type) {
         ArchiveType.WordPressRest -> parseWordPressPosts(body, pageUrl)
 
-        ArchiveType.FeedPage -> applyFeedRules(
+        ArchiveType.FeedPage -> feedCandidates(
             FeedParser.parse(body, pageUrl),
-            language,
+            language.discovery,
             pageUrl
         )
 
@@ -204,28 +204,6 @@ internal class ArchiveDiscovery(
             }
 
         ArchiveType.None -> emptyList()
-    }
-
-    private fun applyFeedRules(
-        entries: List<FeedEntry>,
-        language: SourceLanguage,
-        baseUrl: String
-    ): List<SourceArticleCandidate> {
-        val config = language.discovery
-        val entryUrls = UrlRules.applyWithSource(entries, config.urlRules, FeedEntry::url)
-        return entryUrls.mapNotNull { (entry, transformed) ->
-            val canonical = UrlRules.canonicalize(transformed, baseUrl) ?: return@mapNotNull null
-            SourceArticleCandidate(
-                url = canonical,
-                title = entry.title,
-                excerpt = entry.excerpt,
-                contentHtml = entry.contentHtml,
-                feedPublishedRaw = entry.publishedRaw,
-                feedUpdatedRaw = entry.updatedRaw,
-                imageUrl = entry.imageUrl,
-                feedPosition = 0
-            )
-        }
     }
 
     private fun parseWordPressPosts(body: String, pageUrl: String): List<SourceArticleCandidate> {

@@ -10,6 +10,7 @@ import java.io.RandomAccessFile
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -70,8 +71,8 @@ class StorageBudgetManagerTest {
         manager().enforce()
 
         assertTrue(images.cleared)
-        assertTrue(!http.cleared)
-        assertTrue(!savedImages.cleared)
+        assertFalse(http.cleared)
+        assertFalse(savedImages.cleared)
     }
 
     @Test
@@ -82,7 +83,7 @@ class StorageBudgetManagerTest {
         manager().enforce()
 
         assertTrue(images.cleared)
-        assertTrue(!http.cleared)
+        assertFalse(http.cleared)
     }
 
     @Test
@@ -93,7 +94,7 @@ class StorageBudgetManagerTest {
         manager().enforce()
 
         assertTrue(images.cleared)
-        assertTrue(!http.cleared)
+        assertFalse(http.cleared)
     }
 
     @Test
@@ -106,7 +107,7 @@ class StorageBudgetManagerTest {
 
         assertTrue(http.cleared)
         assertTrue(images.cleared)
-        assertTrue(!savedImages.cleared)
+        assertFalse(savedImages.cleared)
     }
 
     @Test
@@ -158,7 +159,7 @@ class StorageBudgetManagerTest {
         assertNull(database.articleContentDao().byArticleId("fresh-unread"))
         assertNotNull(database.articleContentDao().byArticleId("saved"))
         assertTrue(images.cleared)
-        assertTrue(!http.cleared)
+        assertFalse(http.cleared)
         assertEquals(0, database.rejectedUrlDao().pruneExpired(NOW))
     }
 

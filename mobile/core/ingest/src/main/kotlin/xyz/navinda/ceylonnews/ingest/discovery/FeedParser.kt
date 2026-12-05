@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.ingest.discovery
 import com.prof18.rssparser.RssParser
 import org.jsoup.Jsoup
 import org.jsoup.parser.Parser
+import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
 
 /** A normalized item from RSS, Atom, or RDF. */
 data class FeedEntry(
@@ -14,6 +15,28 @@ data class FeedEntry(
     val updatedRaw: String?,
     val imageUrl: String?
 )
+
+/** Applies the pipeline's feed URL rules and turns entries into discovery candidates. */
+internal fun feedCandidates(
+    entries: List<FeedEntry>,
+    config: DiscoveryConfig,
+    baseUrl: String
+): List<SourceArticleCandidate> {
+    val entryUrls = UrlRules.applyWithSource(entries, config.urlRules, FeedEntry::url)
+    return entryUrls.mapNotNull { (entry, transformed) ->
+        val canonical = UrlRules.canonicalize(transformed, baseUrl) ?: return@mapNotNull null
+        SourceArticleCandidate(
+            url = canonical,
+            title = entry.title,
+            excerpt = entry.excerpt,
+            contentHtml = entry.contentHtml,
+            feedPublishedRaw = entry.publishedRaw,
+            feedUpdatedRaw = entry.updatedRaw,
+            imageUrl = entry.imageUrl,
+            feedPosition = 0
+        )
+    }
+}
 
 /** Parses common feed formats while tolerating recoverable XML errors. */
 object FeedParser {

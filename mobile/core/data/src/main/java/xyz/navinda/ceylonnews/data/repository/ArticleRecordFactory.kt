@@ -39,22 +39,12 @@ object ArticleRecordFactory {
         imageWidth = null,
         imageHeight = null,
         fetchedAt = now,
-        publishedAt = time.publishedAt?.toEpochMilli(),
-        timePrecision = time.precision.name.lowercase(),
-        timeConfidence = time.confidence.value,
-        timeSource = time.source?.name?.lowercase(),
-        timeKind = time.kind.name.lowercase(),
-        timeStatus = time.status.name.lowercase(),
-        publishedRaw = time.raw,
-        publishedZone = time.zone?.id,
-        updatedAt = time.updatedAt?.toEpochMilli(),
         feedPosition = candidate.feedPosition,
-        sortAt = time.sortAt.toEpochMilli(),
         rowUpdatedAt = now,
         state = "summary",
         sourceRevision = source.revision,
         discoveredVia = discoveredVia
-    )
+    ).withResolvedTime(time)
 
     private fun articleId(url: String): String = MessageDigest.getInstance("SHA-256")
         .digest(url.toByteArray(Charsets.UTF_8))
@@ -94,22 +84,12 @@ object ArticleRecordFactory {
             fetchedAt = now,
             contentFetchedAt = now,
             wordCount = countWords(bodyText),
-            publishedAt = time.publishedAt?.toEpochMilli(),
-            timePrecision = time.precision.name.lowercase(),
-            timeConfidence = time.confidence.value,
-            timeSource = time.source?.name?.lowercase(),
-            timeKind = time.kind.name.lowercase(),
-            timeStatus = time.status.name.lowercase(),
-            publishedRaw = time.raw,
-            publishedZone = time.zone?.id,
-            updatedAt = time.updatedAt?.toEpochMilli(),
-            sortAt = time.sortAt.toEpochMilli(),
             rowUpdatedAt = now,
             state = "content",
             sourceRevision = sourceRevision,
             claimOwner = null,
             claimUntil = null
-        )
+        ).withResolvedTime(time)
         val content = ArticleContentEntity(
             articleId = article.id,
             blocksVersion = 1,
@@ -125,4 +105,17 @@ object ArticleRecordFactory {
         )
         return StoredArticle(article, content)
     }
+
+    private fun ArticleEntity.withResolvedTime(time: ResolvedTime): ArticleEntity = copy(
+        publishedAt = time.publishedAt?.toEpochMilli(),
+        timePrecision = time.precision.name.lowercase(),
+        timeConfidence = time.confidence.value,
+        timeSource = time.source?.name?.lowercase(),
+        timeKind = time.kind.name.lowercase(),
+        timeStatus = time.status.name.lowercase(),
+        publishedRaw = time.raw,
+        publishedZone = time.zone?.id,
+        updatedAt = time.updatedAt?.toEpochMilli(),
+        sortAt = time.sortAt.toEpochMilli()
+    )
 }

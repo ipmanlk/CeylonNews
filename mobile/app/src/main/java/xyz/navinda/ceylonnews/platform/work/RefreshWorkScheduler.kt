@@ -16,7 +16,6 @@ object RefreshWorkScheduler {
     private const val FEED_REFRESH_NOW = "feed-refresh-now"
     private const val BODY_PREFETCH = "body-prefetch"
     private const val SOURCE_BUNDLE_UPDATE = "source-bundle-update"
-    private const val SOURCE_BUNDLE_CHECK_NOW = "source-bundle-check-now"
     private const val ARCHIVE_BACKFILL = "archive-backfill"
 
     fun schedulePeriodic(
@@ -88,17 +87,6 @@ object RefreshWorkScheduler {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             SOURCE_BUNDLE_UPDATE,
             ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
-    }
-
-    fun enqueueSourceBundleCheckNow(context: Context) {
-        val request = OneTimeWorkRequestBuilder<SourceBundleUpdateWorker>()
-            .setConstraints(connectedConstraints())
-            .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            SOURCE_BUNDLE_CHECK_NOW,
-            ExistingWorkPolicy.KEEP,
             request
         )
     }

@@ -56,9 +56,9 @@ class ArchiveDiscoveryTest {
             val page = ingestor().discoverArchivePage(
                 source(),
                 language,
-                ArchiveCursor(null, System.currentTimeMillis()),
+                ArchiveCursor(null, NOW),
                 known,
-                System.currentTimeMillis()
+                NOW
             )
 
             assertEquals(2, page.candidates.size)
@@ -104,9 +104,9 @@ class ArchiveDiscoveryTest {
             val page = ingestor().discoverArchivePage(
                 source(),
                 language,
-                ArchiveCursor("2026-12-05T00:00:00", System.currentTimeMillis()),
+                ArchiveCursor("2026-12-05T00:00:00", NOW),
                 emptySet(),
-                System.currentTimeMillis()
+                NOW
             )
 
             assertEquals(1, page.candidates.size)
@@ -143,9 +143,9 @@ class ArchiveDiscoveryTest {
             val page = ingestor().discoverArchivePage(
                 source(),
                 language,
-                ArchiveCursor("2", System.currentTimeMillis()),
+                ArchiveCursor("2", NOW),
                 setOf("https://news.example.com/one"),
-                System.currentTimeMillis()
+                NOW
             )
 
             assertEquals(0, page.newCandidates)
@@ -173,4 +173,8 @@ class ArchiveDiscoveryTest {
         discovery = DiscoveryConfig(type = DiscoveryType.Rss, url = url),
         archive = archive
     )
+
+    private companion object {
+        const val NOW = 1_800_000_000_000L
+    }
 }

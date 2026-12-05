@@ -50,6 +50,7 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
+import xyz.navinda.ceylonnews.ui.common.ArticleImage
 
 /** The article body's media blocks: images with captions, tables and embeds. */
 @Composable
@@ -106,7 +107,7 @@ private fun ArticleImageSlot(
     modifier: Modifier,
     imageReferer: String?
 ) {
-    xyz.navinda.ceylonnews.ui.common.ArticleImage(
+    ArticleImage(
         url = block.url,
         contentDescription = block.alt.ifBlank { null },
         modifier = modifier,

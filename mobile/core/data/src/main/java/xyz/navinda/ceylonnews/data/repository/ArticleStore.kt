@@ -25,19 +25,6 @@ class ArticleStore @Inject constructor(private val database: CnDatabase) {
         store(listOf(article), listOf(content), aliases.associateWith { article.id })
     }
 
-    suspend fun storeSummaries(
-        articles: List<ArticleEntity>,
-        aliasesByArticle: Map<String, List<String>>
-    ) {
-        store(
-            articles,
-            emptyList(),
-            aliasesByArticle.entries.flatMap { (articleId, aliases) ->
-                aliases.map { it to articleId }
-            }.toMap()
-        )
-    }
-
     suspend fun storeSummariesInTransaction(
         articles: List<ArticleEntity>,
         aliasesByArticle: Map<String, List<String>>
@@ -49,14 +36,6 @@ class ArticleStore @Inject constructor(private val database: CnDatabase) {
                 aliases.map { it to articleId }
             }.toMap()
         )
-    }
-
-    suspend fun storeContentInTransaction(
-        article: ArticleEntity,
-        content: ArticleContentEntity,
-        aliases: List<String>
-    ) {
-        write(listOf(article), listOf(content), aliases.associateWith { article.id })
     }
 
     suspend fun existingArticleId(url: String): String? =

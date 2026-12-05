@@ -17,7 +17,7 @@ import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
-import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.ArticleTimeDisplay
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
@@ -33,7 +33,7 @@ internal fun SavedCard(
 ) {
     val palette = LocalCnColors.current
     val recency = articleTimeLabel(saved.timeDisplay(), now)
-    val savedAgo = Formatters.relativeTime(saved.savedAt, now)
+    val savedAgo = articleTimeLabel(ArticleTimeDisplay(saved.savedAt, dateOnly = false), now)
     CnCardCompact(
         title = saved.title,
         meta = "${saved.sourceName} • $recency",

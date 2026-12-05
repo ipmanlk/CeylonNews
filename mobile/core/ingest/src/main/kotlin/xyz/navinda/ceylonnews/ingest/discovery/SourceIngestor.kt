@@ -62,7 +62,7 @@ class SourceIngestor(
         val candidates = try {
             if (config.type == DiscoveryType.Rss) {
                 val entries = FeedParser.parse(response.body, config.url)
-                applyFeedRules(entries, config, config.url)
+                feedCandidates(entries, config, config.url)
             } else {
                 HtmlDiscovery.parse(response.body, config.url, config)
                     .map { item ->
@@ -270,27 +270,6 @@ class SourceIngestor(
         val decision = robots.evaluate(url, source.robots.disabled)
         if (!decision.allowed) {
             throw SourceIngestException(IngestFailure(IngestFailureKind.Robots, url))
-        }
-    }
-
-    private fun applyFeedRules(
-        entries: List<FeedEntry>,
-        config: xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig,
-        baseUrl: String
-    ): List<SourceArticleCandidate> {
-        val entryUrls = UrlRules.applyWithSource(entries, config.urlRules, FeedEntry::url)
-        return entryUrls.mapNotNull { (entry, transformed) ->
-            val canonical = UrlRules.canonicalize(transformed, baseUrl) ?: return@mapNotNull null
-            SourceArticleCandidate(
-                url = canonical,
-                title = entry.title,
-                excerpt = entry.excerpt,
-                contentHtml = entry.contentHtml,
-                feedPublishedRaw = entry.publishedRaw,
-                feedUpdatedRaw = entry.updatedRaw,
-                imageUrl = entry.imageUrl,
-                feedPosition = 0
-            )
         }
     }
 

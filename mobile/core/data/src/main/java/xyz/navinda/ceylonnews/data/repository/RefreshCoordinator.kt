@@ -6,8 +6,6 @@ import kotlin.coroutines.cancellation.CancellationException
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.ingest.config.SourceConfig
-import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 
 /** Runs source discovery before a bounded batch of article-body requests. */
 @Singleton
@@ -136,14 +134,6 @@ class RefreshCoordinator @Inject constructor(
     suspend fun hasPendingGap(language: String): Boolean =
         database.sourceStateDao().snapshot().any {
             it.language == language && it.gapState == "pending"
-        }
-
-    suspend fun sourceConfigs(sourceIds: Set<String>): List<SourceConfig> =
-        sourceRepository.bundle().sources.filter { sourceIds.isEmpty() || it.id in sourceIds }
-
-    suspend fun configuredLanguages(): List<Pair<SourceConfig, SourceLanguage>> =
-        sourceRepository.bundle().sources.flatMap { source ->
-            source.languages.map { source to it }
         }
 
     fun nowMillis(): Long = clock.nowMillis()

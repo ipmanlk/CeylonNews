@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.ingest.time
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -213,7 +214,7 @@ class TimestampParserTest {
         val resolved = TimeResolver.resolve(listOf(parsed!!), now, now)
         assertEquals(TimeStatus.Future, resolved.status)
         assertEquals(now, resolved.sortAt)
-        assertTrue(!resolved.trusted)
+        assertFalse(resolved.trusted)
     }
 
     @Test
@@ -434,7 +435,7 @@ class TimestampParserTest {
         assertEquals(TimeConfidence.None, resolved.confidence)
         assertNull(resolved.publishedAt)
         assertEquals(now, resolved.sortAt)
-        assertTrue(!resolved.trusted)
+        assertFalse(resolved.trusted)
     }
 
     @Test

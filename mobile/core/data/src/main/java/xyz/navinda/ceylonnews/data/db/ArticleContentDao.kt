@@ -83,16 +83,6 @@ interface ArticleContentDao {
         keepPerLanguage: Int
     ): Int
 
-    /** Drops old non-saved bodies when the database crosses its hard budget. */
-    @Query(
-        """
-        DELETE FROM article_content
-        WHERE fetched_at < :cutoff
-          AND article_id NOT IN (SELECT article_id FROM saved_articles)
-        """
-    )
-    suspend fun pruneBodiesBefore(cutoff: Long): Int
-
     /** Drops prefetched bodies before any article the reader has opened. */
     @Query(
         """
