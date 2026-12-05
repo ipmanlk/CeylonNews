@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -124,11 +125,14 @@ fun HomeScreen(
     }
     val rowKeys = remember(rows) { rows.map(FeedRow::key) }
     val rowIndex = remember(rowKeys) { rowKeys.withIndex().associate { it.value to it.index } }
+    var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     KeyedScrollRestore(
         listState = listState,
         indexOfKey = { key -> rowIndex[key] ?: -1 },
         contentSettled = {
-            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0 &&
+                feedItems.size == items.itemCount &&
+                listState.layoutInfo.totalItemsCount == rowKeys.size
         },
         followingKeysOf = { key ->
             val index = rowIndex[key] ?: -1
@@ -137,9 +141,9 @@ fun HomeScreen(
             } else {
                 rowKeys.subList(index + 1, minOf(index + 9, rowKeys.size)).toList()
             }
-        }
+        },
+        scrollOffsetAdjustment = headerHeight.dp
     )
-    var headerHeight by remember { mutableIntStateOf(0) }
     val platform = LocalPlatformActions.current
     LaunchedEffect(scrollTick) {
         if (scrollTick > 0) listState.animateScrollToItem(0)
@@ -149,7 +153,6 @@ fun HomeScreen(
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 10
         }
     }
-
     val tracker = remember { NewStoriesTracker() }
     var newCount by remember { mutableIntStateOf(0) }
     LaunchedEffect(items, listState) {

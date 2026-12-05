@@ -61,7 +61,8 @@ internal fun SearchResults(
         indexOfKey = { key -> resultRowFor(items, key) },
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
-        }
+        },
+        scrollOffsetAdjustment = headerHeight.dp
     )
     val actionsLabel = stringResource(R.string.menu_actions_label)
     val sourceClickLabel = stringResource(R.string.menu_source_label)

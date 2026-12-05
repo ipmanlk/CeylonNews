@@ -15,6 +15,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -124,11 +125,15 @@ fun SourceFeedScreen(
     }
     val rowKeys = remember(rows) { rows.map(FeedRow::key) }
     val rowIndex = remember(rowKeys) { rowKeys.withIndex().associate { it.value to it.index } }
+    var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     KeyedScrollRestore(
         listState = listState,
         indexOfKey = { key -> rowIndex[key] ?: -1 },
         contentSettled = {
-            items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
+            items.loadState.refresh is LoadState.NotLoading &&
+                items.itemCount > 0 &&
+                feedItems.size == items.itemCount &&
+                listState.layoutInfo.totalItemsCount == rowKeys.size
         },
         followingKeysOf = { key ->
             val index = rowIndex[key] ?: -1
@@ -137,9 +142,9 @@ fun SourceFeedScreen(
             } else {
                 rowKeys.subList(index + 1, minOf(index + 9, rowKeys.size)).toList()
             }
-        }
+        },
+        scrollOffsetAdjustment = headerHeight.dp
     )
-    var headerHeight by remember { mutableIntStateOf(0) }
     val platform = LocalPlatformActions.current
     val scrolled by remember {
         derivedStateOf {

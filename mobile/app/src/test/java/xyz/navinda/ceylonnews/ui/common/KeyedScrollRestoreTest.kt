@@ -99,6 +99,38 @@ class KeyedScrollRestoreTest {
     }
 
     @Test
+    fun `a row inserted above keeps the restored anchor`() {
+        loaded = true
+        settled = true
+        composeRule.setContent { ChangingFeedHost() }
+        composeRule.waitForIdle()
+        assertEquals("story-29", currentState!!.layoutInfo.visibleItemsInfo.first().key)
+
+        mounted = false
+        composeRule.waitForIdle()
+        loaded = false
+        settled = false
+        mounted = true
+        composeRule.waitForIdle()
+        loaded = true
+        settled = true
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.waitForIdle()
+        val restored = currentState!!.layoutInfo.visibleItemsInfo.map { it.key to it.index }
+        assertEquals("restored=$restored", "story-29", restored.firstOrNull()?.first)
+
+        // A resume card lands above the anchor after the restore finished.
+        feedKeys = listOf("pills", "resume") + (0 until 50).map { "story-$it" }
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.waitForIdle()
+        val visible = currentState!!.layoutInfo.visibleItemsInfo.map { it.key to it.index }
+        assertEquals("visible=$visible", "story-29", visible.firstOrNull()?.first)
+        assertEquals("visible=$visible", 31, visible.firstOrNull()?.second)
+    }
+
+    @Test
     fun `a removed full-screen card restores to the next feed story`() {
         feedRowHeight = 1200.dp
         loaded = true

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -149,7 +150,7 @@ fun SavedScreen(
 ) {
     val now = remember { System.currentTimeMillis() }
     val insets = LocalCnInsets.current
-    var headerHeight by remember { mutableIntStateOf(0) }
+    var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     var sortOpen by remember { mutableStateOf(false) }
     var newFolderOpen by remember { mutableStateOf(false) }
     var moveOpen by remember { mutableStateOf(false) }
@@ -163,7 +164,8 @@ fun SavedScreen(
         indexOfKey = { key -> savedRowFor(items, key) },
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
-        }
+        },
+        scrollOffsetAdjustment = headerHeight.dp + CnSpacing.md
     )
     LaunchedEffect(scrollTick) {
         if (scrollTick > 0) listState.animateScrollToItem(0)

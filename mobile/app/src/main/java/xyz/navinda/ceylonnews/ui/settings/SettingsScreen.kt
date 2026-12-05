@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -52,9 +53,8 @@ fun SettingsScreen(
     val palette = LocalCnColors.current
     val insets = LocalCnInsets.current
     val openLink = rememberOpenLink()
-    var headerHeight by remember { mutableIntStateOf(0) }
+    var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
-
     Box(modifier = modifier.fillMaxSize()) {
         CnContentColumn {
             Column(
