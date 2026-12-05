@@ -15,7 +15,6 @@ import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 import xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate
 import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestor
-import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampInput
 
 /** Fetches and stores one article body when a reader opens it or prefetch promotes it. */

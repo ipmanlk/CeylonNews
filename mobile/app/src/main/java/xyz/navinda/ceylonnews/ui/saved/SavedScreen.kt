@@ -4,12 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,10 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,30 +32,18 @@ import xyz.navinda.ceylonnews.data.db.entity.FolderEntity
 import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
-import xyz.navinda.ceylonnews.designsystem.components.CnCardCompact
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
-import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnSearchBox
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
-import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
-import xyz.navinda.ceylonnews.designsystem.tokens.CnShadows
-import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
-import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
-import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
-import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.at
-import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 /** Everything the saved screen can ask the app to do. */
 data class SavedActions(

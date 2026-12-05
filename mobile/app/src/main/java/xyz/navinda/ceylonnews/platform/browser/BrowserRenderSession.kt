@@ -21,7 +21,6 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderMode
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
 import xyz.navinda.ceylonnews.ingest.discovery.SourceBrowserRenderer
 import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision

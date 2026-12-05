@@ -1,22 +1,15 @@
 package xyz.navinda.ceylonnews.ingest.discovery
 
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePipeline
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryType
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
-import xyz.navinda.ceylonnews.ingest.extraction.ArticleExtractionException
 import xyz.navinda.ceylonnews.ingest.extraction.ArticleExtractor
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.extraction.FeedArticleAdapter
 import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
-import xyz.navinda.ceylonnews.ingest.http.NetworkHttpException
-import xyz.navinda.ceylonnews.ingest.http.PublisherHostException
-import xyz.navinda.ceylonnews.ingest.http.ResponseTooLargeException
 import xyz.navinda.ceylonnews.ingest.http.RobotsEvaluator
 
 /** Fetches publisher feeds and article pages using one source's validated rules. */

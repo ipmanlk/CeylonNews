@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.ui.article
 
 import android.speech.tts.UtteranceProgressListener
-import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
