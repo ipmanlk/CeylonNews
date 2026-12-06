@@ -6,6 +6,7 @@ import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
 import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
@@ -82,8 +83,21 @@ interface LibraryDao {
     )
     fun observeHistoryTitles(): Flow<List<HistoryTitle>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun recordRead(history: HistoryEntity)
+    /**
+     * Records an open without discarding progress the article already has.
+     * A new row starts unfinished; an existing row only moves to the top of
+     * history, so reopening a story does not send the reader back to the top.
+     */
+    @Transaction
+    suspend fun recordRead(history: HistoryEntity) {
+        if (insertRead(history) == -1L) updateReadAt(history.articleId, history.readAt)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRead(history: HistoryEntity): Long
+
+    @Query("UPDATE read_history SET read_at = :readAt WHERE article_id = :articleId")
+    suspend fun updateReadAt(articleId: String, readAt: Long)
 
     /**
      * The history as cards, newest read first. It joins the cached article so a

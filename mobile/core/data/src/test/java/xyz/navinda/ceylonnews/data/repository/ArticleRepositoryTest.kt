@@ -12,6 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -24,6 +25,7 @@ import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ContentBlock
+import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 
 /** The article reader decodes compressed blocks and keeps legacy JSON readable. */
 @RunWith(AndroidJUnit4::class)
@@ -68,6 +70,58 @@ class ArticleRepositoryTest {
 
         val block = content?.blocks?.first() as? ContentBlock.Paragraph
         assertEquals("Hello", block?.spans?.firstOrNull()?.text)
+    }
+
+    @Test
+    fun `content older than the current converter needs a refresh`() = runTest {
+        database.articleDao().upsertAll(listOf(article("article-1", "source-a")))
+        val refresher = ArticleContentRefresher { Result.success(Unit) }
+        val repository = ArticleRepository(database, refresher)
+
+        assertTrue(repository.needsContentRefresh("article-1"))
+
+        database.articleContentDao().upsert(
+            ArticleContentEntity(
+                articleId = "article-1",
+                blocksVersion = 1,
+                blocksJson = "",
+                contentText = "Old",
+                fetchedAt = 5_000L,
+                bodyHtml = "<p>Old</p>"
+            )
+        )
+
+        assertTrue(repository.needsContentRefresh("article-1"))
+
+        database.articleContentDao().upsert(
+            ArticleContentEntity(
+                articleId = "article-1",
+                blocksVersion = ArticleBlockConverter.VERSION,
+                blocksJson = "",
+                contentText = "Current",
+                fetchedAt = 5_000L,
+                blocksGzip = StoredContentCodec.encode(
+                    ContentCodec.encode(listOf(paragraph("Current")))
+                ),
+                bodyHtml = "<p>Current</p>"
+            )
+        )
+
+        assertFalse(repository.needsContentRefresh("article-1"))
+
+        database.articleContentDao().upsert(
+            ArticleContentEntity(
+                articleId = "article-1",
+                blocksVersion = ArticleBlockConverter.VERSION,
+                blocksJson = "",
+                contentText = "Corrupt",
+                fetchedAt = 5_000L,
+                blocksGzip = byteArrayOf(1, 2, 3),
+                bodyHtml = "<p>Corrupt</p>"
+            )
+        )
+
+        assertTrue(repository.needsContentRefresh("article-1"))
     }
 
     @Test

@@ -6,10 +6,12 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePipeline
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
@@ -41,8 +43,14 @@ class ArticleBodyRefresher @Inject constructor(
         if (!foreground && (language.discovery.browser || language.extraction.browser)) {
             return Result.failure(IllegalStateException("browser_source_deferred"))
         }
-        if (database.articleContentDao().byArticleId(articleId) != null &&
-            article.sourceRevision == source.revision
+        val existing = database.articleContentDao().byArticleId(articleId)
+        val existingBlocks = existing?.let {
+            runCatching { StoredContentCodec.decodeBlocks(it) }.getOrNull()
+        }
+        if (existing != null && article.sourceRevision == source.revision &&
+            existing.blocksVersion >= ArticleBlockConverter.VERSION &&
+            !existing.bodyHtml.isNullOrBlank() &&
+            existingBlocks?.blocks?.isNotEmpty() == true
         ) {
             return Result.success(Unit)
         }

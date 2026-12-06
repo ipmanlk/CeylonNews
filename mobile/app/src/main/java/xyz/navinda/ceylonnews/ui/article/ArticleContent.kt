@@ -251,13 +251,19 @@ private fun ArticlePanel(
                     .height(1.dp)
                     .background(palette.border)
             )
-            ArticleBody(
-                blocks = state.blocks,
-                bodyStyle = bodyStyle,
-                language = state.contentLanguage,
-                onImageClick = onImageClick,
-                imageReferer = article.imageReferer
-            )
+            when {
+                state.blocks.isNotEmpty() -> ArticleBody(
+                    blocks = state.blocks,
+                    bodyStyle = bodyStyle,
+                    language = state.contentLanguage,
+                    onImageClick = onImageClick,
+                    imageReferer = article.imageReferer
+                )
+
+                state.failed -> ArticleBodyError(onRetry = actions.onRetry)
+
+                else -> ArticleBodyLoading()
+            }
             ReadOriginalButton(
                 sourceName = article.sourceName,
                 url = article.url,

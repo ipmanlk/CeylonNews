@@ -53,6 +53,17 @@ class ResumeDaoTest {
     }
 
     @Test
+    fun `reopening an article keeps its saved progress`() = runTest {
+        database.articleDao().upsertAll(listOf(article("1")))
+        database.libraryDao().recordRead(HistoryEntity("1", 1_000))
+        database.libraryDao().saveProgress("1", 0.4f)
+
+        database.libraryDao().recordRead(HistoryEntity("1", 2_000))
+
+        assertEquals(0.4f, database.libraryDao().observeScroll("1").first())
+    }
+
+    @Test
     fun `the resume pick is the newest unfinished article`() = runTest {
         database.articleDao().upsertAll(
             listOf(article("old"), article("new"), article("done"))

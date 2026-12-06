@@ -22,12 +22,30 @@ object ArticleCleanup {
     private val titleSuffix = Regex(
         "(?i)\\s*(?:(?:VIDEO|PHOTOS)(?:\\s*&\\s*(?:VIDEO|PHOTOS))?\\s*)?(?:\\|\\||\\||I|[-–—:])\\s*(?:ada\\s+online|bbc\\s+news(?:\\s+(?:සිංහල|தமிழ்|sinhala|tamil))?|daily\\s+ft|daily\\s+mirror|dasatha(?:\\s+lanka)?\\s+news|gagana|ගගන|hiru\\s+news|lankadeepa\\s+online|neth\\s+news|news\\.lk|sri\\s+lanka\\s+latest(?:\\s+breaking)?\\s+news(?:\\s+and\\s+headlines?)?|sri\\s+lanka\\s+news(?:\\s+and\\s+headlines?)?|the\\s+island)\\s*$"
     )
+    private val titleBrand =
+        "(?:sri\\s+lanka\\s+(?:latest\\s+)?news(?:\\s+update)?|sri\\s+lanka\\s+news)"
+    private val titleBrandSuffix = Regex(
+        "(?i)\\s*(?:(?:VIDEO|PHOTOS)(?:\\s*&\\s*(?:VIDEO|PHOTOS))?\\s+)?" +
+            "(?:(?:\\|\\||\\||I|[-–—:])\\s*)?$titleBrand" +
+            "(?:\\s*(?:\\|\\||\\||I|[-–—:])\\s*$titleBrand)*\\s*$"
+    )
+    private val mediaLabelSuffix = Regex(
+        "(?i)\\s*(?:PHOTOS\\s*&\\s*VIDEO|VIDEO\\s*&\\s*PHOTOS)\\s*$"
+    )
+    private val metaPrefixToken = Regex(
+        "(?i)^(?:\\{\\{[^{}]*\\}\\}|[0-9][0-9,]*|[-–—:•·.,()|/]+|\\s+|" +
+            "(?:views?|hits?|comments?)(?:\\(s\\))?)"
+    )
+    private val counterWord = Regex("(?i)^(?:views?|hits?|comments?)(?:\\(s\\))?$")
+    private val metaPunctuation = "-–—:•·.,()|/"
+    private const val MAX_META_PREFIX_CHARS = 256
     private val attribution = Regex("(?is)\\bthe\\s+post\\b.+?\\bappeared\\s+first\\s+on\\b.+$")
     private val standaloneCounter =
         Regex(
             "(?i)^\\s*(?:(?:[-–—:•·]\\s*)?(?:views?|hits?)(?:\\(s\\))?\\s*[-:–—]?\\s*(?:\\{\\{[^{}]*\\}\\}|[0-9][0-9,\\s]*)|(?:[-–—:•·]\\s*)?(?:\\{\\{[^{}]*\\}\\}|[0-9][0-9,\\s]*)\\s+(?:views?|hits?)(?:\\(s\\))?|[-–—:•·]\\s*(?:views?|hits?)(?:\\(s\\))?|(?:views?|hits?)(?:\\(s\\))?\\s*[:–—]?)\\s*$"
         )
     private val standaloneCredit = Regex("^\\([^)]{1,120}\\)$")
+    private val videoMarkerToken = Regex("\\bcnvideomarker\\d+\\b")
     private val standaloneClick =
         Regex(
             "(?i)^(?:(?:click|tap)\\s+(?:here|to\\s+read(?:\\s+more)?)(?:\\s+to\\s+continue)?|for\\s+more\\s+click\\s+here|read\\s+(?:more|more\\s+here|full\\s+(?:story|article))|continue\\s+reading)[.!…]*$"
@@ -66,7 +84,10 @@ object ArticleCleanup {
     fun cleanTitle(input: String): String {
         var title = Text.normalize(input)
         title = cleanTemplate(title).replace(titleCounter, "")
-        return Text.normalize(title.replace(titleSuffix, ""))
+        title = title.replace(titleSuffix, "")
+        title = title.replace(titleBrandSuffix, "")
+        title = title.replace(mediaLabelSuffix, "")
+        return Text.normalize(title)
     }
 
     fun cleanHtml(rawHtml: String, title: String, baseUrl: String = ""): String {
@@ -100,6 +121,7 @@ object ArticleCleanup {
             cleanTemplate(input.replace("\r\n", "\n").replace('\r', '\n'))
         )
             .replace(attribution, "")
+            .replace(videoMarkerToken, "")
         return stripped.split('\n')
             .map(Text::normalize)
             .filter { it.isNotEmpty() && !isStandaloneBoilerplate(it) }
@@ -115,12 +137,20 @@ object ArticleCleanup {
     private fun cleanTextNodes(root: Element) {
         root.select("*").toList().forEach { element ->
             element.childNodes().filterIsInstance<TextNode>().forEach { node ->
-                node.text(cleanTemplate(node.getWholeText()).replace(attribution, ""))
+                node.text(
+                    cleanTemplate(node.getWholeText())
+                        .replace(attribution, "")
+                        .replace(videoMarkerToken, "")
+                )
             }
             if (isStandaloneBoilerplate(element.text())) element.remove()
         }
         root.childNodes().filterIsInstance<TextNode>().forEach { node ->
-            node.text(cleanTemplate(node.getWholeText()).replace(attribution, ""))
+            node.text(
+                cleanTemplate(node.getWholeText())
+                    .replace(attribution, "")
+                    .replace(videoMarkerToken, "")
+            )
         }
     }
 
@@ -132,26 +162,44 @@ object ArticleCleanup {
     }
 
     private fun stripLeadingMeta(input: String): String {
-        val text = input.trimStart()
-        val dateEnd = datePrefix.find(text)?.range?.last?.plus(1) ?: 0
-        val counter = Regex("(?i)\\{\\{[^{}]*\\}\\}|\\b(?:views?|hits?|comments?)(?:\\(s\\))?\\b")
-        val marker = counter.find(text)
-        if (dateEnd >
-            0
-        ) {
-            val tail = text.substring(dateEnd)
-                .replaceFirst(Regex("(?i)^\\s*(?:views?|hits?|comments?)(?:\\(s\\))?\\s*"), "")
-            return tail.trimStart(' ', '-', '–', '—', ':', '•', '·', '.')
-        }
-        if (marker != null) {
-            val tail = text.substring(marker.range.last + 1)
-            val separator = Regex("^[\\s\\-–—:•·.,()|/]+")
-            val separators = separator.find(tail)?.value.orEmpty()
-            if (separators.isNotEmpty() && tail.length > separators.length) {
-                return tail.substring(separators.length)
+        val trimmed = input.trimStart()
+        val offset = input.length - trimmed.length
+        val dateEnd = datePrefix.find(trimmed)?.range?.last?.plus(1) ?: 0
+        val walkEnd = metaPrefixWalkEnd(trimmed)
+        val cut = maxOf(dateEnd, walkEnd)
+        if (cut == 0) return input
+        return input.substring(offset + cut)
+    }
+
+    /**
+     * Walks letter-free meta tokens from the start and returns how far a glued
+     * counter prefix runs. The prefix only counts when a counter or template
+     * token is followed by a later separator run, so a body that merely starts
+     * with a time or a number is left alone.
+     */
+    private fun metaPrefixWalkEnd(trimmed: String): Int {
+        var consumed = 0
+        var counterEnd = -1
+        var lastSeparatorEnd = -1
+        while (consumed < trimmed.length && consumed < MAX_META_PREFIX_CHARS) {
+            val match = metaPrefixToken.find(trimmed.substring(consumed)) ?: break
+            if (match.range.first != 0) break
+            val end = consumed + match.range.last + 1
+            val token = trimmed.substring(consumed, end)
+            when {
+                token.startsWith("{{") || counterWord.matches(token) -> counterEnd = end
+                isMetaSeparatorRun(token) -> lastSeparatorEnd = end
             }
+            consumed = end
         }
-        return input
+        if (counterEnd < 0 || lastSeparatorEnd <= counterEnd) return 0
+        return consumed
+    }
+
+    private fun isMetaSeparatorRun(token: String): Boolean {
+        if (token.isBlank()) return false
+        return token.none { it.isDigit() } &&
+            token.all { it.isWhitespace() || it in metaPunctuation }
     }
 
     private fun firstText(root: Element): TextNode? {

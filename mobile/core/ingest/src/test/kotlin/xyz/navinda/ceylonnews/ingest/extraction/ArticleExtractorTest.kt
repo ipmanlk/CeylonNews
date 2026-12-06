@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
+import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
 import xyz.navinda.ceylonnews.ingest.config.ContentConfig
 import xyz.navinda.ceylonnews.ingest.config.ExtractionConfig
 import xyz.navinda.ceylonnews.ingest.time.TimeSource
@@ -78,6 +80,42 @@ class ArticleExtractorTest {
         assertEquals(ArticleExtractor.EXTRACTION_VERSION, article.extractionVersion)
         assertEquals("readability4j", article.extractor)
         assertTrue(article.bodyHtml.contains("substantial sentence"))
+    }
+
+    @Test
+    fun `videos survive readability figures lazy placeholders and noscript fallbacks`() {
+        val html = """
+            <html><head><title>Video story</title></head><body>
+              <article><h1>Video story</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+                <figure class="wp-block-embed"><div class="wrapper">
+                  <iframe title="Direct clip" src="https://www.youtube.com/embed/70cVxeKKGWg?feature=oembed"></iframe>
+                </div></figure>
+                <p>${"Additional reporting details. ".repeat(12)}</p>
+                <figure class="wp-block-embed is-provider-youtube"><div class="wrapper">
+                  <div class="rll-youtube-player" data-src="https://www.youtube.com/embed/lazy123"></div>
+                  <noscript><iframe title="Lazy clip" src="https://www.youtube.com/embed/lazy123?feature=oembed"></iframe></noscript>
+                </div></figure>
+                <lite-youtube videoid="lite1234567" title="Lite clip"></lite-youtube>
+                <img data-src="https://example.com/photo.jpg" src="data:image/gif;base64,R0lGOD">
+              </article>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(html, url, ExtractionConfig())
+        val blocks = ArticleBlockConverter.convert(article.bodyHtml, url)
+        val embeds = blocks.filterIsInstance<ArticleContentBlock.Embed>()
+
+        assertEquals(3, embeds.size)
+        assertEquals(
+            setOf(
+                "https://www.youtube.com/watch?v=70cVxeKKGWg",
+                "https://www.youtube.com/watch?v=lazy123",
+                "https://www.youtube.com/watch?v=lite1234567"
+            ),
+            embeds.map { it.url }.toSet()
+        )
+        assertFalse(article.bodyHtml.contains("cnvideomarker"))
     }
 
     @Test

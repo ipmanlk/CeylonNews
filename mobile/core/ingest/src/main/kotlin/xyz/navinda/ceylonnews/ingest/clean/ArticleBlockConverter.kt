@@ -10,6 +10,7 @@ import xyz.navinda.ceylonnews.ingest.policy.AdHostList
 
 /** Converts sanitized article markup into the reader's established block schema. */
 object ArticleBlockConverter {
+    /** Bump when stored body, title or cleanup output changes; older rows re-extract. */
     const val VERSION = 2
     const val MAX_BLOCKS = 20_000
     const val MAX_DEPTH = 32
@@ -107,7 +108,7 @@ object ArticleBlockConverter {
 
                         "figure" -> {
                             flush()
-                            figure(node, depth, marks, href)?.let { add(output, it) }
+                            figure(node, depth, marks, href).forEach { add(output, it) }
                         }
 
                         "table" -> {
@@ -233,15 +234,34 @@ object ArticleBlockConverter {
             depth: Int,
             marks: List<String>,
             href: String?
-        ): ArticleContentBlock.Image? {
-            if (depth > MAX_DEPTH) return null
-            val image = element.selectFirst("img") ?: return null
-            val result = image(image, href) as? ArticleContentBlock.Image ?: return null
-            val captionElement: Element? = element.selectFirst("figcaption")
-            val caption = captionElement?.let {
-                spans(inline(it.childNodes(), depth + 1, marks, href))
+        ): List<ArticleContentBlock> {
+            if (depth > MAX_DEPTH) return emptyList()
+            val output = mutableListOf<ArticleContentBlock>()
+            val image = element.selectFirst("img")
+            if (image != null) {
+                val result = image(image, href) as? ArticleContentBlock.Image
+                if (result != null) {
+                    val captionElement: Element? = element.selectFirst("figcaption")
+                    val caption = captionElement?.let {
+                        spans(inline(it.childNodes(), depth + 1, marks, href))
+                    }
+                    output += result.copy(caption = caption)
+                }
             }
-            return result.copy(caption = caption)
+            element.select("iframe").forEach { iframe ->
+                embed(iframe.attr("src"), iframe.attr("title"))?.let(output::add)
+            }
+            element.select("video").forEach { video ->
+                video(video)?.let(output::add)
+            }
+            if (output.isEmpty() && image == null) {
+                element.children().forEach { child ->
+                    if (child.normalName() !in setOf("iframe", "video", "source", "figcaption")) {
+                        output += container(child.childNodes(), depth + 1, marks, href)
+                    }
+                }
+            }
+            return output
         }
 
         private fun image(element: Element, inheritedHref: String?): ArticleContentBlock? {

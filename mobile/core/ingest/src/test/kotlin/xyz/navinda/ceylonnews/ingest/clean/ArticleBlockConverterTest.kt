@@ -44,6 +44,24 @@ class ArticleBlockConverterTest {
     }
 
     @Test
+    fun `a video inside a figure is an embed not a dropped figure`() {
+        val blocks = ArticleBlockConverter.convert(
+            """
+            <figure><iframe src="https://www.youtube.com/embed/abc123" title="Clip"></iframe>
+              <figcaption>Caption</figcaption></figure>
+            <figure><video><source src="https://example.com/clip.webm">
+              <source src="https://example.com/clip.mp4"></video></figure>
+            """.trimIndent(),
+            base
+        )
+
+        val embeds = blocks.filterIsInstance<ArticleContentBlock.Embed>()
+        assertEquals(2, embeds.size)
+        assertEquals("https://www.youtube.com/watch?v=abc123", embeds[0].url)
+        assertEquals("https://example.com/clip.webm", embeds[1].url)
+    }
+
+    @Test
     fun `block JSON keeps the established schema including nullable image fields`() {
         val block = ArticleContentBlock.Image(
             url = "https://example.com/photo.jpg",

@@ -21,6 +21,48 @@ class ArticleCleanupTest {
             ArticleCleanup.cleanTitle("The Views of the Valley")
         )
         assertEquals("Top 10 Views", ArticleCleanup.cleanTitle("Top 10 Views"))
+        assertEquals(
+            "Govt denies claims",
+            ArticleCleanup.cleanTitle("Govt denies claims - 1,234 views")
+        )
+        assertEquals(
+            "Govt denies claims",
+            ArticleCleanup.cleanTitle("Govt denies claims (123 views)")
+        )
+        assertEquals(
+            "Govt denies claims",
+            ArticleCleanup.cleanTitle("Govt denies claims | 45 hits")
+        )
+    }
+
+    @Test
+    fun `title cleanup strips media labels and chained publisher brands`() {
+        assertEquals(
+            "Headline",
+            ArticleCleanup.cleanTitle(
+                "Headline PHOTOS & VIDEO I Sri Lanka Latest News - Sri Lanka News Update"
+            )
+        )
+        assertEquals(
+            "Headline",
+            ArticleCleanup.cleanTitle("Headline | Sri Lanka Latest News")
+        )
+        assertEquals(
+            "Headline",
+            ArticleCleanup.cleanTitle("Headline Sri Lanka Latest News")
+        )
+        assertEquals(
+            "Headline",
+            ArticleCleanup.cleanTitle("Headline - Sri Lanka News Update")
+        )
+        assertEquals(
+            "Headline",
+            ArticleCleanup.cleanTitle("Headline PHOTOS & VIDEO")
+        )
+        assertEquals(
+            "Evening News",
+            ArticleCleanup.cleanTitle("Evening News")
+        )
     }
 
     @Test
@@ -40,6 +82,58 @@ class ArticleCleanupTest {
         )
         val parenthetical = "(20) දින සිට වැසි ඇද හැලේ"
         assertEquals(parenthetical, ArticleCleanup.cleanText(parenthetical))
+        assertEquals(
+            "ටී.කේ.ජී. කපිල හිටපු ජනපති",
+            ArticleCleanup.cleanText(
+                "- 16 09 2026 - 07:44 - {{hitsCtrl.values.hits}} views - " +
+                    "ටී.කේ.ජී. කපිල හිටපු ජනපති"
+            )
+        )
+        assertEquals(
+            "මහවැලි ගංගාවේ",
+            ArticleCleanup.cleanText("- 20 09 2026 - 12:34 -  views - .. මහවැලි ගංගාවේ")
+        )
+        assertEquals(
+            "මහවැලි ගංගාවේ",
+            ArticleCleanup.cleanText("- 20 09 2026 - 12:34 මහවැලි ගංගාවේ")
+        )
+        assertEquals(
+            "1945 - the war ended in Europe.",
+            ArticleCleanup.cleanText("1945 - the war ended in Europe.")
+        )
+        assertEquals(
+            "12:34 - the room was already full.",
+            ArticleCleanup.cleanText("12:34 - the room was already full.")
+        )
+        assertEquals(
+            "12:34 - views of the city were mixed.",
+            ArticleCleanup.cleanText("12:34 - views of the city were mixed.")
+        )
+    }
+
+    @Test
+    fun `clean text drops standalone counters and credit lines`() {
+        assertEquals(
+            "මහවැලිය පිටාර ගලයි",
+            ArticleCleanup.cleanText("- {{hitsCtrl.values.hits}} views\nමහවැලිය පිටාර ගලයි")
+        )
+        assertEquals(
+            "මහවැලිය පිටාර ගලයි",
+            ArticleCleanup.cleanText("12 views\nමහවැලිය පිටාර ගලයි")
+        )
+        assertEquals(
+            "අග්රාමාත්ය කාර්යාලයීය සුබසාධක සංගමය ලේ දන් දෙයි.",
+            ArticleCleanup.cleanText(
+                "(අංජුල මහික වීරරත්න)\n" +
+                    "අග්රාමාත්ය කාර්යාලයීය සුබසාධක සංගමය ලේ දන් දෙයි."
+            )
+        )
+        assertEquals(
+            "මෙහි සිදුවීම විස්තර කරන කතාව මෙන්න.",
+            ArticleCleanup.cleanText(
+                "(ඡායාරූප – ලංකාදීප)\nමෙහි සිදුවීම විස්තර කරන කතාව මෙන්න."
+            )
+        )
     }
 
     @Test

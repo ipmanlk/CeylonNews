@@ -11,6 +11,7 @@ import xyz.navinda.ceylonnews.data.mapper.toSummary
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.Content
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
 
 /**
@@ -30,6 +31,16 @@ class ArticleRepository @Inject constructor(
         }
 
     suspend fun refresh(id: String): Result<Unit> = contentRefresher.refresh(id)
+
+    /** True when the stored body is absent, corrupt or predates the current pipeline. */
+    suspend fun needsContentRefresh(id: String): Boolean {
+        val entity = database.articleContentDao().byArticleId(id) ?: return true
+        val decoded = runCatching { StoredContentCodec.decodeBlocks(entity) }.getOrNull()
+        return entity.blocksVersion < ArticleBlockConverter.VERSION ||
+            entity.bodyHtml.isNullOrBlank() ||
+            decoded == null ||
+            decoded.blocks.isEmpty()
+    }
 
     suspend fun idForUrl(url: String): String? {
         val canonical = UrlRules.canonicalize(url) ?: return null

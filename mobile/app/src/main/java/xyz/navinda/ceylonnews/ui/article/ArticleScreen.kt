@@ -189,7 +189,7 @@ fun ArticleScreen(
             modifier = modifier
         )
 
-        state.failed -> ArticleMessage(
+        state.failed && state.article == null -> ArticleMessage(
             message = stringResource(R.string.article_failed),
             actionLabel = stringResource(R.string.article_retry),
             onAction = actions.onRetry,

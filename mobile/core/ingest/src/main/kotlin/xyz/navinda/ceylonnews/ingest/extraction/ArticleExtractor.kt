@@ -56,6 +56,7 @@ object ArticleExtractor {
         try {
             val document = Jsoup.parse(pageHtml, articleUrl)
             val metadataDocument = document.clone()
+            val videos = VideoPreserver.prepare(document)
             val title = title(document, config, fallbackTitle)
             if (title.isBlank()) throw ArticleExtractionException("missing_title")
             val canonicalElement: Element? = document.selectFirst("link[rel=canonical][href]")
@@ -74,6 +75,7 @@ object ArticleExtractor {
 
             val (body, extractor, readabilityExcerpt) = body(document, articleUrl, config)
             if (body.text().isBlank()) throw ArticleExtractionException("missing_body")
+            VideoPreserver.restore(body, videos)
             val html = "<div id=\"content-body\">${body.html()}</div>"
             val image = ImageExtractor.extract(
                 metadataDocument,
@@ -121,12 +123,25 @@ object ArticleExtractor {
         }
         val parsed = runCatching {
             Readability4JExtended(articleUrl, document).parse()
-        }.getOrElse { throw ArticleExtractionException("readability_failed") }
-        val content = parsed.articleContent
-            ?: throw ArticleExtractionException("readability_empty")
-        val fragment = content.clone()
+        }.getOrNull()
+        val content = parsed?.articleContent?.takeIf { it.text().isNotBlank() }
+        if (content != null) {
+            val fragment = content.clone()
+            prune(fragment, contentConfig.pruneSelector)
+            return Triple(fragment, "readability4j", parsed.excerpt)
+        }
+        // Some publisher templates defeat Readability even though the page has
+        // a clear article container. Keep the reader on the page instead of
+        // failing the open, and let the quality gate reject junk.
+        val fallback = document.selectFirst("article")
+            ?: document.selectFirst("main")
+            ?: document.body()
+        val fragment = fallback.clone()
         prune(fragment, contentConfig.pruneSelector)
-        return Triple(fragment, "readability4j", parsed.excerpt)
+        if (fragment.text().isBlank()) {
+            throw ArticleExtractionException("readability_empty")
+        }
+        return Triple(fragment, "readability-fallback", parsed?.excerpt)
     }
 
     private fun title(

@@ -36,7 +36,8 @@ data class ArticleUiState(
     val customFont: Boolean = false,
     val contentLanguage: String? = null,
     val notFound: Boolean = false,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val bodyLoading: Boolean = false
 ) {
     val loading: Boolean get() = article == null && !notFound && !failed
 }
@@ -45,7 +46,8 @@ private data class ArticleMeta(
     val fontSizeSp: Int,
     val customFont: Boolean,
     val contentLanguage: String?,
-    val failure: ArticleFailure?
+    val failure: ArticleFailure?,
+    val bodyLoading: Boolean
 )
 
 private enum class ArticleFailure {
@@ -69,13 +71,15 @@ class ArticleViewModel @Inject constructor(
     private val id = MutableStateFlow("")
     private val related = MutableStateFlow<List<ArticleSummary>>(emptyList())
     private val error = MutableStateFlow<ArticleFailure?>(null)
+    private val bodyLoading = MutableStateFlow(false)
 
-    private val meta = combine(settings.settings, error) { stored, failure ->
+    private val meta = combine(settings.settings, error, bodyLoading) { stored, failure, loading ->
         ArticleMeta(
             fontSizeSp = stored.articleFontSize.sizeSp,
             customFont = stored.customFont,
             contentLanguage = stored.language,
-            failure = failure
+            failure = failure,
+            bodyLoading = loading
         )
     }
 
@@ -96,7 +100,8 @@ class ArticleViewModel @Inject constructor(
             customFont = metaState.customFont,
             contentLanguage = metaState.contentLanguage,
             notFound = metaState.failure == ArticleFailure.NotFound,
-            failed = metaState.failure == ArticleFailure.Retryable
+            failed = metaState.failure == ArticleFailure.Retryable,
+            bodyLoading = metaState.bodyLoading
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArticleUiState())
 
@@ -117,6 +122,7 @@ class ArticleViewModel @Inject constructor(
 
     private fun startLoad(articleId: String, articleUrl: String? = null) {
         error.value = null
+        bodyLoading.value = false
         viewModelScope.launch {
             val resolvedId = articleUrl?.let { articleRepository.idForUrl(it) }
                 ?: articleId.takeUnless { it.startsWith("url:") }
@@ -132,16 +138,25 @@ class ArticleViewModel @Inject constructor(
                 related.value = emptyList()
                 return@launch
             }
+            val hadContent =
+                articleRepository.content(resolvedId).first()?.blocks?.isNotEmpty() == true
+            // Record the open before any body work. It keeps the saved scroll
+            // position on the history row, which the article restore reads.
+            libraryRepository.recordRead(resolvedId)
             val now = clock.nowMillis()
             val bodyStale = cached.contentFetchedAt == null ||
                 Freshness.isStale(cached.contentFetchedAt, now, Freshness.ARTICLE_MILLIS)
-            if (bodyStale) {
-                val hadContent = articleRepository.content(resolvedId).first() != null
-                articleRepository.refresh(resolvedId).onFailure {
-                    if (!hadContent) error.value = ArticleFailure.Retryable
+            val contentOutdated = articleRepository.needsContentRefresh(resolvedId)
+            if (bodyStale || contentOutdated) {
+                if (!hadContent) bodyLoading.value = true
+                try {
+                    articleRepository.refresh(resolvedId).onFailure {
+                        if (!hadContent) error.value = ArticleFailure.Retryable
+                    }
+                } finally {
+                    bodyLoading.value = false
                 }
             }
-            libraryRepository.recordRead(resolvedId)
             fetchRelated(resolvedId)
         }
     }

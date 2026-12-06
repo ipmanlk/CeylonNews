@@ -6,6 +6,7 @@ import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.reading.countWords
+import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
 import xyz.navinda.ceylonnews.ingest.clean.PreparedArticle
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
@@ -92,7 +93,7 @@ object ArticleRecordFactory {
         ).withResolvedTime(time)
         val content = ArticleContentEntity(
             articleId = article.id,
-            blocksVersion = 1,
+            blocksVersion = ArticleBlockConverter.VERSION,
             blocksJson = "",
             contentText = bodyText,
             fetchedAt = now,
