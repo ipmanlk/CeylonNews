@@ -45,6 +45,7 @@ data class HomeUiState(
     val density: FeedDensity = FeedDensity.Comfortable,
     val refreshing: Boolean = false,
     val refreshProgress: Float = 0f,
+    val syncing: Boolean = false,
     val archiveLoading: Boolean = false,
     val archiveExhausted: Boolean = false,
     /** True when the reader explicitly deselected every source. */
@@ -72,6 +73,7 @@ class HomeViewModel @Inject constructor(
     private val selected = MutableStateFlow<Set<String>?>(null)
     private val refreshing = MutableStateFlow(false)
     private val refreshProgress = MutableStateFlow(0f)
+    private val syncing = MutableStateFlow(false)
     private val archiveLoading = MutableStateFlow(false)
     private val archiveExhausted = MutableStateFlow(false)
     private var initialized = false
@@ -113,6 +115,9 @@ class HomeViewModel @Inject constructor(
             }
             .combine(refreshProgress) { current, progress ->
                 current.copy(refreshProgress = progress)
+            }
+            .combine(syncing) { current, isSyncing ->
+                current.copy(syncing = isSyncing)
             }
             .combine(archiveLoading) { current, loading ->
                 current.copy(archiveLoading = loading)
@@ -272,11 +277,26 @@ class HomeViewModel @Inject constructor(
     private fun refreshOnOpen() {
         viewModelScope.launch {
             if (refreshing.value || !networkAllowsRefresh()) return@launch
-            sourceRepository.refresh()
-            val fast = discover(force = false, browserDiscovery = BrowserDiscovery.Exclude)
-            if (fast.isSuccess) {
-                discover(force = false, browserDiscovery = BrowserDiscovery.Only)
-                prefetchBodies()
+            syncing.value = true
+            var discovered = false
+            var fastSources = 0
+            try {
+                sourceRepository.refresh()
+                val fast = discover(force = false, browserDiscovery = BrowserDiscovery.Exclude)
+                discovered = fast.isSuccess
+                fastSources = fast.getOrNull()?.sourcesVisited ?: 0
+                if (discovered && fastSources == 0) {
+                    discover(force = false, browserDiscovery = BrowserDiscovery.Only)
+                }
+            } finally {
+                syncing.value = false
+            }
+            if (!discovered) return@launch
+            prefetchBodies()
+            if (fastSources > 0) {
+                viewModelScope.launch {
+                    discover(force = false, browserDiscovery = BrowserDiscovery.Only)
+                }
             }
         }
     }

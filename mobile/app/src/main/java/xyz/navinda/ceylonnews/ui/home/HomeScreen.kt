@@ -256,6 +256,9 @@ private fun HomeContent(
         refresh is LoadState.Loading && items.itemCount == 0 ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
 
+        state.syncing && items.itemCount == 0 ->
+            HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
+
         refresh is LoadState.Error && items.itemCount == 0 ->
             Box(modifier = Modifier.fillMaxSize().padding(top = headerHeight.dp)) {
                 HomeError(onRetry = items::retry)
