@@ -17,6 +17,7 @@ import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.request.ImageRequest
+import coil3.request.crossfade
 import kotlin.math.roundToInt
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.PlaceholderImage
@@ -36,7 +37,8 @@ fun ArticleImage(
     contentScale: ContentScale = ContentScale.Crop,
     placeholderCaption: String? = null,
     referer: String? = null,
-    requestScale: Float = 1f
+    requestScale: Float = 1f,
+    crossfadeOnLoad: Boolean = false
 ) {
     if (url.isNullOrBlank()) {
         PlaceholderImage(
@@ -49,7 +51,14 @@ fun ArticleImage(
     val context = LocalContext.current
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var failed by remember(url) { mutableStateOf(false) }
-    val request = remember(context, url, referer, containerSize, requestScale) {
+    val request = remember(
+        context,
+        url,
+        referer,
+        containerSize,
+        requestScale,
+        crossfadeOnLoad
+    ) {
         if (containerSize.width <= 0 || containerSize.height <= 0) {
             null
         } else {
@@ -61,6 +70,9 @@ fun ArticleImage(
             ImageRequest.Builder(context)
                 .data(url)
                 .size(widthPixels, heightPixels)
+                .apply {
+                    if (crossfadeOnLoad) crossfade(220)
+                }
                 .apply {
                     referer?.takeIf(String::isNotBlank)?.let { value ->
                         httpHeaders(NetworkHeaders.Builder().set("Referer", value).build())

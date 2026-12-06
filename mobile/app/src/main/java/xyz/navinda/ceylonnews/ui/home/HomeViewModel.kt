@@ -292,7 +292,6 @@ class HomeViewModel @Inject constructor(
                 syncing.value = false
             }
             if (!discovered) return@launch
-            prefetchBodies()
             if (fastSources > 0) {
                 viewModelScope.launch {
                     discover(force = false, browserDiscovery = BrowserDiscovery.Only)

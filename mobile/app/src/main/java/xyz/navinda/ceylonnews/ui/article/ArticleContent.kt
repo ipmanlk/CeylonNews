@@ -193,7 +193,8 @@ private fun ArticleHero(state: ArticleUiState, onImageClick: (() -> Unit)? = nul
             contentDescription = null,
             modifier = imageModifier,
             contentScale = ContentScale.Crop,
-            referer = article.imageReferer
+            referer = article.imageReferer,
+            crossfadeOnLoad = true
         )
     }
 }
@@ -387,7 +388,8 @@ private fun RelatedSection(related: List<ArticleSummary>, now: Long, onClick: (S
                         summary.imageUrl,
                         null,
                         Modifier.fillMaxSize(),
-                        referer = summary.imageReferer
+                        referer = summary.imageReferer,
+                        crossfadeOnLoad = true
                     )
                 },
                 onClick = { onClick(summary.id) },

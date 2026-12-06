@@ -112,7 +112,8 @@ private fun ArticleImageSlot(
         contentDescription = block.alt.ifBlank { null },
         modifier = modifier,
         contentScale = ContentScale.Fit,
-        referer = imageReferer
+        referer = imageReferer,
+        crossfadeOnLoad = true
     )
 }
 

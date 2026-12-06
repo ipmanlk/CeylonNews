@@ -244,7 +244,7 @@ class RefreshCoordinator @Inject constructor(
     private companion object {
         const val DAY_MILLIS = 24 * 60 * 60_000L
         const val DAILY_PAGE_LIMIT = 30
-        const val FOREGROUND_CONCURRENCY = 8
+        const val FOREGROUND_CONCURRENCY = 4
     }
 }
 
