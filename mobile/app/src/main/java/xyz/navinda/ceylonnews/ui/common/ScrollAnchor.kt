@@ -13,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlin.math.abs
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -33,6 +32,14 @@ private data class ScrollLatch(val anchor: ScrollAnchor?, val fromRestore: Boole
 
 /** One scroll position sample; [scrolling] marks the end of a gesture or fling. */
 private data class ScrollSample(val key: String, val offset: Int, val scrolling: Boolean)
+
+/** The anchor's row index, whether it is laid out and whether the list has settled. */
+private data class RestoreProbe(
+    val anchor: ScrollAnchor?,
+    val index: Int,
+    val laidOut: Boolean,
+    val settled: Boolean
+)
 
 private val LatchSaver = listSaver<ScrollLatch, Any>(
     save = { latch ->
@@ -176,33 +183,47 @@ internal fun KeyedScrollRestore(
         }
     }
 
-    // Applies the anchor once the reloaded content settles. The anchor stays in
-    // the latch so content changes after the restore can reapply it.
+    // Applies the anchor as soon as its row exists again, without waiting for
+    // the whole paging snapshot to settle. Waiting for every row to load made
+    // the list start at the top and jump visibly a moment later.
     LaunchedEffect(listState, pending) {
         if (!pending) return@LaunchedEffect
-        snapshotFlow { settled() }.filter { it }.collect {
-            val saved = latch.value.anchor
-            if (saved == null) {
-                latch.value = ScrollLatch(null)
-                restoredIndex = null
-                return@collect
-            }
-            val index = lookup(saved.key)
-            if (index >= 0) {
-                scrollToRow(index, saved.offset)
-                restoredIndex = index
-                latch.value = ScrollLatch(saved)
-            } else {
-                val next = saved.followingKeys.firstNotNullOfOrNull { key ->
-                    lookup(key).takeIf { it >= 0 }
-                }
-                if (next == null) {
+        snapshotFlow {
+            val anchor = latch.value.anchor
+            val index = anchor?.let { lookup(it.key) } ?: -1
+            RestoreProbe(
+                anchor = anchor,
+                index = index,
+                laidOut = index >= 0 && index < listState.layoutInfo.totalItemsCount,
+                settled = settled()
+            )
+        }.collect { probe ->
+            val saved = probe.anchor
+            when {
+                saved == null -> {
                     latch.value = ScrollLatch(null)
                     restoredIndex = null
-                } else {
-                    listState.scrollToItem(next)
-                    restoredIndex = next
-                    latch.value = ScrollLatch(ScrollAnchor(saved.key, 0, saved.followingKeys))
+                    return@collect
+                }
+
+                probe.laidOut -> {
+                    scrollToRow(probe.index, saved.offset)
+                    restoredIndex = probe.index
+                    latch.value = ScrollLatch(saved)
+                }
+
+                probe.settled -> {
+                    val next = saved.followingKeys.firstNotNullOfOrNull { key ->
+                        lookup(key).takeIf { it >= 0 }
+                    }
+                    if (next == null) {
+                        latch.value = ScrollLatch(null)
+                        restoredIndex = null
+                    } else {
+                        listState.scrollToItem(next)
+                        restoredIndex = next
+                        latch.value = ScrollLatch(ScrollAnchor(saved.key, 0, saved.followingKeys))
+                    }
                 }
             }
         }
