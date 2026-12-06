@@ -3,6 +3,8 @@ package xyz.navinda.ceylonnews.data.repository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 
 /** Fetches a bounded page of cached summaries whose article body is missing. */
@@ -11,7 +13,12 @@ class BodyPrefetchCoordinator @Inject constructor(
     private val database: CnDatabase,
     private val contentRefresher: ArticleContentRefresher
 ) {
-    suspend fun prefetch(language: String): Result<BodyPrefetchReport> = try {
+    private val mutex = Mutex()
+
+    suspend fun prefetch(language: String): Result<BodyPrefetchReport> =
+        mutex.withLock { prefetchLocked(language) }
+
+    private suspend fun prefetchLocked(language: String): Result<BodyPrefetchReport> = try {
         val articles = database.articleDao().needingContent(language, MAX_BODIES)
         var stored = 0
         var failed = 0

@@ -159,7 +159,8 @@ class SettingsViewModel @Inject constructor(
             RefreshWorkScheduler.schedulePeriodic(
                 context,
                 current.refreshIntervalMinutes,
-                current.allowMobileData
+                current.allowMobileData,
+                update = true
             )
         }
     }
@@ -177,7 +178,8 @@ class SettingsViewModel @Inject constructor(
             RefreshWorkScheduler.schedulePeriodic(
                 context,
                 current.refreshIntervalMinutes,
-                current.allowMobileData
+                current.allowMobileData,
+                update = true
             )
         }
     }

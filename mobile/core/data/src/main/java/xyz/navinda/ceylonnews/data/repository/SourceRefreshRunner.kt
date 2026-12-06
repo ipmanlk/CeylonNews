@@ -40,7 +40,8 @@ class SourceRefreshRunner @Inject constructor(
         language: SourceLanguage,
         foreground: Boolean,
         force: Boolean,
-        budget: RefreshBudget
+        budget: RefreshBudget,
+        includeBodies: Boolean = true
     ): SourceRefreshResult {
         val browser = language.discovery.browser || language.extraction.browser
         if (browser && !foreground && language.discovery.browser) {
@@ -57,7 +58,16 @@ class SourceRefreshRunner @Inject constructor(
             return SourceRefreshResult(skipped = true)
         }
         try {
-            return refreshClaimed(source, language, foreground, browser, budget, owner, previous)
+            return refreshClaimed(
+                source,
+                language,
+                foreground,
+                browser,
+                budget,
+                owner,
+                previous,
+                includeBodies
+            )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -82,7 +92,8 @@ class SourceRefreshRunner @Inject constructor(
         browser: Boolean,
         budget: RefreshBudget,
         owner: String,
-        previous: SourceStateEntity?
+        previous: SourceStateEntity?,
+        includeBodies: Boolean
     ): SourceRefreshResult {
         val sourceState = database.sourceStateDao()
         val now = clock.nowMillis()
@@ -173,6 +184,12 @@ class SourceRefreshRunner @Inject constructor(
                 batch.candidates.size,
                 summaries.size,
                 0
+            )
+        }
+        if (!includeBodies) {
+            return SourceRefreshResult(
+                discovered = batch.candidates.size,
+                summariesStored = summaries.size
             )
         }
         val bodyTargets = if (!foreground && language.extraction.browser) {

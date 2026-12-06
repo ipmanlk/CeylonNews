@@ -11,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -26,7 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.db.FeedItem
@@ -109,13 +107,14 @@ fun HomeScreen(
     val showAllRead = feedItems.isEmpty() && state.hideRead &&
         items.loadState.refresh !is LoadState.Loading
     val includeCarousel = state.density == FeedDensity.Comfortable
+    val visibleResume = resumeForFilter(resume, state.selectedIds, state.noSourcesSelected)
     // Rows keep their identity while the paging snapshot, resume card and
     // density stay put, so scrolling does not rebuild the list or hand the
     // carousel a new stories list.
-    val rows = remember(feedItems, resume, showAllRead, includeCarousel) {
+    val rows = remember(feedItems, visibleResume, showAllRead, includeCarousel) {
         homeFeedRows(
             items = feedItems,
-            resume = resume,
+            resume = visibleResume,
             showAllRead = showAllRead,
             includeCarousel = includeCarousel
         )
@@ -171,22 +170,13 @@ fun HomeScreen(
         }
     }
     LaunchedEffect(newCount) { onNewStories(newCount) }
-    val localRefreshing = remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    LaunchedEffect(items) {
-        snapshotFlow { items.loadState.refresh }.collect { refresh ->
-            if (localRefreshing.value && refresh !is LoadState.Loading) {
-                delay(400)
-                localRefreshing.value = false
-            }
-        }
-    }
 
     Box(modifier = modifier.fillMaxSize()) {
         CnPullToRefresh(
-            refreshing = localRefreshing.value || state.refreshing,
+            refreshing = state.refreshing,
+            refreshProgress = state.refreshProgress,
             onRefresh = {
-                localRefreshing.value = true
                 platform.haptics.tick()
                 actions.onRefreshFeed()
                 items.refresh()

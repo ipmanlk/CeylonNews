@@ -18,10 +18,16 @@ object RefreshWorkScheduler {
     private const val SOURCE_BUNDLE_UPDATE = "source-bundle-update"
     private const val ARCHIVE_BACKFILL = "archive-backfill"
 
+    /**
+     * Schedules the periodic feed refresh. An app start keeps the existing
+     * schedule so opening the app cannot keep postponing the next run; changing
+     * a setting updates the request with the new interval or network rule.
+     */
     fun schedulePeriodic(
         context: Context,
         intervalMinutes: Int = DEFAULT_INTERVAL_MINUTES,
-        allowMobileData: Boolean = true
+        allowMobileData: Boolean = true,
+        update: Boolean = false
     ) {
         val request = PeriodicWorkRequestBuilder<FeedRefreshWorker>(
             intervalMinutes.toLong(),
@@ -32,7 +38,7 @@ object RefreshWorkScheduler {
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             FEED_REFRESH,
-            periodicWorkPolicy(),
+            periodicWorkPolicy(update),
             request
         )
     }
@@ -101,7 +107,8 @@ object RefreshWorkScheduler {
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
 
-    internal fun periodicWorkPolicy() = ExistingPeriodicWorkPolicy.UPDATE
+    internal fun periodicWorkPolicy(update: Boolean) =
+        if (update) ExistingPeriodicWorkPolicy.UPDATE else ExistingPeriodicWorkPolicy.KEEP
 
     internal fun immediateWorkPolicy() = ExistingWorkPolicy.KEEP
 

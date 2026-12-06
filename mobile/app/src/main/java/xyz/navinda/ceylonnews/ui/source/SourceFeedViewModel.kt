@@ -123,7 +123,8 @@ class SourceFeedViewModel @Inject constructor(
                     language = language.value.code,
                     sourceIds = setOf(id),
                     foreground = true,
-                    force = true
+                    force = true,
+                    includeBodies = false
                 )
             } finally {
                 refreshing.value = false

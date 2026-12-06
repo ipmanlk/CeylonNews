@@ -51,6 +51,8 @@
     <string name="home_all_read_title">No unread stories</string>
     <string name="home_all_read_body">Everything here is already read. Turn Hide read off to browse the full feed.</string>
     <string name="home_show_read">Show read stories</string>
+    <string name="ptr_pull">Pull to refresh</string>
+    <string name="ptr_release">Release to refresh</string>
     <string name="ptr_refreshing">Refreshing…</string>
 
     <!-- Relative times and sizes -->

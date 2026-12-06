@@ -91,6 +91,44 @@ class SourceRefreshRunnerTest {
     }
 
     @Test
+    fun `discovery only stores summaries without requesting bodies`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <rss version="2.0"><channel><title>Example</title>
+                      <item><title>Example publisher headline</title>
+                        <link>${server.url("/story")}</link>
+                      </item>
+                    </channel></rss>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        try {
+            val source = source(server.url("/feed.xml").toString(), headItems = 1)
+            val result = runner(ingestor()).refresh(
+                source,
+                source.languages.single(),
+                foreground = true,
+                force = true,
+                budget = RefreshBudget(1, 1_048_576, 0, 0),
+                includeBodies = false
+            )
+
+            assertNull(result.failure)
+            assertEquals(1, database.articleDao().count())
+            assertEquals(1, server.requestCount)
+            val article = database.articleDao().latest(1).single()
+            assertNull(database.articleContentDao().byArticleId(article.id))
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun `a later card title fills an existing blank summary`() = runTest {
         val article = ArticleEntity(
             id = "story",
@@ -157,14 +195,18 @@ class SourceRefreshRunnerTest {
         )
     }
 
-    private fun source(url: String, browser: Boolean = false) = SourceConfig(
+    private fun source(
+        url: String,
+        browser: Boolean = false,
+        headItems: Int = 0
+    ) = SourceConfig(
         id = "example",
         name = "Example",
         revision = 1,
         languages = listOf(
             SourceLanguage(
                 language = "en",
-                headItems = 0,
+                headItems = headItems,
                 discovery = DiscoveryConfig(DiscoveryType.Rss, url, browser)
             )
         )

@@ -17,16 +17,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.data.db.ResumeEntry
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.repository.ArchiveReason
+import xyz.navinda.ceylonnews.data.repository.BodyPrefetchCoordinator
+import xyz.navinda.ceylonnews.data.repository.BrowserDiscovery
 import xyz.navinda.ceylonnews.data.repository.CardMenuState
 import xyz.navinda.ceylonnews.data.repository.FeedRepository
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
 import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
+import xyz.navinda.ceylonnews.data.repository.RefreshReport
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
@@ -40,6 +44,7 @@ data class HomeUiState(
     val hideRead: Boolean = false,
     val density: FeedDensity = FeedDensity.Comfortable,
     val refreshing: Boolean = false,
+    val refreshProgress: Float = 0f,
     val archiveLoading: Boolean = false,
     val archiveExhausted: Boolean = false,
     /** True when the reader explicitly deselected every source. */
@@ -58,6 +63,7 @@ class HomeViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val libraryRepository: LibraryRepository,
     private val refreshCoordinator: RefreshCoordinator,
+    private val bodyPrefetch: BodyPrefetchCoordinator,
     private val networkMonitor: NetworkMonitor
 ) : ViewModel() {
     private val language = MutableStateFlow(Language.En)
@@ -65,9 +71,11 @@ class HomeViewModel @Inject constructor(
     /** null shows every source for the language; an empty set shows none. */
     private val selected = MutableStateFlow<Set<String>?>(null)
     private val refreshing = MutableStateFlow(false)
+    private val refreshProgress = MutableStateFlow(0f)
     private val archiveLoading = MutableStateFlow(false)
     private val archiveExhausted = MutableStateFlow(false)
     private var initialized = false
+    private var startupRefreshStarted = false
 
     /** The long-press menu, shared with search and saved. */
     val menu = CardMenuState(libraryRepository, viewModelScope)
@@ -102,6 +110,9 @@ class HomeViewModel @Inject constructor(
         }
             .combine(refreshing) { current, isRefreshing ->
                 current.copy(refreshing = isRefreshing)
+            }
+            .combine(refreshProgress) { current, progress ->
+                current.copy(refreshProgress = progress)
             }
             .combine(archiveLoading) { current, loading ->
                 current.copy(archiveLoading = loading)
@@ -139,6 +150,10 @@ class HomeViewModel @Inject constructor(
                     selected.value = stored.sourcesFor(storedLanguage.code)?.toSet()
                     sourceRepository.refresh()
                 }
+                if (!startupRefreshStarted) {
+                    startupRefreshStarted = true
+                    refreshOnOpen()
+                }
             }
         }
         viewModelScope.launch {
@@ -155,11 +170,7 @@ class HomeViewModel @Inject constructor(
 
     /** Turns one source pill on or off and stores the choice for this language. */
     fun toggleSource(id: String) {
-        val current = selected.value ?: state.value.sources.mapTo(mutableSetOf()) { it.id }
-        val updated = current.toMutableSet().apply {
-            if (!add(id)) remove(id)
-        }
-        persistSelection(updated)
+        persistSelection(HomeFilters.toggle(selected.value, state.value.sources, id))
     }
 
     /** Clears the filter so every source for the language is shown again. */
@@ -213,23 +224,85 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Refreshes the active feed while the screen can host browser extraction. */
+    /**
+     * Refreshes the active feed while the screen can host browser discovery.
+     * Plain feeds finish first and close the pull indicator; browser-backed
+     * sources and article bodies continue afterwards without holding the UI.
+     */
     fun refreshFeed() {
         if (refreshing.value) return
         viewModelScope.launch {
             refreshing.value = true
+            refreshProgress.value = 0f
+            var discovered = false
+            var fastSources = 0
             try {
-                if (!networkMonitor.isOnline.first()) return@launch
+                if (!networkAllowsRefresh()) return@launch
                 sourceRepository.refresh()
-                refreshCoordinator.refresh(
-                    language = language.value.code,
-                    sourceIds = selected.value,
-                    foreground = true,
-                    force = true
+                val fast = discover(
+                    force = true,
+                    browserDiscovery = BrowserDiscovery.Exclude,
+                    onSourceFinished = { done, total ->
+                        if (total > 0) {
+                            val fraction = done.toFloat() / total
+                            refreshProgress.update { current -> maxOf(current, fraction) }
+                        }
+                    }
                 )
+                discovered = fast.isSuccess
+                fastSources = fast.getOrNull()?.sourcesVisited ?: 0
+                if (discovered && fastSources == 0) {
+                    discover(force = true, browserDiscovery = BrowserDiscovery.Only)
+                }
             } finally {
                 refreshing.value = false
+                refreshProgress.value = 0f
+            }
+            if (!discovered) return@launch
+            prefetchBodies()
+            if (fastSources > 0) {
+                viewModelScope.launch {
+                    discover(force = true, browserDiscovery = BrowserDiscovery.Only)
+                }
             }
         }
     }
+
+    /** Refreshes due sources quietly after the feed has painted. */
+    private fun refreshOnOpen() {
+        viewModelScope.launch {
+            if (refreshing.value || !networkAllowsRefresh()) return@launch
+            sourceRepository.refresh()
+            val fast = discover(force = false, browserDiscovery = BrowserDiscovery.Exclude)
+            if (fast.isSuccess) {
+                discover(force = false, browserDiscovery = BrowserDiscovery.Only)
+                prefetchBodies()
+            }
+        }
+    }
+
+    private suspend fun discover(
+        force: Boolean,
+        browserDiscovery: BrowserDiscovery,
+        onSourceFinished: ((done: Int, total: Int) -> Unit)? = null
+    ): Result<RefreshReport> = refreshCoordinator.refresh(
+        language = language.value.code,
+        sourceIds = selected.value,
+        foreground = true,
+        force = force,
+        includeBodies = false,
+        browserDiscovery = browserDiscovery,
+        onSourceFinished = onSourceFinished
+    )
+
+    private fun prefetchBodies() {
+        viewModelScope.launch {
+            if (!networkAllowsRefresh()) return@launch
+            bodyPrefetch.prefetch(language.value.code)
+        }
+    }
+
+    private suspend fun networkAllowsRefresh(): Boolean =
+        networkMonitor.isOnline.first() &&
+            (!networkMonitor.isMetered() || settings.current().allowMobileData)
 }

@@ -1,11 +1,24 @@
 package xyz.navinda.ceylonnews.data.repository
 
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.config.SourceConfig
+import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
+
+/** Which discovery transports a foreground pass includes. */
+enum class BrowserDiscovery { Include, Exclude, Only }
 
 /** Runs source discovery before a bounded batch of article-body requests. */
 @Singleton
@@ -21,19 +34,44 @@ class RefreshCoordinator @Inject constructor(
         language: String?,
         sourceIds: Set<String>? = null,
         foreground: Boolean = false,
-        force: Boolean = false
+        force: Boolean = false,
+        includeBodies: Boolean = true,
+        browserDiscovery: BrowserDiscovery = BrowserDiscovery.Include,
+        onSourceFinished: ((done: Int, total: Int) -> Unit)? = null
     ): Result<RefreshReport> = try {
         val sources = sourceRepository.bundle().sources
             .filter { sourceIds == null || it.id in sourceIds }
             .flatMap { source -> source.languages.map { source to it } }
-            .filter { (_, pipeline) -> language == null || pipeline.language == language }
+            .filter { (_, pipeline) ->
+                language == null || pipeline.language == language
+            }
+            .filter { (_, pipeline) ->
+                when (browserDiscovery) {
+                    BrowserDiscovery.Include -> true
+                    BrowserDiscovery.Exclude -> !pipeline.discovery.browser
+                    BrowserDiscovery.Only -> pipeline.discovery.browser
+                }
+            }
         val budget = if (foreground) {
             RefreshBudget(12, 25L * 1024 * 1024, 3, 15L * 1024 * 1024)
         } else {
             RefreshBudget(20, 50L * 1024 * 1024, 0, 0)
         }
-        val results = sources.map { (source, pipeline) ->
-            sourceRunner.refresh(source, pipeline, foreground, force, budget)
+        val results = withContext(Dispatchers.Default) {
+            if (!includeBodies && browserDiscovery == BrowserDiscovery.Exclude &&
+                sources.size > 1
+            ) {
+                refreshInParallel(
+                    sources,
+                    foreground,
+                    force,
+                    budget,
+                    includeBodies,
+                    onSourceFinished
+                )
+            } else {
+                refreshInOrder(sources, foreground, force, budget, includeBodies, onSourceFinished)
+            }
         }
         val failures = results.mapNotNull { it.failure }
         val report = RefreshReport(
@@ -50,6 +88,54 @@ class RefreshCoordinator @Inject constructor(
         throw cancelled
     } catch (error: Exception) {
         Result.failure(error)
+    }
+
+    private suspend fun refreshInOrder(
+        sources: List<Pair<SourceConfig, SourceLanguage>>,
+        foreground: Boolean,
+        force: Boolean,
+        budget: RefreshBudget,
+        includeBodies: Boolean,
+        onSourceFinished: ((done: Int, total: Int) -> Unit)?
+    ): List<SourceRefreshResult> = sources.mapIndexed { index, (source, pipeline) ->
+        sourceRunner.refresh(
+            source,
+            pipeline,
+            foreground,
+            force,
+            budget,
+            includeBodies
+        ).also {
+            onSourceFinished?.invoke(index + 1, sources.size)
+        }
+    }
+
+    private suspend fun refreshInParallel(
+        sources: List<Pair<SourceConfig, SourceLanguage>>,
+        foreground: Boolean,
+        force: Boolean,
+        budget: RefreshBudget,
+        includeBodies: Boolean,
+        onSourceFinished: ((done: Int, total: Int) -> Unit)?
+    ): List<SourceRefreshResult> = coroutineScope {
+        val gate = Semaphore(FOREGROUND_CONCURRENCY)
+        val done = AtomicInteger(0)
+        sources.map { (source, pipeline) ->
+            async {
+                gate.withPermit {
+                    sourceRunner.refresh(
+                        source,
+                        pipeline,
+                        foreground,
+                        force,
+                        budget,
+                        includeBodies
+                    ).also {
+                        onSourceFinished?.invoke(done.incrementAndGet(), sources.size)
+                    }
+                }
+            }
+        }.awaitAll()
     }
 
     /**
@@ -158,6 +244,7 @@ class RefreshCoordinator @Inject constructor(
     private companion object {
         const val DAY_MILLIS = 24 * 60 * 60_000L
         const val DAILY_PAGE_LIMIT = 30
+        const val FOREGROUND_CONCURRENCY = 8
     }
 }
 

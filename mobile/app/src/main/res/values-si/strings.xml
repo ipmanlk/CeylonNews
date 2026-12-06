@@ -51,6 +51,8 @@
     <string name="home_all_read_title">නොකියවූ පුවත් නැත</string>
     <string name="home_all_read_body">මෙහි ඇති සියල්ල දැනටමත් කියවා ඇත. සම්පූර්ණ සංග්‍රහය බැලීමට කියවූ ඒවා සඟවන්න අක්‍රිය කරන්න.</string>
     <string name="home_show_read">කියවූ පුවත් පෙන්වන්න</string>
+    <string name="ptr_pull">නැවුම් කිරීමට ඇදගන්න</string>
+    <string name="ptr_release">නැවුම් කිරීමට මුදා හරින්න</string>
     <string name="ptr_refreshing">නැවුම් වෙමින්…</string>
 
     <!-- Relative times and sizes -->

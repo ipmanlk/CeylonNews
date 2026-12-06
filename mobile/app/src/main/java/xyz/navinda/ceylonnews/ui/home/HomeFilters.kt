@@ -23,6 +23,21 @@ object HomeFilters {
         return selected.filterTo(mutableSetOf()) { it in valid }
     }
 
+    /**
+     * Applies one pill tap. With no filter active the tapped source becomes the
+     * whole selection, so the first tap narrows the feed instead of selecting
+     * every other source. Choosing the last missing source returns to All.
+     */
+    fun toggle(selected: Set<String>?, available: List<SourcePill>, id: String): Set<String>? {
+        val next = when {
+            selected == null -> setOf(id)
+            id in selected -> selected - id
+            else -> selected + id
+        }
+        val all = available.mapTo(mutableSetOf()) { it.id }
+        return if (all.isNotEmpty() && next.containsAll(all)) null else next
+    }
+
     private fun covers(source: SourceEntity, language: Language): Boolean =
         source.languages.split(',').any { it.trim() == language.code }
 }

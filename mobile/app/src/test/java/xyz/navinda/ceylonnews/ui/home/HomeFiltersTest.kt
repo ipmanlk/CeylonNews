@@ -1,13 +1,43 @@
 package xyz.navinda.ceylonnews.ui.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HomeFiltersTest {
+    private val sources = listOf(
+        SourcePill("ada", "Ada"),
+        SourcePill("bbc", "BBC"),
+        SourcePill("derana", "Derana")
+    )
+
     @Test
     fun `pruning while sources are unavailable preserves selected ids`() {
         val selected = setOf("bbc")
 
         assertEquals(selected, HomeFilters.prune(selected, emptyList()))
+    }
+
+    @Test
+    fun `the first tap selects only the tapped source`() {
+        assertEquals(setOf("ada"), HomeFilters.toggle(null, sources, "ada"))
+    }
+
+    @Test
+    fun `later taps add and remove sources`() {
+        val withAda = HomeFilters.toggle(setOf("ada"), sources, "bbc")
+        assertEquals(setOf("ada", "bbc"), withAda)
+
+        assertEquals(setOf("bbc"), HomeFilters.toggle(withAda, sources, "ada"))
+    }
+
+    @Test
+    fun `selecting the last missing source returns to All`() {
+        assertNull(HomeFilters.toggle(setOf("ada", "bbc"), sources, "derana"))
+    }
+
+    @Test
+    fun `a tap from an explicitly empty selection keeps only that source`() {
+        assertEquals(setOf("bbc"), HomeFilters.toggle(emptySet(), sources, "bbc"))
     }
 }

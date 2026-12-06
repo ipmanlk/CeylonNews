@@ -17,6 +17,16 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.ui.article.ReadingProgressBar
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 
+/** The resume card belongs to the current filter, and never to an empty one. */
+internal fun resumeForFilter(
+    resume: ResumeEntry?,
+    selectedIds: Set<String>,
+    noSourcesSelected: Boolean
+): ResumeEntry? = resume?.takeIf { entry ->
+    !noSourcesSelected &&
+        (selectedIds.isEmpty() || entry.article.sourceId in selectedIds)
+}
+
 /**
  * The continue-reading card above the feed: the newest unfinished article
  * with how far the reader got. Opening it restores the saved position, and

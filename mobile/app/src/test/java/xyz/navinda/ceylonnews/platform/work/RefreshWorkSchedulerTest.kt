@@ -40,8 +40,15 @@ class RefreshWorkSchedulerTest {
     }
 
     @Test
-    fun `unique work uses update keep and append-or-replace policies`() {
-        assertEquals(ExistingPeriodicWorkPolicy.UPDATE, RefreshWorkScheduler.periodicWorkPolicy())
+    fun `unique work keeps the periodic schedule unless settings change`() {
+        assertEquals(
+            ExistingPeriodicWorkPolicy.KEEP,
+            RefreshWorkScheduler.periodicWorkPolicy(update = false)
+        )
+        assertEquals(
+            ExistingPeriodicWorkPolicy.UPDATE,
+            RefreshWorkScheduler.periodicWorkPolicy(update = true)
+        )
         assertEquals(ExistingWorkPolicy.KEEP, RefreshWorkScheduler.immediateWorkPolicy())
         assertEquals(
             ExistingWorkPolicy.APPEND_OR_REPLACE,

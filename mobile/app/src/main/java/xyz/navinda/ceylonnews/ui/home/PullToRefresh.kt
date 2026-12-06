@@ -1,15 +1,21 @@
 package xyz.navinda.ceylonnews.ui.home
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -17,20 +23,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
-import xyz.navinda.ceylonnews.designsystem.components.CnSpinner
 import xyz.navinda.ceylonnews.designsystem.components.CnText
+import xyz.navinda.ceylonnews.designsystem.tokens.CnMotion
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShadows
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
@@ -38,21 +48,23 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
 
 private val IndicatorHeight = 60.dp
+private val RefreshLineHeight = 3.dp
 private val RefreshThreshold = CnSpacing.pullToRefreshThreshold
+private val RefreshLineMs = 1400
 
 /**
- * The pull-to-refresh wrapper. Dragging down from the top reveals a 60 dp
- * indicator; releasing past the threshold runs [onRefresh]. The caller owns
- * [refreshing] and keeps the indicator up until the refresh finishes, so a fast
- * refresh does not flicker. [topOffset] is the height of the header above the
- * content, which the indicator slides out from underneath so it is never drawn
- * behind the glass.
+ * The pull-to-refresh wrapper. Dragging down from the top reveals a short hint;
+ * releasing past the threshold runs [onRefresh]. While [refreshing] is true a
+ * slim line runs along the header edge instead of a floating pill, so progress
+ * never covers the source filters. [topOffset] is the height of the header
+ * above the content.
  */
 @Composable
 fun CnPullToRefresh(
     refreshing: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    refreshProgress: Float = 0f,
     topOffset: Dp = 0.dp,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -105,8 +117,17 @@ fun CnPullToRefresh(
     }
     Box(modifier = modifier.nestedScroll(connection)) {
         content()
-        if (progress > 0f) {
+        if (refreshing) {
+            RefreshLine(
+                progress = refreshProgress,
+                label = stringResource(R.string.ptr_refreshing),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset { IntOffset(0, topOffset.roundToPx()) }
+            )
+        } else if (progress > 0f) {
             PullIndicator(
+                released = progress >= 1f,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .offset {
@@ -123,9 +144,11 @@ fun CnPullToRefresh(
     }
 }
 
+/** A short hint that follows the finger; it disappears when the refresh starts. */
 @Composable
-private fun PullIndicator(modifier: Modifier = Modifier) {
+private fun PullIndicator(released: Boolean, modifier: Modifier = Modifier) {
     val palette = LocalCnColors.current
+    val border = if (released) palette.accent else palette.border
     Box(
         modifier = modifier
             .testTag("ptr.container")
@@ -134,28 +157,67 @@ private fun PullIndicator(modifier: Modifier = Modifier) {
             .padding(horizontal = CnSpacing.containerPadding),
         contentAlignment = Alignment.Center
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .cnShadow(CnShadows.md, CnShape.full)
                 .clip(CnShape.full)
                 .background(palette.card)
-                .border(1.dp, palette.border, CnShape.full)
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+                .border(1.dp, border, CnShape.full)
+                .padding(horizontal = 20.dp, vertical = 10.dp)
         ) {
-            CnSpinner(
-                modifier = Modifier.testTag("ptr.spinner"),
-                size = 24.dp,
-                strokeWidth = 3.dp
-            )
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(CnSpacing.md))
             CnText(
-                text = stringResource(R.string.ptr_refreshing),
+                text = stringResource(
+                    if (released) R.string.ptr_release else R.string.ptr_pull
+                ),
                 modifier = Modifier.testTag("ptr.text"),
                 style = CnType.textSm,
-                color = palette.textMain
+                color = if (released) palette.accent else palette.textMain
             )
         }
+    }
+}
+
+/** The refresh state in the header: completed discovery plus a moving glint. */
+@Composable
+private fun RefreshLine(progress: Float, label: String, modifier: Modifier = Modifier) {
+    val palette = LocalCnColors.current
+    val fraction by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(CnMotion.themeMs),
+        label = "refresh_fraction"
+    )
+    val transition = rememberInfiniteTransition(label = "refresh_line")
+    val shift by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(RefreshLineMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "refresh_line_shift"
+    )
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(RefreshLineHeight)
+            .semantics { contentDescription = label }
+    ) {
+        drawRect(color = palette.border.copy(alpha = 0.35f))
+        val done = size.width * fraction
+        if (done > 0f) {
+            drawRoundRect(
+                color = palette.accent,
+                size = Size(done, size.height),
+                cornerRadius = CornerRadius(size.height / 2f)
+            )
+        }
+        val segment = size.width * 0.18f
+        val start = -segment + (size.width + segment) * shift
+        drawRoundRect(
+            color = palette.accent.copy(alpha = 0.45f),
+            topLeft = Offset(start, 0f),
+            size = Size(segment, size.height),
+            cornerRadius = CornerRadius(size.height / 2f)
+        )
     }
 }

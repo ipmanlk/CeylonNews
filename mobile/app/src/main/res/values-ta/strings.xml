@@ -51,6 +51,8 @@
     <string name="home_all_read_title">படிக்காத கதைகள் இல்லை</string>
     <string name="home_all_read_body">இங்குள்ள அனைத்தும் ஏற்கனவே படிக்கப்பட்டுவிட்டன. முழு ஓடையையும் பார்க்க படித்தவற்றை மறை என்பதை அணைக்கவும்.</string>
     <string name="home_show_read">படித்த கதைகளைக் காட்டு</string>
+    <string name="ptr_pull">புதுப்பிக்க இழுக்கவும்</string>
+    <string name="ptr_release">புதுப்பிக்க விடவும்</string>
     <string name="ptr_refreshing">புதுப்பிக்கிறது…</string>
 
     <!-- Relative times and sizes -->
