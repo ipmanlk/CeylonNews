@@ -110,7 +110,22 @@ data class DiscoveryConfig(
     val browser: Boolean = false,
     @SerialName("link_selectors") val linkSelectors: List<String> = emptyList(),
     @SerialName("url_rules") val urlRules: List<UrlRule> = emptyList(),
-    val item: ItemConfig? = null
+    val item: ItemConfig? = null,
+    /**
+     * A cheap listing page whose cards carry the same thumbnails a feed may
+     * omit. It is fetched at most once per refresh and only when a candidate
+     * has no feed image.
+     */
+    @SerialName("thumbnail_listing") val thumbnailListing: ThumbnailListingConfig? = null
+)
+
+/** One listing page used to fill feed items that ship without an image. */
+@Serializable
+data class ThumbnailListingConfig(
+    val url: String,
+    @SerialName("link_selector") val linkSelector: String = "a[href]",
+    @SerialName("image_selector") val imageSelector: String? = null,
+    @SerialName("image_attribute") val imageAttribute: String? = null
 )
 
 /** Metadata selectors for an HTML listing card, relative to the card element. */

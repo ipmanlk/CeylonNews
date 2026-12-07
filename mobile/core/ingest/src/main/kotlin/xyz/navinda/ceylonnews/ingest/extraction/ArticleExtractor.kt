@@ -122,7 +122,12 @@ object ArticleExtractor {
             return Triple(fragment, "selector", null)
         }
         val parsed = runCatching {
-            Readability4JExtended(articleUrl, document).parse()
+            val readable = document.clone()
+            readable.select("script, style, nav, footer, form").remove()
+            contentConfig.pruneSelector?.takeIf(String::isNotBlank)?.let {
+                readable.select(it).remove()
+            }
+            Readability4JExtended(articleUrl, readable).parse()
         }.getOrNull()
         val content = parsed?.articleContent?.takeIf { it.text().isNotBlank() }
         if (content != null) {

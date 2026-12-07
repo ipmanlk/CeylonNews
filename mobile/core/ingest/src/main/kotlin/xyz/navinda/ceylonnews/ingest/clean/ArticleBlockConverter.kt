@@ -11,7 +11,7 @@ import xyz.navinda.ceylonnews.ingest.policy.AdHostList
 /** Converts sanitized article markup into the reader's established block schema. */
 object ArticleBlockConverter {
     /** Bump when stored body, title or cleanup output changes; older rows re-extract. */
-    const val VERSION = 2
+    const val VERSION = 3
     const val MAX_BLOCKS = 20_000
     const val MAX_DEPTH = 32
     const val MAX_SPANS_PER_BLOCK = 2_000

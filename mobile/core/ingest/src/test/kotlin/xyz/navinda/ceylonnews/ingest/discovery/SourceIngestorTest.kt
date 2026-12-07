@@ -16,6 +16,7 @@ import xyz.navinda.ceylonnews.ingest.config.DiscoveryType
 import xyz.navinda.ceylonnews.ingest.config.ExtractionConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
+import xyz.navinda.ceylonnews.ingest.config.ThumbnailListingConfig
 import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.http.RequestGate
 import xyz.navinda.ceylonnews.ingest.http.RobotsDecision
@@ -287,6 +288,134 @@ class SourceIngestorTest {
 
         assertEquals("feed", page?.extractor)
         assertEquals(0, robotsChecks)
+    }
+
+    @Test
+    fun `thumbnail listing fills feed items that ship without an image`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    feed(
+                        """
+                    <item><title>Rain alert</title><link>${server.url("/news/rain")}</link></item>
+                    <item><title>Match result</title>
+                      <link>${server.url("/sport/match")}</link></item>
+                        """.trimIndent()
+                    )
+                )
+                .build()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <div class="card">
+                      <a href="/news/rain"><img data-src="/img/rain.jpg"></a>
+                      <h2><a href="/news/rain">Rain alert</a></h2>
+                    </div>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        try {
+            val language = language(server.url("/feed.xml").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = server.url("/feed.xml").toString(),
+                    thumbnailListing = ThumbnailListingConfig(
+                        url = server.url("/latest").toString()
+                    )
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(2, batch.candidates.size)
+            assertEquals(
+                server.url("/img/rain.jpg").toString(),
+                batch.candidates.first().imageUrl
+            )
+            assertEquals(null, batch.candidates.last().imageUrl)
+            assertEquals(2, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `thumbnail listing is skipped when every feed item already has an image`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    feed(
+                        """
+                    <item><title>Rain alert</title><link>${server.url("/news/rain")}</link>
+                      <enclosure url="${server.url("/img/rain.jpg")}" type="image/jpeg"/>
+                    </item>
+                        """.trimIndent()
+                    )
+                )
+                .build()
+        )
+        try {
+            val language = language(server.url("/feed.xml").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = server.url("/feed.xml").toString(),
+                    thumbnailListing = ThumbnailListingConfig(
+                        url = server.url("/latest").toString()
+                    )
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(server.url("/img/rain.jpg").toString(), batch.candidates.first().imageUrl)
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `thumbnail listing failure leaves feed discovery usable`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    feed(
+                        """<item><title>Rain alert</title>
+                        <link>${server.url("/news/rain")}</link></item>"""
+                    )
+                )
+                .build()
+        )
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(MockResponse.Builder().code(503).build())
+        try {
+            val language = language(server.url("/feed.xml").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = server.url("/feed.xml").toString(),
+                    thumbnailListing = ThumbnailListingConfig(
+                        url = server.url("/latest").toString()
+                    )
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(1, batch.candidates.size)
+            assertEquals(null, batch.candidates.single().imageUrl)
+        } finally {
+            server.close()
+        }
     }
 
     private fun ingestor(

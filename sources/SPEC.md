@@ -117,6 +117,31 @@ Rules apply in order: **filter** rules first, then **transform** rules.
 `prepend` supports an optional `condition` field: `if_relative` (prepend only URLs
 starting with `/`), `if_protocol_relative` (only `//`), or `always` (default).
 
+### Thumbnail Listing
+
+Feeds often omit images even when every card on the publisher's listing page
+has one. A pipeline can name one listing page as a thumbnail fallback:
+
+```yaml
+discovery:
+  type: rss
+  url: https://example.com/feed/
+  thumbnail_listing:
+    url: https://example.com/
+    link_selector: "a[href*='/news/']"   # optional, default a[href]
+    image_selector: img                  # optional, searched in the card
+    image_attribute: src                 # optional, default lazy-aware
+```
+
+- The app fetches the listing at most once per refresh and only when a
+  discovered article has no feed image. It never visits each article page just
+  for a picture.
+- Cards are matched to articles by host and path, ignoring `http`/`https`,
+  `www` and tracking queries. A plain HTTP image is upgraded to HTTPS.
+- If the listing is missing, disallowed by robots, larger than the byte cap or
+  does not contain a matching card, discovery still succeeds without an image.
+- The listing URL must be HTTPS and share the discovery registrable domain.
+
 ---
 
 ## Archive

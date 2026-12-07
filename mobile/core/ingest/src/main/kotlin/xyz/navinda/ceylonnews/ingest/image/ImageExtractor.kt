@@ -110,10 +110,10 @@ object ImageExtractor {
 
     fun removeRepeatedHero(contentHtml: String, heroUrl: String, pageUrl: String): String {
         val document = Jsoup.parseBodyFragment(contentHtml)
-        val hero = resolve(heroUrl, pageUrl) ?: return contentHtml
+        val hero = resolveImageUrl(heroUrl, pageUrl) ?: return contentHtml
         document.select("img").toList().forEach { image ->
             val source = imageSource(image)?.url ?: return@forEach
-            if (sameResource(resolve(source, pageUrl), hero)) {
+            if (sameResource(resolveImageUrl(source, pageUrl), hero)) {
                 val figure = image.closest("figure")
                 if (figure != null && figure.select("img").size == 1) {
                     figure.remove()
@@ -128,27 +128,43 @@ object ImageExtractor {
     private fun imageElements(document: org.jsoup.nodes.Document): List<Element> =
         document.select("img")
 
+    /** The largest usable source for one image, skipping placeholders and data URIs. */
+    fun bestSourceUrl(image: Element): String? = imageSource(image)?.url
+
     private fun imageSource(image: Element): SrcsetCandidate? {
         val pictureSource = image.closest("picture")?.select("source[srcset]")
             ?.firstNotNullOfOrNull { parseSrcset(it.attr("srcset")).lastOrNull() }
-        return parseSrcset(image.attr("srcset")).lastOrNull()
-            ?: parseSrcset(image.attr("data-srcset")).lastOrNull()
-            ?: pictureSource
-            ?: listOf("data-src", "data-original", "data-lazy-src", "src")
+        return sequenceOf(
+            parseSrcset(image.attr("srcset")).lastOrNull(),
+            parseSrcset(image.attr("data-srcset")).lastOrNull(),
+            pictureSource,
+            listOf("data-src", "data-original", "data-lazy-src", "src")
                 .firstNotNullOfOrNull { attribute ->
                     image.attr(attribute)
                         .takeIf(String::isNotBlank)
                         ?.let { SrcsetCandidate(it, null) }
                 }
+        ).firstOrNull { candidate -> candidate != null && isUsableSource(candidate.url) }
+    }
+
+    private fun isUsableSource(raw: String): Boolean {
+        val value = raw.trim()
+        if (value.isEmpty()) return false
+        val lower = value.lowercase()
+        return !lower.startsWith("data:") &&
+            !lower.startsWith("about:") &&
+            !lower.startsWith("javascript:") &&
+            !lower.startsWith("blob:")
     }
 
     private fun parseSrcset(value: String): List<SrcsetCandidate> = value.split(',')
         .mapNotNull { part ->
             val values = part.trim().split(Regex("\\s+"))
-            values.firstOrNull()?.takeIf(String::isNotBlank)?.let { url ->
-                val width = values.getOrNull(1)?.removeSuffix("w")?.toIntOrNull()
-                SrcsetCandidate(url, width)
-            }
+            values.firstOrNull()?.takeIf { it.isNotBlank() && isUsableSource(it) }
+                ?.let { url ->
+                    val width = values.getOrNull(1)?.removeSuffix("w")?.toIntOrNull()
+                    SrcsetCandidate(url, width)
+                }
         }
         .sortedBy { it.width ?: 0 }
 
@@ -199,43 +215,67 @@ object ImageExtractor {
     }
 
     private fun isRejected(url: String, candidate: Candidate, blockedHosts: Set<String>): Boolean {
+        val element = candidate.element
+        val identity = element?.let {
+            listOf("class", "id", "alt").joinToString(" ") { name -> it.attr(name) }
+        }.orEmpty()
+        val parentIdentity = element?.parents()?.take(5)?.joinToString(" ") { parent ->
+            parent.attr("class") + " " + parent.attr("id")
+        }.orEmpty()
+        return isRejectedImage(
+            url,
+            identity + " " + parentIdentity,
+            candidate.width,
+            candidate.height,
+            blockedHosts
+        )
+    }
+
+    /** URL-level rejection shared by page extraction and listing thumbnails. */
+    fun isRejectedImage(
+        url: String,
+        identity: String = "",
+        width: Int? = null,
+        height: Int? = null,
+        blockedHosts: Set<String> = emptySet()
+    ): Boolean {
         val uri = runCatching { URI(url) }.getOrNull() ?: return true
         val host = uri.host?.lowercase().orEmpty()
         val path = uri.path.orEmpty().lowercase()
         if (uri.scheme !in setOf("http", "https") || host.isBlank()) return true
         if (path.substringBefore('?').endsWith(".svg")) return true
         if (blockedHosts.any { host == it || host.endsWith(".$it") }) return true
-        val element = candidate.element
-        if (element != null) {
-            val attributes = listOf("class", "id", "alt")
-                .joinToString(" ") { element.attr(it) }
-            if (smallImageClass.containsMatchIn(attributes)) return true
-            if (element.parents().take(5).any { parent ->
-                    smallImageClass.containsMatchIn(parent.attr("class") + " " + parent.attr("id"))
-                }
-            ) {
-                return true
-            }
-        }
-        if ((candidate.width != null && candidate.width < tinyLimit) ||
-            (candidate.height != null && candidate.height < tinyLimit)
-        ) {
+        if (smallImageClass.containsMatchIn(identity)) return true
+        if ((width != null && width < tinyLimit) || (height != null && height < tinyLimit)) {
             return true
         }
         return false
     }
 
-    private fun resolve(raw: String, baseUrl: String): String? = runCatching {
+    private fun resolve(raw: String, baseUrl: String): String? = resolveImageUrl(raw, baseUrl)
+
+    /**
+     * Resolves an image against the page and upgrades a plain HTTP source to
+     * HTTPS when the page itself is HTTPS. The app blocks cleartext requests,
+     * so a publisher that still writes `http://` image URLs would otherwise
+     * lose every thumbnail.
+     */
+    fun resolveImageUrl(raw: String, baseUrl: String): String? = runCatching {
         val base = URI(baseUrl)
         val uri = base.resolve(raw.trim()).normalize()
-        if (uri.scheme?.lowercase() !in setOf("http", "https") || uri.host.isNullOrBlank()) {
+        val originalScheme = uri.scheme?.lowercase()
+        if (originalScheme !in setOf("http", "https") || uri.host.isNullOrBlank()) {
             return null
         }
+        val secure = base.scheme?.lowercase() == "https" && originalScheme == "http"
+        val scheme = if (secure) "https" else originalScheme
+        if (scheme == null) return null
+        val port = if (secure && uri.port == 80) -1 else uri.port
         val canonical = URI(
-            uri.scheme.lowercase(),
+            scheme,
             null,
             uri.host.lowercase(),
-            uri.port,
+            port,
             uri.path,
             null,
             null

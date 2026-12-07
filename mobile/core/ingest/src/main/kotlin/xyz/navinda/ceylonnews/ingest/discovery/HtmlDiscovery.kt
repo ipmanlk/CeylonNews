@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
+import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
 
 data class DiscoveredArticle(
     val url: String,
@@ -53,7 +54,7 @@ object HtmlDiscovery {
                     ?: findInCard("img")
                 val attribute = item?.imageAttribute
                 val image = imageElement?.let { imageValue(it, attribute) }
-                    ?.let { UrlRules.canonicalize(it, pageUrl) }
+                    ?.let { ImageExtractor.resolveImageUrl(it, pageUrl) }
                 items += RawArticle(rawUrl, title, excerpt, image)
             }
         }
@@ -96,22 +97,20 @@ object HtmlDiscovery {
     )
 
     private fun imageValue(element: Element, attribute: String?): String? {
-        val source = attribute?.let { element.attr(it).takeIf(String::isNotBlank) }
-            ?: element.attr("srcset").takeIf(String::isNotBlank)?.let(::largestSrcset)
-            ?: element.attr("data-srcset").takeIf(String::isNotBlank)?.let(::largestSrcset)
-            ?: listOf("src", "data-src", "data-original", "data-lazy-src")
-                .firstNotNullOfOrNull { element.attr(it).takeIf(String::isNotBlank) }
-        return source
+        val explicit = attribute?.let { name ->
+            element.attr(name).takeIf { it.isNotBlank() && !isPlaceholderSource(it) }
+        }
+        val source = explicit ?: ImageExtractor.bestSourceUrl(element)
+        return source?.takeIf { !isPlaceholderSource(it) }
     }
 
-    private fun largestSrcset(value: String): String? = value.split(',')
-        .mapNotNull { candidate ->
-            val parts = candidate.trim().split(Regex("\\s+"))
-            val width = parts.getOrNull(1)?.removeSuffix("w")?.toIntOrNull() ?: 0
-            parts.firstOrNull()?.let { it to width }
-        }
-        .maxByOrNull { it.second }
-        ?.first
+    private fun isPlaceholderSource(value: String): Boolean {
+        val lower = value.trim().lowercase()
+        return lower.startsWith("data:") ||
+            lower.startsWith("about:") ||
+            lower.startsWith("javascript:") ||
+            lower.startsWith("blob:")
+    }
 
     private data class RawArticle(
         val rawUrl: String,

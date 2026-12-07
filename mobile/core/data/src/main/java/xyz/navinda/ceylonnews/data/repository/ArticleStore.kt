@@ -53,6 +53,11 @@ class ArticleStore @Inject constructor(private val database: CnDatabase) {
         )
     }
 
+    suspend fun fillMissingImage(articleId: String, imageUrl: String, now: Long) {
+        if (imageUrl.isBlank()) return
+        database.articleDao().fillMissingImage(articleId, imageUrl, now)
+    }
+
     suspend fun deleteRejected(articleId: String): Int {
         val search = database.articleSearchDao()
         val rowId = search.rowId(articleId)

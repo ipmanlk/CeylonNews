@@ -58,6 +58,12 @@ interface ArticleDao {
     @Query("SELECT * FROM articles WHERE id = :id")
     suspend fun byId(id: String): ArticleEntity?
 
+    @Query(
+        "UPDATE articles SET image_url = :imageUrl, row_updated_at = :now " +
+            "WHERE id = :articleId AND image_url IS NULL"
+    )
+    suspend fun fillMissingImage(articleId: String, imageUrl: String, now: Long): Int
+
     /** The newest cached articles for the headlines widget. */
     @Query(
         "SELECT * FROM articles " +

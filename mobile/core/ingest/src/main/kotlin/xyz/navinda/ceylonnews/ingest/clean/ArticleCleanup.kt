@@ -46,6 +46,10 @@ object ArticleCleanup {
         )
     private val standaloneCredit = Regex("^\\([^)]{1,120}\\)$")
     private val videoMarkerToken = Regex("\\bcnvideomarker\\d+\\b")
+    private val bodyBrand = Regex(
+        "(?<=[.!?…])\\s*(?:Sri\\s+Lanka\\s+Latest\\s+News(?:\\s+Update)?" +
+            "|Sri\\s+Lanka\\s+News\\s+Update)\\s*"
+    )
     private val standaloneClick =
         Regex(
             "(?i)^(?:(?:click|tap)\\s+(?:here|to\\s+read(?:\\s+more)?)(?:\\s+to\\s+continue)?|for\\s+more\\s+click\\s+here|read\\s+(?:more|more\\s+here|full\\s+(?:story|article))|continue\\s+reading)[.!…]*$"
@@ -58,7 +62,6 @@ object ArticleCleanup {
         "related", "share", "screen-reader", "social", "subscribe", "taboola", "trending",
         "view-count", "whatsapp"
     )
-
     private val safeList = Safelist.none()
         .addTags(
             "p", "br", "strong", "b", "em", "i", "u", "s", "del", "strike", "ins", "code",
@@ -98,7 +101,6 @@ object ArticleCleanup {
         root.select("*").toList().forEach { element ->
             if (isBoilerplate(element)) element.remove()
         }
-        removeDuplicateLeadTitle(root, Text.normalize(title))
         root.select("a[href]").forEach { anchor ->
             val href = anchor.attr("href").trim()
             if (href.startsWith("mailto:", true) || href.startsWith("tel:", true)) {
@@ -109,6 +111,7 @@ object ArticleCleanup {
             }
         }
         cleanTextNodes(root)
+        ArticleChrome.strip(root, Text.normalize(title))
         stripLeadingMeta(root)
         val safe = Jsoup.clean(root.html(), baseUrl, safeList).trim()
         if (safe.isBlank()) return ""
@@ -118,15 +121,16 @@ object ArticleCleanup {
     fun cleanText(input: String): String {
         if (input.isEmpty()) return ""
         val stripped = stripLeadingMeta(
-            cleanTemplate(input.replace("\r\n", "\n").replace('\r', '\n'))
+            cleanInlineText(input.replace("\r\n", "\n").replace('\r', '\n'))
         )
-            .replace(attribution, "")
-            .replace(videoMarkerToken, "")
-        return stripped.split('\n')
+        val lines = stripped.split('\n')
             .map(Text::normalize)
             .filter { it.isNotEmpty() && !isStandaloneBoilerplate(it) }
-            .joinToString(" ")
-            .let(Text::normalize)
+            .toMutableList()
+        while (lines.isNotEmpty() && ArticleChrome.isStandaloneMetaLine(lines.last())) {
+            lines.removeAt(lines.lastIndex)
+        }
+        return lines.joinToString(" ").let(Text::normalize)
     }
 
     fun visibleText(html: String): String = Text.normalize(Jsoup.parseBodyFragment(html).text())
@@ -137,22 +141,19 @@ object ArticleCleanup {
     private fun cleanTextNodes(root: Element) {
         root.select("*").toList().forEach { element ->
             element.childNodes().filterIsInstance<TextNode>().forEach { node ->
-                node.text(
-                    cleanTemplate(node.getWholeText())
-                        .replace(attribution, "")
-                        .replace(videoMarkerToken, "")
-                )
+                node.text(cleanInlineText(node.getWholeText()))
             }
             if (isStandaloneBoilerplate(element.text())) element.remove()
         }
         root.childNodes().filterIsInstance<TextNode>().forEach { node ->
-            node.text(
-                cleanTemplate(node.getWholeText())
-                    .replace(attribution, "")
-                    .replace(videoMarkerToken, "")
-            )
+            node.text(cleanInlineText(node.getWholeText()))
         }
     }
+
+    private fun cleanInlineText(input: String): String = cleanTemplate(input)
+        .replace(attribution, "")
+        .replace(videoMarkerToken, "")
+        .replace(bodyBrand, " ")
 
     private fun stripLeadingMeta(root: Element) {
         val node = firstText(root) ?: return
@@ -209,24 +210,6 @@ object ArticleCleanup {
             return null
         }
         return find(root)
-    }
-
-    private fun removeDuplicateLeadTitle(root: Element, wanted: String) {
-        if (wanted.isEmpty()) return
-        fun visit(container: Element): Element? {
-            for (child in container.children()) {
-                if (child.normalName() == "img") continue
-                if (child.normalName() in setOf("body", "div", "section", "article", "main")) {
-                    visit(child)?.let { return it }
-                } else if (child.normalName() in setOf("p", "h1", "h2", "h3", "h4", "h5", "h6")) {
-                    val text = Text.normalize(child.text())
-                    if (text == wanted) return child
-                    if (text.isNotEmpty()) return null
-                }
-            }
-            return null
-        }
-        visit(root)?.remove()
     }
 
     private fun cleanTemplate(input: String): String = input

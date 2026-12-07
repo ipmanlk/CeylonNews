@@ -153,6 +153,34 @@ class SourceRefreshRunnerTest {
     }
 
     @Test
+    fun `a later thumbnail fills an existing blank summary`() = runTest {
+        val article = ArticleEntity(
+            id = "story",
+            sourceId = "example",
+            sourceName = "Example",
+            title = "Heavy rain alert",
+            url = "https://example.test/story",
+            language = "en",
+            ingestedAt = NOW,
+            excerpt = null,
+            imageUrl = null,
+            imageWidth = null,
+            imageHeight = null,
+            fetchedAt = NOW
+        )
+        val store = ArticleStore(database)
+        store.storeSummary(article, listOf(article.url))
+
+        store.fillMissingImage(article.id, "https://example.test/rain.jpg", NOW + 1)
+        store.fillMissingImage(article.id, "https://example.test/other.jpg", NOW + 2)
+
+        assertEquals(
+            "https://example.test/rain.jpg",
+            database.articleDao().byId(article.id)?.imageUrl
+        )
+    }
+
+    @Test
     fun `cancellation releases the durable source lease`() = runTest {
         val browser = SourceBrowserRenderer { _ ->
             throw CancellationException("test cancellation")

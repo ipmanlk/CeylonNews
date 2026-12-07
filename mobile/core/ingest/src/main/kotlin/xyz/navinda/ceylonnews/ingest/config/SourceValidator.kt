@@ -20,6 +20,7 @@ object SourceValidator {
     private val bareHost = Regex(
         "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
     )
+    private val attributeName = Regex("^[A-Za-z][A-Za-z0-9_:.-]{0,63}$")
 
     fun validate(bundle: SourceBundle): List<String> {
         val errors = mutableListOf<String>()
@@ -198,6 +199,40 @@ object SourceValidator {
             }
             item.imageSelector?.let {
                 validateSelector("$prefix.discovery.item.image_selector", it, errors)
+            }
+        }
+        discovery.thumbnailListing?.let { listing ->
+            if (!isHttpsUrl(listing.url)) {
+                errors += "$prefix.discovery.thumbnail_listing.url must be an https URL"
+            }
+            val listingDomain = registrableDomain(listing.url).first
+            val discoveryDomain = registrableDomain(discovery.url).first
+            if (listingDomain != null && discoveryDomain != null &&
+                listingDomain != discoveryDomain
+            ) {
+                errors +=
+                    "$prefix.discovery.thumbnail_listing.url must share the discovery domain"
+            }
+            validateSelector(
+                "$prefix.discovery.thumbnail_listing.link_selector",
+                listing.linkSelector,
+                errors
+            )
+            if (listing.linkSelector.isBlank()) {
+                errors += "$prefix.discovery.thumbnail_listing.link_selector is required"
+            }
+            listing.imageSelector?.let {
+                validateSelector(
+                    "$prefix.discovery.thumbnail_listing.image_selector",
+                    it,
+                    errors
+                )
+            }
+            listing.imageAttribute?.let {
+                if (!attributeName.matches(it)) {
+                    errors +=
+                        "$prefix.discovery.thumbnail_listing.image_attribute is not an attribute name"
+                }
             }
         }
         discovery.urlRules.forEachIndexed { index, rule ->

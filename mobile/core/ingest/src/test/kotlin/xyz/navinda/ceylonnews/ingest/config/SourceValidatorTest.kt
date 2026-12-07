@@ -50,6 +50,28 @@ class SourceValidatorTest {
     }
 
     @Test
+    fun `thumbnail listing url and selectors are validated`() {
+        val valid = validBundle().replace(
+            "\"link_selectors\": [\"a\"],",
+            "\"link_selectors\": [\"a\"], \"thumbnail_listing\": {" +
+                "\"url\": \"https://www.bbc.com/latest\", \"link_selector\": \"a[href]\"},"
+        )
+        assertEquals(emptyList<String>(), errors(valid))
+
+        val crossDomain = valid.replace(
+            "https://www.bbc.com/latest",
+            "https://example.org/latest"
+        )
+        assertTrue(errors(crossDomain).any { it.contains("thumbnail_listing") })
+
+        val badSelector = valid.replace(
+            "\"link_selector\": \"a[href]\"",
+            "\"link_selector\": \"a[\""
+        )
+        assertTrue(errors(badSelector).any { it.contains("thumbnail_listing.link_selector") })
+    }
+
+    @Test
     fun `bad regexes and selectors are rejected`() {
         val badRegex = validBundle().replace(
             "{\"type\": \"filter_prefix\", \"value\": \"/news/articles/\"}",

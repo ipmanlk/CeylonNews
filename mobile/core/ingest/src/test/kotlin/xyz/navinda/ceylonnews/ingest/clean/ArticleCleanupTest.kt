@@ -162,6 +162,229 @@ class ArticleCleanupTest {
     }
 
     @Test
+    fun `clean html drops a duplicate title section kicker and trailing date`() {
+        val html = """
+            <div id="content-body">
+              <div>
+                <div data-testid="thumbnail"><img src="https://news.example/lead.jpg">
+                  <p>Storm warning</p>
+                </div>
+                <div>
+                  <header>
+                    <h2><a href="https://news.example/video/">NewsFeed</a></h2>
+                    <h1>Storm warning</h1>
+                  </header>
+                  <p>Useful reporting with enough detail for readers.</p>
+                  <div>
+                    <p><span>Published On 7 Dec 2026</span><span>7 Dec 2026</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(
+            html,
+            "Storm warning",
+            "https://news.example/story"
+        )
+
+        assertFalse(cleaned.contains("NewsFeed"))
+        assertFalse(cleaned.contains("Published On"))
+        assertFalse(cleaned.contains("7 Dec 2026"))
+        assertFalse(cleaned.contains("<h1>Storm warning</h1>"))
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertTrue(cleaned.contains("lead.jpg"))
+    }
+
+    @Test
+    fun `clean html keeps the only paragraph even when it repeats the title`() {
+        val html = "<div id=\"content-body\"><p>Storm warning</p></div>"
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Storm warning", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Storm warning"))
+    }
+
+    @Test
+    fun `clean html drops trailing newsletter promos and link lists`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <p>Get our flagship newsletter with all the headlines you need to start
+                the day. <a href="https://news.example/newsletters">Sign up here.</a></p>
+              <ul>
+                <li><a href="https://news.example/">Home</a></li>
+                <li><a href="https://news.example/news">News</a></li>
+              </ul>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertFalse(cleaned.contains("newsletter"))
+        assertFalse(cleaned.contains("Sign up here"))
+        assertFalse(cleaned.contains("Home"))
+    }
+
+    @Test
+    fun `clean html drops a trailing publisher footer that lost its tag`() {
+        val html = """
+            <div id="content-body">
+              <section>
+                <p>Useful reporting with enough detail for readers.</p>
+              </section>
+              <section></section>
+              <section>
+                <h2>Contact Us</h2>
+                <ul><li><a href="tel:+94110000000">+94 110 000 000</a></li></ul>
+                <p>Upali Newspapers (Private) Limited &copy; 2026 All Rights Reserved.</p>
+              </section>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertFalse(cleaned.contains("Contact Us"))
+        assertFalse(cleaned.contains("All Rights Reserved"))
+        assertFalse(cleaned.contains("+94 110"))
+    }
+
+    @Test
+    fun `clean html keeps a trailing video embed`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <div><iframe src="https://www.youtube.com/embed/abc" title="Video"></iframe></div>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("<iframe"))
+        assertTrue(cleaned.contains("youtube.com/embed/abc"))
+    }
+
+    @Test
+    fun `clean html keeps a trailing paragraph that mentions a newsletter`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <p>The newsletter reported the results of the inquiry in detail.</p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("reported the results"))
+    }
+
+    @Test
+    fun `clean html keeps a trailing paragraph that discusses copyright`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <p>The court is still considering the copyright claim against the station.</p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("copyright claim"))
+    }
+
+    @Test
+    fun `clean html drops a trailing related card`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <div>
+                <a href="https://news.example/other"><img src="https://news.example/other.jpg"></a>
+                <h4><a href="https://news.example/other">Another story headline</a></h4>
+              </div>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertFalse(cleaned.contains("Another story headline"))
+        assertFalse(cleaned.contains("other.jpg"))
+    }
+
+    @Test
+    fun `clean html keeps a trailing paragraph with a real source link`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <p>Read <a href="https://news.example/method">the methodology</a> for the
+                full sample and weighting.</p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("the methodology"))
+        assertTrue(cleaned.contains("full sample and weighting"))
+    }
+
+    @Test
+    fun `clean text drops a trailing published line`() {
+        val text = "Storm warning remains in force.\nPublished On 7 Dec 2026"
+
+        assertEquals(
+            "Storm warning remains in force.",
+            ArticleCleanup.cleanText(text)
+        )
+    }
+
+    @Test
+    fun `clean text drops a trailing localized date line`() {
+        assertEquals(
+            "Storm warning remains in force.",
+            ArticleCleanup.cleanText(
+                "Storm warning remains in force.\n2026 දෙසැම්බර් 07"
+            )
+        )
+        assertEquals(
+            "Storm warning remains in force.",
+            ArticleCleanup.cleanText(
+                "Storm warning remains in force.\n07 டிசம்பர் 2026"
+            )
+        )
+    }
+
+    @Test
+    fun `clean text keeps a trailing sentence that merely starts with updated`() {
+        val text = "Storm warning remains in force.\nUpdated 5 times since the report."
+
+        assertEquals(
+            "Storm warning remains in force. Updated 5 times since the report.",
+            ArticleCleanup.cleanText(text)
+        )
+        assertEquals(
+            "Storm warning remains in force.",
+            ArticleCleanup.cleanText("Storm warning remains in force.\nUpdated 5 minutes ago")
+        )
+    }
+
+    @Test
+    fun `clean text drops an injected publisher brand between sentences`() {
+        assertEquals(
+            "The warning remains in force. The next sentence follows.",
+            ArticleCleanup.cleanText(
+                "The warning remains in force.Sri Lanka Latest News The next sentence follows."
+            )
+        )
+        assertEquals(
+            "Sri Lanka news outlets reported the warning.",
+            ArticleCleanup.cleanText("Sri Lanka news outlets reported the warning.")
+        )
+    }
+
+    @Test
     fun `clean html keeps useful byline independent prose and is idempotent`() {
         val html = """
             <p><img src="https://news.example/lead.jpg"></p>

@@ -68,6 +68,26 @@ class ImageExtractorTest {
     }
 
     @Test
+    fun `data URI placeholder falls back to the lazy attribute`() {
+        val html = "<img src='data:image/svg+xml;base64,AA' data-src='/img/story.jpg'>"
+
+        val image = ImageExtractor.extract("", html, pageUrl)
+
+        assertEquals("https://news.example/img/story.jpg", image?.url)
+    }
+
+    @Test
+    fun `plain http images are upgraded when the page is secure`() {
+        val image = ImageExtractor.extract(
+            "<meta property='og:image' content='http://news.example/img/lead.jpg'>",
+            "",
+            pageUrl
+        )
+
+        assertEquals("https://news.example/img/lead.jpg", image?.url)
+    }
+
+    @Test
     fun `invalid tiny logo SVG data and blocked host images are rejected`() {
         val tiny = ImageExtractor.extract(
             "<meta property='og:image' content='/tiny.jpg'><meta property='og:image:width' content='1'>",

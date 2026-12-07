@@ -20,7 +20,10 @@
                 "url": "https://island.lk/feed/",
                 "browser": false,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://island.lk/"
+                }
             },
             "extraction": {
                 "browser": true,

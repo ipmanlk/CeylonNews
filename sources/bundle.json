@@ -1,7 +1,7 @@
 {
     "schema_version": 2,
-    "bundle_version": 12,
-    "published_at": "2026-12-05T08:07:20.703443722Z",
+    "bundle_version": 13,
+    "published_at": "2026-12-07T09:25:12.773038487Z",
     "key_id": "prod-1",
     "sources": [
         {
@@ -662,7 +662,11 @@
                         "url": "https://adaderana.lk/rss.xml",
                         "browser": true,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://adaderana.lk/",
+                            "link_selector": "a[href*='/news/']"
+                        }
                     },
                     "extraction": {
                         "browser": true,
@@ -710,7 +714,11 @@
                         "url": "https://sinhala.adaderana.lk/rss.xml",
                         "browser": true,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://sinhala.adaderana.lk/",
+                            "link_selector": "a[href*='/news/']"
+                        }
                     },
                     "extraction": {
                         "browser": true,
@@ -758,7 +766,11 @@
                         "url": "https://adaderanatamil.lk/rss.xml",
                         "browser": true,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://adaderanatamil.lk/",
+                            "link_selector": "a[href*='/news/']"
+                        }
                     },
                     "extraction": {
                         "browser": true,
@@ -1264,7 +1276,11 @@
                         "url": "https://english.lankapuvath.lk/feed/",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://english.lankapuvath.lk/",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1340,7 +1356,11 @@
                         "url": "https://sinhala.lankapuvath.lk/feed/",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://sinhala.lankapuvath.lk/",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1427,7 +1447,11 @@
                         "url": "https://mawratanews.lk/feed/",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://mawratanews.lk/",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1513,7 +1537,11 @@
                         "url": "https://sinhala.mawratanews.lk/feed/",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://sinhala.mawratanews.lk/",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1786,7 +1814,11 @@
                                 "replacement": "",
                                 "condition": "if_relative"
                             }
-                        ]
+                        ],
+                        "thumbnail_listing": {
+                            "url": "https://sinhala.news.lk/news",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": true,
@@ -1857,7 +1889,11 @@
                                 "replacement": "",
                                 "condition": "if_relative"
                             }
-                        ]
+                        ],
+                        "thumbnail_listing": {
+                            "url": "https://tamil.news.lk/news",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": true,
@@ -1993,7 +2029,11 @@
                         "url": "https://island.lk/feed/",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://island.lk/",
+                            "link_selector": "a[href]"
+                        }
                     },
                     "extraction": {
                         "browser": true,

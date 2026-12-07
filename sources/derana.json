@@ -20,7 +20,11 @@
                 "url": "https://adaderana.lk/rss.xml",
                 "browser": true,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://adaderana.lk/",
+                    "link_selector": "a[href*='/news/']"
+                }
             },
             "extraction": {
                 "browser": true,
@@ -61,7 +65,11 @@
                 "url": "https://sinhala.adaderana.lk/rss.xml",
                 "browser": true,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://sinhala.adaderana.lk/",
+                    "link_selector": "a[href*='/news/']"
+                }
             },
             "extraction": {
                 "browser": true,
@@ -102,7 +110,11 @@
                 "url": "https://adaderanatamil.lk/rss.xml",
                 "browser": true,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://adaderanatamil.lk/",
+                    "link_selector": "a[href*='/news/']"
+                }
             },
             "extraction": {
                 "browser": true,

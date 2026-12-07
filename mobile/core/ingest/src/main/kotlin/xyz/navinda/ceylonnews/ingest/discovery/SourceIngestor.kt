@@ -19,6 +19,7 @@ class SourceIngestor(
     private val browserRenderer: SourceBrowserRenderer? = null
 ) {
     private val archiveDiscovery = ArchiveDiscovery(fetcher, robots, browserRenderer)
+    private val thumbnails = ThumbnailEnricher(fetcher, robots)
     suspend fun discover(
         source: SourceConfig,
         language: SourceLanguage,
@@ -89,10 +90,11 @@ class SourceIngestor(
             .take(maxItemsOverride ?: language.maxItems)
             .mapIndexed { index, candidate -> candidate.copy(feedPosition = index) }
             .toList()
+        val withImages = thumbnails.enrich(source, language, accepted)
         return DiscoveryBatch(
             sourceId = source.id,
             language = language.language,
-            candidates = accepted,
+            candidates = withImages,
             validators = responseValidators(
                 response.headers["ETag"],
                 response.headers["Last-Modified"],

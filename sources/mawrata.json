@@ -20,7 +20,10 @@
                 "url": "https://mawratanews.lk/feed/",
                 "browser": false,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://mawratanews.lk/"
+                }
             },
             "extraction": {
                 "browser": false,
@@ -103,7 +106,10 @@
                 "url": "https://sinhala.mawratanews.lk/feed/",
                 "browser": false,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://sinhala.mawratanews.lk/"
+                }
             },
             "extraction": {
                 "browser": false,

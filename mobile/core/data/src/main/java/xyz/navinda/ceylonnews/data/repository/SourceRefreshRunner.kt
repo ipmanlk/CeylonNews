@@ -124,6 +124,9 @@ class SourceRefreshRunner @Inject constructor(
                     candidate.title?.let { title ->
                         articleStore.fillMissingTitle(existing, title, now)
                     }
+                    candidate.imageUrl?.let { image ->
+                        articleStore.fillMissingImage(existing, image, now)
+                    }
                 }
             }
         }

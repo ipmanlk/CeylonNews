@@ -100,7 +100,10 @@
                         "replacement": "",
                         "condition": "if_relative"
                     }
-                ]
+                ],
+                "thumbnail_listing": {
+                    "url": "https://sinhala.news.lk/news"
+                }
             },
             "extraction": {
                 "browser": true,
@@ -163,7 +166,10 @@
                         "replacement": "",
                         "condition": "if_relative"
                     }
-                ]
+                ],
+                "thumbnail_listing": {
+                    "url": "https://tamil.news.lk/news"
+                }
             },
             "extraction": {
                 "browser": true,

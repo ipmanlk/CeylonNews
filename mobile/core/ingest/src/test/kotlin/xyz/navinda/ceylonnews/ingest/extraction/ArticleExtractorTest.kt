@@ -54,6 +54,49 @@ class ArticleExtractorTest {
     }
 
     @Test
+    fun `readability extraction drops page footer chrome before scoring`() {
+        val html = """
+            <html><body>
+              <article><h1>Footer test headline</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+                <p>${"Additional reporting details. ".repeat(12)}</p>
+              </article>
+              <footer class="site-footer">
+                <p>Upali Newspapers (Private) Limited &copy; 2026 All Rights Reserved.</p>
+                <a href="https://news.example/contact">Contact Us</a>
+              </footer>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(html, url, ExtractionConfig())
+
+        assertTrue(article.bodyHtml.contains("substantial sentence"))
+        assertFalse(article.bodyHtml.contains("All Rights Reserved"))
+        assertFalse(article.bodyHtml.contains("Contact Us"))
+    }
+
+    @Test
+    fun `prune selector removes chrome before readability scoring`() {
+        val html = """
+            <html><body>
+              <article><h1>Chrome test headline</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+                <p>${"Additional reporting details. ".repeat(12)}</p>
+              </article>
+              <div class="site-chrome"><p>All Rights Reserved.</p></div>
+            </body></html>
+        """.trimIndent()
+        val config = ExtractionConfig(
+            content = ContentConfig(pruneSelector = ".site-chrome")
+        )
+
+        val article = ArticleExtractor.extract(html, url, config)
+
+        assertTrue(article.bodyHtml.contains("substantial sentence"))
+        assertFalse(article.bodyHtml.contains("All Rights Reserved"))
+    }
+
+    @Test
     fun `readability extraction uses structured page metadata`() {
         val html = """
             <html><head>

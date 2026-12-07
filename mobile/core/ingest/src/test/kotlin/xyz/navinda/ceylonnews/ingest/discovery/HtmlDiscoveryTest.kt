@@ -57,6 +57,37 @@ class HtmlDiscoveryTest {
     }
 
     @Test
+    fun `lazy data source wins over a data URI placeholder`() {
+        val result = HtmlDiscovery.parse(
+            "<a href='/story'><img src='data:image/svg+xml;base64,AA' " +
+                "data-src='/img/story.jpg'></a>",
+            "https://news.example/list",
+            DiscoveryConfig(
+                type = DiscoveryType.Html,
+                url = "https://news.example/list",
+                linkSelectors = listOf("a")
+            )
+        )
+
+        assertEquals("https://news.example/img/story.jpg", result.single().imageUrl)
+    }
+
+    @Test
+    fun `plain http card images are upgraded for a secure listing`() {
+        val result = HtmlDiscovery.parse(
+            "<a href='/story'><img src='http://news.example/img/story.jpg'></a>",
+            "https://news.example/list",
+            DiscoveryConfig(
+                type = DiscoveryType.Html,
+                url = "https://news.example/list",
+                linkSelectors = listOf("a")
+            )
+        )
+
+        assertEquals("https://news.example/img/story.jpg", result.single().imageUrl)
+    }
+
+    @Test
     fun `empty card title falls back to a readable article URL slug`() {
         val result = HtmlDiscovery.parse(
             "<a href='/breaking_news/Heavy-rain-alert/11-12345'><img src='/rain.jpg'></a>",

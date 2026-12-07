@@ -20,7 +20,10 @@
                 "url": "https://english.lankapuvath.lk/feed/",
                 "browser": false,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://english.lankapuvath.lk/"
+                }
             },
             "extraction": {
                 "browser": false,
@@ -94,7 +97,10 @@
                 "url": "https://sinhala.lankapuvath.lk/feed/",
                 "browser": false,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://sinhala.lankapuvath.lk/"
+                }
             },
             "extraction": {
                 "browser": false,
