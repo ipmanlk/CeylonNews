@@ -23,6 +23,7 @@ tasks.processResources {
 }
 
 dependencies {
+    implementation(libs.bcprov)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)

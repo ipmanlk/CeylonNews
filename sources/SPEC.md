@@ -413,3 +413,34 @@ returned at once (not just the first one). Checks include:
 - Duplicate source IDs across files are reported
 
 Invalid configs are skipped with a warning; the loader continues with valid sources.
+
+---
+
+## Signed Source Bundle
+
+The app accepts only detached **ML-DSA-65** signatures for the bundled and
+updated source catalog. Verification uses Bouncy Castle 1.85 so it works on the
+app's supported Android versions without relying on platform ML-DSA support.
+There is no ECDSA fallback.
+
+The ASCII `bundle.sig` envelope has three lines: algorithm (`ML-DSA-65`), key
+ID, and the standard Base64-encoded signature. The verifier caps the envelope at
+8 KiB.
+
+The production key ID is `ceylonnews-sources-prod-ml-dsa-65-v1`: application,
+purpose, environment, algorithm, and key generation. This is a project-local,
+human-readable identifier, not a key fingerprint. RFC 7517 leaves the JWK
+`kid` structure unspecified and recommends distinct IDs for distinct keys;
+TUF instead defines key IDs as SHA-256 hashes of canonical key objects. This
+bundle format is not TUF metadata, so it uses the descriptive ID and pins the
+public key in `SourceBundleSignature`. Use a new ID when replacing the key.
+
+The pinned public key's SHA-256 fingerprint over its DER SubjectPublicKeyInfo
+is `ffd2a8132aba82ae1b9ec74b53f1338645898ee7bc3ecc9639089455562d37ef`.
+The signing private key is kept outside the repository at
+`~/.config/ceylonnews/source-signing-key-ml-dsa-65.pem` with owner-only file
+permissions. Never commit or publish that private key. `make sources-bundle`
+uses that path by default; `SOURCE_BUNDLE_SIGNING_KEY` can override it.
+
+References: [RFC 7517 §4.5](https://datatracker.ietf.org/doc/html/rfc7517#section-4.5)
+and [The Update Framework specification](https://theupdateframework.github.io/specification/latest/).

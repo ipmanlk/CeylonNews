@@ -12,6 +12,7 @@ application {
 
 dependencies {
     implementation(project(":core:ingest"))
+    implementation(libs.bcprov)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
@@ -58,9 +59,10 @@ val curatedSources = rootProject.projectDir.resolve("sources")
 val bundledBundle = curatedSources.resolve("bundle.json")
 val bundledSignature = curatedSources.resolve("bundle.sig")
 val sourceSigningKey = System.getenv("SOURCE_BUNDLE_SIGNING_KEY")
-    ?: File(System.getProperty("user.home"), ".config/ceylonnews/source-signing-key.pem")
+    ?: File(System.getProperty("user.home"), ".config/ceylonnews/source-signing-key-ml-dsa-65.pem")
         .absolutePath
-val sourceKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID") ?: "prod-1"
+val sourceKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID")
+    ?: "ceylonnews-sources-prod-ml-dsa-65-v1"
 val currentSourceBundleVersion = bundledBundle.takeIf(File::isFile)
     ?.readText()
     ?.let { Regex("\\\"bundle_version\\\"\\s*:\\s*(\\d+)").find(it)?.groupValues?.get(1) }
@@ -97,7 +99,7 @@ val buildBundle = tasks.register<JavaExec>("buildBundle") {
 
 val signBundle = tasks.register<JavaExec>("signBundle") {
     group = "source configuration"
-    description = "Signs the deterministic source bundle with the external P-256 key."
+    description = "Signs the deterministic source bundle with the external ML-DSA-65 key."
     dependsOn(buildBundle)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)

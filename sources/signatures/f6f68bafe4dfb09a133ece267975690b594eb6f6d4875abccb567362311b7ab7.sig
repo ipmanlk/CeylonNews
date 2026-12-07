@@ -1,2 +1,0 @@
-prod-1
-MEUCIQCaovil6CaWFfsnGH5B8xCPStkPNqgVdbLffytjg1Jv5gIgBC9NlEnRdlIym03eN+OcGPP9TxmifndHiaqRzk66cnE=

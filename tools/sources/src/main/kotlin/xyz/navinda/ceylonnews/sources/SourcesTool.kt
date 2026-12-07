@@ -10,6 +10,7 @@ import java.time.Instant
 import java.util.Base64
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.config.SourceBundle
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleLoader
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
@@ -18,6 +19,8 @@ import xyz.navinda.ceylonnews.ingest.config.SourceValidator
 
 /** Validates and bundles the curated source configurations. */
 object SourcesTool {
+    private val provider = BouncyCastleProvider()
+
     private val json = Json {
         prettyPrint = true
         explicitNulls = false
@@ -92,15 +95,14 @@ object SourcesTool {
             .replace("-----BEGIN PRIVATE KEY-----", "")
             .replace("-----END PRIVATE KEY-----", "")
             .filterNot(Char::isWhitespace)
-        val key = KeyFactory.getInstance("EC").generatePrivate(
-            PKCS8EncodedKeySpec(Base64.getDecoder().decode(pem))
-        )
-        val signer = Signature.getInstance("SHA256withECDSA")
+        val key = KeyFactory.getInstance(SourceBundleSignature.SIGNATURE_ALGORITHM, provider)
+            .generatePrivate(PKCS8EncodedKeySpec(Base64.getDecoder().decode(pem)))
+        val signer = Signature.getInstance(SourceBundleSignature.SIGNATURE_ALGORITHM, provider)
         signer.initSign(key)
         signer.update(input.readBytes())
         val signature = Base64.getEncoder().encodeToString(signer.sign())
         output.parentFile?.mkdirs()
-        val detached = "$keyId\n$signature\n"
+        val detached = "${SourceBundleSignature.SIGNATURE_ALGORITHM}\n$keyId\n$signature\n"
         output.writeText(detached, StandardCharsets.US_ASCII)
         val digest = sha256(input.readBytes())
         val digestSignature = File(output.parentFile, "signatures/$digest.sig")
@@ -156,7 +158,7 @@ object SourcesTool {
     private val usage = """Usage:
         validate <directory>
         build <directory> <output> <version> <key-id> <published-at>
-        sign <bundle> <signature-output> <private-key-pem> <key-id>
+        sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
         verify <directory> <bundle> <signature>
     """.trimIndent()
 }

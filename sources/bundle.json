@@ -1,8 +1,8 @@
 {
     "schema_version": 2,
-    "bundle_version": 13,
-    "published_at": "2026-12-07T09:25:12.773038487Z",
-    "key_id": "prod-1",
+    "bundle_version": 15,
+    "published_at": "2026-12-07T16:08:01.850550662Z",
+    "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
             "id": "ada",

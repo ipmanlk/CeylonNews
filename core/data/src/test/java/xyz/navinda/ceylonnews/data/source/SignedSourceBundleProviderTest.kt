@@ -14,6 +14,8 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttp
 import okhttp3.OkHttpClient
+import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
+import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,10 +29,11 @@ import xyz.navinda.ceylonnews.ingest.config.SourceBundle
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
+@Config(sdk = [28])
 class SignedSourceBundleProviderTest {
     private val server = MockWebServer()
     private val context: android.content.Context = ApplicationProvider.getApplicationContext()
+    private val cryptoProvider = BouncyCastleProvider()
     private val keyPair = newKeyPair()
     private val clock = Clock { NOW }
     private val json = Json {
@@ -92,7 +95,11 @@ class SignedSourceBundleProviderTest {
         val first = provider.active()
         val signed = sign(first.copy(bundleVersion = first.bundleVersion + 1))
         server.enqueue(MockResponse.Builder().body(signed.first.decodeToString()).build())
-        server.enqueue(MockResponse.Builder().body("prod-1\ninvalid\n").build())
+        server.enqueue(
+            MockResponse.Builder()
+                .body("${SourceBundleSignature.SIGNATURE_ALGORITHM}\n$TEST_KEY_ID\ninvalid\n")
+                .build()
+        )
 
         val result = provider.update(force = true)
 
@@ -129,23 +136,27 @@ class SignedSourceBundleProviderTest {
     private fun sign(bundle: SourceBundle): Pair<ByteArray, ByteArray> {
         val payload = json.encodeToString(bundle.copy(keyId = TEST_KEY_ID))
             .toByteArray(Charsets.UTF_8)
-        val signer = Signature.getInstance("SHA256withECDSA")
+        val signer = Signature.getInstance(
+            SourceBundleSignature.SIGNATURE_ALGORITHM,
+            cryptoProvider
+        )
         signer.initSign(keyPair.private)
         signer.update(payload)
         val signature = Base64.getEncoder().encodeToString(signer.sign())
-        return payload to "$TEST_KEY_ID\n$signature\n".toByteArray(Charsets.US_ASCII)
+        val detached = "${SourceBundleSignature.SIGNATURE_ALGORITHM}\n$TEST_KEY_ID\n$signature\n"
+        return payload to detached.toByteArray(Charsets.US_ASCII)
     }
 
     private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
         .digest(bytes)
         .joinToString("") { "%02x".format(it) }
 
-    private fun newKeyPair(): KeyPair = KeyPairGenerator.getInstance("EC")
-        .apply { initialize(256) }
+    private fun newKeyPair(): KeyPair = KeyPairGenerator.getInstance("MLDSA", cryptoProvider)
+        .apply { initialize(MLDSAParameterSpec.ml_dsa_65) }
         .generateKeyPair()
 
     private companion object {
-        const val TEST_KEY_ID = "test-key"
+        const val TEST_KEY_ID = "test-ml-dsa-1"
         const val NOW = 1_800_000_000_000L
     }
 }

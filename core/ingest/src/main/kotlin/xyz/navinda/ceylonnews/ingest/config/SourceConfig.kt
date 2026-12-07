@@ -13,7 +13,7 @@ data class SourceBundle(
     @SerialName("schema_version") val schemaVersion: Int = 2,
     @SerialName("bundle_version") val bundleVersion: Long = 1,
     @SerialName("published_at") val publishedAt: String = "2000-01-01T00:00:00Z",
-    @SerialName("key_id") val keyId: String = "prod-1",
+    @SerialName("key_id") val keyId: String = SourceBundleSignature.PRODUCTION_KEY_ID,
     val sources: List<SourceConfig> = emptyList()
 )
 
