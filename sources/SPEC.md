@@ -151,8 +151,8 @@ discovery:
 ```
 
 - The app fetches the listing at most once per refresh and only when a
-  discovered article has no feed image. It never visits each article page just
-  for a picture.
+  discovered article has no feed image. The listing itself never visits an
+  article page; `thumbnail_page` below covers cards the listing cannot fill.
 - Cards are matched to articles by host and path, ignoring `http`/`https`,
   `www` and tracking queries. A plain HTTP image is upgraded to HTTPS.
 - A Next.js `/_next/image?url=...` wrapper is unwrapped to the publisher's own
@@ -162,6 +162,26 @@ discovery:
 - If the listing is missing, disallowed by robots, larger than the byte cap or
   does not contain a matching card, discovery still succeeds without an image.
 - The listing URL must be HTTPS and share the discovery registrable domain.
+
+### Thumbnail Page
+
+A card may still have no image after the feed and listing. Setting
+`thumbnail_page: true` on that discovery lets the app read the article page for
+its lead image:
+
+```yaml
+discovery:
+  type: html
+  url: https://example.com/news/
+  thumbnail_page: true
+```
+
+- The page read is bounded per refresh (at most six cards) and shares one
+  request with a missing-date read, so a card without both costs one fetch.
+- Only `og:image`, Twitter image, JSON-LD and media metadata are read; the body
+  is not parsed. Robots rules and the byte cap apply.
+- Enable it where listing cards are image-less or old cards fall off the
+  listing; leave it off when the feed and listing already cover every card.
 
 ---
 

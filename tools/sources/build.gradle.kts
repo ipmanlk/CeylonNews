@@ -154,10 +154,16 @@ tasks.register<JavaExec>("verifyBundledBundle") {
     }
 }
 
+val cleanPublishedSignatures = tasks.register<Delete>("cleanPublishedSignatures") {
+    group = "source configuration"
+    description = "Drops content-addressed signatures for superseded bundles."
+    delete(fileTree(curatedSources.resolve("signatures")) { include("*.sig") })
+}
+
 tasks.register<Copy>("publishBundle") {
     group = "source configuration"
     description = "Rebuilds and signs the checked-in fallback source catalog."
-    dependsOn(signBundle)
+    dependsOn(signBundle, cleanPublishedSignatures)
     from(builtBundle)
     from(builtSignature)
     from(builtSignatures) {

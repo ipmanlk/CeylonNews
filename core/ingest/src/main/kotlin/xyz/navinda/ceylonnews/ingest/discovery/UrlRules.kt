@@ -40,7 +40,16 @@ object UrlRules {
         if (scheme != "http" && scheme != "https") return null
         val host = resolved.host?.lowercase() ?: return null
         if (!resolved.rawUserInfo.isNullOrEmpty()) return null
-        val tracking = setOf("fbclid", "gclid", "dclid", "mc_cid", "mc_eid")
+        val tracking = setOf(
+            "fbclid",
+            "gclid",
+            "dclid",
+            "mc_cid",
+            "mc_eid",
+            "traffic_source",
+            "igshid",
+            "s_cid"
+        )
         val query = resolved.rawQuery
             ?.split('&')
             ?.filterNot { part ->

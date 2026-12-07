@@ -19,6 +19,7 @@
                 "type": "html",
                 "url": "https://news.lk/news/",
                 "browser": true,
+                "thumbnail_page": true,
                 "link_selectors": [
                     ".sppb-addon-article h3 a"
                 ],
@@ -95,6 +96,7 @@
                 "type": "rss",
                 "url": "https://sinhala.news.lk/news?format=feed",
                 "browser": false,
+                "thumbnail_page": true,
                 "url_rules": [
                     {
                         "type": "filter_prefix",
@@ -161,6 +163,7 @@
                 "type": "rss",
                 "url": "https://tamil.news.lk/news?format=feed",
                 "browser": false,
+                "thumbnail_page": true,
                 "url_rules": [
                     {
                         "type": "filter_prefix",

@@ -19,6 +19,7 @@
                 "type": "rss",
                 "url": "https://www.aljazeera.com/xml/rss/all.xml",
                 "browser": false,
+                "thumbnail_page": true,
                 "link_selectors": [],
                 "url_rules": [],
                 "thumbnail_listing": {

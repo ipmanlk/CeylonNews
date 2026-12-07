@@ -19,6 +19,7 @@
                 "type": "rss",
                 "url": "https://dasathalankanews.com/feed/",
                 "browser": false,
+                "thumbnail_page": true,
                 "link_selectors": [],
                 "url_rules": []
             },

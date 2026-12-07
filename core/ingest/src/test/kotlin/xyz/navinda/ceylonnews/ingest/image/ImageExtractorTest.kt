@@ -140,6 +140,17 @@ class ImageExtractorTest {
     }
 
     @Test
+    fun `image paths with spaces are encoded`() {
+        assertEquals(
+            "https://cdn.example/images/lead%201_large.webp",
+            ImageExtractor.resolveImageUrl(
+                "https://cdn.example/images/lead 1_large.webp",
+                "https://publisher.example/"
+            )
+        )
+    }
+
+    @Test
     fun `hero image is removed from article body without removing other media`() {
         val body = """
             <figure><img src="https://cdn.example/lead.jpg?size=large"><figcaption>Lead</figcaption></figure>

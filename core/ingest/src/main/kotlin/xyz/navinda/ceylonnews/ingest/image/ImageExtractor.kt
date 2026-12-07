@@ -281,7 +281,7 @@ object ImageExtractor {
      */
     fun resolveImageUrl(raw: String, baseUrl: String): String? = runCatching {
         val base = URI(baseUrl)
-        val resolved = base.resolve(raw.trim()).normalize()
+        val resolved = base.resolve(escapeSpaces(raw.trim())).normalize()
         val uri = nextImageSource(resolved)?.let { base.resolve(it).normalize() } ?: resolved
         val originalScheme = uri.scheme?.lowercase()
         if (originalScheme !in setOf("http", "https") || uri.host.isNullOrBlank()) {
@@ -302,6 +302,9 @@ object ImageExtractor {
         ).toASCIIString()
         if (uri.rawQuery == null) canonical else "$canonical?${uri.rawQuery}"
     }.getOrNull()
+
+    /** Publishers sometimes leave raw spaces in image paths; encode just those. */
+    private fun escapeSpaces(raw: String): String = raw.replace(" ", "%20")
 
     /**
      * Next.js image endpoints wrap the real publisher image in a query string.

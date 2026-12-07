@@ -49,6 +49,14 @@ class UrlRulesTest {
     }
 
     @Test
+    fun `canonical URL drops feed traffic source`() {
+        assertEquals(
+            "https://news.example/article",
+            UrlRules.canonicalize("https://news.example/article?traffic_source=rss")
+        )
+    }
+
+    @Test
     fun `canonical URL resolves relative links and rejects unsafe targets`() {
         assertEquals(
             "https://news.example/story/a",

@@ -19,6 +19,7 @@
                 "type": "html",
                 "url": "https://www.bbc.com/news",
                 "browser": false,
+                "thumbnail_page": true,
                 "link_selectors": [
                     "a"
                 ],
@@ -82,6 +83,7 @@
                 "type": "html",
                 "url": "https://www.bbc.com/sinhala/topics/cg7267dz901t",
                 "browser": false,
+                "thumbnail_page": true,
                 "link_selectors": [
                     "a"
                 ],
@@ -144,6 +146,7 @@
                 "type": "html",
                 "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t",
                 "browser": false,
+                "thumbnail_page": true,
                 "link_selectors": [
                     "a"
                 ],
