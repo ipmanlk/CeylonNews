@@ -86,17 +86,34 @@ discovery:
   type: html
   url: https://example.com/news/
   browser: false
-  html:
-    link_selectors: [a.card, a.article-link]
-    url_rules:
-      - type: filter_prefix
-        value: /news/
+  link_selectors: [a.card, a.article-link]
+  url_rules:
+    - type: filter_prefix
+      value: /news/
+  item:
+    title_selector: h2
+    image_selector: img
+    timestamp_selector: time[datetime]
+    timestamp_attribute: datetime
 ```
 
 | Field | Description |
 |-------|-------------|
 | `link_selectors` | CSS selectors to find article links (required for `html` type) |
 | `url_rules` | Filter and transform discovered URLs (optional) |
+| `item` | Optional card metadata selectors, relative to the matched link's card |
+
+`item` selectors are `title_selector`, `excerpt_selector`, `image_selector`,
+`image_attribute`, `timestamp_selector` and `timestamp_attribute`. A timestamp
+may be a visible label (`5 hours ago`, `පැය 2 කට පෙර`, `2 மணி நேரத்திற்கு முன்`)
+or an attribute such as `datetime`. Absolute labels use the pipeline's
+`date_formats`.
+
+When a card has no timestamp, discovery also reads a dated `time[datetime]`,
+`itemprop="datePublished"` or short date label from another card for the same
+canonical URL on the page. If that fails, an HTML pipeline may fetch a bounded
+number of article pages for their publication metadata. Feed discovery never
+needs this fallback because feeds carry their own dates.
 
 #### URL Rules
 
@@ -138,6 +155,10 @@ discovery:
   for a picture.
 - Cards are matched to articles by host and path, ignoring `http`/`https`,
   `www` and tracking queries. A plain HTTP image is upgraded to HTTPS.
+- A Next.js `/_next/image?url=...` wrapper is unwrapped to the publisher's own
+  image URL. Thumbnails choose the smallest `srcset` candidate at or above
+  640 px, falling back to the largest available, so a feed card does not
+  download a hero-sized bitmap.
 - If the listing is missing, disallowed by robots, larger than the byte cap or
   does not contain a matching card, discovery still succeeds without an image.
 - The listing URL must be HTTPS and share the discovery registrable domain.
