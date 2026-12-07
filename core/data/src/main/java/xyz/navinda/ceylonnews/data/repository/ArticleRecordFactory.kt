@@ -3,7 +3,7 @@ package xyz.navinda.ceylonnews.data.repository
 import java.security.MessageDigest
 import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.reading.countWords
 import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter

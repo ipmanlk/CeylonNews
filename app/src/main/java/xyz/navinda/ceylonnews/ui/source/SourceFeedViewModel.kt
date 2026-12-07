@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.data.db.FeedItem
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.CardMenuState

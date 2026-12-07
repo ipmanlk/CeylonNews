@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.ContentBlock

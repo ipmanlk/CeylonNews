@@ -20,17 +20,17 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.data.db.SearchResultItem
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.model.SearchResultItem
 import xyz.navinda.ceylonnews.data.repository.CardMenuState
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
 import xyz.navinda.ceylonnews.data.repository.SearchRepository
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.ui.home.HomeFilters
-import xyz.navinda.ceylonnews.ui.home.SourcePill
+import xyz.navinda.ceylonnews.ui.common.HomeFilters
+import xyz.navinda.ceylonnews.ui.common.SourcePill
 
 /** The search field, the recent list and the language the search is scoped to. */
 data class SearchUiState(

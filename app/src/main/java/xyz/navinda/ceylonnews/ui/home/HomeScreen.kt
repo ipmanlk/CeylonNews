@@ -18,7 +18,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,23 +26,32 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.FeedItem
-import xyz.navinda.ceylonnews.data.db.ResumeEntry
 import xyz.navinda.ceylonnews.data.model.FeedDensity
-import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
-import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.Formatters
-import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
+import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
+import xyz.navinda.ceylonnews.ui.common.feed.FeaturedCarousel
+import xyz.navinda.ceylonnews.ui.common.feed.FeedCard
+import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
+import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
+import xyz.navinda.ceylonnews.ui.common.feed.FeedSections
+import xyz.navinda.ceylonnews.ui.common.feed.HomeError
+import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
+import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
+import xyz.navinda.ceylonnews.ui.common.feed.NoSourcesSelected
+import xyz.navinda.ceylonnews.ui.common.feed.SourcePillsRow
+import xyz.navinda.ceylonnews.ui.common.feed.homeFeedRows
 
 /** Everything the home screen can ask the app to do. */
 data class HomeActions(
@@ -219,24 +227,6 @@ fun HomeScreen(
                     .padding(top = headerHeight.dp + 12.dp)
             )
         }
-    }
-}
-
-@Composable
-private fun HomeHeader(scrolled: Boolean, date: String, onHeight: (Int) -> Unit) {
-    val palette = LocalCnColors.current
-    GlassHeader(scrolled = scrolled, onHeight = onHeight) {
-        CnText(
-            text = date,
-            style = CnType.headerSubtitle,
-            color = palette.textSecondary
-        )
-        CnText(
-            text = stringResource(R.string.app_name),
-            style = CnType.h1.copy(fontWeight = FontWeight.ExtraBold),
-            color = palette.textMain,
-            heading = true
-        )
     }
 }
 

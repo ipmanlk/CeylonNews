@@ -5,9 +5,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleSearchMapEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleUrlEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
 
 /** Writes article rows and keeps their aliases and search row in the same commit. */

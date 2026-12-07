@@ -15,8 +15,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.data.db.FeedItem
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback

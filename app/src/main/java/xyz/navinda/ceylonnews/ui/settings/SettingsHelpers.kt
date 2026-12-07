@@ -6,9 +6,9 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.ui.common.Formatters
+import xyz.navinda.ceylonnews.ui.common.Languages
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
-import xyz.navinda.ceylonnews.ui.language.Languages
 
 /** Opens a link through the platform seam and toasts when nothing can handle it. */
 @Composable

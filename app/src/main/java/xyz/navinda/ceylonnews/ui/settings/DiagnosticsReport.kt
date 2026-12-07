@@ -2,10 +2,10 @@ package xyz.navinda.ceylonnews.ui.settings
 
 import java.util.Locale
 import java.util.regex.Pattern
-import xyz.navinda.ceylonnews.data.db.DiagnosticCount
-import xyz.navinda.ceylonnews.data.db.ExtractionDiagnosticCount
-import xyz.navinda.ceylonnews.data.db.TimestampDiagnostic
-import xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity
+import xyz.navinda.ceylonnews.data.model.ExtractionOutcomeCount
+import xyz.navinda.ceylonnews.data.model.RejectionReasonCount
+import xyz.navinda.ceylonnews.data.model.SourceDiagnostic
+import xyz.navinda.ceylonnews.data.model.TimestampDiagnosticSample
 import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
 
 /** Formats a user-requested support report without URLs, validators or raw errors. */
@@ -16,10 +16,10 @@ internal object DiagnosticsReport {
         bundleVersion: Long,
         sourceCount: Int,
         pipelineCount: Int,
-        sourceStates: List<SourceStateEntity>,
-        extractionOutcomes: List<ExtractionDiagnosticCount>,
-        timestamps: List<TimestampDiagnostic>,
-        rejectedReasons: List<DiagnosticCount>,
+        sourceStates: List<SourceDiagnostic>,
+        extractionOutcomes: List<ExtractionOutcomeCount>,
+        timestamps: List<TimestampDiagnosticSample>,
+        rejectedReasons: List<RejectionReasonCount>,
         resources: ResourceDiagnosticsSnapshot
     ): String = buildString {
         appendLine("Ceylon News diagnostics")

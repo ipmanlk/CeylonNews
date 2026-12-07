@@ -11,9 +11,10 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
+import xyz.navinda.ceylonnews.data.model.SavedEntity
+import xyz.navinda.ceylonnews.data.model.WidgetArticle
 
 data class ArticleTimeDisplay(val timestamp: Long, val dateOnly: Boolean)
 
@@ -41,6 +42,16 @@ fun ArticleSummary.timeDisplay(): ArticleTimeDisplay = timeDisplay(
     ingestedAt = ingestedAtMillis,
     publishedAt = publishedAtMillis,
     updatedAt = updatedAtMillis,
+    timeKind = timeKind,
+    timeStatus = timeStatus,
+    timeConfidence = timeConfidence,
+    timePrecision = timePrecision
+)
+
+fun WidgetArticle.timeDisplay(): ArticleTimeDisplay = timeDisplay(
+    ingestedAt = ingestedAt,
+    publishedAt = publishedAt,
+    updatedAt = updatedAt,
     timeKind = timeKind,
     timeStatus = timeStatus,
     timeConfidence = timeConfidence,

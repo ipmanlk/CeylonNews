@@ -10,12 +10,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.ResumeEntry
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.components.CnCardCompact
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
-import xyz.navinda.ceylonnews.ui.article.ReadingProgressBar
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
+import xyz.navinda.ceylonnews.ui.common.ReadingProgressBar
 
 /** The resume card belongs to the current filter, and never to an empty one. */
 internal fun resumeForFilter(

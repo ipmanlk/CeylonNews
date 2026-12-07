@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.ui.saved
 
 import java.util.Locale
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.data.model.SavedEntity
 
 /** Whether a saved row matches a local query on its title or source. */
 fun SavedEntity.matches(query: String): Boolean {

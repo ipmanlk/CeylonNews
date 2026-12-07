@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.SearchResultItem
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.SearchResultItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnCardStandard
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle

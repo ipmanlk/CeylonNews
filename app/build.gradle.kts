@@ -1,18 +1,28 @@
 import java.util.Properties
 
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    id("ceylonnews.android.application")
+    id("ceylonnews.android.compose")
+    id("ceylonnews.android.hilt")
     alias(libs.plugins.kotlin.serialization)
-    id("com.google.devtools.ksp")
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.spotless)
 }
 
 configurations.configureEach {
     if (name.contains("UnitTestRuntimeClasspath")) {
         exclude(group = "androidx.sqlite", module = "sqlite-bundled")
     }
+}
+
+// The architecture suite reads the repository from disk, so every Kotlin source
+// is an input. Otherwise an edit outside :app could leave the test up-to-date
+// and the boundary unverified.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    inputs.files(
+        rootProject.fileTree(rootProject.projectDir) {
+            include("**/*.kt")
+            exclude("**/build/**")
+        }
+    )
 }
 
 // The version is owned by version.properties so the app and the About screen
@@ -61,13 +71,8 @@ val hasReleaseSigning = signingKeystore.exists() &&
     signingKeyAlias != null && signingStorePassword != null && signingKeyPassword != null
 
 android {
-    namespace = "xyz.navinda.ceylonnews"
-    compileSdk = 37
-
     defaultConfig {
         applicationId = "xyz.navinda.ceylonnews"
-        minSdk = 28
-        targetSdk = 36
         versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName = "$versionMajor.$versionMinor.$versionPatch"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -99,45 +104,6 @@ android {
             }
         }
     }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
-
-    lint {
-        abortOnError = true
-        warningsAsErrors = true
-        checkDependencies = true
-        // targetSdk stays 36 because that is what Play requires today, while we
-        // compile against 37. The freshness checks are disabled so a deliberate
-        // pin, or a dependency one patch behind upstream, never fails the build
-        // when a release appears.
-        disable += setOf(
-            "OldTargetApi",
-            "AndroidGradlePluginVersion",
-            "NewerVersionAvailable",
-            "GradleDependency"
-        )
-    }
-}
-
-kotlin {
-    compilerOptions {
-        allWarningsAsErrors = true
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
 }
 
 dependencies {
@@ -147,16 +113,6 @@ dependencies {
     implementation(libs.androidx.webkit)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
-
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.runtime)
-    implementation(libs.androidx.compose.animation)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -176,12 +132,11 @@ dependencies {
 
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.room3.runtime)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
+    implementation(libs.okio)
 
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
@@ -192,8 +147,6 @@ dependencies {
 
     implementation(libs.haze)
 
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
@@ -201,12 +154,11 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
-    testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.konsist)
+    testImplementation(libs.androidx.datastore.preferences)
     testImplementation(libs.androidx.room3.runtime)
-    testImplementation(project(":core:data"))
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.espresso.core)

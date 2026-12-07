@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ui.home
+package xyz.navinda.ceylonnews.ui.common.feed
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.data.model.CardRecipe
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.components.CnCardCompact
 import xyz.navinda.ceylonnews.designsystem.components.CnCardHero
 import xyz.navinda.ceylonnews.designsystem.components.CnCardStandard
@@ -44,6 +44,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnMotion
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
+import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.readMinutes
 import xyz.navinda.ceylonnews.ui.common.timeDisplay

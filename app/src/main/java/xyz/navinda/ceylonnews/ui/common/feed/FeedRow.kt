@@ -1,7 +1,7 @@
-package xyz.navinda.ceylonnews.ui.home
+package xyz.navinda.ceylonnews.ui.common.feed
 
-import xyz.navinda.ceylonnews.data.db.FeedItem
-import xyz.navinda.ceylonnews.data.db.ResumeEntry
+import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
 
 /**
  * One composed row of a feed list. Rows are addressed by key so a scroll

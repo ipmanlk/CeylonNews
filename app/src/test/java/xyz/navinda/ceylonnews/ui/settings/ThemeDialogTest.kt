@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.ui.common.ThemeDialog
 
 /**
  * The theme dialog contract: all three choices render with their names, and

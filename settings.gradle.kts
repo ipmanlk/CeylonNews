@@ -16,6 +16,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "CeylonNews"
 
+includeBuild("build-logic")
+
 include(":app")
 include(":core:designsystem")
 include(":core:data")

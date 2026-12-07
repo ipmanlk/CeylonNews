@@ -19,10 +19,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.data.db.FeedItem
-import xyz.navinda.ceylonnews.data.db.ResumeEntry
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.BodyPrefetchCoordinator
 import xyz.navinda.ceylonnews.data.repository.BrowserDiscovery
@@ -35,6 +35,8 @@ import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.platform.NetworkMonitor
+import xyz.navinda.ceylonnews.ui.common.HomeFilters
+import xyz.navinda.ceylonnews.ui.common.SourcePill
 
 /** The filter row and which pills are on. */
 data class HomeUiState(

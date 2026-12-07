@@ -41,29 +41,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
-import xyz.navinda.ceylonnews.ui.settings.ThemeDialog
-import xyz.navinda.ceylonnews.ui.settings.themeName
-
-/** The three endonyms and the trilingual heading, kept as text because they are not translated. */
-object Languages {
-    const val TRILINGUAL =
-        "SELECT YOUR LANGUAGE / කරුණාකර ඔබගේ භාෂාව තෝරන්න / உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்"
-
-    fun endonym(language: Language): String = when (language) {
-        Language.Si -> "සිංහල"
-        Language.Ta -> "தமிழ்"
-        else -> "English"
-    }
-
-    fun badge(language: Language): String = when (language) {
-        Language.Si -> "SI"
-        Language.Ta -> "TA"
-        else -> "EN"
-    }
-
-    /** The three choices the screen offers, always in this order. */
-    val choices = listOf(Language.En, Language.Si, Language.Ta)
-}
+import xyz.navinda.ceylonnews.ui.common.Languages
+import xyz.navinda.ceylonnews.ui.common.ThemeDialog
+import xyz.navinda.ceylonnews.ui.common.themeName
 
 @Composable
 fun LanguageRoute(viewModel: LanguageViewModel = hiltViewModel()) {

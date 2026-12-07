@@ -3,16 +3,16 @@ package xyz.navinda.ceylonnews.data.db
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleSearchMapEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleUrlEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticlesFtsEntity
-import xyz.navinda.ceylonnews.data.db.entity.FolderEntity
 import xyz.navinda.ceylonnews.data.db.entity.HistoryEntity
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
 import xyz.navinda.ceylonnews.data.db.entity.SourceQuotaEntity
 import xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.FolderEntity
+import xyz.navinda.ceylonnews.data.model.SavedEntity
 
 /**
  * The single database the app reads from. Schema export is on so every future

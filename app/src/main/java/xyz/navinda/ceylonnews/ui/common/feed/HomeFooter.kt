@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ui.home
+package xyz.navinda.ceylonnews.ui.common.feed
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

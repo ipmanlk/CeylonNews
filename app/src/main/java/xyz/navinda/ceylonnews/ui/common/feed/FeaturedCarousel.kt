@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ui.home
+package xyz.navinda.ceylonnews.ui.common.feed
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,8 +35,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.FeedItem
 import xyz.navinda.ceylonnews.data.model.CardRecipe
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape

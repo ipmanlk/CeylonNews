@@ -21,7 +21,7 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
-import xyz.navinda.ceylonnews.ui.settings.fontSizeName
+import xyz.navinda.ceylonnews.ui.common.fontSizeName
 
 /**
  * The in-article text-size sheet. The preview line renders at the current size

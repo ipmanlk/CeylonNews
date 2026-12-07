@@ -1,6 +1,6 @@
 package xyz.navinda.ceylonnews.data.db
 
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 /** Cached detail stamps carried over when a list refresh rewrites a summary. */
 data class ArticleContentStamp(val id: String, val contentFetchedAt: Long?, val wordCount: Int?)

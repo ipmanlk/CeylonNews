@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import xyz.navinda.ceylonnews.data.db.entity.SourceEntity
+import xyz.navinda.ceylonnews.data.model.SourceEntity
 import xyz.navinda.ceylonnews.data.source.BundledSourceBundleProvider
 import xyz.navinda.ceylonnews.data.source.SourceBundleProvider
 import xyz.navinda.ceylonnews.data.time.Clock

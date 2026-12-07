@@ -18,8 +18,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.HistoryEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 /**
  * Proves the Room schema works on the JVM: a row can be written, read back, and

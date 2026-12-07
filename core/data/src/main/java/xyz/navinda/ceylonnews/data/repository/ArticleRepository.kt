@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.CnDatabase
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.mapper.toSummary
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.Content
 import xyz.navinda.ceylonnews.data.model.Language

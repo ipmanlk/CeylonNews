@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.entity.FolderEntity
+import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog

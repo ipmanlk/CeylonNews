@@ -24,10 +24,10 @@ import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.HistoryEntity
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 
 @RunWith(AndroidJUnit4::class)

@@ -7,7 +7,8 @@ import androidx.room3.Query
 import androidx.room3.Upsert
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.FeedItem
 
 /**
  * The article reads and writes the repositories use. Reads are Flows so a row

@@ -14,8 +14,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.HistoryEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 /**
  * The resume contract: progress sticks to its article, finishing clears it,

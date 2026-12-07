@@ -29,7 +29,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.db.FeedItem
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
@@ -44,15 +44,15 @@ import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
-import xyz.navinda.ceylonnews.ui.home.CnPullToRefresh
-import xyz.navinda.ceylonnews.ui.home.FeaturedCarousel
-import xyz.navinda.ceylonnews.ui.home.FeedCard
-import xyz.navinda.ceylonnews.ui.home.FeedEmptyState
-import xyz.navinda.ceylonnews.ui.home.FeedRow
-import xyz.navinda.ceylonnews.ui.home.HomeError
-import xyz.navinda.ceylonnews.ui.home.HomeFooter
-import xyz.navinda.ceylonnews.ui.home.HomeSkeleton
-import xyz.navinda.ceylonnews.ui.home.sourceFeedRows
+import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
+import xyz.navinda.ceylonnews.ui.common.feed.FeaturedCarousel
+import xyz.navinda.ceylonnews.ui.common.feed.FeedCard
+import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
+import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
+import xyz.navinda.ceylonnews.ui.common.feed.HomeError
+import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
+import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
+import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
 data class SourceFeedUiState(

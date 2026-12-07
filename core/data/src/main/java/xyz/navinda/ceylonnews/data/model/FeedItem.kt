@@ -1,8 +1,8 @@
-package xyz.navinda.ceylonnews.data.db
+package xyz.navinda.ceylonnews.data.model
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 /**
  * One feed row with its read state and optional stored reading estimate. The

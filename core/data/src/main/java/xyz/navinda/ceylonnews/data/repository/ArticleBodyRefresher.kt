@@ -8,8 +8,8 @@ import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.CnDatabase
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePipeline

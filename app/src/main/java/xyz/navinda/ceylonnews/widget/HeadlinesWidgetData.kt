@@ -2,7 +2,7 @@ package xyz.navinda.ceylonnews.widget
 
 import android.content.Context
 import android.net.Uri
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.WidgetArticle
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
@@ -15,7 +15,7 @@ data class WidgetRow(val id: String, val title: String, val meta: String, val ur
  */
 fun widgetRows(
     context: Context,
-    articles: List<ArticleEntity>,
+    articles: List<WidgetArticle>,
     now: Long,
     limit: Int = HEADLINE_LIMIT
 ): List<WidgetRow> = articles

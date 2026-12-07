@@ -38,6 +38,8 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.fontSizeName
+import xyz.navinda.ceylonnews.ui.common.themeName
 
 @Composable
 fun SettingsScreen(
@@ -307,89 +309,11 @@ fun SettingsScreen(
         }
     }
 
-    when (dialog) {
-        SettingsDialog.Theme -> ThemeDialog(
-            current = state.theme,
-            onSelect = {
-                actions.onThemeChange(it)
-                dialog = null
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.Language -> LanguageDialog(
-            current = state.language,
-            onSelect = {
-                actions.onLanguageChange(it)
-                dialog = null
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.FontSize -> FontSizeDialog(
-            current = state.fontSize,
-            onSelect = {
-                actions.onFontSizeChange(it)
-                dialog = null
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.Density -> DensityDialog(
-            current = state.density,
-            onSelect = {
-                actions.onDensityChange(it)
-                dialog = null
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.RefreshInterval -> RefreshIntervalDialog(
-            current = state.refreshIntervalMinutes,
-            onSelect = {
-                actions.onRefreshIntervalChange(it)
-                dialog = null
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.ClearCache -> CnConfirmDialog(
-            title = stringResource(R.string.settings_clear_cache),
-            message = stringResource(R.string.settings_clear_cache_message),
-            confirmLabel = stringResource(R.string.settings_clear),
-            onConfirm = {
-                dialog = null
-                actions.onClearCache { }
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.Reset -> CnConfirmDialog(
-            title = stringResource(R.string.settings_reset_title),
-            message = stringResource(R.string.settings_reset_message),
-            confirmLabel = stringResource(R.string.settings_reset_confirm),
-            onConfirm = {
-                dialog = null
-                actions.onReset()
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.ArchiveSources -> ArchiveSourcesDialog(
-            sources = state.archiveSources,
-            onSelect = { sourceId ->
-                actions.onFetchOlder(sourceId)
-                dialog = null
-            },
-            onDismiss = { dialog = null }
-        )
-
-        SettingsDialog.Contact -> ContactDialog(
-            onWeb = { openLink(WEB_URL) },
-            onMail = { openLink(MAIL_URL) },
-            onDismiss = { dialog = null }
-        )
-
-        null -> Unit
-    }
+    SettingsDialogHost(
+        dialog = dialog,
+        state = state,
+        actions = actions,
+        openLink = openLink,
+        onDismiss = { dialog = null }
+    )
 }

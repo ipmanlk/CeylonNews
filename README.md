@@ -23,6 +23,8 @@ Run targets from the repository root:
 make sources-validate   # validate all sources and language pipelines
 make sources-bundle     # build the deterministic app bundle
 make android-build      # debug APK
+make android-compile    # compile the app Kotlin without packaging
+make android-check      # formatting and source-rule checks
 make android-test       # JVM unit tests
 make android-lint       # formatting, lint and source-rule gates
 make android-release    # release AAB

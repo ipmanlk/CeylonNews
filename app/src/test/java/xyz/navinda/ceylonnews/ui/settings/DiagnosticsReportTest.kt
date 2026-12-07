@@ -3,10 +3,10 @@ package xyz.navinda.ceylonnews.ui.settings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.data.db.DiagnosticCount
-import xyz.navinda.ceylonnews.data.db.ExtractionDiagnosticCount
-import xyz.navinda.ceylonnews.data.db.TimestampDiagnostic
-import xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity
+import xyz.navinda.ceylonnews.data.model.ExtractionOutcomeCount
+import xyz.navinda.ceylonnews.data.model.RejectionReasonCount
+import xyz.navinda.ceylonnews.data.model.SourceDiagnostic
+import xyz.navinda.ceylonnews.data.model.TimestampDiagnosticSample
 import xyz.navinda.ceylonnews.ingest.policy.RenderCountSnapshot
 import xyz.navinda.ceylonnews.ingest.policy.ResourceCountSnapshot
 import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
@@ -22,21 +22,28 @@ class DiagnosticsReportTest {
             sourceCount = 18,
             pipelineCount = 28,
             sourceStates = listOf(
-                SourceStateEntity(
+                SourceDiagnostic(
                     sourceId = "bbc",
                     language = "en",
-                    etag = "private-etag",
-                    lastModified = "private-modified",
                     failureCount = 1,
                     lastError = "https://private.example/story?token=private-secret",
                     discoveredCount = 8,
                     acceptedCount = 6,
-                    transferBytes = 1200
+                    transferBytes = 1200,
+                    lastSuccessAt = null,
+                    archiveType = null,
+                    gapState = "none",
+                    gapReason = null,
+                    depthExhausted = false,
+                    archiveEmptyPages = 0,
+                    archiveFailures = 0,
+                    archiveLastRunAt = null,
+                    depthCursorAt = null
                 )
             ),
-            extractionOutcomes = listOf(ExtractionDiagnosticCount("bbc", "en", "content", 6)),
+            extractionOutcomes = listOf(ExtractionOutcomeCount("bbc", "en", "content", 6)),
             timestamps = listOf(
-                TimestampDiagnostic(
+                TimestampDiagnosticSample(
                     sourceId = "bbc",
                     language = "en",
                     publishedRaw = "2026-12-04\nhttps://private.example/story\ninjected=true",
@@ -44,7 +51,7 @@ class DiagnosticsReportTest {
                     timeSource = "meta"
                 )
             ),
-            rejectedReasons = listOf(DiagnosticCount("quality_gate", 2)),
+            rejectedReasons = listOf(RejectionReasonCount("quality_gate", 2)),
             resources = ResourceDiagnosticsSnapshot(
                 resources = listOf(
                     ResourceCountSnapshot(

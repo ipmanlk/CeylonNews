@@ -17,9 +17,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.HistoryTitle
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
-import xyz.navinda.ceylonnews.data.db.entity.FolderEntity
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.FolderEntity
+import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.time.Clock
 

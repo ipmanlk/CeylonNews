@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.BuildConfig
-import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
@@ -22,6 +21,7 @@ import xyz.navinda.ceylonnews.data.repository.AppResetRepository
 import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.CacheRepository
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
+import xyz.navinda.ceylonnews.data.repository.DiagnosticsRepository
 import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
@@ -64,7 +64,7 @@ class SettingsViewModel @Inject constructor(
     private val resetRepository: AppResetRepository,
     private val sourceRepository: SourceRepository,
     private val refreshCoordinator: RefreshCoordinator,
-    private val database: CnDatabase,
+    private val diagnosticsRepository: DiagnosticsRepository,
     private val browserRenderSession: BrowserRenderSession,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
@@ -201,17 +201,17 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val report = runCatching {
                 val bundle = sourceRepository.bundle()
+                val diagnostics = diagnosticsRepository.snapshot(System.currentTimeMillis())
                 DiagnosticsReport.format(
                     appVersion = BuildConfig.APP_VERSION,
                     generatedAtUtc = Instant.now().toString(),
                     bundleVersion = bundle.bundleVersion,
                     sourceCount = bundle.sources.size,
                     pipelineCount = bundle.sources.sumOf { it.languages.size },
-                    sourceStates = database.sourceStateDao().snapshot(),
-                    extractionOutcomes = database.articleDao().extractionDiagnostics(),
-                    timestamps = database.articleDao().timestampDiagnostics(),
-                    rejectedReasons = database.rejectedUrlDao()
-                        .diagnosticReasonCounts(System.currentTimeMillis()),
+                    sourceStates = diagnostics.sourceStates,
+                    extractionOutcomes = diagnostics.extractionOutcomes,
+                    timestamps = diagnostics.timestamps,
+                    rejectedReasons = diagnostics.rejectedReasons,
                     resources = browserRenderSession.diagnosticsSnapshot()
                 )
             }.getOrNull()

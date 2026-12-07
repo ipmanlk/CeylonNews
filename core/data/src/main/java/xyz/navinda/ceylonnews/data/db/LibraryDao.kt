@@ -9,10 +9,11 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
-import xyz.navinda.ceylonnews.data.db.entity.FolderEntity
 import xyz.navinda.ceylonnews.data.db.entity.HistoryEntity
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.FolderEntity
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.model.SavedEntity
 
 /** Saved articles and read history. Both are local only and survive a cache clear. */
 @Dao

@@ -5,6 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 /** Stable rowid mapping for the standalone FTS5 index. */
 @Entity(

@@ -28,6 +28,7 @@ coil = "3.6.2"
 media3 = "1.11.1"
 youtubePlayer = "13.0.0"
 haze = "1.7.3"
+okio = "3.18.1"
 spotless = "8.10.2"
 robolectric = "4.17"
 junit = "4.13.2"
@@ -93,6 +94,7 @@ media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-da
 media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 youtube-player = { group = "com.pierfrancescosoffritti.androidyoutubeplayer", name = "core", version.ref = "youtubePlayer" }
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }

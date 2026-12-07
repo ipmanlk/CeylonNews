@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.data.db.entity.FolderEntity
+import xyz.navinda.ceylonnews.data.model.FolderEntity
 
 /**
  * The folders contract on screen: the row names everything with a way to make

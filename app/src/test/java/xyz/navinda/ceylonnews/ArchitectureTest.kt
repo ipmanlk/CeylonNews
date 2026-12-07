@@ -70,4 +70,50 @@ class ArchitectureTest {
 
         assertTrue("android.webkit escaped the renderer: $offending", offending.isEmpty())
     }
+
+    @Test
+    fun `app main does not reach into the database package or Room`() {
+        val offending = scope.files
+            .filter { it.path.contains("/app/src/main/") }
+            .flatMap { file ->
+                file.imports
+                    .filter { import ->
+                        import.name.startsWith("xyz.navinda.ceylonnews.data.db") ||
+                            import.name.startsWith("androidx.room3")
+                    }
+                    .map { import -> "${file.path} -> ${import.name}" }
+            }
+
+        assertTrue("app main crossed the database boundary: $offending", offending.isEmpty())
+    }
+
+    @Test
+    fun `feature packages only depend on shared ui`() {
+        val features = listOf(
+            "article",
+            "history",
+            "home",
+            "language",
+            "licenses",
+            "saved",
+            "search",
+            "settings",
+            "source"
+        )
+        val offending = scope.files
+            .filter { it.path.contains("/app/src/main/") }
+            .flatMap { file ->
+                val feature = features.firstOrNull { file.path.contains("/ui/$it/") }
+                if (feature == null) return@flatMap emptyList()
+                file.imports
+                    .filter { import -> import.name.startsWith("xyz.navinda.ceylonnews.ui.") }
+                    .filterNot { import ->
+                        import.name.startsWith("xyz.navinda.ceylonnews.ui.common") ||
+                            import.name.startsWith("xyz.navinda.ceylonnews.ui.$feature.")
+                    }
+                    .map { import -> "${file.path} -> ${import.name}" }
+            }
+
+        assertTrue("feature packages imported each other: $offending", offending.isEmpty())
+    }
 }

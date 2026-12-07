@@ -1,7 +1,7 @@
-package xyz.navinda.ceylonnews.ui.home
+package xyz.navinda.ceylonnews.ui.common
 
-import xyz.navinda.ceylonnews.data.db.entity.SourceEntity
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.model.SourceEntity
 
 /** One source as the filter row shows it. */
 data class SourcePill(val id: String, val name: String)

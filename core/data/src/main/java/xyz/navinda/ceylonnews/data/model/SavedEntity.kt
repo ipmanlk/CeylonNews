@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.data.db.entity
+package xyz.navinda.ceylonnews.data.model
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity

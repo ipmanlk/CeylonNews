@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.MainDispatcherRule
 import xyz.navinda.ceylonnews.data.db.CnDatabase
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.repository.ArticleContentRefresher
 import xyz.navinda.ceylonnews.data.repository.ArticleRepository
@@ -204,7 +204,7 @@ class SavedViewModelTest {
         fetchedAt = 1
     )
 
-    private fun saved(id: String) = xyz.navinda.ceylonnews.data.db.entity.SavedEntity(
+    private fun saved(id: String) = xyz.navinda.ceylonnews.data.model.SavedEntity(
         articleId = id,
         savedAt = 1_000,
         title = "Title $id",

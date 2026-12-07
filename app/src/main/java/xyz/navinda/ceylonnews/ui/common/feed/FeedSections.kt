@@ -1,6 +1,6 @@
-package xyz.navinda.ceylonnews.ui.home
+package xyz.navinda.ceylonnews.ui.common.feed
 
-import xyz.navinda.ceylonnews.data.db.FeedItem
+import xyz.navinda.ceylonnews.data.model.FeedItem
 
 /** The three visible feed bands and their offsets into the Paging snapshot. */
 internal data class FeedSections(

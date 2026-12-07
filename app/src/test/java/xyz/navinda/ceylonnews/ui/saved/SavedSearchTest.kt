@@ -3,7 +3,7 @@ package xyz.navinda.ceylonnews.ui.saved
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.data.db.entity.SavedEntity
+import xyz.navinda.ceylonnews.data.model.SavedEntity
 
 /**
  * The saved-search contract: a row matches on title or source ignoring case,

@@ -1,5 +1,4 @@
 import org.gradle.api.file.FileCollection
-import org.gradle.api.tasks.testing.Test
 
 // The build pins Kotlin and KSP above the versions AGP 9 ships with. Adding them
 // to the buildscript classpath is the supported way to upgrade built-in Kotlin.
@@ -25,44 +24,6 @@ plugins {
     alias(libs.plugins.spotless) apply false
 }
 
-// One formatting configuration for every module, so ktlint runs the same way in
-// all of them. The maximum line length lives in the checked-in .editorconfig.
-subprojects {
-    pluginManager.withPlugin("com.diffplug.spotless") {
-        extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
-            kotlin {
-                target("src/**/*.kt")
-                ktlint().editorConfigOverride(
-                    mapOf(
-                        "ktlint_code_style" to "android_studio",
-                        "max_line_length" to "100",
-                    ),
-                )
-            }
-            kotlinGradle {
-                target("*.gradle.kts")
-                ktlint()
-            }
-        }
-    }
-}
-
-// Robolectric reads JDK internals that are closed by default on JDK 17+. Opening
-// the modules is the supported way to let the JVM tests run on JDK 21.
-subprojects {
-    tasks.withType<Test>().configureEach {
-        jvmArgs(
-            "--add-opens=java.base/java.io=ALL-UNNAMED",
-            "--add-opens=java.base/java.lang=ALL-UNNAMED",
-            "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
-            "--add-opens=java.base/java.text=ALL-UNNAMED",
-            "--add-opens=java.base/java.util=ALL-UNNAMED",
-            "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
-            "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED",
-        )
-    }
-}
-
 // The scanner checks source comments, Android boundaries, null safety and
 // production file length. Test sources share the comment checks.
 val scannerRoot: File = rootProject.projectDir
@@ -77,7 +38,7 @@ val scannerFiles: ConfigurableFileCollection = files(
 )
 val scannerAllowlist: File = scannerRoot.resolve("source-rules.allow")
 
-val verifySourceRules by tasks.registering {
+val verifySourceRules = tasks.register("verifySourceRules") {
     group = "verification"
     description = "Scans Kotlin sources for the project's source-level rules."
     inputs.files(scannerFiles)

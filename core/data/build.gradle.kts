@@ -1,53 +1,16 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("ceylonnews.android.library")
+    id("ceylonnews.android.hilt")
+    id("ceylonnews.android.room")
     alias(libs.plugins.kotlin.serialization)
-    id("com.google.devtools.ksp")
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.room)
-    alias(libs.plugins.spotless)
 }
 
+// The migration harness reads the exported schema from assets, so the
+// schemas directory has to be on the unit-test asset path too.
 android {
-    namespace = "xyz.navinda.ceylonnews.data"
-    compileSdk = 37
-
-    defaultConfig {
-        minSdk = 28
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
-
-    // The migration harness reads the exported schema from assets, so the
-    // schemas directory has to be on the unit-test asset path too.
     sourceSets {
-        getByName("test").assets.srcDir("schemas")
+        getByName("test").assets.directories.add("schemas")
     }
-
-    lint {
-        abortOnError = true
-        warningsAsErrors = true
-        checkDependencies = true
-    }
-}
-
-kotlin {
-    compilerOptions {
-        allWarningsAsErrors = true
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
-
-room3 {
-    schemaDirectory(layout.projectDirectory.dir("schemas"))
 }
 
 configurations.configureEach {
@@ -57,28 +20,22 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation(project(":core:ingest"))
+    api(project(":core:ingest"))
     runtimeOnly(project(path = ":tools:sources", configuration = "sourceBundleElements"))
     implementation(libs.androidx.core.ktx)
-    implementation(libs.kotlinx.coroutines.core)
+    // Repository signatures expose Flow, PagingData and PagingSource.
+    api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    implementation(libs.androidx.room3.runtime)
-    implementation(libs.androidx.room3.paging)
     implementation(libs.androidx.sqlite.bundled)
-    ksp(libs.androidx.room3.compiler)
 
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-
-    implementation(libs.androidx.paging.runtime)
-    implementation(libs.androidx.datastore.preferences)
+    api(libs.androidx.paging.runtime)
+    // SettingsRepository exposes DataStore in its constructors, so it is part
+    // of this module's interface just like the ingest types above.
+    api(libs.androidx.datastore.preferences)
 
     implementation(libs.okhttp)
-    implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.androidx.hilt.work)
-    ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

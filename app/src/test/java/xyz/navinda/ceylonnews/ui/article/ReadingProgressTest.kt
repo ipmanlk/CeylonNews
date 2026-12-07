@@ -13,6 +13,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.ui.common.ReadingProgressBar
+import xyz.navinda.ceylonnews.ui.common.progressFraction
+import xyz.navinda.ceylonnews.ui.common.progressTransformOrigin
 
 /**
  * The reading-progress contract: the fraction follows the scroll position, and

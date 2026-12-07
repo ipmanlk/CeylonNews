@@ -8,8 +8,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import xyz.navinda.ceylonnews.data.db.CnDatabase
-import xyz.navinda.ceylonnews.data.db.SearchResultItem
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.model.SearchResultItem
 
 /** Search results paged from the local FTS5 index. */
 @Singleton

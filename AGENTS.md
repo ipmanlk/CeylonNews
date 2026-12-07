@@ -11,6 +11,7 @@ stores feed, article and reading state locally.
 - `core/ingest/` — pure Kotlin source validation, discovery, extraction,
   cleanup, timestamps and resource policy.
 - `tools/sources/` — validates the JSON source catalog and builds its bundle.
+- `build-logic/` — typed convention plugins shared by the Gradle modules.
 - `sources/` — validated source configurations and their schema specification.
 
 Package `xyz.navinda.ceylonnews`; minSdk 28, targetSdk 36, compileSdk 37; AGP 9,
@@ -29,6 +30,8 @@ targets.
 make sources-validate   # validate the source catalog
 make sources-bundle     # build the deterministic source bundle
 make android-build      # debug APK
+make android-compile    # compile the app Kotlin without packaging
+make android-check      # formatting and source-rule checks
 make android-test       # JVM unit tests
 make android-lint       # formatting, lint and source-rule gates
 make android-format     # apply formatting

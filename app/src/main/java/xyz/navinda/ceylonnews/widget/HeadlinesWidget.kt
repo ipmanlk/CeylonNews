@@ -33,10 +33,10 @@ class HeadlinesWidget : AppWidgetProvider() {
         val pending = goAsync()
         scope.launch {
             try {
-                val database = WidgetDatabase.from(context)
+                val repository = WidgetDependencies.from(context)
                 val rows = widgetRows(
                     context = context,
-                    articles = database.articleDao().latest(HEADLINE_LIMIT),
+                    articles = repository.latest(HEADLINE_LIMIT),
                     now = System.currentTimeMillis()
                 )
                 HeadlineViewsFactory.store(rows)

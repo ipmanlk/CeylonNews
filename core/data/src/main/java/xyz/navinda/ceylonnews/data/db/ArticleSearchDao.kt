@@ -8,6 +8,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import xyz.navinda.ceylonnews.data.db.entity.ArticleSearchMapEntity
+import xyz.navinda.ceylonnews.data.model.SearchResultItem
 
 /** Owns the stable row ids and the standalone article FTS index. */
 @Dao

@@ -1,22 +1,9 @@
 import java.time.Instant
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    id("ceylonnews.jvm.library")
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.spotless)
     application
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-kotlin {
-    compilerOptions {
-        allWarningsAsErrors = true
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
 }
 
 application {
@@ -28,7 +15,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
-    testImplementation(libs.junit)
 }
 
 tasks.test {
@@ -149,12 +135,21 @@ tasks.register<JavaExec>("verifyBundledBundle") {
     inputs.dir(curatedSources)
     inputs.file(bundledBundle)
     inputs.file(bundledSignature)
+    // A success marker lets Gradle treat an unchanged verification as
+    // up-to-date without dropping the check from the app's assemble path.
+    val successMarker = layout.buildDirectory.file("verified/source-bundle.ok")
+    outputs.file(successMarker)
     args(
         "verify",
         curatedSources.absolutePath,
         bundledBundle.absolutePath,
         bundledSignature.absolutePath
     )
+    doLast {
+        val marker = successMarker.get().asFile
+        marker.parentFile.mkdirs()
+        marker.writeText("verified\n")
+    }
 }
 
 tasks.register<Copy>("publishBundle") {

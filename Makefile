@@ -1,6 +1,9 @@
-.PHONY: help sources-validate sources-bundle sources-live android-build android-test android-lint android-format android-release android-run android-device-test
+.PHONY: help sources-validate sources-bundle sources-live android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test
 
-GRADLE_ARGS := --no-daemon --max-workers=1 --console=plain
+# Normal targets reuse the Gradle daemon and its default worker count. The
+# serial targets keep the old low-memory behaviour for constrained machines.
+GRADLE_ARGS ?= --console=plain
+SERIAL_GRADLE_ARGS ?= --no-daemon --max-workers=1 --console=plain
 SOURCES_LIVE_ARGS ?= --all --limit 10
 
 help:
@@ -9,6 +12,9 @@ help:
 	@echo "  make sources-bundle      - Build the deterministic source bundle"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
 	@echo "  make android-build       - Build the Android debug APK"
+	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"
+	@echo "  make android-compile     - Compile the app Kotlin without packaging"
+	@echo "  make android-check       - Run formatting and source-rule checks only"
 	@echo "  make android-test        - Run JVM and Android unit tests"
 	@echo "  make android-lint        - Run formatting, lint and source-rule gates"
 	@echo "  make android-format      - Apply Android formatting"
@@ -27,6 +33,15 @@ sources-live:
 
 android-build:
 	./gradlew :app:assembleDebug $(GRADLE_ARGS)
+
+android-build-serial:
+	./gradlew :app:assembleDebug $(SERIAL_GRADLE_ARGS)
+
+android-compile:
+	./gradlew :app:compileDebugKotlin $(GRADLE_ARGS)
+
+android-check:
+	./gradlew spotlessCheck verifySourceRules $(GRADLE_ARGS)
 
 android-test:
 	./gradlew test testDebugUnitTest $(GRADLE_ARGS)

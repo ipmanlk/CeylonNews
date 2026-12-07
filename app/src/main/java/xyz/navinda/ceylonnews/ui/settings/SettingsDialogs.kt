@@ -20,7 +20,8 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
-import xyz.navinda.ceylonnews.ui.language.Languages
+import xyz.navinda.ceylonnews.ui.common.Languages
+import xyz.navinda.ceylonnews.ui.common.fontSizeName
 
 /** The modal a settings row or button can open. */
 internal enum class SettingsDialog {
@@ -212,16 +213,6 @@ internal fun densityName(density: FeedDensity): String = stringResource(
     when (density) {
         FeedDensity.Comfortable -> R.string.feed_density_comfortable
         FeedDensity.Compact -> R.string.feed_density_compact
-    }
-)
-
-@Composable
-internal fun fontSizeName(size: ArticleFontSize): String = stringResource(
-    when (size) {
-        ArticleFontSize.Small -> R.string.settings_text_size_small
-        ArticleFontSize.Medium -> R.string.settings_text_size_medium
-        ArticleFontSize.Large -> R.string.settings_text_size_large
-        ArticleFontSize.ExtraLarge -> R.string.settings_text_size_extra_large
     }
 )
 

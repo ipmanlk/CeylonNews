@@ -14,7 +14,7 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.designsystem.components.CnPill
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
-import xyz.navinda.ceylonnews.ui.home.SourcePillsRow
+import xyz.navinda.ceylonnews.ui.common.feed.SourcePillsRow
 
 /**
  * The visible result filters: source pills that toggle, and one language pill

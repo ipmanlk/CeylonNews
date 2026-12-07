@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.data.db.entity.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.WidgetArticle
 
 /**
  * The widget contract: the latest articles become rows with preformatted
@@ -62,18 +62,18 @@ class HeadlinesWidgetTest {
         assertEquals("Source • Jan 1, 1970", rows.single().meta)
     }
 
-    private fun article(id: String, ingestedAt: Long) = ArticleEntity(
+    private fun article(id: String, ingestedAt: Long) = WidgetArticle(
         id = id,
-        sourceId = "source",
-        sourceName = "Source",
         title = "Title $id",
+        sourceName = "Source",
         url = "https://example.test/$id",
-        language = "en",
+        sortAt = ingestedAt,
         ingestedAt = ingestedAt,
-        excerpt = null,
-        imageUrl = null,
-        imageWidth = null,
-        imageHeight = null,
-        fetchedAt = ingestedAt
+        publishedAt = null,
+        updatedAt = null,
+        timeKind = "added",
+        timeStatus = "missing",
+        timeConfidence = 0,
+        timePrecision = "day"
     )
 }
