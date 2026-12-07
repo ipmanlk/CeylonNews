@@ -290,14 +290,11 @@ class HomeViewModel @Inject constructor(
                 if (discovered && fastSources == 0) {
                     discover(force = false, browserDiscovery = BrowserDiscovery.Only)
                 }
-            } finally {
-                syncing.value = false
-            }
-            if (!discovered) return@launch
-            if (fastSources > 0) {
-                viewModelScope.launch {
+                if (discovered && fastSources > 0) {
                     discover(force = false, browserDiscovery = BrowserDiscovery.Only)
                 }
+            } finally {
+                syncing.value = false
             }
         }
     }
