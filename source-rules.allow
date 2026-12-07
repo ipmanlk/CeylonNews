@@ -1,0 +1,5 @@
+# Source-rule scanner exceptions. Each entry needs a reason after #.
+app/src/main/java/xyz/navinda/ceylonnews/ui/article/ProviderEmbedPlayer.kt  # Facebook and Vimeo embeds use their official IFrame pages
+app/build.gradle.kts  # The app declares AndroidX WebKit for source rendering
+app/src/main/java/xyz/navinda/ceylonnews/platform/browser/BrowserRenderSession.kt  # This activity-hosted renderer is the only extraction path that uses WebView
+app/src/main/java/xyz/navinda/ceylonnews/platform/browser/BrowserResourcePolicy.kt  # Resource request classification belongs to the renderer

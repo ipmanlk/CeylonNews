@@ -4,3 +4,19 @@
 
 # Room schema export lock file (created at build time)
 *.lck
+
+# Gradle and Android build output
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+
+# Release signing material
+keystore.properties
+*.jks
+*.keystore

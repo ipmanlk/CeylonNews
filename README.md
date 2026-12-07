@@ -6,7 +6,8 @@ reading state and cached bodies in a local Room database.
 
 ## Layout
 
-- `mobile/` — Android app, ingest engine, local database and source tooling.
+- `app/`, `core/` — Android app, ingest engine and local database.
+- `tools/sources/` — source catalog validation and packaging.
 - `sources/` — validated JSON source pipelines and the source schema.
 
 ## Prerequisites
@@ -40,13 +41,13 @@ background work stays on network feeds and cached content.
   cleanup, images and timestamp resolution.
 - `tools/sources/` — validates and packages the catalog in `sources/`.
 
-See [`AGENTS.md`](AGENTS.md), [`mobile/AGENTS.md`](mobile/AGENTS.md) and
-[`sources/SPEC.md`](sources/SPEC.md) for project rules and source configuration.
+See [`AGENTS.md`](AGENTS.md) and [`sources/SPEC.md`](sources/SPEC.md) for
+project rules and source configuration.
 
 ## Release
 
-Signing material stays outside the repository. See [`mobile/AGENTS.md`](mobile/AGENTS.md)
-and `mobile/version.properties`.
+Signing material stays outside the repository. See [`AGENTS.md`](AGENTS.md) and
+`version.properties`.
 
 ## Links
 

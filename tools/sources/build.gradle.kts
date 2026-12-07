@@ -34,7 +34,7 @@ dependencies {
 tasks.test {
     systemProperty(
         "sourceBundlePath",
-        rootProject.projectDir.parentFile.resolve("sources/bundle.json").absolutePath
+        rootProject.projectDir.resolve("sources/bundle.json").absolutePath
     )
 }
 
@@ -44,7 +44,7 @@ tasks.register<JavaExec>("validate") {
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)
-    args("validate", rootProject.projectDir.parentFile.resolve("sources").absolutePath)
+    args("validate", rootProject.projectDir.resolve("sources").absolutePath)
 }
 
 tasks.register<JavaExec>("archiveAudit") {
@@ -53,7 +53,7 @@ tasks.register<JavaExec>("archiveAudit") {
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("xyz.navinda.ceylonnews.sources.SourceArchiveAudit")
-    workingDir = rootProject.projectDir.parentFile
+    workingDir = rootProject.projectDir
 }
 
 tasks.register<JavaExec>("live") {
@@ -62,13 +62,13 @@ tasks.register<JavaExec>("live") {
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("xyz.navinda.ceylonnews.sources.SourceLiveAuditKt")
-    workingDir = rootProject.projectDir.parentFile
+    workingDir = rootProject.projectDir
 }
 
 val builtBundle = layout.buildDirectory.file("generated/sourceBundle/sources/bundle.json")
 val builtSignature = layout.buildDirectory.file("generated/sourceBundle/sources/bundle.sig")
 val builtSignatures = layout.buildDirectory.dir("generated/sourceBundle/sources/signatures")
-val curatedSources = rootProject.projectDir.parentFile.resolve("sources")
+val curatedSources = rootProject.projectDir.resolve("sources")
 val bundledBundle = curatedSources.resolve("bundle.json")
 val bundledSignature = curatedSources.resolve("bundle.sig")
 val sourceSigningKey = System.getenv("SOURCE_BUNDLE_SIGNING_KEY")
@@ -94,14 +94,14 @@ val buildBundle = tasks.register<JavaExec>("buildBundle") {
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)
-    inputs.dir(rootProject.projectDir.parentFile.resolve("sources"))
+    inputs.dir(rootProject.projectDir.resolve("sources"))
     inputs.property("sourceBundleVersion", sourceBundleVersion)
     inputs.property("sourceKeyId", sourceKeyId)
     inputs.property("sourcePublishedAt", sourcePublishedAt)
     outputs.file(builtBundle)
     args(
         "build",
-        rootProject.projectDir.parentFile.resolve("sources").absolutePath,
+        rootProject.projectDir.resolve("sources").absolutePath,
         builtBundle.get().asFile.absolutePath,
         sourceBundleVersion.toString(),
         sourceKeyId,

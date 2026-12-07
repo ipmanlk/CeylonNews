@@ -65,15 +65,17 @@ subprojects {
 
 // The scanner checks source comments, Android boundaries, null safety and
 // production file length. Test sources share the comment checks.
-val scannerRoot: File = rootProject.projectDir.parentFile
+val scannerRoot: File = rootProject.projectDir
 val scannerFiles: ConfigurableFileCollection = files(
     fileTree(scannerRoot) {
-        include("mobile/**/*.kt")
-        include("mobile/**/*.kts")
-        exclude("mobile/**/build/**")
+        include("**/*.kt")
+        include("**/*.kts")
+        exclude("**/build/**")
+        exclude(".gradle/**")
+        exclude(".kotlin/**")
     },
 )
-val scannerAllowlist: File = scannerRoot.resolve("mobile/source-rules.allow")
+val scannerAllowlist: File = scannerRoot.resolve("source-rules.allow")
 
 val verifySourceRules by tasks.registering {
     group = "verification"
@@ -167,7 +169,7 @@ val verifySourceRules by tasks.registering {
         }
 
         reasonsMissing.forEach {
-            violations += "mobile/source-rules.allow: entry is missing a human-readable reason: $it"
+            violations += "source-rules.allow: entry is missing a human-readable reason: $it"
         }
 
         if (violations.isNotEmpty()) {

@@ -17,31 +17,31 @@ help:
 	@echo "  make android-device-test - Run Android instrumentation tests on a device"
 
 sources-validate:
-	cd mobile && ./gradlew :tools:sources:validate :tools:sources:verifyBundledBundle $(GRADLE_ARGS)
+	./gradlew :tools:sources:validate :tools:sources:verifyBundledBundle $(GRADLE_ARGS)
 
 sources-bundle:
-	cd mobile && ./gradlew :tools:sources:publishBundle $(GRADLE_ARGS)
+	./gradlew :tools:sources:publishBundle $(GRADLE_ARGS)
 
 sources-live:
-	cd mobile && ./gradlew :tools:sources:live --args="$(SOURCES_LIVE_ARGS)" $(GRADLE_ARGS)
+	./gradlew :tools:sources:live --args="$(SOURCES_LIVE_ARGS)" $(GRADLE_ARGS)
 
 android-build:
-	cd mobile && ./gradlew :app:assembleDebug $(GRADLE_ARGS)
+	./gradlew :app:assembleDebug $(GRADLE_ARGS)
 
 android-test:
-	cd mobile && ./gradlew test testDebugUnitTest $(GRADLE_ARGS)
+	./gradlew test testDebugUnitTest $(GRADLE_ARGS)
 
 android-lint:
-	cd mobile && ./gradlew spotlessCheck lintDebug verifySourceRules $(GRADLE_ARGS)
+	./gradlew spotlessCheck lintDebug verifySourceRules $(GRADLE_ARGS)
 
 android-format:
-	cd mobile && ./gradlew spotlessApply $(GRADLE_ARGS)
+	./gradlew spotlessApply $(GRADLE_ARGS)
 
 android-release:
-	cd mobile && ./gradlew :app:bundleRelease $(GRADLE_ARGS)
+	./gradlew :app:bundleRelease $(GRADLE_ARGS)
 
 android-run:
-	cd mobile && ./gradlew :app:installDebug $(GRADLE_ARGS)
+	./gradlew :app:installDebug $(GRADLE_ARGS)
 
 android-device-test:
-	cd mobile && ./gradlew :app:connectedDebugAndroidTest $(GRADLE_ARGS)
+	./gradlew :app:connectedDebugAndroidTest $(GRADLE_ARGS)
