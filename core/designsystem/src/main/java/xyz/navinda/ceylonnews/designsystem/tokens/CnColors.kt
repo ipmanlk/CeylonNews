@@ -42,14 +42,8 @@ object CnColors {
     /** The dim layer behind a dialog. */
     val DialogScrim = Color(0x80000000)
 
-    /** The background the launcher icon art sits on. */
-    val LauncherBackground = Color(0xFFE5E5E5)
-
     /** The full-screen image viewer behind the photo. */
     val ViewerBackground = Color(0xFF000000)
-
-    /** The colour painted during the launch splash. */
-    val SplashBackground = Color(0xFF161616)
 
     /** The grey a missing image settles on while it loads. */
     val ImagePlaceholder = Color(0xFFF5F5F5)

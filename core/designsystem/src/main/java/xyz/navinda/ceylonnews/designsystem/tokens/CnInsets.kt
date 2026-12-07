@@ -23,9 +23,6 @@ data class CnInsets(
     /** True while the destinations sit in the side rail rather than the bar. */
     val railNavigation: Boolean = false
 ) {
-    /** Where a screen header's text begins, below the status bar. */
-    val headerTextTop: Dp get() = statusBarTop + CnSpacing.lg
-
     /** Where the article's floating buttons sit, below the status bar. */
     val articleButtonTop: Dp get() = statusBarTop + CnSpacing.xl
 

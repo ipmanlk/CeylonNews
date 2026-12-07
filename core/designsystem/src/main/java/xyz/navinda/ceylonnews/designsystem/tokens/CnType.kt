@@ -94,15 +94,8 @@ object CnType {
     val articleTitle =
         cnStyle(size = 26, weight = 800, lineHeightRatio = 1.2f, letterSpacingEm = -0.02f)
 
-    /** The uppercase source badge on the article page. */
-    val articleSource =
-        cnStyle(size = 12, weight = 700, lineHeightRatio = 1.5f, letterSpacingEm = 0.03f)
-
     /** The article's date row. */
     val articleMeta = cnStyle(size = 14, weight = 400, lineHeightRatio = 1.5f)
-
-    /** The article body at the default text size. */
-    val articleBody = articleBodyStyle(17)
 
     /** A button label. */
     val button = cnStyle(size = 15, weight = 600, lineHeightRatio = 1.5f)

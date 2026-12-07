@@ -38,9 +38,6 @@ object CnMotion {
     /** The delays before the second, third and fourth feed items settle. */
     val staggerStandardMs = listOf(60, 90, 120)
 
-    /** How long a content panel takes to fade in. */
-    val contentFadeMs = 300
-
     /** How long a press takes to shrink and recover. */
     val pressMs = 100
 
