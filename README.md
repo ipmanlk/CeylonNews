@@ -28,6 +28,7 @@ make android-check      # formatting and source-rule checks
 make android-test       # JVM unit tests
 make android-lint       # formatting, lint and source-rule gates
 make android-release    # release AAB
+make android-device-test # instrumentation tests on a connected device
 ```
 
 The app ships with the validated source bundle, so it can open its local catalog

@@ -1,13 +1,17 @@
-Third-party notices for the on-device news ingestion pipeline
+Third-party notices for Ceylon News
 
 Jsoup 1.24.1: MIT License, see jsoup_mit.txt.
 Readability4J 1.0.8: Apache License 2.0, see readability4j_apache.txt.
 RSS Parser 6.2.0: Apache License 2.0, see rss_parser_apache.txt.
 SLF4J NOP 1.7.36: MIT License, see slf4j_mit.txt.
+Bouncy Castle 1.85: MIT License, see bouncy_castle_mit.txt.
 WorkManager 2.12.0: Apache License 2.0, see apache2.txt.
 Hilt Work 1.4.0: Apache License 2.0, see apache2.txt.
 AndroidX WebKit 1.18.0: Apache License 2.0, see apache2.txt.
 AndroidX SQLite Bundled 2.7.1: Apache License 2.0, see apache2.txt.
+AndroidX, Jetpack Compose, Kotlin, Kotlinx, OkHttp, Okio, Coil, Media3, Hilt,
+DataStore, Haze and the YouTube player: Apache License 2.0, see apache2.txt.
+Phosphor Icons: MIT License, see phosphor_mit.txt.
 
 The pinned advertising and tracking host list has its own MIT notice in
 whatzit_ad_block_mit.txt.

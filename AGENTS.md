@@ -37,6 +37,7 @@ make android-lint       # formatting, lint and source-rule gates
 make android-format     # apply formatting
 make android-release    # release bundle (AAB)
 make android-run        # install the debug app on a device
+make android-device-test # instrumentation tests on a connected device
 ```
 
 ## Browser rendering
