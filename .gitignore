@@ -2,6 +2,9 @@
 .pi-subagents/
 .pi/
 
+# Local planning notes (never commit)
+planning/
+
 # Room schema export lock file (created at build time)
 *.lck
 
