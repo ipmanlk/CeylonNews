@@ -116,7 +116,12 @@ data class DiscoveryConfig(
      * omit. It is fetched at most once per refresh and only when a candidate
      * has no feed image.
      */
-    @SerialName("thumbnail_listing") val thumbnailListing: ThumbnailListingConfig? = null
+    @SerialName("thumbnail_listing") val thumbnailListing: ThumbnailListingConfig? = null,
+    /**
+     * Reads one article page per card when the listing and feed leave a
+     * thumbnail empty. The page read is bounded per refresh.
+     */
+    @SerialName("thumbnail_page") val thumbnailPage: Boolean = false
 )
 
 /** One listing page used to fill feed items that ship without an image. */

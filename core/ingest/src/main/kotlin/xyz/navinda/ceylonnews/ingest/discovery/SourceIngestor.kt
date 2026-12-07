@@ -20,7 +20,7 @@ class SourceIngestor(
 ) {
     private val archiveDiscovery = ArchiveDiscovery(fetcher, robots, browserRenderer)
     private val thumbnails = ThumbnailEnricher(fetcher, robots)
-    private val timestamps = TimestampEnricher(fetcher, robots)
+    private val metadata = PageMetadataEnricher(fetcher, robots)
     suspend fun discover(
         source: SourceConfig,
         language: SourceLanguage,
@@ -93,15 +93,16 @@ class SourceIngestor(
             .mapIndexed { index, candidate -> candidate.copy(feedPosition = index) }
             .toList()
         val withImages = thumbnails.enrich(source, language, accepted)
-        val withTimes = if (config.type == DiscoveryType.Html) {
-            timestamps.enrich(source, language, withImages)
-        } else {
-            withImages
-        }
+        val enriched = metadata.enrich(
+            source,
+            language,
+            withImages,
+            timeFallback = config.type == DiscoveryType.Html
+        )
         return DiscoveryBatch(
             sourceId = source.id,
             language = language.language,
-            candidates = withTimes,
+            candidates = enriched,
             validators = responseValidators(
                 response.headers["ETag"],
                 response.headers["Last-Modified"],

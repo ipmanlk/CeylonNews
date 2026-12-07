@@ -14,11 +14,11 @@ import xyz.navinda.ceylonnews.ingest.time.TimeContext
 import xyz.navinda.ceylonnews.ingest.time.TimestampParser
 
 /**
- * Reads publication metadata from article pages when the listing card has no
- * date. The work is bounded per refresh and skipped entirely once the listing
- * or feed supplied a time.
+ * Reads article metadata for cards the listing could not complete. One page
+ * fetch supplies both the missing publication date and the missing lead image,
+ * and the work is bounded per refresh.
  */
-internal class TimestampEnricher(
+internal class PageMetadataEnricher(
     private val fetcher: HttpFetcher,
     private val robots: RobotsEvaluator
 ) {
@@ -27,7 +27,8 @@ internal class TimestampEnricher(
     suspend fun enrich(
         source: SourceConfig,
         language: SourceLanguage,
-        candidates: List<SourceArticleCandidate>
+        candidates: List<SourceArticleCandidate>,
+        timeFallback: Boolean
     ): List<SourceArticleCandidate> {
         val context = TimeContext(
             sourceZone = ZoneId.of(language.timezone ?: source.timezone),
@@ -35,19 +36,22 @@ internal class TimestampEnricher(
             extraFormats = language.dateFormats,
             zoneAbbreviations = language.zoneAbbreviations
         )
-        val missing = candidates.filter { candidate ->
-            candidate.feedPublishedRaw == null &&
+        val fetchImages = language.discovery.thumbnailPage
+        val incomplete = candidates.filter { candidate ->
+            val needsTime = timeFallback &&
+                candidate.feedPublishedRaw == null &&
                 candidate.listingPublishedRaw == null &&
                 candidate.pagePublishedRaw == null &&
                 parser.parseUrlDate(candidate.url, context) == null
+            needsTime || (fetchImages && candidate.imageUrl.isNullOrBlank())
         }
-        if (missing.isEmpty()) return candidates
-        val dates = mutableMapOf<String, PageDateMetadata>()
-        for (candidate in missing.take(MAX_TIMESTAMP_FETCHES)) {
+        if (incomplete.isEmpty()) return candidates
+        val metadata = mutableMapOf<String, PageDateMetadata>()
+        for (candidate in incomplete.take(MAX_PAGE_FETCHES)) {
             val host = candidate.url.toHttpUrlOrNull()?.host ?: continue
             val decision = robots.evaluate(candidate.url, source.robots.disabled)
             if (!decision.allowed) continue
-            val metadata = try {
+            val page = try {
                 val response = fetcher.get(
                     candidate.url,
                     crawlDelayMillis = maxOf(
@@ -58,7 +62,7 @@ internal class TimestampEnricher(
                     publisherHost = host
                 )
                 if (response.status in 200..299) {
-                    ArticleExtractor.extractDateMetadata(response.bodyText(), response.url)
+                    ArticleExtractor.extractPageMetadata(response.bodyText(), response.url)
                 } else {
                     null
                 }
@@ -67,23 +71,29 @@ internal class TimestampEnricher(
             } catch (_: Exception) {
                 null
             } ?: continue
-            if (metadata.publishedRaw == null && metadata.updatedRaw == null) continue
-            dates[candidate.url] = metadata
+            if (page.publishedRaw == null &&
+                page.updatedRaw == null &&
+                page.imageUrl == null
+            ) {
+                continue
+            }
+            metadata[candidate.url] = page
         }
-        if (dates.isEmpty()) return candidates
+        if (metadata.isEmpty()) return candidates
         return candidates.map { candidate ->
-            val metadata = dates[candidate.url] ?: return@map candidate
+            val page = metadata[candidate.url] ?: return@map candidate
             candidate.copy(
-                pagePublishedRaw = metadata.publishedRaw,
-                pagePublishedSource = metadata.publishedSource,
-                pageUpdatedRaw = metadata.updatedRaw,
-                pageUpdatedSource = metadata.updatedSource
+                pagePublishedRaw = candidate.pagePublishedRaw ?: page.publishedRaw,
+                pagePublishedSource = candidate.pagePublishedSource ?: page.publishedSource,
+                pageUpdatedRaw = candidate.pageUpdatedRaw ?: page.updatedRaw,
+                pageUpdatedSource = candidate.pageUpdatedSource ?: page.updatedSource,
+                imageUrl = candidate.imageUrl ?: page.imageUrl
             )
         }
     }
 
     private companion object {
-        const val MAX_TIMESTAMP_FETCHES = 6
+        const val MAX_PAGE_FETCHES = 6
         const val MAX_PAGE_BYTES = 1024 * 1024
     }
 }

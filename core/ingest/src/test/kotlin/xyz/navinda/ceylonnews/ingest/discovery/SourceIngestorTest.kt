@@ -501,6 +501,94 @@ class SourceIngestorTest {
         }
     }
 
+    @Test
+    fun `thumbnail page fills a feed item that ships without an image`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    feed(
+                        "<item><title>Heat alert</title>" +
+                            "<link>${server.url("/news/heat")}</link></item>"
+                    )
+                )
+                .build()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <meta property="og:image" content="${server.url("/img/heat.jpg")}">
+                    <meta property="og:image:width" content="1200">
+                    """.trimIndent()
+                )
+                .build()
+        )
+        try {
+            val language = language(server.url("/feed.xml").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = server.url("/feed.xml").toString(),
+                    thumbnailPage = true
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(
+                server.url("/img/heat.jpg").toString(),
+                batch.candidates.single().imageUrl
+            )
+            assertEquals(2, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `one page read fills a missing date and thumbnail together`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body("<a href='/news/one'>One story</a>")
+                .build()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <meta property="og:image" content="${server.url("/img/one.jpg")}">
+                    <meta property="og:image:width" content="1200">
+                    <script type="application/ld+json">
+                      {"datePublished":"2026-12-03T12:00:00Z"}
+                    </script>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        try {
+            val language = language(server.url("/latest").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Html,
+                    url = server.url("/latest").toString(),
+                    linkSelectors = listOf("a"),
+                    thumbnailPage = true
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+            val candidate = batch.candidates.single()
+
+            assertEquals("2026-12-03T12:00:00Z", candidate.pagePublishedRaw)
+            assertEquals(server.url("/img/one.jpg").toString(), candidate.imageUrl)
+            assertEquals(2, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
     private fun ingestor(
         robots: RobotsEvaluator = RobotsEvaluator { _, _ -> RobotsDecision(true, 0) },
         browser: SourceBrowserRenderer? = null,
