@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.data.repository
 
 /** Per-pass limits applied before requesting article bodies. */
-data class RefreshBudget(
+internal data class RefreshBudget(
     val maxBodies: Int,
     val maxBytes: Long,
     val maxBrowserPages: Int,

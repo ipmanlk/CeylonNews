@@ -18,7 +18,7 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
 /** Provides the settings store; the repository owns all of its policy. */
 @Module
 @InstallIn(SingletonComponent::class)
-object SettingsModule {
+internal object SettingsModule {
     @Provides
     @Singleton
     fun provideSettingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =

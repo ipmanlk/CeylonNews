@@ -19,8 +19,9 @@ interface ThemeLaunchStore {
 }
 
 @Singleton
-class PreferencesThemeLaunchStore @Inject constructor(@ApplicationContext context: Context) :
-    ThemeLaunchStore {
+internal class PreferencesThemeLaunchStore @Inject constructor(
+    @ApplicationContext context: Context
+) : ThemeLaunchStore {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     override fun read(): ThemeChoice? = if (preferences.contains(THEME_KEY)) {
@@ -41,7 +42,7 @@ class PreferencesThemeLaunchStore @Inject constructor(@ApplicationContext contex
 
 @Module
 @InstallIn(SingletonComponent::class)
-object ThemeLaunchStoreModule {
+internal object ThemeLaunchStoreModule {
     @Provides
     @Singleton
     fun provideThemeLaunchStore(store: PreferencesThemeLaunchStore): ThemeLaunchStore = store

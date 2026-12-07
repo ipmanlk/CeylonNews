@@ -11,7 +11,7 @@ fun countWords(text: String?): Int? {
 }
 
 /** Counts the text-bearing parts of structured article content. */
-fun Content.wordCount(): Int? {
+internal fun Content.wordCount(): Int? {
     val text = blocks.asSequence()
         .map { it.readingText() }
         .filter { it.isNotBlank() }

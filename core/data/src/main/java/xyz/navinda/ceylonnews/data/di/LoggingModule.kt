@@ -11,7 +11,7 @@ import xyz.navinda.ceylonnews.data.log.CnLogger
 /** Routes the data layer's warnings to logcat. */
 @Module
 @InstallIn(SingletonComponent::class)
-object LoggingModule {
+internal object LoggingModule {
     @Provides
     @Singleton
     fun provideLogger(): CnLogger = CnLogger { message, throwable ->

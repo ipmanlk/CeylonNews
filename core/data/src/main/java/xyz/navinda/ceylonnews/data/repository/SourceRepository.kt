@@ -17,7 +17,7 @@ import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 
 /** The cached source list that fills the filter row and validates saved filters. */
 @Singleton
-class SourceRepository @Inject constructor(
+class SourceRepository @Inject internal constructor(
     private val clock: Clock,
     private val bundleProvider: SourceBundleProvider
 ) {

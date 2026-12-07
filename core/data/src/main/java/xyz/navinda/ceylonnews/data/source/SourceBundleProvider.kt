@@ -4,7 +4,7 @@ import xyz.navinda.ceylonnews.ingest.config.SourceBundle
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 
 /** Supplies the active signed catalog and atomically updates its stored copy. */
-interface SourceBundleProvider {
+internal interface SourceBundleProvider {
     suspend fun active(): SourceBundle
 
     suspend fun update(force: Boolean = false): Result<Boolean>
@@ -13,7 +13,7 @@ interface SourceBundleProvider {
 }
 
 /** Loads the packaged signed catalog for JVM tests and offline fallback. */
-class BundledSourceBundleProvider(
+internal class BundledSourceBundleProvider(
     private val classLoader: ClassLoader =
         BundledSourceBundleProvider::class.java.classLoader ?: ClassLoader.getSystemClassLoader(),
     private val verifier: SourceBundleSignature = SourceBundleSignature(

@@ -15,10 +15,10 @@ import xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
 
-data class StoredArticle(val article: ArticleEntity, val content: ArticleContentEntity)
+internal data class StoredArticle(val article: ArticleEntity, val content: ArticleContentEntity)
 
 /** Converts validated ingest output into bounded local rows. */
-object ArticleRecordFactory {
+internal object ArticleRecordFactory {
     fun summary(
         source: SourceConfig,
         language: SourceLanguage,

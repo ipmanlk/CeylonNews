@@ -19,7 +19,7 @@ import xyz.navinda.ceylonnews.ingest.http.RobotsCache
 /** Builds the bounded HTTP client used by on-device ingestion. */
 @Module
 @InstallIn(SingletonComponent::class)
-object NetworkModule {
+internal object NetworkModule {
     private const val INGEST_CACHE = "ingest_http_cache"
     private const val HTTP_CACHE_BYTES = 30L * 1024 * 1024
 

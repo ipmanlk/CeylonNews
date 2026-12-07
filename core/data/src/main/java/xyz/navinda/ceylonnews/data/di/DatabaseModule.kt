@@ -36,7 +36,7 @@ import xyz.navinda.ceylonnews.data.time.Clock
  */
 @Module
 @InstallIn(SingletonComponent::class)
-object DatabaseModule {
+internal object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): CnDatabase =

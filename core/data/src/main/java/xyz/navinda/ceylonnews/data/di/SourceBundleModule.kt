@@ -12,7 +12,7 @@ import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 /** Binds the verified bundle source used by discovery and settings. */
 @Module
 @InstallIn(SingletonComponent::class)
-object SourceBundleModule {
+internal object SourceBundleModule {
     @Provides
     @Singleton
     fun provideSourceBundleProvider(provider: SignedSourceBundleProvider): SourceBundleProvider =

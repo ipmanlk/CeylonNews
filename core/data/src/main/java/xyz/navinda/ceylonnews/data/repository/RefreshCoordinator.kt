@@ -22,7 +22,7 @@ enum class BrowserDiscovery { Include, Exclude, Only }
 
 /** Runs source discovery before a bounded batch of article-body requests. */
 @Singleton
-class RefreshCoordinator @Inject constructor(
+class RefreshCoordinator @Inject internal constructor(
     private val sourceRepository: SourceRepository,
     private val sourceRunner: SourceRefreshRunner,
     private val archiveRunner: SourceArchiveRunner,

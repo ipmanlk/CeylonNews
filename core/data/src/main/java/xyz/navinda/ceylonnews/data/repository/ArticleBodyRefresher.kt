@@ -21,7 +21,7 @@ import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampInput
 
 /** Fetches and stores one article body when a reader opens it or prefetch promotes it. */
 @Singleton
-class ArticleBodyRefresher @Inject constructor(
+internal class ArticleBodyRefresher @Inject constructor(
     private val database: CnDatabase,
     private val sourceRepository: SourceRepository,
     private val ingestor: SourceIngestor,

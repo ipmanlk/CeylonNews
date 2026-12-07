@@ -63,7 +63,8 @@ class LibraryRepository @Inject constructor(
 
     fun historyPaging(): PagingSource<Int, ArticleEntity> = database.libraryDao().historyPaging()
 
-    fun observeHistory(): Flow<List<HistoryEntity>> = database.libraryDao().observeHistory()
+    internal fun observeHistory(): Flow<List<HistoryEntity>> =
+        database.libraryDao().observeHistory()
 
     /** Saved titles for local suggestions, newest first. */
     fun observeSavedTitles(): Flow<List<String>> = database.libraryDao().observeSavedTitles()

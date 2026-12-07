@@ -8,7 +8,7 @@ import androidx.sqlite.SQLiteConnection
  * the discovery provenance and on-demand body flag on articles. Existing rows
  * are live-feed rows, so they keep the default provenance.
  */
-val MIGRATION_8_9 = object : Migration(8, 9) {
+internal val MIGRATION_8_9 = object : Migration(8, 9) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execute(
             "ALTER TABLE articles ADD COLUMN discovered_via TEXT NOT NULL DEFAULT 'feed'"

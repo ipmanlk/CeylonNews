@@ -10,7 +10,7 @@ data class RefreshReport(
     val failures: List<String>
 )
 
-data class SourceRefreshResult(
+internal data class SourceRefreshResult(
     val skipped: Boolean = false,
     val discovered: Int = 0,
     val summariesStored: Int = 0,

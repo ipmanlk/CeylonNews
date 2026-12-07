@@ -17,7 +17,7 @@ import xyz.navinda.ceylonnews.data.model.Span
  * never crashes the reader, and a missing unknown block keeps whatever text it
  * carried.
  */
-object ContentValidator {
+internal object ContentValidator {
     const val MAX_BLOCKS = 20_000
     const val MAX_DEPTH = 32
     const val MAX_SPANS_PER_BLOCK = 2_000

@@ -28,7 +28,7 @@ import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
 
 /** Discovers, persists and extracts one source-language pipeline under a lease. */
 @Singleton
-class SourceRefreshRunner @Inject constructor(
+internal class SourceRefreshRunner @Inject constructor(
     private val database: CnDatabase,
     private val ingestor: SourceIngestor,
     private val articleStore: ArticleStore,

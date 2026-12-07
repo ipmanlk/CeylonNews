@@ -9,7 +9,7 @@ import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
 import xyz.navinda.ceylonnews.data.model.Content
 
 /** Compresses new block payloads and keeps the legacy JSON reader available. */
-object StoredContentCodec {
+internal object StoredContentCodec {
     const val MAX_TEXT_BYTES = 100 * 1024
     const val MAX_BLOCK_BYTES = 300 * 1024
     const val MAX_HTML_BYTES = 1024 * 1024

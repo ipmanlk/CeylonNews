@@ -12,7 +12,7 @@ import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
 
 /** Writes article rows and keeps their aliases and search row in the same commit. */
 @Singleton
-class ArticleStore @Inject constructor(private val database: CnDatabase) {
+internal class ArticleStore @Inject constructor(private val database: CnDatabase) {
     suspend fun storeSummary(article: ArticleEntity, aliases: List<String>) {
         store(listOf(article), emptyList(), aliases.associateWith { article.id })
     }

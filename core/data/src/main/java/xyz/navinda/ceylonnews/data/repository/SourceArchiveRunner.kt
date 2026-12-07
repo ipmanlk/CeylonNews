@@ -29,7 +29,7 @@ enum class ArchiveReason {
 }
 
 /** How one archive page finished. */
-enum class ArchiveStop {
+internal enum class ArchiveStop {
     Overlap,
     NoNewUrls,
     AgeLimit,
@@ -37,7 +37,7 @@ enum class ArchiveStop {
     None
 }
 
-data class ArchiveResult(
+internal data class ArchiveResult(
     val sourceId: String,
     val language: String,
     val inserted: Int,
@@ -51,7 +51,7 @@ data class ArchiveResult(
  * so a deep history closes across several bounded runs.
  */
 @Singleton
-class SourceArchiveRunner @Inject constructor(
+internal class SourceArchiveRunner @Inject constructor(
     private val database: CnDatabase,
     private val ingestor: SourceIngestor,
     private val articleStore: ArticleStore,

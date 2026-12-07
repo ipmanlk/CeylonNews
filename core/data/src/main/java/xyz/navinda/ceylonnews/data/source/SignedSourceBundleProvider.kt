@@ -28,7 +28,7 @@ import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 
 /** Verifies and atomically activates signed source catalogs from the app domain. */
 @Singleton
-class SignedSourceBundleProvider @Inject constructor(
+internal class SignedSourceBundleProvider @Inject constructor(
     @ApplicationContext private val context: Context,
     @Named("ingest_http_cache") private val client: OkHttpClient,
     private val clock: Clock,

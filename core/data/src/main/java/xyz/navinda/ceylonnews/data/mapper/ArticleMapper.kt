@@ -4,7 +4,7 @@ import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.Language
 
-fun ArticleEntity.toSummary(): ArticleSummary = ArticleSummary(
+internal fun ArticleEntity.toSummary(): ArticleSummary = ArticleSummary(
     id = id,
     sourceId = sourceId,
     sourceName = sourceName,

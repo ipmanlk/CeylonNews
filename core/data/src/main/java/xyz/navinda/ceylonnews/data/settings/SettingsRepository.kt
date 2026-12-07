@@ -33,7 +33,7 @@ import xyz.navinda.ceylonnews.data.serialization.CnJson
  * an isolated store.
  */
 @Singleton
-class SettingsRepository @Inject constructor(
+class SettingsRepository @Inject internal constructor(
     private val dataStore: DataStore<Preferences>,
     private val logger: CnLogger,
     private val themeLaunchStore: ThemeLaunchStore
@@ -41,7 +41,7 @@ class SettingsRepository @Inject constructor(
     constructor(dataStore: DataStore<Preferences>) :
         this(dataStore, NoopLogger, NoopThemeLaunchStore)
 
-    constructor(dataStore: DataStore<Preferences>, logger: CnLogger) :
+    internal constructor(dataStore: DataStore<Preferences>, logger: CnLogger) :
         this(dataStore, logger, NoopThemeLaunchStore)
 
     private object Keys {

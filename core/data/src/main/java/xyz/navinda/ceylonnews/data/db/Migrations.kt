@@ -7,7 +7,7 @@ import androidx.sqlite.SQLiteConnection
  * Version 2 stores each search row's server snippet next to its ranking, so a
  * result keeps the fragment the query matched without asking again.
  */
-val MIGRATION_1_2 = object : Migration(1, 2) {
+internal val MIGRATION_1_2 = object : Migration(1, 2) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.prepare("ALTER TABLE search_results ADD COLUMN snippet TEXT").use { statement ->
             statement.step()
@@ -19,7 +19,7 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
  * Version 3 files saved articles into user-named folders. Saved rows keep
  * their data and start unfiled.
  */
-val MIGRATION_2_3 = object : Migration(2, 3) {
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.prepare(
             "CREATE TABLE IF NOT EXISTS folders (" +
@@ -38,7 +38,7 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
  * feed can resume reading. Old rows keep no progress and stay out of the
  * resume pick.
  */
-val MIGRATION_3_4 = object : Migration(3, 4) {
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.prepare("ALTER TABLE read_history ADD COLUMN scroll REAL").use {
             it.step()
@@ -50,7 +50,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
  * Version 5 stores a nullable word count on each article summary. Existing rows
  * fall back to their excerpt until detail content is fetched again.
  */
-val MIGRATION_4_5 = object : Migration(4, 5) {
+internal val MIGRATION_4_5 = object : Migration(4, 5) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.prepare("ALTER TABLE articles ADD COLUMN word_count INTEGER").use {
             it.step()
@@ -59,7 +59,7 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
 }
 
 /** Adds local ingest state, URL aliases, compressed-content fields and FTS search. */
-val MIGRATION_5_6 = object : Migration(5, 6) {
+internal val MIGRATION_5_6 = object : Migration(5, 6) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execute(
             "ALTER TABLE articles RENAME COLUMN ingested_at TO first_seen_at"
@@ -199,14 +199,14 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
 }
 
 /** Saves the publisher referer with the Saved screen's image snapshot. */
-val MIGRATION_6_7 = object : Migration(6, 7) {
+internal val MIGRATION_6_7 = object : Migration(6, 7) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execute("ALTER TABLE saved_articles ADD COLUMN image_referer TEXT")
     }
 }
 
 /** Preserves resolved publisher dates in saved snapshots after article pruning. */
-val MIGRATION_7_8 = object : Migration(7, 8) {
+internal val MIGRATION_7_8 = object : Migration(7, 8) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execute("ALTER TABLE saved_articles ADD COLUMN published_at INTEGER")
         connection.execute(

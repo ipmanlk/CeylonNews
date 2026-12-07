@@ -13,7 +13,7 @@ interface SavedImageStore {
     suspend fun clearAll()
 }
 
-object NoopSavedImageStore : SavedImageStore {
+internal object NoopSavedImageStore : SavedImageStore {
     override suspend fun pin(articleId: String, imageUrl: String, referer: String?): String? = null
 
     override suspend fun unpin(articleId: String) = Unit
