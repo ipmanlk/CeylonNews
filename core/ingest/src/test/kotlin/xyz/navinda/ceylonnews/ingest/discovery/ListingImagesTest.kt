@@ -101,6 +101,29 @@ class ListingImagesTest {
     }
 
     @Test
+    fun `next image cards unwrap the publisher image behind the proxy`() {
+        val html = """
+            <div class="card">
+              <a href="/news/rain">
+                <img srcset="/_next/image?url=https%3A%2F%2Fmedia.example%2Frain.jpg&amp;w=360&amp;q=60 360w,
+                             /_next/image?url=https%3A%2F%2Fmedia.example%2Frain.jpg&amp;w=1280&amp;q=60 1280w">
+              </a>
+            </div>
+        """.trimIndent()
+
+        val images = ListingImages.parse(
+            html,
+            pageUrl,
+            ThumbnailListingConfig(url = pageUrl, linkSelector = "div.card a")
+        )
+
+        assertEquals(
+            "https://media.example/rain.jpg",
+            images[ListingImages.imageIdentity("https://news.example/news/rain")]
+        )
+    }
+
+    @Test
     fun `plain http card images are upgraded for a secure listing`() {
         val html = "<a href='/story'><img src='http://news.example/img/a.jpg'></a>"
 

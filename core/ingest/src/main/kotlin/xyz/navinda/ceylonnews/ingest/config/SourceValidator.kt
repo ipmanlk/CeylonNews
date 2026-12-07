@@ -200,6 +200,15 @@ object SourceValidator {
             item.imageSelector?.let {
                 validateSelector("$prefix.discovery.item.image_selector", it, errors)
             }
+            item.timestampSelector?.let {
+                validateSelector("$prefix.discovery.item.timestamp_selector", it, errors)
+            }
+            item.timestampAttribute?.let {
+                if (!attributeName.matches(it)) {
+                    errors +=
+                        "$prefix.discovery.item.timestamp_attribute is not an attribute name"
+                }
+            }
         }
         discovery.thumbnailListing?.let { listing ->
             if (!isHttpsUrl(listing.url)) {

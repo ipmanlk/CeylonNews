@@ -12,7 +12,12 @@
             "max_items": 10,
             "head_items": 2,
             "refresh_minutes": 60,
-            "date_formats": [],
+            "date_formats": [
+                "EEEE, d MMMM yyyy HH:mm",
+                "d MMMM yyyy HH:mm",
+                "EEEE, d MMMM yyyy",
+                "d MMMM yyyy"
+            ],
             "date_style": "dmy",
             "zone_abbreviations": {},
             "discovery": {
@@ -30,7 +35,11 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h3.newschs",
+                    "timestamp_selector": "p.date"
+                }
             },
             "extraction": {
                 "browser": false,

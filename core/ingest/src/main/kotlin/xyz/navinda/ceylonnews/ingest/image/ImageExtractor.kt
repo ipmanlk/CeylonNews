@@ -1,6 +1,8 @@
 package xyz.navinda.ceylonnews.ingest.image
 
 import java.net.URI
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -19,6 +21,9 @@ data class ArticleImage(
 
 /** Chooses a usable lead image from page metadata, feed metadata, or article HTML. */
 object ImageExtractor {
+    /** A feed card never needs a hero-sized bitmap. */
+    const val THUMBNAIL_WIDTH = 640
+
     private val json = Json { ignoreUnknownKeys = true }
     private val smallImageClass = Regex(
         "(?:^|[-_\\s])(logo|avatar|icon|advert|advertisement|sponsor|promo)(?:$|[-_\\s])",
@@ -128,15 +133,20 @@ object ImageExtractor {
     private fun imageElements(document: org.jsoup.nodes.Document): List<Element> =
         document.select("img")
 
-    /** The largest usable source for one image, skipping placeholders and data URIs. */
-    fun bestSourceUrl(image: Element): String? = imageSource(image)?.url
+    /**
+     * The best usable source for one image. Listing cards pass a width cap so
+     * a 1280px hero is not downloaded for a 200px thumbnail; article
+     * extraction leaves it null and keeps the largest source.
+     */
+    fun bestSourceUrl(image: Element, maxWidth: Int? = null): String? =
+        imageSource(image, maxWidth)?.url
 
-    private fun imageSource(image: Element): SrcsetCandidate? {
+    private fun imageSource(image: Element, maxWidth: Int? = null): SrcsetCandidate? {
         val pictureSource = image.closest("picture")?.select("source[srcset]")
-            ?.firstNotNullOfOrNull { parseSrcset(it.attr("srcset")).lastOrNull() }
+            ?.firstNotNullOfOrNull { selectSrcset(it.attr("srcset"), maxWidth) }
         return sequenceOf(
-            parseSrcset(image.attr("srcset")).lastOrNull(),
-            parseSrcset(image.attr("data-srcset")).lastOrNull(),
+            selectSrcset(image.attr("srcset"), maxWidth),
+            selectSrcset(image.attr("data-srcset"), maxWidth),
             pictureSource,
             listOf("data-src", "data-original", "data-lazy-src", "src")
                 .firstNotNullOfOrNull { attribute ->
@@ -155,6 +165,15 @@ object ImageExtractor {
             !lower.startsWith("about:") &&
             !lower.startsWith("javascript:") &&
             !lower.startsWith("blob:")
+    }
+
+    private fun selectSrcset(value: String, maxWidth: Int?): SrcsetCandidate? {
+        val candidates = parseSrcset(value)
+        if (candidates.isEmpty()) return null
+        if (maxWidth == null) return candidates.lastOrNull()
+        return candidates.filter { (it.width ?: 0) >= maxWidth }
+            .minByOrNull { it.width ?: Int.MAX_VALUE }
+            ?: candidates.maxByOrNull { it.width ?: 0 }
     }
 
     private fun parseSrcset(value: String): List<SrcsetCandidate> = value.split(',')
@@ -262,7 +281,8 @@ object ImageExtractor {
      */
     fun resolveImageUrl(raw: String, baseUrl: String): String? = runCatching {
         val base = URI(baseUrl)
-        val uri = base.resolve(raw.trim()).normalize()
+        val resolved = base.resolve(raw.trim()).normalize()
+        val uri = nextImageSource(resolved)?.let { base.resolve(it).normalize() } ?: resolved
         val originalScheme = uri.scheme?.lowercase()
         if (originalScheme !in setOf("http", "https") || uri.host.isNullOrBlank()) {
             return null
@@ -282,6 +302,22 @@ object ImageExtractor {
         ).toASCIIString()
         if (uri.rawQuery == null) canonical else "$canonical?${uri.rawQuery}"
     }.getOrNull()
+
+    /**
+     * Next.js image endpoints wrap the real publisher image in a query string.
+     * Reading the underlying URL avoids a second proxy and its cache rules.
+     */
+    private fun nextImageSource(uri: URI): String? {
+        if (!uri.path.orEmpty().trimEnd('/').endsWith("/_next/image")) return null
+        val encoded = uri.rawQuery.orEmpty()
+            .split('&')
+            .firstOrNull { it.startsWith("url=") }
+            ?.substringAfter("url=")
+            ?: return null
+        return runCatching {
+            URLDecoder.decode(encoded, StandardCharsets.UTF_8)
+        }.getOrNull()?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+    }
 
     private fun sameResource(first: String?, second: String): Boolean = first?.let {
         runCatching { URI(it).let { uri -> uri.host to uri.path } }.getOrNull()

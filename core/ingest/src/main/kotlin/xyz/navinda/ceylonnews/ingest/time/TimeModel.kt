@@ -33,6 +33,7 @@ enum class TimeStatus {
 
 enum class TimeSource {
     FeedPublished,
+    ListingPublished,
     FeedUpdated,
     PageJsonLd,
     PageMeta,

@@ -20,12 +20,12 @@
                 "url": "https://news.lk/news/",
                 "browser": true,
                 "link_selectors": [
-                    "article.item h2 a"
+                    ".sppb-addon-article h3 a"
                 ],
                 "url_rules": [
                     {
                         "type": "filter_prefix",
-                        "value": "/news/",
+                        "value": "/",
                         "pattern": "",
                         "replacement": "",
                         "condition": "always"
@@ -37,7 +37,17 @@
                         "replacement": "",
                         "condition": "if_relative"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h3",
+                    "image_selector": ".sppb-article-img-wrap img",
+                    "timestamp_selector": ".sppb-meta-date"
+                },
+                "thumbnail_listing": {
+                    "url": "https://news.lk/news/",
+                    "link_selector": "article.item h2 a",
+                    "image_selector": "img"
+                }
             },
             "extraction": {
                 "browser": true,

@@ -13,6 +13,7 @@ data class ArticleTimestampInput(
     val sourceTimezone: String = "Asia/Colombo",
     val feedPosition: Int = 0,
     val feedPublishedRaw: String? = null,
+    val listingPublishedRaw: String? = null,
     val feedUpdatedRaw: String? = null,
     val pagePublishedRaw: String? = null,
     val pagePublishedSource: TimeSource? = null,
@@ -27,13 +28,15 @@ data class ArticleTimestampInput(
             sourceTimezone: String = "Asia/Colombo",
             feedPosition: Int = 0,
             feedPublishedRaw: String? = null,
-            feedUpdatedRaw: String? = null
+            feedUpdatedRaw: String? = null,
+            listingPublishedRaw: String? = null
         ) = ArticleTimestampInput(
             url = page.canonicalUrl,
             firstSeen = firstSeen,
             sourceTimezone = sourceTimezone,
             feedPosition = feedPosition,
             feedPublishedRaw = feedPublishedRaw,
+            listingPublishedRaw = listingPublishedRaw,
             feedUpdatedRaw = feedUpdatedRaw,
             pagePublishedRaw = page.publishedRaw,
             pagePublishedSource = page.publishedSource,
@@ -89,6 +92,9 @@ object ArticleTimestampPipeline {
     ): List<ParsedTime> = buildList {
         input.feedPublishedRaw?.let { raw ->
             parser.parse(raw, context, TimeSource.FeedPublished, TimeKind.Published)?.let(::add)
+        }
+        input.listingPublishedRaw?.let { raw ->
+            parser.parse(raw, context, TimeSource.ListingPublished, TimeKind.Published)?.let(::add)
         }
         input.feedUpdatedRaw?.let { raw ->
             parser.parse(raw, context, TimeSource.FeedUpdated, TimeKind.Updated)?.let(::add)

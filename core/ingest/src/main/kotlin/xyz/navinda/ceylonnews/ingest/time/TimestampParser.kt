@@ -31,6 +31,7 @@ class TimestampParser {
         val candidate = parseIso(cleaned, context)
             ?: parseRfc(cleaned, context)
             ?: parseExtra(cleaned, context)
+            ?: parseRelative(cleaned, context)
             ?: return null
         return finish(candidate, original, context, source, kind)
     }
@@ -42,6 +43,87 @@ class TimestampParser {
     /** Last-resort body dateline; only called for a source that opts in. */
     fun parseBodyDate(text: String, context: TimeContext, style: DateStyle): ParsedTime? =
         fallbacks.parseBodyDate(text, context, style)
+
+    /**
+     * Parses the relative labels publishers put on listing cards. They are
+     * resolved against the refresh instant, so a feed that only says "5 hours
+     * ago" still gets an absolute value without a second request.
+     */
+    private fun parseRelative(text: String, context: TimeContext): Candidate? {
+        val value = text.trim().trimStart('/', '-', '•', '|', '·', ':').trim()
+        if (value.isEmpty()) return null
+        if (value.lowercase(Locale.ROOT) in NOW_WORDS) {
+            return Candidate(context.now, TimePrecision.Minute, false, context.sourceZone)
+        }
+        if (value.lowercase(Locale.ROOT) in YESTERDAY_WORDS) {
+            return Candidate(
+                context.now.minus(1, ChronoUnit.DAYS),
+                TimePrecision.Day,
+                false,
+                context.sourceZone
+            )
+        }
+        if (value.lowercase(Locale.ROOT) in TODAY_WORDS) {
+            return Candidate(context.now, TimePrecision.Day, false, context.sourceZone)
+        }
+        RELATIVE_EN.matchEntire(value)?.let { match ->
+            val amount = match.groupValues[1].toLongOrNull() ?: 1L
+            return relativeCandidate(amount, match.groupValues[2], context)
+        }
+        RELATIVE_SI.find(value)?.let { match ->
+            val amount = match.groupValues[2].toLongOrNull() ?: return@let
+            return relativeCandidate(amount, match.groupValues[1], context)
+        }
+        RELATIVE_TA.find(value)?.let { match ->
+            val amount = match.groupValues[1].toLongOrNull() ?: return@let
+            return relativeCandidate(amount, match.groupValues[2], context)
+        }
+        return null
+    }
+
+    private fun relativeCandidate(
+        amount: Long,
+        unit: String,
+        context: TimeContext
+    ): Candidate? {
+        val (secondsPerUnit, precision) = relativeUnit(unit) ?: return null
+        return Candidate(
+            context.now.minus(amount.coerceAtLeast(0) * secondsPerUnit, ChronoUnit.SECONDS),
+            precision,
+            false,
+            context.sourceZone
+        )
+    }
+
+    private fun relativeUnit(unit: String): Pair<Long, TimePrecision>? {
+        val value = unit.lowercase(Locale.ROOT)
+        return when {
+            value.startsWith("second") || value == "sec" || value == "secs" ||
+                unit == "තත්පර" -> 1L to TimePrecision.Minute
+
+            value.startsWith("minute") || value == "min" || value == "mins" ||
+                unit == "මිනිත්තු" || unit.startsWith("நிமிட") ->
+                60L to TimePrecision.Minute
+
+            value.startsWith("hour") || value == "hr" || value == "hrs" ||
+                unit == "පැය" || unit.startsWith("மணி") ->
+                3_600L to TimePrecision.Minute
+
+            value.startsWith("day") || unit == "දින" || unit.startsWith("நாட்கள்") ->
+                86_400L to TimePrecision.Day
+
+            value.startsWith("week") || unit == "සති" || unit.startsWith("வாரங்கள்") ->
+                604_800L to TimePrecision.Day
+
+            value.startsWith("month") || unit == "මාස" || unit.startsWith("மாதங்கள்") ->
+                2_592_000L to TimePrecision.Day
+
+            value.startsWith("year") || unit == "වසර" || unit.startsWith("ஆண்டுகள்") ->
+                31_536_000L to TimePrecision.Day
+
+            else -> null
+        }
+    }
 
     private fun parseIso(text: String, context: TimeContext): Candidate? {
         val iso = if (Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}""").containsMatchIn(text)) {
@@ -61,6 +143,9 @@ class TimestampParser {
         if (!iso.contains('T')) return null
 
         val normalized = iso
+            .replace(Regex("""([+-]\d{2}:\d{2})Z$"""), "$1")
+            .replace(Regex("""([+-]\d{2})(\d{2})Z$"""), "$1:$2")
+            .replace(Regex("""([+-]\d{2})Z$"""), "$1:00")
             .replace(Regex("""([+-]\d{2})(\d{2})$"""), "$1:$2")
             .replace(Regex("""([+-]\d{2})$"""), "$1:00")
         val precision = precisionOf(normalized)
@@ -193,7 +278,8 @@ class TimestampParser {
     ): TimeConfidence = when (source) {
         TimeSource.PageJsonLd,
         TimeSource.PageMeta,
-        TimeSource.FeedPublished -> if (explicitZone && precision != TimePrecision.Day) {
+        TimeSource.FeedPublished,
+        TimeSource.ListingPublished -> if (explicitZone && precision != TimePrecision.Day) {
             TimeConfidence.High
         } else {
             TimeConfidence.Medium
@@ -222,4 +308,28 @@ class TimestampParser {
         val zoneExplicit: Boolean,
         val zone: ZoneId
     )
+
+    private companion object {
+        val NOW_WORDS = setOf(
+            "now",
+            "just now",
+            "a moment ago",
+            "moments ago",
+            "දැන්",
+            "මේ මොහොතේ",
+            "இப்போது"
+        )
+        val YESTERDAY_WORDS = setOf("yesterday", "ඊයේ", "நேற்று")
+        val TODAY_WORDS = setOf("today", "අද", "இன்று")
+        val RELATIVE_EN = Regex(
+            """(?i)^(?:(\d+)|a|an)\s+(second|sec|minute|min|hour|hr|day|week|month|year)s?\s+ago$"""
+        )
+        val RELATIVE_SI = Regex(
+            """(පැය|මිනිත්තු|තත්පර|දින|සති|මාස|වසර)\s*(\d+)\s*කට\s*පෙර"""
+        )
+        val RELATIVE_TA = Regex(
+            """(\d+)\s*(நிமிட(?:ங்கள்|ங்களுக்கு)?|மணி(?:\s*நேர(?:ம்|த்திற்கு)?)?|""" +
+                """நாட்கள்(?:க்கு)?|வாரங்கள்(?:க்கு)?|மாதங்கள்(?:க்கு)?|ஆண்டுகள்(?:க்கு)?)\s*முன்"""
+        )
+    }
 }

@@ -42,6 +42,23 @@ class ArticleTimestampPipelineTest {
     }
 
     @Test
+    fun `listing relative time resolves without page evidence`() {
+        val resolved = ArticleTimestampPipeline.resolve(
+            ArticleTimestampInput(
+                url = "https://news.example/story",
+                firstSeen = now,
+                listingPublishedRaw = "5 hours ago"
+            ),
+            source(),
+            now
+        )
+
+        assertEquals(Instant.parse("2026-12-04T05:00:00Z"), resolved.publishedAt)
+        assertEquals(TimeSource.ListingPublished, resolved.source)
+        assertEquals(TimeStatus.Exact, resolved.status)
+    }
+
+    @Test
     fun `source timezone resolves local time and absent dates become Added`() {
         val local = ArticleTimestampInput(
             url = "https://news.example/story",

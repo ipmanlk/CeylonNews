@@ -12,7 +12,9 @@
             "max_items": 10,
             "head_items": 2,
             "refresh_minutes": 60,
-            "date_formats": [],
+            "date_formats": [
+                "d M yyyy - HH:mm"
+            ],
             "date_style": "dmy",
             "zone_abbreviations": {},
             "discovery": {
@@ -30,7 +32,11 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h2",
+                    "timestamp_selector": ".ada-cd-date, .timer .count"
+                }
             },
             "extraction": {
                 "browser": false,

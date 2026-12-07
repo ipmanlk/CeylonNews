@@ -20,7 +20,12 @@
                 "url": "https://www.aljazeera.com/xml/rss/all.xml",
                 "browser": false,
                 "link_selectors": [],
-                "url_rules": []
+                "url_rules": [],
+                "thumbnail_listing": {
+                    "url": "https://www.aljazeera.com/",
+                    "link_selector": "a[href*='/news/2026/']",
+                    "image_selector": "img"
+                }
             },
             "extraction": {
                 "browser": false,

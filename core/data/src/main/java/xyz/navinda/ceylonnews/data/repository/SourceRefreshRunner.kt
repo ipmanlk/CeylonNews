@@ -127,6 +127,7 @@ internal class SourceRefreshRunner @Inject constructor(
                     candidate.imageUrl?.let { image ->
                         articleStore.fillMissingImage(existing, image, now)
                     }
+                    articleStore.fillMissingTime(existing, resolvedTimes[index], now)
                 }
             }
         }
@@ -222,7 +223,12 @@ internal class SourceRefreshRunner @Inject constructor(
                 sourceTimezone = language.timezone ?: source.timezone,
                 feedPosition = candidate.feedPosition,
                 feedPublishedRaw = candidate.feedPublishedRaw,
-                feedUpdatedRaw = candidate.feedUpdatedRaw
+                listingPublishedRaw = candidate.listingPublishedRaw,
+                feedUpdatedRaw = candidate.feedUpdatedRaw,
+                pagePublishedRaw = candidate.pagePublishedRaw,
+                pagePublishedSource = candidate.pagePublishedSource,
+                pageUpdatedRaw = candidate.pageUpdatedRaw,
+                pageUpdatedSource = candidate.pageUpdatedSource
             )
         },
         language,

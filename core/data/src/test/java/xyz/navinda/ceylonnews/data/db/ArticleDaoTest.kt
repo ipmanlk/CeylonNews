@@ -332,6 +332,71 @@ class ArticleDaoTest {
         assertNotNull(contentDao.byArticleId("1"))
     }
 
+    @Test
+    fun `missing timestamps are filled once and exact rows are kept`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "missing", ingestedAt = 1_000),
+                article(id = "exact", ingestedAt = 2_000, publishedAt = 900)
+                    .copy(timeStatus = "exact", timeConfidence = 3),
+                article(id = "dateonly", ingestedAt = 3_000, publishedAt = 800)
+                    .copy(timeStatus = "dateonly", timeConfidence = 2)
+            )
+        )
+
+        val filled = dao.fillMissingTime(
+            articleId = "missing",
+            publishedAt = 5_000,
+            precision = "minute",
+            confidence = 2,
+            source = "listingpublished",
+            kind = "published",
+            status = "exact",
+            raw = "5 hours ago",
+            zone = "Asia/Colombo",
+            updatedAt = null,
+            sortAt = 5_000,
+            now = 9_000
+        )
+        val kept = dao.fillMissingTime(
+            articleId = "exact",
+            publishedAt = 8_000,
+            precision = "minute",
+            confidence = 2,
+            source = "listingpublished",
+            kind = "published",
+            status = "exact",
+            raw = null,
+            zone = null,
+            updatedAt = null,
+            sortAt = 8_000,
+            now = 9_000
+        )
+
+        val refined = dao.fillMissingTime(
+            articleId = "dateonly",
+            publishedAt = 7_000,
+            precision = "minute",
+            confidence = 3,
+            source = "pagejsonld",
+            kind = "published",
+            status = "exact",
+            raw = null,
+            zone = "UTC",
+            updatedAt = null,
+            sortAt = 7_000,
+            now = 9_000
+        )
+
+        assertEquals(1, filled)
+        assertEquals(0, kept)
+        assertEquals(1, refined)
+        assertEquals(5_000L, dao.byId("missing")?.publishedAt)
+        assertEquals("exact", dao.byId("missing")?.timeStatus)
+        assertEquals(900L, dao.byId("exact")?.publishedAt)
+        assertEquals(7_000L, dao.byId("dateonly")?.publishedAt)
+    }
+
     private fun article(
         id: String,
         ingestedAt: Long,

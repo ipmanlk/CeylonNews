@@ -37,7 +37,11 @@
                         "replacement": "",
                         "condition": "if_relative"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h4",
+                    "timestamp_selector": "span.ap-at"
+                }
             },
             "extraction": {
                 "browser": false,

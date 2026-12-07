@@ -30,7 +30,12 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h2.entry-title",
+                    "timestamp_selector": "time.date.published",
+                    "timestamp_attribute": "datetime"
+                }
             },
             "extraction": {
                 "browser": false,

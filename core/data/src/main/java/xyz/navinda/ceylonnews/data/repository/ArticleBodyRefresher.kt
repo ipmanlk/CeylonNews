@@ -76,12 +76,17 @@ internal class ArticleBodyRefresher @Inject constructor(
         language: SourceLanguage,
         foreground: Boolean
     ): Result<Unit> {
+        // A listing may store a relative label such as "5 hours ago". Reusing
+        // the resolved instant keeps a later body refresh from shifting it.
+        val storedPublishedRaw = article.publishedAt
+            ?.let { Instant.ofEpochMilli(it).toString() }
+            ?: article.publishedRaw
         val candidate = SourceArticleCandidate(
             url = article.url,
             title = article.title,
             excerpt = article.excerpt,
             contentHtml = null,
-            feedPublishedRaw = article.publishedRaw,
+            feedPublishedRaw = storedPublishedRaw,
             feedUpdatedRaw = null,
             imageUrl = article.imageUrl,
             feedPosition = article.feedPosition
@@ -94,7 +99,7 @@ internal class ArticleBodyRefresher @Inject constructor(
             Instant.ofEpochMilli(article.ingestedAt),
             language.timezone ?: source.timezone,
             article.feedPosition,
-            article.publishedRaw
+            storedPublishedRaw
         )
         val prepared = ArticlePipeline.prepare(
             page,

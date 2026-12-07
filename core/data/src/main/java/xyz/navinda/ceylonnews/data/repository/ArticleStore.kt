@@ -9,6 +9,8 @@ import xyz.navinda.ceylonnews.data.db.entity.ArticleSearchMapEntity
 import xyz.navinda.ceylonnews.data.db.entity.ArticleUrlEntity
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
+import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
+import xyz.navinda.ceylonnews.ingest.time.TimeStatus
 
 /** Writes article rows and keeps their aliases and search row in the same commit. */
 @Singleton
@@ -56,6 +58,25 @@ internal class ArticleStore @Inject constructor(private val database: CnDatabase
     suspend fun fillMissingImage(articleId: String, imageUrl: String, now: Long) {
         if (imageUrl.isBlank()) return
         database.articleDao().fillMissingImage(articleId, imageUrl, now)
+    }
+
+    suspend fun fillMissingTime(articleId: String, time: ResolvedTime, now: Long) {
+        val publishedAt = time.publishedAt ?: return
+        if (time.status == TimeStatus.Future) return
+        database.articleDao().fillMissingTime(
+            articleId = articleId,
+            publishedAt = publishedAt.toEpochMilli(),
+            precision = time.precision.name.lowercase(),
+            confidence = time.confidence.value,
+            source = time.source?.name?.lowercase(),
+            kind = time.kind.name.lowercase(),
+            status = time.status.name.lowercase(),
+            raw = time.raw,
+            zone = time.zone?.id,
+            updatedAt = time.updatedAt?.toEpochMilli(),
+            sortAt = time.sortAt.toEpochMilli(),
+            now = now
+        )
     }
 
     suspend fun deleteRejected(articleId: String): Int {

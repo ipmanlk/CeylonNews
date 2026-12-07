@@ -65,6 +65,39 @@ interface ArticleDao {
     )
     suspend fun fillMissingImage(articleId: String, imageUrl: String, now: Long): Int
 
+    @Query(
+        """
+        UPDATE articles SET
+          published_at = :publishedAt,
+          time_precision = :precision,
+          time_confidence = :confidence,
+          time_source = :source,
+          time_kind = :kind,
+          time_status = :status,
+          published_raw = :raw,
+          published_zone = :zone,
+          updated_at = :updatedAt,
+          sort_at = :sortAt,
+          row_updated_at = :now
+        WHERE id = :articleId
+          AND (published_at IS NULL OR time_status IN ('missing', 'low', 'dateonly'))
+        """
+    )
+    suspend fun fillMissingTime(
+        articleId: String,
+        publishedAt: Long,
+        precision: String,
+        confidence: Int,
+        source: String?,
+        kind: String,
+        status: String,
+        raw: String?,
+        zone: String?,
+        updatedAt: Long?,
+        sortAt: Long,
+        now: Long
+    ): Int
+
     /** The newest cached articles for the headlines widget. */
     @Query(
         "SELECT * FROM articles " +

@@ -37,7 +37,12 @@
                         "replacement": "",
                         "condition": "if_relative"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "[data-testid=\"card-headline\"]",
+                    "image_selector": "img[src*='ichef.bbci.co.uk']",
+                    "timestamp_selector": "[data-testid=\"card-metadata-lastupdated\"]"
+                }
             },
             "extraction": {
                 "browser": false,
@@ -88,7 +93,13 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h2",
+                    "image_selector": "img[src*='ichef.bbci.co.uk']",
+                    "timestamp_selector": "time.promo-timestamp",
+                    "timestamp_attribute": "datetime"
+                }
             },
             "extraction": {
                 "browser": false,
@@ -144,7 +155,13 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h2",
+                    "image_selector": "img[src*='ichef.bbci.co.uk']",
+                    "timestamp_selector": "time.promo-timestamp",
+                    "timestamp_attribute": "datetime"
+                }
             },
             "extraction": {
                 "browser": false,

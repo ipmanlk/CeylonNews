@@ -112,8 +112,11 @@ internal object ListingImages {
         val explicit = attribute?.let { name ->
             element.attr(name).takeIf { it.isNotBlank() && !isPlaceholder(it) }
         }
-        return (explicit ?: ImageExtractor.bestSourceUrl(element))
-            ?.takeIf { !isPlaceholder(it) }
+        val source = explicit ?: ImageExtractor.bestSourceUrl(
+            element,
+            ImageExtractor.THUMBNAIL_WIDTH
+        )
+        return source?.takeIf { !isPlaceholder(it) }
     }
 
     private fun isPlaceholder(value: String): Boolean {

@@ -291,6 +291,89 @@ class SourceIngestorTest {
     }
 
     @Test
+    fun `cards without listing dates read the article metadata once`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <a href="/news/one">One story</a>
+                    <a href="/news/two">Two story</a>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <script type="application/ld+json">
+                      {"datePublished":"2026-12-03T12:00:00Z"}
+                    </script>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <script type="application/ld+json">
+                      {"datePublished":"2026-12-03T13:00:00Z"}
+                    </script>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        try {
+            val language = language(server.url("/latest").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Html,
+                    url = server.url("/latest").toString(),
+                    linkSelectors = listOf("a")
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(2, batch.candidates.size)
+            assertEquals("2026-12-03T12:00:00Z", batch.candidates[0].pagePublishedRaw)
+            assertEquals("2026-12-03T13:00:00Z", batch.candidates[1].pagePublishedRaw)
+            assertEquals(3, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `timestamp fallback skips urls that already carry a date`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder()
+                .body("<a href='/2026/12/03/story'>A dated story</a>")
+                .build()
+        )
+        try {
+            val language = language(server.url("/latest").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Html,
+                    url = server.url("/latest").toString(),
+                    linkSelectors = listOf("a")
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(1, batch.candidates.size)
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun `thumbnail listing fills feed items that ship without an image`() = runTest {
         val server = MockWebServer()
         server.start()

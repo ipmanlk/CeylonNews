@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ingest.image
 
+import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -113,6 +114,29 @@ class ImageExtractorTest {
         assertNull(svg)
         assertNull(blocked)
         assertNull(data)
+    }
+
+    @Test
+    fun `next image wrappers are unwrapped and listing width is bounded`() {
+        val element = Jsoup.parseBodyFragment(
+            "<img srcset=\"/_next/image?url=https%3A%2F%2Fmedia.example%2Flead.jpg" +
+                "&amp;w=360&amp;q=60 360w, " +
+                "/_next/image?url=https%3A%2F%2Fmedia.example%2Flead.jpg" +
+                "&amp;w=1280&amp;q=60 1280w\">"
+        ).selectFirst("img")!!
+
+        val raw = ImageExtractor.bestSourceUrl(element, ImageExtractor.THUMBNAIL_WIDTH)
+        assertEquals(
+            "https://media.example/lead.jpg",
+            ImageExtractor.resolveImageUrl(raw.orEmpty(), "https://publisher.example/")
+        )
+        assertEquals(
+            "https://media.example/lead.jpg",
+            ImageExtractor.resolveImageUrl(
+                "/_next/image?url=https%3A%2F%2Fmedia.example%2Flead.jpg&w=1280&q=60",
+                "https://publisher.example/"
+            )
+        )
     }
 
     @Test

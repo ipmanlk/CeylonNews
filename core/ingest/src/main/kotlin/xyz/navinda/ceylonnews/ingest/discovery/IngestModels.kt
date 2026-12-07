@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.discovery
 
 import java.io.IOException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import xyz.navinda.ceylonnews.ingest.time.TimeSource
 
 data class SourceValidators(val etag: String? = null, val lastModified: String? = null)
 
@@ -13,7 +14,12 @@ data class SourceArticleCandidate(
     val feedPublishedRaw: String?,
     val feedUpdatedRaw: String?,
     val imageUrl: String?,
-    val feedPosition: Int
+    val feedPosition: Int,
+    val listingPublishedRaw: String? = null,
+    val pagePublishedRaw: String? = null,
+    val pagePublishedSource: TimeSource? = null,
+    val pageUpdatedRaw: String? = null,
+    val pageUpdatedSource: TimeSource? = null
 )
 
 data class DiscoveryBatch(

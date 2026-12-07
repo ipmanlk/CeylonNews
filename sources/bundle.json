@@ -1,7 +1,7 @@
 {
     "schema_version": 2,
-    "bundle_version": 15,
-    "published_at": "2026-12-07T16:08:01.850550662Z",
+    "bundle_version": 20,
+    "published_at": "2026-12-07T20:34:30.165424024Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -19,7 +19,9 @@
                     "head_items": 2,
                     "refresh_minutes": 60,
                     "site_host": "ada.lk",
-                    "date_formats": [],
+                    "date_formats": [
+                        "d M yyyy - HH:mm"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -37,7 +39,11 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h2",
+                            "timestamp_selector": ".ada-cd-date, .timer .count"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -126,7 +132,12 @@
                         "url": "https://www.aljazeera.com/xml/rss/all.xml",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://www.aljazeera.com/",
+                            "link_selector": "a[href*='/news/2026/']",
+                            "image_selector": "img"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -202,7 +213,12 @@
                                 "replacement": "",
                                 "condition": "if_relative"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "[data-testid=\"card-headline\"]",
+                            "image_selector": "img[src*='ichef.bbci.co.uk']",
+                            "timestamp_selector": "[data-testid=\"card-metadata-lastupdated\"]"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -260,7 +276,13 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h2",
+                            "image_selector": "img[src*='ichef.bbci.co.uk']",
+                            "timestamp_selector": "time.promo-timestamp",
+                            "timestamp_attribute": "datetime"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -319,7 +341,13 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h2",
+                            "image_selector": "img[src*='ichef.bbci.co.uk']",
+                            "timestamp_selector": "time.promo-timestamp",
+                            "timestamp_attribute": "datetime"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -371,7 +399,12 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "EEEE, d MMMM yyyy HH:mm",
+                        "d MMMM yyyy HH:mm",
+                        "EEEE, d MMMM yyyy",
+                        "d MMMM yyyy"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -389,7 +422,11 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h3.newschs",
+                            "timestamp_selector": "p.date"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -838,7 +875,12 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h2.entry-title",
+                            "timestamp_selector": "time.date.published",
+                            "timestamp_attribute": "datetime"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -929,7 +971,11 @@
                                 "replacement": "",
                                 "condition": "if_relative"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h4",
+                            "timestamp_selector": "span.ap-at"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -994,7 +1040,10 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "d MMMM yyyy h:mm a",
+                        "d MMMM yyyy"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -1013,7 +1062,11 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": ".title",
+                            "timestamp_selector": ".update-wrp-lg span:last-child"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1055,7 +1108,10 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "d MMMM yyyy h:mm a",
+                        "d MMMM yyyy"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -1074,7 +1130,11 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": ".title",
+                            "timestamp_selector": ".update-wrp-lg span:last-child"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1116,7 +1176,10 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "d MMMM yyyy h:mm a",
+                        "d MMMM yyyy"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -1135,7 +1198,11 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": ".title",
+                            "timestamp_selector": ".update-wrp-lg span:last-child"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1638,7 +1705,12 @@
                         "url": "https://www.nethnews.lk/feed/",
                         "browser": false,
                         "link_selectors": [],
-                        "url_rules": []
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://www.nethnews.lk/",
+                            "link_selector": "a[href*='/breaking-news/']",
+                            "image_selector": "img"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -1726,12 +1798,12 @@
                         "url": "https://news.lk/news/",
                         "browser": true,
                         "link_selectors": [
-                            "article.item h2 a"
+                            ".sppb-addon-article h3 a"
                         ],
                         "url_rules": [
                             {
                                 "type": "filter_prefix",
-                                "value": "/news/",
+                                "value": "/",
                                 "pattern": "",
                                 "replacement": "",
                                 "condition": "always"
@@ -1743,7 +1815,17 @@
                                 "replacement": "",
                                 "condition": "if_relative"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h3",
+                            "image_selector": ".sppb-article-img-wrap img",
+                            "timestamp_selector": ".sppb-meta-date"
+                        },
+                        "thumbnail_listing": {
+                            "url": "https://news.lk/news/",
+                            "link_selector": "article.item h2 a",
+                            "image_selector": "img"
+                        }
                     },
                     "extraction": {
                         "browser": true,
@@ -1969,7 +2051,10 @@
                                 "replacement": "",
                                 "condition": "always"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h2.posttitle"
+                        }
                     },
                     "extraction": {
                         "browser": false,
@@ -2110,7 +2195,16 @@
                                 "replacement": "",
                                 "condition": "if_relative"
                             }
-                        ]
+                        ],
+                        "item": {
+                            "title_selector": "h2",
+                            "timestamp_selector": "p.text-xs"
+                        },
+                        "thumbnail_listing": {
+                            "url": "https://www.themorning.lk/categories/news",
+                            "link_selector": "a[href*='/articles/']",
+                            "image_selector": "img"
+                        }
                     },
                     "extraction": {
                         "browser": true,

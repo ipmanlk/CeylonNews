@@ -105,7 +105,9 @@ object SourcesTool {
         val detached = "${SourceBundleSignature.SIGNATURE_ALGORITHM}\n$keyId\n$signature\n"
         output.writeText(detached, StandardCharsets.US_ASCII)
         val digest = sha256(input.readBytes())
-        val digestSignature = File(output.parentFile, "signatures/$digest.sig")
+        val signatures = File(output.parentFile, "signatures")
+        signatures.listFiles { file -> file.extension == "sig" }?.forEach(File::delete)
+        val digestSignature = File(signatures, "$digest.sig")
         digestSignature.parentFile?.mkdirs()
         digestSignature.writeText(detached, StandardCharsets.US_ASCII)
         println("Signed $input into $output with key $keyId")

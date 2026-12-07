@@ -34,6 +34,14 @@ data class ExtractedArticlePage(
 
 class ArticleExtractionException(message: String) : IllegalArgumentException(message)
 
+/** The publication metadata a timestamp-only page read keeps. */
+data class PageDateMetadata(
+    val publishedRaw: String?,
+    val publishedSource: TimeSource?,
+    val updatedRaw: String?,
+    val updatedSource: TimeSource?
+)
+
 /** Extracts metadata and an article body from one source page. */
 object ArticleExtractor {
     private const val MAX_PAGE_BYTES = 2 * 1024 * 1024
@@ -105,6 +113,19 @@ object ArticleExtractor {
         } finally {
             parsePermits.release()
         }
+    }
+
+    /** Reads only the publication metadata, for a card whose listing has no date. */
+    fun extractDateMetadata(pageHtml: String, articleUrl: String): PageDateMetadata {
+        val document = Jsoup.parse(pageHtml, articleUrl)
+        val published = metadataDate(document, "published")
+        val updated = metadataDate(document, "updated")
+        return PageDateMetadata(
+            published?.raw,
+            published?.source,
+            updated?.raw,
+            updated?.source
+        )
     }
 
     private fun body(

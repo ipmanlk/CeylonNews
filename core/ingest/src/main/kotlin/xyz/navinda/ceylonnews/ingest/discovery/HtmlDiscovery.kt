@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.ingest.discovery
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets.UTF_8
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
 import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
@@ -11,7 +12,8 @@ data class DiscoveredArticle(
     val url: String,
     val title: String?,
     val excerpt: String?,
-    val imageUrl: String?
+    val imageUrl: String?,
+    val publishedRaw: String? = null
 )
 
 /** Extracts article links and optional card metadata from a listing page. */
@@ -33,8 +35,9 @@ object HtmlDiscovery {
                 val rawUrl = anchor.attr("href")
                 if (rawUrl.isBlank()) return@forEach
                 val item = config.item
+                val card = cardRoot(matched)
                 fun findInCard(selector: String): Element? = matched.selectFirst(selector)
-                    ?: matched.parents().firstNotNullOfOrNull { it.selectFirst(selector) }
+                    ?: card.selectFirst(selector)
                 val title = item?.titleSelector?.let { query ->
                     findInCard(query)?.text()
                 }?.trim()
@@ -55,21 +58,107 @@ object HtmlDiscovery {
                 val attribute = item?.imageAttribute
                 val image = imageElement?.let { imageValue(it, attribute) }
                     ?.let { ImageExtractor.resolveImageUrl(it, pageUrl) }
-                items += RawArticle(rawUrl, title, excerpt, image)
+                val published = item?.let { itemConfig ->
+                    itemConfig.timestampSelector?.let { query ->
+                        val element = findInCard(query) ?: return@let null
+                        itemConfig.timestampAttribute?.let { name ->
+                            element.attr(name).takeIf(String::isNotBlank)
+                        } ?: element.text().trim().takeIf(String::isNotBlank)
+                    }
+                } ?: timeFromCard(card)
+                items += RawArticle(rawUrl, title, excerpt, image, published)
             }
         }
-        val seen = mutableSetOf<String>()
-        return UrlRules.applyWithSource(items, config.urlRules, RawArticle::rawUrl)
+        val canonicalItems = UrlRules.applyWithSource(items, config.urlRules, RawArticle::rawUrl)
             .mapNotNull { (source, url) ->
                 val canonical = UrlRules.canonicalize(url, pageUrl) ?: return@mapNotNull null
-                if (!seen.add(canonical)) return@mapNotNull null
-                DiscoveredArticle(
-                    canonical,
-                    source.title ?: titleFromUrl(canonical),
-                    source.excerpt,
-                    source.imageUrl
-                )
+                Triple(canonical, source, url)
             }
+        val candidateUrls = canonicalItems.map { it.first }.toSet()
+        val pageDates = pageDates(document, pageUrl, candidateUrls)
+        val merged = linkedMapOf<String, DiscoveredArticle>()
+        canonicalItems
+            .forEach { (canonical, source, _) ->
+                val published = source.publishedRaw ?: pageDates[canonical]
+                val current = merged[canonical]
+                merged[canonical] = if (current == null) {
+                    DiscoveredArticle(
+                        canonical,
+                        source.title ?: titleFromUrl(canonical),
+                        source.excerpt,
+                        source.imageUrl,
+                        published
+                    )
+                } else {
+                    current.copy(
+                        excerpt = current.excerpt ?: source.excerpt,
+                        imageUrl = current.imageUrl ?: source.imageUrl,
+                        publishedRaw = current.publishedRaw ?: published
+                    )
+                }
+            }
+        return merged.values.toList()
+    }
+
+    /**
+     * Some listings put the date on a second card for the same article, such
+     * as a "Just In" sidebar. Mapping every dated link by its canonical URL
+     * lets the main card inherit it without another request.
+     */
+    private fun pageDates(
+        document: Document,
+        pageUrl: String,
+        candidates: Set<String>
+    ): Map<String, String> {
+        if (candidates.isEmpty()) return emptyMap()
+        val result = mutableMapOf<String, String>()
+        document.select("time[datetime], [itemprop=datePublished], p, span")
+            .forEach { element ->
+                val value = element.attr("datetime").ifBlank { element.ownText() }.trim()
+                if (value.isBlank() || value.length > 48 || !DATE_TEXT.matches(value)) {
+                    return@forEach
+                }
+                val container = element.parents().take(MAX_DATE_CLIMB).firstOrNull { parent ->
+                    parent.select("a[href]").any {
+                        UrlRules.canonicalize(it.attr("href"), pageUrl) in candidates
+                    }
+                } ?: return@forEach
+                val canonical = container.select("a[href]").mapNotNull {
+                    UrlRules.canonicalize(it.attr("href"), pageUrl)
+                }.firstOrNull { it in candidates } ?: return@forEach
+                result.putIfAbsent(canonical, value)
+            }
+        return result
+    }
+
+    /**
+     * A card's machine-readable time is preferred when no selector is
+     * configured. The climb is shallow so a page-level clock is not mistaken
+     * for the article's publication time.
+     */
+    private fun timeFromCard(card: Element): String? {
+        val element = card.selectFirst("time[datetime]") ?: return null
+        return element.attr("datetime").trim().takeIf(String::isNotBlank)
+    }
+
+    /**
+     * Climbs from one matched link to the smallest ancestor that still looks
+     * like a single card. A list container has many distinct article links;
+     * stopping before it keeps a sibling card's date or image out of this one.
+     */
+    private fun cardRoot(matched: Element): Element {
+        var root = matched
+        var node = matched.parent()
+        var depth = 0
+        while (node != null && depth < MAX_CARD_CLIMB) {
+            if (node.normalName() in PAGE_TAGS) break
+            val links = node.select("a[href]").map { it.attr("href") }.distinct()
+            if (links.size > MAX_CARD_LINKS) break
+            root = node
+            node = node.parent()
+            depth++
+        }
+        return root
     }
 
     private fun titleFromUrl(url: String): String? {
@@ -88,6 +177,19 @@ object HtmlDiscovery {
         return segment?.replace(Regex("\\s+"), " ")
     }
 
+    private const val MAX_CARD_CLIMB = 6
+    private const val MAX_CARD_LINKS = 2
+    private const val MAX_DATE_CLIMB = 5
+    private val PAGE_TAGS = setOf("body", "html")
+    private val DATE_TEXT = Regex(
+        """^(?:\d{1,2}\s+[a-z]{3,9}\s+\d{4}|[a-z]{3,9}\s+\d{1,2},?\s+\d{4}|""" +
+            """\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:second|sec|minute|min|hour|hr|day|week|""" +
+            """month|year)s?\s+ago|\d{1,2}\s+(?:පැය|මිනිත්තු|තත්පර|දින|සති|මාස|වසර)\s+""" +
+            """කට\s+පෙර|\d{1,2}\s+(?:நிமிட|மணி|நாட்கள்|வாரங்கள்|மாதங்கள்|ஆண்டுகள்).*""" +
+            """முன்)$""",
+        RegexOption.IGNORE_CASE
+    )
+
     private val NON_TITLE_PATHS = setOf(
         "article",
         "breaking-news",
@@ -100,7 +202,10 @@ object HtmlDiscovery {
         val explicit = attribute?.let { name ->
             element.attr(name).takeIf { it.isNotBlank() && !isPlaceholderSource(it) }
         }
-        val source = explicit ?: ImageExtractor.bestSourceUrl(element)
+        val source = explicit ?: ImageExtractor.bestSourceUrl(
+            element,
+            ImageExtractor.THUMBNAIL_WIDTH
+        )
         return source?.takeIf { !isPlaceholderSource(it) }
     }
 
@@ -116,6 +221,7 @@ object HtmlDiscovery {
         val rawUrl: String,
         val title: String?,
         val excerpt: String?,
-        val imageUrl: String?
+        val imageUrl: String?,
+        val publishedRaw: String? = null
     )
 }

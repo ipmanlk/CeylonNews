@@ -30,7 +30,10 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": "h2.posttitle"
+                }
             },
             "extraction": {
                 "browser": false,

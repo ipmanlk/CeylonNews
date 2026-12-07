@@ -57,6 +57,56 @@ class HtmlDiscoveryTest {
     }
 
     @Test
+    fun `card timestamps come from a time element or a configured selector`() {
+        val html = """
+            <article>
+              <h2><a href="/news/one">First</a></h2>
+              <time datetime="2026-12-07T17:06:14+05:30">December 7, 2026</time>
+            </article>
+            <article>
+              <h2><a href="/news/two">Second</a></h2>
+              <span class="card-date">5 hours ago</span>
+            </article>
+        """.trimIndent()
+        val config = DiscoveryConfig(
+            type = DiscoveryType.Html,
+            url = "https://news.example/list",
+            linkSelectors = listOf("article h2 a"),
+            item = ItemConfig(
+                titleSelector = "h2",
+                timestampSelector = ".card-date"
+            )
+        )
+
+        val result = HtmlDiscovery.parse(html, config.url, config)
+
+        assertEquals(2, result.size)
+        assertEquals("2026-12-07T17:06:14+05:30", result[0].publishedRaw)
+        assertEquals("5 hours ago", result[1].publishedRaw)
+    }
+
+    @Test
+    fun `a dated sidebar card supplies the main card timestamp`() {
+        val html = """
+            <article><h2><a href="/news/one">One story</a></h2></article>
+            <div class="sidebar">
+              <a href="/news/one">One story</a>
+              <span itemprop="datePublished">Dec 07, 2026</span>
+            </div>
+        """.trimIndent()
+        val config = DiscoveryConfig(
+            type = DiscoveryType.Html,
+            url = "https://news.example/list",
+            linkSelectors = listOf("article h2 a")
+        )
+
+        val result = HtmlDiscovery.parse(html, config.url, config)
+
+        assertEquals(1, result.size)
+        assertEquals("Dec 07, 2026", result.single().publishedRaw)
+    }
+
+    @Test
     fun `lazy data source wins over a data URI placeholder`() {
         val result = HtmlDiscovery.parse(
             "<a href='/story'><img src='data:image/svg+xml;base64,AA' " +

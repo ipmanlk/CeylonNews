@@ -12,7 +12,10 @@
             "max_items": 10,
             "head_items": 2,
             "refresh_minutes": 60,
-            "date_formats": [],
+            "date_formats": [
+                "d MMMM yyyy h:mm a",
+                "d MMMM yyyy"
+            ],
             "date_style": "dmy",
             "zone_abbreviations": {},
             "discovery": {
@@ -31,7 +34,11 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": ".title",
+                    "timestamp_selector": ".update-wrp-lg span:last-child"
+                }
             },
             "extraction": {
                 "browser": false,
@@ -66,7 +73,10 @@
             "max_items": 10,
             "head_items": 2,
             "refresh_minutes": 60,
-            "date_formats": [],
+            "date_formats": [
+                "d MMMM yyyy h:mm a",
+                "d MMMM yyyy"
+            ],
             "date_style": "dmy",
             "zone_abbreviations": {},
             "discovery": {
@@ -85,7 +95,11 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": ".title",
+                    "timestamp_selector": ".update-wrp-lg span:last-child"
+                }
             },
             "extraction": {
                 "browser": false,
@@ -120,7 +134,10 @@
             "max_items": 10,
             "head_items": 2,
             "refresh_minutes": 60,
-            "date_formats": [],
+            "date_formats": [
+                "d MMMM yyyy h:mm a",
+                "d MMMM yyyy"
+            ],
             "date_style": "dmy",
             "zone_abbreviations": {},
             "discovery": {
@@ -139,7 +156,11 @@
                         "replacement": "",
                         "condition": "always"
                     }
-                ]
+                ],
+                "item": {
+                    "title_selector": ".title",
+                    "timestamp_selector": ".update-wrp-lg span:last-child"
+                }
             },
             "extraction": {
                 "browser": false,

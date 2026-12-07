@@ -45,6 +45,11 @@ class TimestampParserTest {
             Triple("2026-12-04T05:24:06+0530", "2026-12-03T23:54:06Z", TimePrecision.Instant),
             Triple("2026-12-03T20:11:57.045Z", "2026-12-03T20:11:57.045Z", TimePrecision.Instant),
             Triple(
+                "2026-12-03T00:00:00+00:00Z",
+                "2026-12-03T00:00:00Z",
+                TimePrecision.Instant
+            ),
+            Triple(
                 "2026-12-03T20:11:57.123456Z",
                 "2026-12-03T20:11:57.123456Z",
                 TimePrecision.Instant
@@ -306,6 +311,106 @@ class TimestampParserTest {
         assertEquals(TimeSource.PageJsonLd, resolved.source)
         assertEquals(TimeConfidence.High, resolved.confidence)
         assertEquals(Instant.parse("2026-12-03T11:30:00Z"), resolved.publishedAt)
+    }
+
+    @Test
+    fun `relative english labels resolve against the refresh instant`() {
+        val parsed = parser.parse(
+            "5 hours ago",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertNotNull(parsed)
+        assertEquals(Instant.parse("2026-12-04T07:00:00Z"), parsed?.instant)
+        assertEquals(TimePrecision.Minute, parsed?.precision)
+        assertEquals(TimeConfidence.Medium, parsed?.confidence)
+        assertEquals(TimeSource.ListingPublished, parsed?.source)
+
+        val minutes = parser.parse(
+            "53 mins ago",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-04T11:07:00Z"), minutes?.instant)
+    }
+
+    @Test
+    fun `relative sinhala labels resolve against the refresh instant`() {
+        val hours = parser.parse(
+            "පැය 2 කට පෙර",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-04T10:00:00Z"), hours?.instant)
+        assertEquals(TimePrecision.Minute, hours?.precision)
+
+        val minutes = parser.parse(
+            "මිනිත්තු 30 කට පෙර",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-04T11:30:00Z"), minutes?.instant)
+    }
+
+    @Test
+    fun `relative tamil labels resolve against the refresh instant`() {
+        val hours = parser.parse(
+            "2 மணி நேரத்திற்கு முன்",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-04T10:00:00Z"), hours?.instant)
+
+        val minutes = parser.parse(
+            "5 நிமிடங்களுக்கு முன்",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-04T11:55:00Z"), minutes?.instant)
+    }
+
+    @Test
+    fun `listing date formats parse day month and twelve hour clocks`() {
+        val context = TimeContext(
+            sourceZone = colombo,
+            now = Instant.parse("2026-12-08T00:00:00Z"),
+            extraFormats = listOf(
+                "d MMMM yyyy h:mm a",
+                "d MMMM yyyy",
+                "EEEE, d MMMM yyyy HH:mm"
+            )
+        )
+        val exact = parser.parse(
+            "07 December 2026 2:16 PM",
+            context,
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-07T08:46:00Z"), exact?.instant)
+        assertEquals(TimePrecision.Minute, exact?.precision)
+
+        val day = parser.parse(
+            "07 December 2026",
+            context,
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-06T18:30:00Z"), day?.instant)
+        assertEquals(TimePrecision.Day, day?.precision)
+
+        val weekday = parser.parse(
+            "Monday, 7 December 2026 05:19",
+            context,
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        assertEquals(Instant.parse("2026-12-06T23:49:00Z"), weekday?.instant)
     }
 
     @Test

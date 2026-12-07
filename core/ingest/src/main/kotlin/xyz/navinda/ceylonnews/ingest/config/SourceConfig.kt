@@ -134,7 +134,10 @@ data class ItemConfig(
     @SerialName("title_selector") val titleSelector: String? = null,
     @SerialName("excerpt_selector") val excerptSelector: String? = null,
     @SerialName("image_selector") val imageSelector: String? = null,
-    @SerialName("image_attribute") val imageAttribute: String? = null
+    @SerialName("image_attribute") val imageAttribute: String? = null,
+    /** Card text or element attribute that carries the published time. */
+    @SerialName("timestamp_selector") val timestampSelector: String? = null,
+    @SerialName("timestamp_attribute") val timestampAttribute: String? = null
 )
 
 @Serializable

@@ -186,7 +186,8 @@ object TimeResolver {
         TimeSource.PageMeta,
         TimeSource.PageTime -> 3
 
-        TimeSource.FeedPublished -> 2
+        TimeSource.FeedPublished,
+        TimeSource.ListingPublished -> 2
 
         TimeSource.FeedUpdated,
         TimeSource.PageUpdated -> 1
