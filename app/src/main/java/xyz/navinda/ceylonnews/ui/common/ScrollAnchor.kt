@@ -20,6 +20,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal data class ScrollAnchor(
     val key: String,
     val offset: Int,
+    val index: Int,
     val followingKeys: List<String> = emptyList()
 )
 
@@ -43,7 +44,9 @@ private data class RestoreProbe(
 
 private val LatchSaver = listSaver<ScrollLatch, Any>(
     save = { latch ->
-        latch.anchor?.let { listOf(it.key, it.offset) + it.followingKeys } ?: emptyList()
+        latch.anchor?.let {
+            listOf(it.key, it.offset, it.index) + it.followingKeys
+        } ?: emptyList()
     },
     restore = { saved ->
         ScrollLatch(
@@ -53,7 +56,8 @@ private val LatchSaver = listSaver<ScrollLatch, Any>(
                 ScrollAnchor(
                     saved[0] as String,
                     saved[1] as Int,
-                    saved.drop(2).map { it as String }
+                    saved[2] as Int,
+                    saved.drop(3).map { it as String }
                 )
             },
             fromRestore = true
@@ -92,12 +96,14 @@ internal fun KeyedScrollRestore(
     listState: LazyListState,
     indexOfKey: (String) -> Int,
     contentSettled: () -> Boolean,
-    followingKeysOf: (String) -> List<String> = { emptyList() }
+    followingKeysOf: (String) -> List<String> = { emptyList() },
+    missingRowIndex: suspend (String) -> Int? = { null }
 ) {
     val latch = rememberSaveable(stateSaver = LatchSaver) { mutableStateOf(ScrollLatch(null)) }
     val lookup by rememberUpdatedState(indexOfKey)
     val settled by rememberUpdatedState(contentSettled)
     val following by rememberUpdatedState(followingKeysOf)
+    val resolveMissing by rememberUpdatedState(missingRowIndex)
     // The composition watches only the restore flag. Writing a new anchor
     // during a scroll therefore updates saved state without recomposing the
     // screen on every offset change.
@@ -121,6 +127,26 @@ internal fun KeyedScrollRestore(
         val padding = listState.layoutInfo.beforeContentPadding
         val adjusted = if (index == 0 && offset == 0) 0 else offset + padding
         listState.scrollToItem(index, adjusted)
+    }
+
+    /**
+     * A paging refresh can drop the anchored row from the loaded window before
+     * its page arrives. The placeholder rows keep the absolute index valid, so
+     * the reader can be returned to the same slot and let paging reload it.
+     */
+    suspend fun restoreIndexFallback(saved: ScrollAnchor) {
+        val total = listState.layoutInfo.totalItemsCount
+        val resolved = resolveMissing(saved.key)
+        val target = resolved?.takeIf { it in 0 until total }
+            ?: saved.index.takeIf { it in 0 until total }
+        if (target != null) {
+            scrollToRow(target, saved.offset)
+            restoredIndex = target
+            latch.value = ScrollLatch(null)
+        } else {
+            latch.value = ScrollLatch(null)
+            restoredIndex = null
+        }
     }
 
     // Records the anchor while the list is interactive. While a restore is
@@ -149,36 +175,41 @@ internal fun KeyedScrollRestore(
                 wasScrolling = sample.scrolling
                 return@collect
             }
+            if (sample.key.startsWith("placeholder-")) {
+                wasScrolling = sample.scrolling
+                return@collect
+            }
             val saved = latch.value.anchor
             val applied = restoredIndex
             val userScrolling = sample.scrolling || wasScrolling
-            if (!userScrolling && saved != null && applied != null) {
-                val index = lookup(saved.key)
-                val ready = settled()
-                if (ready && index >= 0 && index != applied) {
-                    restoredIndex = index
-                    scrollToRow(index, saved.offset)
-                } else if (ready && index < 0) {
-                    latch.value = ScrollLatch(null)
-                    restoredIndex = null
+            if (!userScrolling && saved != null) {
+                if (applied != null) {
+                    val index = lookup(saved.key)
+                    val ready = settled()
+                    if (ready && index >= 0 && index != applied) {
+                        restoredIndex = index
+                        scrollToRow(index, saved.offset)
+                    } else if (ready && index < 0) {
+                        restoreIndexFallback(saved)
+                    }
                 }
                 wasScrolling = sample.scrolling
                 return@collect
             }
             val moved = saved == null ||
                 saved.key != sample.key ||
-                abs(saved.offset - sample.offset) >= ANCHOR_WRITE_DISTANCE ||
-                !sample.scrolling
+                abs(saved.offset - sample.offset) >= ANCHOR_WRITE_DISTANCE
             if (!moved) {
                 wasScrolling = sample.scrolling
                 return@collect
             }
             val nextKeys = following(sample.key) +
                 listState.layoutInfo.visibleItemsInfo.drop(1).map { it.key.toString() }
+            val firstIndex = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.index ?: 0
             latch.value = ScrollLatch(
-                ScrollAnchor(sample.key, sample.offset, nextKeys.distinct().take(8))
+                ScrollAnchor(sample.key, sample.offset, firstIndex, nextKeys.distinct().take(8))
             )
-            restoredIndex = null
+            restoredIndex = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.index
             wasScrolling = sample.scrolling
         }
     }
@@ -217,12 +248,11 @@ internal fun KeyedScrollRestore(
                         lookup(key).takeIf { it >= 0 }
                     }
                     if (next == null) {
-                        latch.value = ScrollLatch(null)
-                        restoredIndex = null
+                        restoreIndexFallback(saved)
                     } else {
                         listState.scrollToItem(next)
                         restoredIndex = next
-                        latch.value = ScrollLatch(ScrollAnchor(saved.key, 0, saved.followingKeys))
+                        latch.value = ScrollLatch(saved.copy(offset = 0, index = next))
                     }
                 }
             }

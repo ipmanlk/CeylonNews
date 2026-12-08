@@ -59,6 +59,32 @@ interface ArticleDao {
     @Query("SELECT * FROM articles WHERE id = :id")
     suspend fun byId(id: String): ArticleEntity?
 
+    /** Rows ahead of [articleId] in the same order the feed pages use. */
+    @Query(
+        """
+        SELECT COUNT(*) FROM articles a
+        WHERE a.language = :language
+          AND (:allSources = 1 OR a.source_id IN (:sourceIds))
+          AND (:hideRead = 0 OR NOT EXISTS(
+              SELECT 1 FROM read_history h WHERE h.article_id = a.id))
+          AND a.state != 'rejected'
+          AND (
+              a.sort_at > (SELECT sort_at FROM articles WHERE id = :articleId)
+              OR (
+                  a.sort_at = (SELECT sort_at FROM articles WHERE id = :articleId)
+                  AND a.id > (SELECT id FROM articles WHERE id = :articleId)
+              )
+          )
+        """
+    )
+    suspend fun feedPosition(
+        language: String,
+        sourceIds: List<String>,
+        allSources: Int,
+        hideRead: Int,
+        articleId: String
+    ): Int
+
     @Query(
         "UPDATE articles SET image_url = :imageUrl, row_updated_at = :now " +
             "WHERE id = :articleId AND image_url IS NULL"

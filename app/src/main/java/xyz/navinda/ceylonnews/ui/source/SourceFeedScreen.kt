@@ -48,10 +48,12 @@ import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeaturedCarousel
 import xyz.navinda.ceylonnews.ui.common.feed.FeedCard
 import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
+import xyz.navinda.ceylonnews.ui.common.feed.FeedPlaceholderCard
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.HomeError
 import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
+import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
@@ -101,7 +103,8 @@ fun SourceFeedRoute(
             onOpenSource = onOpenSource,
             onRefresh = viewModel::refreshSource,
             onLoadOlder = viewModel::loadOlder
-        )
+        ),
+        resolvePosition = viewModel::positionOf
     )
     CardMenuDialog(menu = viewModel.menu)
 }
@@ -111,20 +114,24 @@ fun SourceFeedScreen(
     state: SourceFeedUiState,
     items: LazyPagingItems<FeedItem>,
     actions: SourceFeedActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    resolvePosition: suspend (String) -> Int? = { null }
 ) {
     val now = remember { System.currentTimeMillis() }
     // Held with a plain remember: the keyed scroll restore below owns
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
     val listState = remember { LazyListState() }
-    val feedItems = items.itemSnapshotList.items
+    val feedItems = remember(items.itemSnapshotList, items.itemCount) {
+        List(items.itemCount) { index -> items.peek(index) }
+    }
     val showEmpty = feedItems.isEmpty() && items.loadState.refresh !is LoadState.Loading
     val rows = remember(feedItems, showEmpty) {
         sourceFeedRows(items = feedItems, showEmpty = showEmpty)
     }
     val rowKeys = remember(rows) { rows.map(FeedRow::key) }
     val rowIndex = remember(rowKeys) { rowKeys.withIndex().associate { it.value to it.index } }
+    val rowForSnapshot = remember(rows) { snapshotRows(rows) }
     var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     KeyedScrollRestore(
         listState = listState,
@@ -132,7 +139,7 @@ fun SourceFeedScreen(
         contentSettled = {
             items.loadState.refresh is LoadState.NotLoading &&
                 items.itemCount > 0 &&
-                feedItems.size == items.itemCount &&
+                items.loadState.append !is LoadState.Loading &&
                 listState.layoutInfo.totalItemsCount == rowKeys.size
         },
         followingKeysOf = { key ->
@@ -142,6 +149,9 @@ fun SourceFeedScreen(
             } else {
                 rowKeys.subList(index + 1, minOf(index + 9, rowKeys.size)).toList()
             }
+        },
+        missingRowIndex = { id ->
+            resolvePosition(id)?.let { rowForSnapshot[it] }
         }
     )
     val platform = LocalPlatformActions.current
@@ -316,6 +326,25 @@ private fun SourceFeedList(
                             onOpenSource = actions.onOpenSource
                         )
                     }
+                }
+
+                is FeedRow.Placeholder -> item(
+                    key = row.key,
+                    contentType = if (row.featured) "featured" else "compact"
+                ) {
+                    items.at(row.snapshotIndex)?.let { item ->
+                        FeedCard(
+                            index = row.snapshotIndex,
+                            item = item,
+                            now = now,
+                            onClick = { actions.onOpenArticle(item.article.id) },
+                            readLabel = readLabel,
+                            actionsLabel = actionsLabel,
+                            onLongPress = { onOpenMenu(item) },
+                            sourceClickLabel = sourceClickLabel,
+                            onOpenSource = actions.onOpenSource
+                        )
+                    } ?: FeedPlaceholderCard(featured = row.featured)
                 }
 
                 FeedRow.Footer -> item(key = row.key, contentType = "footer") {

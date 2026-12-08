@@ -206,6 +206,16 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** The feed position of a story after rows were inserted around it. */
+    suspend fun positionOf(articleId: String): Int? = runCatching {
+        feedRepository.positionOf(
+            language = language.value,
+            sourceIds = selected.value,
+            hideRead = settings.current().hideRead,
+            articleId = articleId
+        )
+    }.getOrNull()
+
     /** Loads one older page for the current selection. */
     fun loadOlder() {
         if (archiveLoading.value) return

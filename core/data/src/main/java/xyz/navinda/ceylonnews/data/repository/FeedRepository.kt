@@ -18,6 +18,20 @@ class FeedRepository @Inject constructor(private val database: CnDatabase) {
         const val PREFETCH_DISTANCE = 10
     }
 
+    /** The absolute paging position of [articleId] under the same feed filters. */
+    suspend fun positionOf(
+        language: Language,
+        sourceIds: Set<String>?,
+        hideRead: Boolean,
+        articleId: String
+    ): Int = database.articleDao().feedPosition(
+        language = language.code,
+        sourceIds = sourceIds?.toList() ?: emptyList(),
+        allSources = if (sourceIds == null) 1 else 0,
+        hideRead = if (hideRead) 1 else 0,
+        articleId = articleId
+    )
+
     fun pagingData(
         language: Language,
         sourceIds: Set<String>?,
@@ -30,7 +44,10 @@ class FeedRepository @Inject constructor(private val database: CnDatabase) {
             // The reader then scrolls through a stable list instead of meeting
             // a page boundary while the first screens are still settling.
             initialLoadSize = PAGE_SIZE * 2,
-            enablePlaceholders = false
+            // Placeholders keep the absolute feed position valid while an
+            // archive insert refreshes the pager; without them a deep reader
+            // clamps to the first loaded page and loses their place.
+            enablePlaceholders = true
         )
         return Pager(config) {
             database.articleDao().feedPaging(

@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.FeedItem
@@ -20,6 +21,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.NoSourcesSelected
 import xyz.navinda.ceylonnews.ui.common.feed.SourcePillsRow
 import xyz.navinda.ceylonnews.ui.common.feed.cardRecipe
 import xyz.navinda.ceylonnews.ui.common.feed.homeFeedRows
+import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
 import xyz.navinda.ceylonnews.ui.common.feed.splitFeedItems
 
@@ -33,6 +35,22 @@ class FeedSectionsTest {
         assertEquals(listOf("5", "6", "7", "8"), sections.featured.ids())
         assertEquals(8, sections.moreStart)
         assertEquals(2, sections.moreCount)
+    }
+
+    @Test
+    fun `paging placeholders keep their slots in the row list`() {
+        val loaded = items(6)
+        val mixed = loaded + listOf<FeedItem?>(null, null)
+        val rows = homeFeedRows(
+            items = mixed,
+            resume = null,
+            showAllRead = false,
+            includeCarousel = true
+        )
+
+        assertTrue(rows.any { it is FeedRow.Placeholder })
+        assertEquals(1, snapshotRows(rows)[0])
+        assertTrue(snapshotRows(rows).containsKey(6))
     }
 
     @Test
@@ -65,5 +83,5 @@ class FeedSectionsTest {
         )
     }
 
-    private fun List<FeedItem>.ids() = map { it.article.id }
+    private fun List<FeedItem?>.ids() = map { it?.article?.id }
 }

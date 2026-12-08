@@ -1,5 +1,8 @@
 package xyz.navinda.ceylonnews.ui.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -113,6 +116,28 @@ class HomeFooterTest {
             )
         }
 
+        composeRule.waitForIdle()
+
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun `an auto load does not repeat while the footer stays visible`() {
+        var calls = 0
+        var count by mutableIntStateOf(12)
+        composeRule.setContent {
+            HomeFooter(
+                loadState = ended(),
+                itemCount = count,
+                onRetry = {},
+                onLoadOlder = { calls++ },
+                autoLoadOlder = true
+            )
+        }
+        composeRule.waitForIdle()
+        assertEquals(1, calls)
+
+        count = 18
         composeRule.waitForIdle()
 
         assertEquals(1, calls)

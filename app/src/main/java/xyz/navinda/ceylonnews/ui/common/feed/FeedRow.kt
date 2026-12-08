@@ -42,6 +42,11 @@ internal sealed interface FeedRow {
         override val key: String = articleId
     }
 
+    /** A card slot the pager has counted but not loaded yet. */
+    data class Placeholder(val snapshotIndex: Int, val featured: Boolean) : FeedRow {
+        override val key: String = "placeholder-$snapshotIndex"
+    }
+
     /** The section title above the compact band. */
     data class MoreStories(val visible: Boolean) : FeedRow {
         override val key: String = "more-stories"
@@ -58,7 +63,7 @@ internal sealed interface FeedRow {
  * the more-stories title, the compact band and the footer.
  */
 internal fun homeFeedRows(
-    items: List<FeedItem>,
+    items: List<FeedItem?>,
     resume: ResumeEntry?,
     showAllRead: Boolean,
     includeCarousel: Boolean
@@ -76,7 +81,7 @@ internal fun homeFeedRows(
 }
 
 /** The source feed list: the empty state, the featured band and the footer. */
-internal fun sourceFeedRows(items: List<FeedItem>, showEmpty: Boolean): List<FeedRow> {
+internal fun sourceFeedRows(items: List<FeedItem?>, showEmpty: Boolean): List<FeedRow> {
     val sections = splitFeedItems(items, includeCarousel = true)
     val rows = mutableListOf<FeedRow>()
     if (showEmpty) rows += FeedRow.Empty
@@ -85,7 +90,7 @@ internal fun sourceFeedRows(items: List<FeedItem>, showEmpty: Boolean): List<Fee
 }
 
 private fun storyRows(
-    items: List<FeedItem>,
+    items: List<FeedItem?>,
     sections: FeedSections,
     withMoreStoriesTitle: Boolean
 ): List<FeedRow> {
@@ -93,15 +98,33 @@ private fun storyRows(
     if (sections.carousel.isNotEmpty()) rows += FeedRow.Carousel(sections.carousel)
     repeat(sections.featured.size) { i ->
         val index = sections.featuredStart + i
-        rows += FeedRow.Story(items[index].article.id, index, featured = true)
+        rows += items[index].toStoryRow(index, featured = true)
     }
     if (withMoreStoriesTitle) {
         rows += FeedRow.MoreStories(visible = sections.moreCount > 0)
     }
     repeat(sections.moreCount) { i ->
         val index = sections.moreStart + i
-        rows += FeedRow.Story(items[index].article.id, index, featured = false)
+        rows += items[index].toStoryRow(index, featured = false)
     }
     rows += FeedRow.Footer
     return rows
+}
+
+private fun FeedItem?.toStoryRow(index: Int, featured: Boolean): FeedRow = this?.let {
+    FeedRow.Story(it.article.id, index, featured)
+} ?: FeedRow.Placeholder(index, featured)
+
+/** Maps a paging snapshot index to its composed row index. */
+internal fun snapshotRows(rows: List<FeedRow>): Map<Int, Int> {
+    val result = mutableMapOf<Int, Int>()
+    rows.forEachIndexed { rowIndex, row ->
+        when (row) {
+            is FeedRow.Story -> result[row.snapshotIndex] = rowIndex
+            is FeedRow.Placeholder -> result[row.snapshotIndex] = rowIndex
+            is FeedRow.Carousel -> row.stories.indices.forEach { result[it] = rowIndex }
+            else -> Unit
+        }
+    }
+    return result
 }

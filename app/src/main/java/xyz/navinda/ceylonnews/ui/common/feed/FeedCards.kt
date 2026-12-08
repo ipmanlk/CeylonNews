@@ -349,3 +349,31 @@ private fun HomeStandardSkeleton() {
         }
     }
 }
+
+/** Keeps the pager's row height while a card's page is still loading. */
+@Composable
+internal fun FeedPlaceholderCard(featured: Boolean) {
+    if (featured) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CnSpacing.containerPadding)
+        ) {
+            CnSkeletonBox(
+                modifier = Modifier.fillMaxWidth().height(280.dp),
+                shape = CnShape.xl
+            )
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = CnSpacing.containerPadding,
+                    vertical = CnSpacing.md
+                )
+        ) {
+            HomeStandardSkeleton()
+        }
+    }
+}

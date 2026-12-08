@@ -269,6 +269,22 @@ class ArticleDaoTest {
     }
 
     @Test
+    fun `feed position counts rows ahead under the same filters`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "old", ingestedAt = 1_000),
+                article(id = "middle", ingestedAt = 2_000),
+                article(id = "new", ingestedAt = 3_000)
+            )
+        )
+
+        assertEquals(0, dao.feedPosition("en", emptyList(), 1, 0, "new"))
+        assertEquals(1, dao.feedPosition("en", emptyList(), 1, 0, "middle"))
+        assertEquals(2, dao.feedPosition("en", emptyList(), 1, 0, "old"))
+        assertEquals(0, dao.feedPosition("en", listOf("other"), 0, 0, "middle"))
+    }
+
+    @Test
     fun `feed paging carries the lightweight estimate without the cached body`() = runTest {
         dao.upsertAll(listOf(article(id = "1", ingestedAt = 1_000, wordCount = 240)))
         database.articleContentDao().upsert(

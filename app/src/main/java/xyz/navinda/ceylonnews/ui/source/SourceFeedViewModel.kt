@@ -85,6 +85,16 @@ class SourceFeedViewModel @Inject constructor(
         sourceId.value = id
     }
 
+    /** The feed position of a story after rows were inserted around it. */
+    suspend fun positionOf(articleId: String): Int? = runCatching {
+        feedRepository.positionOf(
+            language = language.value,
+            sourceIds = setOf(sourceId.value),
+            hideRead = false,
+            articleId = articleId
+        )
+    }.getOrNull()
+
     /** Loads one older page for this source. */
     fun loadOlder() {
         val id = sourceId.value
