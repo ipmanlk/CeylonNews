@@ -20,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
@@ -35,10 +36,12 @@ class NewStoryNotifierTest {
     private lateinit var settingsFile: File
     private lateinit var settings: SettingsRepository
     private lateinit var notifier: NewStoryNotifier
+    private var startedActivity: ActivityController<Activity>? = null
 
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Application>()
+        AppForegroundTracker.install(context)
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         database = Room.inMemoryDatabaseBuilder(context, CnDatabase::class.java)
             .setDriver(BundledSQLiteDriver())
@@ -47,17 +50,23 @@ class NewStoryNotifierTest {
         settings = SettingsRepository(
             PreferenceDataStoreFactory.create(produceFile = { settingsFile })
         )
-        notifier = NewStoryNotifier(
-            context = context,
-            feedRepository = FeedRepository(database),
-            settings = settings,
-            foreground = AppForegroundTracker(context),
-            clock = Clock { NOW }
-        )
+        notifier = createNotifier()
     }
+
+    private fun createNotifier() = NewStoryNotifier(
+        context = ApplicationProvider.getApplicationContext(),
+        feedRepository = FeedRepository(database),
+        settings = settings,
+        foreground = AppForegroundTracker(),
+        clock = Clock { NOW }
+    )
 
     @After
     fun tearDown() {
+        startedActivity?.let { activity ->
+            activity.pause().stop().destroy()
+            startedActivity = null
+        }
         database.close()
         settingsFile.delete()
     }
@@ -134,7 +143,7 @@ class NewStoryNotifierTest {
     @Test
     fun `a visible app advances the cursor without posting`() = runTest {
         notifier.ensureChannel()
-        val activity = Robolectric.buildActivity(Activity::class.java).setup()
+        startActivity()
         database.articleDao().upsertAll(listOf(article("one", NOW - 500)))
         settings.setNewStoryAlerts(true, NOW - 1_000)
 
@@ -143,7 +152,21 @@ class NewStoryNotifierTest {
         assertEquals(0, activeNotifications())
         assertEquals(NOW, settings.current().notificationCursorAt)
         assertEquals(0L, settings.current().lastAlertAt)
-        activity.pause().stop().destroy()
+    }
+
+    @Test
+    fun `a tracker created after the activity starts still stays quiet`() = runTest {
+        startActivity()
+        notifier = createNotifier()
+        notifier.ensureChannel()
+        database.articleDao().upsertAll(listOf(article("one", NOW - 500)))
+        settings.setNewStoryAlerts(true, NOW - 1_000)
+
+        notifier.notifyIfEnabled("en")
+
+        assertEquals(0, activeNotifications())
+        assertEquals(NOW, settings.current().notificationCursorAt)
+        assertEquals(0L, settings.current().lastAlertAt)
     }
 
     @Test
@@ -176,6 +199,9 @@ class NewStoryNotifierTest {
 
         assertEquals(NOW - 500, settings.current().notificationCursorAt)
     }
+
+    private fun startActivity(): ActivityController<Activity> =
+        Robolectric.buildActivity(Activity::class.java).setup().also { startedActivity = it }
 
     private fun channel() = ApplicationProvider.getApplicationContext<Application>()
         .getSystemService(NotificationManager::class.java)

@@ -20,6 +20,7 @@ import okhttp3.OkHttp
 import okio.Path.Companion.toOkioPath
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
+import xyz.navinda.ceylonnews.platform.AppForegroundTracker
 import xyz.navinda.ceylonnews.platform.CoilImageCache
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
@@ -35,6 +36,9 @@ class CeylonNewsApp :
     Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
+        // Registered before any Activity can start, so a tracker created later
+        // still sees the visible screen.
+        AppForegroundTracker.install(this)
         OkHttp.initialize(this)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val settings = EntryPointAccessors.fromApplication(
