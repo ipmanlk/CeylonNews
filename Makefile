@@ -9,7 +9,7 @@ SOURCES_LIVE_ARGS ?= --all --limit 10
 help:
 	@echo "Ceylon News - Available Commands"
 	@echo "  make sources-validate     - Validate the bundled source catalog"
-	@echo "  make sources-bundle      - Build the deterministic source bundle"
+	@echo "  make sources-bundle      - Sign the source bundle without a version bump by default"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
 	@echo "  make android-build       - Build the Android debug APK"
 	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"

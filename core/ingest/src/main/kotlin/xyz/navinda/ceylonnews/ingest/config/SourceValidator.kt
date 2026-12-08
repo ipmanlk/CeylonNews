@@ -15,7 +15,7 @@ import org.jsoup.select.QueryParser
 object SourceValidator {
     private val kebabCase = Regex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
     private val duration = Regex("^\\d+(ms|s|m|h)$")
-    private val languages = setOf("en", "si", "ta")
+    val supportedLanguageCodes = setOf("en", "si", "ta")
     private val keyId = Regex("^[A-Za-z0-9._-]{1,64}$")
     private val bareHost = Regex(
         "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
@@ -24,8 +24,8 @@ object SourceValidator {
 
     fun validate(bundle: SourceBundle): List<String> {
         val errors = mutableListOf<String>()
-        if (bundle.schemaVersion != 2) {
-            errors += "schema_version must be 2, got ${bundle.schemaVersion}"
+        if (bundle.schemaVersion != 1) {
+            errors += "schema_version must be 1, got ${bundle.schemaVersion}"
         }
         if (bundle.bundleVersion < 1) {
             errors += "bundle_version must be positive"
@@ -71,7 +71,7 @@ object SourceValidator {
             val seenLanguages = mutableSetOf<String>()
             source.languages.forEachIndexed { languageIndex, language ->
                 val languagePrefix = "$prefix.languages[$languageIndex]"
-                if (language.language !in languages) {
+                if (language.language !in supportedLanguageCodes) {
                     errors += "$languagePrefix.language must be one of en, si, ta"
                 }
                 if (!seenLanguages.add(language.language)) {
@@ -305,8 +305,11 @@ object SourceValidator {
             if (rule.type == ValidationRuleType.MinLength ||
                 rule.type == ValidationRuleType.MaxLength
             ) {
-                if (rule.value.toIntOrNull() == null) {
+                val value = rule.value.toIntOrNull()
+                if (value == null) {
                     errors += "$rulePrefix.value must be an integer for ${rule.type}"
+                } else if (value < 0) {
+                    errors += "$rulePrefix.value must be non-negative for ${rule.type}"
                 }
             }
         }

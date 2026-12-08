@@ -21,7 +21,7 @@ webkit = "1.18.0"
 jsoup = "1.24.1"
 readability4j = "1.0.8"
 rssparser = "6.2.0"
-slf4j = "1.7.36"
+slf4j = "2.0.17"
 kotlinxSerialization = "1.11.0"
 kotlinxCoroutines = "1.11.0"
 coil = "3.6.2"
@@ -30,6 +30,7 @@ youtubePlayer = "13.0.0"
 haze = "1.7.3"
 okio = "3.18.1"
 bouncycastle = "1.85"
+jsonSchemaValidator = "2.0.4"
 spotless = "8.10.2"
 robolectric = "4.17"
 junit = "4.13.2"
@@ -83,6 +84,7 @@ jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 readability4j = { group = "net.dankito.readability4j", name = "readability4j", version.ref = "readability4j" }
 rssparser-jvm = { group = "com.prof18.rssparser", name = "rssparser-jvm", version.ref = "rssparser" }
 slf4j-nop = { group = "org.slf4j", name = "slf4j-nop", version.ref = "slf4j" }
+json-schema-validator = { group = "com.networknt", name = "json-schema-validator", version.ref = "jsonSchemaValidator" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }

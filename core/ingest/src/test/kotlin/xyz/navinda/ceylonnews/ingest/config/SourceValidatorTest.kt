@@ -13,12 +13,12 @@ class SourceValidatorTest {
 
     @Test
     fun `schema version and duplicate ids are rejected`() {
-        val wrongSchema = validBundle().replace("\"schema_version\": 2", "\"schema_version\": 3")
+        val wrongSchema = validBundle().replace("\"schema_version\": 1", "\"schema_version\": 2")
         assertTrue(errors(wrongSchema).any { it.contains("schema_version") })
 
         val duplicate = """
             {
-              "schema_version": 2,
+              "schema_version": 1,
               "bundle_version": 1,
               "sources": [
                 {
@@ -203,6 +203,12 @@ class SourceValidatorTest {
         )
         assertTrue(errors(badLength).any { it.contains("min_length") || it.contains("integer") })
 
+        val negativeLength = validBundle().replace(
+            "\"require\": []",
+            "\"require\": [{\"field\": \"body\", \"type\": \"min_length\", \"value\": \"-5\"}]"
+        )
+        assertTrue(errors(negativeLength).any { it.contains("non-negative") })
+
         val badDelay = validBundle().replace(
             "\"robots\": {\"disabled\": false}",
             "\"robots\": {\"disabled\": false, \"crawl_delay\": \"soon\"}"
@@ -286,7 +292,7 @@ class SourceValidatorTest {
 
     private fun validBundle(): String = """
         {
-          "schema_version": 2,
+          "schema_version": 1,
           "bundle_version": 1,
           "sources": [
             {

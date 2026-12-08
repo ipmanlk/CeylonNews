@@ -25,5 +25,6 @@ internal object SourceBundleModule {
 
     @Provides
     @javax.inject.Named("source_bundle_base_url")
-    fun provideSourceBundleBaseUrl(): String = "https://sources.ceylonnews.app"
+    fun provideSourceBundleBaseUrl(): String =
+        "https://ceylon-news.navinda.me/source-catalog/v1"
 }

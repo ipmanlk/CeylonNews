@@ -65,7 +65,7 @@ class SourcesToolSigningTest {
 
     private fun payload(keyId: String) = """
         {
-          "schema_version": 2,
+          "schema_version": 1,
           "bundle_version": 7,
           "published_at": "2000-01-01T00:00:00Z",
           "key_id": "$keyId",

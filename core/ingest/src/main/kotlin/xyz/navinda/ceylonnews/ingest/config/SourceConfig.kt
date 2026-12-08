@@ -3,14 +3,10 @@ package xyz.navinda.ceylonnews.ingest.config
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
- * The source bundle the app reads. It is generated from the source files by the
- * build task, so every entry is already expanded and validated. The app never
- * sees the authoring-only `shared` blocks.
- */
+/** The validated source catalog distributed to the app. */
 @Serializable
 data class SourceBundle(
-    @SerialName("schema_version") val schemaVersion: Int = 2,
+    @SerialName("schema_version") val schemaVersion: Int = 1,
     @SerialName("bundle_version") val bundleVersion: Long = 1,
     @SerialName("published_at") val publishedAt: String = "2000-01-01T00:00:00Z",
     @SerialName("key_id") val keyId: String = SourceBundleSignature.PRODUCTION_KEY_ID,

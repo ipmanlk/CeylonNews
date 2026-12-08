@@ -1,4 +1,5 @@
 {
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "mawrata",
     "name": "Mawrata",
     "revision": 2,

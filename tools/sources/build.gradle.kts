@@ -13,6 +13,9 @@ application {
 dependencies {
     implementation(project(":core:ingest"))
     implementation(libs.bcprov)
+    implementation(libs.json.schema.validator) {
+        exclude(group = "com.fasterxml.jackson.dataformat", module = "jackson-dataformat-yaml")
+    }
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
@@ -22,6 +25,10 @@ tasks.test {
     systemProperty(
         "sourceBundlePath",
         rootProject.projectDir.resolve("sources/bundle.json").absolutePath
+    )
+    systemProperty(
+        "sourceSchemaPath",
+        rootProject.projectDir.resolve("sources/schema/source-catalog-v1.schema.json").absolutePath
     )
 }
 
@@ -69,16 +76,30 @@ val currentSourceBundleVersion = bundledBundle.takeIf(File::isFile)
     ?.toLongOrNull()
     ?: 0L
 val sourceBundleVersion = System.getenv("SOURCE_BUNDLE_VERSION")?.toLong()
-    ?: (currentSourceBundleVersion + 1L)
-if (sourceBundleVersion <= currentSourceBundleVersion) {
-    throw GradleException("SOURCE_BUNDLE_VERSION must exceed $currentSourceBundleVersion")
+    ?: currentSourceBundleVersion.coerceAtLeast(1L)
+if (sourceBundleVersion < currentSourceBundleVersion) {
+    throw GradleException(
+        "SOURCE_BUNDLE_VERSION must not be lower than $currentSourceBundleVersion"
+    )
 }
+val currentSourcePublishedAt = bundledBundle.takeIf(File::isFile)
+    ?.readText()
+    ?.let {
+        Regex("\\\"published_at\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+            .find(it)
+            ?.groupValues
+            ?.get(1)
+    }
 val sourcePublishedAt = System.getenv("SOURCE_BUNDLE_PUBLISHED_AT")
-    ?: Instant.now().toString()
+    ?: if (sourceBundleVersion > currentSourceBundleVersion) {
+        Instant.now().toString()
+    } else {
+        currentSourcePublishedAt ?: Instant.now().toString()
+    }
 
 val buildBundle = tasks.register<JavaExec>("buildBundle") {
     group = "source configuration"
-    description = "Builds the deterministic bundled source configuration."
+    description = "Builds the bundled source configuration without bumping its version by default."
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)
@@ -162,7 +183,8 @@ val cleanPublishedSignatures = tasks.register<Delete>("cleanPublishedSignatures"
 
 tasks.register<Copy>("publishBundle") {
     group = "source configuration"
-    description = "Rebuilds and signs the checked-in fallback source catalog."
+    description =
+        "Rebuilds and signs the checked-in fallback source catalog at its current version by default."
     dependsOn(signBundle, cleanPublishedSignatures)
     from(builtBundle)
     from(builtSignature)

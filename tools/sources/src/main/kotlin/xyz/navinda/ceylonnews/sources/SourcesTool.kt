@@ -62,7 +62,8 @@ object SourcesTool {
     }
 
     private fun validate(directory: File) {
-        val bundle = readBundle(directory)
+        val schema = SourceCatalogSchema(directory)
+        val bundle = readBundle(directory, schema)
         val languages = bundle.sources.sumOf { it.languages.size }
         println("Valid: ${bundle.sources.size} sources, $languages language pipelines")
     }
@@ -74,15 +75,21 @@ object SourcesTool {
         keyId: String,
         publishedAt: String
     ) {
-        val sourceBundle = readBundle(directory).copy(
+        val schema = SourceCatalogSchema(directory)
+        val sourceBundle = readBundle(directory, schema).copy(
             bundleVersion = version,
             publishedAt = publishedAt,
             keyId = keyId
         )
         val errors = SourceValidator.validate(sourceBundle)
         require(errors.isEmpty()) { errors.joinToString("\n") }
+        val payload = json.encodeToString(SourceBundle.serializer(), sourceBundle) + "\n"
+        schema.validateBundle(
+            payload.toByteArray(StandardCharsets.UTF_8),
+            "Generated bundle $output"
+        )
         output.parentFile?.mkdirs()
-        output.writeText(json.encodeToString(SourceBundle.serializer(), sourceBundle) + "\n")
+        output.writeText(payload)
         println("Built ${sourceBundle.sources.size} sources into $output")
     }
 
@@ -114,19 +121,21 @@ object SourcesTool {
     }
 
     private fun verify(directory: File, bundleFile: File, signatureFile: File) {
-        val curated = readBundle(directory)
+        val schema = SourceCatalogSchema(directory)
+        val curated = readBundle(directory, schema)
+        val bundleBytes = bundleFile.readBytes()
+        val signatureBytes = signatureFile.readBytes()
         val bundle = SourceBundleSignature(SourceBundleSignature.productionKeys).verify(
-            bundleFile.readBytes(),
-            signatureFile.readBytes()
+            bundleBytes,
+            signatureBytes
         )
+        schema.validateBundle(bundleBytes, bundleFile.path)
         val digestSignature = File(
             bundleFile.parentFile,
-            "signatures/${sha256(bundleFile.readBytes())}.sig"
+            "signatures/${sha256(bundleBytes)}.sig"
         )
         require(
-            digestSignature.isFile && digestSignature.readBytes().contentEquals(
-                signatureFile.readBytes()
-            )
+            digestSignature.isFile && digestSignature.readBytes().contentEquals(signatureBytes)
         ) { "Missing or mismatched content-addressed signature: $digestSignature" }
         require(bundle.sources == curated.sources) {
             "Signed bundle is stale; run make sources-bundle after changing source JSON"
@@ -140,7 +149,7 @@ object SourcesTool {
         .digest(bytes)
         .joinToString("") { "%02x".format(it) }
 
-    private fun readBundle(directory: File): SourceBundle {
+    private fun readBundle(directory: File, schema: SourceCatalogSchema): SourceBundle {
         require(directory.isDirectory) { "Source JSON directory not found: $directory" }
         val files = directory.listFiles { file -> file.extension == "json" }
             ?.filterNot { it.name == "bundle.json" }
@@ -148,7 +157,8 @@ object SourcesTool {
             .orEmpty()
         require(files.isNotEmpty()) { "No source JSON files found in $directory" }
         val sources = files.map { file ->
-            runCatching { json.decodeFromString(SourceConfig.serializer(), file.readText()) }
+            val sourceJson = schema.sourceConfigJson(file)
+            runCatching { json.decodeFromString(SourceConfig.serializer(), sourceJson) }
                 .getOrElse { error("${file.name}: ${it.message}") }
         }
         val bundle = SourceBundle(bundleVersion = 1, sources = sources)

@@ -21,7 +21,7 @@ Run targets from the repository root:
 
 ```bash
 make sources-validate   # validate all sources and language pipelines
-make sources-bundle     # build the deterministic app bundle
+make sources-bundle     # sign the local bundle; version stays unchanged by default
 make android-build      # debug APK
 make android-compile    # compile the app Kotlin without packaging
 make android-check      # formatting and source-rule checks

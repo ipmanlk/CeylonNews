@@ -83,7 +83,7 @@ class SourceBundleSignatureTest {
     @Test
     fun `invalid schema is rejected after cryptographic verification`() {
         val bytes = payload().toString(Charsets.UTF_8)
-            .replace("\"schema_version\": 2", "\"schema_version\": 3")
+            .replace("\"schema_version\": 1", "\"schema_version\": 2")
             .toByteArray()
 
         assertTrue(runCatching { verifier.verify(bytes, sign(bytes)) }.isFailure)
@@ -122,7 +122,7 @@ class SourceBundleSignatureTest {
 
     private fun payload() = """
         {
-          "schema_version": 2,
+          "schema_version": 1,
           "bundle_version": 7,
           "published_at": "2026-12-04T00:00:00Z",
           "key_id": "$TEST_KEY_ID",

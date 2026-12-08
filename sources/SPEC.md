@@ -1,7 +1,10 @@
 # Source Configuration Specification
 
-Each source is defined in a `.json` file that describes a pipeline for discovering,
-extracting, validating, and transforming news articles.
+Each source is defined in a plain JSON file under `sources/`. Files are validated
+against the Draft 2020-12 schema at `schema/source-catalog-v1.schema.json` and by
+the Kotlin semantic validator. Authoring files include a `$schema` URL for editor
+completion; the source build removes that editor-only field before generating the
+strict, signed runtime bundle. JSON comments, YAML, and JSONC are not accepted.
 
 ## Pipeline Overview
 
@@ -24,9 +27,26 @@ Discovery  →  Extraction  →  Validation  →  Transformation  →  Shared cl
 
 Each source has a stable kebab-case `id` and a human-readable `name`.
 
-```yaml
-id: daily-mirror    # Stable identifier (never changes)
-name: Daily Mirror  # Display name (can change anytime)
+```json
+{
+  "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
+  "id": "daily-mirror",
+  "name": "Daily Mirror",
+  "revision": 1,
+  "languages": [
+    {
+      "language": "en",
+      "discovery": {
+        "type": "rss",
+        "url": "https://example.com/feed.xml"
+      },
+      "archive": {
+        "type": "none",
+        "reason": "Publisher has no older-article archive"
+      }
+    }
+  ]
+}
 ```
 
 ### ID Format Rules
@@ -47,14 +67,19 @@ Valid: `bbc`, `daily-mirror`, `hiru-news`, `news-lk`, `lanka-deepa-123`
 Each source declares one or more language configurations. Supported language codes:
 `en` (English), `si` (Sinhala), `ta` (Tamil).
 
-```yaml
-languages:
-  - language: si
-    max_items: 5
-    discovery: ...
-    extraction: ...
-    validation: ...
-    transformation: ...
+```json
+{
+  "language": "si",
+  "max_items": 5,
+  "discovery": {
+    "type": "rss",
+    "url": "https://example.com/feed.xml"
+  },
+  "archive": {
+    "type": "none",
+    "reason": "Publisher has no older-article archive"
+  }
+}
 ```
 
 `max_items` caps the number of articles produced per scrape pass.
@@ -72,29 +97,36 @@ Two discovery types: `rss` (parse a feed) or `html` (extract links from a page).
 
 ### RSS Discovery
 
-```yaml
-discovery:
-  type: rss
-  url: https://example.com/feed.xml
-  browser: false   # optional, use headless browser to fetch feed
+```json
+{
+  "discovery": {
+    "type": "rss",
+    "url": "https://example.com/feed.xml",
+    "browser": false
+  }
+}
 ```
 
 ### HTML Discovery
 
-```yaml
-discovery:
-  type: html
-  url: https://example.com/news/
-  browser: false
-  link_selectors: [a.card, a.article-link]
-  url_rules:
-    - type: filter_prefix
-      value: /news/
-  item:
-    title_selector: h2
-    image_selector: img
-    timestamp_selector: time[datetime]
-    timestamp_attribute: datetime
+```json
+{
+  "discovery": {
+    "type": "html",
+    "url": "https://example.com/news/",
+    "browser": false,
+    "link_selectors": ["a.card", "a.article-link"],
+    "url_rules": [
+      { "type": "filter_prefix", "value": "/news/" }
+    ],
+    "item": {
+      "title_selector": "h2",
+      "image_selector": "img",
+      "timestamp_selector": "time[datetime]",
+      "timestamp_attribute": "datetime"
+    }
+  }
+}
 ```
 
 | Field | Description |
@@ -139,15 +171,19 @@ starting with `/`), `if_protocol_relative` (only `//`), or `always` (default).
 Feeds often omit images even when every card on the publisher's listing page
 has one. A pipeline can name one listing page as a thumbnail fallback:
 
-```yaml
-discovery:
-  type: rss
-  url: https://example.com/feed/
-  thumbnail_listing:
-    url: https://example.com/
-    link_selector: "a[href*='/news/']"   # optional, default a[href]
-    image_selector: img                  # optional, searched in the card
-    image_attribute: src                 # optional, default lazy-aware
+```json
+{
+  "discovery": {
+    "type": "rss",
+    "url": "https://example.com/feed/",
+    "thumbnail_listing": {
+      "url": "https://example.com/",
+      "link_selector": "a[href*='/news/']",
+      "image_selector": "img",
+      "image_attribute": "src"
+    }
+  }
+}
 ```
 
 - The app fetches the listing at most once per refresh and only when a
@@ -169,11 +205,15 @@ A card may still have no image after the feed and listing. Setting
 `thumbnail_page: true` on that discovery lets the app read the article page for
 its lead image:
 
-```yaml
-discovery:
-  type: html
-  url: https://example.com/news/
-  thumbnail_page: true
+```json
+{
+  "discovery": {
+    "type": "html",
+    "url": "https://example.com/news/",
+    "link_selectors": ["a.article"],
+    "thumbnail_page": true
+  }
+}
 ```
 
 - The page read is bounded per refresh (at most six cards) and shares one
@@ -191,18 +231,19 @@ Each language pipeline declares how the app may walk older articles after the
 newest page. `archive.type` is required: use `none` with a reason when the
 publisher exposes no pagination, so the app can say so instead of guessing.
 
-```yaml
-archive:
-  type: wordpress-rest          # wordpress-rest | feed-page | listing-page | none
-  transport: http               # http | browser
-  url: https://example.lk/wp-json/wp/v2/posts
-  page_size: 50                 # 10-100, wordpress-rest only
-  fields: date_gmt,link,title,excerpt
-  param: paged                  # feed-page and listing-page query parameter
-  first_page: 2
-  path: /page/{page}/           # listing-page alternative to param
-  max_pages_per_run: 2          # 1-3
-  max_age_days: 365             # 1-3650
+```json
+{
+  "archive": {
+    "type": "wordpress-rest",
+    "transport": "http",
+    "url": "https://example.lk/wp-json/wp/v2/posts",
+    "page_size": 50,
+    "fields": "date_gmt,link,title,excerpt",
+    "first_page": 2,
+    "max_pages_per_run": 2,
+    "max_age_days": 365
+  }
+}
 ```
 
 - **wordpress-rest** — `per_page` plus a `before` date cursor, newest first.
@@ -238,10 +279,13 @@ content inside the feed.
 
 A source owner can override the rules:
 
-```yaml
-robots:
-  disabled: true        # crawl even when robots.txt disallows (only with permission)
-  crawl_delay: 2s       # override the robots.txt Crawl-delay
+```json
+{
+  "robots": {
+    "disabled": true,
+    "crawl_delay": "2s"
+  }
+}
 ```
 
 ---
@@ -250,15 +294,19 @@ robots:
 
 Controls how article content is fetched from each discovered URL.
 
-```yaml
-extraction:
-  browser: false           # use headless browser for JS-rendered content
-  allow_scripts: []        # approved third-party script hosts
-  allow_xhr: []            # approved third-party fetch/XHR hosts
-  content:
-    scope_selector: div.article-body   # restrict extraction to this container
-    title_selector: h1.head-title      # extract title separately
-    prune_selector: .social-links      # remove elements before extraction
+```json
+{
+  "extraction": {
+    "browser": false,
+    "allow_scripts": [],
+    "allow_xhr": [],
+    "content": {
+      "scope_selector": "div.article-body",
+      "title_selector": "h1.head-title",
+      "prune_selector": ".social-links"
+    }
+  }
+}
 ```
 
 When `scope_selector` is set, extraction is scoped to that container using
@@ -278,25 +326,37 @@ Configurable rules that decide whether to keep or skip an article.
 
 If **any** skip rule matches, the article is dropped.
 
-```yaml
-validation:
-  skip:
-    - field: title
-      type: contains
-      value: "An Error Was"
-      case_sensitive: false
+```json
+{
+  "validation": {
+    "skip": [
+      {
+        "field": "title",
+        "type": "contains",
+        "value": "An Error Was",
+        "case_sensitive": false
+      }
+    ]
+  }
+}
 ```
 
 ### Require Rules
 
 **All** require rules must pass, otherwise the article is dropped.
 
-```yaml
-validation:
-  require:
-    - field: body
-      type: min_length
-      value: 200
+```json
+{
+  "validation": {
+    "require": [
+      {
+        "field": "body",
+        "type": "min_length",
+        "value": "200"
+      }
+    ]
+  }
+}
 ```
 
 ### Rule Types
@@ -308,8 +368,8 @@ validation:
 | `regex` | Pass if field matches `pattern` |
 | `equals` | Pass if field equals `value` |
 | `not_equals` | Pass if field does NOT equal `value` |
-| `min_length` | Pass if field length >= `value` (parsed as int) |
-| `max_length` | Pass if field length <= `value` (parsed as int) |
+| `min_length` | Pass if field length >= non-negative integer `value` |
+| `max_length` | Pass if field length <= non-negative integer `value` |
 
 ### Field Values
 
@@ -325,17 +385,25 @@ Modifications applied to article content after validation.
 
 ### Replace Rules
 
-```yaml
-transformation:
-  replace:
-    - field: title
-      pattern: " - Breaking News"
-      replacement: ""
-      case_sensitive: false
-    - field: body
-      pattern: "^Published "
-      replacement: ""
-      regex: true
+```json
+{
+  "transformation": {
+    "replace": [
+      {
+        "field": "title",
+        "pattern": " - Breaking News",
+        "replacement": "",
+        "case_sensitive": false
+      },
+      {
+        "field": "body",
+        "pattern": "^Published ",
+        "replacement": "",
+        "regex": true
+      }
+    ]
+  }
+}
 ```
 
 | Field | Description |
@@ -350,11 +418,15 @@ transformation:
 
 Applied in order after replacements.
 
-```yaml
-transformation:
-  normalize:
-    title: [trim, collapse_spaces]
-    body: [trim, collapse_spaces, collapse_newlines]
+```json
+{
+  "transformation": {
+    "normalize": {
+      "title": ["trim", "collapse_spaces"],
+      "body": ["trim", "collapse_spaces", "collapse_newlines"]
+    }
+  }
+}
 ```
 
 | Op | Description |
@@ -381,70 +453,49 @@ every source before deriving the stored projections. It:
 - derives `content_text`, `excerpt`, and structured blocks from the cleaned HTML
   so the API projections agree.
 
-Source YAML remains the right place for provider-specific prefixes, labels, and
+Source JSON remains the right place for provider-specific prefixes, labels, and
 selectors. The shared cleanup is deliberately conservative and runs for
 sources without custom rules as well.
 
 ---
 
-## YAML Anchors for Shared Config
+## Reusing Configuration
 
-When multiple languages share the same discovery or extraction settings, use YAML
-anchors (`&`) and aliases (`<<: *`) to avoid repetition.
-
-```yaml
-x-discovery-defaults: &discovery-defaults
-  type: html
-  browser: false
-  html:
-    link_selectors: [a.card-featured, a.card-v1]
-    url_rules:
-      - type: filter_prefix
-        value: https://example.com/
-
-x-extraction-defaults: &extraction-defaults
-  browser: false
-  content:
-    scope_selector: div.article-content
-    title_selector: h1.head-title
-    prune_selector: .social-links
-
-languages:
-  - language: si
-    max_items: 5
-    discovery:
-      <<: *discovery-defaults
-      url: https://example.com/si/
-    extraction:
-      <<: *extraction-defaults
-  - language: en
-    max_items: 5
-    discovery:
-      <<: *discovery-defaults
-      url: https://example.com/en/
-    extraction:
-      <<: *extraction-defaults
-```
+Source files use strict JSON and do not support comments, YAML anchors, or
+aliases. Keep repeated language settings explicit so the signed runtime payload
+is deterministic and self-contained.
 
 ---
 
-## Load-Time Validation
+## Schema and Semantic Validation
 
-When a source YAML is loaded, every field is validated and **all** errors are
-returned at once (not just the first one). Checks include:
+Every `sources/*.json` authoring document declares the canonical `$schema` URL.
+`make sources-validate` checks the documents against the local Draft 2020-12
+schema and then runs the Kotlin semantic validator. The schema covers the source
+and bundle structures, field types, enums, bounds, unknown-property rejection,
+and structural conditional rules. Kotlin validation remains responsible for
+cross-field comparisons and domain-specific checks such as CSS selector and RE2
+syntax, time-zone validity, registrable-domain policy, duplicate IDs/languages,
+and URL relationships. URL `format` assertions are enabled by the source build; host-bearing patterns also make the HTTPS shape visible to editors that treat `format` as annotation-only.
+
+When a source JSON file is loaded, every semantic error is reported together
+rather than stopping at the first one. Checks include:
 
 - Source ID is valid kebab-case
 - Name is non-empty
-- At least one language defined
+- At least one language is defined
 - No duplicate language codes
 - Language code is one of `en`, `si`, `ta`
 - Discovery type is `rss` or `html`
-- Discovery URL is non-empty
+- Discovery URL is valid HTTPS with a host
 - `link_selectors` present when type is `html`
-- `max_items > 0`
+- `head_items` does not exceed `max_items`
 - Archive type is known; `none` carries a reason
 - Archive URL is https and shares the discovery registrable domain
-- Archive page, age and run caps are in range
+- Archive page, age and run caps are in range when archive pagination is enabled
+- WordPress REST field names are valid when that archive type is selected
+- Thumbnail-listing and archive URLs share the discovery registrable domain
+- Validation-rule length values are non-negative integers
 - URL rule types are known
 - Regex patterns in `filter_regex` and `regex_replace` compile
 - Validation rule types and fields are known
@@ -453,7 +504,7 @@ returned at once (not just the first one). Checks include:
 - Normalize operations are known
 - Duplicate source IDs across files are reported
 
-Invalid configs are skipped with a warning; the loader continues with valid sources.
+Invalid source configurations fail the catalog build; the app's runtime loader independently rejects unknown fields and reports invalid bundled sources.
 
 ---
 
@@ -463,6 +514,11 @@ The app accepts only detached **ML-DSA-65** signatures for the bundled and
 updated source catalog. Verification uses Bouncy Castle 1.85 so it works on the
 app's supported Android versions without relying on platform ML-DSA support.
 There is no ECDSA fallback.
+
+The runtime contract uses `schema_version: 1` during development. The separate
+`bundle_version` is a monotonic catalog-update counter; local builds keep its
+current value unless `SOURCE_BUNDLE_VERSION` is explicitly set for a deliberate
+release. Do not publish development bundles.
 
 The ASCII `bundle.sig` envelope has three lines: algorithm (`ML-DSA-65`), key
 ID, and the standard Base64-encoded signature. The verifier caps the envelope at
@@ -481,7 +537,31 @@ is `ffd2a8132aba82ae1b9ec74b53f1338645898ee7bc3ecc9639089455562d37ef`.
 The signing private key is kept outside the repository at
 `~/.config/ceylonnews/source-signing-key-ml-dsa-65.pem` with owner-only file
 permissions. Never commit or publish that private key. `make sources-bundle`
-uses that path by default; `SOURCE_BUNDLE_SIGNING_KEY` can override it.
+uses that path by default and keeps the current `bundle_version`; set
+`SOURCE_BUNDLE_VERSION` explicitly only for a deliberate release.
+
+### Canonical Hosting Paths
+
+The local schema at `sources/schema/source-catalog-v1.schema.json` is published at:
+
+- Schema: `https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json`
+- Bundle: `https://ceylon-news.navinda.me/source-catalog/v1/bundle.json`
+- Detached signature: `https://ceylon-news.navinda.me/source-catalog/v1/signatures/{sha256-of-exact-bundle-bytes}.sig`
+
+The app's source-bundle base URL is
+`https://ceylon-news.navinda.me/source-catalog/v1`. It downloads `bundle.json`,
+computes the SHA-256 digest of the exact response bytes, and requests the
+corresponding content-addressed signature. Publish
+`sources/schema/source-catalog-v1.schema.json` to the `schemas/` object key,
+`sources/bundle.json` to `source-catalog/v1/bundle.json`, and the matching file
+from `sources/signatures/` to `source-catalog/v1/signatures/{digest}.sig`.
+Publish the bundle and matching signature together, preserve signatures for
+any bundle still in use in the remote bucket, and serve these paths over HTTPS
+without cross-origin redirects. Local publishing intentionally keeps only the
+current fallback signature; it does not prune old signatures already stored in
+the remote bucket. The repository's `sources/bundle.sig` remains the detached
+signature packaged as the app's local fallback; remote verification uses the
+digest-named signature path.
 
 References: [RFC 7517 §4.5](https://datatracker.ietf.org/doc/html/rfc7517#section-4.5)
 and [The Update Framework specification](https://theupdateframework.github.io/specification/latest/).

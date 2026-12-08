@@ -1,4 +1,5 @@
 {
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "the-island",
     "name": "The Island",
     "revision": 2,
