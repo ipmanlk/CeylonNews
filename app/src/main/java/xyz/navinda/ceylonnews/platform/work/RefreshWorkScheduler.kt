@@ -82,6 +82,10 @@ object RefreshWorkScheduler {
         )
     }
 
+    fun cancelSourceBundleUpdates(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(SOURCE_BUNDLE_UPDATE)
+    }
+
     fun scheduleSourceBundleUpdates(context: Context) {
         val request = PeriodicWorkRequestBuilder<SourceBundleUpdateWorker>(
             24,

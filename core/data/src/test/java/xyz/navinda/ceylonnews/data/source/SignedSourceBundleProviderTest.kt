@@ -66,6 +66,24 @@ class SignedSourceBundleProviderTest {
     }
 
     @Test
+    fun `a blank endpoint keeps the packaged catalog and skips the network`() = runTest {
+        val disabled = SignedSourceBundleProvider(
+            context,
+            OkHttpClient(),
+            clock,
+            "",
+            verifier
+        )
+
+        val active = disabled.active()
+        val updated = disabled.update(force = true)
+
+        assertFalse(updated.getOrThrow())
+        assertEquals(active.bundleVersion, disabled.active().bundleVersion)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
     fun `updates fetch the immutable signature for the payload digest`() = runTest {
         provider.reset()
         val first = provider.active()

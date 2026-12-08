@@ -7,6 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import xyz.navinda.ceylonnews.data.source.SignedSourceBundleProvider
 import xyz.navinda.ceylonnews.data.source.SourceBundleProvider
+import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 
 /** Binds the verified bundle source used by discovery and settings. */
@@ -25,6 +26,5 @@ internal object SourceBundleModule {
 
     @Provides
     @javax.inject.Named("source_bundle_base_url")
-    fun provideSourceBundleBaseUrl(): String =
-        "https://ceylon-news.navinda.me/source-catalog/v1"
+    fun provideSourceBundleBaseUrl(): String = SourceCatalogEndpoint.BASE_URL
 }

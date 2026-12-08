@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.ResponseBody
@@ -36,20 +36,20 @@ internal class SignedSourceBundleProvider @Inject constructor(
     private val verifier: SourceBundleSignature
 ) : SourceBundleProvider {
     private val mutex = Mutex()
-    private val origin = baseUrl.toHttpUrl()
-    private val bundleUrl = "${baseUrl.trimEnd('/')}/bundle.json"
-    private val signatureBaseUrl = "${baseUrl.trimEnd('/')}/signatures"
+    private val origin = baseUrl.trim().takeIf(String::isNotEmpty)?.toHttpUrlOrNull()
     private val root = File(context.filesDir, "source_bundles")
     private val pointer = AtomicFile(File(root, "active_version"))
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
     private val bundled = BundledSourceBundleProvider(context.classLoader, verifier)
 
     override suspend fun active(): SourceBundle = withContext(Dispatchers.IO) {
-        loadCached() ?: bundled.active()
+        if (origin == null) bundled.active() else loadCached() ?: bundled.active()
     }
 
     override suspend fun update(force: Boolean): Result<Boolean> = mutex.withLock {
         withContext(Dispatchers.IO) {
+            val endpoint = origin ?: return@withContext Result.success(false)
+            val base = endpoint.toString().trimEnd('/')
             try {
                 val current = loadCached() ?: bundled.active()
                 val now = clock.nowMillis()
@@ -60,7 +60,7 @@ internal class SignedSourceBundleProvider @Inject constructor(
                 val etag = preferences.getString(KEY_ETAG, null).takeIf { cached }
 
                 val request = Request.Builder()
-                    .url(bundleUrl)
+                    .url("$base/bundle.json")
                     .cacheControl(CacheControl.FORCE_NETWORK)
                     .header("Accept", "application/json")
                     .apply { if (etag != null) header("If-None-Match", etag) }
@@ -79,7 +79,7 @@ internal class SignedSourceBundleProvider @Inject constructor(
                 }
                 val digest = sha256(payload)
                 val signatureRequest = Request.Builder()
-                    .url("$signatureBaseUrl/$digest.sig")
+                    .url("$base/signatures/$digest.sig")
                     .build()
                 val detached = client.newCall(signatureRequest).execute().use { response ->
                     requireTrustedResponse(response.request.url)
@@ -196,8 +196,11 @@ internal class SignedSourceBundleProvider @Inject constructor(
     }
 
     private fun requireTrustedResponse(url: HttpUrl) {
+        val endpoint = origin ?: throw IllegalArgumentException("source_bundle_disabled")
         require(
-            url.scheme == origin.scheme && url.host == origin.host && url.port == origin.port
+            url.scheme == endpoint.scheme &&
+                url.host == endpoint.host &&
+                url.port == endpoint.port
         ) { "source_bundle_redirect_rejected" }
     }
 

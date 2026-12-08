@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttp
 import okio.Path.Companion.toOkioPath
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
 import xyz.navinda.ceylonnews.platform.CoilImageCache
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
@@ -45,7 +46,11 @@ class CeylonNewsApp :
                 settings.refreshIntervalMinutes,
                 settings.allowMobileData
             )
-            RefreshWorkScheduler.scheduleSourceBundleUpdates(this@CeylonNewsApp)
+            if (SourceCatalogEndpoint.enabled) {
+                RefreshWorkScheduler.scheduleSourceBundleUpdates(this@CeylonNewsApp)
+            } else {
+                RefreshWorkScheduler.cancelSourceBundleUpdates(this@CeylonNewsApp)
+            }
         }
     }
 

@@ -564,10 +564,13 @@ The local schema at `sources/schema/source-catalog-v1.schema.json` is published 
 - Bundle: `https://ceylon-news.navinda.me/source-catalog/v1/bundle.json`
 - Detached signature: `https://ceylon-news.navinda.me/source-catalog/v1/signatures/{sha256-of-exact-bundle-bytes}.sig`
 
-The app's source-bundle base URL is
-`https://ceylon-news.navinda.me/source-catalog/v1`. It downloads `bundle.json`,
-computes the SHA-256 digest of the exact response bytes, and requests the
-corresponding content-addressed signature. Publish
+This release keeps `SourceCatalogEndpoint.BASE_URL` blank: the signed bundle
+packaged in the APK is authoritative, no remote-update work is scheduled, and
+the paths above remain the publishing contract. Set the constant to
+`https://ceylon-news.navinda.me/source-catalog/v1` once the objects are hosted;
+the existing provider then downloads `bundle.json`, computes the SHA-256 digest
+of the exact response bytes, and requests the corresponding content-addressed
+signature. Publish
 `sources/schema/source-catalog-v1.schema.json` to the `schemas/` object key,
 `sources/bundle.json` to `source-catalog/v1/bundle.json`, and the matching file
 from `sources/signatures/` to `source-catalog/v1/signatures/{digest}.sig`.
