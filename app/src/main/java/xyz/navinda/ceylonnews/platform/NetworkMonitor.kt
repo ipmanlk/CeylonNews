@@ -39,12 +39,40 @@ class NetworkMonitor @Inject constructor(@ApplicationContext private val context
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
+    /** Live metered state for media policy; false when no network is active. */
+    val metered: Flow<Boolean> = callbackFlow {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        if (manager == null) {
+            trySend(false)
+            awaitClose { }
+            return@callbackFlow
+        }
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(
+                network: Network,
+                capabilities: NetworkCapabilities
+            ) {
+                trySend(capabilities.isMetered())
+            }
+        }
+        trySend(manager.isMetered())
+        manager.registerDefaultNetworkCallback(callback)
+        awaitClose { manager.unregisterNetworkCallback(callback) }
+    }.distinctUntilChanged()
+
     /** True when the active connection is metered, so settings can gate it. */
     fun isMetered(): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
-        return !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+        return manager.isMetered()
     }
+
+    private fun ConnectivityManager.isMetered(): Boolean {
+        val capabilities = getNetworkCapabilities(activeNetwork) ?: return false
+        return capabilities.isMetered()
+    }
+
+    private fun NetworkCapabilities.isMetered(): Boolean =
+        !hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
 
     private fun ConnectivityManager.hasValidatedNetwork(): Boolean {
         val network = activeNetwork ?: return false

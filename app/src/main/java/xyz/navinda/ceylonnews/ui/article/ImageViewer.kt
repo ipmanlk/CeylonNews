@@ -266,6 +266,7 @@ private fun ZoomableImage(
         contentDescription = image.description ?: place,
         referer = image.imageReferer,
         crossfadeOnLoad = true,
+        allowManualLoad = true,
         modifier = modifier
             .pointerInput(Unit) {
                 detectTapGestures(

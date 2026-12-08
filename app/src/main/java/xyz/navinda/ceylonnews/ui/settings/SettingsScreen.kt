@@ -142,6 +142,66 @@ fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_data_media))
+                CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_images),
+                        icon = PhosphorIcons.downloadSimple,
+                        value = imageLoadingName(state.imageLoading),
+                        showCaret = true,
+                        onClick = { dialog = SettingsDialog.ImageLoading }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_video_players),
+                        icon = PhosphorIcons.play,
+                        value = videoLoadingName(state.videoLoading),
+                        showCaret = true,
+                        onClick = { dialog = SettingsDialog.VideoLoading }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_preload_articles),
+                        icon = PhosphorIcons.downloadSimple,
+                        toggleChecked = state.preloadArticles,
+                        onToggleChange = actions.onPreloadArticlesChange,
+                        showDivider = false
+                    )
+                }
+                CnText(
+                    text = stringResource(R.string.settings_data_media_note),
+                    style = CnType.textSm,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(start = 4.dp, top = CnSpacing.sm, end = 4.dp)
+                )
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_notifications))
+                CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_new_story_alerts),
+                        icon = PhosphorIcons.newspaper,
+                        toggleChecked = state.newStoryAlerts,
+                        onToggleChange = actions.onNewStoryAlertsChange,
+                        showDivider = state.newStoryAlerts
+                    )
+                    if (state.newStoryAlerts) {
+                        CnSettingRow(
+                            label = stringResource(R.string.settings_alert_interval),
+                            icon = PhosphorIcons.clockCounterClockwise,
+                            value = alertIntervalName(state.alertIntervalMinutes),
+                            showCaret = true,
+                            showDivider = false,
+                            onClick = { dialog = SettingsDialog.AlertInterval }
+                        )
+                    }
+                }
+                CnText(
+                    text = stringResource(R.string.settings_notifications_note),
+                    style = CnType.textSm,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(start = 4.dp, top = CnSpacing.sm, end = 4.dp)
+                )
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_source_status))
                 CnSettingsCard {
                     CnSettingRow(

@@ -89,7 +89,7 @@ class NavigationState internal constructor(
      */
     fun openDeepLink(link: DeepLink) {
         when (link) {
-            is DeepLink.Tab -> select(link.route)
+            is DeepLink.Tab -> selectRoot(link.route)
             is DeepLink.Article -> push(Article(link.id))
             is DeepLink.ArticleUrl -> push(Article(id = "", url = link.url))
         }

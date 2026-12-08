@@ -53,6 +53,7 @@ import xyz.navinda.ceylonnews.nav.rememberNavigationState
 import xyz.navinda.ceylonnews.ui.article.ArticleRoute
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.FeedbackHost
+import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.rememberPlatformActions
@@ -100,7 +101,8 @@ private fun MainScaffold(
     startTab: TopLevelRoute = TopLevelRoute.Home,
     deepLink: DeepLink? = null,
     onConsumeDeepLink: () -> Unit = {},
-    connectivityViewModel: ConnectivityViewModel = hiltViewModel()
+    connectivityViewModel: ConnectivityViewModel = hiltViewModel(),
+    dataPolicyViewModel: DataPolicyViewModel = hiltViewModel()
 ) {
     val navigation = rememberNavigationState(startTab)
     // Routes each link once, cold or warm; consuming stops a recomposition
@@ -113,6 +115,7 @@ private fun MainScaffold(
     }
     val feedback = remember { FeedbackController() }
     val isOnline by connectivityViewModel.isOnline.collectAsStateWithLifecycle()
+    val dataPolicy by dataPolicyViewModel.policy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val systemInsets = cnSystemInsets()
     val platformActions = rememberPlatformActions()
@@ -137,6 +140,7 @@ private fun MainScaffold(
     CompositionLocalProvider(
         LocalCnInsets provides insets,
         LocalFeedback provides feedback,
+        LocalDataPolicy provides dataPolicy,
         LocalPlatformActions provides platformActions,
         LocalCnHazeState provides hazeState
     ) {

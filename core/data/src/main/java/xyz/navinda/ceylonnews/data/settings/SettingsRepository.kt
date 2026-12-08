@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.IOException
 import javax.inject.Inject
@@ -20,9 +21,11 @@ import xyz.navinda.ceylonnews.data.log.CnLogger
 import xyz.navinda.ceylonnews.data.log.NoopLogger
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.serialization.CnJson
 
 /**
@@ -56,6 +59,13 @@ class SettingsRepository @Inject internal constructor(
         val feedDensity = stringPreferencesKey("feed_density")
         val refreshIntervalMinutes = intPreferencesKey("refresh_interval_minutes")
         val allowMobileData = booleanPreferencesKey("allow_mobile_data")
+        val imageLoading = stringPreferencesKey("image_loading")
+        val videoLoading = stringPreferencesKey("video_loading")
+        val preloadArticles = booleanPreferencesKey("preload_articles")
+        val newStoryAlerts = booleanPreferencesKey("new_story_alerts")
+        val alertIntervalMinutes = intPreferencesKey("alert_interval_minutes")
+        val notificationCursorAt = longPreferencesKey("notification_cursor_at")
+        val lastAlertAt = longPreferencesKey("last_alert_at")
 
         fun sourceIds(language: String) = stringPreferencesKey("selected_source_ids_$language")
     }
@@ -109,6 +119,46 @@ class SettingsRepository @Inject internal constructor(
     suspend fun setAllowMobileData(allow: Boolean) =
         dataStore.edit { it[Keys.allowMobileData] = allow }
 
+    suspend fun setImageLoading(mode: ImageLoading) =
+        dataStore.edit { it[Keys.imageLoading] = mode.value }
+
+    suspend fun setVideoLoading(mode: VideoLoading) =
+        dataStore.edit { it[Keys.videoLoading] = mode.value }
+
+    suspend fun setPreloadArticles(enabled: Boolean) =
+        dataStore.edit { it[Keys.preloadArticles] = enabled }
+
+    suspend fun setAlertIntervalMinutes(minutes: Int) {
+        require(minutes in ALERT_INTERVALS) { "unsupported_alert_interval" }
+        dataStore.edit { it[Keys.alertIntervalMinutes] = minutes }
+    }
+
+    /**
+     * Enabling starts the notification cursor at [nowMillis], so existing
+     * stories are not delivered as a burst. Disabling clears the cursor and the
+     * last-alert time.
+     */
+    suspend fun setNewStoryAlerts(enabled: Boolean, nowMillis: Long) =
+        dataStore.edit { preferences ->
+            preferences[Keys.newStoryAlerts] = enabled
+            if (enabled) {
+                preferences[Keys.notificationCursorAt] = nowMillis
+                preferences[Keys.lastAlertAt] = 0L
+            } else {
+                preferences[Keys.notificationCursorAt] = 0L
+                preferences[Keys.lastAlertAt] = 0L
+            }
+        }
+
+    suspend fun recordNotification(cursorAt: Long, alertedAt: Long) =
+        dataStore.edit { preferences ->
+            preferences[Keys.notificationCursorAt] = cursorAt
+            preferences[Keys.lastAlertAt] = alertedAt
+        }
+
+    suspend fun advanceNotificationCursor(cursorAt: Long) =
+        dataStore.edit { it[Keys.notificationCursorAt] = cursorAt }
+
     /** Adds a search term to the front, de-duplicated and capped at five. */
     suspend fun addRecentSearch(query: String) {
         val trimmed = query.trim()
@@ -161,7 +211,15 @@ class SettingsRepository @Inject internal constructor(
             feedDensity = FeedDensity.fromValue(preferences[Keys.feedDensity]),
             refreshIntervalMinutes = preferences[Keys.refreshIntervalMinutes]
                 ?.takeIf { it in REFRESH_INTERVALS } ?: DEFAULT_REFRESH_INTERVAL,
-            allowMobileData = preferences[Keys.allowMobileData] ?: true
+            allowMobileData = preferences[Keys.allowMobileData] ?: true,
+            imageLoading = ImageLoading.fromValue(preferences[Keys.imageLoading]),
+            videoLoading = VideoLoading.fromValue(preferences[Keys.videoLoading]),
+            preloadArticles = preferences[Keys.preloadArticles] ?: true,
+            newStoryAlerts = preferences[Keys.newStoryAlerts] ?: false,
+            alertIntervalMinutes = preferences[Keys.alertIntervalMinutes]
+                ?.takeIf { it in ALERT_INTERVALS } ?: DEFAULT_ALERT_INTERVAL,
+            notificationCursorAt = preferences[Keys.notificationCursorAt] ?: 0L,
+            lastAlertAt = preferences[Keys.lastAlertAt] ?: 0L
         )
     }
 
@@ -177,5 +235,7 @@ class SettingsRepository @Inject internal constructor(
     private companion object {
         val REFRESH_INTERVALS = setOf(30, 60, 120, 180)
         const val DEFAULT_REFRESH_INTERVAL = 60
+        val ALERT_INTERVALS = setOf(0, 60, 120, 240)
+        const val DEFAULT_ALERT_INTERVAL = 60
     }
 }

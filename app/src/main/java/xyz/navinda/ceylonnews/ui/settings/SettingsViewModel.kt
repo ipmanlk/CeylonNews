@@ -16,14 +16,18 @@ import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.BuildConfig
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.repository.AppResetRepository
 import xyz.navinda.ceylonnews.data.repository.CacheRepository
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.data.repository.DiagnosticsRepository
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
+import xyz.navinda.ceylonnews.platform.notifications.NewStoryNotifier
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
 /** The cache size row: still counting, a number, or not measurable. */
@@ -44,6 +48,11 @@ data class SettingsUiState(
     val cache: CacheSizeState = CacheSizeState.Loading,
     val refreshIntervalMinutes: Int = 60,
     val allowMobileData: Boolean = true,
+    val imageLoading: ImageLoading = ImageLoading.Always,
+    val videoLoading: VideoLoading = VideoLoading.WithArticle,
+    val preloadArticles: Boolean = true,
+    val newStoryAlerts: Boolean = false,
+    val alertIntervalMinutes: Int = 60,
     val sourceCount: Int = 0,
     val sourceBundleVersion: Long = 1
 )
@@ -57,6 +66,8 @@ class SettingsViewModel @Inject constructor(
     private val sourceRepository: SourceRepository,
     private val diagnosticsRepository: DiagnosticsRepository,
     private val browserRenderSession: BrowserRenderSession,
+    private val newStoryNotifier: NewStoryNotifier,
+    private val clock: Clock,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
     private val cache = MutableStateFlow<CacheSizeState>(CacheSizeState.Loading)
@@ -76,6 +87,11 @@ class SettingsViewModel @Inject constructor(
             cache = size,
             refreshIntervalMinutes = stored.refreshIntervalMinutes,
             allowMobileData = stored.allowMobileData,
+            imageLoading = stored.imageLoading,
+            videoLoading = stored.videoLoading,
+            preloadArticles = stored.preloadArticles,
+            newStoryAlerts = stored.newStoryAlerts,
+            alertIntervalMinutes = stored.alertIntervalMinutes,
             sourceCount = catalog?.sourceCount ?: 0,
             sourceBundleVersion = catalog?.version ?: 1
         )
@@ -141,6 +157,37 @@ class SettingsViewModel @Inject constructor(
                 current.allowMobileData,
                 update = true
             )
+        }
+    }
+
+    fun setImageLoading(mode: ImageLoading) {
+        viewModelScope.launch { settings.setImageLoading(mode) }
+    }
+
+    fun setVideoLoading(mode: VideoLoading) {
+        viewModelScope.launch { settings.setVideoLoading(mode) }
+    }
+
+    fun setPreloadArticles(enabled: Boolean) {
+        viewModelScope.launch { settings.setPreloadArticles(enabled) }
+    }
+
+    fun setAlertInterval(minutes: Int) {
+        viewModelScope.launch { settings.setAlertIntervalMinutes(minutes) }
+    }
+
+    /** Called only after the notification permission is granted (or not needed). */
+    fun enableNewStoryAlerts() {
+        viewModelScope.launch {
+            newStoryNotifier.ensureChannel()
+            settings.setNewStoryAlerts(true, clock.nowMillis())
+        }
+    }
+
+    fun disableNewStoryAlerts() {
+        viewModelScope.launch {
+            settings.setNewStoryAlerts(false, clock.nowMillis())
+            newStoryNotifier.cancel()
         }
     }
 

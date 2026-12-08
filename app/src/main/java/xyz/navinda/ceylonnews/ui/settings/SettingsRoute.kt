@@ -1,14 +1,23 @@
 package xyz.navinda.ceylonnews.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 
@@ -23,6 +32,11 @@ data class SettingsActions(
     val onClearCache: (onResult: (Boolean) -> Unit) -> Unit,
     val onRefreshIntervalChange: (Int) -> Unit = {},
     val onMobileDataChange: (Boolean) -> Unit = {},
+    val onImageLoadingChange: (ImageLoading) -> Unit = {},
+    val onVideoLoadingChange: (VideoLoading) -> Unit = {},
+    val onPreloadArticlesChange: (Boolean) -> Unit = {},
+    val onNewStoryAlertsChange: (Boolean) -> Unit = {},
+    val onAlertIntervalChange: (Int) -> Unit = {},
     val onCheckSourceUpdates: (onResult: (Boolean, Boolean) -> Unit) -> Unit = {},
     val onResetSourceList: (onResult: (Boolean) -> Unit) -> Unit = {},
     val onShareDiagnostics: () -> Unit = {},
@@ -42,6 +56,17 @@ fun SettingsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val feedback = LocalFeedback.current
     val platform = LocalPlatformActions.current
+    val context = LocalContext.current
+    val permissionDenied = stringResource(R.string.notifications_permission_denied)
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.enableNewStoryAlerts()
+        } else {
+            feedback.showToast(permissionDenied)
+        }
+    }
     val cacheCleared = stringResource(R.string.toast_cache_cleared)
     val cacheFailed = stringResource(R.string.toast_cache_failed)
     val sourceUpdateComplete = stringResource(R.string.settings_source_update_complete)
@@ -67,6 +92,24 @@ fun SettingsRoute(
             },
             onRefreshIntervalChange = viewModel::setRefreshInterval,
             onMobileDataChange = viewModel::setAllowMobileData,
+            onImageLoadingChange = viewModel::setImageLoading,
+            onVideoLoadingChange = viewModel::setVideoLoading,
+            onPreloadArticlesChange = viewModel::setPreloadArticles,
+            onNewStoryAlertsChange = { enabled ->
+                if (!enabled) {
+                    viewModel.disableNewStoryAlerts()
+                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                ) {
+                    viewModel.enableNewStoryAlerts()
+                } else {
+                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            onAlertIntervalChange = viewModel::setAlertInterval,
             onCheckSourceUpdates = { onResult ->
                 viewModel.checkSourceUpdates { success, _ ->
                     feedback.showToast(if (success) sourceUpdateComplete else sourceUpdateFailed)

@@ -84,6 +84,10 @@ class NavigationStateTest {
 
         assertEquals(TopLevelRoute.Search, state.active)
 
+        state.push(Article("old-1"))
+        state.openDeepLink(DeepLink.Tab(TopLevelRoute.Search))
+        assertEquals(1, state.stack(TopLevelRoute.Search).size)
+
         state.openDeepLink(DeepLink.Article("deep-1"))
 
         assertTrue(state.pop())

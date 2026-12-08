@@ -285,6 +285,26 @@ class ArticleDaoTest {
     }
 
     @Test
+    fun `new feed stories respect the cursor source and archive exclusion`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "old", ingestedAt = 1_000),
+                article(id = "new-a", ingestedAt = 3_000, sourceId = "a"),
+                article(id = "new-b", ingestedAt = 4_000, sourceId = "b"),
+                article(id = "archive", ingestedAt = 5_000, discoveredVia = "archive")
+            )
+        )
+
+        val all = dao.newFeedStories("en", emptyList(), 1, 2_000, 10)
+        assertEquals(listOf("new-b", "new-a"), all.map { it.id })
+        assertEquals(2, dao.newFeedStoryCount("en", emptyList(), 1, 2_000))
+        assertEquals(4_000L, dao.newestFeedFirstSeen("en", emptyList(), 1, 2_000))
+
+        val onlyA = dao.newFeedStories("en", listOf("a"), 0, 2_000, 10)
+        assertEquals(listOf("new-a"), onlyA.map { it.id })
+    }
+
+    @Test
     fun `feed paging carries the lightweight estimate without the cached body`() = runTest {
         dao.upsertAll(listOf(article(id = "1", ingestedAt = 1_000, wordCount = 240)))
         database.articleContentDao().upsert(

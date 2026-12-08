@@ -52,6 +52,10 @@ class DeepLinkTest {
             DeepLink.Tab(TopLevelRoute.Saved),
             parseDeepLink(android.net.Uri.parse("ceylonnews://saved"))
         )
+        assertEquals(
+            DeepLink.Tab(TopLevelRoute.Home),
+            parseDeepLink(android.net.Uri.parse("ceylonnews://new-stories"))
+        )
     }
 
     @Test

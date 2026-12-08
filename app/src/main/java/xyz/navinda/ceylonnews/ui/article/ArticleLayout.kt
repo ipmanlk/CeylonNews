@@ -71,7 +71,8 @@ internal fun ArticleHero(state: ArticleUiState, onImageClick: (() -> Unit)? = nu
             modifier = imageModifier,
             contentScale = ContentScale.Crop,
             referer = article.imageReferer,
-            crossfadeOnLoad = true
+            crossfadeOnLoad = true,
+            allowManualLoad = true
         )
     }
 }

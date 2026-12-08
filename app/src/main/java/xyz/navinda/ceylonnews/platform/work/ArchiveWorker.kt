@@ -25,6 +25,7 @@ class ArchiveWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         if (!mayArchive(applicationContext)) return Result.success()
         val current = settings.current()
+        if (!current.preloadArticles) return Result.success()
         val language = current.language ?: return Result.success()
         val reason = if (coordinator.hasPendingGap(language)) {
             ArchiveReason.Gap

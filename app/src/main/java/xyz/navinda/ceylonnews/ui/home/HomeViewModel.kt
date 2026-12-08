@@ -327,7 +327,7 @@ class HomeViewModel @Inject constructor(
 
     private fun prefetchBodies() {
         viewModelScope.launch {
-            if (!networkAllowsRefresh()) return@launch
+            if (!networkAllowsRefresh() || !settings.current().preloadArticles) return@launch
             bodyPrefetch.prefetch(language.value.code)
         }
     }

@@ -10,6 +10,7 @@ import dagger.assisted.AssistedInject
 import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
 import xyz.navinda.ceylonnews.data.repository.StorageBudgetManager
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.platform.notifications.NewStoryNotifier
 import xyz.navinda.ceylonnews.widget.HeadlinesWidget
 
 /** Refreshes the selected language feed while the device has network access. */
@@ -19,7 +20,8 @@ class FeedRefreshWorker @AssistedInject constructor(
     @Assisted parameters: WorkerParameters,
     private val coordinator: RefreshCoordinator,
     private val settings: SettingsRepository,
-    private val storageBudget: StorageBudgetManager
+    private val storageBudget: StorageBudgetManager,
+    private val newStoryNotifier: NewStoryNotifier
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         storageBudget.enforce()
@@ -30,9 +32,12 @@ class FeedRefreshWorker @AssistedInject constructor(
             sourceIds = current.sourcesFor(language)?.toSet()
         )
         if (refreshed.isFailure) return Result.retry()
+        newStoryNotifier.notifyIfEnabled(language)
         HeadlinesWidget.refresh(applicationContext)
-        RefreshWorkScheduler.enqueueBodyPrefetch(applicationContext)
-        RefreshWorkScheduler.enqueueArchive(applicationContext)
+        if (current.preloadArticles) {
+            RefreshWorkScheduler.enqueueBodyPrefetch(applicationContext)
+            RefreshWorkScheduler.enqueueArchive(applicationContext)
+        }
         return Result.success()
     }
 }

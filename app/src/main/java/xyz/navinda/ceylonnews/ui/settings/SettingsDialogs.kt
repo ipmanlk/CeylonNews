@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.ImageLoading
+import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
@@ -30,6 +32,9 @@ internal enum class SettingsDialog {
     Density,
     FontSize,
     RefreshInterval,
+    ImageLoading,
+    VideoLoading,
+    AlertInterval,
     ClearCache,
     Reset,
     Contact
@@ -123,6 +128,69 @@ internal fun RefreshIntervalDialog(
 }
 
 @Composable
+internal fun ImageLoadingDialog(
+    current: ImageLoading,
+    onSelect: (ImageLoading) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_images)
+    ) {
+        ImageLoading.entries.forEach { mode ->
+            DialogChoiceRow(
+                label = imageLoadingName(mode),
+                selected = mode == current,
+                onClick = { onSelect(mode) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+internal fun VideoLoadingDialog(
+    current: VideoLoading,
+    onSelect: (VideoLoading) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_video_players)
+    ) {
+        VideoLoading.entries.forEach { mode ->
+            DialogChoiceRow(
+                label = videoLoadingName(mode),
+                selected = mode == current,
+                onClick = { onSelect(mode) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+internal fun AlertIntervalDialog(
+    current: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_alert_interval)
+    ) {
+        listOf(0, 60, 120, 240).forEach { minutes ->
+            DialogChoiceRow(
+                label = alertIntervalName(minutes),
+                selected = minutes == current,
+                onClick = { onSelect(minutes) }
+            )
+        }
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
 internal fun ContactDialog(onWeb: () -> Unit, onMail: () -> Unit, onDismiss: () -> Unit) {
     CnDialog(onDismiss = onDismiss, title = stringResource(R.string.settings_contact)) {
         CnSettingRow(
@@ -170,6 +238,33 @@ internal fun densityName(density: FeedDensity): String = stringResource(
     when (density) {
         FeedDensity.Comfortable -> R.string.feed_density_comfortable
         FeedDensity.Compact -> R.string.feed_density_compact
+    }
+)
+
+@Composable
+internal fun imageLoadingName(mode: ImageLoading): String = stringResource(
+    when (mode) {
+        ImageLoading.Always -> R.string.settings_image_always
+        ImageLoading.UnmeteredOnly -> R.string.settings_image_unmetered
+        ImageLoading.Never -> R.string.settings_image_never
+    }
+)
+
+@Composable
+internal fun videoLoadingName(mode: VideoLoading): String = stringResource(
+    when (mode) {
+        VideoLoading.WithArticle -> R.string.settings_video_with_article
+        VideoLoading.TapToLoad -> R.string.settings_video_tap
+    }
+)
+
+@Composable
+internal fun alertIntervalName(minutes: Int): String = stringResource(
+    when (minutes) {
+        0 -> R.string.settings_alert_every_refresh
+        120 -> R.string.settings_alert_2_hours
+        240 -> R.string.settings_alert_4_hours
+        else -> R.string.settings_alert_1_hour
     }
 )
 

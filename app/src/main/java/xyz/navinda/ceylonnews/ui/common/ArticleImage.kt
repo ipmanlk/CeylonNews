@@ -3,24 +3,35 @@ package xyz.navinda.ceylonnews.ui.common
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import kotlin.math.roundToInt
+import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.PlaceholderImage
+import xyz.navinda.ceylonnews.designsystem.components.cnClickable
+import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 
 /**
  * An article image. It requests the bitmap at the slot's measured pixel size,
@@ -38,7 +49,8 @@ fun ArticleImage(
     placeholderCaption: String? = null,
     referer: String? = null,
     requestScale: Float = 1f,
-    crossfadeOnLoad: Boolean = false
+    crossfadeOnLoad: Boolean = false,
+    allowManualLoad: Boolean = false
 ) {
     if (url.isNullOrBlank()) {
         PlaceholderImage(
@@ -49,15 +61,20 @@ fun ArticleImage(
         return
     }
     val context = LocalContext.current
+    val policy = LocalDataPolicy.current
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var failed by remember(url) { mutableStateOf(false) }
+    var loaded by remember(url) { mutableStateOf(false) }
+    var manualLoad by remember(url) { mutableStateOf(false) }
+    val networkAllowed = policy.canLoadImages || manualLoad
     val request = remember(
         context,
         url,
         referer,
         containerSize,
         requestScale,
-        crossfadeOnLoad
+        crossfadeOnLoad,
+        networkAllowed
     ) {
         if (containerSize.width <= 0 || containerSize.height <= 0) {
             null
@@ -78,27 +95,66 @@ fun ArticleImage(
                         httpHeaders(NetworkHeaders.Builder().set("Referer", value).build())
                     }
                 }
+                .networkCachePolicy(
+                    if (networkAllowed) CachePolicy.ENABLED else CachePolicy.DISABLED
+                )
                 .build()
         }
     }
+    val blocked = !networkAllowed && !loaded
     Box(
         modifier = modifier
             .onSizeChanged { containerSize = it }
             .background(LocalCnColors.current.borderLight)
     ) {
-        if (failed) {
+        if (request != null) {
+            // A new painter for each policy state, so enabling the network after
+            // a tap really restarts the request instead of reusing the blocked
+            // painter's result.
+            key(networkAllowed) {
+                AsyncImage(
+                    model = request,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale,
+                    onSuccess = {
+                        failed = false
+                        loaded = true
+                    },
+                    onError = { failed = true }
+                )
+            }
+        }
+        if (blocked) {
             PlaceholderImage(
                 modifier = Modifier.fillMaxSize(),
                 caption = placeholderCaption
             )
-        } else if (request != null) {
-            AsyncImage(
-                model = request,
-                contentDescription = contentDescription,
+            if (allowManualLoad) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .cnClickable(
+                            onClick = { manualLoad = true },
+                            role = Role.Button,
+                            pressedScale = 1f
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CnText(
+                        text = stringResource(R.string.data_saver_load_image),
+                        style = CnType.textSm,
+                        color = LocalCnColors.current.textMain,
+                        modifier = Modifier
+                            .background(LocalCnColors.current.card)
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        } else if (failed && !loaded) {
+            PlaceholderImage(
                 modifier = Modifier.fillMaxSize(),
-                contentScale = contentScale,
-                onSuccess = { failed = false },
-                onError = { failed = true }
+                caption = placeholderCaption
             )
         }
     }

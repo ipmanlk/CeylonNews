@@ -124,6 +124,61 @@ interface ArticleDao {
         now: Long
     ): Int
 
+    /** Feed-discovered stories newer than the last notification cursor. */
+    @Query(
+        """
+        SELECT * FROM articles
+        WHERE language = :language
+          AND (:allSources = 1 OR source_id IN (:sourceIds))
+          AND discovered_via = 'feed'
+          AND state != 'rejected'
+          AND first_seen_at > :after
+        ORDER BY first_seen_at DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun newFeedStories(
+        language: String,
+        sourceIds: List<String>,
+        allSources: Int,
+        after: Long,
+        limit: Int
+    ): List<ArticleEntity>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM articles
+        WHERE language = :language
+          AND (:allSources = 1 OR source_id IN (:sourceIds))
+          AND discovered_via = 'feed'
+          AND state != 'rejected'
+          AND first_seen_at > :after
+        """
+    )
+    suspend fun newFeedStoryCount(
+        language: String,
+        sourceIds: List<String>,
+        allSources: Int,
+        after: Long
+    ): Int
+
+    @Query(
+        """
+        SELECT MAX(first_seen_at) FROM articles
+        WHERE language = :language
+          AND (:allSources = 1 OR source_id IN (:sourceIds))
+          AND discovered_via = 'feed'
+          AND state != 'rejected'
+          AND first_seen_at > :after
+        """
+    )
+    suspend fun newestFeedFirstSeen(
+        language: String,
+        sourceIds: List<String>,
+        allSources: Int,
+        after: Long
+    ): Long?
+
     /** The newest cached articles for the headlines widget. */
     @Query(
         "SELECT * FROM articles " +

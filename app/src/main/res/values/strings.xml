@@ -217,6 +217,35 @@
     <string name="settings_refresh_120">2 hours</string>
     <string name="settings_refresh_180">3 hours</string>
     <string name="settings_mobile_data">Use mobile data for refresh</string>
+    <string name="settings_data_media">Data &amp; media</string>
+    <string name="settings_images">Images</string>
+    <string name="settings_image_always">Always</string>
+    <string name="settings_image_unmetered">Wi-Fi only</string>
+    <string name="settings_image_never">Never</string>
+    <string name="settings_video_players">Video players</string>
+    <string name="settings_video_with_article">Load with article</string>
+    <string name="settings_video_tap">Tap to load</string>
+    <string name="settings_preload_articles">Preload articles</string>
+    <string name="settings_data_media_note">Defaults keep today\'s image and video behavior. Changing these options saves data and may show placeholders.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_new_story_alerts">New story alerts</string>
+    <string name="settings_alert_interval">Alert at most</string>
+    <string name="settings_alert_every_refresh">Every refresh</string>
+    <string name="settings_alert_1_hour">1 hour</string>
+    <string name="settings_alert_2_hours">2 hours</string>
+    <string name="settings_alert_4_hours">4 hours</string>
+    <string name="settings_notifications_note">One grouped alert after a background refresh. Delivery is approximate; some publishers only update while the app is open.</string>
+    <string name="notifications_permission_denied">Notifications permission was not granted. You can enable it in system settings.</string>
+    <string name="notification_channel_name">New stories</string>
+    <string name="notification_channel_description">Alerts when selected sources have new stories</string>
+    <string name="notification_new_stories_text">From your selected sources</string>
+    <string name="data_saver_load_image">Load image</string>
+    <string name="video_tap_to_load">Tap to play video</string>
+    <plurals name="notification_new_stories_title">
+        <item quantity="one">%1$d new story</item>
+        <item quantity="other">%1$d new stories</item>
+    </plurals>
+
     <string name="settings_hide_read">Hide read articles</string>
     <string name="feed_density_comfortable">Comfortable</string>
     <string name="feed_density_compact">Compact</string>

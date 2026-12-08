@@ -2,8 +2,10 @@ package xyz.navinda.ceylonnews.data.settings
 
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.data.model.VideoLoading
 
 /** Everything the user can change, as one immutable value. */
 data class UserSettings(
@@ -19,7 +21,16 @@ data class UserSettings(
     val savedSort: SavedSort = SavedSort.NewestSaved,
     val feedDensity: FeedDensity = FeedDensity.Comfortable,
     val refreshIntervalMinutes: Int = 60,
-    val allowMobileData: Boolean = true
+    val allowMobileData: Boolean = true,
+    val imageLoading: ImageLoading = ImageLoading.Always,
+    val videoLoading: VideoLoading = VideoLoading.WithArticle,
+    val preloadArticles: Boolean = true,
+    val newStoryAlerts: Boolean = false,
+    val alertIntervalMinutes: Int = 60,
+    /** Newest first-seen timestamp already covered by a notification. */
+    val notificationCursorAt: Long = 0,
+    /** Wall-clock time of the last posted new-story notification. */
+    val lastAlertAt: Long = 0
 ) {
     fun sourcesFor(language: String): List<String>? = selectedSourceIds[language]
 }

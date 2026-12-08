@@ -6,11 +6,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.platform.NetworkMonitor
+import xyz.navinda.ceylonnews.ui.common.DataPolicy
 
 /** The theme, the content text rules and the first-run decision the whole app starts from. */
 data class AppUiState(
@@ -41,4 +43,28 @@ class AppViewModel @Inject constructor(settings: SettingsRepository) : ViewModel
 class ConnectivityViewModel @Inject constructor(networkMonitor: NetworkMonitor) : ViewModel() {
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+}
+
+/** Media choices plus live metered state for the whole UI tree. */
+@HiltViewModel
+class DataPolicyViewModel @Inject constructor(
+    settings: SettingsRepository,
+    networkMonitor: NetworkMonitor
+) : ViewModel() {
+    val policy: StateFlow<DataPolicy> = combine(
+        settings.settings,
+        networkMonitor.metered
+    ) { stored, metered ->
+        DataPolicy(
+            images = stored.imageLoading,
+            video = stored.videoLoading,
+            preloadArticles = stored.preloadArticles,
+            metered = metered,
+            ready = true
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        DataPolicy(ready = false)
+    )
 }

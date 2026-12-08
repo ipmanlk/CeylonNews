@@ -7,6 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import xyz.navinda.ceylonnews.data.db.CnDatabase
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
 
@@ -30,6 +31,41 @@ class FeedRepository @Inject constructor(private val database: CnDatabase) {
         allSources = if (sourceIds == null) 1 else 0,
         hideRead = if (hideRead) 1 else 0,
         articleId = articleId
+    )
+
+    suspend fun newFeedStories(
+        language: String,
+        sourceIds: Set<String>?,
+        after: Long,
+        limit: Int = 50
+    ): List<ArticleEntity> = database.articleDao().newFeedStories(
+        language = language,
+        sourceIds = sourceIds?.toList() ?: emptyList(),
+        allSources = if (sourceIds == null) 1 else 0,
+        after = after,
+        limit = limit
+    )
+
+    suspend fun newFeedStoryCount(
+        language: String,
+        sourceIds: Set<String>?,
+        after: Long
+    ): Int = database.articleDao().newFeedStoryCount(
+        language = language,
+        sourceIds = sourceIds?.toList() ?: emptyList(),
+        allSources = if (sourceIds == null) 1 else 0,
+        after = after
+    )
+
+    suspend fun newestFeedFirstSeen(
+        language: String,
+        sourceIds: Set<String>?,
+        after: Long
+    ): Long? = database.articleDao().newestFeedFirstSeen(
+        language = language,
+        sourceIds = sourceIds?.toList() ?: emptyList(),
+        allSources = if (sourceIds == null) 1 else 0,
+        after = after
     )
 
     fun pagingData(

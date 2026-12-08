@@ -17,8 +17,10 @@ import org.junit.Test
 import xyz.navinda.ceylonnews.data.log.CnLogger
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
+import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
+import xyz.navinda.ceylonnews.data.model.VideoLoading
 
 class SettingsRepositoryTest {
     private lateinit var file: File
@@ -48,6 +50,12 @@ class SettingsRepositoryTest {
         assertEquals(ArticleFontSize.Medium, settings.articleFontSize)
         assertFalse(settings.firstRunCompleted)
         assertTrue(settings.recentSearches.isEmpty())
+        assertEquals(ImageLoading.Always, settings.imageLoading)
+        assertEquals(VideoLoading.WithArticle, settings.videoLoading)
+        assertTrue(settings.preloadArticles)
+        assertFalse(settings.newStoryAlerts)
+        assertEquals(60, settings.alertIntervalMinutes)
+        assertEquals(0L, settings.notificationCursorAt)
     }
 
     @Test
@@ -113,6 +121,45 @@ class SettingsRepositoryTest {
 
         assertEquals(120, repository.current().refreshIntervalMinutes)
         assertFalse(repository.current().allowMobileData)
+    }
+
+    @Test
+    fun `media and preload choices persist`() = runTest {
+        repository.setImageLoading(ImageLoading.UnmeteredOnly)
+        repository.setVideoLoading(VideoLoading.TapToLoad)
+        repository.setPreloadArticles(false)
+
+        val settings = repository.current()
+        assertEquals(ImageLoading.UnmeteredOnly, settings.imageLoading)
+        assertEquals(VideoLoading.TapToLoad, settings.videoLoading)
+        assertFalse(settings.preloadArticles)
+    }
+
+    @Test
+    fun `new story alerts start at the enable time and clear when disabled`() = runTest {
+        repository.setNewStoryAlerts(true, 1_700_000_000_000L)
+
+        val enabled = repository.current()
+        assertTrue(enabled.newStoryAlerts)
+        assertEquals(1_700_000_000_000L, enabled.notificationCursorAt)
+        assertEquals(0L, enabled.lastAlertAt)
+
+        repository.recordNotification(1_700_000_060_000L, 1_700_000_060_000L)
+        val recorded = repository.current()
+        assertEquals(1_700_000_060_000L, recorded.notificationCursorAt)
+        assertEquals(1_700_000_060_000L, recorded.lastAlertAt)
+
+        repository.setNewStoryAlerts(false, 1_700_000_120_000L)
+        val disabled = repository.current()
+        assertFalse(disabled.newStoryAlerts)
+        assertEquals(0L, disabled.notificationCursorAt)
+        assertEquals(0L, disabled.lastAlertAt)
+    }
+
+    @Test
+    fun `unsupported alert intervals are rejected`() = runTest {
+        assertTrue(runCatching { repository.setAlertIntervalMinutes(30) }.isFailure)
+        assertEquals(60, repository.current().alertIntervalMinutes)
     }
 
     @Test

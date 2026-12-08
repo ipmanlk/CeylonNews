@@ -61,6 +61,33 @@ internal fun SettingsDialogHost(
             onDismiss = onDismiss
         )
 
+        SettingsDialog.ImageLoading -> ImageLoadingDialog(
+            current = state.imageLoading,
+            onSelect = {
+                actions.onImageLoadingChange(it)
+                onDismiss()
+            },
+            onDismiss = onDismiss
+        )
+
+        SettingsDialog.VideoLoading -> VideoLoadingDialog(
+            current = state.videoLoading,
+            onSelect = {
+                actions.onVideoLoadingChange(it)
+                onDismiss()
+            },
+            onDismiss = onDismiss
+        )
+
+        SettingsDialog.AlertInterval -> AlertIntervalDialog(
+            current = state.alertIntervalMinutes,
+            onSelect = {
+                actions.onAlertIntervalChange(it)
+                onDismiss()
+            },
+            onDismiss = onDismiss
+        )
+
         SettingsDialog.ClearCache -> CnConfirmDialog(
             title = stringResource(R.string.settings_clear_cache),
             message = stringResource(R.string.settings_clear_cache_message),

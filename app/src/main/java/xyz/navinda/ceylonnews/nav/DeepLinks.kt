@@ -35,6 +35,7 @@ fun parseDeepLink(data: Uri?): DeepLink? {
             ?.let(DeepLink::Article)
     }
     return when (data.host) {
+        "home", "new-stories" -> DeepLink.Tab(TopLevelRoute.Home)
         "search" -> DeepLink.Tab(TopLevelRoute.Search)
         "saved" -> DeepLink.Tab(TopLevelRoute.Saved)
         else -> null

@@ -23,7 +23,9 @@ class BodyPrefetchWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         if (!mayPrefetch(applicationContext)) return Result.success()
-        val language = settings.current().language ?: return Result.success()
+        val current = settings.current()
+        if (!current.preloadArticles) return Result.success()
+        val language = current.language ?: return Result.success()
         val result = coordinator.prefetch(language)
         return if (result.isSuccess) Result.success() else Result.retry()
     }
