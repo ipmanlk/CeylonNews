@@ -7,6 +7,9 @@ import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 
+/** The refresh interval a fresh install uses, in minutes. */
+const val DEFAULT_REFRESH_INTERVAL_MINUTES = 30
+
 /** Everything the user can change, as one immutable value. */
 data class UserSettings(
     val theme: ThemeChoice = ThemeChoice.System,
@@ -20,7 +23,7 @@ data class UserSettings(
     val hideRead: Boolean = false,
     val savedSort: SavedSort = SavedSort.NewestSaved,
     val feedDensity: FeedDensity = FeedDensity.Comfortable,
-    val refreshIntervalMinutes: Int = 30,
+    val refreshIntervalMinutes: Int = DEFAULT_REFRESH_INTERVAL_MINUTES,
     val allowMobileData: Boolean = true,
     val imageLoading: ImageLoading = ImageLoading.Always,
     val videoLoading: VideoLoading = VideoLoading.WithArticle,

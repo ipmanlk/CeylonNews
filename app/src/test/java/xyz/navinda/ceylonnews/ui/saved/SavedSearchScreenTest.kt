@@ -1,25 +1,22 @@
 package xyz.navinda.ceylonnews.ui.saved
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.flowOf
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.model.SavedEntity
-import xyz.navinda.ceylonnews.designsystem.components.CnSearchBox
 
 /**
- * The saved-search contract on screen: the field sits above the list, and an
- * unmatched query explains itself distinctly from the empty library.
+ * The saved-search contract on screen: an unmatched query explains itself
+ * distinctly from the empty library, and the undo bar only appears with
+ * waiting removals.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")
@@ -78,36 +75,6 @@ class SavedSearchScreenTest {
     }
 
     @Test
-    fun `the search field sits above the list`() {
-        composeRule.setContent {
-            Column {
-                CnSearchBox(
-                    value = "",
-                    onValueChange = {},
-                    placeholder = PLACEHOLDER,
-                    onClear = {}
-                )
-                SavedCard(
-                    saved = row(),
-                    now = NOW,
-                    onOpen = {},
-                    onUnsave = {}
-                )
-            }
-        }
-
-        composeRule.waitForIdle()
-        val field = composeRule.onNodeWithText(PLACEHOLDER, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        val card = composeRule.onNodeWithText(TITLE, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        assertTrue(
-            "the search field should sit above the first result",
-            field.top < card.top
-        )
-    }
-
-    @Test
     fun `no matches explain themselves distinctly`() {
         composeRule.setContent {
             SavedNoMatchState(onClear = {})
@@ -139,7 +106,6 @@ class SavedSearchScreenTest {
 
     private companion object {
         const val NOW = 1_700_000_000_000
-        const val PLACEHOLDER = "Search saved articles…"
         const val TITLE = "Fuel prices revised"
         const val EMPTY_TITLE = "No saved articles yet"
         const val NO_MATCH_TITLE = "No matches in saved"

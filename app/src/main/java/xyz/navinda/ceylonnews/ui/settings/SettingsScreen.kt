@@ -25,7 +25,6 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
-import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow

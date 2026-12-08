@@ -68,56 +68,6 @@ object TimeResolver {
     }
 
     /**
-     * Merges a new parse into a stored row. A higher-confidence value wins; a
-     * lower one never replaces what is already stored. The publisher's updated
-     * time is kept even when the published time does not change.
-     */
-    fun merge(
-        existing: ResolvedTime,
-        candidates: List<ParsedTime>,
-        firstSeen: Instant,
-        now: Instant,
-        feedPosition: Int = 0
-    ): ResolvedTime {
-        val incoming = resolve(candidates, firstSeen, now, feedPosition)
-        if (incoming.publishedAt == null) {
-            return existing.copy(
-                updatedAt = later(existing.updatedAt, incoming.updatedAt),
-                sortAt = existing.sortAt
-            )
-        }
-        if (existing.publishedAt == null) {
-            return incoming.copy(updatedAt = later(existing.updatedAt, incoming.updatedAt))
-        }
-        val keepExisting = when {
-            incoming.confidence.value < existing.confidence.value -> true
-            incoming.confidence.value > existing.confidence.value -> false
-            existing.kind == TimeKind.Published && incoming.kind == TimeKind.Updated -> true
-            existing.kind == TimeKind.Updated && incoming.kind == TimeKind.Published -> false
-            incoming.precision.rank < existing.precision.rank -> true
-            incoming.precision.rank > existing.precision.rank -> false
-            sourceRank(incoming.source) < sourceRank(existing.source) -> true
-            else -> false
-        }
-        val chosen = if (keepExisting) existing else incoming
-        val status = statusOf(chosen, now)
-        val batch = chosen.source == TimeSource.FeedPublished &&
-            chosen.confidence == TimeConfidence.Low
-        return chosen.copy(
-            status = status,
-            updatedAt = later(existing.updatedAt, incoming.updatedAt),
-            sortAt = sortAtFor(
-                chosen.publishedAt,
-                status,
-                firstSeen,
-                now,
-                feedPosition,
-                batch
-            )
-        )
-    }
-
-    /**
      * Feeds that stamp every item with the same instant are generated, not
      * published times. Downgrading them lets the page date win.
      */
@@ -196,12 +146,5 @@ object TimeResolver {
         TimeSource.UrlPattern -> 0
 
         null -> -1
-    }
-
-    private fun later(first: Instant?, second: Instant?): Instant? = when {
-        first == null -> second
-        second == null -> first
-        second.isAfter(first) -> second
-        else -> first
     }
 }

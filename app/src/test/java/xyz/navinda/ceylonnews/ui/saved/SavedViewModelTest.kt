@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -182,7 +183,13 @@ class SavedViewModelTest {
         assertEquals(setOf("1"), viewModel.selection.value)
 
         viewModel.moveSelected("tech")
-        withContext(Dispatchers.IO) { delay(50) }
+        withContext(Dispatchers.IO) {
+            withTimeout(2_000) {
+                while (database.libraryDao().saved("1")?.folderId != "tech") {
+                    delay(10)
+                }
+            }
+        }
         runCurrent()
 
         assertEquals("tech", database.libraryDao().saved("1")?.folderId)

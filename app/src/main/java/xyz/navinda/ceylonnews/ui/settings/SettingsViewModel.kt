@@ -24,6 +24,7 @@ import xyz.navinda.ceylonnews.data.repository.CacheRepository
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.data.repository.DiagnosticsRepository
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
+import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
@@ -46,7 +47,7 @@ data class SettingsUiState(
     val density: FeedDensity = FeedDensity.Comfortable,
     val hideRead: Boolean = false,
     val cache: CacheSizeState = CacheSizeState.Loading,
-    val refreshIntervalMinutes: Int = 30,
+    val refreshIntervalMinutes: Int = DEFAULT_REFRESH_INTERVAL_MINUTES,
     val allowMobileData: Boolean = true,
     val imageLoading: ImageLoading = ImageLoading.Always,
     val videoLoading: VideoLoading = VideoLoading.WithArticle,

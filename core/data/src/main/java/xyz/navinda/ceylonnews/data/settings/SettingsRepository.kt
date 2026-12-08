@@ -210,7 +210,7 @@ class SettingsRepository @Inject internal constructor(
             savedSort = SavedSort.fromValue(preferences[Keys.savedSort]),
             feedDensity = FeedDensity.fromValue(preferences[Keys.feedDensity]),
             refreshIntervalMinutes = preferences[Keys.refreshIntervalMinutes]
-                ?.takeIf { it in REFRESH_INTERVALS } ?: DEFAULT_REFRESH_INTERVAL,
+                ?.takeIf { it in REFRESH_INTERVALS } ?: DEFAULT_REFRESH_INTERVAL_MINUTES,
             allowMobileData = preferences[Keys.allowMobileData] ?: true,
             imageLoading = ImageLoading.fromValue(preferences[Keys.imageLoading]),
             videoLoading = VideoLoading.fromValue(preferences[Keys.videoLoading]),
@@ -234,7 +234,6 @@ class SettingsRepository @Inject internal constructor(
 
     private companion object {
         val REFRESH_INTERVALS = setOf(30, 60, 120, 180)
-        const val DEFAULT_REFRESH_INTERVAL = 30
         val ALERT_INTERVALS = setOf(0, 60, 120, 240)
         const val DEFAULT_ALERT_INTERVAL = 60
     }

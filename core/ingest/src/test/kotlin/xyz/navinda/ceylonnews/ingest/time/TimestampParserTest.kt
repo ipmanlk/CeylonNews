@@ -490,50 +490,6 @@ class TimestampParserTest {
     }
 
     @Test
-    fun `a published value beats a more precise updated value on merge`() {
-        val updated = parser.parse(
-            "2026-12-04T09:00:00+05:30",
-            context(),
-            TimeSource.PageUpdated,
-            TimeKind.Updated
-        )!!
-        val published = parser.parse(
-            "2026-12-03T16:00+05:30",
-            context(),
-            TimeSource.PageJsonLd,
-            TimeKind.Published
-        )!!
-        val existing = TimeResolver.resolve(listOf(updated), now, now)
-        val merged = TimeResolver.merge(existing, listOf(published), now, now)
-        assertEquals(TimeKind.Published, merged.kind)
-        assertEquals(Instant.parse("2026-12-03T10:30:00Z"), merged.publishedAt)
-    }
-
-    @Test
-    fun `a lower confidence value never overwrites a stored date`() {
-        val existing = parser.parse(
-            "2026-12-03T16:00:00+05:30",
-            context(),
-            TimeSource.PageJsonLd,
-            TimeKind.Published
-        )!!
-        val incoming = parser.parse(
-            "2026-12-03 16:00:00",
-            context(),
-            TimeSource.FeedPublished,
-            TimeKind.Published
-        )!!
-        val merged = TimeResolver.merge(
-            TimeResolver.resolve(listOf(existing), now, now),
-            listOf(incoming),
-            now,
-            now
-        )
-        assertEquals(existing.instant, merged.publishedAt)
-        assertEquals(TimeConfidence.High, merged.confidence)
-    }
-
-    @Test
     fun `missing dates fall back to the first seen time`() {
         val resolved = TimeResolver.resolve(emptyList(), now, now)
         assertEquals(TimeKind.Added, resolved.kind)
