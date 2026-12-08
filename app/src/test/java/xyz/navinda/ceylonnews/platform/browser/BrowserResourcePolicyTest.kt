@@ -26,10 +26,50 @@ class BrowserResourcePolicyTest {
     @Test
     fun `resource fallbacks identify scripts and json requests`() {
         assertEquals(ResourceType.Script, resourceType("GET", "/app.js", emptyMap()))
+        assertEquals(ResourceType.Image, resourceType("GET", "/logo.svg", emptyMap()))
+        assertEquals(
+            ResourceType.Image,
+            resourceType(
+                "GET",
+                "/_next/image?url=%2Fstory",
+                mapOf(
+                    "accept" to "image/avif,image/webp,image/*",
+                    "sec-fetch-dest" to "empty"
+                )
+            )
+        )
+        assertEquals(
+            ResourceType.Media,
+            resourceType("GET", "/stream", mapOf("accept" to "video/mp4"))
+        )
         assertEquals(
             ResourceType.Xhr,
             resourceType("GET", "/feed", mapOf("accept" to "application/json"))
         )
         assertEquals(ResourceType.Other, resourceType("GET", "/page", emptyMap()))
+    }
+
+    @Test
+    fun `websocket upgrade requests use the blocked socket policy`() {
+        assertEquals(
+            ResourceType.WebSocket,
+            resourceType(
+                "GET",
+                "/live",
+                mapOf("upgrade" to "websocket", "connection" to "Upgrade")
+            )
+        )
+    }
+
+    @Test
+    fun `server sent event requests use the blocked event stream policy`() {
+        assertEquals(
+            ResourceType.EventStream,
+            resourceType(
+                "GET",
+                "/live-updates",
+                mapOf("sec-fetch-dest" to "empty", "accept" to "text/event-stream")
+            )
+        )
     }
 }

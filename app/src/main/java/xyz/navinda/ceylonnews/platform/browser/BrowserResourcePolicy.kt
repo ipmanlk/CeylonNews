@@ -30,6 +30,10 @@ internal fun resourceType(
     headers: Map<String, String>
 ): ResourceType {
     val destination = header(headers, "Sec-Fetch-Dest")?.lowercase(Locale.ROOT)
+    val accept = header(headers, "Accept")?.lowercase(Locale.ROOT)
+    val upgrade = header(headers, "Upgrade")?.lowercase(Locale.ROOT)
+    if (destination == "websocket" || upgrade == "websocket") return ResourceType.WebSocket
+    if (accept?.contains("text/event-stream") == true) return ResourceType.EventStream
     when (destination) {
         "document" -> return ResourceType.Document
         "script" -> return ResourceType.Script
@@ -38,8 +42,9 @@ internal fun resourceType(
         "audio", "video", "track" -> return ResourceType.Media
         "font" -> return ResourceType.Font
         "iframe", "frame" -> return ResourceType.Iframe
-        "empty" -> return ResourceType.Xhr
+        "empty" -> return acceptedResourceType(accept) ?: ResourceType.Xhr
     }
+    acceptedResourceType(accept)?.let { return it }
     if (method.uppercase(Locale.ROOT) in PREFLIGHT_OR_DATA_METHODS) return ResourceType.Xhr
     val normalizedPath = path.lowercase(Locale.ROOT)
     return when {
@@ -60,6 +65,15 @@ internal fun resourceType(
     }
 }
 
+private fun acceptedResourceType(accept: String?): ResourceType? = when {
+    accept?.contains("image/") == true -> ResourceType.Image
+
+    accept?.contains("audio/") == true || accept?.contains("video/") == true ->
+        ResourceType.Media
+
+    else -> null
+}
+
 private fun header(headers: Map<String, String>, name: String): String? =
     headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
 
@@ -73,7 +87,17 @@ private val BLOCKED_HOSTS = AdHostList.domains + setOf(
     "criteo.com"
 )
 
-private val IMAGE_EXTENSIONS = listOf(".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif")
+private val IMAGE_EXTENSIONS = listOf(
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".avif",
+    ".gif",
+    ".svg",
+    ".bmp",
+    ".ico"
+)
 private val MEDIA_EXTENSIONS = listOf(".mp4", ".m3u8", ".mpd", ".mp3", ".webm")
 private val FONT_EXTENSIONS = listOf(".woff", ".woff2", ".ttf", ".otf")
 private val PREFLIGHT_OR_DATA_METHODS = setOf("OPTIONS", "POST", "PUT", "PATCH", "DELETE")

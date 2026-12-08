@@ -14,6 +14,7 @@ enum class ResourceType {
     Font,
     Iframe,
     WebSocket,
+    EventStream,
     Other
 }
 
@@ -97,7 +98,8 @@ class ResourcePolicy(
             ResourceType.Media,
             ResourceType.Font,
             ResourceType.Iframe,
-            ResourceType.WebSocket -> ResourceDecision.Block
+            ResourceType.WebSocket,
+            ResourceType.EventStream -> ResourceDecision.Block
 
             ResourceType.Other -> firstPartyOnly
         }

@@ -114,7 +114,8 @@ class ResourcePolicyTest {
             ResourceRequest("https://www.bbc.com/clip.mp4", ResourceType.Media),
             ResourceRequest("https://www.bbc.com/font.woff2", ResourceType.Font),
             ResourceRequest("https://www.youtube.com/embed/abc", ResourceType.Iframe),
-            ResourceRequest("wss://www.bbc.com/socket", ResourceType.WebSocket)
+            ResourceRequest("wss://www.bbc.com/socket", ResourceType.WebSocket),
+            ResourceRequest("https://www.bbc.com/events", ResourceType.EventStream)
         ).forEach { request ->
             assertEquals(request.toString(), ResourceDecision.Block, policy.decide(request))
         }
