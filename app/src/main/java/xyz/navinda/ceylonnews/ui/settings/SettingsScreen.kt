@@ -260,24 +260,8 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_cache_size),
                         icon = PhosphorIcons.hardDrive,
                         value = cacheValue(state.cache),
-                        showDivider = true
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_storage_articles),
-                        value = cacheBucket(state.cache) { it.articleBytes }
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_storage_http),
-                        value = cacheBucket(state.cache) { it.httpBytes }
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_storage_images),
-                        value = cacheBucket(state.cache) { it.imageBytes }
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_storage_saved_images),
-                        value = cacheBucket(state.cache) { it.savedImageBytes },
-                        showDivider = true
+                        showCaret = true,
+                        onClick = { dialog = SettingsDialog.CacheDetails }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_clear_cache),
@@ -287,13 +271,6 @@ fun SettingsScreen(
                         onClick = { dialog = SettingsDialog.ClearCache }
                     )
                 }
-                CnText(
-                    text = stringResource(R.string.settings_cache_note),
-                    style = CnType.textSm,
-                    color = palette.textSecondary,
-                    modifier = Modifier.padding(start = 4.dp, top = CnSpacing.sm, end = 4.dp)
-                )
-
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_about))
                 CnSettingsCard {
@@ -303,7 +280,8 @@ fun SettingsScreen(
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_developed_by),
-                        value = stringResource(R.string.settings_developed_by_value)
+                        value = stringResource(R.string.settings_developed_by_value),
+                        showDivider = false
                     )
                 }
 

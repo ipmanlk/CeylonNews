@@ -226,7 +226,7 @@
     <string name="settings_video_with_article">Load with article</string>
     <string name="settings_video_tap">Tap to load</string>
     <string name="settings_preload_articles">Preload articles</string>
-    <string name="settings_data_media_note">Defaults keep today\'s image and video behavior. Changing these options saves data and may show placeholders.</string>
+    <string name="settings_data_media_note">Choose when images and videos load to manage mobile data.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_new_story_alerts">New story alerts</string>
     <string name="settings_alert_interval">Alert at most</string>
@@ -234,7 +234,7 @@
     <string name="settings_alert_1_hour">1 hour</string>
     <string name="settings_alert_2_hours">2 hours</string>
     <string name="settings_alert_4_hours">4 hours</string>
-    <string name="settings_notifications_note">One grouped alert after a background refresh. Delivery is approximate; some publishers only update while the app is open.</string>
+    <string name="settings_notifications_note">Get alerts for new stories from your selected sources.</string>
     <string name="notifications_permission_denied">Notifications permission was not granted. You can enable it in system settings.</string>
     <string name="notification_channel_name">New stories</string>
     <string name="notification_channel_description">Alerts when selected sources have new stories</string>
@@ -267,14 +267,14 @@
     <string name="settings_share_diagnostics_title">Ceylon News diagnostics</string>
     <string name="settings_share_diagnostics_failed">Could not prepare or share diagnostics</string>
     <string name="settings_storage">Storage</string>
-    <string name="settings_cache_size">Cache Size</string>
+    <string name="settings_cache_size">Cache size</string>
+    <string name="settings_cache_details">Cache details</string>
     <string name="settings_calculating">Calculating\u2026</string>
     <string name="settings_not_available">Not available</string>
     <string name="settings_storage_articles">Article bodies</string>
     <string name="settings_storage_http">HTTP responses</string>
     <string name="settings_storage_images">Loaded images</string>
     <string name="settings_storage_saved_images">Saved images</string>
-    <string name="settings_cache_note">Clearing removes temporary article bodies and caches. Saved articles and images stay.</string>
     <string name="settings_clear_cache">Clear Cache</string>
     <string name="settings_clear_cache_message">Clear all cached data? This may slow down the app initially.</string>
     <string name="settings_clear">Clear</string>

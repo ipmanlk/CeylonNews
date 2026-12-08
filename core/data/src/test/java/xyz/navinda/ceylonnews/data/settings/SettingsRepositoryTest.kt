@@ -45,6 +45,7 @@ class SettingsRepositoryTest {
         val settings = repository.current()
 
         assertEquals(ThemeChoice.System, settings.theme)
+        assertEquals(30, settings.refreshIntervalMinutes)
         assertNull(settings.language)
         assertFalse(settings.customFont)
         assertEquals(ArticleFontSize.Medium, settings.articleFontSize)
@@ -113,7 +114,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun `refresh interval and mobile data preference persist`() = runTest {
-        assertEquals(60, repository.current().refreshIntervalMinutes)
+        assertEquals(30, repository.current().refreshIntervalMinutes)
         assertTrue(repository.current().allowMobileData)
 
         repository.setRefreshIntervalMinutes(120)
@@ -121,6 +122,13 @@ class SettingsRepositoryTest {
 
         assertEquals(120, repository.current().refreshIntervalMinutes)
         assertFalse(repository.current().allowMobileData)
+    }
+
+    @Test
+    fun `an existing refresh interval is not replaced by the new default`() = runTest {
+        repository.setRefreshIntervalMinutes(60)
+
+        assertEquals(60, repository.current().refreshIntervalMinutes)
     }
 
     @Test
@@ -165,7 +173,7 @@ class SettingsRepositoryTest {
     @Test
     fun `unsupported refresh intervals are rejected`() = runTest {
         assertTrue(runCatching { repository.setRefreshIntervalMinutes(10) }.isFailure)
-        assertEquals(60, repository.current().refreshIntervalMinutes)
+        assertEquals(30, repository.current().refreshIntervalMinutes)
     }
 
     @Test

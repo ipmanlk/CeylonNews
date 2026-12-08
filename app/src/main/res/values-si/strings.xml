@@ -226,7 +226,7 @@
     <string name="settings_video_with_article">ලිපිය සමඟ පූරණය කරන්න</string>
     <string name="settings_video_tap">ටැප් කර පූරණය කරන්න</string>
     <string name="settings_preload_articles">ලිපි කල්තියා පූරණය කරන්න</string>
-    <string name="settings_data_media_note">පෙරනිමි අගයන් දැන් පවතින පින්තූර සහ වීඩියෝ හැසිරීම රඳවා ගනී. වෙනස් කිරීම් දත්ත ඉතිරි කරයි සහ හිස් තැන් පෙන්විය හැක.</string>
+    <string name="settings_data_media_note">ජංගම දත්ත පාලනය කිරීමට පින්තූර සහ වීඩියෝ පූරණය වන වේලාව තෝරන්න.</string>
     <string name="settings_notifications">දැනුම්දීම්</string>
     <string name="settings_new_story_alerts">නව පුවත් දැනුම්දීම්</string>
     <string name="settings_alert_interval">වැඩිම වශයෙන් දැනුම්දීම්</string>
@@ -234,7 +234,7 @@
     <string name="settings_alert_1_hour">පැය 1</string>
     <string name="settings_alert_2_hours">පැය 2</string>
     <string name="settings_alert_4_hours">පැය 4</string>
-    <string name="settings_notifications_note">පසුබිම් නැවුම් කිරීමකින් පසු එක් සමූහගත දැනුම්දීමක්. ලැබීම ආසන්නය; සමහර ප්‍රකාශකයන් යෙදුම විවෘත විට පමණක් යාවත්කාලීන වේ.</string>
+    <string name="settings_notifications_note">ඔබ තෝරාගත් මූලාශ්‍රවල නව පුවත් සඳහා දැනුම්දීම් ලබාගන්න.</string>
     <string name="notifications_permission_denied">දැනුම්දීම් අවසරය ලබා නොදුන්නේය. පද්ධති සැකසුම්වලින් සබල කරන්න.</string>
     <string name="notification_channel_name">නව පුවත්</string>
     <string name="notification_channel_description">තෝරාගත් මූලාශ්‍රවල නව පුවත් ඇති විට දැනුම්දීම්</string>
@@ -267,13 +267,13 @@
     <string name="settings_share_diagnostics_failed">රෝග විනිශ්චය තොරතුරු සකස් කර බෙදාගත නොහැකි විය</string>
     <string name="settings_storage">ගබඩා</string>
     <string name="settings_cache_size">කෑෂ් ප්‍රමාණය</string>
+    <string name="settings_cache_details">කෑෂ් විස්තර</string>
     <string name="settings_calculating">ගණනය කරමින්…</string>
     <string name="settings_not_available">නොමැත</string>
     <string name="settings_storage_articles">ලිපි අන්තර්ගතය</string>
     <string name="settings_storage_http">HTTP ප්‍රතිචාර</string>
     <string name="settings_storage_images">පෙන්වූ රූප</string>
     <string name="settings_storage_saved_images">සුරැකි රූප</string>
-    <string name="settings_cache_note">මැකීමෙන් තාවකාලික ලිපි අන්තර්ගතය සහ කෑෂ් ඉවත් වේ. සුරැකි ලිපි හා රූප පවතී.</string>
     <string name="settings_clear_cache">කෑෂ් මකන්න</string>
     <string name="settings_clear_cache_message">සියලු කෑෂ් දත්ත මකා දමන්නද? මෙය මුලදී යෙදුම මන්දගාමී කළ හැක.</string>
     <string name="settings_clear">මකන්න</string>

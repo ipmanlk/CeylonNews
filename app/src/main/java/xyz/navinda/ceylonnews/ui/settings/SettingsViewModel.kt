@@ -46,7 +46,7 @@ data class SettingsUiState(
     val density: FeedDensity = FeedDensity.Comfortable,
     val hideRead: Boolean = false,
     val cache: CacheSizeState = CacheSizeState.Loading,
-    val refreshIntervalMinutes: Int = 60,
+    val refreshIntervalMinutes: Int = 30,
     val allowMobileData: Boolean = true,
     val imageLoading: ImageLoading = ImageLoading.Always,
     val videoLoading: VideoLoading = VideoLoading.WithArticle,

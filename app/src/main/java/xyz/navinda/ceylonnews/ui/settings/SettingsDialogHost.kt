@@ -88,6 +88,11 @@ internal fun SettingsDialogHost(
             onDismiss = onDismiss
         )
 
+        SettingsDialog.CacheDetails -> CacheDetailsDialog(
+            cache = state.cache,
+            onDismiss = onDismiss
+        )
+
         SettingsDialog.ClearCache -> CnConfirmDialog(
             title = stringResource(R.string.settings_clear_cache),
             message = stringResource(R.string.settings_clear_cache_message),

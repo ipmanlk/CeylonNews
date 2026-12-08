@@ -20,7 +20,7 @@ data class UserSettings(
     val hideRead: Boolean = false,
     val savedSort: SavedSort = SavedSort.NewestSaved,
     val feedDensity: FeedDensity = FeedDensity.Comfortable,
-    val refreshIntervalMinutes: Int = 60,
+    val refreshIntervalMinutes: Int = 30,
     val allowMobileData: Boolean = true,
     val imageLoading: ImageLoading = ImageLoading.Always,
     val videoLoading: VideoLoading = VideoLoading.WithArticle,

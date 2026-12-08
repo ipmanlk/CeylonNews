@@ -234,7 +234,7 @@ class SettingsRepository @Inject internal constructor(
 
     private companion object {
         val REFRESH_INTERVALS = setOf(30, 60, 120, 180)
-        const val DEFAULT_REFRESH_INTERVAL = 60
+        const val DEFAULT_REFRESH_INTERVAL = 30
         val ALERT_INTERVALS = setOf(0, 60, 120, 240)
         const val DEFAULT_ALERT_INTERVAL = 60
     }
