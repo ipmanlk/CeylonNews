@@ -74,6 +74,18 @@ class SourcePipelineFixtureTest {
             }
         }
 
+    @Test
+    fun `Sinhala Derana uses page metadata for thumbnail gaps`() {
+        val bundleFile = File(checkNotNull(System.getProperty("sourceBundlePath")))
+        val derana = SourceBundleLoader.parse(bundleFile.readText())
+            .sources
+            .single { it.id == "derana" }
+        val sinhala = derana.languages.single { it.language == "si" }
+
+        assertNotNull(sinhala.discovery.thumbnailListing)
+        assertTrue(sinhala.discovery.thumbnailPage)
+    }
+
     private suspend fun discoverFixture(
         language: SourceLanguage,
         index: Int

@@ -1,7 +1,7 @@
 {
     "schema_version": 2,
-    "bundle_version": 25,
-    "published_at": "2026-12-07T22:09:59.717432816Z",
+    "bundle_version": 26,
+    "published_at": "2026-12-08T04:15:45.858807136Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -765,7 +765,7 @@
                             "url": "https://sinhala.adaderana.lk/",
                             "link_selector": "a[href*='/news/']"
                         },
-                        "thumbnail_page": false
+                        "thumbnail_page": true
                     },
                     "extraction": {
                         "browser": true,

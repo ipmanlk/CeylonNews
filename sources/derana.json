@@ -69,7 +69,8 @@
                 "thumbnail_listing": {
                     "url": "https://sinhala.adaderana.lk/",
                     "link_selector": "a[href*='/news/']"
-                }
+                },
+                "thumbnail_page": true
             },
             "extraction": {
                 "browser": true,
