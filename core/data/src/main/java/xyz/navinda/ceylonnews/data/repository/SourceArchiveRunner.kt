@@ -24,8 +24,7 @@ import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampPipeline
 /** Why an archive page is being requested. */
 enum class ArchiveReason {
     Depth,
-    Gap,
-    Manual
+    Gap
 }
 
 /** How one archive page finished. */
@@ -94,8 +93,7 @@ internal class SourceArchiveRunner @Inject constructor(
                 // meets the stored head, so it never skips the missing window.
                 ArchiveReason.Gap -> now
 
-                ArchiveReason.Depth, ArchiveReason.Manual ->
-                    state?.depthCursorAt ?: storedOldest
+                ArchiveReason.Depth -> state?.depthCursorAt ?: storedOldest
             }
             val token = if (reason == ArchiveReason.Gap) {
                 state?.gapCursorToken ?: if (config.type == ArchiveType.WordPressRest) {

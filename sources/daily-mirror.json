@@ -91,7 +91,7 @@
             "site_host": "dailymirror.lk",
             "archive": {
                 "type": "none",
-                "reason": "REST totals unavailable; audit pending"
+                "reason": "REST requests return the site page; no usable API"
             }
         }
     ]

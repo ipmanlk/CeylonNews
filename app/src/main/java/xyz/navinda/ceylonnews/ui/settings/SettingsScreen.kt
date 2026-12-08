@@ -133,12 +133,6 @@ fun SettingsScreen(
                         onToggleChange = actions.onHideReadChange
                     )
                     CnSettingRow(
-                        label = stringResource(R.string.settings_archive_autofill),
-                        icon = PhosphorIcons.clockCounterClockwise,
-                        toggleChecked = state.archiveAutoFill,
-                        onToggleChange = actions.onArchiveAutoFillChange
-                    )
-                    CnSettingRow(
                         label = stringResource(R.string.settings_mobile_data),
                         icon = PhosphorIcons.wifiSlash,
                         showDivider = false,
@@ -166,7 +160,6 @@ fun SettingsScreen(
                             actions.onCheckSourceUpdates { _, _ -> }
                         }
                     )
-                    ArchiveFetchRow(onClick = { dialog = SettingsDialog.ArchiveSources })
                     CnSettingRow(
                         label = stringResource(R.string.settings_reset_source_list),
                         showCaret = true,

@@ -56,7 +56,6 @@ class SettingsRepository @Inject internal constructor(
         val feedDensity = stringPreferencesKey("feed_density")
         val refreshIntervalMinutes = intPreferencesKey("refresh_interval_minutes")
         val allowMobileData = booleanPreferencesKey("allow_mobile_data")
-        val archiveAutoFill = booleanPreferencesKey("archive_auto_fill")
 
         fun sourceIds(language: String) = stringPreferencesKey("selected_source_ids_$language")
     }
@@ -110,9 +109,6 @@ class SettingsRepository @Inject internal constructor(
     suspend fun setAllowMobileData(allow: Boolean) =
         dataStore.edit { it[Keys.allowMobileData] = allow }
 
-    suspend fun setArchiveAutoFill(enabled: Boolean) =
-        dataStore.edit { it[Keys.archiveAutoFill] = enabled }
-
     /** Adds a search term to the front, de-duplicated and capped at five. */
     suspend fun addRecentSearch(query: String) {
         val trimmed = query.trim()
@@ -165,8 +161,7 @@ class SettingsRepository @Inject internal constructor(
             feedDensity = FeedDensity.fromValue(preferences[Keys.feedDensity]),
             refreshIntervalMinutes = preferences[Keys.refreshIntervalMinutes]
                 ?.takeIf { it in REFRESH_INTERVALS } ?: DEFAULT_REFRESH_INTERVAL,
-            allowMobileData = preferences[Keys.allowMobileData] ?: true,
-            archiveAutoFill = preferences[Keys.archiveAutoFill] ?: false
+            allowMobileData = preferences[Keys.allowMobileData] ?: true
         )
     }
 

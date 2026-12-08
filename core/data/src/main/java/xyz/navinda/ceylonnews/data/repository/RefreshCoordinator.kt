@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.config.ArchiveType
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 
@@ -140,43 +141,65 @@ class RefreshCoordinator @Inject internal constructor(
 
     /**
      * Reserves the publisher's daily allowance and walks up to [maxPages] older
-     * pages. Sources rotate by their last archive run so the per-run cap cannot
-     * starve the tail of the list.
+     * pages from [maxSources] publishers. Sources rotate by their last archive
+     * run so one scroll of the feed cannot drain the whole catalog at once.
      */
     suspend fun archive(
         language: String?,
         sourceIds: Set<String>? = null,
         reason: ArchiveReason,
         foreground: Boolean,
-        maxPages: Int = 2
+        maxPages: Int = 2,
+        maxSources: Int = 2
     ): Result<ArchiveReport> = try {
+        require(maxPages > 0) { "archive_page_limit_invalid" }
+        require(maxSources > 0) { "archive_source_limit_invalid" }
         val now = clock.nowMillis()
         val day = (now / DAY_MILLIS).toInt()
         val candidates = sourceRepository.bundle().sources
             .filter { sourceIds == null || it.id in sourceIds }
             .flatMap { source -> source.languages.map { source to it } }
             .filter { (_, pipeline) -> language == null || pipeline.language == language }
-        val lastRuns = candidates.associate { (source, pipeline) ->
-            val state = database.sourceStateDao().get(source.id, pipeline.language)
-            stateKey(source.id, pipeline.language) to (state?.archiveLastRunAt ?: 0L)
+            .filter { (_, pipeline) -> pipeline.archive.type != ArchiveType.None }
+        val states = candidates.associate { (source, pipeline) ->
+            stateKey(source.id, pipeline.language) to
+                database.sourceStateDao().get(source.id, pipeline.language)
         }
-        val sources = candidates.sortedBy { (source, pipeline) ->
-            lastRuns[stateKey(source.id, pipeline.language)] ?: 0L
+        val available = candidates.filterNot { (source, pipeline) ->
+            val state = states[stateKey(source.id, pipeline.language)]
+            reason != ArchiveReason.Gap &&
+                state?.depthExhausted == true &&
+                state.archiveConfigHash == archiveRunner.configHash(pipeline.archive)
         }
+        val sources = available
+            .sortedBy { (source, pipeline) ->
+                states[stateKey(source.id, pipeline.language)]?.archiveLastRunAt ?: 0L
+            }
+            .take(maxSources)
         var inserted = 0
         var visited = 0
-        var skipped = 0
+        var skipped = candidates.size - available.size
+        var blocked = 0
         var repaired = 0
         var pending = 0
+        var allStopped = true
         for ((source, pipeline) in sources) {
             if (!database.sourceQuotaDao().tryReserve(source.id, day, DAILY_PAGE_LIMIT)) {
                 skipped++
+                blocked++
+                allStopped = false
                 continue
             }
             visited++
             var page = 0
-            while (page < maxPages) {
-                if (!foreground && !stillSelected(source.id, pipeline.language, language)) break
+            var sourceStopped = false
+            val sourcePages = minOf(maxPages, pipeline.archive.maxPagesPerRun)
+            while (page < sourcePages) {
+                if (!foreground && !stillSelected(source.id, pipeline.language, language)) {
+                    blocked++
+                    allStopped = false
+                    break
+                }
                 page++
                 val result = archiveRunner.archive(
                     source = source,
@@ -191,18 +214,24 @@ class RefreshCoordinator @Inject internal constructor(
                         "pending" -> pending++
                     }
                 }
-                val done = result.stop != ArchiveStop.None ||
-                    (reason == ArchiveReason.Gap && result.gapState != "pending")
-                if (done) break
+                val terminal = result.stop in TERMINAL_STOPS
+                if (terminal || (reason == ArchiveReason.Gap && result.gapState != "pending")) {
+                    sourceStopped = true
+                    break
+                }
             }
+            if (!sourceStopped) allStopped = false
         }
+        val exhausted = available.isEmpty() ||
+            (visited == available.size && blocked == 0 && allStopped)
         Result.success(
             ArchiveReport(
                 sourcesVisited = visited,
                 sourcesSkipped = skipped,
                 inserted = inserted,
                 gapsRepaired = repaired,
-                gapsPending = pending
+                gapsPending = pending,
+                exhausted = exhausted
             )
         )
     } catch (cancelled: CancellationException) {
@@ -245,6 +274,11 @@ class RefreshCoordinator @Inject internal constructor(
         const val DAY_MILLIS = 24 * 60 * 60_000L
         const val DAILY_PAGE_LIMIT = 30
         const val FOREGROUND_CONCURRENCY = 4
+        val TERMINAL_STOPS = setOf(
+            ArchiveStop.Overlap,
+            ArchiveStop.NoNewUrls,
+            ArchiveStop.AgeLimit
+        )
     }
 }
 
@@ -254,5 +288,6 @@ data class ArchiveReport(
     val sourcesSkipped: Int,
     val inserted: Int,
     val gapsRepaired: Int,
-    val gapsPending: Int
+    val gapsPending: Int,
+    val exhausted: Boolean
 )

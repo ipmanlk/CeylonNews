@@ -201,7 +201,14 @@ object ArticlePipeline {
 
         ValidationRuleType.Regex -> rule.pattern.takeIf(String::isNotEmpty)
             ?.let { pattern ->
-                runCatching { Re2Regex.compile(pattern).containsMatchIn(value) }.getOrDefault(false)
+                val options = if (rule.caseSensitive) {
+                    emptySet()
+                } else {
+                    setOf(RegexOption.IGNORE_CASE)
+                }
+                runCatching {
+                    Re2Regex.compile(pattern, options).containsMatchIn(value)
+                }.getOrDefault(false)
             }
             ?: false
 

@@ -71,7 +71,9 @@ internal class ArchiveDiscovery(
                 (current + 1).toString()
             }
         }
-        val oldest = accepted.mapNotNull { archiveInstant(it.feedPublishedRaw) }.minOrNull()
+        val oldest = accepted
+            .mapNotNull { archiveInstant(it.feedPublishedRaw ?: it.listingPublishedRaw) }
+            .minOrNull()
         val ageLimit = oldest != null &&
             oldest.isBefore(
                 Instant.ofEpochMilli(nowMillis)
@@ -190,16 +192,17 @@ internal class ArchiveDiscovery(
         )
 
         ArchiveType.ListingPage -> HtmlDiscovery.parse(body, pageUrl, language.discovery)
-            .map { item ->
+            .mapIndexed { index, item ->
                 SourceArticleCandidate(
-                    item.url,
-                    item.title,
-                    item.excerpt,
-                    null,
-                    null,
-                    null,
-                    item.imageUrl,
-                    0
+                    url = item.url,
+                    title = item.title,
+                    excerpt = item.excerpt,
+                    contentHtml = null,
+                    feedPublishedRaw = null,
+                    feedUpdatedRaw = null,
+                    imageUrl = item.imageUrl,
+                    feedPosition = index,
+                    listingPublishedRaw = item.publishedRaw
                 )
             }
 

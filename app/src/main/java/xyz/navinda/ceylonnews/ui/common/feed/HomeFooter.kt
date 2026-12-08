@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,9 +39,20 @@ internal fun HomeFooter(
     onRetry: () -> Unit,
     onLoadOlder: (() -> Unit)? = null,
     archiveLoading: Boolean = false,
-    archiveExhausted: Boolean = false
+    archiveExhausted: Boolean = false,
+    autoLoadOlder: Boolean = false
 ) {
     val append = loadState.append
+    var autoLoadArmed by remember { mutableStateOf(true) }
+    LaunchedEffect(itemCount) { autoLoadArmed = true }
+    LaunchedEffect(append, itemCount, archiveLoading, archiveExhausted, autoLoadArmed) {
+        if (autoLoadOlder && autoLoadArmed && append.endOfPaginationReached &&
+            itemCount > 0 && onLoadOlder != null && !archiveLoading && !archiveExhausted
+        ) {
+            autoLoadArmed = false
+            onLoadOlder()
+        }
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         when {
             append is LoadState.Loading -> LoadingMoreRow()

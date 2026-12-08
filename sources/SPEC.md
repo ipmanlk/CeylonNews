@@ -143,9 +143,10 @@ or an attribute such as `datetime`. Absolute labels use the pipeline's
 
 When a card has no timestamp, discovery also reads a dated `time[datetime]`,
 `itemprop="datePublished"` or short date label from another card for the same
-canonical URL on the page. If that fails, an HTML pipeline may fetch a bounded
-number of article pages for their publication metadata. Feed discovery never
-needs this fallback because feeds carry their own dates.
+canonical URL on the page. If that fails, the pipeline may fetch a bounded
+number of article pages for their publication metadata. The same page read also
+supplies a thumbnail when `thumbnail_page` is enabled and the card has none, so
+feed discovery uses it only for pictures, not for dates.
 
 #### URL Rules
 
@@ -157,10 +158,10 @@ Rules apply in order: **filter** rules first, then **transform** rules.
 | `filter_not_prefix` | filter | Drop URLs starting with `value` |
 | `filter_contains` | filter | Keep URLs containing `value` |
 | `filter_not_contains` | filter | Drop URLs containing `value` |
-| `filter_regex` | filter | Keep URLs matching regex `value` |
+| `filter_regex` | filter | Keep URLs matching regex `value` (required) |
 | `prepend` | transform | Prepend `value` to each URL |
 | `append` | transform | Append `value` to each URL |
-| `regex_replace` | transform | Replace `pattern` with `replacement` |
+| `regex_replace` | transform | Replace `pattern` with `replacement` (pattern required) |
 | `normalize` | transform | Lowercase protocol, strip trailing slash |
 
 `prepend` supports an optional `condition` field: `if_relative` (prepend only URLs
@@ -253,10 +254,13 @@ publisher exposes no pagination, so the app can say so instead of guessing.
 - **none** — requires a `reason` of at most 120 characters.
 
 Rules: the archive URL must be https and share the discovery registrable domain;
-`transport: browser` requires `site_host` and only runs in the foreground; the
-per-run page, age and byte limits are enforced by the app, and a missing cursor
-is seeded from the oldest stored article. The per-publisher daily attempt cap is
-shared by every language and entry point.
+`transport: browser` requires `site_host` and only runs in the foreground.
+`max_pages_per_run` caps each publisher per pass, a pass walks only a small
+number of publishers, and a publisher stops after two pages without new URLs.
+The age and byte limits are enforced by the app, and a missing cursor is seeded
+from the oldest stored article. The per-publisher daily attempt cap is shared by
+every language and entry point. The feed asks for older pages as the reader
+reaches the end, so the archive runs without a separate "load older" tap.
 
 Do not enable an archive block without evidence: walk at least three pages and
 confirm they are older, distinct and parse cleanly (the source audit does this).
@@ -370,6 +374,9 @@ If **any** skip rule matches, the article is dropped.
 | `not_equals` | Pass if field does NOT equal `value` |
 | `min_length` | Pass if field length >= non-negative integer `value` |
 | `max_length` | Pass if field length <= non-negative integer `value` |
+
+Text rules require a non-empty `value`; `regex` requires a non-empty `pattern`.
+`case_sensitive` applies to every text rule, including `regex`.
 
 ### Field Values
 
@@ -497,9 +504,9 @@ rather than stopping at the first one. Checks include:
 - Thumbnail-listing and archive URLs share the discovery registrable domain
 - Validation-rule length values are non-negative integers
 - URL rule types are known
-- Regex patterns in `filter_regex` and `regex_replace` compile
+- `filter_regex` values and `regex_replace` patterns are present and compile
 - Validation rule types and fields are known
-- Regex patterns in validation compile
+- Text validation rules have a value and regex rules have a pattern that compiles
 - Replace regex patterns compile
 - Normalize operations are known
 - Duplicate source IDs across files are reported
@@ -515,10 +522,19 @@ updated source catalog. Verification uses Bouncy Castle 1.85 so it works on the
 app's supported Android versions without relying on platform ML-DSA support.
 There is no ECDSA fallback.
 
-The runtime contract uses `schema_version: 1` during development. The separate
-`bundle_version` is a monotonic catalog-update counter; local builds keep its
-current value unless `SOURCE_BUNDLE_VERSION` is explicitly set for a deliberate
-release. Do not publish development bundles.
+### Version Policy
+
+- `schema_version` identifies the runtime format. Keep it at 1 during
+  development; change it only for a deliberate incompatible format migration.
+- `bundle_version` is the monotonic catalog-update counter. `make sources-bundle`
+  rebuilds the local signed fallback without changing its version or publication
+  timestamp. `make sources-release` explicitly increments it once, validates and
+  signs the bundle with the pinned production key, and verifies the updated
+  fallback. It does not upload to remote storage.
+- Each source's `revision` invalidates extracted content when that source's
+  behavior changes. Increment revisions only for sources whose rules change;
+  the release command does not bump every source automatically.
+- Do not publish development bundles.
 
 The ASCII `bundle.sig` envelope has three lines: algorithm (`ML-DSA-65`), key
 ID, and the standard Base64-encoded signature. The verifier caps the envelope at
@@ -536,9 +552,9 @@ The pinned public key's SHA-256 fingerprint over its DER SubjectPublicKeyInfo
 is `ffd2a8132aba82ae1b9ec74b53f1338645898ee7bc3ecc9639089455562d37ef`.
 The signing private key is kept outside the repository at
 `~/.config/ceylonnews/source-signing-key-ml-dsa-65.pem` with owner-only file
-permissions. Never commit or publish that private key. `make sources-bundle`
-uses that path by default and keeps the current `bundle_version`; set
-`SOURCE_BUNDLE_VERSION` explicitly only for a deliberate release.
+permissions. Never commit or publish that private key. Both bundle commands
+use that path by default; `SOURCE_BUNDLE_SIGNING_KEY` can override it for a
+controlled test. `make sources-release` requires the pinned production key ID.
 
 ### Canonical Hosting Paths
 

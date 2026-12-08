@@ -32,9 +32,7 @@ class FeedRefreshWorker @AssistedInject constructor(
         if (refreshed.isFailure) return Result.retry()
         HeadlinesWidget.refresh(applicationContext)
         RefreshWorkScheduler.enqueueBodyPrefetch(applicationContext)
-        if (current.archiveAutoFill && coordinator.hasPendingGap(language)) {
-            RefreshWorkScheduler.enqueueArchive(applicationContext)
-        }
+        RefreshWorkScheduler.enqueueArchive(applicationContext)
         return Result.success()
     }
 }

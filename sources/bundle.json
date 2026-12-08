@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 26,
-    "published_at": "2026-12-08T04:15:45.858807136Z",
+    "bundle_version": 27,
+    "published_at": "2026-12-08T07:45:18.422071360Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -598,7 +598,7 @@
                         "first_page": 2,
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
-                        "reason": "REST totals unavailable; audit pending"
+                        "reason": "REST requests return the site page; no usable API"
                     }
                 }
             ]
@@ -1887,7 +1887,7 @@
                         "first_page": 2,
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
-                        "reason": "REST redirects; audit pending"
+                        "reason": "listing pages redirect without a paging cursor"
                     }
                 },
                 {
@@ -1963,7 +1963,7 @@
                         "first_page": 2,
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
-                        "reason": "REST redirects; audit pending"
+                        "reason": "listing pages redirect without a paging cursor"
                     }
                 },
                 {
@@ -2039,7 +2039,7 @@
                         "first_page": 2,
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
-                        "reason": "REST redirects; audit pending"
+                        "reason": "listing pages redirect without a paging cursor"
                     }
                 }
             ]

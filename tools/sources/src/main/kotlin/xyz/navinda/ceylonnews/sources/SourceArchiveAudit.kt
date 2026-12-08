@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.sources
 import java.io.File
 import java.time.Instant
 import okhttp3.Cache
+import xyz.navinda.ceylonnews.ingest.config.ArchiveTransport
 import xyz.navinda.ceylonnews.ingest.config.ArchiveType
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 import xyz.navinda.ceylonnews.ingest.discovery.ArchiveCursor
@@ -22,7 +23,7 @@ object SourceArchiveAudit {
         "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"
     private const val CACHE_BYTES = 8L * 1024 * 1024
 
-    suspend fun main(args: Array<String>) {
+    suspend fun run(args: Array<String>) {
         val root = File(System.getProperty("user.dir"))
         val bundle = SourceBundleSignature(SourceBundleSignature.productionKeys).verify(
             File(root, "sources/bundle.json").readBytes(),
@@ -46,7 +47,7 @@ object SourceArchiveAudit {
                             )
                             return@forEach
                         }
-                        if (language.archive.transport.name == "Browser") {
+                        if (language.archive.transport == ArchiveTransport.Browser) {
                             println(
                                 "${source.id}/${language.language}: browser transport, device only"
                             )
@@ -97,5 +98,10 @@ object SourceArchiveAudit {
 
     private fun oldestDate(
         candidates: List<xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate>
-    ): String = candidates.mapNotNull { it.feedPublishedRaw }.minOrNull() ?: "unknown"
+    ): String = candidates
+        .mapNotNull { it.feedPublishedRaw ?: it.listingPublishedRaw }
+        .minOrNull()
+        ?: "unknown"
 }
+
+suspend fun main(args: Array<String>) = SourceArchiveAudit.run(args)

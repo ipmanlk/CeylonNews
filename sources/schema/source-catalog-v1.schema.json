@@ -537,11 +537,22 @@
         },
         {
           "if": {
+            "properties": { "type": { "const": "filter_regex" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["value"],
+            "properties": { "value": { "minLength": 1 } }
+          }
+        },
+        {
+          "if": {
             "properties": { "type": { "const": "regex_replace" } },
             "required": ["type"]
           },
           "then": {
-            "properties": { "pattern": { "maxLength": 500 } }
+            "required": ["pattern"],
+            "properties": { "pattern": { "minLength": 1, "maxLength": 500 } }
           }
         }
       ]
@@ -669,7 +680,7 @@
         "pattern": {
           "type": "string",
           "default": "",
-          "description": "Optional RE2-compatible pattern used by a regex rule. Kotlin compiles non-empty patterns and enforces the length limit."
+          "description": "RE2-compatible pattern used by a regex rule; required for regex rules. Kotlin compiles it and enforces the length limit."
         },
         "case_sensitive": {
           "type": "boolean",
@@ -686,7 +697,22 @@
             "required": ["type"]
           },
           "then": {
-            "properties": { "pattern": { "maxLength": 500 } }
+            "required": ["pattern"],
+            "properties": { "pattern": { "minLength": 1, "maxLength": 500 } }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["contains", "not_contains", "equals", "not_equals"]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["value"],
+            "properties": { "value": { "minLength": 1 } }
           }
         },
         {
@@ -698,7 +724,7 @@
           },
           "then": {
             "required": ["value"],
-            "properties": { "value": { "pattern": "^[+-]?[0-9]+$" } }
+            "properties": { "value": { "pattern": "^[0-9]+$" } }
           }
         }
       ]

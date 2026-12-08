@@ -19,8 +19,7 @@ data class UserSettings(
     val savedSort: SavedSort = SavedSort.NewestSaved,
     val feedDensity: FeedDensity = FeedDensity.Comfortable,
     val refreshIntervalMinutes: Int = 60,
-    val allowMobileData: Boolean = true,
-    val archiveAutoFill: Boolean = false
+    val allowMobileData: Boolean = true
 ) {
     fun sourcesFor(language: String): List<String>? = selectedSourceIds[language]
 }

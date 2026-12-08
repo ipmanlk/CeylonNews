@@ -32,54 +32,11 @@ internal enum class SettingsDialog {
     RefreshInterval,
     ClearCache,
     Reset,
-    Contact,
-    ArchiveSources
+    Contact
 }
 
 internal const val WEB_URL = "https://minihq.app"
 internal const val MAIL_URL = "mailto:support@minihq.app"
-
-@Composable
-internal fun ArchiveFetchRow(onClick: () -> Unit) {
-    CnSettingRow(
-        label = stringResource(R.string.settings_fetch_older),
-        showCaret = true,
-        showDivider = false,
-        onClick = onClick
-    )
-}
-
-@Composable
-internal fun ArchiveSourcesDialog(
-    sources: List<ArchiveSourceOption>,
-    onSelect: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    CnDialog(
-        onDismiss = onDismiss,
-        title = stringResource(R.string.settings_fetch_older)
-    ) {
-        if (sources.isEmpty()) {
-            CnText(
-                text = stringResource(R.string.settings_archive_unavailable),
-                style = CnType.textSm,
-                color = LocalCnColors.current.textSecondary
-            )
-        }
-        sources.sortedBy { it.name }.forEach { source ->
-            DialogChoiceRow(
-                label = if (source.canArchive) {
-                    source.name
-                } else {
-                    "${source.name} · ${stringResource(R.string.settings_archive_unavailable)}"
-                },
-                selected = false,
-                onClick = { if (source.canArchive) onSelect(source.id) }
-            )
-        }
-        Spacer(modifier = Modifier.height(CnSpacing.sm))
-    }
-}
 
 @Composable
 internal fun LanguageDialog(

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -97,6 +98,24 @@ class HomeFooterTest {
         }
 
         composeRule.onNodeWithText("Loading older stories…").assertIsDisplayed()
+    }
+
+    @Test
+    fun `reaching the end loads older stories once`() {
+        var calls = 0
+        composeRule.setContent {
+            HomeFooter(
+                loadState = ended(),
+                itemCount = 12,
+                onRetry = {},
+                onLoadOlder = { calls++ },
+                autoLoadOlder = true
+            )
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(1, calls)
     }
 
     private fun ended(): CombinedLoadStates {

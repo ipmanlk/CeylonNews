@@ -21,6 +21,12 @@ object SourceValidator {
         "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
     )
     private val attributeName = Regex("^[A-Za-z][A-Za-z0-9_:.-]{0,63}$")
+    private val textRuleTypes = setOf(
+        ValidationRuleType.Contains,
+        ValidationRuleType.NotContains,
+        ValidationRuleType.Equals,
+        ValidationRuleType.NotEquals
+    )
 
     fun validate(bundle: SourceBundle): List<String> {
         val errors = mutableListOf<String>()
@@ -246,11 +252,19 @@ object SourceValidator {
         }
         discovery.urlRules.forEachIndexed { index, rule ->
             val rulePrefix = "$prefix.discovery.url_rules[$index]"
-            if (rule.type == UrlRuleType.FilterRegex && rule.value.isNotEmpty()) {
-                validateRegex("$rulePrefix.value", rule.value, errors)
+            if (rule.type == UrlRuleType.FilterRegex) {
+                if (rule.value.isEmpty()) {
+                    errors += "$rulePrefix.value is required for filter_regex"
+                } else {
+                    validateRegex("$rulePrefix.value", rule.value, errors)
+                }
             }
-            if (rule.type == UrlRuleType.RegexReplace && rule.pattern.isNotEmpty()) {
-                validateRegex("$rulePrefix.pattern", rule.pattern, errors)
+            if (rule.type == UrlRuleType.RegexReplace) {
+                if (rule.pattern.isEmpty()) {
+                    errors += "$rulePrefix.pattern is required for regex_replace"
+                } else {
+                    validateRegex("$rulePrefix.pattern", rule.pattern, errors)
+                }
             }
             if (rule.type == UrlRuleType.Prepend && rule.value.isBlank()) {
                 errors += "$rulePrefix.value is required for prepend"
@@ -299,8 +313,15 @@ object SourceValidator {
     ) {
         (validation.skip + validation.require).forEachIndexed { index, rule ->
             val rulePrefix = "$prefix.validation[$index]"
-            if (rule.type == ValidationRuleType.Regex && rule.pattern.isNotEmpty()) {
-                validateRegex("$rulePrefix.pattern", rule.pattern, errors)
+            if (rule.type == ValidationRuleType.Regex) {
+                if (rule.pattern.isEmpty()) {
+                    errors += "$rulePrefix.pattern is required for regex"
+                } else {
+                    validateRegex("$rulePrefix.pattern", rule.pattern, errors)
+                }
+            }
+            if (rule.type in textRuleTypes && rule.value.isEmpty()) {
+                errors += "$rulePrefix.value is required for ${rule.type}"
             }
             if (rule.type == ValidationRuleType.MinLength ||
                 rule.type == ValidationRuleType.MaxLength

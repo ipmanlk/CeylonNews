@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.clean
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
@@ -133,6 +134,28 @@ class ArticlePipelineTest {
         assertTrue(prepared.accepted)
         assertEquals("summary", prepared.extractor)
         assertEquals(articlePage.excerpt, prepared.bodyText)
+    }
+
+    @Test
+    fun `validation regex honours the case sensitivity flag`() {
+        val rule = ValidationRule(
+            field = ValidationField.Title,
+            type = ValidationRuleType.Regex,
+            pattern = "^breaking"
+        )
+        val insensitive = source(gate = QualityGateConfig(disabled = true)).copy(
+            validation = ValidationConfig(skip = listOf(rule))
+        )
+        val sensitive = source(gate = QualityGateConfig(disabled = true)).copy(
+            validation = ValidationConfig(skip = listOf(rule.copy(caseSensitive = true)))
+        )
+        val page = page("Breaking report", "<p>A complete report describes useful details.</p>")
+
+        assertEquals(
+            "skip rule matched: regex on title",
+            ArticlePipeline.prepare(page, insensitive).rejectionReason
+        )
+        assertNull(ArticlePipeline.prepare(page, sensitive).rejectionReason)
     }
 
     private fun source(

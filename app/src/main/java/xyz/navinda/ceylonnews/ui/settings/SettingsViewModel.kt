@@ -18,14 +18,11 @@ import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.repository.AppResetRepository
-import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.CacheRepository
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.data.repository.DiagnosticsRepository
-import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.ingest.config.ArchiveType
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
@@ -35,9 +32,6 @@ sealed interface CacheSizeState {
     data class Value(val usage: CacheUsage) : CacheSizeState
     data object Unavailable : CacheSizeState
 }
-
-/** One publisher offered by the manual archive action. */
-data class ArchiveSourceOption(val id: String, val name: String, val canArchive: Boolean)
 
 /** Everything the Settings screen shows. */
 data class SettingsUiState(
@@ -50,10 +44,8 @@ data class SettingsUiState(
     val cache: CacheSizeState = CacheSizeState.Loading,
     val refreshIntervalMinutes: Int = 60,
     val allowMobileData: Boolean = true,
-    val archiveAutoFill: Boolean = false,
     val sourceCount: Int = 0,
-    val sourceBundleVersion: Long = 1,
-    val archiveSources: List<ArchiveSourceOption> = emptyList()
+    val sourceBundleVersion: Long = 1
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
@@ -63,20 +55,17 @@ class SettingsViewModel @Inject constructor(
     private val cacheRepository: CacheRepository,
     private val resetRepository: AppResetRepository,
     private val sourceRepository: SourceRepository,
-    private val refreshCoordinator: RefreshCoordinator,
     private val diagnosticsRepository: DiagnosticsRepository,
     private val browserRenderSession: BrowserRenderSession,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
     private val cache = MutableStateFlow<CacheSizeState>(CacheSizeState.Loading)
-    private val archiveSources = MutableStateFlow<List<ArchiveSourceOption>>(emptyList())
 
     val state: StateFlow<SettingsUiState> = combine(
         settings.settings,
         cache,
-        sourceRepository.observeCatalogStatus(),
-        archiveSources
-    ) { stored, size, catalog, sources ->
+        sourceRepository.observeCatalogStatus()
+    ) { stored, size, catalog ->
         SettingsUiState(
             theme = stored.theme,
             language = stored.language ?: "en",
@@ -87,10 +76,8 @@ class SettingsViewModel @Inject constructor(
             cache = size,
             refreshIntervalMinutes = stored.refreshIntervalMinutes,
             allowMobileData = stored.allowMobileData,
-            archiveAutoFill = stored.archiveAutoFill,
             sourceCount = catalog?.sourceCount ?: 0,
-            sourceBundleVersion = catalog?.version ?: 1,
-            archiveSources = sources
+            sourceBundleVersion = catalog?.version ?: 1
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -98,27 +85,6 @@ class SettingsViewModel @Inject constructor(
         refreshCacheSize()
         viewModelScope.launch {
             sourceRepository.refresh()
-            archiveSources.value = sourceRepository.bundle().sources.map { source ->
-                ArchiveSourceOption(
-                    id = source.id,
-                    name = source.name,
-                    canArchive = source.languages.any { it.archive.type != ArchiveType.None }
-                )
-            }
-        }
-    }
-
-    /** Walks one older page for the chosen publisher in the foreground. */
-    fun fetchOlder(sourceId: String) {
-        viewModelScope.launch {
-            val language = settings.current().language ?: return@launch
-            refreshCoordinator.archive(
-                language = language,
-                sourceIds = setOf(sourceId),
-                reason = ArchiveReason.Manual,
-                foreground = true,
-                maxPages = 2
-            )
         }
     }
 
@@ -162,12 +128,6 @@ class SettingsViewModel @Inject constructor(
                 current.allowMobileData,
                 update = true
             )
-        }
-    }
-
-    fun setArchiveAutoFill(enabled: Boolean) {
-        viewModelScope.launch {
-            settings.setArchiveAutoFill(enabled)
         }
     }
 

@@ -216,9 +216,6 @@
     <string name="settings_refresh_60">1 மணி நேரம்</string>
     <string name="settings_refresh_120">2 மணி நேரம்</string>
     <string name="settings_refresh_180">3 மணி நேரம்</string>
-    <string name="settings_fetch_older">பழைய செய்திகளை ஏற்று</string>
-    <string name="settings_archive_unavailable">காப்பகம் இல்லை</string>
-    <string name="settings_archive_autofill">Wi-Fi இல் பழைய செய்திகளைப் பதிவிறக்கு</string>
     <string name="settings_mobile_data">புதுப்பிக்க மொபைல் தரவைப் பயன்படுத்து</string>
     <string name="settings_hide_read">படித்த கட்டுரைகளை மறை</string>
     <string name="feed_density_comfortable">வசதியானது</string>

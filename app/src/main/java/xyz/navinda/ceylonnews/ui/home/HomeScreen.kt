@@ -362,7 +362,8 @@ private fun HomeList(
                         onRetry = items::retry,
                         onLoadOlder = actions.onLoadOlder,
                         archiveLoading = state.archiveLoading,
-                        archiveExhausted = state.archiveExhausted
+                        archiveExhausted = state.archiveExhausted,
+                        autoLoadOlder = true
                     )
                 }
 

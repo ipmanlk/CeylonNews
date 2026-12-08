@@ -72,6 +72,7 @@ class SourceFeedViewModel @Inject constructor(
                     ?: Language.En
                 if (language.value != storedLanguage) {
                     language.value = storedLanguage
+                    archiveExhausted.value = false
                     sourceRepository.refresh()
                 }
             }
@@ -80,6 +81,7 @@ class SourceFeedViewModel @Inject constructor(
 
     /** Points the pager at one source. */
     fun openSource(id: String) {
+        if (sourceId.value != id) archiveExhausted.value = false
         sourceId.value = id
     }
 
@@ -97,13 +99,11 @@ class SourceFeedViewModel @Inject constructor(
                 val report = refreshCoordinator.archive(
                     language = language.value.code,
                     sourceIds = setOf(id),
-                    reason = ArchiveReason.Manual,
+                    reason = ArchiveReason.Depth,
                     foreground = true,
                     maxPages = 2
-                ).getOrNull()
-                if (report == null || report.inserted == 0) {
-                    archiveExhausted.value = true
-                }
+                ).getOrNull() ?: return@launch
+                archiveExhausted.value = report.exhausted
             } finally {
                 archiveLoading.value = false
             }

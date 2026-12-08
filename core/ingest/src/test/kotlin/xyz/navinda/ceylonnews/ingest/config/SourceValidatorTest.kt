@@ -89,6 +89,41 @@ class SourceValidatorTest {
     }
 
     @Test
+    fun `validation and url rules require their match text`() {
+        val emptyFilter = validBundle().replace(
+            "{\"type\": \"filter_prefix\", \"value\": \"/news/articles/\"}",
+            "{\"type\": \"filter_regex\", \"value\": \"\"}"
+        )
+        assertTrue(
+            errors(emptyFilter).any { it.contains("filter_regex") }
+        )
+
+        val emptyReplace = validBundle().replace(
+            "{\"type\": \"filter_prefix\", \"value\": \"/news/articles/\"}",
+            "{\"type\": \"regex_replace\", \"pattern\": \"\"}"
+        )
+        assertTrue(
+            errors(emptyReplace).any { it.contains("regex_replace") }
+        )
+
+        val emptyValidation = validBundle().replace(
+            "\"validation\": {\"skip\": [], \"require\": []}",
+            "\"validation\": {\"skip\": [{\"type\": \"regex\"}], \"require\": []}"
+        )
+        assertTrue(
+            errors(emptyValidation).any { it.contains("pattern is required") }
+        )
+
+        val emptyContains = validBundle().replace(
+            "\"validation\": {\"skip\": [], \"require\": []}",
+            "\"validation\": {\"skip\": [{\"type\": \"contains\"}], \"require\": []}"
+        )
+        assertTrue(
+            errors(emptyContains).any { it.contains("value is required") }
+        )
+    }
+
+    @Test
     fun `head items fit inside max items`() {
         val bad = validBundle().replace(
             "\"max_items\": 5",

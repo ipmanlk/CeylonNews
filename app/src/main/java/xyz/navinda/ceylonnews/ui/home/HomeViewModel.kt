@@ -155,6 +155,7 @@ class HomeViewModel @Inject constructor(
                     initialized = true
                     language.value = storedLanguage
                     selected.value = stored.sourcesFor(storedLanguage.code)?.toSet()
+                    archiveExhausted.value = false
                     sourceRepository.refresh()
                 }
                 if (!startupRefreshStarted) {
@@ -215,15 +216,16 @@ class HomeViewModel @Inject constructor(
                 if (networkMonitor.isMetered() && !settings.current().allowMobileData) {
                     return@launch
                 }
+                val archivedLanguage = language.value.code
                 val report = refreshCoordinator.archive(
-                    language = language.value.code,
+                    language = archivedLanguage,
                     sourceIds = selected.value,
                     reason = ArchiveReason.Depth,
                     foreground = true,
                     maxPages = 2
-                ).getOrNull()
-                if (report == null || report.inserted == 0) {
-                    archiveExhausted.value = true
+                ).getOrNull() ?: return@launch
+                if (language.value.code == archivedLanguage) {
+                    archiveExhausted.value = report.exhausted
                 }
             } finally {
                 archiveLoading.value = false

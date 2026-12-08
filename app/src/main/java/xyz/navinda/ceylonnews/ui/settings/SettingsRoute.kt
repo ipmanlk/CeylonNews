@@ -23,8 +23,6 @@ data class SettingsActions(
     val onClearCache: (onResult: (Boolean) -> Unit) -> Unit,
     val onRefreshIntervalChange: (Int) -> Unit = {},
     val onMobileDataChange: (Boolean) -> Unit = {},
-    val onArchiveAutoFillChange: (Boolean) -> Unit = {},
-    val onFetchOlder: (String) -> Unit = {},
     val onCheckSourceUpdates: (onResult: (Boolean, Boolean) -> Unit) -> Unit = {},
     val onResetSourceList: (onResult: (Boolean) -> Unit) -> Unit = {},
     val onShareDiagnostics: () -> Unit = {},
@@ -69,8 +67,6 @@ fun SettingsRoute(
             },
             onRefreshIntervalChange = viewModel::setRefreshInterval,
             onMobileDataChange = viewModel::setAllowMobileData,
-            onArchiveAutoFillChange = viewModel::setArchiveAutoFill,
-            onFetchOlder = viewModel::fetchOlder,
             onCheckSourceUpdates = { onResult ->
                 viewModel.checkSourceUpdates { success, _ ->
                     feedback.showToast(if (success) sourceUpdateComplete else sourceUpdateFailed)

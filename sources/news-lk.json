@@ -82,7 +82,7 @@
             "site_host": "news.lk",
             "archive": {
                 "type": "none",
-                "reason": "REST redirects; audit pending"
+                "reason": "listing pages redirect without a paging cursor"
             }
         },
         {
@@ -149,7 +149,7 @@
             "site_host": "news.lk",
             "archive": {
                 "type": "none",
-                "reason": "REST redirects; audit pending"
+                "reason": "listing pages redirect without a paging cursor"
             }
         },
         {
@@ -216,7 +216,7 @@
             "site_host": "news.lk",
             "archive": {
                 "type": "none",
-                "reason": "REST redirects; audit pending"
+                "reason": "listing pages redirect without a paging cursor"
             }
         }
     ]

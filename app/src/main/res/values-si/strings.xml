@@ -216,9 +216,6 @@
     <string name="settings_refresh_60">පැය 1</string>
     <string name="settings_refresh_120">පැය 2</string>
     <string name="settings_refresh_180">පැය 3</string>
-    <string name="settings_fetch_older">පැරණි පුවත් ලබා ගන්න</string>
-    <string name="settings_archive_unavailable">සංරක්ෂණයක් නොමැත</string>
-    <string name="settings_archive_autofill">Wi-Fi හරහා පැරණි පුවත් බාගන්න</string>
     <string name="settings_mobile_data">යාවත්කාලීන කිරීමට ජංගම දත්ත භාවිත කරන්න</string>
     <string name="settings_hide_read">කියවූ පුවත් සඟවන්න</string>
     <string name="feed_density_comfortable">පහසු</string>

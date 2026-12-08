@@ -83,15 +83,6 @@ internal fun SettingsDialogHost(
             onDismiss = onDismiss
         )
 
-        SettingsDialog.ArchiveSources -> ArchiveSourcesDialog(
-            sources = state.archiveSources,
-            onSelect = { sourceId ->
-                actions.onFetchOlder(sourceId)
-                onDismiss()
-            },
-            onDismiss = onDismiss
-        )
-
         SettingsDialog.Contact -> ContactDialog(
             onWeb = { openLink(WEB_URL) },
             onMail = { openLink(MAIL_URL) },

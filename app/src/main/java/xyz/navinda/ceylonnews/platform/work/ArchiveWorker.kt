@@ -26,12 +26,15 @@ class ArchiveWorker @AssistedInject constructor(
         if (!mayArchive(applicationContext)) return Result.success()
         val current = settings.current()
         val language = current.language ?: return Result.success()
-        if (!current.archiveAutoFill) return Result.success()
-        if (!coordinator.hasPendingGap(language)) return Result.success()
+        val reason = if (coordinator.hasPendingGap(language)) {
+            ArchiveReason.Gap
+        } else {
+            ArchiveReason.Depth
+        }
         val archived = coordinator.archive(
             language = language,
             sourceIds = current.sourcesFor(language)?.toSet(),
-            reason = ArchiveReason.Gap,
+            reason = reason,
             foreground = false,
             maxPages = MAX_PAGES
         )

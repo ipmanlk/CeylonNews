@@ -26,6 +26,7 @@ import xyz.navinda.ceylonnews.ingest.config.ArchiveConfig
 import xyz.navinda.ceylonnews.ingest.config.ArchiveType
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryType
+import xyz.navinda.ceylonnews.ingest.config.ItemConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestor
@@ -99,6 +100,32 @@ class SourceArchiveRunnerTest {
     }
 
     @Test
+    fun `listing archive keeps the card date`() = runTest {
+        server.enqueue(
+            MockResponse.Builder().body(
+                """
+                <div class="card">
+                  <a href="https://news.example.com/old">Old story</a>
+                  <time datetime="2026-11-01T10:00:00Z">November 1</time>
+                </div>
+                """.trimIndent()
+            ).build()
+        )
+        val source = listingSource()
+
+        val result = runner().archive(
+            source,
+            source.languages.single(),
+            ArchiveReason.Depth,
+            foreground = true
+        )
+
+        assertEquals(1, result.inserted)
+        val row = database.articleDao().feed().first().single()
+        assertEquals(Instant.parse("2026-11-01T10:00:00Z").toEpochMilli(), row.publishedAt)
+    }
+
+    @Test
     fun `a repeated page is not rewritten`() = runTest {
         val body = """
             [{
@@ -161,6 +188,40 @@ class SourceArchiveRunnerTest {
                         type = ArchiveType.WordPressRest,
                         url = archiveUrl,
                         pageSize = 50
+                    )
+                )
+            )
+        )
+    }
+
+    private fun listingSource(): SourceConfig {
+        val archiveUrl = server.url("/topics?page=2")
+            .newBuilder()
+            .host("news.example.com")
+            .build()
+            .toString()
+        return SourceConfig(
+            id = "news-example",
+            name = "News Example",
+            revision = 1,
+            languages = listOf(
+                SourceLanguage(
+                    language = "en",
+                    discovery = DiscoveryConfig(
+                        type = DiscoveryType.Html,
+                        url = "https://news.example.com/topics",
+                        linkSelectors = listOf("a"),
+                        item = ItemConfig(
+                            timestampSelector = "time",
+                            timestampAttribute = "datetime"
+                        )
+                    ),
+                    archive = ArchiveConfig(
+                        type = ArchiveType.ListingPage,
+                        url = archiveUrl,
+                        param = "page",
+                        firstPage = 2,
+                        path = "/topics"
                     )
                 )
             )
