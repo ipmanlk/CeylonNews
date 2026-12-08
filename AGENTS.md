@@ -28,7 +28,8 @@ targets.
 
 ```bash
 make sources-validate   # validate the source catalog
-make sources-bundle     # build the deterministic source bundle
+make sources-bundle     # build/sign the local bundle without incrementing its version
+make sources-release    # increment once and verify a signed catalog release locally
 make android-build      # debug APK
 make android-compile    # compile the app Kotlin without packaging
 make android-check      # formatting and source-rule checks

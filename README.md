@@ -2,7 +2,8 @@
 
 Ceylon News is a native Android app for Sri Lankan news. The app discovers
 publisher feeds, extracts article content on device, and keeps summaries,
-reading state and cached bodies in a local Room database.
+reading state and cached bodies in a local Room database. Publishers with a
+supported archive are read further back automatically as the feed is scrolled.
 
 ## Layout
 
@@ -21,7 +22,8 @@ Run targets from the repository root:
 
 ```bash
 make sources-validate   # validate all sources and language pipelines
-make sources-bundle     # sign the local bundle; version stays unchanged by default
+make sources-bundle     # sign the local bundle; version stays unchanged
+make sources-release    # increment once, sign and verify the local release bundle
 make android-build      # debug APK
 make android-compile    # compile the app Kotlin without packaging
 make android-check      # formatting and source-rule checks

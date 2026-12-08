@@ -46,7 +46,7 @@ tasks.register<JavaExec>("archiveAudit") {
     description = "Walks three archive pages for every configured source."
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set("xyz.navinda.ceylonnews.sources.SourceArchiveAudit")
+    mainClass.set("xyz.navinda.ceylonnews.sources.SourceArchiveAuditKt")
     workingDir = rootProject.projectDir
 }
 
@@ -68,28 +68,36 @@ val bundledSignature = curatedSources.resolve("bundle.sig")
 val sourceSigningKey = System.getenv("SOURCE_BUNDLE_SIGNING_KEY")
     ?: File(System.getProperty("user.home"), ".config/ceylonnews/source-signing-key-ml-dsa-65.pem")
         .absolutePath
-val sourceKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID")
-    ?: "ceylonnews-sources-prod-ml-dsa-65-v1"
-val currentSourceBundleVersion = bundledBundle.takeIf(File::isFile)
-    ?.readText()
-    ?.let { Regex("\\\"bundle_version\\\"\\s*:\\s*(\\d+)").find(it)?.groupValues?.get(1) }
+val productionSourceKeyId = "ceylonnews-sources-prod-ml-dsa-65-v1"
+val sourceKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID") ?: productionSourceKeyId
+val currentSourceBundleText = providers.fileContents(
+    rootProject.layout.projectDirectory.file("sources/bundle.json")
+).asText.orNull.orEmpty()
+val currentSourceBundleVersion = Regex("\\\"bundle_version\\\"\\s*:\\s*(\\d+)")
+    .find(currentSourceBundleText)
+    ?.groupValues
+    ?.get(1)
     ?.toLongOrNull()
     ?: 0L
-val sourceBundleVersion = System.getenv("SOURCE_BUNDLE_VERSION")?.toLong()
-    ?: currentSourceBundleVersion.coerceAtLeast(1L)
-if (sourceBundleVersion < currentSourceBundleVersion) {
-    throw GradleException(
-        "SOURCE_BUNDLE_VERSION must not be lower than $currentSourceBundleVersion"
-    )
-}
-val currentSourcePublishedAt = bundledBundle.takeIf(File::isFile)
-    ?.readText()
-    ?.let {
-        Regex("\\\"published_at\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
-            .find(it)
-            ?.groupValues
-            ?.get(1)
+val sourceBundleRelease = providers.gradleProperty("sourceBundleRelease").orNull?.let { value ->
+    value.toBooleanStrictOrNull()
+        ?: throw GradleException("sourceBundleRelease must be true or false")
+} ?: false
+val sourceBundleVersion = if (sourceBundleRelease) {
+    if (sourceKeyId != productionSourceKeyId) {
+        throw GradleException("A source release must use the pinned production key id")
     }
+    if (currentSourceBundleVersion == Long.MAX_VALUE) {
+        throw GradleException("The source bundle version cannot be incremented further")
+    }
+    currentSourceBundleVersion + 1L
+} else {
+    currentSourceBundleVersion.coerceAtLeast(1L)
+}
+val currentSourcePublishedAt = Regex("\\\"published_at\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+    .find(currentSourceBundleText)
+    ?.groupValues
+    ?.get(1)
 val sourcePublishedAt = System.getenv("SOURCE_BUNDLE_PUBLISHED_AT")
     ?: if (sourceBundleVersion > currentSourceBundleVersion) {
         Instant.now().toString()
@@ -138,6 +146,24 @@ val signBundle = tasks.register<JavaExec>("signBundle") {
     )
 }
 
+val verifyGeneratedBundle = tasks.register<JavaExec>("verifyGeneratedBundle") {
+    group = "verification"
+    description = "Verifies the generated bundle and signature before a catalog release."
+    dependsOn(signBundle)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.dir(curatedSources)
+    inputs.file(builtBundle)
+    inputs.file(builtSignature)
+    inputs.dir(builtSignatures)
+    args(
+        "verify",
+        curatedSources.absolutePath,
+        builtBundle.get().asFile.absolutePath,
+        builtSignature.get().asFile.absolutePath
+    )
+}
+
 val sourceBundleJar = tasks.register<Jar>("sourceBundleJar") {
     dependsOn("verifyBundledBundle")
     archiveClassifier.set("source-bundle")
@@ -181,11 +207,21 @@ val cleanPublishedSignatures = tasks.register<Delete>("cleanPublishedSignatures"
     delete(fileTree(curatedSources.resolve("signatures")) { include("*.sig") })
 }
 
+if (sourceBundleRelease) {
+    cleanPublishedSignatures.configure {
+        mustRunAfter(verifyGeneratedBundle)
+    }
+}
+
 tasks.register<Copy>("publishBundle") {
     group = "source configuration"
     description =
-        "Rebuilds and signs the checked-in fallback source catalog at its current version by default."
+        "Builds and signs the local fallback; use sourceBundleRelease to increment its version."
     dependsOn(signBundle, cleanPublishedSignatures)
+    if (sourceBundleRelease) {
+        dependsOn(tasks.named("validate"), verifyGeneratedBundle)
+        finalizedBy("verifyBundledBundle")
+    }
     from(builtBundle)
     from(builtSignature)
     from(builtSignatures) {
