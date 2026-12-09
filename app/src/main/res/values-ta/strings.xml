@@ -226,7 +226,7 @@
     <string name="settings_video_with_article">கட்டுரையுடன் ஏற்று</string>
     <string name="settings_video_tap">தட்டி ஏற்று</string>
     <string name="settings_preload_articles">கட்டுரைகளை முன்கூட்டியே ஏற்று</string>
-    <string name="settings_data_media_note">மொபைல் தரவைச் சேமிக்க படங்களும் வீடியோக்களும் எப்போது ஏற்றப்பட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="settings_data_media_note">தரவு பயன்பாட்டைக் கட்டுப்படுத்த, செய்தி ஊட்டங்கள் எவ்வளவு அடிக்கடி புதுப்பிக்கப்பட வேண்டும், கட்டுரைகள் முன்கூட்டியே ஏற்றப்பட வேண்டுமா, படங்கள் மற்றும் வீடியோக்கள் எப்போது ஏற்றப்பட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="settings_notifications">அறிவிப்புகள்</string>
     <string name="settings_new_story_alerts">புதிய செய்தி அறிவிப்புகள்</string>
     <string name="settings_alert_interval">அதிகபட்சம்</string>
@@ -266,7 +266,6 @@
     <string name="settings_share_diagnostics_title">Ceylon News கண்டறிதல்</string>
     <string name="settings_share_diagnostics_failed">கண்டறிதல் விவரங்களைத் தயாரிக்க அல்லது பகிர முடியவில்லை</string>
     <string name="settings_storage">சேமிப்பகம்</string>
-    <string name="settings_cache_size">தற்காலிக நினைவக அளவு</string>
     <string name="settings_cache_details">தற்காலிக நினைவக விவரங்கள்</string>
     <string name="settings_calculating">கணக்கிடுகிறது…</string>
     <string name="settings_not_available">கிடைக்கவில்லை</string>
@@ -274,6 +273,7 @@
     <string name="settings_storage_http">HTTP பதில்கள்</string>
     <string name="settings_storage_images">ஏற்றிய படங்கள்</string>
     <string name="settings_storage_saved_images">சேமித்த படங்கள்</string>
+    <string name="settings_cache_note">அழிப்பது தற்காலிகக் கட்டுரை உள்ளடக்கத்தையும் தற்காலிகத் தரவையும் நீக்கும். சேமித்த கட்டுரைகளும் படங்களும் இருக்கும்.</string>
     <string name="settings_clear_cache">தற்காலிக நினைவகத்தை அழி</string>
     <string name="settings_clear_cache_message">அனைத்து தற்காலிகத் தரவையும் அழிக்கவா? தொடக்கத்தில் செயலி மெதுவாக இருக்கலாம்.</string>
     <string name="settings_clear">அழி</string>

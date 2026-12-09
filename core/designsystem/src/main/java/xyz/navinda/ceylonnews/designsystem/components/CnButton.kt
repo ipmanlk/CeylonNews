@@ -49,10 +49,7 @@ enum class CnButtonVariant {
     Outline,
 
     /** A red outline for destructive actions. */
-    DangerOutline,
-
-    /** A neutral outline for the contact link. */
-    ContactOutline
+    DangerOutline
 }
 
 /** The two button sizes. */
@@ -88,7 +85,6 @@ fun CnButton(
         CnButtonVariant.Primary -> Color.Transparent
         CnButtonVariant.Outline -> if (pressed) palette.accent else palette.border
         CnButtonVariant.DangerOutline -> CnColors.Danger
-        CnButtonVariant.ContactOutline -> palette.border
     }
     val horizontal = if (size == CnButtonSize.Large) 32.dp else 24.dp
     val vertical = if (size == CnButtonSize.Large) 18.dp else 14.dp
@@ -145,7 +141,7 @@ fun CnButton(
     val palette = LocalCnColors.current
     val contentColor = when (variant) {
         CnButtonVariant.Primary -> palette.onAccent
-        CnButtonVariant.Outline, CnButtonVariant.ContactOutline -> palette.textMain
+        CnButtonVariant.Outline -> palette.textMain
         CnButtonVariant.DangerOutline -> CnColors.Danger
     }
     CnButton(

@@ -226,7 +226,7 @@
     <string name="settings_video_with_article">Load with article</string>
     <string name="settings_video_tap">Tap to load</string>
     <string name="settings_preload_articles">Preload articles</string>
-    <string name="settings_data_media_note">Choose when images and videos load to manage mobile data.</string>
+    <string name="settings_data_media_note">Choose how often feeds refresh, whether articles load in advance, and when images and videos load to manage data use.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_new_story_alerts">New story alerts</string>
     <string name="settings_alert_interval">Alert at most</string>
@@ -267,7 +267,6 @@
     <string name="settings_share_diagnostics_title">Ceylon News diagnostics</string>
     <string name="settings_share_diagnostics_failed">Could not prepare or share diagnostics</string>
     <string name="settings_storage">Storage</string>
-    <string name="settings_cache_size">Cache size</string>
     <string name="settings_cache_details">Cache details</string>
     <string name="settings_calculating">Calculating\u2026</string>
     <string name="settings_not_available">Not available</string>
@@ -275,6 +274,7 @@
     <string name="settings_storage_http">HTTP responses</string>
     <string name="settings_storage_images">Loaded images</string>
     <string name="settings_storage_saved_images">Saved images</string>
+    <string name="settings_cache_note">Clearing removes temporary article bodies and caches. Saved articles and images stay.</string>
     <string name="settings_clear_cache">Clear Cache</string>
     <string name="settings_clear_cache_message">Clear all cached data? This may slow down the app initially.</string>
     <string name="settings_clear">Clear</string>

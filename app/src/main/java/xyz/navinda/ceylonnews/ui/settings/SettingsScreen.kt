@@ -119,6 +119,18 @@ fun SettingsScreen(
                         onClick = { dialog = SettingsDialog.Density }
                     )
                     CnSettingRow(
+                        label = stringResource(R.string.settings_hide_read),
+                        icon = PhosphorIcons.newspaperClipping,
+                        toggleChecked = state.hideRead,
+                        onToggleChange = actions.onHideReadChange,
+                        showDivider = false
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_data_media))
+                CnSettingsCard {
+                    CnSettingRow(
                         label = stringResource(R.string.settings_refresh_interval),
                         icon = PhosphorIcons.clockCounterClockwise,
                         value = refreshIntervalName(state.refreshIntervalMinutes),
@@ -126,23 +138,17 @@ fun SettingsScreen(
                         onClick = { dialog = SettingsDialog.RefreshInterval }
                     )
                     CnSettingRow(
-                        label = stringResource(R.string.settings_hide_read),
-                        icon = PhosphorIcons.newspaperClipping,
-                        toggleChecked = state.hideRead,
-                        onToggleChange = actions.onHideReadChange
-                    )
-                    CnSettingRow(
                         label = stringResource(R.string.settings_mobile_data),
                         icon = PhosphorIcons.wifiSlash,
-                        showDivider = false,
                         toggleChecked = state.allowMobileData,
                         onToggleChange = actions.onMobileDataChange
                     )
-                }
-
-                Spacer(modifier = Modifier.height(CnSpacing.lg))
-                CnSectionTitle(text = stringResource(R.string.settings_data_media))
-                CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_preload_articles),
+                        icon = PhosphorIcons.downloadSimple,
+                        toggleChecked = state.preloadArticles,
+                        onToggleChange = actions.onPreloadArticlesChange
+                    )
                     CnSettingRow(
                         label = stringResource(R.string.settings_images),
                         icon = PhosphorIcons.downloadSimple,
@@ -155,13 +161,7 @@ fun SettingsScreen(
                         icon = PhosphorIcons.play,
                         value = videoLoadingName(state.videoLoading),
                         showCaret = true,
-                        onClick = { dialog = SettingsDialog.VideoLoading }
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_preload_articles),
-                        icon = PhosphorIcons.downloadSimple,
-                        toggleChecked = state.preloadArticles,
-                        onToggleChange = actions.onPreloadArticlesChange,
+                        onClick = { dialog = SettingsDialog.VideoLoading },
                         showDivider = false
                     )
                 }
@@ -201,6 +201,49 @@ fun SettingsScreen(
                 )
 
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_library))
+                CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_saved_articles),
+                        icon = PhosphorIcons.bookmark,
+                        showCaret = true,
+                        onClick = actions.onOpenSaved
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_read_history),
+                        icon = PhosphorIcons.clockCounterClockwise,
+                        showCaret = true,
+                        showDivider = false,
+                        onClick = actions.onOpenHistory
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
+                CnSectionTitle(text = stringResource(R.string.settings_storage))
+                CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_cache_details),
+                        icon = PhosphorIcons.hardDrive,
+                        value = cacheValue(state.cache),
+                        showCaret = true,
+                        onClick = { dialog = SettingsDialog.CacheDetails }
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_clear_cache),
+                        icon = PhosphorIcons.broom,
+                        iconTint = palette.accent,
+                        showDivider = false,
+                        onClick = { dialog = SettingsDialog.ClearCache }
+                    )
+                }
+                CnText(
+                    text = stringResource(R.string.settings_cache_note),
+                    style = CnType.textSm,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(start = 4.dp, top = CnSpacing.sm, end = 4.dp)
+                )
+
+                Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_source_status))
                 CnSettingsCard {
                     CnSettingRow(
@@ -231,43 +274,6 @@ fun SettingsScreen(
                         showCaret = true,
                         showDivider = false,
                         onClick = actions.onShareDiagnostics
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(CnSpacing.lg))
-                CnSectionTitle(text = stringResource(R.string.settings_library))
-                CnSettingsCard {
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_saved_articles),
-                        icon = PhosphorIcons.bookmark,
-                        showCaret = true,
-                        onClick = actions.onOpenSaved
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_read_history),
-                        icon = PhosphorIcons.clockCounterClockwise,
-                        showCaret = true,
-                        showDivider = false,
-                        onClick = actions.onOpenHistory
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(CnSpacing.lg))
-                CnSectionTitle(text = stringResource(R.string.settings_storage))
-                CnSettingsCard {
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_cache_size),
-                        icon = PhosphorIcons.hardDrive,
-                        value = cacheValue(state.cache),
-                        showCaret = true,
-                        onClick = { dialog = SettingsDialog.CacheDetails }
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_clear_cache),
-                        icon = PhosphorIcons.broom,
-                        iconTint = palette.accent,
-                        showDivider = false,
-                        onClick = { dialog = SettingsDialog.ClearCache }
                     )
                 }
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
@@ -316,12 +322,6 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(CnSpacing.xl))
                 CnButton(
-                    text = stringResource(R.string.settings_contact),
-                    onClick = { dialog = SettingsDialog.Contact },
-                    variant = CnButtonVariant.ContactOutline
-                )
-                Spacer(modifier = Modifier.height(CnSpacing.md))
-                CnButton(
                     text = stringResource(R.string.settings_reset),
                     onClick = { dialog = SettingsDialog.Reset },
                     variant = CnButtonVariant.DangerOutline
@@ -343,7 +343,6 @@ fun SettingsScreen(
         dialog = dialog,
         state = state,
         actions = actions,
-        openLink = openLink,
         onDismiss = { dialog = null }
     )
 }

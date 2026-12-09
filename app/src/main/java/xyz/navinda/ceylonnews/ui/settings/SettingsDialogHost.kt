@@ -12,7 +12,6 @@ internal fun SettingsDialogHost(
     dialog: SettingsDialog?,
     state: SettingsUiState,
     actions: SettingsActions,
-    openLink: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     when (dialog) {
@@ -112,12 +111,6 @@ internal fun SettingsDialogHost(
                 onDismiss()
                 actions.onReset()
             },
-            onDismiss = onDismiss
-        )
-
-        SettingsDialog.Contact -> ContactDialog(
-            onWeb = { openLink(WEB_URL) },
-            onMail = { openLink(MAIL_URL) },
             onDismiss = onDismiss
         )
 

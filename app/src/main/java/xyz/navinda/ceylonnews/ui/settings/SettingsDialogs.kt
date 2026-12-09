@@ -15,6 +15,7 @@ import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.VideoLoading
+import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
@@ -22,7 +23,6 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
-import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.Languages
 import xyz.navinda.ceylonnews.ui.common.fontSizeName
 
@@ -38,8 +38,7 @@ internal enum class SettingsDialog {
     AlertInterval,
     CacheDetails,
     ClearCache,
-    Reset,
-    Contact
+    Reset
 }
 
 internal const val WEB_URL = "https://minihq.app"
@@ -201,50 +200,19 @@ internal fun CacheDetailsDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_cache_details)
     ) {
-        val usage = (cache as? CacheSizeState.Value)?.usage
         val values = listOf(
-            R.string.settings_storage_articles to usage?.articleBytes,
-            R.string.settings_storage_http to usage?.httpBytes,
-            R.string.settings_storage_images to usage?.imageBytes,
-            R.string.settings_storage_saved_images to usage?.savedImageBytes
+            R.string.settings_storage_articles to CacheUsage::articleBytes,
+            R.string.settings_storage_http to CacheUsage::httpBytes,
+            R.string.settings_storage_images to CacheUsage::imageBytes,
+            R.string.settings_storage_saved_images to CacheUsage::savedImageBytes
         )
         values.forEachIndexed { index, (label, bytes) ->
             CnSettingRow(
                 label = stringResource(label),
-                value = when {
-                    bytes != null -> Formatters.cacheSize(bytes)
-                    cache is CacheSizeState.Loading -> stringResource(R.string.settings_calculating)
-                    else -> stringResource(R.string.settings_not_available)
-                },
+                value = cacheBucket(cache, bytes),
                 showDivider = index != values.lastIndex
             )
         }
-        Spacer(modifier = Modifier.height(CnSpacing.sm))
-    }
-}
-
-@Composable
-internal fun ContactDialog(onWeb: () -> Unit, onMail: () -> Unit, onDismiss: () -> Unit) {
-    CnDialog(onDismiss = onDismiss, title = stringResource(R.string.settings_contact)) {
-        CnSettingRow(
-            label = stringResource(R.string.settings_web),
-            value = "minihq.app",
-            showCaret = true,
-            onClick = {
-                onWeb()
-                onDismiss()
-            }
-        )
-        CnSettingRow(
-            label = stringResource(R.string.settings_mail),
-            value = "support@minihq.app",
-            showCaret = true,
-            showDivider = false,
-            onClick = {
-                onMail()
-                onDismiss()
-            }
-        )
         Spacer(modifier = Modifier.height(CnSpacing.sm))
     }
 }

@@ -226,7 +226,7 @@
     <string name="settings_video_with_article">ලිපිය සමඟ පූරණය කරන්න</string>
     <string name="settings_video_tap">ටැප් කර පූරණය කරන්න</string>
     <string name="settings_preload_articles">ලිපි කල්තියා පූරණය කරන්න</string>
-    <string name="settings_data_media_note">ජංගම දත්ත පාලනය කිරීමට පින්තූර සහ වීඩියෝ පූරණය වන වේලාව තෝරන්න.</string>
+    <string name="settings_data_media_note">දත්ත භාවිතය පාලනය කිරීමට පුවත් සංග්‍රහ යාවත්කාලීන වන වාර ගණන, ලිපි කල්තියා පූරණය කිරීම සහ රූප හා වීඩියෝ පූරණය වන වේලාව තෝරන්න.</string>
     <string name="settings_notifications">දැනුම්දීම්</string>
     <string name="settings_new_story_alerts">නව පුවත් දැනුම්දීම්</string>
     <string name="settings_alert_interval">වැඩිම වශයෙන් දැනුම්දීම්</string>
@@ -266,7 +266,6 @@
     <string name="settings_share_diagnostics_title">Ceylon News රෝග විනිශ්චය</string>
     <string name="settings_share_diagnostics_failed">රෝග විනිශ්චය තොරතුරු සකස් කර බෙදාගත නොහැකි විය</string>
     <string name="settings_storage">ගබඩා</string>
-    <string name="settings_cache_size">කෑෂ් ප්‍රමාණය</string>
     <string name="settings_cache_details">කෑෂ් විස්තර</string>
     <string name="settings_calculating">ගණනය කරමින්…</string>
     <string name="settings_not_available">නොමැත</string>
@@ -274,6 +273,7 @@
     <string name="settings_storage_http">HTTP ප්‍රතිචාර</string>
     <string name="settings_storage_images">පෙන්වූ රූප</string>
     <string name="settings_storage_saved_images">සුරැකි රූප</string>
+    <string name="settings_cache_note">මැකීමෙන් තාවකාලික ලිපි අන්තර්ගතය සහ කෑෂ් ඉවත් වේ. සුරැකි ලිපි හා රූප පවතී.</string>
     <string name="settings_clear_cache">කෑෂ් මකන්න</string>
     <string name="settings_clear_cache_message">සියලු කෑෂ් දත්ත මකා දමන්නද? මෙය මුලදී යෙදුම මන්දගාමී කළ හැක.</string>
     <string name="settings_clear">මකන්න</string>

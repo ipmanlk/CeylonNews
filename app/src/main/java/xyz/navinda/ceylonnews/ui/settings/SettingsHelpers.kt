@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.Languages
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
@@ -26,6 +27,16 @@ internal fun rememberOpenLink(): (String) -> Unit {
 internal fun cacheValue(state: CacheSizeState): String = when (state) {
     CacheSizeState.Loading -> stringResource(R.string.settings_calculating)
     is CacheSizeState.Value -> Formatters.cacheSize(state.usage.totalBytes)
+    CacheSizeState.Unavailable -> stringResource(R.string.settings_not_available)
+}
+
+@Composable
+internal fun cacheBucket(
+    state: CacheSizeState,
+    bytes: (CacheUsage) -> Long
+): String = when (state) {
+    CacheSizeState.Loading -> stringResource(R.string.settings_calculating)
+    is CacheSizeState.Value -> Formatters.cacheSize(bytes(state.usage))
     CacheSizeState.Unavailable -> stringResource(R.string.settings_not_available)
 }
 
