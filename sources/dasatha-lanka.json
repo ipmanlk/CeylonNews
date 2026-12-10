@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "dasatha-lanka",
     "name": "Dasatha Lanka News",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -29,6 +29,7 @@
                 "allow_images": false,
                 "allow_scripts": [],
                 "content": {
+                    "scope_selector": ".td-post-content",
                     "dismiss_selectors": [],
                     "body_dateline": false
                 }

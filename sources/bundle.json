@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 31,
-    "published_at": "2026-12-10T10:28:59.129963685Z",
+    "bundle_version": 32,
+    "published_at": "2026-12-10T11:01:55.464880722Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -613,7 +613,7 @@
         {
             "id": "dasatha-lanka",
             "name": "Dasatha Lanka News",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -641,6 +641,7 @@
                         "allow_scripts": [],
                         "allow_xhr": [],
                         "content": {
+                            "scope_selector": ".td-post-content",
                             "dismiss_selectors": [],
                             "body_dateline": false
                         }
