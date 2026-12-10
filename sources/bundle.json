@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 29,
-    "published_at": "2026-12-10T05:52:01.026690674Z",
+    "bundle_version": 30,
+    "published_at": "2026-12-10T08:49:27.334695736Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -1265,6 +1265,71 @@
             ]
         },
         {
+            "id": "lanka-business-online",
+            "name": "Lanka Business Online",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.lankabusinessonline.com/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_listing": {
+                            "url": "https://www.lankabusinessonline.com/",
+                            "link_selector": "a[href*='/202']",
+                            "image_selector": "img"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".entry-content",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [],
+                            "body": []
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
             "id": "lankadeepa",
             "name": "Lankadeepa",
             "revision": 2,
@@ -2052,6 +2117,240 @@
             ]
         },
         {
+            "id": "newsfirst",
+            "name": "Newsfirst",
+            "homepage": "https://www.newsfirst.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.newsfirst.lk/latest-news",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href*='/20']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^/?(?:sinhala/|tamil/)?20\\d{2}/\\d{2}/\\d{2}/.+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "regex_replace",
+                                "value": "",
+                                "pattern": "^/?(.+)$",
+                                "replacement": "https://www.newsfirst.lk/$1",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h1",
+                            "excerpt_selector": ".top_stories_details",
+                            "image_selector": "img"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".new_details",
+                            "title_selector": "h1",
+                            "image_selector": "#post_img",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [],
+                            "body": []
+                        }
+                    },
+                    "archive": {
+                        "type": "offset-rest",
+                        "transport": "http",
+                        "url": "https://apienglish.newsfirst.lk",
+                        "page_size": 10,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 0,
+                        "path": "/post/PostPagination/{page}/{page_size}/",
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                },
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.newsfirst.lk/sinhala/latest-news",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href*='/20']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^/?(?:sinhala/|tamil/)?20\\d{2}/\\d{2}/\\d{2}/.+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "regex_replace",
+                                "value": "",
+                                "pattern": "^/?(.+)$",
+                                "replacement": "https://www.newsfirst.lk/$1",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h1",
+                            "excerpt_selector": ".top_stories_details",
+                            "image_selector": "img"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".new_details",
+                            "title_selector": "h1",
+                            "image_selector": "#post_img",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [],
+                            "body": []
+                        }
+                    },
+                    "archive": {
+                        "type": "offset-rest",
+                        "transport": "http",
+                        "url": "https://apisinhala.newsfirst.lk",
+                        "page_size": 10,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 0,
+                        "path": "/post/PostPagination/{page}/{page_size}/",
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                },
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.newsfirst.lk/tamil/latest-news",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href*='/20']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^/?(?:sinhala/|tamil/)?20\\d{2}/\\d{2}/\\d{2}/.+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "regex_replace",
+                                "value": "",
+                                "pattern": "^/?(.+)$",
+                                "replacement": "https://www.newsfirst.lk/$1",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h1",
+                            "excerpt_selector": ".top_stories_details",
+                            "image_selector": "img"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".new_details",
+                            "title_selector": "h1",
+                            "image_selector": "#post_img",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [],
+                            "body": []
+                        }
+                    },
+                    "archive": {
+                        "type": "offset-rest",
+                        "transport": "http",
+                        "url": "https://apitamil.newsfirst.lk",
+                        "page_size": 10,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 0,
+                        "path": "/post/PostPagination/{page}/{page_size}/",
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
             "id": "sunday-times",
             "name": "Sunday Times",
             "revision": 1,
@@ -2273,6 +2572,91 @@
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
                         "reason": "publisher blocks REST; browser rendering only"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "virakesari",
+            "name": "Virakesari",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "date_formats": [
+                        "d MMM, yyyy | h:mm a"
+                    ],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.virakesari.lk/category/local",
+                        "browser": false,
+                        "link_selectors": [
+                            "a.news-item[href*='/article/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^https://www\\.virakesari\\.lk/article/\\d+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "regex_replace",
+                                "value": "",
+                                "pattern": "(/article/\\d+)$",
+                                "replacement": "$1/",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": ".news-title",
+                            "image_selector": "img",
+                            "timestamp_selector": ".news-date"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".article-content",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [],
+                            "body": []
+                        }
+                    },
+                    "archive": {
+                        "type": "listing-page",
+                        "transport": "http",
+                        "url": "https://www.virakesari.lk/category/local",
+                        "page_size": 10,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "param": "page",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
                     }
                 }
             ]

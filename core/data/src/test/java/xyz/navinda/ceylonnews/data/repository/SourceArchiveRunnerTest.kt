@@ -100,6 +100,43 @@ class SourceArchiveRunnerTest {
     }
 
     @Test
+    fun `offset REST page stores summaries and advances its zero based cursor`() = runTest {
+        server.enqueue(
+            MockResponse.Builder().body(
+                """
+                {
+                  "postResponseDto": [{
+                    "date_gmt": "2026-12-01T10:00:00.000Z",
+                    "post_url": "2026/12/01/older-story",
+                    "title": {"rendered": "Older story"},
+                    "excerpt": {"rendered": "<p>Archive excerpt</p>"},
+                    "images": {"post_thumb": "https://news.example.com/older.jpg"}
+                  }]
+                }
+                """.trimIndent()
+            ).build()
+        )
+        val source = offsetRestSource()
+        val language = source.languages.single()
+
+        val result = runner().archive(source, language, ArchiveReason.Depth, foreground = true)
+
+        assertEquals(1, result.inserted)
+        val request = server.takeRequest()
+        assertEquals("/post/PostPagination/0/10/", request.url.encodedPath)
+        val row = database.articleDao().feed().first().single()
+        assertEquals("archive", row.discoveredVia)
+        assertEquals("summary", row.state)
+        assertEquals(
+            "https://news.example.com/sinhala/2026/12/01/older-story",
+            row.url
+        )
+        assertEquals("https://news.example.com/older.jpg", row.imageUrl)
+        val state = database.sourceStateDao().get("news-example", "si")
+        assertEquals("1", state?.depthToken)
+    }
+
+    @Test
     fun `listing archive keeps the card date`() = runTest {
         server.enqueue(
             MockResponse.Builder().body(
@@ -222,6 +259,35 @@ class SourceArchiveRunnerTest {
                         param = "page",
                         firstPage = 2,
                         path = "/topics"
+                    )
+                )
+            )
+        )
+    }
+
+    private fun offsetRestSource(): SourceConfig {
+        val archiveUrl = server.url("/")
+            .newBuilder()
+            .host("news.example.com")
+            .build()
+            .toString()
+        return SourceConfig(
+            id = "news-example",
+            name = "News Example",
+            revision = 1,
+            languages = listOf(
+                SourceLanguage(
+                    language = "si",
+                    discovery = DiscoveryConfig(
+                        type = DiscoveryType.Html,
+                        url = "https://news.example.com/sinhala/latest-news"
+                    ),
+                    archive = ArchiveConfig(
+                        type = ArchiveType.OffsetRest,
+                        url = archiveUrl,
+                        path = "/post/PostPagination/{page}/{page_size}/",
+                        pageSize = 10,
+                        firstPage = 0
                     )
                 )
             )

@@ -329,6 +329,20 @@ class SourceValidatorTest {
         )
         assertTrue(errors(listingWithoutTarget).any { it.contains("path must contain") })
 
+        val offsetRest = validBundle().replace(
+            "\"archive\": {\"type\": \"none\", \"reason\": \"fixture has no archive\"}",
+            "\"archive\": {\"type\": \"offset-rest\", " +
+                "\"url\": \"https://api.bbc.com\", " +
+                "\"path\": \"/post/{page}/{page_size}/\", \"first_page\": 0}"
+        )
+        assertEquals(emptyList<String>(), errors(offsetRest))
+
+        val offsetRestWithoutTokens = offsetRest.replace(
+            "/post/{page}/{page_size}/",
+            "/post/latest/"
+        )
+        assertTrue(errors(offsetRestWithoutTokens).any { it.contains("path must contain") })
+
         val browserArchive = rest.replace(
             "\"type\": \"wordpress-rest\"",
             "\"type\": \"listing-page\", \"transport\": \"browser\", " +

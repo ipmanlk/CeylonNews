@@ -1,0 +1,55 @@
+{
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
+    "id": "virakesari",
+    "name": "Virakesari",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "languages": [
+        {
+            "language": "ta",
+            "max_items": 10,
+            "head_items": 2,
+            "date_formats": [
+                "d MMM, yyyy | h:mm a"
+            ],
+            "date_style": "dmy",
+            "discovery": {
+                "type": "html",
+                "url": "https://www.virakesari.lk/category/local",
+                "link_selectors": [
+                    "a.news-item[href*='/article/']"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_regex",
+                        "value": "^https://www\\.virakesari\\.lk/article/\\d+$"
+                    },
+                    {
+                        "type": "regex_replace",
+                        "pattern": "(/article/\\d+)$",
+                        "replacement": "$1/"
+                    }
+                ],
+                "item": {
+                    "title_selector": ".news-title",
+                    "image_selector": "img",
+                    "timestamp_selector": ".news-date"
+                }
+            },
+            "extraction": {
+                "content": {
+                    "scope_selector": ".article-content"
+                }
+            },
+            "archive": {
+                "type": "listing-page",
+                "url": "https://www.virakesari.lk/category/local",
+                "page_size": 10,
+                "param": "page",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}

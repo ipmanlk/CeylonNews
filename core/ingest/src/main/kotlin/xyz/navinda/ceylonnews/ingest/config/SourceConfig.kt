@@ -58,7 +58,7 @@ data class ArchiveConfig(
     /** Query parameter used by feed and listing pagination, e.g. `paged`. */
     val param: String? = null,
     @SerialName("first_page") val firstPage: Int = 2,
-    /** Path template for listing pagination, e.g. `/page/{page}/`. */
+    /** Path template for paginated listings and APIs, e.g. `/page/{page}/`. */
     val path: String? = null,
     @SerialName("max_pages_per_run") val maxPagesPerRun: Int = 2,
     @SerialName("max_age_days") val maxAgeDays: Int = 365,
@@ -76,6 +76,9 @@ enum class ArchiveType {
 
     @SerialName("listing-page")
     ListingPage,
+
+    @SerialName("offset-rest")
+    OffsetRest,
 
     @SerialName("none")
     None

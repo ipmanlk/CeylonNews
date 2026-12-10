@@ -97,8 +97,8 @@ class SourcePipelineFixtureTest {
                 source.languages.map { language -> source.id to language }
             }
 
-            assertEquals(18, bundle.sources.size)
-            assertEquals(28, pipelines.size)
+            assertEquals(21, bundle.sources.size)
+            assertEquals(33, pipelines.size)
             assertEquals(
                 10,
                 pipelines.count { (_, language) ->
@@ -227,6 +227,17 @@ class SourcePipelineFixtureTest {
 
                 host.contains("ft.lk") -> "https://$host/business/fixture-story/1-$index"
 
+                host.contains("virakesari.lk") -> "https://$host/article/${269816 + index}"
+
+                host.contains("newsfirst.lk") -> {
+                    val languagePath = when {
+                        config.url.contains("/sinhala/") -> "sinhala/"
+                        config.url.contains("/tamil/") -> "tamil/"
+                        else -> "/"
+                    }
+                    "${languagePath}2026/12/10/fixture-story-$index"
+                }
+
                 host.contains("sundaytimes.lk") ->
                     "https://$host/261204/business/fixture-story-$index.html"
 
@@ -275,7 +286,10 @@ class SourcePipelineFixtureTest {
                 ?.joinToString(" ")
                 ?.let { " class=\"$it\"" }
                 .orEmpty()
-            val otherAttributes = attributes.filterNot { it.first == "class" }
+            val hasExplicitHref = Regex("""\bhref\s*=""").containsMatchIn(leafAttributes)
+            val otherAttributes = attributes.filterNot {
+                it.first == "class" || (leaf && hasExplicitHref && it.first == "href")
+            }
                 .joinToString("") { (name, value) -> " $name=\"$value\"" }
             val extra = leafAttributes.takeIf { leaf }.orEmpty()
             leaf = false

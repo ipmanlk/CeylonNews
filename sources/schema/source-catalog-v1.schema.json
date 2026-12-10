@@ -266,7 +266,7 @@
         "page_size": {
           "type": "integer",
           "default": 50,
-          "description": "WordPress REST page size; range is enforced when a paginated archive type is enabled."
+          "description": "Page size sent to REST archives or used to cap a parsed page; range is enforced when pagination is enabled."
         },
         "fields": {
           "type": "string",
@@ -281,11 +281,11 @@
         "first_page": {
           "type": "integer",
           "default": 2,
-          "description": "First older page requested for paginated feeds or listings; range is enforced when a paginated archive type is enabled."
+          "description": "First older page requested; offset-rest uses a zero-based page index, other paginated types start at page 2."
         },
         "path": {
           "type": "string",
-          "description": "Optional listing-page path template containing {page}."
+          "description": "Optional path template containing {page}; offset-rest also requires {page_size}."
         },
         "max_pages_per_run": {
           "type": "integer",
@@ -334,9 +334,26 @@
           "then": {
             "properties": {
               "page_size": { "minimum": 10, "maximum": 100 },
-              "first_page": { "minimum": 2, "maximum": 100 },
               "max_pages_per_run": { "minimum": 1, "maximum": 3 },
               "max_age_days": { "minimum": 1, "maximum": 3650 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "offset-rest" } },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "first_page": { "minimum": 0, "maximum": 100 },
+              "path": { "pattern": "\\{page\\}.*\\{page_size\\}" }
+            },
+            "required": ["path"]
+          },
+          "else": {
+            "properties": {
+              "first_page": { "minimum": 2, "maximum": 100 }
             }
           }
         },
@@ -366,8 +383,8 @@
     },
     "archiveType": {
       "type": "string",
-      "enum": ["wordpress-rest", "feed-page", "listing-page", "none"],
-      "description": "Archive strategy: WordPress REST, paginated feed, paginated listing, or explicitly unavailable."
+      "enum": ["wordpress-rest", "feed-page", "listing-page", "offset-rest", "none"],
+      "description": "Archive strategy: WordPress REST, paginated feed or listing, offset-based REST, or explicitly unavailable."
     },
     "archiveTransport": {
       "type": "string",

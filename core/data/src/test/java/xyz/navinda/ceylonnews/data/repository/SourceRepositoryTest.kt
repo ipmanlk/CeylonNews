@@ -28,14 +28,15 @@ class SourceRepositoryTest {
         assertTrue(repository.refresh().isSuccess)
 
         val sources = repository.observeAll().first()
-        assertEquals(18, sources.size)
-        assertEquals(28, sources.sumOf { it.languages.split(',').size })
+        assertEquals(21, sources.size)
+        assertEquals(33, sources.sumOf { it.languages.split(',').size })
         assertEquals("en,si,ta", sources.single { it.id == "bbc" }.languages)
+        assertEquals("en,si,ta", sources.single { it.id == "newsfirst" }.languages)
         assertEquals("Daily Mirror", sources.single { it.id == "daily-mirror" }.name)
         assertEquals(setOf(10_000L), sources.map { it.fetchedAt }.toSet())
 
         assertTrue(repository.refresh().isSuccess)
-        assertEquals(18, repository.observeAll().first().size)
+        assertEquals(21, repository.observeAll().first().size)
     }
 
     @Test
@@ -48,7 +49,7 @@ class SourceRepositoryTest {
         assertTrue(repository.refresh(force = true).isSuccess)
 
         val sources = repository.observeAll().first()
-        assertEquals(18, sources.size)
+        assertEquals(21, sources.size)
         assertEquals(setOf(20_000L), sources.map { it.fetchedAt }.toSet())
     }
 }

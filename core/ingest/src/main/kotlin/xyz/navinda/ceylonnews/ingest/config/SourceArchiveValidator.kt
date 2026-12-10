@@ -8,6 +8,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 private val archiveParam = Regex("^[a-z][a-z0-9_-]{0,31}$")
 private val archiveField = Regex("^[a-z_]{1,32}$")
 private const val PAGE_TOKEN = "{page}"
+private const val PAGE_SIZE_TOKEN = "{page_size}"
 
 internal fun validateArchiveRules(
     prefix: String,
@@ -51,8 +52,9 @@ internal fun validateArchiveRules(
     if (archive.maxAgeDays !in 1..3650) {
         errors += "$archivePrefix.max_age_days must be between 1 and 3650"
     }
-    if (archive.firstPage !in 2..100) {
-        errors += "$archivePrefix.first_page must be between 2 and 100"
+    val firstPageRange = if (archive.type == ArchiveType.OffsetRest) 0..100 else 2..100
+    if (archive.firstPage !in firstPageRange) {
+        errors += "$archivePrefix.first_page must be between ${firstPageRange.first} and 100"
     }
     archive.param?.let { param ->
         if (!archiveParam.matches(param)) {
@@ -67,6 +69,12 @@ internal fun validateArchiveRules(
         archive.path?.contains(PAGE_TOKEN) != true
     ) {
         errors += "$archivePrefix.path must contain $PAGE_TOKEN or param must be set"
+    }
+    if (archive.type == ArchiveType.OffsetRest) {
+        val path = archive.path.orEmpty()
+        if (PAGE_TOKEN !in path || PAGE_SIZE_TOKEN !in path) {
+            errors += "$archivePrefix.path must contain $PAGE_TOKEN and $PAGE_SIZE_TOKEN"
+        }
     }
     if (archive.type == ArchiveType.WordPressRest) {
         val fields = archive.fields.split(',').map(String::trim).filter(String::isNotEmpty)

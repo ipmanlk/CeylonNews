@@ -122,6 +122,121 @@ class ArchiveDiscoveryTest {
     }
 
     @Test
+    fun `offset REST parses posts and advances its page token`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder().body(
+                """
+                {
+                  "rowCount": 100,
+                  "postResponseDto": [{
+                    "date_gmt": "2026-12-01T10:00:00.000Z",
+                    "post_url": "2026/12/01/older-story",
+                    "title": {"rendered": "Hello &amp; bye"},
+                    "excerpt": {"rendered": "<p>Summary text</p>"},
+                    "images": {"post_thumb": "https://cdn.news.example.com/older.jpg"}
+                  }]
+                }
+                """.trimIndent()
+            ).build()
+        )
+        try {
+            val api = server.url("/")
+                .newBuilder()
+                .host("api.news.example.com")
+                .build()
+                .toString()
+            val listing = "https://www.news.example.com/sinhala/latest-news"
+            val language = SourceLanguage(
+                language = "si",
+                discovery = DiscoveryConfig(type = DiscoveryType.Html, url = listing),
+                archive = ArchiveConfig(
+                    type = ArchiveType.OffsetRest,
+                    url = api,
+                    path = "/post/PostPagination/{page}/{page_size}/",
+                    pageSize = 10,
+                    firstPage = 0
+                )
+            )
+            val page = ingestor().discoverArchivePage(
+                source(),
+                language,
+                ArchiveCursor(null, NOW),
+                emptySet(),
+                NOW
+            )
+
+            assertEquals(1, page.candidates.size)
+            assertEquals(
+                "https://www.news.example.com/sinhala/2026/12/01/older-story",
+                page.candidates.single().url
+            )
+            assertEquals("Hello & bye", page.candidates.single().title)
+            assertEquals("Summary text", page.candidates.single().excerpt)
+            assertEquals(
+                "https://cdn.news.example.com/older.jpg",
+                page.candidates.single().imageUrl
+            )
+            assertEquals("2026-12-01T10:00:00.000Z", page.candidates.single().feedPublishedRaw)
+            assertEquals("1", page.nextToken)
+            assertTrue(server.takeRequest().url.encodedPath.contains("/post/PostPagination/0/10/"))
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `offset REST normalizes encoded URLs before checking known stories`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(
+            MockResponse.Builder().body(
+                """
+                {"postResponseDto":[{
+                  "post_url":"older/%e0%b6%b4",
+                  "title":{"rendered":"Older story"}
+                }]}
+                """.trimIndent()
+            ).build()
+        )
+        try {
+            val api = server.url("/")
+                .newBuilder()
+                .host("api.news.example.com")
+                .build()
+                .toString()
+            val listing = "https://www.news.example.com/sinhala/latest-news"
+            val language = SourceLanguage(
+                language = "si",
+                discovery = DiscoveryConfig(type = DiscoveryType.Html, url = listing),
+                archive = ArchiveConfig(
+                    type = ArchiveType.OffsetRest,
+                    url = api,
+                    path = "/post/PostPagination/{page}/{page_size}/",
+                    pageSize = 10,
+                    firstPage = 0
+                )
+            )
+            val knownUrl = java.net.URI(
+                "https://www.news.example.com/sinhala/older/ප"
+            ).toASCIIString()
+            val page = ingestor().discoverArchivePage(
+                source(),
+                language,
+                ArchiveCursor(null, NOW),
+                setOf(knownUrl),
+                NOW
+            )
+
+            assertEquals(knownUrl, page.candidates.single().url)
+            assertEquals(0, page.newCandidates)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun `a page that only repeats known urls is reported as empty`() = runTest {
         val server = MockWebServer()
         server.start()

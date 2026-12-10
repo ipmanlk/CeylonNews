@@ -66,10 +66,12 @@ internal class ArchiveDiscovery(
             ArchiveType.WordPressRest ->
                 accepted.mapNotNull { it.feedPublishedRaw }.minOrNull() ?: cursor.token
 
-            else -> {
+            ArchiveType.FeedPage, ArchiveType.ListingPage, ArchiveType.OffsetRest -> {
                 val current = cursor.token?.toIntOrNull() ?: config.firstPage
                 (current + 1).toString()
             }
+
+            ArchiveType.None -> null
         }
         val oldest = accepted
             .mapNotNull { archiveInstant(it.feedPublishedRaw ?: it.listingPublishedRaw) }
@@ -206,6 +208,8 @@ internal class ArchiveDiscovery(
                 )
             }
 
+        ArchiveType.OffsetRest -> parseOffsetRestPosts(body, language, pageUrl)
+
         ArchiveType.None -> emptyList()
     }
 
@@ -238,6 +242,38 @@ internal class ArchiveDiscovery(
     }
 
     private fun plainText(html: String): String = Jsoup.parse(html).text()
+
+    private fun parseOffsetRestPosts(
+        body: String,
+        language: SourceLanguage,
+        pageUrl: String
+    ): List<SourceArticleCandidate> {
+        val response = runCatching {
+            archiveJson.decodeFromString(OffsetRestResponse.serializer(), body)
+        }.getOrElse { error ->
+            throw SourceIngestException(
+                IngestFailure(
+                    IngestFailureKind.Parse,
+                    pageUrl,
+                    detail = error.javaClass.simpleName
+                )
+            )
+        }
+        return response.posts.mapNotNull { post ->
+            val link = post.url ?: return@mapNotNull null
+            val url = UrlRules.canonicalize(link, language.discovery.url) ?: return@mapNotNull null
+            SourceArticleCandidate(
+                url = url,
+                title = post.title?.rendered?.let(::plainText)?.trim()?.ifBlank { null },
+                excerpt = post.excerpt?.rendered?.let(::plainText)?.trim()?.ifBlank { null },
+                contentHtml = null,
+                feedPublishedRaw = post.dateGmt?.takeIf(String::isNotBlank),
+                feedUpdatedRaw = null,
+                imageUrl = post.images?.thumbnail?.let { UrlRules.canonicalize(it, pageUrl) },
+                feedPosition = 0
+            )
+        }
+    }
 
     private fun archiveInstant(raw: String?): Instant? {
         val value = raw?.takeIf(String::isNotBlank) ?: return null
@@ -283,6 +319,19 @@ internal class ArchiveDiscovery(
                 }
             }
 
+            ArchiveType.OffsetRest -> {
+                val path = config.path ?: return null
+                val page = cursor.token?.toIntOrNull() ?: config.firstPage
+                val replaced = path
+                    .replace(PAGE_TOKEN, page.toString())
+                    .replace(PAGE_SIZE_TOKEN, config.pageSize.toString())
+                if (replaced.startsWith("http")) {
+                    replaced
+                } else {
+                    base.newBuilder().encodedPath(replaced).build().toString()
+                }
+            }
+
             ArchiveType.None -> null
         }
     }
@@ -290,6 +339,7 @@ internal class ArchiveDiscovery(
     private companion object {
         const val MAX_ARCHIVE_PAGE_BYTES = 5 * 1024 * 1024
         const val PAGE_TOKEN = "{page}"
+        const val PAGE_SIZE_TOKEN = "{page_size}"
 
         val archiveJson = Json {
             ignoreUnknownKeys = true
@@ -308,3 +358,20 @@ private data class WpPost(
     val title: WpRendered? = null,
     val excerpt: WpRendered? = null
 )
+
+@Serializable
+private data class OffsetRestResponse(
+    @SerialName("postResponseDto") val posts: List<OffsetRestPost> = emptyList()
+)
+
+@Serializable
+private data class OffsetRestPost(
+    @SerialName("date_gmt") val dateGmt: String? = null,
+    @SerialName("post_url") val url: String? = null,
+    val title: WpRendered? = null,
+    val excerpt: WpRendered? = null,
+    val images: OffsetRestImages? = null
+)
+
+@Serializable
+private data class OffsetRestImages(@SerialName("post_thumb") val thumbnail: String? = null)

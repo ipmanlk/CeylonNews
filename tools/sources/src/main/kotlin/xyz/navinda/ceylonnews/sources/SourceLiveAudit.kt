@@ -116,12 +116,12 @@ object SourceLiveAudit {
         ingestor: SourceIngestor,
         limit: Int
     ): PipelineAudit {
-        if (language.discovery.browser) {
+        if (language.discovery.browser || language.extraction.browser) {
             return PipelineAudit(
                 source = source.id,
                 language = language.language,
                 status = "device_required",
-                error = "browser discovery requires the Android renderer"
+                error = "browser discovery or extraction requires the Android renderer"
             )
         }
         return try {
