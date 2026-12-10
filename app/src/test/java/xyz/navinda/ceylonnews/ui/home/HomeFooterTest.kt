@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ui.home
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -127,16 +128,41 @@ class HomeFooterTest {
         assertEquals(1, calls)
     }
 
-    private fun ended(): CombinedLoadStates {
+    @Test
+    fun `auto load rearms when paging has more local stories to consume`() {
+        var calls = 0
+        var reachedEnd by mutableStateOf(true)
+        composeRule.setContent {
+            HomeFooter(
+                loadState = ended(reachedEnd),
+                itemCount = 12,
+                onRetry = {},
+                onLoadOlder = { calls++ },
+                autoLoadOlder = true
+            )
+        }
+        composeRule.waitForIdle()
+        assertEquals(1, calls)
+
+        composeRule.runOnIdle { reachedEnd = false }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle { reachedEnd = true }
+        composeRule.waitForIdle()
+
+        assertEquals(2, calls)
+    }
+
+    private fun ended(reachedEnd: Boolean = true): CombinedLoadStates {
         val idle = LoadState.NotLoading(endOfPaginationReached = true)
+        val append = LoadState.NotLoading(endOfPaginationReached = reachedEnd)
         return CombinedLoadStates(
             refresh = idle,
             prepend = LoadState.NotLoading(endOfPaginationReached = false),
-            append = idle,
+            append = append,
             source = LoadStates(
                 refresh = idle,
                 prepend = LoadState.NotLoading(endOfPaginationReached = false),
-                append = idle
+                append = append
             )
         )
     }

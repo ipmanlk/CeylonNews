@@ -30,15 +30,15 @@ class RefreshCoordinator @Inject internal constructor(
     private val database: CnDatabase,
     private val settings: SettingsRepository,
     private val clock: Clock
-) {
-    suspend fun refresh(
+) : FeedRefreshOperations {
+    override suspend fun refresh(
         language: String?,
-        sourceIds: Set<String>? = null,
-        foreground: Boolean = false,
-        force: Boolean = false,
-        includeBodies: Boolean = true,
-        browserDiscovery: BrowserDiscovery = BrowserDiscovery.Include,
-        onSourceFinished: ((done: Int, total: Int) -> Unit)? = null
+        sourceIds: Set<String>?,
+        foreground: Boolean,
+        force: Boolean,
+        includeBodies: Boolean,
+        browserDiscovery: BrowserDiscovery,
+        onSourceFinished: ((done: Int, total: Int) -> Unit)?
     ): Result<RefreshReport> = try {
         val sources = sourceRepository.bundle().sources
             .filter { sourceIds == null || it.id in sourceIds }
@@ -144,13 +144,13 @@ class RefreshCoordinator @Inject internal constructor(
      * pages from [maxSources] publishers. Sources rotate by their last archive
      * run so one scroll of the feed cannot drain the whole catalog at once.
      */
-    suspend fun archive(
+    override suspend fun archive(
         language: String?,
-        sourceIds: Set<String>? = null,
+        sourceIds: Set<String>?,
         reason: ArchiveReason,
         foreground: Boolean,
-        maxPages: Int = 2,
-        maxSources: Int = 2
+        maxPages: Int,
+        maxSources: Int
     ): Result<ArchiveReport> = try {
         require(maxPages > 0) { "archive_page_limit_invalid" }
         require(maxSources > 0) { "archive_source_limit_invalid" }

@@ -45,6 +45,10 @@ internal fun HomeFooter(
     val append = loadState.append
     var autoLoadArmed by remember { mutableStateOf(true) }
     LaunchedEffect(append, itemCount, archiveLoading, archiveExhausted, autoLoadArmed) {
+        if (!append.endOfPaginationReached) {
+            autoLoadArmed = true
+            return@LaunchedEffect
+        }
         if (autoLoadOlder && autoLoadArmed && append.endOfPaginationReached &&
             itemCount > 0 && onLoadOlder != null && !archiveLoading && !archiveExhausted
         ) {

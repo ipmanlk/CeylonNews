@@ -40,7 +40,7 @@ class RefreshWorkSchedulerTest {
     }
 
     @Test
-    fun `unique work keeps the periodic schedule unless settings change`() {
+    fun `unique work keeps periodic work but replaces stale language refreshes`() {
         assertEquals(
             ExistingPeriodicWorkPolicy.KEEP,
             RefreshWorkScheduler.periodicWorkPolicy(update = false)
@@ -49,7 +49,7 @@ class RefreshWorkSchedulerTest {
             ExistingPeriodicWorkPolicy.UPDATE,
             RefreshWorkScheduler.periodicWorkPolicy(update = true)
         )
-        assertEquals(ExistingWorkPolicy.KEEP, RefreshWorkScheduler.immediateWorkPolicy())
+        assertEquals(ExistingWorkPolicy.REPLACE, RefreshWorkScheduler.immediateWorkPolicy())
         assertEquals(
             ExistingWorkPolicy.APPEND_OR_REPLACE,
             RefreshWorkScheduler.bodyPrefetchWorkPolicy()

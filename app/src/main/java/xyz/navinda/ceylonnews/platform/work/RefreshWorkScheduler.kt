@@ -114,7 +114,7 @@ object RefreshWorkScheduler {
     internal fun periodicWorkPolicy(update: Boolean) =
         if (update) ExistingPeriodicWorkPolicy.UPDATE else ExistingPeriodicWorkPolicy.KEEP
 
-    internal fun immediateWorkPolicy() = ExistingWorkPolicy.KEEP
+    internal fun immediateWorkPolicy() = ExistingWorkPolicy.REPLACE
 
     internal fun bodyPrefetchWorkPolicy() = ExistingWorkPolicy.APPEND_OR_REPLACE
 

@@ -17,8 +17,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * skip pointless requests. It never gates local reads.
  */
 @Singleton
-class NetworkMonitor @Inject constructor(@ApplicationContext private val context: Context) {
-    val isOnline: Flow<Boolean> = callbackFlow {
+class NetworkMonitor @Inject constructor(@ApplicationContext private val context: Context) :
+    NetworkStatus {
+    override val isOnline: Flow<Boolean> = callbackFlow {
         val manager = context.getSystemService(ConnectivityManager::class.java)
         if (manager == null) {
             trySend(true)
@@ -61,7 +62,7 @@ class NetworkMonitor @Inject constructor(@ApplicationContext private val context
     }.distinctUntilChanged()
 
     /** True when the active connection is metered, so settings can gate it. */
-    fun isMetered(): Boolean {
+    override fun isMetered(): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
         return manager.isMetered()
     }

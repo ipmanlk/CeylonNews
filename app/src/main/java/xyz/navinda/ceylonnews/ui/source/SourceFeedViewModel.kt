@@ -20,13 +20,13 @@ import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.repository.ArchiveReason
 import xyz.navinda.ceylonnews.data.repository.CardMenuState
+import xyz.navinda.ceylonnews.data.repository.FeedRefreshOperations
 import xyz.navinda.ceylonnews.data.repository.FeedRepository
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
-import xyz.navinda.ceylonnews.data.repository.RefreshCoordinator
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.platform.NetworkMonitor
+import xyz.navinda.ceylonnews.platform.NetworkStatus
 
 /**
  * One source's articles. It reuses the home feed's pager with a single source
@@ -37,13 +37,16 @@ class SourceFeedViewModel @Inject constructor(
     private val feedRepository: FeedRepository,
     private val sourceRepository: SourceRepository,
     private val settings: SettingsRepository,
-    private val refreshCoordinator: RefreshCoordinator,
-    private val networkMonitor: NetworkMonitor,
+    private val refreshCoordinator: FeedRefreshOperations,
+    private val networkMonitor: NetworkStatus,
     libraryRepository: LibraryRepository
 ) : ViewModel() {
     private val sourceId = MutableStateFlow("")
     private val language = MutableStateFlow(Language.En)
     private val refreshing = MutableStateFlow(false)
+    private var settingsLoaded = false
+    private var pendingOpenRefresh = false
+    private var refreshQueued = false
     val archiveLoading = MutableStateFlow(false)
     val archiveExhausted = MutableStateFlow(false)
     val isRefreshing = refreshing.asStateFlow()
@@ -74,6 +77,12 @@ class SourceFeedViewModel @Inject constructor(
                     language.value = storedLanguage
                     archiveExhausted.value = false
                     sourceRepository.refresh()
+                    if (sourceId.value.isNotBlank()) refreshSource()
+                }
+                settingsLoaded = true
+                if (pendingOpenRefresh) {
+                    pendingOpenRefresh = false
+                    refreshSource()
                 }
             }
         }
@@ -81,8 +90,16 @@ class SourceFeedViewModel @Inject constructor(
 
     /** Points the pager at one source. */
     fun openSource(id: String) {
-        if (sourceId.value != id) archiveExhausted.value = false
+        val changed = sourceId.value != id
+        if (changed) archiveExhausted.value = false
         sourceId.value = id
+        if (changed) {
+            if (settingsLoaded) {
+                refreshSource()
+            } else {
+                pendingOpenRefresh = true
+            }
+        }
     }
 
     /** The feed position of a story after rows were inserted around it. */
@@ -98,22 +115,25 @@ class SourceFeedViewModel @Inject constructor(
     /** Loads one older page for this source. */
     fun loadOlder() {
         val id = sourceId.value
+        val archivedLanguage = language.value.code
         if (id.isBlank() || archiveLoading.value) return
+        archiveLoading.value = true
         viewModelScope.launch {
-            archiveLoading.value = true
             try {
                 if (!networkMonitor.isOnline.first()) return@launch
                 if (networkMonitor.isMetered() && !settings.current().allowMobileData) {
                     return@launch
                 }
                 val report = refreshCoordinator.archive(
-                    language = language.value.code,
+                    language = archivedLanguage,
                     sourceIds = setOf(id),
                     reason = ArchiveReason.Depth,
                     foreground = true,
                     maxPages = 2
                 ).getOrNull() ?: return@launch
-                archiveExhausted.value = report.exhausted
+                if (sourceId.value == id && language.value.code == archivedLanguage) {
+                    archiveExhausted.value = report.exhausted
+                }
             } finally {
                 archiveLoading.value = false
             }
@@ -122,22 +142,38 @@ class SourceFeedViewModel @Inject constructor(
 
     /** Refreshes this source while the screen can host browser extraction. */
     fun refreshSource() {
-        val id = sourceId.value
-        if (id.isBlank() || refreshing.value) return
+        if (sourceId.value.isBlank()) return
+        if (!settingsLoaded) {
+            pendingOpenRefresh = true
+            return
+        }
+        if (refreshing.value) {
+            refreshQueued = true
+            return
+        }
         refreshing.value = true
         viewModelScope.launch {
             try {
-                if (!networkMonitor.isOnline.first()) return@launch
-                sourceRepository.refresh()
-                refreshCoordinator.refresh(
-                    language = language.value.code,
-                    sourceIds = setOf(id),
-                    foreground = true,
-                    force = true,
-                    includeBodies = false
-                )
+                do {
+                    refreshQueued = false
+                    val id = sourceId.value
+                    val refreshLanguage = language.value.code
+                    if (!networkMonitor.isOnline.first()) return@launch
+                    if (networkMonitor.isMetered() && !settings.current().allowMobileData) {
+                        return@launch
+                    }
+                    sourceRepository.refresh()
+                    refreshCoordinator.refresh(
+                        language = refreshLanguage,
+                        sourceIds = setOf(id),
+                        foreground = true,
+                        force = true,
+                        includeBodies = false
+                    )
+                } while (refreshQueued)
             } finally {
                 refreshing.value = false
+                refreshQueued = false
             }
         }
     }

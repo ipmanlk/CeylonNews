@@ -24,6 +24,66 @@ import xyz.navinda.ceylonnews.ingest.http.RobotsEvaluator
 
 class SourceIngestorTest {
     @Test
+    fun `Derana listing srcset fills an image-less RSS candidate`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        val host = "adaderana.lk"
+        val listingUrl = server.url("/")
+            .newBuilder()
+            .host(host)
+            .build()
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    """
+                    <a href="/news/253053">
+                      <img srcset="/_next/image?url=https%3A%2F%2Fmedia.adaderanaenglish.lk%2Farticles%2F253053%2Flead.jpg&amp;w=256&amp;q=60 256w,
+                                  /_next/image?url=https%3A%2F%2Fmedia.adaderanaenglish.lk%2Farticles%2F253053%2Flead.jpg&amp;w=768&amp;q=60 768w">
+                    </a>
+                    """.trimIndent()
+                )
+                .build()
+        )
+        try {
+            val client = OkHttpClient.Builder()
+                .dns(Dns { listOf(InetAddress.getByName("127.0.0.1")) })
+                .build()
+            val browser = SourceBrowserRenderer { _ ->
+                feed(
+                    "<item><title>Latest Derana story</title>" +
+                        "<link>https://adaderana.lk/news/253053</link></item>"
+                )
+            }
+            val language = language("https://adaderana.lk/rss.xml").copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = "https://adaderana.lk/rss.xml",
+                    browser = true,
+                    thumbnailListing = ThumbnailListingConfig(
+                        url = listingUrl.toString(),
+                        linkSelector = "a[href*='/news/']"
+                    )
+                ),
+                siteHost = host
+            )
+
+            val batch = ingestor(
+                client = client,
+                browser = browser
+            ).discover(source().copy(id = "derana", name = "Derana"), language, foreground = true)
+
+            assertEquals(1, batch.candidates.size)
+            assertEquals(
+                "https://media.adaderanaenglish.lk/articles/253053/lead.jpg",
+                batch.candidates.single().imageUrl
+            )
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun `discovery redirects stay within the publisher domain`() = runTest {
         val server = MockWebServer()
         server.enqueue(
