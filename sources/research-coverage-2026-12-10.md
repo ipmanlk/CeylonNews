@@ -1,8 +1,9 @@
 # Sri Lankan news coverage audit
 
 Checked 2026-12-10 with unauthenticated HTTP requests, the ingest pipeline's
-live audit and a three-page archive walk. The catalog now covers every
-operating national newspaper group and the main broadcast and online outlets.
+live audit, Android Chrome and a three-page archive walk. The catalog now
+covers every national newspaper group with a reachable web edition and the main
+broadcast and online outlets.
 
 ## Coverage after this pass
 
