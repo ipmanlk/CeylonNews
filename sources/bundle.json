@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 28,
-    "published_at": "2026-12-10T05:17:06.655514146Z",
+    "bundle_version": 29,
+    "published_at": "2026-12-10T05:52:01.026690674Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -1267,7 +1267,7 @@
         {
             "id": "lankadeepa",
             "name": "Lankadeepa",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -1287,7 +1287,8 @@
                         "browser": false,
                         "link_selectors": [],
                         "url_rules": [],
-                        "thumbnail_page": false
+                        "thumbnail_page": false,
+                        "charset": "UTF-8"
                     },
                     "extraction": {
                         "browser": false,

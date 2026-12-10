@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "lankadeepa",
     "name": "Lankadeepa",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -19,6 +19,7 @@
             "discovery": {
                 "type": "rss",
                 "url": "https://www.lankadeepa.lk/rss/latest_news/1",
+                "charset": "UTF-8",
                 "browser": false,
                 "link_selectors": [],
                 "url_rules": []

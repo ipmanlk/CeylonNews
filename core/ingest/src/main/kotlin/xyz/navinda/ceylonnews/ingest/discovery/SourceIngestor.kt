@@ -226,7 +226,7 @@ class SourceIngestor(
             BrowserResponse(
                 response.url,
                 response.status,
-                response.bodyText(),
+                response.bodyText(config.charset),
                 response.headers["ETag"],
                 response.headers["Last-Modified"]
             )

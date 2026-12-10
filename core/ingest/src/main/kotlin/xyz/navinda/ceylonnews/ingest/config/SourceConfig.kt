@@ -117,7 +117,9 @@ data class DiscoveryConfig(
      * Reads one article page per card when the listing and feed leave a
      * thumbnail empty. The page read is bounded per refresh.
      */
-    @SerialName("thumbnail_page") val thumbnailPage: Boolean = false
+    @SerialName("thumbnail_page") val thumbnailPage: Boolean = false,
+    /** Overrides a publisher's incorrect response charset for this document. */
+    val charset: String? = null
 )
 
 /** One listing page used to fill feed items that ship without an image. */

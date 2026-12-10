@@ -387,6 +387,11 @@
           "pattern": "^https://[^/?#\\s]+",
           "description": "HTTPS feed URL or discovery page URL with a host."
         },
+        "charset": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional charset override for a publisher that misreports response encoding."
+        },
         "browser": {
           "type": "boolean",
           "default": false,

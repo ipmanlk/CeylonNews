@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.config
 
 import java.net.URI
+import java.nio.charset.Charset
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -183,6 +184,8 @@ object SourceValidator {
         if (!isHttpsUrl(discovery.url)) {
             errors += "$prefix.discovery.url must be an https URL"
         }
+        discovery.charset?.takeUnless { runCatching { Charset.forName(it) }.isSuccess }
+            ?.let { errors += "$prefix.discovery.charset must be a supported charset" }
         val discoveryUrl = discovery.url.toHttpUrlOrNull()
         if (discoveryUrl != null) {
             val (domain, checked) = registrableDomain(discovery.url)

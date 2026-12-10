@@ -50,6 +50,21 @@ class SourceValidatorTest {
     }
 
     @Test
+    fun `discovery charset overrides must be supported`() {
+        val configured = validBundle().replace(
+            "\"url\": \"https://www.bbc.com/news\",",
+            "\"url\": \"https://www.bbc.com/news\", \"charset\": \"UTF8\","
+        )
+        assertEquals(emptyList<String>(), errors(configured))
+
+        val invalid = configured.replace(
+            "\"charset\": \"UTF8\"",
+            "\"charset\": \"INVALIDCHARSET\""
+        )
+        assertTrue(errors(invalid).any { it.contains("discovery.charset") })
+    }
+
+    @Test
     fun `thumbnail listing url and selectors are validated`() {
         val valid = validBundle().replace(
             "\"link_selectors\": [\"a\"],",

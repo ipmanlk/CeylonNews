@@ -607,6 +607,48 @@ class SourceIngestorTest {
     }
 
     @Test
+    fun `discovery charset overrides a publisher response charset`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        val feedBody = feed(
+            """
+            <item>
+              <title>මඩකලපුව දුම්රිය මාර්ගය</title>
+              <link>${server.url("/news/story")}</link>
+              <description><![CDATA[<p>පුවත් සාරාංශය</p>
+                <img src="${server.url("/img/story.jpg")}">]]></description>
+            </item>
+            """.trimIndent()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .addHeader("Content-Type", "application/rss+xml; charset=iso-8859-1")
+                .body(feedBody)
+                .build()
+        )
+        try {
+            val language = language(server.url("/feed.xml").toString()).copy(
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = server.url("/feed.xml").toString(),
+                    charset = "UTF-8"
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(1, batch.candidates.size)
+            assertEquals("මඩකලපුව දුම්රිය මාර්ගය", batch.candidates.single().title)
+            assertEquals(
+                server.url("/img/story.jpg").toString(),
+                batch.candidates.single().imageUrl
+            )
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun `thumbnail page fills every item in a ten story batch`() = runTest {
         val server = MockWebServer()
         server.start()

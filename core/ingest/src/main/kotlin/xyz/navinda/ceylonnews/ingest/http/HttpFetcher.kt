@@ -25,7 +25,7 @@ import okio.Buffer
 data class HttpResult(val url: String, val status: Int, val headers: Headers, val body: ByteArray) {
     val notModified: Boolean get() = status == 304
 
-    fun bodyText(): String {
+    fun bodyText(charsetOverride: String? = null): String {
         when {
             hasPrefix(
                 UTF8_BOM
@@ -39,10 +39,11 @@ data class HttpResult(val url: String, val status: Int, val headers: Headers, va
                 return body.copyOfRange(2, body.size).toString(StandardCharsets.UTF_16BE)
             }
         }
+        val configured = charsetOverride?.let { Charset.forName(it) }
         val declared = headers["Content-Type"]?.toMediaTypeOrNull()?.charset(null)
             ?: xmlCharset()
             ?: StandardCharsets.UTF_8
-        return body.toString(declared)
+        return body.toString(configured ?: declared)
     }
 
     private fun hasPrefix(prefix: ByteArray): Boolean =
