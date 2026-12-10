@@ -291,16 +291,12 @@ object ImageExtractor {
         val scheme = if (secure) "https" else originalScheme
         if (scheme == null) return null
         val port = if (secure && uri.port == 80) -1 else uri.port
-        val canonical = URI(
-            scheme,
-            null,
-            uri.host.lowercase(),
-            port,
-            uri.path,
-            null,
-            null
-        ).toASCIIString()
-        if (uri.rawQuery == null) canonical else "$canonical?${uri.rawQuery}"
+        val host = uri.host.lowercase().let { value ->
+            if (value.contains(':') && !value.startsWith('[')) "[$value]" else value
+        }
+        val authority = host + if (port == -1) "" else ":$port"
+        val query = uri.rawQuery?.let { "?$it" }.orEmpty()
+        URI("$scheme://$authority${uri.rawPath.orEmpty()}$query").toASCIIString()
     }.getOrNull()
 
     /** Publishers sometimes leave raw spaces in image paths; encode just those. */

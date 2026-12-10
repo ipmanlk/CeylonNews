@@ -151,6 +151,19 @@ class ImageExtractorTest {
     }
 
     @Test
+    fun `encoded path separators are preserved for object storage URLs`() {
+        assertEquals(
+            "https://firebasestorage.googleapis.com/v0/b/news.appspot.com/o/articles%2Fstory-id" +
+                "?alt=media&token=download-token",
+            ImageExtractor.resolveImageUrl(
+                "https://firebasestorage.googleapis.com/v0/b/news.appspot.com/" +
+                    "o/articles%2Fstory-id?alt=media&token=download-token",
+                "https://publisher.example/"
+            )
+        )
+    }
+
+    @Test
     fun `hero image is removed from article body without removing other media`() {
         val body = """
             <figure><img src="https://cdn.example/lead.jpg?size=large"><figcaption>Lead</figcaption></figure>

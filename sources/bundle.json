@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 30,
-    "published_at": "2026-12-10T08:49:27.334695736Z",
+    "bundle_version": 31,
+    "published_at": "2026-12-10T10:28:59.129963685Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -1873,7 +1873,7 @@
         {
             "id": "news-lk",
             "name": "News.lk",
-            "revision": 5,
+            "revision": 6,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -2080,6 +2080,7 @@
                         "allow_scripts": [],
                         "allow_xhr": [],
                         "content": {
+                            "scope_selector": "div[itemprop=articleBody]",
                             "dismiss_selectors": [],
                             "body_dateline": false
                         }

@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "news-lk",
     "name": "News.lk",
-    "revision": 5,
+    "revision": 6,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -189,6 +189,7 @@
                 "allow_images": false,
                 "allow_scripts": [],
                 "content": {
+                    "scope_selector": "div[itemprop=articleBody]",
                     "dismiss_selectors": [],
                     "body_dateline": false
                 }

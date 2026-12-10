@@ -137,6 +137,60 @@ class ArticlePipelineTest {
     }
 
     @Test
+    fun `document gallery counts as content while a single image does not`() {
+        val source = source().copy(
+            validation = ValidationConfig(
+                require = listOf(
+                    ValidationRule(
+                        field = ValidationField.Body,
+                        type = ValidationRuleType.MinLength,
+                        value = "200"
+                    )
+                )
+            ),
+            qualityGate = QualityGateConfig(minTextLength = 200)
+        )
+        val gallery = (1..3).joinToString("") { page ->
+            "<img src=\"https://news.example/document-$page.jpg\" width=\"800\" height=\"1100\">"
+        }
+        val singleImage =
+            "<img src=\"https://news.example/document.jpg\" width=\"800\" height=\"1100\">"
+        val smallImages = (1..3).joinToString("") { image ->
+            "<img src=\"https://news.example/logo-$image.jpg\" width=\"246\" height=\"66\">"
+        }
+        val shortText = "Cabinet meeting decisions ".repeat(3)
+
+        val preparedGallery = ArticlePipeline.prepare(
+            page(
+                "Cabinet decisions",
+                "<div><p>$shortText</p>$gallery</div>"
+            ),
+            source
+        )
+        val preparedSingleImage = ArticlePipeline.prepare(
+            page(
+                "Cabinet decisions",
+                "<div><p>$shortText</p>$singleImage</div>"
+            ),
+            source
+        )
+        val preparedSmallImages = ArticlePipeline.prepare(
+            page("Cabinet decisions", "<div><p>$shortText</p>$smallImages</div>"),
+            source
+        )
+
+        assertTrue(preparedGallery.rejectionReason.orEmpty(), preparedGallery.accepted)
+        assertEquals(
+            3,
+            ArticleBlockConverter.convert(preparedGallery.bodyHtml, preparedGallery.canonicalUrl)
+                .filterIsInstance<ArticleContentBlock.Image>()
+                .size
+        )
+        assertFalse(preparedSingleImage.accepted)
+        assertFalse(preparedSmallImages.accepted)
+    }
+
+    @Test
     fun `validation regex honours the case sensitivity flag`() {
         val rule = ValidationRule(
             field = ValidationField.Title,

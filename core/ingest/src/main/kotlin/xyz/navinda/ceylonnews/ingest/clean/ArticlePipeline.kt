@@ -96,10 +96,6 @@ object ArticlePipeline {
     ): PreparedArticle {
         val transformed = transform(page.title, page.bodyHtml, sourceLanguage)
         val originalBody = ArticleCleanup.visibleText(page.bodyHtml)
-        validationFailure(page.title, originalBody, sourceLanguage)?.let { reason ->
-            return rejected(page, page.title, page.bodyHtml, sourceLanguage, resolvedTime, reason)
-        }
-
         val title = ArticleCleanup.cleanTitle(transformed.first)
         val bodyHtml = ArticleCleanup.cleanHtml(transformed.second, title, page.canonicalUrl)
         val bodyText = removeLeadingTitle(
@@ -107,17 +103,26 @@ object ArticlePipeline {
             title
         )
         val blocks = ArticleBlockConverter.convert(bodyHtml, page.canonicalUrl)
-        val gateFailure = if (page.extractor in summaryExtractors) {
-            null
+        val imageCount = ArticleImageCounter.substantiveCount(blocks)
+        val detected = LanguageDetector.detect(title, bodyText, sourceLanguage.language)
+        val validationFailure = validationFailure(
+            page.title,
+            originalBody,
+            sourceLanguage,
+            imageCount
+        )
+        val qualityFailureReason = if (
+            validationFailure == null && page.extractor !in summaryExtractors
+        ) {
+            qualityFailure(bodyText, bodyHtml, blocks, imageCount, sourceLanguage.qualityGate)
         } else {
-            qualityFailure(bodyText, bodyHtml, blocks, sourceLanguage.qualityGate)
+            null
         }
-        if (gateFailure != null && page.extractor !in summaryExtractors) {
+        if (qualityFailureReason != null) {
             val fallback = feedFallbackPage?.takeIf { it.extractor == "feed" }
                 ?: FeedArticleAdapter.fromPageExcerpt(page)
             if (fallback != null) return prepareResolved(fallback, sourceLanguage, resolvedTime)
         }
-        val detected = LanguageDetector.detect(title, bodyText, sourceLanguage.language)
         return PreparedArticle(
             title = title,
             canonicalUrl = UrlRules.canonicalize(page.canonicalUrl) ?: page.canonicalUrl,
@@ -129,57 +134,45 @@ object ArticlePipeline {
             blocksJson = blocks.blocksJson().toString(),
             extractor = page.extractor,
             resolvedTime = resolvedTime,
-            rejectionReason = gateFailure
-        )
-    }
-
-    private fun rejected(
-        page: ExtractedArticlePage,
-        title: String,
-        html: String,
-        sourceLanguage: SourceLanguage,
-        resolvedTime: ResolvedTime,
-        reason: String
-    ): PreparedArticle {
-        val cleanTitle = ArticleCleanup.cleanTitle(title)
-        val cleanHtml = ArticleCleanup.cleanHtml(html, cleanTitle, page.canonicalUrl)
-        val bodyText = removeLeadingTitle(
-            ArticleCleanup.cleanText(ArticleCleanup.visibleText(cleanHtml)),
-            cleanTitle
-        )
-        val blocks = ArticleBlockConverter.convert(cleanHtml, page.canonicalUrl)
-        val detected = LanguageDetector.detect(cleanTitle, bodyText, sourceLanguage.language)
-        return PreparedArticle(
-            title = cleanTitle,
-            canonicalUrl = UrlRules.canonicalize(page.canonicalUrl) ?: page.canonicalUrl,
-            language = detected.language,
-            languageSource = detected.source,
-            excerpt = Text.excerpt(bodyText),
-            bodyText = bodyText,
-            bodyHtml = cleanHtml,
-            blocksJson = blocks.blocksJson().toString(),
-            extractor = page.extractor,
-            resolvedTime = resolvedTime,
-            rejectionReason = reason
+            rejectionReason = validationFailure ?: qualityFailureReason
         )
     }
 
     private fun validationFailure(
         title: String,
         body: String,
-        sourceLanguage: SourceLanguage
+        sourceLanguage: SourceLanguage,
+        bodyImageCount: Int
     ): String? {
-        sourceLanguage.validation.skip.firstOrNull { evaluate(it, title, body) }?.let {
+        sourceLanguage.validation.skip.firstOrNull {
+            evaluate(it, title, body, bodyImageCount)
+        }?.let {
             return "skip rule matched: ${it.type.name.lowercase()} on ${it.field.name.lowercase()}"
         }
-        sourceLanguage.validation.require.firstOrNull { !evaluate(it, title, body) }?.let {
+        sourceLanguage.validation.require.firstOrNull {
+            !evaluate(it, title, body, bodyImageCount)
+        }?.let {
             return "require rule failed: ${it.type.name.lowercase()} on " +
                 it.field.name.lowercase()
         }
         return null
     }
 
-    private fun evaluate(rule: ValidationRule, title: String, body: String): Boolean {
+    private fun evaluate(
+        rule: ValidationRule,
+        title: String,
+        body: String,
+        bodyImageCount: Int
+    ): Boolean {
+        if (rule.type == ValidationRuleType.MinLength) {
+            val minimum = rule.value.toIntOrNull().orZero()
+            val creditedBodyLength = codePointLength(body) + bodyImageCount * IMAGE_TEXT_CREDIT
+            return when (rule.field) {
+                ValidationField.Title -> evaluateValue(title, rule)
+                ValidationField.Body -> creditedBodyLength >= minimum
+                ValidationField.Any -> evaluateValue(title, rule) || creditedBodyLength >= minimum
+            }
+        }
         val fields = when (rule.field) {
             ValidationField.Title -> listOf(title)
             ValidationField.Body -> listOf(body)
@@ -285,18 +278,25 @@ object ArticlePipeline {
         bodyText: String,
         bodyHtml: String,
         blocks: List<ArticleContentBlock>,
+        imageCount: Int,
         config: QualityGateConfig?
     ): String? {
         if (config?.disabled == true) return null
         val minimum = config?.minTextLength?.takeIf { it > 0 } ?: DEFAULT_MIN_TEXT_LENGTH
         val densityLimit = config?.maxLinkDensity?.takeIf { it > 0.0 } ?: DEFAULT_MAX_LINK_DENSITY
         val creditedLength = codePointLength(bodyText) +
-            ArticleBlockConverter.embedCount(blocks) * EMBED_TEXT_CREDIT
+            ArticleBlockConverter.embedCount(blocks) * EMBED_TEXT_CREDIT +
+            imageCount * IMAGE_TEXT_CREDIT
         if (creditedLength < minimum) {
             return "short_text"
         }
         if (Text.linkDensity(bodyHtml) > densityLimit) return "link_density"
-        if (!Text.hasSentenceTerminator(bodyText)) return "no_sentence"
+        if (
+            !Text.hasSentenceTerminator(bodyText) &&
+            imageCount < MIN_DOCUMENT_GALLERY_IMAGES
+        ) {
+            return "no_sentence"
+        }
         return null
     }
 
@@ -329,4 +329,7 @@ object ArticlePipeline {
     private fun codePointLength(value: String): Int = value.codePointCount(0, value.length)
 
     private fun Int?.orZero(): Int = this ?: 0
+
+    private const val IMAGE_TEXT_CREDIT = 50
+    private const val MIN_DOCUMENT_GALLERY_IMAGES = 3
 }
