@@ -97,6 +97,8 @@ Publisher groups represented:
 | Lakbima | si | The domain has no DNS address. |
 | Deshaya and Sathhanda | si | The domains refuse connections. |
 | Randiwa | si | The domain has no DNS address. |
+| Resa | si | The feed and homepage stop at 20 October 2026; the weekly has not published since. |
+| Vaikarai | ta | The domain has no DNS address. |
 | Rupavahini | si | The feed's newest item is from October 2023 and the site exposes no current news listing. |
 | Swarnavahini and Shakthi TV | si/ta | The sites publish programme catalogues, not news articles. |
 | Lankasri | ta | Its listing is an aggregator whose Sri Lankan articles point at Tamilwin, which is in the catalog. |
