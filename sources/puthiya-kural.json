@@ -1,0 +1,88 @@
+{
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
+    "id": "puthiya-kural",
+    "name": "Puthiya Kural",
+    "homepage": "https://www.puthiyakural.lk",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "ta",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 120,
+            "date_formats": [
+                "yyyy-MM-dd HH:mm:ss"
+            ],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.puthiyakural.lk/",
+                "browser": false,
+                "link_selectors": [
+                    "a[href*='2026/']"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_regex",
+                        "value": "^2026/\\d{2}/\\d{2}/[a-z0-9-]+-\\d+$",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "prepend",
+                        "value": "https://www.puthiyakural.lk/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    }
+                ],
+                "item": {
+                    "title_selector": "h4 div",
+                    "image_selector": "img",
+                    "timestamp_selector": ".ap-at"
+                }
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": ".ds-content",
+                    "title_selector": "h1",
+                    "prune_selector": ".share, .social, .related, .comments, .advert, .advertisement, .newsletter",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "site_host": "puthiyakural.lk",
+            "archive": {
+                "type": "none",
+                "reason": "listing has no usable pagination"
+            }
+        }
+    ]
+}

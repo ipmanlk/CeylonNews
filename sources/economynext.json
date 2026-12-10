@@ -1,0 +1,86 @@
+{
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
+    "id": "economynext",
+    "name": "EconomyNext",
+    "homepage": "https://economynext.com",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://economynext.com/feed/",
+                "browser": false,
+                "thumbnail_page": true,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": ".story-page-text-content",
+                    "title_selector": "h1.story-page-header",
+                    "prune_selector": ".footer-notes, .story-page-more, .story-page-share, .related, .advert, .advertisement, .newsletter",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [
+                    {
+                        "field": "body",
+                        "pattern": "(?is)^(\\s*(?:<[^>]+>\\s*)*)ECONOMYNEXT\\s*[-–—]\\s*",
+                        "replacement": "$1",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "body",
+                        "pattern": "\\{\\{[^{}]*\\}\\}",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    }
+                ],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "site_host": "economynext.com",
+            "archive": {
+                "type": "wordpress-rest",
+                "transport": "http",
+                "url": "https://economynext.com/wp-json/wp/v2/posts",
+                "page_size": 50,
+                "fields": "date_gmt,link,title,excerpt",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}

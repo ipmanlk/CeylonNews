@@ -1,0 +1,86 @@
+{
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
+    "id": "tamil-mirror",
+    "name": "Tamil Mirror",
+    "homepage": "https://www.tamilmirror.lk",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "ta",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "html",
+                "url": "https://www.tamilmirror.lk/news/175",
+                "browser": false,
+                "thumbnail_page": true,
+                "link_selectors": [
+                    "a[href*='tamilmirror.lk/']"
+                ],
+                "url_rules": [
+                    {
+                        "type": "filter_not_contains",
+                        "value": "/contacts/",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    },
+                    {
+                        "type": "filter_regex",
+                        "value": "^https://www\\.tamilmirror\\.lk/.+/\\d+-\\d+$",
+                        "pattern": "",
+                        "replacement": "",
+                        "condition": "always"
+                    }
+                ],
+                "item": {
+                    "title_selector": "h3.cat-hd-tx",
+                    "timestamp_selector": ".gtime"
+                }
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": ".inner-content",
+                    "title_selector": "h1.innerheader",
+                    "prune_selector": ".share, .social, .related, .comments, .advert, .advertisement, .newsletter",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "site_host": "tamilmirror.lk",
+            "archive": {
+                "type": "none",
+                "reason": "listing ignores page cursors"
+            }
+        }
+    ]
+}

@@ -1,6 +1,7 @@
 # Local agent workspace (transient)
 .pi-subagents/
 .pi/
+tmp/
 
 # Local planning notes (never commit)
 planning/

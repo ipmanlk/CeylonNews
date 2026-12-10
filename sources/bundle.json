@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 32,
-    "published_at": "2026-12-10T11:01:55.464880722Z",
+    "bundle_version": 33,
+    "published_at": "2026-12-10T20:02:15.131366285Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -172,6 +172,239 @@
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
                         "reason": "feed exposes no older pages"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "anidda",
+            "name": "Anidda",
+            "homepage": "https://www.anidda.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 120,
+                    "site_host": "anidda.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.anidda.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".td-post-content",
+                            "title_selector": "h1",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .td-related-row, .comments, .newsletter, .advert, .advertisement",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.anidda.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "aruna",
+            "name": "Aruna",
+            "homepage": "https://www.aruna.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "aruna.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.aruna.lk/",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href^='/articles/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^/articles/[A-Za-z0-9]+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "prepend",
+                                "value": "https://www.aruna.lk",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "if_relative"
+                            }
+                        ],
+                        "item": {
+                            "image_selector": "img"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".prose-lg",
+                            "title_selector": "h1",
+                            "prune_selector": ".advert, .advertisement, .related, .share, .social, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "none",
+                        "transport": "http",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365,
+                        "reason": "listing has no usable pagination"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "athavan-news",
+            "name": "Athavan News",
+            "homepage": "https://www.athavannews.com",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "athavannews.com",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.athavannews.com/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".entry-content",
+                            "title_selector": "h1.jeg_post_title",
+                            "prune_selector": ".jeg_share, .jeg_meta, .jeg_related, .comments, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://athavannews.com/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
                     }
                 }
             ]
@@ -398,6 +631,170 @@
             ]
         },
         {
+            "id": "ceylon-today",
+            "name": "Ceylon Today",
+            "homepage": "https://ceylontoday.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "ceylontoday.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://ceylontoday.lk/",
+                        "browser": false,
+                        "link_selectors": [
+                            ".td_module_wrap h3.entry-title a"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^https://ceylontoday\\.lk/2026/\\d{2}/\\d{2}/.+",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "prepend",
+                                "value": "https://ceylontoday.lk",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "if_relative"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h3.entry-title",
+                            "timestamp_selector": "time.entry-date",
+                            "timestamp_attribute": "datetime"
+                        },
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".td-post-content",
+                            "title_selector": "h1.entry-title",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .td-related-row, .comments, .newsletter, .advert, .advertisement",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://ceylontoday.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "colombo-telegraph",
+            "name": "Colombo Telegraph",
+            "homepage": "https://www.colombotelegraph.com",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "colombotelegraph.com",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.colombotelegraph.com/index.php/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".eltd-post-text-inner",
+                            "title_selector": "h1.entry-title",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .eltd-post-info, .eltd-related-posts, .comments, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
             "id": "daily-ft",
             "name": "Daily FT",
             "revision": 1,
@@ -606,6 +1003,85 @@
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
                         "reason": "REST requests return the site page; no usable API"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "daily-news",
+            "name": "Daily News",
+            "homepage": "https://www.dailynews.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "dailynews.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.dailynews.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".inner-post-entry",
+                            "title_selector": "h1.post-title",
+                            "prune_selector": ".penci-google-adsense, .sharedaddy, .jp-relatedposts, .penci-post-related, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [
+                            {
+                                "field": "title",
+                                "type": "contains",
+                                "value": "Page not found",
+                                "pattern": "",
+                                "case_sensitive": false
+                            }
+                        ],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.dailynews.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
                     }
                 }
             ]
@@ -863,6 +1339,85 @@
             ]
         },
         {
+            "id": "dinamina",
+            "name": "Dinamina",
+            "homepage": "https://www.dinamina.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "dinamina.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.dinamina.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".inner-post-entry",
+                            "title_selector": "h1.post-title",
+                            "prune_selector": ".penci-google-adsense, .sharedaddy, .jp-relatedposts, .penci-post-related, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [
+                            {
+                                "field": "title",
+                                "type": "contains",
+                                "value": "Page not found",
+                                "pattern": "",
+                                "case_sensitive": false
+                            }
+                        ],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.dinamina.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
             "id": "divaina",
             "name": "Divaina",
             "revision": 1,
@@ -943,6 +1498,92 @@
                         "type": "wordpress-rest",
                         "transport": "http",
                         "url": "https://www.divaina.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "economynext",
+            "name": "EconomyNext",
+            "homepage": "https://economynext.com",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "economynext.com",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://economynext.com/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".story-page-text-content",
+                            "title_selector": "h1.story-page-header",
+                            "prune_selector": ".footer-notes, .story-page-more, .story-page-share, .related, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [
+                            {
+                                "field": "body",
+                                "pattern": "(?is)^(\\s*(?:<[^>]+>\\s*)*)ECONOMYNEXT\\s*[-–—]\\s*",
+                                "replacement": "$1",
+                                "regex": true,
+                                "case_sensitive": false
+                            },
+                            {
+                                "field": "body",
+                                "pattern": "\\{\\{[^{}]*\\}\\}",
+                                "replacement": "",
+                                "regex": true,
+                                "case_sensitive": false
+                            }
+                        ],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://economynext.com/wp-json/wp/v2/posts",
                         "page_size": 50,
                         "fields": "date_gmt,link,title,excerpt",
                         "first_page": 2,
@@ -1266,6 +1907,78 @@
             ]
         },
         {
+            "id": "jj-news",
+            "name": "JJ News",
+            "homepage": "https://jj-news.com",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false,
+                "crawl_delay": "3s"
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "jj-news.com",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://jj-news.com/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".entry-content",
+                            "title_selector": "h1.page-title",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .related, .comments, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://jj-news.com/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
             "id": "lanka-business-online",
             "name": "Lanka Business Online",
             "revision": 1,
@@ -1321,6 +2034,77 @@
                         "type": "wordpress-rest",
                         "transport": "http",
                         "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "lanka-news-web",
+            "name": "Lanka News Web",
+            "homepage": "https://lankanewsweb.net",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "lankanewsweb.net",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://lankanewsweb.net/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".td-post-content",
+                            "title_selector": "h1.entry-title",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .td-related-row, .comments, .newsletter, .advert, .advertisement",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://lankanewsweb.net/wp-json/wp/v2/posts",
                         "page_size": 50,
                         "fields": "date_gmt,link,title,excerpt",
                         "first_page": 2,
@@ -1576,6 +2360,77 @@
                         "type": "wordpress-rest",
                         "transport": "http",
                         "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "mawbima",
+            "name": "Mawbima",
+            "homepage": "https://mawbima.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 120,
+                    "site_host": "mawbima.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://mawbima.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".td-post-content",
+                            "title_selector": "h1.entry-title",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .td-related-row, .comments, .newsletter, .advert, .advertisement",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://mawbima.lk/wp-json/wp/v2/posts",
                         "page_size": 50,
                         "fields": "date_gmt,link,title,excerpt",
                         "first_page": 2,
@@ -2353,6 +3208,424 @@
             ]
         },
         {
+            "id": "puthiya-kural",
+            "name": "Puthiya Kural",
+            "homepage": "https://www.puthiyakural.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 120,
+                    "site_host": "puthiyakural.lk",
+                    "date_formats": [
+                        "yyyy-MM-dd HH:mm:ss"
+                    ],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.puthiyakural.lk/",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href*='2026/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^2026/\\d{2}/\\d{2}/[a-z0-9-]+-\\d+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "prepend",
+                                "value": "https://www.puthiyakural.lk/",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h4 div",
+                            "image_selector": "img",
+                            "timestamp_selector": ".ap-at"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".ds-content",
+                            "title_selector": "h1",
+                            "prune_selector": ".share, .social, .related, .comments, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "none",
+                        "transport": "http",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365,
+                        "reason": "listing has no usable pagination"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "silumina",
+            "name": "Silumina",
+            "homepage": "https://www.silumina.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 120,
+                    "site_host": "silumina.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.silumina.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".inner-post-entry",
+                            "title_selector": "h1.post-title",
+                            "prune_selector": ".penci-google-adsense, .sharedaddy, .jp-relatedposts, .penci-post-related, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [
+                            {
+                                "field": "title",
+                                "type": "contains",
+                                "value": "Page not found",
+                                "pattern": "",
+                                "case_sensitive": false
+                            }
+                        ],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.silumina.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "siyatha-news",
+            "name": "Siyatha News",
+            "homepage": "https://siyathanews.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "si",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "siyathanews.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://siyathanews.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".td-post-content",
+                            "title_selector": "h1",
+                            "prune_selector": ".sharedaddy, .jp-relatedposts, .td-related-row, .comments, .newsletter, .advert, .advertisement",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://siyathanews.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
+            "id": "sri-lanka-mirror",
+            "name": "Sri Lanka Mirror",
+            "homepage": "https://www.srilankamirror.com",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "srilankamirror.com",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.srilankamirror.com/",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href^='/2026/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^/2026/\\d{2}/\\d{2}/[a-z]+/.+",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "prepend",
+                                "value": "https://www.srilankamirror.com",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "if_relative"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": ".story-title",
+                            "image_selector": "img",
+                            "timestamp_selector": "time",
+                            "timestamp_attribute": "datetime"
+                        },
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".article-body",
+                            "title_selector": "h1",
+                            "prune_selector": ".story-share, .related, .comments, .newsletter, .advert, .advertisement",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "none",
+                        "transport": "http",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365,
+                        "reason": "listing ignores page cursors"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "sunday-observer",
+            "name": "Sunday Observer",
+            "homepage": "https://www.sundayobserver.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "sundayobserver.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.sundayobserver.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".inner-post-entry",
+                            "title_selector": "h1.post-title",
+                            "prune_selector": ".penci-google-adsense, .sharedaddy, .jp-relatedposts, .penci-post-related, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [
+                            {
+                                "field": "title",
+                                "type": "contains",
+                                "value": "Page not found",
+                                "pattern": "",
+                                "case_sensitive": false
+                            }
+                        ],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
+                    }
+                }
+            ]
+        },
+        {
             "id": "sunday-times",
             "name": "Sunday Times",
             "revision": 1,
@@ -2421,6 +3694,292 @@
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
                         "reason": "legacy WordPress without REST"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "tamil-mirror",
+            "name": "Tamil Mirror",
+            "homepage": "https://www.tamilmirror.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "tamilmirror.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://www.tamilmirror.lk/news/175",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href*='tamilmirror.lk/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_not_contains",
+                                "value": "/contacts/",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "filter_regex",
+                                "value": "^https://www\\.tamilmirror\\.lk/.+/\\d+-\\d+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h3.cat-hd-tx",
+                            "timestamp_selector": ".gtime"
+                        },
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".inner-content",
+                            "title_selector": "h1.innerheader",
+                            "prune_selector": ".share, .social, .related, .comments, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "none",
+                        "transport": "http",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365,
+                        "reason": "listing ignores page cursors"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "tamilwin",
+            "name": "Tamilwin",
+            "homepage": "https://tamilwin.com",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "tamilwin.com",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "html",
+                        "url": "https://tamilwin.com/",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href*='/article/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_regex",
+                                "value": "^https://tamilwin\\.com/article/[a-z0-9-]+-\\d+$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h4",
+                            "image_selector": "img",
+                            "image_attribute": "data-src",
+                            "timestamp_selector": ".posted-at"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".ds-content",
+                            "title_selector": "h1",
+                            "prune_selector": ".share, .social, .related, .comments, .advert, .advertisement, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "none",
+                        "transport": "http",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365,
+                        "reason": "listing repeats the same page after the first cursor"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "the-examiner",
+            "name": "The Examiner",
+            "homepage": "https://www.examiner.media",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "en",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 120,
+                    "site_host": "examiner.media",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.examiner.media/feed/",
+                        "browser": false,
+                        "link_selectors": [
+                            "a[href^='/']"
+                        ],
+                        "url_rules": [
+                            {
+                                "type": "filter_not_contains",
+                                "value": "/about/",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "filter_not_contains",
+                                "value": "/page/",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "filter_not_contains",
+                                "value": "/feed/",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "filter_regex",
+                                "value": "^(?:https://www\\.examiner\\.media)?/[a-z0-9][a-z0-9-]*/$",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            }
+                        ],
+                        "item": {
+                            "title_selector": "h2",
+                            "image_selector": "img"
+                        },
+                        "thumbnail_page": false
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".gh-content",
+                            "title_selector": "h1.post-title",
+                            "prune_selector": ".share, .subscribe, .gh-post-upgrade-cta, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "listing-page",
+                        "transport": "http",
+                        "url": "https://www.examiner.media/",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "path": "/page/{page}/",
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
                     }
                 }
             ]
@@ -2574,6 +4133,85 @@
                         "max_pages_per_run": 2,
                         "max_age_days": 365,
                         "reason": "publisher blocks REST; browser rendering only"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "thinakaran",
+            "name": "Thinakaran",
+            "homepage": "https://www.thinakaran.lk",
+            "revision": 1,
+            "timezone": "Asia/Colombo",
+            "robots": {
+                "disabled": false
+            },
+            "languages": [
+                {
+                    "language": "ta",
+                    "max_items": 10,
+                    "head_items": 2,
+                    "refresh_minutes": 60,
+                    "site_host": "thinakaran.lk",
+                    "date_formats": [],
+                    "date_style": "dmy",
+                    "zone_abbreviations": {},
+                    "discovery": {
+                        "type": "rss",
+                        "url": "https://www.thinakaran.lk/feed/",
+                        "browser": false,
+                        "link_selectors": [],
+                        "url_rules": [],
+                        "thumbnail_page": true
+                    },
+                    "extraction": {
+                        "browser": false,
+                        "allow_images": false,
+                        "allow_scripts": [],
+                        "allow_xhr": [],
+                        "content": {
+                            "scope_selector": ".inner-post-entry",
+                            "title_selector": "h1.post-title",
+                            "prune_selector": ".penci-google-adsense, .sharedaddy, .jp-relatedposts, .penci-post-related, .comments, .newsletter",
+                            "dismiss_selectors": [],
+                            "body_dateline": false
+                        }
+                    },
+                    "validation": {
+                        "skip": [
+                            {
+                                "field": "title",
+                                "type": "contains",
+                                "value": "Page not found",
+                                "pattern": "",
+                                "case_sensitive": false
+                            }
+                        ],
+                        "require": []
+                    },
+                    "transformation": {
+                        "replace": [],
+                        "normalize": {
+                            "title": [
+                                "trim",
+                                "collapse_spaces"
+                            ],
+                            "body": [
+                                "trim",
+                                "collapse_spaces",
+                                "remove_empty_paragraphs"
+                            ]
+                        }
+                    },
+                    "archive": {
+                        "type": "wordpress-rest",
+                        "transport": "http",
+                        "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts",
+                        "page_size": 50,
+                        "fields": "date_gmt,link,title,excerpt",
+                        "first_page": 2,
+                        "max_pages_per_run": 2,
+                        "max_age_days": 365
                     }
                 }
             ]
