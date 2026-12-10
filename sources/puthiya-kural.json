@@ -24,19 +24,12 @@
                 "url": "https://www.puthiyakural.lk/",
                 "browser": false,
                 "link_selectors": [
-                    "a[href*='2026/']"
+                    "a[href*='20']"
                 ],
                 "url_rules": [
                     {
                         "type": "filter_regex",
-                        "value": "^2026/\\d{2}/\\d{2}/[a-z0-9-]+-\\d+$",
-                        "pattern": "",
-                        "replacement": "",
-                        "condition": "always"
-                    },
-                    {
-                        "type": "prepend",
-                        "value": "https://www.puthiyakural.lk/",
+                        "value": "^(?:https?://www\\.puthiyakural\\.lk/)?\\d{4}/\\d{2}/\\d{2}/.+-\\d+$",
                         "pattern": "",
                         "replacement": "",
                         "condition": "always"

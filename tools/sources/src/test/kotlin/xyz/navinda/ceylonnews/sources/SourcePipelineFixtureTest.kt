@@ -97,10 +97,10 @@ class SourcePipelineFixtureTest {
                 source.languages.map { language -> source.id to language }
             }
 
-            assertEquals(21, bundle.sources.size)
-            assertEquals(33, pipelines.size)
+            assertEquals(45, bundle.sources.size)
+            assertEquals(57, pipelines.size)
             assertEquals(
-                10,
+                12,
                 pipelines.count { (_, language) ->
                     language.discovery.browser || language.extraction.browser
                 }
@@ -240,6 +240,27 @@ class SourcePipelineFixtureTest {
 
                 host.contains("sundaytimes.lk") ->
                     "https://$host/261204/business/fixture-story-$index.html"
+
+                host.contains("aruna.lk") || host.contains("thamilan.lk") ->
+                    "https://$host/articles/fixture$index"
+
+                host.contains("srilankamirror.com") ->
+                    "https://$host/2026/12/10/news/fixture-story-$index"
+
+                host.contains("puthiyakural.lk") || host.contains("ceylontoday.lk") ->
+                    "https://$host/2026/12/10/fixture-story-$index"
+
+                host.contains("itnnews.lk") ->
+                    "https://$host/2026/12/10/${100000 + index}"
+
+                host.contains("tamilmirror.lk") ->
+                    "https://$host/news/fixture-story/$index-${100000 + index}"
+
+                host.contains("tamilwin.com") ->
+                    "https://$host/article/fixture-story-$index"
+
+                host.contains("examiner.media") ->
+                    "https://$host/fixture-story-$index/"
 
                 else -> "https://$host/fixture-story-$index"
             }

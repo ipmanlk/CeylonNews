@@ -22,22 +22,15 @@
                 "url": "https://www.aruna.lk/",
                 "browser": false,
                 "link_selectors": [
-                    "a[href^='/articles/']"
+                    "a[href*='/articles/']"
                 ],
                 "url_rules": [
                     {
                         "type": "filter_regex",
-                        "value": "^/articles/[A-Za-z0-9]+$",
+                        "value": "^(?:https?://www\\.aruna\\.lk)?/articles/[A-Za-z0-9]+$",
                         "pattern": "",
                         "replacement": "",
                         "condition": "always"
-                    },
-                    {
-                        "type": "prepend",
-                        "value": "https://www.aruna.lk",
-                        "pattern": "",
-                        "replacement": "",
-                        "condition": "if_relative"
                     }
                 ],
                 "item": {

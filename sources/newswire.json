@@ -1,0 +1,70 @@
+{
+    "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
+    "id": "newswire",
+    "name": "Newswire",
+    "homepage": "https://www.newswire.lk",
+    "revision": 1,
+    "timezone": "Asia/Colombo",
+    "robots": {
+        "disabled": false
+    },
+    "languages": [
+        {
+            "language": "en",
+            "max_items": 10,
+            "head_items": 2,
+            "refresh_minutes": 60,
+            "date_formats": [],
+            "date_style": "dmy",
+            "zone_abbreviations": {},
+            "discovery": {
+                "type": "rss",
+                "url": "https://www.newswire.lk/feed/",
+                "browser": false,
+                "link_selectors": [],
+                "url_rules": []
+            },
+            "extraction": {
+                "browser": false,
+                "allow_images": false,
+                "allow_scripts": [],
+                "content": {
+                    "scope_selector": ".entry-content",
+                    "title_selector": "h1.loop-title",
+                    "prune_selector": ".sharedaddy, .jp-relatedposts, .related, .comments, .newsletter, .advert, .advertisement",
+                    "dismiss_selectors": [],
+                    "body_dateline": false
+                }
+            },
+            "validation": {
+                "skip": [],
+                "require": []
+            },
+            "transformation": {
+                "replace": [],
+                "normalize": {
+                    "title": [
+                        "trim",
+                        "collapse_spaces"
+                    ],
+                    "body": [
+                        "trim",
+                        "collapse_spaces",
+                        "remove_empty_paragraphs"
+                    ]
+                }
+            },
+            "site_host": "newswire.lk",
+            "archive": {
+                "type": "wordpress-rest",
+                "transport": "http",
+                "url": "https://www.newswire.lk/wp-json/wp/v2/posts",
+                "page_size": 50,
+                "fields": "date_gmt,link,title,excerpt",
+                "first_page": 2,
+                "max_pages_per_run": 2,
+                "max_age_days": 365
+            }
+        }
+    ]
+}
