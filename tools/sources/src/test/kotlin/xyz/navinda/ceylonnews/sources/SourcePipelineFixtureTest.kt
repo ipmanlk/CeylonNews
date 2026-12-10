@@ -24,6 +24,71 @@ import xyz.navinda.ceylonnews.ingest.extraction.ArticleExtractor
 
 class SourcePipelineFixtureTest {
     @Test
+    fun `News lk English listing discovers card images from current markup`() {
+        val bundleFile = File(checkNotNull(System.getProperty("sourceBundlePath")))
+        val newsEnglish = SourceBundleLoader.parse(bundleFile.readText())
+            .sources
+            .single { it.id == "news-lk" }
+            .languages
+            .single { it.language == "en" }
+        val html = """
+            <article class="item column-1">
+              <div class="article-body">
+                <div class="category-name"><a href="/news">News</a></div>
+                <div class="article-header">
+                  <h2><a href="/news/road-closed-after-flooding">Road Closed After Flooding</a></h2>
+                </div>
+                <a href="javascript:void(0);">Bookmark</a>
+                <div class="newsberg-article-image itemtype-standard">
+                  <a href="/news/road-closed-after-flooding">
+                    <div class="article-intro-image">
+                      <img src="/images/2026/12/07/road-closed-thumbnail.jpg"
+                        alt="Road Closed After Flooding" itemprop="thumbnailUrl">
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </article>
+        """.trimIndent()
+
+        val article = HtmlDiscovery.parse(html, newsEnglish.discovery.url, newsEnglish.discovery)
+            .single()
+
+        assertEquals("Road Closed After Flooding", article.title)
+        assertEquals("https://news.lk/news/road-closed-after-flooding", article.url)
+        assertEquals(
+            "https://news.lk/images/2026/12/07/road-closed-thumbnail.jpg",
+            article.imageUrl
+        )
+    }
+
+    @Test
+    fun `BBC Tamil listing excludes the privacy policy link`() {
+        val bundleFile = File(checkNotNull(System.getProperty("sourceBundlePath")))
+        val tamil = SourceBundleLoader.parse(bundleFile.readText())
+            .sources
+            .single { it.id == "bbc" }
+            .languages
+            .single { it.language == "ta" }
+        val html = """
+            <a href="https://www.bbc.com/tamil/articles/cgme0ml382zo">
+              தனியுரிமை கொள்கை
+            </a>
+            <a href="https://www.bbc.com/tamil/articles/cnewstory1234">
+              இலங்கையில் புதிய செய்தி
+            </a>
+        """.trimIndent()
+
+        val articles = HtmlDiscovery.parse(html, tamil.discovery.url, tamil.discovery)
+
+        assertEquals(1, articles.size)
+        assertEquals(
+            "https://www.bbc.com/tamil/articles/cnewstory1234",
+            articles.single().url
+        )
+    }
+
+    @Test
     fun `all source language pipelines pass synthetic discovery and extraction fixtures`() =
         runBlocking {
             val bundleFile = File(checkNotNull(System.getProperty("sourceBundlePath")))

@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "bundle_version": 27,
-    "published_at": "2026-12-08T07:45:18.422071360Z",
+    "bundle_version": 28,
+    "published_at": "2026-12-10T05:17:06.655514146Z",
     "key_id": "ceylonnews-sources-prod-ml-dsa-65-v1",
     "sources": [
         {
@@ -179,7 +179,7 @@
         {
             "id": "bbc",
             "name": "BBC",
-            "revision": 2,
+            "revision": 3,
             "timezone": "UTC",
             "robots": {
                 "disabled": false
@@ -341,6 +341,13 @@
                             {
                                 "type": "filter_prefix",
                                 "value": "https://www.bbc.com/tamil/articles/",
+                                "pattern": "",
+                                "replacement": "",
+                                "condition": "always"
+                            },
+                            {
+                                "type": "filter_not_contains",
+                                "value": "cgme0ml382zo",
                                 "pattern": "",
                                 "replacement": "",
                                 "condition": "always"
@@ -1800,7 +1807,7 @@
         {
             "id": "news-lk",
             "name": "News.lk",
-            "revision": 4,
+            "revision": 5,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -1820,7 +1827,7 @@
                         "url": "https://news.lk/news/",
                         "browser": true,
                         "link_selectors": [
-                            ".sppb-addon-article h3 a"
+                            "article.item h2 a"
                         ],
                         "url_rules": [
                             {
@@ -1839,9 +1846,8 @@
                             }
                         ],
                         "item": {
-                            "title_selector": "h3",
-                            "image_selector": ".sppb-article-img-wrap img",
-                            "timestamp_selector": ".sppb-meta-date"
+                            "title_selector": "h2",
+                            "image_selector": "img"
                         },
                         "thumbnail_listing": {
                             "url": "https://news.lk/news/",

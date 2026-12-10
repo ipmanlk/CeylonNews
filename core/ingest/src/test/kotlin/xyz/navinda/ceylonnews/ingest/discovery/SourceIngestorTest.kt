@@ -607,6 +607,52 @@ class SourceIngestorTest {
     }
 
     @Test
+    fun `thumbnail page fills every item in a ten story batch`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        val items = (0 until 10).joinToString("") { index ->
+            "<item><title>Story $index</title>" +
+                "<link>${server.url("/news/$index")}</link></item>"
+        }
+        server.enqueue(MockResponse.Builder().body(feed(items)).build())
+        repeat(10) { index ->
+            server.enqueue(
+                MockResponse.Builder()
+                    .body(
+                        """
+                        <meta property="og:image" content="${server.url("/img/$index.jpg")}">
+                        <meta property="og:image:width" content="1200">
+                        """.trimIndent()
+                    )
+                    .build()
+            )
+        }
+        try {
+            val language = language(server.url("/feed.xml").toString()).copy(
+                maxItems = 10,
+                discovery = DiscoveryConfig(
+                    type = DiscoveryType.Rss,
+                    url = server.url("/feed.xml").toString(),
+                    thumbnailPage = true
+                )
+            )
+
+            val batch = ingestor().discover(source(), language)
+
+            assertEquals(10, batch.candidates.size)
+            batch.candidates.forEachIndexed { index, candidate ->
+                assertEquals(
+                    server.url("/img/$index.jpg").toString(),
+                    candidate.imageUrl
+                )
+            }
+            assertEquals(11, server.requestCount)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun `one page read fills a missing date and thumbnail together`() = runTest {
         val server = MockWebServer()
         server.start()

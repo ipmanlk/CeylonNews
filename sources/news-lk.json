@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "news-lk",
     "name": "News.lk",
-    "revision": 4,
+    "revision": 5,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -22,7 +22,7 @@
                 "browser": true,
                 "thumbnail_page": true,
                 "link_selectors": [
-                    ".sppb-addon-article h3 a"
+                    "article.item h2 a"
                 ],
                 "url_rules": [
                     {
@@ -41,9 +41,8 @@
                     }
                 ],
                 "item": {
-                    "title_selector": "h3",
-                    "image_selector": ".sppb-article-img-wrap img",
-                    "timestamp_selector": ".sppb-meta-date"
+                    "title_selector": "h2",
+                    "image_selector": "img"
                 },
                 "thumbnail_listing": {
                     "url": "https://news.lk/news/",

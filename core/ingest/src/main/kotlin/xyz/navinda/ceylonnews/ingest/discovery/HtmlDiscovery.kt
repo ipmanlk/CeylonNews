@@ -147,6 +147,12 @@ object HtmlDiscovery {
      * stopping before it keeps a sibling card's date or image out of this one.
      */
     private fun cardRoot(matched: Element): Element {
+        val semanticCard = if (matched.normalName() == "article") {
+            matched
+        } else {
+            matched.parents().firstOrNull { it.normalName() == "article" }
+        }
+        if (semanticCard != null) return semanticCard
         var root = matched
         var node = matched.parent()
         var depth = 0
