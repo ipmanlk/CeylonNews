@@ -147,10 +147,11 @@ object ArticleExtractor {
         val selector = contentConfig.scopeSelector
         if (selector != null) {
             val scope = document.selectFirst(selector)
-                ?: throw ArticleExtractionException("scope_not_found")
-            val fragment = scope.clone()
-            prune(fragment, contentConfig.pruneSelector)
-            return Triple(fragment, "selector", null)
+            if (scope != null && scope.text().isNotBlank()) {
+                val fragment = scope.clone()
+                prune(fragment, contentConfig.pruneSelector)
+                return Triple(fragment, "selector", null)
+            }
         }
         val parsed = runCatching {
             val readable = document.clone()

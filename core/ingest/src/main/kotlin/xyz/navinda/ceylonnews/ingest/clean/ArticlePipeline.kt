@@ -114,7 +114,14 @@ object ArticlePipeline {
         val qualityFailureReason = if (
             validationFailure == null && page.extractor !in summaryExtractors
         ) {
-            qualityFailure(bodyText, bodyHtml, blocks, imageCount, sourceLanguage.qualityGate)
+            qualityFailure(
+                bodyText,
+                bodyHtml,
+                blocks,
+                imageCount,
+                sourceLanguage.qualityGate,
+                page.extractor
+            )
         } else {
             null
         }
@@ -279,10 +286,12 @@ object ArticlePipeline {
         bodyHtml: String,
         blocks: List<ArticleContentBlock>,
         imageCount: Int,
-        config: QualityGateConfig?
+        config: QualityGateConfig?,
+        extractor: String
     ): String? {
         if (config?.disabled == true) return null
-        val minimum = config?.minTextLength?.takeIf { it > 0 } ?: DEFAULT_MIN_TEXT_LENGTH
+        val minimum = config?.minTextLength?.takeIf { it > 0 }
+            ?: if (extractor == "selector") SCOPED_MIN_TEXT_LENGTH else DEFAULT_MIN_TEXT_LENGTH
         val densityLimit = config?.maxLinkDensity?.takeIf { it > 0.0 } ?: DEFAULT_MAX_LINK_DENSITY
         val creditedLength = codePointLength(bodyText) +
             ArticleBlockConverter.embedCount(blocks) * EMBED_TEXT_CREDIT +
@@ -332,4 +341,7 @@ object ArticlePipeline {
 
     private const val IMAGE_TEXT_CREDIT = 50
     private const val MIN_DOCUMENT_GALLERY_IMAGES = 3
+
+    /** A publisher-scoped body may be a legitimate short news brief. */
+    private const val SCOPED_MIN_TEXT_LENGTH = 60
 }

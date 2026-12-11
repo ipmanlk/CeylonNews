@@ -207,17 +207,23 @@ class ArticleExtractorTest {
     }
 
     @Test
-    fun `a missing configured scope is a hard extraction failure`() {
-        val error = runCatching {
-            ArticleExtractor.extract(
-                "<h1>Headline</h1><p>Body sentence.</p>",
-                url,
-                ExtractionConfig(content = ContentConfig(scopeSelector = ".missing"))
-            )
-        }.exceptionOrNull()
+    fun `a missing configured scope falls back to the article container`() {
+        val html = """
+            <html><body>
+              <article><h1>Fallback headline</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+              </article>
+            </body></html>
+        """.trimIndent()
 
-        assertTrue(error is ArticleExtractionException)
-        assertEquals("scope_not_found", error?.message)
+        val article = ArticleExtractor.extract(
+            html,
+            url,
+            ExtractionConfig(content = ContentConfig(scopeSelector = ".missing"))
+        )
+
+        assertTrue(article.bodyHtml.contains("substantial sentence"))
+        assertTrue(article.extractor in setOf("readability4j", "readability-fallback"))
     }
 
     @Test

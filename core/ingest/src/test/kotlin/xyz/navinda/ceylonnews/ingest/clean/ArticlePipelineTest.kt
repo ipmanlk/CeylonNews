@@ -103,6 +103,22 @@ class ArticlePipelineTest {
     }
 
     @Test
+    fun `a scoped short brief keeps both of its sentences`() {
+        val brief = "The first sentence reports the main development. " +
+            "The second sentence adds the response from the department."
+        val scoped = page(
+            "Short brief",
+            "<div id=\"content-body\"><p>$brief</p></div>"
+        ).copy(extractor = "selector")
+
+        val prepared = ArticlePipeline.prepare(scoped, source())
+
+        assertTrue(prepared.accepted)
+        assertEquals("selector", prepared.extractor)
+        assertEquals(brief, prepared.bodyText)
+    }
+
+    @Test
     fun `quality rejected publisher page falls back to its feed summary`() {
         val articlePage = page("Brief news", "<p>Only one short sentence.</p>")
         val feedPage = page("Brief news", "<p>A short publisher summary.</p>").copy(
