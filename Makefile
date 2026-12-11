@@ -51,7 +51,7 @@ android-test:
 	./gradlew test testDebugUnitTest $(GRADLE_ARGS)
 
 android-lint:
-	./gradlew spotlessCheck lintDebug verifySourceRules $(GRADLE_ARGS)
+	./gradlew spotlessCheck lint verifySourceRules $(GRADLE_ARGS)
 
 android-format:
 	./gradlew spotlessApply $(GRADLE_ARGS)

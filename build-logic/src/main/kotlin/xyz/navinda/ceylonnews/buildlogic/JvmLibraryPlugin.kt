@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.buildlogic
 
+import com.android.build.api.dsl.Lint
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -15,6 +16,7 @@ class JvmLibraryPlugin : Plugin<Project> {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
             pluginManager.apply("ceylonnews.spotless")
             pluginManager.apply("ceylonnews.robolectric")
+            pluginManager.apply("com.android.lint")
 
             extensions.configure(KotlinJvmProjectExtension::class.java) {
                 compilerOptions {
@@ -25,6 +27,10 @@ class JvmLibraryPlugin : Plugin<Project> {
             extensions.configure(JavaPluginExtension::class.java) {
                 sourceCompatibility = JavaVersion.VERSION_17
                 targetCompatibility = JavaVersion.VERSION_17
+            }
+            extensions.configure(Lint::class.java) {
+                abortOnError = true
+                warningsAsErrors = true
             }
 
             dependencies.add("testImplementation", library("junit"))
