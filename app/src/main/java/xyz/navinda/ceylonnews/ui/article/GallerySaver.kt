@@ -10,6 +10,7 @@ import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import java.util.Locale
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -44,42 +45,48 @@ class GallerySaver(
     /** Writes the photo and reports whether it landed. */
     suspend fun save(url: String, nowMillis: Long = System.currentTimeMillis()): Boolean =
         withContext(Dispatchers.IO) {
-            val bitmap = load(url) ?: return@withContext false
-            val name = galleryDisplayName(url, nowMillis)
-            val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            } else {
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-            }
-            val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CeylonNews")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                }
-            }
-            val resolver = context.contentResolver
-            val uri = resolver.insert(collection, values) ?: return@withContext false
             try {
-                resolver.openOutputStream(uri)?.use { out ->
-                    if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)) {
-                        throw IllegalStateException("compress failed")
-                    }
-                } ?: throw IllegalStateException("no output stream")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    resolver.update(
-                        uri,
-                        ContentValues().apply {
-                            put(MediaStore.Images.Media.IS_PENDING, 0)
-                        },
-                        null,
-                        null
-                    )
+                val bitmap = load(url) ?: return@withContext false
+                val name = galleryDisplayName(url, nowMillis)
+                val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                } else {
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI
                 }
-                true
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CeylonNews")
+                        put(MediaStore.Images.Media.IS_PENDING, 1)
+                    }
+                }
+                val resolver = context.contentResolver
+                val uri = resolver.insert(collection, values) ?: return@withContext false
+                try {
+                    resolver.openOutputStream(uri)?.use { out ->
+                        if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)) {
+                            throw IllegalStateException("compress failed")
+                        }
+                    } ?: throw IllegalStateException("no output stream")
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        resolver.update(
+                            uri,
+                            ContentValues().apply {
+                                put(MediaStore.Images.Media.IS_PENDING, 0)
+                            },
+                            null,
+                            null
+                        )
+                    }
+                    true
+                } catch (_: Exception) {
+                    resolver.delete(uri, null, null)
+                    false
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
-                resolver.delete(uri, null, null)
                 false
             }
         }

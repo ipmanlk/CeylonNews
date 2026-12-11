@@ -23,7 +23,7 @@ import xyz.navinda.ceylonnews.R
  */
 @Suppress("DEPRECATION")
 class HeadlinesWidget : AppWidgetProvider() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var scope = newScope()
 
     override fun onUpdate(
         context: Context,
@@ -49,8 +49,13 @@ class HeadlinesWidget : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
+        // The system may reuse this provider instance when a widget is added
+        // again, so replace the cancelled scope rather than leaving it dead.
         scope.cancel()
+        scope = newScope()
     }
+
+    private fun newScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
         fun refresh(context: Context) {
