@@ -33,7 +33,8 @@
                 "allow_scripts": [],
                 "content": {
                     "dismiss_selectors": [],
-                    "body_dateline": false
+                    "body_dateline": false,
+                    "scope_selector": "article .ck-content"
                 }
             },
             "validation": {
@@ -79,7 +80,8 @@
                 "allow_scripts": [],
                 "content": {
                     "dismiss_selectors": [],
-                    "body_dateline": false
+                    "body_dateline": false,
+                    "scope_selector": "article .ck-content"
                 }
             },
             "validation": {
@@ -124,7 +126,8 @@
                 "allow_scripts": [],
                 "content": {
                     "dismiss_selectors": [],
-                    "body_dateline": false
+                    "body_dateline": false,
+                    "scope_selector": "article .ck-content"
                 }
             },
             "validation": {
