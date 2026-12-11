@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -69,38 +70,31 @@ class SearchViewModelTest {
 
     @Test
     fun `one or two characters stay a hint`() = runTest {
-        backgroundScope.launch { viewModel.state.collect { } }
-        runCurrent()
-
         viewModel.setQuery("cr")
+        val state = viewModel.state.first { it.query == "cr" }
         advanceTimeBy(1_000)
         runCurrent()
 
-        val state = viewModel.state.value
         assertTrue(state.hint)
         assertFalse(state.active)
     }
 
     @Test
     fun `a query becomes active once the debounce passes`() = runTest {
-        backgroundScope.launch { viewModel.state.collect { } }
-        runCurrent()
-
         viewModel.setQuery("cricket")
         advanceTimeBy(DEBOUNCE_MILLIS - 1)
         runCurrent()
-        assertEquals("", viewModel.state.value.submitted)
+        assertEquals("", viewModel.state.first { it.query == "cricket" }.submitted)
 
         advanceTimeBy(2)
         runCurrent()
-        assertEquals("cricket", viewModel.state.value.submitted)
+        assertEquals("cricket", viewModel.state.first { it.submitted == "cricket" }.submitted)
     }
 
     @Test
     fun `a superseded query never becomes the accepted one`() = runTest {
         val accepted = mutableListOf<String>()
         backgroundScope.launch { viewModel.state.collect { accepted += it.submitted } }
-        runCurrent()
 
         viewModel.setQuery("cric")
         advanceTimeBy(100)
@@ -111,8 +105,8 @@ class SearchViewModelTest {
         advanceTimeBy(DEBOUNCE_MILLIS + 1)
         runCurrent()
 
+        assertEquals("cricket", viewModel.state.first { it.submitted == "cricket" }.submitted)
         assertFalse("the superseded query was accepted", accepted.contains("cric"))
-        assertEquals("cricket", viewModel.state.value.submitted)
     }
 
     private companion object {
