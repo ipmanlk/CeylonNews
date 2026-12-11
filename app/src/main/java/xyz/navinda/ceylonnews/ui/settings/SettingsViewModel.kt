@@ -209,10 +209,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val report = runCatching {
                 val bundle = sourceRepository.bundle()
-                val diagnostics = diagnosticsRepository.snapshot(System.currentTimeMillis())
+                val diagnostics = diagnosticsRepository.snapshot(clock.nowMillis())
                 DiagnosticsReport.format(
                     appVersion = BuildConfig.APP_VERSION,
-                    generatedAtUtc = Instant.now().toString(),
+                    generatedAtUtc = Instant.ofEpochMilli(clock.nowMillis()).toString(),
                     bundleVersion = bundle.bundleVersion,
                     sourceCount = bundle.sources.size,
                     pipelineCount = bundle.sources.sumOf { it.languages.size },
