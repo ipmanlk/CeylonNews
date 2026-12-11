@@ -41,6 +41,26 @@ class HtmlDiscoveryTest {
     }
 
     @Test
+    fun `an image-only card link borrows the title from its duplicate`() {
+        val html = """
+            <div class="card"><a href="/news/a"><img src="/img/a.jpg" alt=""></a></div>
+            <div class="card"><a href="/news/a">Full headline</a></div>
+        """.trimIndent()
+        val config = DiscoveryConfig(
+            type = DiscoveryType.Html,
+            url = "https://news.example/latest",
+            linkSelectors = listOf(".card a"),
+            item = ItemConfig(imageSelector = "img")
+        )
+
+        val result = HtmlDiscovery.parse(html, config.url, config)
+
+        assertEquals(1, result.size)
+        assertEquals("Full headline", result.single().title)
+        assertEquals("https://news.example/img/a.jpg", result.single().imageUrl)
+    }
+
+    @Test
     fun `lazy image source set prefers its widest candidate`() {
         val result = HtmlDiscovery.parse(
             "<a href='/story'><img src='/small.jpg' srcset='/small.jpg 320w, /large.jpg 900w'></a>",

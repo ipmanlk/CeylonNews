@@ -91,6 +91,7 @@ object HtmlDiscovery {
                     )
                 } else {
                     current.copy(
+                        title = current.title ?: source.title,
                         excerpt = current.excerpt ?: source.excerpt,
                         imageUrl = current.imageUrl ?: source.imageUrl,
                         publishedRaw = current.publishedRaw ?: published
