@@ -91,7 +91,6 @@ class HomeViewModel @Inject constructor(
                 language = lang,
                 sources = sources,
                 selectedIds = chosen ?: emptySet(),
-                noSourcesSelected = chosen != null && chosen.isEmpty(),
                 hideRead = hidden,
                 density = compact
             )
@@ -139,7 +138,9 @@ class HomeViewModel @Inject constructor(
                     val languageChanged = initialized
                     initialized = true
                     language.value = storedLanguage
-                    selected.value = stored.sourcesFor(storedLanguage.code)?.toSet()
+                    selected.value = HomeFilters.normalize(
+                        stored.sourcesFor(storedLanguage.code)?.toSet()
+                    )
                     archiveExhausted.value = false
                     sourceRepository.refresh()
                     if (languageChanged) refreshSelection(selected.value)
@@ -153,10 +154,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             availableSources.collect { sources ->
                 val current = selected.value ?: return@collect
-                val pruned = HomeFilters.prune(current, sources)
+                val pruned = HomeFilters.normalize(HomeFilters.prune(current, sources))
                 if (pruned != current) {
                     selected.value = pruned
-                    settings.setSelectedSourceIds(language.value.code, pruned.toList())
+                    settings.setSelectedSourceIds(language.value.code, pruned?.toList())
                 }
             }
         }
@@ -189,10 +190,11 @@ class HomeViewModel @Inject constructor(
 
     private fun persistSelection(ids: Set<String>?) {
         val selectionLanguage = language.value.code
-        selected.value = ids
+        val normalized = HomeFilters.normalize(ids)
+        selected.value = normalized
         archiveExhausted.value = false
         viewModelScope.launch {
-            settings.setSelectedSourceIds(selectionLanguage, ids?.toList())
+            settings.setSelectedSourceIds(selectionLanguage, normalized?.toList())
         }
     }
 

@@ -190,24 +190,6 @@ internal fun HomeError(onRetry: () -> Unit) {
 }
 
 @Composable
-internal fun NoSourcesSelected(onShowAll: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.xl),
-        contentAlignment = Alignment.Center
-    ) {
-        CnEmptyState(
-            message = stringResource(R.string.home_no_sources_title),
-            icon = PhosphorIcons.newspaperClipping,
-            subMessage = stringResource(R.string.home_no_sources_body),
-            actionLabel = stringResource(R.string.home_no_sources_show_all),
-            onAction = onShowAll
-        )
-    }
-}
-
-@Composable
 internal fun FeedEmptyState(
     isSourceFeed: Boolean = false,
     onRefresh: (() -> Unit)? = null

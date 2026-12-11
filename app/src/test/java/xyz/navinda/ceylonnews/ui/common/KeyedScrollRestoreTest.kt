@@ -46,6 +46,27 @@ class KeyedScrollRestoreTest {
     private var currentState: LazyListState? = null
 
     @Test
+    fun `a list that empties and returns restores the same anchor`() {
+        loaded = true
+        settled = true
+        composeRule.setContent { RestorationHost() }
+        composeRule.waitForIdle()
+        assertEquals("row-30", currentState!!.layoutInfo.visibleItemsInfo.first().key)
+
+        loaded = false
+        settled = false
+        composeRule.waitForIdle()
+        assertEquals(0, currentState!!.firstVisibleItemIndex)
+
+        loaded = true
+        settled = true
+        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            currentState!!.layoutInfo.visibleItemsInfo.firstOrNull()?.key == "row-30"
+        }
+    }
+
+    @Test
     fun `the anchored row is restored once its content reloads`() {
         loaded = true
         settled = true

@@ -16,17 +16,21 @@ object HomeFilters {
         all.filter { source -> covers(source, language) }
             .map { SourcePill(it.id, it.name) }
 
-    /** Drops saved ids that no longer exist for the language. */
+    /** Drops saved ids that no longer exist, and treats an empty result as All. */
     fun prune(selected: Set<String>, available: List<SourcePill>): Set<String> {
         if (available.isEmpty()) return selected
         val valid = available.mapTo(mutableSetOf()) { it.id }
         return selected.filterTo(mutableSetOf()) { it in valid }
     }
 
+    /** A selection with no ids means All, never "no sources selected". */
+    fun normalize(selected: Set<String>?): Set<String>? = selected?.takeIf { it.isNotEmpty() }
+
     /**
      * Applies one pill tap. With no filter active the tapped source becomes the
      * whole selection, so the first tap narrows the feed instead of selecting
-     * every other source. Choosing the last missing source returns to All.
+     * every other source. Choosing the last missing source, or deselecting the
+     * last chosen source, returns to All.
      */
     fun toggle(selected: Set<String>?, available: List<SourcePill>, id: String): Set<String>? {
         val next = when {
@@ -35,7 +39,7 @@ object HomeFilters {
             else -> selected + id
         }
         val all = available.mapTo(mutableSetOf()) { it.id }
-        return if (all.isNotEmpty() && next.containsAll(all)) null else next
+        return if (next.isEmpty() || (all.isNotEmpty() && next.containsAll(all))) null else next
     }
 
     private fun covers(source: SourceEntity, language: Language): Boolean =

@@ -20,11 +20,9 @@ import xyz.navinda.ceylonnews.ui.common.ReadingProgressBar
 /** The resume card belongs to the current filter, and never to an empty one. */
 internal fun resumeForFilter(
     resume: ResumeEntry?,
-    selectedIds: Set<String>,
-    noSourcesSelected: Boolean
+    selectedIds: Set<String>
 ): ResumeEntry? = resume?.takeIf { entry ->
-    !noSourcesSelected &&
-        (selectedIds.isEmpty() || entry.article.sourceId in selectedIds)
+    selectedIds.isEmpty() || entry.article.sourceId in selectedIds
 }
 
 /**

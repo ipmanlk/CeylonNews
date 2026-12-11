@@ -16,7 +16,5 @@ data class HomeUiState(
     val refreshProgress: Float = 0f,
     val syncing: Boolean = false,
     val archiveLoading: Boolean = false,
-    val archiveExhausted: Boolean = false,
-    /** True when the reader explicitly deselected every source. */
-    val noSourcesSelected: Boolean = false
+    val archiveExhausted: Boolean = false
 )

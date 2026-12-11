@@ -26,7 +26,6 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.HomeError
 import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
-import xyz.navinda.ceylonnews.ui.common.feed.NoSourcesSelected
 import xyz.navinda.ceylonnews.ui.common.feed.SourcePillsRow
 
 @Composable
@@ -37,18 +36,20 @@ internal fun HomeContent(
     actions: HomeActions,
     now: Long,
     listState: LazyListState,
+    pillListState: LazyListState,
+    hasLoaded: Boolean,
     headerHeight: Int,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val refresh = items.loadState.refresh
     when {
-        refresh is LoadState.Loading && items.itemCount == 0 ->
+        refresh is LoadState.Loading && items.itemCount == 0 && !hasLoaded ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
 
-        state.syncing && items.itemCount == 0 ->
+        state.syncing && items.itemCount == 0 && !hasLoaded ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
 
-        refresh is LoadState.Error && items.itemCount == 0 ->
+        refresh is LoadState.Error && items.itemCount == 0 && !hasLoaded ->
             Box(modifier = Modifier.fillMaxSize().padding(top = headerHeight.dp)) {
                 HomeError(onRetry = items::retry)
             }
@@ -60,6 +61,7 @@ internal fun HomeContent(
             actions = actions,
             now = now,
             listState = listState,
+            pillListState = pillListState,
             headerHeight = headerHeight,
             onOpenMenu = onOpenMenu
         )
@@ -74,6 +76,7 @@ private fun HomeList(
     actions: HomeActions,
     now: Long,
     listState: LazyListState,
+    pillListState: LazyListState,
     headerHeight: Int,
     onOpenMenu: (FeedItem) -> Unit
 ) {
@@ -96,7 +99,8 @@ private fun HomeList(
                         sources = state.sources,
                         selectedIds = state.selectedIds,
                         onToggle = actions.onToggleSource,
-                        onClear = actions.onClearSources
+                        onClear = actions.onClearSources,
+                        state = pillListState
                     )
                 }
 
@@ -187,11 +191,7 @@ private fun HomeList(
                 }
 
                 FeedRow.Empty -> item(key = row.key) {
-                    if (state.noSourcesSelected) {
-                        NoSourcesSelected(onShowAll = actions.onClearSources)
-                    } else {
-                        FeedEmptyState(onRefresh = actions.onRefreshFeed)
-                    }
+                    FeedEmptyState(onRefresh = actions.onRefreshFeed)
                 }
             }
         }

@@ -39,6 +39,17 @@ class HomeFiltersTest {
     }
 
     @Test
+    fun `deselecting the last chosen source returns to All`() {
+        assertNull(HomeFilters.toggle(setOf("bbc"), sources, "bbc"))
+    }
+
+    @Test
+    fun `an empty selection is normalized to All`() {
+        assertNull(HomeFilters.normalize(emptySet()))
+        assertEquals(setOf("bbc"), HomeFilters.normalize(setOf("bbc")))
+    }
+
+    @Test
     fun `a tap from an explicitly empty selection keeps only that source`() {
         assertEquals(setOf("bbc"), HomeFilters.toggle(emptySet(), sources, "bbc"))
     }

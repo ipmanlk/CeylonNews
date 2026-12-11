@@ -19,7 +19,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
-import xyz.navinda.ceylonnews.ui.common.feed.NoSourcesSelected
 
 /** The end-of-feed footer offers older pages and reports exhaustion. */
 @RunWith(RobolectricTestRunner::class)
@@ -58,19 +57,6 @@ class HomeFooterTest {
         }
 
         composeRule.onNodeWithText("No older stories from this source").assertIsDisplayed()
-    }
-
-    @Test
-    fun `an explicitly empty selection explains how to recover`() {
-        var shownAll = false
-        composeRule.setContent {
-            NoSourcesSelected(onShowAll = { shownAll = true })
-        }
-
-        composeRule.onNodeWithText("No sources selected").assertIsDisplayed()
-        composeRule.onNodeWithText("Show all sources").performClick()
-
-        assertTrue(shownAll)
     }
 
     @Test

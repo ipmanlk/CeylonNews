@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -96,13 +98,21 @@ fun HomeScreen(
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
     val listState = remember { LazyListState() }
+    // Kept at the screen level: the feed can briefly swap its list while a
+    // filter reloads, and the horizontal pill row must not jump back to the
+    // first source when that happens.
+    val pillListState = rememberLazyListState()
+    var hasLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(items.itemCount) {
+        if (items.itemCount > 0) hasLoaded = true
+    }
     val feedItems = remember(items.itemSnapshotList, items.itemCount) {
         List(items.itemCount) { index -> items.peek(index) }
     }
     val showAllRead = feedItems.isEmpty() && state.hideRead &&
         items.loadState.refresh !is LoadState.Loading
     val includeCarousel = state.density == FeedDensity.Comfortable
-    val visibleResume = resumeForFilter(resume, state.selectedIds, state.noSourcesSelected)
+    val visibleResume = resumeForFilter(resume, state.selectedIds)
     // Rows keep their identity while the paging snapshot, resume card and
     // density stay put, so scrolling does not rebuild the list or hand the
     // carousel a new stories list.
@@ -191,6 +201,8 @@ fun HomeScreen(
                     actions = actions,
                     now = now,
                     listState = listState,
+                    pillListState = pillListState,
+                    hasLoaded = hasLoaded,
                     headerHeight = headerHeight,
                     onOpenMenu = {
                         platform.haptics.tick()

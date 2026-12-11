@@ -144,7 +144,7 @@ class HomeViewModelRefreshTest {
     }
 
     @Test
-    fun `deselecting every source does not start an empty refresh`() = runTest {
+    fun `deselecting the last source returns to All and refreshes every source`() = runTest {
         backgroundScope.launch { viewModel.state.collect() }
         sourceRepository.refresh()
         runCurrent()
@@ -155,7 +155,7 @@ class HomeViewModelRefreshTest {
         viewModel.toggleSource("derana")
         runCurrent()
 
-        assertTrue(refreshOperations.requests.isEmpty())
+        assertTrue(refreshOperations.requests.any { request -> request.sourceIds == null })
     }
 
     private data class RefreshRequest(

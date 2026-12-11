@@ -38,9 +38,6 @@
     <string name="home_load_older">Load older stories</string>
     <string name="home_loading_older">Loading older stories…</string>
     <string name="home_no_older">No older stories from this source</string>
-    <string name="home_no_sources_title">No sources selected</string>
-    <string name="home_no_sources_body">Choose at least one source in the filter row, or show all sources.</string>
-    <string name="home_no_sources_show_all">Show all sources</string>
     <string name="home_error_title">Couldn\'t load the news feed</string>
     <string name="home_error_body">Check your connection and try again</string>
     <string name="home_try_again">Try Again</string>

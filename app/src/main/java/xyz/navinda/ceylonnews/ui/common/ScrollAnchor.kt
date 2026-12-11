@@ -186,7 +186,8 @@ internal fun KeyedScrollRestore(
                 if (applied != null) {
                     val index = lookup(saved.key)
                     val ready = settled()
-                    if (ready && index >= 0 && index != applied) {
+                    val visibleIndex = listState.firstVisibleItemIndex
+                    if (ready && index >= 0 && (index != applied || visibleIndex != index)) {
                         restoredIndex = index
                         scrollToRow(index, saved.offset)
                     } else if (ready && index < 0) {
