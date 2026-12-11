@@ -16,12 +16,15 @@ internal data class RefreshBudget(
     var usedBrowserBytes: Long = 0
         private set
 
+    /** Checked and recorded under one lock because source refreshes run in parallel. */
+    @Synchronized
     fun canStart(browser: Boolean): Boolean = usedBodies < maxBodies &&
         usedBytes < maxBytes && (
             !browser ||
                 (usedBrowserPages < maxBrowserPages && usedBrowserBytes < maxBrowserBytes)
             )
 
+    @Synchronized
     fun record(bytes: Long, browser: Boolean) {
         usedBodies++
         usedBytes += bytes
