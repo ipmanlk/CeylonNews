@@ -56,11 +56,11 @@ internal class ArticleBodyRefresher @Inject constructor(
             return Result.success(Unit)
         }
         val now = clock.nowMillis()
+        val databaseToken = generation.databaseToken()
         val owner = UUID.randomUUID().toString()
         if (database.articleDao().claimArticle(articleId, owner, now, now + LEASE_MILLIS) != 1) {
             return Result.failure(IllegalStateException("article_claimed"))
         }
-        val databaseToken = generation.databaseToken()
         return try {
             fetchAndStore(article, source, language, foreground, databaseToken)
         } catch (cancelled: CancellationException) {
