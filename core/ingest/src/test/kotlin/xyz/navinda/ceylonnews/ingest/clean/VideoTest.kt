@@ -163,7 +163,21 @@ class VideoTest {
             "https://www.youtube.com/live/70cVxeKKGWg?si=abc" to "70cVxeKKGWg",
             "https://www.youtube.com/v/70cVxeKKGWg" to "70cVxeKKGWg",
             "https://www.youtube.com/shorts/70cVxeKKGWg" to "70cVxeKKGWg",
-            "https://youtu.be/70cVxeKKGWg" to "70cVxeKKGWg"
+            "https://youtu.be/70cVxeKKGWg" to "70cVxeKKGWg",
+            "https://www.youtube.com/watch?feature=share&v=70cVxeKKGWg&t=1m2s" to
+                "70cVxeKKGWg",
+            "https://www.youtube.com/watch?app=desktop&v=70cVxeKKGWg&si=share" to
+                "70cVxeKKGWg",
+            "https://www.youtube.com/watch?list=PL123&v=70cVxeKKGWg&index=4" to
+                "70cVxeKKGWg",
+            "https://youtu.be/70cVxeKKGWg?si=share&t=30" to "70cVxeKKGWg",
+            "https://www.youtube.com/embed/70cVxeKKGWg?autoplay=1&start=30&origin=app" to
+                "70cVxeKKGWg",
+            "https://www.youtube.com/shorts/70cVxeKKGWg?feature=share" to "70cVxeKKGWg",
+            "https://www.youtube.com/v/70cVxeKKGWg?version=3&loop=1" to "70cVxeKKGWg",
+            "https://www.youtube.com/e/70cVxeKKGWg?start=15" to "70cVxeKKGWg",
+            "https://www.youtube.com/embed?videoId=70cVxeKKGWg&autoplay=1" to
+                "70cVxeKKGWg"
         )
         cases.forEach { (input, expected) ->
             assertEquals(input, expected, Video.youTubeVideoId(input))

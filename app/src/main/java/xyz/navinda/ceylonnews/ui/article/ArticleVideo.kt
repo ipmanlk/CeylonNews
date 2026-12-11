@@ -162,36 +162,7 @@ fun playableInline(url: String): Boolean {
 }
 
 /** The video id when url is a YouTube watch, embed, shorts or youtu.be link. */
-fun youtubeVideoId(url: String): String? {
-    val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return null
-    val host = uri.host?.lowercase(Locale.ROOT) ?: return null
-    if (host == "youtu.be") return extractVideoId(uri.path?.trim('/'))
-    val youtube = host == "youtube.com" || host.endsWith(".youtube.com") ||
-        host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
-    if (!youtube) return null
-    val path = uri.path.orEmpty()
-    return when {
-        path.startsWith("/embed/") -> extractVideoId(path.removePrefix("/embed/"))
-        path.startsWith("/live/") -> extractVideoId(path.removePrefix("/live/"))
-        path.startsWith("/v/") -> extractVideoId(path.removePrefix("/v/"))
-        path.startsWith("/shorts/") -> extractVideoId(path.removePrefix("/shorts/"))
-        path.trimEnd('/') == "/watch" -> extractVideoId(queryValue(uri.query, "v"))
-        else -> null
-    }
-}
-
-private fun extractVideoId(value: String?): String? {
-    val trimmed = value?.trim('/')
-        ?.substringBefore('/')
-        ?.substringBefore('&')
-        ?.substringBefore('?')
-    return trimmed?.takeIf(Video::isYouTubeId)
-}
-
-private fun queryValue(query: String?, key: String): String? =
-    query?.split('&')?.firstNotNullOfOrNull { pair ->
-        if (pair.substringBefore('=') == key) pair.substringAfter('=', "") else null
-    }
+fun youtubeVideoId(url: String): String? = Video.youTubeVideoId(url)
 
 private val INLINE_VIDEO_EXTENSIONS = setOf("mp4", "webm", "m3u8", "mpd", "mov", "m4v")
 

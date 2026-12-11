@@ -45,9 +45,17 @@ object Video {
             isDomain(host, "youtube.com") || isDomain(host, "youtube-nocookie.com") -> when {
                 segments.size == 2 && segments[0] == "embed" -> youtubeId(segments[1])
 
+                segments.size == 2 && segments[0] == "e" -> youtubeId(segments[1])
+
                 segments.size == 2 && segments[0] == "live" -> youtubeId(segments[1])
 
                 segments.size == 2 && segments[0] == "v" -> youtubeId(segments[1])
+
+                segments.size == 2 && segments[0] == "watch" -> youtubeId(segments[1])
+
+                segments.size == 1 && segments[0] == "embed" -> youtubeId(
+                    url.queryParameter("videoId").orEmpty()
+                )
 
                 segments.size == 1 && segments[0] == "watch" -> youtubeId(
                     url.queryParameter("v").orEmpty()

@@ -41,13 +41,22 @@ class InlineVideoTest {
             "https://www.youtube.com/watch?list=PLrAXtmErZgOeiKm4&v=dQw4w9WgXcQ&feature=share" to
                 "dQw4w9WgXcQ",
             "https://www.youtube.com/watch/?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ&si=share" to
+                "dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=1m2s" to
+                "dQw4w9WgXcQ",
             "https://www.youtube.com/embed/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
-            "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&start=30&origin=app" to
+                "dQw4w9WgXcQ",
+            "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=30" to "dQw4w9WgXcQ",
             "https://www.youtube-nocookie.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://youtu.be/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
-            "https://www.youtube.com/shorts/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
-            "https://www.youtube.com/live/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
-            "https://www.youtube.com/v/dQw4w9WgXcQ" to "dQw4w9WgXcQ",
+            "https://youtu.be/dQw4w9WgXcQ?si=share&t=30" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/shorts/dQw4w9WgXcQ?feature=share" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/live/dQw4w9WgXcQ?si=share" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/v/dQw4w9WgXcQ?version=3&loop=1" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/e/dQw4w9WgXcQ?start=15" to "dQw4w9WgXcQ",
+            "https://www.youtube.com/embed?videoId=dQw4w9WgXcQ&autoplay=1" to "dQw4w9WgXcQ",
             "https://m.youtube.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ",
             "https://music.youtube.com/watch?v=dQw4w9WgXcQ" to "dQw4w9WgXcQ"
         )
