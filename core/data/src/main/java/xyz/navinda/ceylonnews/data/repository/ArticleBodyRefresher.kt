@@ -26,7 +26,8 @@ internal class ArticleBodyRefresher @Inject constructor(
     private val sourceRepository: SourceRepository,
     private val ingestor: SourceIngestor,
     private val articleStore: ArticleStore,
-    private val clock: Clock
+    private val clock: Clock,
+    private val generation: IngestGeneration
 ) : ArticleContentRefresher {
     override suspend fun refresh(articleId: String): Result<Unit> =
         refreshArticle(articleId, foreground = true)
@@ -59,8 +60,9 @@ internal class ArticleBodyRefresher @Inject constructor(
         if (database.articleDao().claimArticle(articleId, owner, now, now + LEASE_MILLIS) != 1) {
             return Result.failure(IllegalStateException("article_claimed"))
         }
+        val databaseToken = generation.databaseToken()
         return try {
-            fetchAndStore(article, source, language, foreground)
+            fetchAndStore(article, source, language, foreground, databaseToken)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -74,7 +76,8 @@ internal class ArticleBodyRefresher @Inject constructor(
         article: ArticleEntity,
         source: SourceConfig,
         language: SourceLanguage,
-        foreground: Boolean
+        foreground: Boolean,
+        databaseToken: Long
     ): Result<Unit> {
         // A listing may store a relative label such as "5 hours ago". Reusing
         // the resolved instant keeps a later body refresh from shifting it.
@@ -121,6 +124,9 @@ internal class ArticleBodyRefresher @Inject constructor(
             now
         )
         if (stored == null) {
+            if (databaseToken != generation.databaseToken()) {
+                return Result.failure(IllegalStateException("ingest_generation_changed"))
+            }
             reject(
                 source.id,
                 language.language,
@@ -130,6 +136,9 @@ internal class ArticleBodyRefresher @Inject constructor(
             return Result.failure(
                 IllegalArgumentException(prepared.rejectionReason ?: "storage_limit")
             )
+        }
+        if (databaseToken != generation.databaseToken()) {
+            return Result.failure(IllegalStateException("ingest_generation_changed"))
         }
         articleStore.storeContent(
             stored.article,
