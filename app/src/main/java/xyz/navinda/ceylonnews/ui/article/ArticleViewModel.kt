@@ -107,7 +107,7 @@ class ArticleViewModel @Inject constructor(
 
     /** Called once by the route with the id from the navigation key. */
     fun load(articleId: String, articleUrl: String? = null) {
-        val requestKey = articleUrl?.let { "url:$it" } ?: articleId
+        val requestKey = articleUrl?.let { "$URL_PREFIX$it" } ?: articleId
         if (id.value == requestKey) return
         id.value = requestKey
         startLoad(requestKey, articleUrl)
@@ -115,9 +115,12 @@ class ArticleViewModel @Inject constructor(
 
     /** Re-runs the fetch for the current article after a failure. */
     fun retry() {
-        val articleId = id.value
-        if (articleId.isEmpty()) return
-        startLoad(articleId)
+        val requestKey = id.value
+        if (requestKey.isEmpty()) return
+        val articleUrl = requestKey.removePrefix(URL_PREFIX).takeIf {
+            requestKey.startsWith(URL_PREFIX)
+        }
+        startLoad(requestKey, articleUrl)
     }
 
     private fun startLoad(articleId: String, articleUrl: String? = null) {
@@ -125,7 +128,7 @@ class ArticleViewModel @Inject constructor(
         bodyLoading.value = false
         viewModelScope.launch {
             val resolvedId = articleUrl?.let { articleRepository.idForUrl(it) }
-                ?: articleId.takeUnless { it.startsWith("url:") }
+                ?: articleId.takeUnless { it.startsWith(URL_PREFIX) }
             if (resolvedId == null || resolvedId.isBlank()) {
                 error.value = ArticleFailure.NotFound
                 related.value = emptyList()
@@ -205,5 +208,10 @@ class ArticleViewModel @Inject constructor(
         viewModelScope.launch {
             libraryRepository.saveProgress(articleId, fraction)
         }
+    }
+
+    private companion object {
+        /** Prefix for a request whose local row is found from its publisher URL. */
+        const val URL_PREFIX = "url:"
     }
 }
