@@ -10,7 +10,12 @@ import xyz.navinda.ceylonnews.ingest.clean.Video
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
 
 /** One video kept out of the extractor and its marker token. */
-internal data class VideoSlot(val token: String, val url: String, val title: String)
+internal data class VideoSlot(
+    val token: String,
+    val url: String,
+    val title: String,
+    val fallbackEligible: Boolean
+)
 
 /**
  * Keeps publisher videos through extraction. Readability drops iframes and
@@ -26,13 +31,18 @@ internal object VideoPreserver {
             "[data-litespeed-src], [videoid], [data-videoid], [data-video-id], " +
             "[data-youtube-id], lite-youtube"
 
-    fun prepare(document: Document): List<VideoSlot> {
+    fun prepare(document: Document, scopeSelector: String? = null): List<VideoSlot> {
         val slots = mutableListOf<VideoSlot>()
         val seen = mutableSetOf<String>()
+        val scope = scopeSelector?.let(document::selectFirst)
+
+        fun inScope(node: Element): Boolean =
+            scope == null || node === scope || node.parents().any { it === scope }
 
         fun add(node: Element, raw: String, title: String): Boolean {
             val trimmed = raw.trim()
             if (trimmed.isEmpty()) return false
+            if (!inScope(node)) return false
             val resolved = UrlRules.canonicalize(trimmed, document.baseUri()) ?: trimmed
             val video = Video.parse(resolved) ?: return false
             if (!seen.add(video.url)) {
@@ -41,6 +51,7 @@ internal object VideoPreserver {
             }
             val displayTitle = title.trim()
             val token = "$MARKER_PREFIX${slots.size}"
+            val fallbackEligible = scope != null || node.closest("article, main") != null
             val marker = document.createElement("p").apply {
                 attr("data-cn-video", token)
                 text("Video: ${displayTitle.ifEmpty { video.url }} $token")
@@ -48,7 +59,12 @@ internal object VideoPreserver {
             val anchor = hoist(node)
             anchor.before(marker)
             node.remove()
-            slots += VideoSlot(token, video.url, displayTitle)
+            slots += VideoSlot(
+                token = token,
+                url = video.url,
+                title = displayTitle,
+                fallbackEligible = fallbackEligible
+            )
             return true
         }
 
@@ -108,14 +124,16 @@ internal object VideoPreserver {
             placed += token
         }
         // Readability may split the marker across inline nodes. Replace the
-        // smallest remaining block that still carries it.
+        // smallest remaining block that still carries it. A marker that did not
+        // survive at all is only re-added when the video came from the article
+        // itself; a page-level sidebar must never become article content.
         slots.filterNot { it.token in placed }.forEach { slot ->
             val candidate = fragment.getAllElements()
                 .filter { it !== fragment && it.text().contains(slot.token) }
                 .minByOrNull { it.getAllElements().size }
             if (candidate != null) {
                 candidate.replaceWith(videoIframe(fragment, slot))
-            } else {
+            } else if (slot.fallbackEligible) {
                 fragment.appendChild(videoIframe(fragment, slot))
             }
         }

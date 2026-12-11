@@ -162,6 +162,51 @@ class ArticleExtractorTest {
     }
 
     @Test
+    fun `videos outside the article container are not appended to the body`() {
+        val html = """
+            <html><body>
+              <article><h1>Short story</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+              </article>
+              <aside>
+                <iframe src="https://www.youtube.com/embed/UzF8v2VY7gk"></iframe>
+                <iframe src="https://www.youtube.com/embed/K6xUEv6BmFI"></iframe>
+              </aside>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(html, url, ExtractionConfig())
+
+        assertFalse(article.bodyHtml.contains("youtube.com"))
+    }
+
+    @Test
+    fun `a configured scope keeps videos inside that scope only`() {
+        val html = """
+            <html><body>
+              <article><h1>Scoped story</h1>
+                <div class="story-body">
+                  <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+                  <iframe src="https://www.youtube.com/embed/70cVxeKKGWg"></iframe>
+                </div>
+                <aside><iframe src="https://www.youtube.com/embed/K6xUEv6BmFI"></iframe></aside>
+              </article>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(
+            html,
+            url,
+            ExtractionConfig(
+                content = ContentConfig(scopeSelector = ".story-body")
+            )
+        )
+
+        assertTrue(article.bodyHtml.contains("70cVxeKKGWg"))
+        assertFalse(article.bodyHtml.contains("K6xUEv6BmFI"))
+    }
+
+    @Test
     fun `a missing configured scope is a hard extraction failure`() {
         val error = runCatching {
             ArticleExtractor.extract(

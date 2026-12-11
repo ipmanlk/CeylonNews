@@ -66,7 +66,7 @@ object ArticleExtractor {
         try {
             val document = Jsoup.parse(pageHtml, articleUrl)
             val metadataDocument = document.clone()
-            val videos = VideoPreserver.prepare(document)
+            val videos = VideoPreserver.prepare(document, config.content.scopeSelector)
             val title = title(document, config, fallbackTitle)
             if (title.isBlank()) throw ArticleExtractionException("missing_title")
             val canonicalElement: Element? = document.selectFirst("link[rel=canonical][href]")
