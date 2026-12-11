@@ -187,6 +187,7 @@ class SettingsRepository @Inject internal constructor(
 
     suspend fun reset() {
         dataStore.edit { it.clear() }
+        themeLaunchStore.write(ThemeChoice.System)
     }
 
     suspend fun current(): UserSettings = settings.first()
