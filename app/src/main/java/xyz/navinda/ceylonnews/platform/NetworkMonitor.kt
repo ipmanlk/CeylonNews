@@ -28,11 +28,18 @@ class NetworkMonitor @Inject constructor(@ApplicationContext private val context
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                trySend(true)
+                trySend(manager.hasValidatedNetwork())
             }
 
             override fun onLost(network: Network) {
                 trySend(false)
+            }
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                capabilities: NetworkCapabilities
+            ) {
+                trySend(capabilities.hasValidatedInternet())
             }
         }
         trySend(manager.hasValidatedNetwork())
@@ -78,6 +85,10 @@ class NetworkMonitor @Inject constructor(@ApplicationContext private val context
     private fun ConnectivityManager.hasValidatedNetwork(): Boolean {
         val network = activeNetwork ?: return false
         val capabilities = getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        return capabilities.hasValidatedInternet()
     }
+
+    private fun NetworkCapabilities.hasValidatedInternet(): Boolean =
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }
