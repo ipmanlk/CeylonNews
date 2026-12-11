@@ -313,12 +313,15 @@ Controls how article content is fetched from each discovered URL.
 }
 ```
 
-When `scope_selector` is set, extraction is scoped to that container using
-trafilatura. `prune_selector` removes unwanted elements within the scope.
-The renderer allows first-party resources by default. `allow_scripts` and
-`allow_xhr` list bare third-party host names for their matching request type;
-one list does not authorize the other. Advertising, tracking, image, media,
-font and iframe requests remain blocked or replaced by placeholders.
+When `scope_selector` is set, extraction is scoped to that container with the
+selector reader; a missing or empty scope falls back to the page's article
+container before Readability. `prune_selector` removes unwanted elements within
+the scope. If source selection is enabled, the selector takes precedence over
+automatic article detection. The renderer allows first-party resources by
+default. `allow_scripts` and `allow_xhr` list bare third-party host names for
+their matching request type; one list does not authorize the other. Advertising,
+tracking, image, media, font and iframe requests remain blocked or replaced by
+placeholders.
 
 ---
 
