@@ -56,7 +56,8 @@ object ArticleExtractor {
         config: ExtractionConfig,
         fallbackTitle: String? = null,
         fallbackImage: String? = null,
-        blockedImageHosts: Set<String> = AdHostList.domains
+        blockedImageHosts: Set<String> = AdHostList.domains,
+        canonicalHost: String? = null
     ): ExtractedArticlePage {
         if (pageHtml.toByteArray(StandardCharsets.UTF_8).size > MAX_PAGE_BYTES) {
             throw ArticleExtractionException("page_too_large")
@@ -69,10 +70,11 @@ object ArticleExtractor {
             val title = title(document, config, fallbackTitle)
             if (title.isBlank()) throw ArticleExtractionException("missing_title")
             val canonicalElement: Element? = document.selectFirst("link[rel=canonical][href]")
-            val canonicalUrl = canonicalElement
+            val declaredCanonical = canonicalElement
                 ?.absUrl("href")
                 ?.takeIf(String::isNotBlank)
                 ?.let { UrlRules.canonicalize(it, articleUrl) }
+            val canonicalUrl = canonicalWithinPublisher(declaredCanonical, canonicalHost)
                 ?: UrlRules.canonicalize(articleUrl)
                 ?: articleUrl
             val published = metadataDate(document, "published")
@@ -259,6 +261,22 @@ object ArticleExtractor {
         is JsonPrimitive -> listOfNotNull(value.content.takeIf { value.isString })
         is JsonArray -> value.flatMap(::primitiveValues)
         is JsonObject -> value.values.flatMap(::primitiveValues)
+    }
+
+    /**
+     * Keeps a declared canonical URL only inside the publisher's own domain.
+     * A page that names another publisher would otherwise claim that URL as a
+     * local alias and shadow the genuine article.
+     */
+    private fun canonicalWithinPublisher(canonical: String?, publisherHost: String?): String? {
+        if (canonical == null) return null
+        if (publisherHost == null) return canonical
+        if (!UrlRules.matchesPublisher(canonical, publisherHost)) return null
+        return if (canonical.startsWith("http://")) {
+            "https://${canonical.removePrefix("http://")}"
+        } else {
+            canonical
+        }
     }
 
     private fun prune(scope: Element, selector: String?) {

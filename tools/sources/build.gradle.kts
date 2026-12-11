@@ -205,21 +205,16 @@ val cleanPublishedSignatures = tasks.register<Delete>("cleanPublishedSignatures"
     group = "source configuration"
     description = "Drops content-addressed signatures for superseded bundles."
     delete(fileTree(curatedSources.resolve("signatures")) { include("*.sig") })
-}
-
-if (sourceBundleRelease) {
-    cleanPublishedSignatures.configure {
-        mustRunAfter(verifyGeneratedBundle)
-    }
+    mustRunAfter(verifyGeneratedBundle)
 }
 
 tasks.register<Copy>("publishBundle") {
     group = "source configuration"
     description =
-        "Builds and signs the local fallback; use sourceBundleRelease to increment its version."
-    dependsOn(signBundle, cleanPublishedSignatures)
+        "Builds, verifies and signs the local fallback; use sourceBundleRelease to increment its version."
+    dependsOn(signBundle, verifyGeneratedBundle, cleanPublishedSignatures)
     if (sourceBundleRelease) {
-        dependsOn(tasks.named("validate"), verifyGeneratedBundle)
+        dependsOn(tasks.named("validate"))
         finalizedBy("verifyBundledBundle")
     }
     from(builtBundle)

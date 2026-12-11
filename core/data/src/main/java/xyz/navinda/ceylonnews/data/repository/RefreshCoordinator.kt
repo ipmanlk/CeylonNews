@@ -184,13 +184,7 @@ class RefreshCoordinator @Inject internal constructor(
         var pending = 0
         var allStopped = true
         for ((source, pipeline) in sources) {
-            if (!database.sourceQuotaDao().tryReserve(source.id, day, DAILY_PAGE_LIMIT)) {
-                skipped++
-                blocked++
-                allStopped = false
-                continue
-            }
-            visited++
+            var visitedSource = false
             var page = 0
             var sourceStopped = false
             val sourcePages = minOf(maxPages, pipeline.archive.maxPagesPerRun)
@@ -198,8 +192,17 @@ class RefreshCoordinator @Inject internal constructor(
                 if (!foreground && !stillSelected(source.id, pipeline.language, language)) {
                     blocked++
                     allStopped = false
+                    sourceStopped = true
                     break
                 }
+                if (!database.sourceQuotaDao().tryReserve(source.id, day, DAILY_PAGE_LIMIT)) {
+                    if (!visitedSource) skipped++
+                    blocked++
+                    allStopped = false
+                    sourceStopped = true
+                    break
+                }
+                visitedSource = true
                 page++
                 val result = archiveRunner.archive(
                     source = source,
@@ -220,6 +223,7 @@ class RefreshCoordinator @Inject internal constructor(
                     break
                 }
             }
+            if (visitedSource) visited++
             if (!sourceStopped) allStopped = false
         }
         val exhausted = available.isEmpty() ||

@@ -12,6 +12,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -62,6 +64,7 @@ class BrowserRenderSession @Inject constructor() : SourceBrowserRenderer {
             finish(operation, browserFailure(operation.request.url, "activity_background"))
         }
         webView?.onPause()
+        destroyWebView()
     }
 
     fun resumeForForeground() {
@@ -73,7 +76,10 @@ class BrowserRenderSession @Inject constructor() : SourceBrowserRenderer {
             suspendCancellableCoroutine { continuation ->
                 val host = container
                 val currentActivity = activity
-                if (host == null || currentActivity == null) {
+                val activityLifecycle = (currentActivity as? LifecycleOwner)?.lifecycle
+                if (host == null || currentActivity == null || activityLifecycle == null ||
+                    !activityLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
                     diagnostics.recordRender(
                         request.sourceId,
                         request.language,
@@ -201,6 +207,12 @@ class BrowserRenderSession @Inject constructor() : SourceBrowserRenderer {
                     isMainFrame = request.isForMainFrame
                 )
             )
+            // A redirect can move an allowlisted script or XHR to another host.
+            // The callback exposes the redirect flag, so apply the policy again
+            // instead of trusting only the first request URL.
+            if (request.isRedirect && decision != ResourceDecision.Allow) {
+                return response("text/plain", ByteArray(0), 403, "Blocked")
+            }
             return when (decision) {
                 ResourceDecision.Allow -> null
 

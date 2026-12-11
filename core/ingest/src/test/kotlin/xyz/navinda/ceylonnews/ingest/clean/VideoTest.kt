@@ -20,23 +20,23 @@ class VideoTest {
         val cases = listOf(
             Case(
                 "youtube embed",
-                "https://www.youtube.com/embed/abc123?feature=oembed",
+                "https://www.youtube.com/embed/abc12345678?feature=oembed",
                 "youtube",
-                "https://www.youtube.com/watch?v=abc123",
+                "https://www.youtube.com/watch?v=abc12345678",
                 true
             ),
             Case(
                 "youtube nocookie",
-                "https://www.youtube-nocookie.com/embed/abc123",
+                "https://www.youtube-nocookie.com/embed/abc12345678",
                 "youtube",
-                "https://www.youtube.com/watch?v=abc123",
+                "https://www.youtube.com/watch?v=abc12345678",
                 true
             ),
             Case(
                 "youtu.be",
-                "https://youtu.be/abc123",
+                "https://youtu.be/abc12345678",
                 "youtube",
-                "https://www.youtube.com/watch?v=abc123",
+                "https://www.youtube.com/watch?v=abc12345678",
                 true
             ),
             Case(
@@ -95,7 +95,7 @@ class VideoTest {
                 "https://cdn.example.com/clip.mp4",
                 true
             ),
-            Case("lookalike host", "https://notyoutube.com/embed/abc123", "", "", false),
+            Case("lookalike host", "https://notyoutube.com/embed/abc12345678", "", "", false),
             Case("advertisement iframe", "//www.dianomi.com/smartads.epl?id=3387", "", "", false),
             Case(
                 "tracker iframe",
@@ -175,6 +175,8 @@ class VideoTest {
             "https://www.facebook.com/plugins/video.php?href=x",
             "https://player.vimeo.com/video/123",
             "https://www.youtube.com/",
+            "https://www.youtube.com/embed/abc123",
+            "https://www.youtube.com/embed/abc123456789",
             "",
             "://bad url"
         ).forEach { input ->

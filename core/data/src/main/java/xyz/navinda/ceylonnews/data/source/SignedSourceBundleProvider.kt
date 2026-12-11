@@ -43,7 +43,13 @@ internal class SignedSourceBundleProvider @Inject constructor(
     private val bundled = BundledSourceBundleProvider(context.classLoader, verifier)
 
     override suspend fun active(): SourceBundle = withContext(Dispatchers.IO) {
-        if (origin == null) bundled.active() else loadCached() ?: bundled.active()
+        if (origin == null) {
+            bundled.active()
+        } else {
+            val packaged = bundled.active()
+            val cached = loadCached()
+            cached?.takeIf { it.bundleVersion >= packaged.bundleVersion } ?: packaged
+        }
     }
 
     override suspend fun update(force: Boolean): Result<Boolean> = mutex.withLock {
@@ -51,7 +57,10 @@ internal class SignedSourceBundleProvider @Inject constructor(
             val endpoint = origin ?: return@withContext Result.success(false)
             val base = endpoint.toString().trimEnd('/')
             try {
-                val current = loadCached() ?: bundled.active()
+                val packaged = bundled.active()
+                val current = loadCached()
+                    ?.takeIf { it.bundleVersion >= packaged.bundleVersion }
+                    ?: packaged
                 val now = clock.nowMillis()
                 val nextCheck = preferences.getLong(KEY_NEXT_CHECK, 0L)
                 if (!force && now < nextCheck) return@withContext Result.success(false)

@@ -151,6 +151,25 @@ class SignedSourceBundleProviderTest {
         assertEquals(first.bundleVersion + 1, provider.active().bundleVersion)
     }
 
+    @Test
+    fun `an older cached bundle cannot shadow the packaged catalog`() = runTest {
+        provider.reset()
+        val packaged = provider.active()
+        val older = packaged.copy(bundleVersion = packaged.bundleVersion - 1)
+        val signed = sign(older)
+        val directory = java.io.File(
+            context.filesDir,
+            "source_bundles/${older.bundleVersion}"
+        ).apply { mkdirs() }
+        java.io.File(directory, "bundle.json").writeBytes(signed.first)
+        java.io.File(directory, "bundle.sig").writeBytes(signed.second)
+        java.io.File(context.filesDir, "source_bundles/active_version")
+            .writeText("${older.bundleVersion}\n", Charsets.US_ASCII)
+
+        assertEquals(packaged.bundleVersion, provider.active().bundleVersion)
+        provider.reset()
+    }
+
     private fun sign(bundle: SourceBundle): Pair<ByteArray, ByteArray> {
         val payload = json.encodeToString(bundle.copy(keyId = TEST_KEY_ID))
             .toByteArray(Charsets.UTF_8)

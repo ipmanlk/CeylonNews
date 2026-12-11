@@ -14,6 +14,7 @@ import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.OkHttpHttpCache
 import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.http.IngestHttpClient
+import xyz.navinda.ceylonnews.ingest.http.PublicOnlyDns
 import xyz.navinda.ceylonnews.ingest.http.RobotsCache
 
 /** Builds the bounded HTTP client used by on-device ingestion. */
@@ -38,7 +39,7 @@ internal object NetworkModule {
     @Singleton
     @Named(INGEST_CACHE)
     fun provideIngestClient(@Named(INGEST_CACHE) cache: Cache): okhttp3.OkHttpClient =
-        IngestHttpClient.create(cache, INGEST_USER_AGENT)
+        IngestHttpClient.create(cache, INGEST_USER_AGENT, PublicOnlyDns())
 
     @Provides
     @Singleton

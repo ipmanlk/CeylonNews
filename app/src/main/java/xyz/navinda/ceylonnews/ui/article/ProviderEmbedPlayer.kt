@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.ui.article
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -32,31 +33,51 @@ private const val PAUSE_MEDIA_SCRIPT =
  * A provider embed that has no native Android player, such as Facebook or
  * Vimeo, plays through the provider's own IFrame page in a WebView. The page
  * pauses with the screen and the view is destroyed with the article, so a
- * backgrounded or closed article never keeps decoding. This is the one place
- * the app renders a WebView, because these providers ship no native player.
+ * backgrounded or closed article never keeps decoding. The URL is restricted to
+ * the official HTTPS provider players, and navigation inside the WebView is
+ * kept on those hosts. This is the one place the app renders a WebView, because
+ * these providers ship no native player.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 internal fun ProviderEmbedPlayer(url: String, label: String, modifier: Modifier = Modifier) {
+    val target = remember(url) { safeProviderEmbedUrl(url) } ?: return
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val webView = remember(url) {
+    val webView = remember(target) {
         WebView(context).apply {
             contentDescription = label
             setBackgroundColor(Color.TRANSPARENT)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = true
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                mediaPlaybackRequiresUserGesture = true
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
+                allowFileAccess = false
+                allowContentAccess = false
+                mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                safeBrowsingEnabled = true
+            }
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
+                    if (!request.isForMainFrame) return false
+                    return safeProviderEmbedUrl(request.url.toString()) == null
+                }
+
                 override fun onRenderProcessGone(
                     view: WebView,
                     detail: android.webkit.RenderProcessGoneDetail
                 ): Boolean {
                     (view.parent as? ViewGroup)?.removeView(view)
+                    runCatching { view.destroy() }
                     return true
                 }
             }
-            loadUrl(url)
+            loadUrl(target)
         }
     }
     DisposableEffect(lifecycle, webView) {

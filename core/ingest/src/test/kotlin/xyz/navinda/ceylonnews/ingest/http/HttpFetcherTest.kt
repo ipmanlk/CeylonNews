@@ -9,6 +9,7 @@ import okhttp3.Cache
 import okhttp3.Headers
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -140,6 +141,45 @@ class HttpFetcherTest {
 
         assertTrue(failure is PublisherHostException)
         assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `cross origin redirect strips credentials and validators`() = runTest {
+        val target = MockWebServer()
+        target.enqueue(MockResponse.Builder().body("moved").build())
+        target.start()
+        try {
+            server.enqueue(
+                MockResponse.Builder()
+                    .code(302)
+                    .addHeader("Location", target.url("/page").toString())
+                    .build()
+            )
+            server.start()
+            val fetcher = HttpFetcher(
+                IngestHttpClient.create(cache, "CeylonNews test"),
+                RequestGate(minimumHostSpacingMillis = 0),
+                retryDelay = {}
+            )
+
+            fetcher.get(
+                server.url("/feed").toString(),
+                mapOf(
+                    "Authorization" to "Bearer secret",
+                    "Cookie" to "session=1",
+                    "If-None-Match" to "\"v1\"",
+                    "X-Trace" to "kept"
+                )
+            )
+
+            val redirected = checkNotNull(target.takeRequest())
+            assertNull(redirected.headers["Authorization"])
+            assertNull(redirected.headers["Cookie"])
+            assertNull(redirected.headers["If-None-Match"])
+            assertEquals("kept", redirected.headers["X-Trace"])
+        } finally {
+            target.close()
+        }
     }
 
     @Test

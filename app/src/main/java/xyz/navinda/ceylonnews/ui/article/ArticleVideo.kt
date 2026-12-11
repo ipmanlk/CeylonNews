@@ -44,6 +44,7 @@ import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.ingest.clean.Video
 import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 
 /**
@@ -101,8 +102,12 @@ private fun ArticleVideoPlayer(block: ContentBlock.Embed) {
     val videoId = youtubeVideoId(block.url)
     when {
         videoId != null -> InlineYouTubePlayer(videoId = videoId, label = label)
+
         playableInline(block.url) -> InlinePlayer(url = block.url, label = label)
-        else -> ProviderEmbedPlayer(url = providerEmbedUrl(block.url), label = label)
+
+        else -> safeProviderEmbedUrl(block.url)?.let { embed ->
+            ProviderEmbedPlayer(url = embed, label = label)
+        }
     }
 }
 
@@ -116,6 +121,22 @@ private fun videoLabel(block: ContentBlock.Embed): String =
 fun providerEmbedUrl(url: String): String {
     val vimeoId = vimeoVideoId(url)
     return if (vimeoId != null) "https://player.vimeo.com/video/$vimeoId" else url
+}
+
+/**
+ * The provider embed URL when it is an HTTPS Facebook or Vimeo player. The
+ * player renders in the platform browser view, so an unknown or insecure URL
+ * is not allowed to load.
+ */
+fun safeProviderEmbedUrl(url: String): String? {
+    val candidate = providerEmbedUrl(url)
+    val uri = runCatching { URI(candidate.trim()) }.getOrNull() ?: return null
+    if (!uri.scheme.equals("https", ignoreCase = true)) return null
+    val host = uri.host?.lowercase(Locale.ROOT) ?: return null
+    val allowed = host == "player.vimeo.com" ||
+        host == "facebook.com" ||
+        host.endsWith(".facebook.com")
+    return candidate.takeIf { allowed }
 }
 
 /** The video id when url is a Vimeo page or player link. */
@@ -164,7 +185,7 @@ private fun extractVideoId(value: String?): String? {
         ?.substringBefore('/')
         ?.substringBefore('&')
         ?.substringBefore('?')
-    return trimmed?.takeIf { it.isNotBlank() }
+    return trimmed?.takeIf(Video::isYouTubeId)
 }
 
 private fun queryValue(query: String?, key: String): String? =
@@ -242,6 +263,7 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
  */
 @Composable
 private fun InlineYouTubePlayer(videoId: String, label: String, modifier: Modifier = Modifier) {
+    if (!Video.isYouTubeId(videoId)) return
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // The key rebuilds the player when the block at this position changes, so
     // a replaced block never keeps the previous video.

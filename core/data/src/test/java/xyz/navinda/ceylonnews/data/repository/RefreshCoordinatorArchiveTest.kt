@@ -137,6 +137,39 @@ class RefreshCoordinatorArchiveTest {
         assertEquals(2, server.requestCount)
     }
 
+    @Test
+    fun `the daily quota counts each archive page attempt`() = runTest {
+        val requested = AtomicInteger()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val index = requested.incrementAndGet()
+                return MockResponse.Builder().body(post(index)).build()
+            }
+        }
+        val coordinator = coordinator(listOf(source("a", maxPages = 40)))
+
+        val first = coordinator.archive(
+            language = "en",
+            reason = ArchiveReason.Depth,
+            foreground = true,
+            maxPages = 40
+        ).getOrThrow()
+
+        assertEquals(1, first.sourcesVisited)
+        assertEquals(30, requested.get())
+
+        val second = coordinator.archive(
+            language = "en",
+            reason = ArchiveReason.Depth,
+            foreground = true,
+            maxPages = 40
+        ).getOrThrow()
+
+        assertEquals(0, second.sourcesVisited)
+        assertEquals(1, second.sourcesSkipped)
+        assertEquals(30, requested.get())
+    }
+
     private fun source(id: String, maxPages: Int): SourceConfig {
         val archiveUrl = server.url("/wp-json/wp/v2/posts")
             .newBuilder()

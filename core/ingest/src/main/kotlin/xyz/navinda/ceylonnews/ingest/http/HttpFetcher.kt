@@ -15,7 +15,9 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.Cache
+import okhttp3.Dns
 import okhttp3.Headers
+import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -115,9 +117,29 @@ class HttpFetcher(
             if (publisherHost != null && request.url.isHttps && !redirectUrl.isHttps) {
                 throw PublisherHostException()
             }
-            request = request.newBuilder().url(redirectUrl).build()
+            request = redirectRequest(request, redirectUrl)
             redirects++
         }
+    }
+
+    /**
+     * Follows a redirect without carrying credentials or validators to a
+     * different origin. A publisher can redirect a feed to a CDN; that CDN
+     * must not receive the app's conditional or authorization headers.
+     */
+    private fun redirectRequest(request: Request, redirectUrl: HttpUrl): Request {
+        val sameOrigin = request.url.scheme == redirectUrl.scheme &&
+            request.url.host == redirectUrl.host &&
+            request.url.port == redirectUrl.port
+        return request.newBuilder().url(redirectUrl).apply {
+            if (!sameOrigin) {
+                removeHeader("Authorization")
+                removeHeader("Cookie")
+                removeHeader("Proxy-Authorization")
+                removeHeader("If-None-Match")
+                removeHeader("If-Modified-Since")
+            }
+        }.build()
     }
 
     private fun publisherHostMatches(host: String, publisherHost: String): Boolean =
@@ -232,8 +254,13 @@ class RequestGate(
 
 /** Creates the mobile client with bounded calls, a disk cache, and source headers. */
 object IngestHttpClient {
-    fun create(cache: Cache, userAgent: String): OkHttpClient = OkHttpClient.Builder()
+    fun create(
+        cache: Cache,
+        userAgent: String,
+        dns: Dns = Dns.SYSTEM
+    ): OkHttpClient = OkHttpClient.Builder()
         .cache(cache)
+        .dns(dns)
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(30, TimeUnit.SECONDS)

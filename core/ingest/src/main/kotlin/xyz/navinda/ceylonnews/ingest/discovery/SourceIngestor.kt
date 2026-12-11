@@ -152,7 +152,8 @@ class SourceIngestor(
                 articleUrl,
                 language.extraction,
                 candidate.title,
-                candidate.imageUrl
+                candidate.imageUrl,
+                canonicalHost = trustedHost
             )
         } catch (cancelled: CancellationException) {
             throw cancelled

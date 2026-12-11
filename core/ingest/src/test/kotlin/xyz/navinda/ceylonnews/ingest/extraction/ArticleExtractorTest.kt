@@ -136,8 +136,8 @@ class ArticleExtractorTest {
                 </div></figure>
                 <p>${"Additional reporting details. ".repeat(12)}</p>
                 <figure class="wp-block-embed is-provider-youtube"><div class="wrapper">
-                  <div class="rll-youtube-player" data-src="https://www.youtube.com/embed/lazy123"></div>
-                  <noscript><iframe title="Lazy clip" src="https://www.youtube.com/embed/lazy123?feature=oembed"></iframe></noscript>
+                  <div class="rll-youtube-player" data-src="https://www.youtube.com/embed/lazy1234567"></div>
+                  <noscript><iframe title="Lazy clip" src="https://www.youtube.com/embed/lazy1234567?feature=oembed"></iframe></noscript>
                 </div></figure>
                 <lite-youtube videoid="lite1234567" title="Lite clip"></lite-youtube>
                 <img data-src="https://example.com/photo.jpg" src="data:image/gif;base64,R0lGOD">
@@ -153,7 +153,7 @@ class ArticleExtractorTest {
         assertEquals(
             setOf(
                 "https://www.youtube.com/watch?v=70cVxeKKGWg",
-                "https://www.youtube.com/watch?v=lazy123",
+                "https://www.youtube.com/watch?v=lazy1234567",
                 "https://www.youtube.com/watch?v=lite1234567"
             ),
             embeds.map { it.url }.toSet()
@@ -192,5 +192,49 @@ class ArticleExtractorTest {
 
         assertEquals("https://cdn.example/lead.jpg", article.image?.url)
         assertEquals("configured", article.image?.source)
+    }
+
+    @Test
+    fun `a canonical URL outside the publisher falls back to the fetched URL`() {
+        val html = """
+            <html><head>
+              <link rel="canonical" href="https://other.example/claimed/story">
+            </head><body>
+              <article><h1>Claimed story</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+              </article>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(
+            html,
+            url,
+            ExtractionConfig(),
+            canonicalHost = "news.example"
+        )
+
+        assertEquals(url, article.canonicalUrl)
+    }
+
+    @Test
+    fun `a same publisher canonical URL is kept and upgraded to https`() {
+        val html = """
+            <html><head>
+              <link rel="canonical" href="http://www.news.example/article/one?utm_source=home">
+            </head><body>
+              <article><h1>Canonical story</h1>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+              </article>
+            </body></html>
+        """.trimIndent()
+
+        val article = ArticleExtractor.extract(
+            html,
+            url,
+            ExtractionConfig(),
+            canonicalHost = "news.example"
+        )
+
+        assertEquals("https://www.news.example/article/one", article.canonicalUrl)
     }
 }

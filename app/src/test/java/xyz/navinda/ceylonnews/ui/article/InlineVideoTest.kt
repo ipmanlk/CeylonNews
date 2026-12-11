@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ui.article
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,6 +65,8 @@ class InlineVideoTest {
             "https://www.youtube.com/watch?v=",
             "https://vimeo.com/123456",
             "https://www.facebook.com/watch/?v=123",
+            "https://www.youtube.com/watch?v=abc123",
+            "https://www.youtube.com/watch?v=abc123456789",
             "not a url",
             ""
         )
@@ -95,5 +98,21 @@ class InlineVideoTest {
             "https://example.test/clip.mp4",
             providerEmbedUrl("https://example.test/clip.mp4")
         )
+    }
+
+    @Test
+    fun `only official https provider players reach the webview`() {
+        assertEquals(
+            "https://player.vimeo.com/video/123",
+            safeProviderEmbedUrl("https://vimeo.com/123")
+        )
+        assertNotNull(
+            safeProviderEmbedUrl(
+                "https://www.facebook.com/plugins/video.php?href=x&show_text=false"
+            )
+        )
+        assertNull(safeProviderEmbedUrl("https://example.test/clip.mp4"))
+        assertNull(safeProviderEmbedUrl("javascript:alert(1)"))
+        assertNull(safeProviderEmbedUrl("http://example.test/embed"))
     }
 }

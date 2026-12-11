@@ -22,7 +22,7 @@ class ArticleBlockConverterTest {
               <table><thead><tr><th>H1</th><th>H2</th></tr></thead>
                 <tbody><tr><td>a</td><td>b</td></tr></tbody></table>
               <hr>
-              <iframe src="https://www.youtube.com/embed/abc123?start=1" title="Clip"></iframe>
+              <iframe src="https://www.youtube.com/embed/abc12345678?start=1" title="Clip"></iframe>
             </article>
         """.trimIndent()
 
@@ -47,7 +47,7 @@ class ArticleBlockConverterTest {
     fun `a video inside a figure is an embed not a dropped figure`() {
         val blocks = ArticleBlockConverter.convert(
             """
-            <figure><iframe src="https://www.youtube.com/embed/abc123" title="Clip"></iframe>
+            <figure><iframe src="https://www.youtube.com/embed/abc12345678" title="Clip"></iframe>
               <figcaption>Caption</figcaption></figure>
             <figure><video><source src="https://example.com/clip.webm">
               <source src="https://example.com/clip.mp4"></video></figure>
@@ -57,7 +57,7 @@ class ArticleBlockConverterTest {
 
         val embeds = blocks.filterIsInstance<ArticleContentBlock.Embed>()
         assertEquals(2, embeds.size)
-        assertEquals("https://www.youtube.com/watch?v=abc123", embeds[0].url)
+        assertEquals("https://www.youtube.com/watch?v=abc12345678", embeds[0].url)
         assertEquals("https://example.com/clip.webm", embeds[1].url)
     }
 
