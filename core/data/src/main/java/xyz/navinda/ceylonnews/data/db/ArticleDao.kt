@@ -248,13 +248,6 @@ interface ArticleDao {
     )
     suspend fun releaseArticle(id: String, owner: String): Int
 
-    @Query(
-        "DELETE FROM articles WHERE id = :id " +
-            "AND id NOT IN (SELECT article_id FROM saved_articles) " +
-            "AND id NOT IN (SELECT article_id FROM read_history)"
-    )
-    suspend fun deleteRejected(id: String): Int
-
     @Query("DELETE FROM articles")
     suspend fun deleteAll(): Int
 

@@ -46,7 +46,7 @@ internal fun ArticleBodyLoading() {
 
 /** Inline retry in the body, while the article header stays readable. */
 @Composable
-internal fun ArticleBodyError(onRetry: () -> Unit) {
+internal fun ArticleBodyError(onRetry: () -> Unit, excerpt: String? = null) {
     val palette = LocalCnColors.current
     Column(
         modifier = Modifier
@@ -61,6 +61,14 @@ internal fun ArticleBodyError(onRetry: () -> Unit) {
             color = palette.textMuted,
             textAlign = TextAlign.Center
         )
+        excerpt?.takeIf { it.isNotBlank() }?.let { text ->
+            CnText(
+                text = text,
+                style = CnType.textSm,
+                color = palette.textSecondary,
+                textAlign = TextAlign.Center
+            )
+        }
         CnButton(
             onClick = onRetry,
             variant = CnButtonVariant.Outline,

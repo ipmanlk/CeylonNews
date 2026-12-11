@@ -317,7 +317,6 @@ internal class SourceRefreshRunner @Inject constructor(
                             now + REJECT_TTL_MILLIS
                         )
                     )
-                    articleStore.deleteRejected(target.article.id)
                 }
                 rejectedCount++
             } else {

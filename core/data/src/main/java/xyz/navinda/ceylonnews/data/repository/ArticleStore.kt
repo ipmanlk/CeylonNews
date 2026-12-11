@@ -79,14 +79,6 @@ internal class ArticleStore @Inject constructor(private val database: CnDatabase
         )
     }
 
-    suspend fun deleteRejected(articleId: String): Int {
-        val search = database.articleSearchDao()
-        val rowId = search.rowId(articleId)
-        val deleted = database.articleDao().deleteRejected(articleId)
-        if (deleted > 0 && rowId != null) search.deleteIndexRow(rowId)
-        return deleted
-    }
-
     private suspend fun store(
         articles: List<ArticleEntity>,
         contentRows: List<ArticleContentEntity>,

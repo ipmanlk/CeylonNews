@@ -139,7 +139,10 @@ internal fun ArticlePanel(
                     imageReferer = article.imageReferer
                 )
 
-                state.failed -> ArticleBodyError(onRetry = actions.onRetry)
+                state.failed -> ArticleBodyError(
+                    onRetry = actions.onRetry,
+                    excerpt = article.excerpt
+                )
 
                 else -> ArticleBodyLoading()
             }
