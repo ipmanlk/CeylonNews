@@ -44,13 +44,16 @@ fun ArticleBody(
 ) {
     val proseStyle = bodyStyle.readingProse(language)
     Column(modifier = modifier.fillMaxWidth()) {
-        blocks.forEach { block ->
+        blocks.forEachIndexed { index, block ->
             ArticleBlock(
                 block = block,
                 bodyStyle = bodyStyle,
                 proseStyle = proseStyle,
                 onImageClick = onImageClick,
-                imageReferer = imageReferer
+                imageReferer = imageReferer,
+                previous = blocks.getOrNull(index - 1),
+                next = blocks.getOrNull(index + 1),
+                isFirst = index == 0
             )
         }
     }
@@ -62,11 +65,18 @@ internal fun ArticleBlock(
     bodyStyle: TextStyle,
     proseStyle: TextStyle,
     onImageClick: (ContentBlock.Image) -> Unit = {},
-    imageReferer: String? = null
+    imageReferer: String? = null,
+    previous: ContentBlock? = null,
+    next: ContentBlock? = null,
+    isFirst: Boolean = false
 ) {
     when (block) {
         is ContentBlock.Paragraph ->
-            ParagraphBlock(block.spans, proseStyle, bottomMargin = 20.dp)
+            ParagraphBlock(
+                block.spans,
+                proseStyle,
+                bottomMargin = if (next is ContentBlock.Heading) 12.dp else 20.dp
+            )
 
         is ContentBlock.Heading -> CnText(
             text = articleAnnotatedString(block.spans),
@@ -75,7 +85,15 @@ internal fun ArticleBlock(
             heading = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 28.dp, bottom = 16.dp)
+                .padding(
+                    top = when {
+                        isFirst -> 0.dp
+                        previous is ContentBlock.Divider -> 0.dp
+                        previous is ContentBlock.Heading -> 8.dp
+                        else -> 20.dp
+                    },
+                    bottom = 10.dp
+                )
         )
 
         is ContentBlock.ListBlock -> ListBlock(
@@ -153,11 +171,20 @@ private fun ListBlock(
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    item.forEach { child ->
+                    item.forEachIndexed { childIndex, child ->
                         if (child is ContentBlock.Paragraph) {
                             ParagraphBlock(child.spans, proseStyle, bottomMargin = 0.dp)
                         } else {
-                            ArticleBlock(child, bodyStyle, proseStyle, onImageClick, imageReferer)
+                            ArticleBlock(
+                                child,
+                                bodyStyle,
+                                proseStyle,
+                                onImageClick,
+                                imageReferer,
+                                previous = item.getOrNull(childIndex - 1),
+                                next = item.getOrNull(childIndex + 1),
+                                isFirst = childIndex == 0
+                            )
                         }
                     }
                 }
@@ -188,7 +215,7 @@ private fun QuoteBlock(
                 .background(palette.accent)
         )
         Column(modifier = Modifier.padding(start = 16.dp)) {
-            block.blocks.forEach { child ->
+            block.blocks.forEachIndexed { childIndex, child ->
                 if (child is ContentBlock.Paragraph) {
                     ParagraphBlock(child.spans, proseStyle, bottomMargin = 0.dp, italic = true)
                 } else {
@@ -197,7 +224,10 @@ private fun QuoteBlock(
                         bodyStyle.copy(fontStyle = FontStyle.Italic),
                         proseStyle.copy(fontStyle = FontStyle.Italic),
                         onImageClick,
-                        imageReferer
+                        imageReferer,
+                        previous = block.blocks.getOrNull(childIndex - 1),
+                        next = block.blocks.getOrNull(childIndex + 1),
+                        isFirst = childIndex == 0
                     )
                 }
             }
