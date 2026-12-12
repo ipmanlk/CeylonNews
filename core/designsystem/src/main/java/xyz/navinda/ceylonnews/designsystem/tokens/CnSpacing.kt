@@ -56,8 +56,8 @@ object CnSpacing {
     val none = 0.dp
 
     /** The minimum and maximum heights of a featured pager. */
-    val featuredPagerMinHeight = 320.dp
-    val featuredPagerMaxHeight = 460.dp
+    val featuredPagerMinHeight = 260.dp
+    val featuredPagerMaxHeight = 430.dp
 
     /** The additional featured-pager height available to larger text scales. */
     val featuredPagerScaleGrowth = 140.dp

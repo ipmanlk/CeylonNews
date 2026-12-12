@@ -68,6 +68,14 @@ class FeedRepository @Inject constructor(private val database: CnDatabase) {
         after = after
     )
 
+    /** True when the selected feed has read stories to show with Hide read off. */
+    fun hasReadStories(language: Language, sourceIds: Set<String>?): Flow<Boolean> =
+        database.articleDao().hasReadStories(
+            language = language.code,
+            sourceIds = sourceIds?.toList() ?: emptyList(),
+            allSources = if (sourceIds == null) 1 else 0
+        )
+
     fun pagingData(
         language: Language,
         sourceIds: Set<String>?,

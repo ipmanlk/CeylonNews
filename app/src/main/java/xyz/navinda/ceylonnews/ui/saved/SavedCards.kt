@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -71,7 +72,12 @@ internal fun SavedCard(
 
 @Composable
 internal fun SavedEmptyState(onBrowse: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
         CnEmptyState(
             message = stringResource(R.string.saved_empty_title),
             icon = PhosphorIcons.bookmarkSimple,
@@ -86,7 +92,12 @@ internal fun SavedEmptyState(onBrowse: () -> Unit, modifier: Modifier = Modifier
 /** A query with no matches: distinct from the empty library, with a way back. */
 @Composable
 internal fun SavedNoMatchState(onClear: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
         CnEmptyState(
             message = stringResource(R.string.saved_no_match_title),
             icon = PhosphorIcons.magnifyingGlass,
@@ -94,6 +105,26 @@ internal fun SavedNoMatchState(onClear: () -> Unit, modifier: Modifier = Modifie
             subMessage = stringResource(R.string.saved_no_match_body),
             actionLabel = stringResource(R.string.saved_clear_search),
             onAction = onClear
+        )
+    }
+}
+
+/** An empty folder keeps the folder controls visible and offers a way back. */
+@Composable
+internal fun SavedFolderEmptyState(onShowAll: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        CnEmptyState(
+            message = stringResource(R.string.saved_folder_empty_title),
+            icon = PhosphorIcons.bookmarkSimple,
+            iconSize = 64.dp,
+            subMessage = stringResource(R.string.saved_folder_empty_body),
+            actionLabel = stringResource(R.string.saved_folder_show_all),
+            onAction = onShowAll
         )
     }
 }

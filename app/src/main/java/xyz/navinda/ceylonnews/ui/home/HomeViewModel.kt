@@ -3,10 +3,8 @@ package xyz.navinda.ceylonnews.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,7 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -74,6 +71,9 @@ class HomeViewModel @Inject constructor(
     private val density: Flow<FeedDensity> =
         settings.settings.map { it.feedDensity }.distinctUntilChanged()
 
+    private val hasReadStories: Flow<Boolean> =
+        homeHasReadStories(hideRead, language, selected, feedRepository)
+
     private val availableSources: Flow<List<SourcePill>> =
         combine(language, sourceRepository.observeAll()) { lang, all ->
             HomeFilters.sourcesFor(all, lang)
@@ -95,6 +95,9 @@ class HomeViewModel @Inject constructor(
                 density = compact
             )
         }
+            .combine(hasReadStories) { current, hasRead ->
+                current.copy(hasReadStories = hasRead)
+            }
             .combine(refreshing) { current, isRefreshing ->
                 current.copy(refreshing = isRefreshing)
             }
@@ -117,16 +120,8 @@ class HomeViewModel @Inject constructor(
     val resume: StateFlow<ResumeEntry?> = libraryRepository.observeResume()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val feed: Flow<PagingData<FeedItem>> =
-        combine(language, selected, hideRead) { lang, chosen, hidden ->
-            Triple(lang, chosen, hidden)
-        }
-            .distinctUntilChanged()
-            .flatMapLatest { (lang, chosen, hidden) ->
-                feedRepository.pagingData(lang, chosen, hidden)
-            }
-            .cachedIn(viewModelScope)
+        homeFeedFlow(language, selected, hideRead, feedRepository, viewModelScope)
 
     init {
         viewModelScope.launch {

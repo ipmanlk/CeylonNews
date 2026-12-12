@@ -104,7 +104,7 @@ object CnType {
     val buttonLarge = cnStyle(size = 17, weight = 600, lineHeightRatio = 1.5f)
 
     /** A bottom bar label. */
-    val navLabel = cnStyle(size = 10, weight = 500, lineHeightRatio = 1.5f)
+    val navLabel = cnStyle(size = 12, weight = 500, lineHeightRatio = 1.5f)
 
     /** A source pill. */
     val pill = cnStyle(size = 14, weight = 500, lineHeightRatio = 1.5f)

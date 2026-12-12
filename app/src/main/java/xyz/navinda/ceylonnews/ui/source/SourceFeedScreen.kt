@@ -29,6 +29,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.model.CardRecipe
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
@@ -323,7 +324,12 @@ private fun SourceFeedList(
                             actionsLabel = actionsLabel,
                             onLongPress = { onOpenMenu(item) },
                             sourceClickLabel = sourceClickLabel,
-                            onOpenSource = actions.onOpenSource
+                            onOpenSource = actions.onOpenSource,
+                            recipeOverride = if (row.featured) {
+                                CardRecipe.Standard
+                            } else {
+                                CardRecipe.Compact
+                            }
                         )
                     }
                 }
@@ -342,7 +348,12 @@ private fun SourceFeedList(
                             actionsLabel = actionsLabel,
                             onLongPress = { onOpenMenu(item) },
                             sourceClickLabel = sourceClickLabel,
-                            onOpenSource = actions.onOpenSource
+                            onOpenSource = actions.onOpenSource,
+                            recipeOverride = if (row.featured) {
+                                CardRecipe.Standard
+                            } else {
+                                CardRecipe.Compact
+                            }
                         )
                     } ?: FeedPlaceholderCard(featured = row.featured)
                 }

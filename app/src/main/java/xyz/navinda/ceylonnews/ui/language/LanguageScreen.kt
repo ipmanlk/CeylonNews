@@ -17,9 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +27,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnText
@@ -42,35 +38,17 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
 import xyz.navinda.ceylonnews.ui.common.Languages
-import xyz.navinda.ceylonnews.ui.common.ThemeDialog
-import xyz.navinda.ceylonnews.ui.common.themeName
 
 @Composable
 fun LanguageRoute(viewModel: LanguageViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var themeOpen by remember { mutableStateOf(false) }
-    LanguageScreen(
-        state = state,
-        onSelect = viewModel::select,
-        onThemeClick = { themeOpen = true }
-    )
-    if (themeOpen) {
-        ThemeDialog(
-            current = state.theme,
-            onSelect = {
-                viewModel.setTheme(it)
-                themeOpen = false
-            },
-            onDismiss = { themeOpen = false }
-        )
-    }
+    LanguageScreen(state = state, onSelect = viewModel::select)
 }
 
 @Composable
 fun LanguageScreen(
     state: LanguageUiState,
     onSelect: (Language) -> Unit,
-    onThemeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalCnColors.current
@@ -91,9 +69,9 @@ fun LanguageScreen(
             LanguageHero()
             Spacer(modifier = Modifier.height(CnSpacing.xl))
             CnText(
-                text = Languages.TRILINGUAL,
-                style = CnType.headerSubtitle,
-                color = palette.textMuted,
+                text = stringResource(R.string.language_choose_hint),
+                style = CnType.textSm,
+                color = palette.textSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Spacer(modifier = Modifier.height(CnSpacing.sm))
@@ -105,8 +83,6 @@ fun LanguageScreen(
                 )
                 Spacer(modifier = Modifier.height(CnSpacing.md))
             }
-            Spacer(modifier = Modifier.height(CnSpacing.md))
-            ThemeRow(theme = state.theme, onClick = onThemeClick)
             Spacer(modifier = Modifier.height(CnSpacing.xl))
             CnText(
                 text = stringResource(R.string.language_footer),
@@ -192,54 +168,6 @@ private fun LanguageCard(language: Language, selected: Boolean, onClick: () -> U
             size = 20.dp,
             tint = palette.textMuted,
             autoMirror = true
-        )
-    }
-}
-
-@Composable
-private fun ThemeRow(theme: ThemeChoice, onClick: () -> Unit) {
-    val palette = LocalCnColors.current
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .cnClickable(onClick = onClick, role = Role.Button, pressedScale = 1f)
-                .padding(vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CnShape.sm)
-                    .background(palette.accentLight),
-                contentAlignment = Alignment.Center
-            ) {
-                CnIcon(
-                    icon = PhosphorIcons.moon,
-                    contentDescription = null,
-                    fill = true,
-                    size = 20.dp,
-                    tint = palette.accent
-                )
-            }
-            Spacer(modifier = Modifier.width(CnSpacing.md))
-            CnText(
-                text = stringResource(R.string.language_theme),
-                style = CnType.settingLabel,
-                color = palette.textMain,
-                modifier = Modifier.weight(1f)
-            )
-            CnText(
-                text = themeName(theme),
-                style = CnType.settingLabel,
-                color = palette.textMuted
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.border)
         )
     }
 }

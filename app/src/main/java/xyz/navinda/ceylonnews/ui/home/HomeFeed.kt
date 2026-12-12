@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.model.CardRecipe
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
@@ -26,6 +27,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.HomeError
 import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
+import xyz.navinda.ceylonnews.ui.common.feed.NoStoriesFromSources
 import xyz.navinda.ceylonnews.ui.common.feed.SourcePillsRow
 
 @Composable
@@ -144,7 +146,12 @@ private fun HomeList(
                             onLongPress = { onOpenMenu(item) },
                             sourceClickLabel = sourceClickLabel,
                             onOpenSource = actions.onOpenSource,
-                            density = state.density
+                            density = state.density,
+                            recipeOverride = if (row.featured) {
+                                CardRecipe.Standard
+                            } else {
+                                CardRecipe.Compact
+                            }
                         )
                     }
                 }
@@ -164,7 +171,12 @@ private fun HomeList(
                             onLongPress = { onOpenMenu(item) },
                             sourceClickLabel = sourceClickLabel,
                             onOpenSource = actions.onOpenSource,
-                            density = state.density
+                            density = state.density,
+                            recipeOverride = if (row.featured) {
+                                CardRecipe.Standard
+                            } else {
+                                CardRecipe.Compact
+                            }
                         )
                     } ?: FeedPlaceholderCard(featured = row.featured)
                 }
@@ -191,7 +203,13 @@ private fun HomeList(
                 }
 
                 FeedRow.Empty -> item(key = row.key) {
-                    FeedEmptyState(onRefresh = actions.onRefreshFeed)
+                    if (state.selectedIds.isNotEmpty() &&
+                        items.loadState.refresh is LoadState.NotLoading
+                    ) {
+                        NoStoriesFromSources(onShowAll = actions.onClearSources)
+                    } else {
+                        FeedEmptyState(onRefresh = actions.onRefreshFeed)
+                    }
                 }
             }
         }

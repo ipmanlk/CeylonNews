@@ -109,7 +109,7 @@ fun HomeScreen(
     val feedItems = remember(items.itemSnapshotList, items.itemCount) {
         List(items.itemCount) { index -> items.peek(index) }
     }
-    val showAllRead = feedItems.isEmpty() && state.hideRead &&
+    val showAllRead = state.hasReadStories && feedItems.isEmpty() && state.hideRead &&
         items.loadState.refresh !is LoadState.Loading
     val includeCarousel = state.density == FeedDensity.Comfortable
     val visibleResume = resumeForFilter(resume, state.selectedIds)

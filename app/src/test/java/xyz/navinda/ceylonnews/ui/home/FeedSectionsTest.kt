@@ -39,13 +39,13 @@ class FeedSectionsTest {
     }
 
     @Test
-    fun `compact feed keeps the first four as separate rows`() {
+    fun `compact feed keeps every story in the more band`() {
         val sections = splitFeedItems(items(7), includeCarousel = false)
 
         assertEquals(emptyList<String>(), sections.carousel.ids())
-        assertEquals(listOf("1", "2", "3", "4"), sections.featured.ids())
-        assertEquals(4, sections.moreStart)
-        assertEquals(3, sections.moreCount)
+        assertEquals(emptyList<String>(), sections.featured.ids())
+        assertEquals(0, sections.moreStart)
+        assertEquals(7, sections.moreCount)
     }
 
     private fun items(count: Int) = (1..count).map { id ->

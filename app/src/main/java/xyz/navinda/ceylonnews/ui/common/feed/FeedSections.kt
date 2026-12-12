@@ -19,7 +19,11 @@ internal data class FeedSections(
 internal fun splitFeedItems(items: List<FeedItem?>, includeCarousel: Boolean): FeedSections {
     val carouselCount = if (includeCarousel) minOf(items.size, FEATURED_ITEM_COUNT) else 0
     val carousel = items.take(carouselCount).filterNotNull()
-    val featured = items.drop(carouselCount).take(FEATURED_ITEM_COUNT)
+    val featured = if (includeCarousel) {
+        items.drop(carouselCount).take(FEATURED_ITEM_COUNT)
+    } else {
+        emptyList()
+    }
     val moreStart = carouselCount + featured.size
     return FeedSections(
         carousel = carousel,

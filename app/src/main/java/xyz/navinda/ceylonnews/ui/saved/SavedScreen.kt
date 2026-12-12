@@ -152,57 +152,59 @@ fun SavedScreen(
     }
     Box(modifier = modifier.fillMaxSize()) {
         CnContentColumn {
-            if (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading) {
-                if (query.isBlank()) {
-                    SavedEmptyState(
-                        onBrowse = actions.onBrowseArticles,
-                        modifier = Modifier.padding(top = headerHeight.dp)
-                    )
-                } else {
-                    SavedNoMatchState(
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .cnHazeSource(),
+                contentPadding = PaddingValues(
+                    top = headerHeight.dp + CnSpacing.md,
+                    bottom = insets.bodyBottom
+                )
+            ) {
+                item(key = "saved-search") {
+                    CnSearchBox(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        placeholder = stringResource(R.string.saved_search_placeholder),
+                        label = stringResource(R.string.saved_search_label),
                         onClear = onClearQuery,
-                        modifier = Modifier.padding(top = headerHeight.dp)
+                        modifier = Modifier.padding(
+                            horizontal = CnSpacing.containerPadding,
+                            vertical = CnSpacing.sm
+                        )
                     )
                 }
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .cnHazeSource(),
-                    contentPadding = PaddingValues(
-                        top = headerHeight.dp + CnSpacing.md,
-                        bottom = insets.bodyBottom
+                item(key = "saved-sort") {
+                    SortRow(
+                        sort = sort,
+                        onClick = { sortOpen = true }
                     )
+                }
+                item(key = "saved-folders") {
+                    FolderRow(
+                        folders = folders,
+                        activeFolderId = activeFolderId,
+                        onSelect = actions.onSelectFolder,
+                        onNewFolder = { newFolderOpen = true },
+                        onDeleteFolder = actions.onDeleteFolder
+                    )
+                }
+                if (items.itemCount == 0 &&
+                    items.loadState.refresh !is LoadState.Loading
                 ) {
-                    item(key = "saved-search") {
-                        CnSearchBox(
-                            value = query,
-                            onValueChange = onQueryChange,
-                            placeholder = stringResource(R.string.saved_search_placeholder),
-                            label = stringResource(R.string.saved_search_label),
-                            onClear = onClearQuery,
-                            modifier = Modifier.padding(
-                                horizontal = CnSpacing.containerPadding,
-                                vertical = CnSpacing.sm
+                    item(key = "saved-empty") {
+                        when {
+                            query.isNotBlank() -> SavedNoMatchState(onClear = onClearQuery)
+
+                            activeFolderId != null -> SavedFolderEmptyState(
+                                onShowAll = { actions.onSelectFolder(null) }
                             )
-                        )
+
+                            else -> SavedEmptyState(onBrowse = actions.onBrowseArticles)
+                        }
                     }
-                    item(key = "saved-sort") {
-                        SortRow(
-                            sort = sort,
-                            onClick = { sortOpen = true }
-                        )
-                    }
-                    item(key = "saved-folders") {
-                        FolderRow(
-                            folders = folders,
-                            activeFolderId = activeFolderId,
-                            onSelect = actions.onSelectFolder,
-                            onNewFolder = { newFolderOpen = true },
-                            onDeleteFolder = actions.onDeleteFolder
-                        )
-                    }
+                } else {
                     items(
                         count = items.itemCount,
                         key = { index -> items.peek(index)?.articleId ?: "saved-$index" },

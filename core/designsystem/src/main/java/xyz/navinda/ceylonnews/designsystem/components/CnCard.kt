@@ -67,7 +67,7 @@ fun CnCardHero(
     title: String,
     source: String,
     meta: String,
-    image: @Composable BoxScope.() -> Unit,
+    image: (@Composable BoxScope.() -> Unit)?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     excerpt: String? = null,
@@ -82,7 +82,7 @@ fun CnCardHero(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 280.dp)
+            .heightIn(min = 260.dp)
             .cnShadow(CnShadows.sm, CnShape.xl)
             .background(palette.card, CnShape.xl)
             .clip(CnShape.xl)
@@ -97,17 +97,25 @@ fun CnCardHero(
             ),
         contentAlignment = Alignment.TopStart
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(palette.borderLight),
-            content = image
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(CnColors.heroOverlayBrush(palette))
-        )
+        if (image != null) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(palette.borderLight),
+                content = image
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(CnColors.heroOverlayBrush(palette))
+            )
+        }
+        val textColor = when {
+            image == null -> palette.textMain
+            isRead -> palette.heroMeta
+            else -> palette.onAccent
+        }
+        val secondaryColor = if (image == null) palette.textSecondary else palette.heroMeta
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -116,7 +124,7 @@ fun CnCardHero(
             CnText(
                 text = title,
                 style = CnType.heroTitle.withContentFont(LocalCnContentText.current),
-                color = if (isRead) palette.heroMeta else palette.onAccent,
+                color = textColor,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
@@ -125,7 +133,7 @@ fun CnCardHero(
                 CnText(
                     text = excerpt.trim(),
                     style = CnType.textSm,
-                    color = palette.heroMeta,
+                    color = secondaryColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -139,13 +147,13 @@ fun CnCardHero(
                 CnText(
                     text = meta,
                     style = CnType.textSm,
-                    color = palette.heroMeta,
+                    color = secondaryColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 if (isRead && !readLabel.isNullOrBlank()) {
-                    CnReadMark(readLabel = readLabel, tint = palette.heroMeta)
+                    CnReadMark(readLabel = readLabel, tint = secondaryColor)
                 }
             }
         }

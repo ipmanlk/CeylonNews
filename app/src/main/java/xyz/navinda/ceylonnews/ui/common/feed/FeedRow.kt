@@ -76,7 +76,7 @@ internal fun homeFeedRows(
     } else if (items.isEmpty()) {
         rows += FeedRow.Empty
     }
-    rows += storyRows(items, sections, withMoreStoriesTitle = true)
+    rows += storyRows(items, sections, withMoreStoriesTitle = includeCarousel)
     return rows
 }
 

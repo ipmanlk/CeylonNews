@@ -61,25 +61,34 @@ fun SourcePillsRow(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState()
 ) {
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        state = state,
-        contentPadding = PaddingValues(horizontal = CnSpacing.containerPadding, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        item(key = "all") {
-            CnPill(
-                text = stringResource(R.string.home_source_all),
-                selected = selectedIds.isEmpty(),
-                onClick = onClear
+        CnPill(
+            text = stringResource(R.string.home_source_all),
+            selected = selectedIds.isEmpty(),
+            onClick = onClear,
+            modifier = Modifier.padding(
+                start = CnSpacing.containerPadding,
+                end = 8.dp
             )
-        }
-        items(items = sources, key = { it.id }) { source ->
-            CnPill(
-                text = source.name,
-                selected = source.id in selectedIds,
-                onClick = { onToggle(source.id) }
-            )
+        )
+        LazyRow(
+            modifier = Modifier.weight(1f),
+            state = state,
+            contentPadding = PaddingValues(end = CnSpacing.containerPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(items = sources, key = { it.id }) { source ->
+                CnPill(
+                    text = source.name,
+                    selected = source.id in selectedIds,
+                    onClick = { onToggle(source.id) }
+                )
+            }
         }
     }
 }
@@ -113,6 +122,22 @@ fun FeedCard(
         pluralStringResource(R.plurals.read_time_minutes, it, it)
     }
     val meta = if (readTime != null) "$recency • $readTime" else recency
+    var heroFailed by remember(article.imageUrl) { mutableStateOf(false) }
+    val heroImage: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? =
+        article.imageUrl
+            ?.takeIf { it.isNotBlank() && !heroFailed }
+            ?.let { url ->
+                {
+                    ArticleImage(
+                        url,
+                        null,
+                        Modifier.fillMaxSize(),
+                        placeholderCaption = "",
+                        referer = article.imageReferer,
+                        onLoadState = { loaded -> if (!loaded) heroFailed = true }
+                    )
+                }
+            }
     FeedEntrance(
         index = index,
         modifier = modifier.padding(horizontal = CnSpacing.containerPadding)
@@ -122,18 +147,14 @@ fun FeedCard(
                 title = article.title,
                 source = article.sourceName,
                 meta = meta,
-                image = {
-                    ArticleImage(
-                        article.imageUrl,
-                        null,
-                        Modifier.fillMaxSize(),
-                        placeholderCaption = "",
-                        referer = article.imageReferer
-                    )
-                },
+                image = heroImage,
                 onClick = onClick,
                 modifier = cardModifier.padding(bottom = cardBottomPadding),
-                excerpt = article.excerpt,
+                excerpt = if (heroImage == null) {
+                    distinctExcerpt(article.title, article.excerpt)
+                } else {
+                    null
+                },
                 isRead = item.isRead,
                 readLabel = readLabel,
                 onLongClick = onLongPress,
@@ -159,7 +180,6 @@ fun FeedCard(
                 },
                 onClick = onClick,
                 modifier = cardModifier.padding(bottom = CnSpacing.lg),
-                excerpt = article.excerpt,
                 isRead = item.isRead,
                 readLabel = readLabel,
                 onLongClick = onLongPress,
@@ -190,14 +210,6 @@ fun FeedCard(
             )
         }
     }
-}
-
-/** Which card a feed position renders under a density. */
-fun cardRecipe(density: FeedDensity, index: Int): CardRecipe = when {
-    density == FeedDensity.Compact -> CardRecipe.Compact
-    index == 0 -> CardRecipe.Hero
-    index <= 3 -> CardRecipe.Standard
-    else -> CardRecipe.Compact
 }
 
 /**

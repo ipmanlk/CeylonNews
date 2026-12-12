@@ -190,6 +190,24 @@ internal fun HomeError(onRetry: () -> Unit) {
 }
 
 @Composable
+internal fun NoStoriesFromSources(onShowAll: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = CnSpacing.containerPadding, vertical = CnSpacing.xl),
+        contentAlignment = Alignment.Center
+    ) {
+        CnEmptyState(
+            message = stringResource(R.string.home_no_source_stories_title),
+            icon = PhosphorIcons.newspaperClipping,
+            subMessage = stringResource(R.string.home_no_source_stories_body),
+            actionLabel = stringResource(R.string.home_show_all_sources),
+            onAction = onShowAll
+        )
+    }
+}
+
+@Composable
 internal fun FeedEmptyState(
     isSourceFeed: Boolean = false,
     onRefresh: (() -> Unit)? = null

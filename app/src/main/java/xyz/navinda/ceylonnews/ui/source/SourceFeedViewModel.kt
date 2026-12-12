@@ -30,7 +30,8 @@ import xyz.navinda.ceylonnews.platform.NetworkStatus
 
 /**
  * One source's articles. It reuses the home feed's pager with a single source
- * id, following the stored language, so no API change is needed.
+ * id, following the stored language when the publisher supports it and falling
+ * back to the publisher's first language otherwise.
  */
 @HiltViewModel
 class SourceFeedViewModel @Inject constructor(
@@ -42,6 +43,7 @@ class SourceFeedViewModel @Inject constructor(
     libraryRepository: LibraryRepository
 ) : ViewModel() {
     private val sourceId = MutableStateFlow("")
+    private val storedLanguage = MutableStateFlow(Language.En)
     private val language = MutableStateFlow(Language.En)
     private val refreshing = MutableStateFlow(false)
     private var settingsLoaded = false
@@ -70,19 +72,24 @@ class SourceFeedViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             settings.settings.collect { stored ->
-                val storedLanguage = Language.fromCode(stored.language)
+                val nextLanguage = Language.fromCode(stored.language)
                     .takeIf { it != Language.Unknown }
                     ?: Language.En
-                if (language.value != storedLanguage) {
-                    language.value = storedLanguage
-                    archiveExhausted.value = false
-                    sourceRepository.refresh()
-                    if (sourceId.value.isNotBlank()) refreshSource()
+                val storedChanged = storedLanguage.value != nextLanguage
+                storedLanguage.value = nextLanguage
+                if (!settingsLoaded) {
+                    settingsLoaded = true
+                    if (sourceId.value.isBlank()) language.value = nextLanguage
+                } else if (storedChanged) {
+                    if (sourceId.value.isBlank()) {
+                        language.value = nextLanguage
+                    } else {
+                        resolveLanguage(refresh = false)
+                    }
                 }
-                settingsLoaded = true
                 if (pendingOpenRefresh) {
                     pendingOpenRefresh = false
-                    refreshSource()
+                    resolveLanguage(refresh = true)
                 }
             }
         }
@@ -95,10 +102,39 @@ class SourceFeedViewModel @Inject constructor(
         sourceId.value = id
         if (changed) {
             if (settingsLoaded) {
-                refreshSource()
+                resolveLanguage(refresh = true)
             } else {
                 pendingOpenRefresh = true
             }
+        }
+    }
+
+    /**
+     * Chooses the publisher's stored language when it supports it, so browsing
+     * a Tamil-only source from an English search still finds its stories.
+     */
+    private fun resolveLanguage(refresh: Boolean) {
+        val targetId = sourceId.value
+        if (targetId.isBlank()) return
+        viewModelScope.launch {
+            val resolved = supportedSourceLanguage(
+                stored = storedLanguage.value,
+                supportedCodes = runCatching {
+                    sourceRepository.observeAll().first()
+                        .firstOrNull { it.id == targetId }
+                        ?.languages
+                        ?.split(',')
+                        ?.map(String::trim)
+                        .orEmpty()
+                }.getOrDefault(emptyList())
+            )
+            if (sourceId.value != targetId) return@launch
+            val changed = language.value != resolved
+            if (changed) {
+                language.value = resolved
+                archiveExhausted.value = false
+            }
+            if (refresh || changed) refreshSource()
         }
     }
 
@@ -181,5 +217,17 @@ class SourceFeedViewModel @Inject constructor(
     /** Opens the long-press menu for one row. */
     fun openMenu(item: FeedItem) {
         menu.open(item.article.toMenuArticle(item.isRead), item.article)
+    }
+}
+
+/** The stored language when the publisher supports it, else its first language. */
+internal fun supportedSourceLanguage(stored: Language, supportedCodes: List<String>): Language {
+    val supported = supportedCodes.mapNotNull { code ->
+        Language.fromCode(code).takeIf { it != Language.Unknown }
+    }
+    return when {
+        supported.isEmpty() -> stored
+        stored in supported -> stored
+        else -> supported.first()
     }
 }

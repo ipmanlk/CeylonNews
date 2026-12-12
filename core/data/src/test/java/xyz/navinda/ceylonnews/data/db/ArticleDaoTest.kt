@@ -76,6 +76,23 @@ class ArticleDaoTest {
     }
 
     @Test
+    fun `read stories are detected per language and source`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "en1", ingestedAt = 1_000, sourceId = "a"),
+                article(id = "en2", ingestedAt = 2_000, sourceId = "b"),
+                article(id = "si1", ingestedAt = 3_000, sourceId = "a").copy(language = "si")
+            )
+        )
+        database.libraryDao().recordRead(HistoryEntity("en1", readAt = 9_000))
+
+        assertTrue(dao.hasReadStories("en", listOf("a"), allSources = 0).first())
+        assertFalse(dao.hasReadStories("en", listOf("b"), allSources = 0).first())
+        assertTrue(dao.hasReadStories("en", emptyList(), allSources = 1).first())
+        assertFalse(dao.hasReadStories("si", listOf("a"), allSources = 0).first())
+    }
+
+    @Test
     fun `archive summaries are not automatic content targets`() = runTest {
         dao.upsertAll(
             listOf(

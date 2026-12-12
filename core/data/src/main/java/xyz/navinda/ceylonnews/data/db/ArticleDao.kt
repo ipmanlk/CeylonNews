@@ -56,6 +56,25 @@ interface ArticleDao {
         hideRead: Int
     ): PagingSource<Int, FeedItem>
 
+    /** Whether any read story matches the feed filter, so an empty feed can
+     * offer the read stories instead of claiming the publisher has none. */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM articles a
+            WHERE a.language = :language
+              AND (:allSources = 1 OR a.source_id IN (:sourceIds))
+              AND a.state != 'rejected'
+              AND EXISTS(SELECT 1 FROM read_history h WHERE h.article_id = a.id)
+        )
+        """
+    )
+    fun hasReadStories(
+        language: String,
+        sourceIds: List<String>,
+        allSources: Int
+    ): Flow<Boolean>
+
     @Query("SELECT * FROM articles WHERE id = :id")
     suspend fun byId(id: String): ArticleEntity?
 

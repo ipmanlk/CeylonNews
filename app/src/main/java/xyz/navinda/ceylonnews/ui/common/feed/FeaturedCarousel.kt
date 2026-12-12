@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,11 +26,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.CardRecipe
@@ -65,29 +58,12 @@ internal fun FeaturedCarousel(
 
     val pagerState = rememberPagerState { items.size }
     val scope = rememberCoroutineScope()
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentPage = pagerState.currentPage.coerceIn(0, items.lastIndex)
     val pageLabel = stringResource(
         R.string.home_featured_page,
         currentPage + 1,
         items.size
     )
-
-    LaunchedEffect(lifecycle, pagerState, items.size) {
-        if (items.size < 2) return@LaunchedEffect
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            snapshotFlow { pagerState.currentPage to pagerState.isScrollInProgress }
-                .collectLatest { (page, isScrolling) ->
-                    if (isScrolling || items.isEmpty()) return@collectLatest
-                    delay(FEATURED_AUTO_ADVANCE_MILLIS)
-                    if (!pagerState.isScrollInProgress) {
-                        scope.launch {
-                            pagerState.animateScrollToPage((page + 1) % items.size)
-                        }
-                    }
-                }
-        }
-    }
 
     Column(
         modifier = modifier
@@ -148,7 +124,6 @@ private fun featuredPagerHeight(width: Dp) =
         ).coerceIn(CnSpacing.featuredPagerMinHeight, CnSpacing.featuredPagerMaxHeight)
 
 private const val FEATURED_HEIGHT_RATIO = 0.6f
-internal const val FEATURED_AUTO_ADVANCE_MILLIS = 6_000L
 
 @Composable
 private fun FeaturedPageIndicator(

@@ -19,7 +19,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.FeedItem
-import xyz.navinda.ceylonnews.ui.common.feed.FEATURED_AUTO_ADVANCE_MILLIS
 import xyz.navinda.ceylonnews.ui.common.feed.FeaturedCarousel
 
 /** The featured group pages through lead stories and exposes its state to TalkBack. */
@@ -79,7 +78,7 @@ class FeaturedCarouselTest {
     }
 
     @Test
-    fun `carousel advances after its dwell interval`() {
+    fun `carousel stays on the current page without reader action`() {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             FeaturedCarousel(
@@ -94,11 +93,10 @@ class FeaturedCarouselTest {
             )
         }
         composeRule.waitForIdle()
-        composeRule.mainClock.advanceTimeBy(FEATURED_AUTO_ADVANCE_MILLIS + 1)
-        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.mainClock.advanceTimeBy(10_000)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("featuredPageIndicator-1", useUnmergedTree = true)
+        composeRule.onNodeWithTag("featuredPageIndicator-0", useUnmergedTree = true)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
     }
 
@@ -124,7 +122,7 @@ class FeaturedCarouselTest {
         // The scroll animation is now in flight with the frame clock frozen,
         // matching a user who changes the source filter mid-swipe.
         stories = listOf(item("9"))
-        composeRule.mainClock.advanceTimeBy(FEATURED_AUTO_ADVANCE_MILLIS + 1_000)
+        composeRule.mainClock.advanceTimeBy(10_000)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText("Story 9", useUnmergedTree = true).assertIsDisplayed()

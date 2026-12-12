@@ -47,7 +47,7 @@ fun CnNavItem(
 ) {
     val palette = LocalCnColors.current
     val interactionSource = remember { MutableInteractionSource() }
-    val tint = if (active) palette.accent else palette.textMuted
+    val tint = if (active) palette.accent else palette.textSecondary
     val surface = if (indicator && active) {
         Modifier.background(palette.accentLight, CnShape.full)
     } else {

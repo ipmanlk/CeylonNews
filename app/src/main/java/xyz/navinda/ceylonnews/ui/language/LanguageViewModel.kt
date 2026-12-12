@@ -7,21 +7,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
 /** What the language screen shows before the user has chosen anything. */
-data class LanguageUiState(
-    val highlighted: Language = Language.En,
-    val theme: ThemeChoice = ThemeChoice.System
-)
+data class LanguageUiState(val highlighted: Language = Language.En)
 
 @HiltViewModel
 class LanguageViewModel @Inject constructor(
@@ -33,14 +28,8 @@ class LanguageViewModel @Inject constructor(
             .takeIf { it != Language.Unknown }
             ?: Language.En
 
-    val state: StateFlow<LanguageUiState> = settings.settings
-        .map { stored ->
-            LanguageUiState(
-                highlighted = deviceLanguage,
-                theme = stored.theme
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LanguageUiState())
+    private val stateMutable = MutableStateFlow(LanguageUiState(highlighted = deviceLanguage))
+    val state: StateFlow<LanguageUiState> = stateMutable.asStateFlow()
 
     /** Stores the language and marks the first run complete so the gate opens. */
     fun select(language: Language) {
@@ -48,13 +37,6 @@ class LanguageViewModel @Inject constructor(
             settings.setLanguage(language.code)
             settings.setFirstRunCompleted(true)
             RefreshWorkScheduler.enqueueImmediate(context)
-        }
-    }
-
-    /** Stores the theme choice. */
-    fun setTheme(theme: ThemeChoice) {
-        viewModelScope.launch {
-            settings.setTheme(theme)
         }
     }
 }
