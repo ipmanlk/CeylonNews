@@ -6,12 +6,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import java.util.Locale
 
+private val WHITESPACE = Regex("\\s+")
+
 /**
  * The character ranges of every query word inside a text, matched literally
  * and ignoring case, so query punctuation can never become a pattern.
  */
 fun matchRanges(text: String, query: String): List<IntRange> {
-    val words = query.split(Regex("\\s+")).filter { it.isNotBlank() }
+    val words = query.split(WHITESPACE).filter { it.isNotBlank() }
     if (text.isEmpty() || words.isEmpty()) return emptyList()
     val haystack = text.lowercase(Locale.ROOT)
     val found = mutableListOf<IntRange>()

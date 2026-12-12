@@ -3,10 +3,12 @@ package xyz.navinda.ceylonnews.ui.common.feed
 import xyz.navinda.ceylonnews.data.model.CardRecipe
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 
+private val WHITESPACE = Regex("\\s+")
+
 /** A card excerpt is redundant when it only repeats the headline. */
 internal fun distinctExcerpt(title: String, excerpt: String?): String? {
     fun normalized(value: String): String = value
-        .replace(Regex("\\s+"), " ")
+        .replace(WHITESPACE, " ")
         .trim()
         .trimEnd('.', '…')
         .lowercase()
