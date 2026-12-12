@@ -38,39 +38,57 @@ internal fun SearchFilterRows(
                 onClear = onClearSources
             )
         }
-        val allLabel = stringResource(R.string.search_language_all)
-        val enLabel = stringResource(R.string.search_language_en)
-        val siLabel = stringResource(R.string.search_language_si)
-        val taLabel = stringResource(R.string.search_language_ta)
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(
-                horizontal = CnSpacing.containerPadding,
-                vertical = 4.dp
+        SearchLanguageRow(
+            filters = filters,
+            onSelectLanguage = onSelectLanguage
+        )
+    }
+}
+
+/** The language scope shared by the result filters and the search landing. */
+@Composable
+internal fun SearchLanguageRow(
+    filters: SearchFilterState,
+    onSelectLanguage: (Language?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val allLabel = stringResource(R.string.search_language_all)
+    val enLabel = stringResource(R.string.search_language_en)
+    val siLabel = stringResource(R.string.search_language_si)
+    val taLabel = stringResource(R.string.search_language_ta)
+    val selectedLanguage = if (filters.allLanguages) {
+        null
+    } else {
+        filters.languageFilter ?: filters.effectiveLanguage
+    }
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(
+            horizontal = CnSpacing.containerPadding,
+            vertical = 4.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(key = "language-all") {
+            CnPill(
+                text = allLabel,
+                selected = filters.allLanguages,
+                onClick = { onSelectLanguage(null) }
+            )
+        }
+        items(
+            items = listOf(
+                Language.En to enLabel,
+                Language.Si to siLabel,
+                Language.Ta to taLabel
             ),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item(key = "language-all") {
-                CnPill(
-                    text = allLabel,
-                    selected = filters.languageFilter == null,
-                    onClick = { onSelectLanguage(null) }
-                )
-            }
-            items(
-                items = listOf(
-                    Language.En to enLabel,
-                    Language.Si to siLabel,
-                    Language.Ta to taLabel
-                ),
-                key = { (language, _) -> language.code }
-            ) { (language, label) ->
-                CnPill(
-                    text = label,
-                    selected = filters.languageFilter == language,
-                    onClick = { onSelectLanguage(language) }
-                )
-            }
+            key = { (language, _) -> language.code }
+        ) { (language, label) ->
+            CnPill(
+                text = label,
+                selected = !filters.allLanguages && selectedLanguage == language,
+                onClick = { onSelectLanguage(language) }
+            )
         }
     }
 }

@@ -22,7 +22,7 @@
     <!-- Language select -->
     <string name="language_subtitle">ශ්‍රී ලංකා පුවත් සඳහා ඔබේ දෛනික එකතුව</string>
     <string name="language_footer">ප්‍රසිද්ධ ප්‍රභවවලින් අන්තර්ගතය; සියලු හිමිකම් අදාළ මූලාශ්‍ර සතුය.</string>
-    <string name="language_theme">තේමාව</string>
+    <string name="language_choose_hint">ඔබට පුවත් කියවීමට අවශ්‍ය භාෂාව තෝරන්න. පසුව වෙනස් කළ හැක.</string>
 
     <!-- Home -->
     <string name="home_continue_reading">දිගටම කියවන්න</string>
@@ -45,6 +45,9 @@
     <string name="home_retry">යළි උත්සාහ</string>
     <string name="home_source_all">සියල්ල</string>
     <string name="home_read">කියවූ</string>
+    <string name="home_no_source_stories_title">මෙම මූලාශ්‍රවලින් පුවත් නැත</string>
+    <string name="home_no_source_stories_body">වෙනත් මූලාශ්‍රයක් උත්සාහ කරන්න හෝ සියලු මූලාශ්‍ර පෙන්වන්න.</string>
+    <string name="home_show_all_sources">සියලු මූලාශ්‍ර පෙන්වන්න</string>
     <string name="home_all_read_title">නොකියවූ පුවත් නැත</string>
     <string name="home_all_read_body">මෙහි ඇති සියල්ල දැනටමත් කියවා ඇත. සම්පූර්ණ සංග්‍රහය බැලීමට කියවූ ඒවා සඟවන්න අක්‍රිය කරන්න.</string>
     <string name="home_show_read">කියවූ පුවත් පෙන්වන්න</string>
@@ -111,25 +114,23 @@
     <!-- Search -->
     <string name="search_placeholder">ලිපි සොයන්න…</string>
     <string name="search_label">ලිපි සොයන්න</string>
+    <string name="search_language_title">සෙවුම් භාෂාව</string>
     <string name="search_language_all">සියලු භාෂා</string>
     <string name="search_language_en">ඉංග්‍රීසි</string>
     <string name="search_language_si">සිංහල</string>
     <string name="search_language_ta">දෙමළ</string>
+    <string name="search_browse_sources">මූලාශ්‍ර බලන්න</string>
+    <string name="search_no_results_body">පෙරහන් අඩු කර හෝ වෙනත් සෙවුමක් උත්සාහ කරන්න.</string>
     <string name="search_recent_title">මෑත සෙවුම්</string>
     <string name="search_clear">මකන්න</string>
     <string name="search_hint">සෙවීමට අක්ෂර 3 ක් වත් ටයිප් කරන්න</string>
-    <string name="search_initial_neutral">ශ්‍රී ලංකා පුවත් මූලාශ්‍ර හරහා සොයන්න ඉහළින් ටයිප් කරන්න</string>
     <string name="search_loading">සොයමින්…</string>
     <string name="search_results_title">සෙවුම් ප්‍රතිඵල</string>
     <string name="search_empty">ප්‍රතිඵල හමු නොවීය</string>
-    <string name="search_error">සේවාදායකයට ළඟා විය නොහැකි විය</string>
+    <string name="search_error">බාගත කළ ලිපි සෙවීමට නොහැකි විය</string>
     <string name="search_retry">යළි උත්සාහ</string>
     <string name="search_remove_recent">%s ඉවත් කරන්න</string>
     <string name="search_clear_recent">මෑත සෙවුම් මකන්න</string>
-    <plurals name="search_initial_sources">
-        <item quantity="one">ඉහළින් ටයිප් කර දේශීය පුවත් මූලාශ්‍ර %d ක් හරහා සොයන්න</item>
-        <item quantity="other">ඉහළින් ටයිප් කර දේශීය පුවත් මූලාශ්‍ර %d ක් හරහා සොයන්න</item>
-    </plurals>
 
     <!-- Saved -->
     <string name="saved_title">සුරකින ලද ලිපි</string>
@@ -153,6 +154,9 @@
     <string name="saved_create">සාදන්න</string>
     <string name="saved_move_to">වෙත ගෙන යන්න</string>
     <string name="saved_no_folder">ෆෝල්ඩරයක් නැත</string>
+    <string name="saved_folder_empty_title">මෙම ෆෝල්ඩරයේ කිසිවක් නැත</string>
+    <string name="saved_folder_empty_body">ලිපි මෙහි සුරකින්න හෝ සියලු සුරකින ලද ලිපි පෙන්වන්න.</string>
+    <string name="saved_folder_show_all">සියලු සුරකින ලද දේ පෙන්වන්න</string>
     <string name="saved_delete_folder">ෆෝල්ඩරය මකන්න</string>
     <string name="saved_delete_folder_body">ලිපි ෆෝල්ඩරයෙන් පිටත සුරැකී පවතී.</string>
     <string name="saved_delete">මකන්න</string>

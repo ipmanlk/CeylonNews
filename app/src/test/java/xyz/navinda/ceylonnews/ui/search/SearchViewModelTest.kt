@@ -9,7 +9,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -25,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.MainDispatcherRule
 import xyz.navinda.ceylonnews.data.db.CnDatabase
+import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
 import xyz.navinda.ceylonnews.data.repository.SearchRepository
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
@@ -70,33 +70,41 @@ class SearchViewModelTest {
 
     @Test
     fun `one or two characters stay a hint`() = runTest {
-        viewModel.setQuery("cr")
-        val state = viewModel.state.first { it.query == "cr" }
-        advanceTimeBy(1_000)
+        backgroundScope.launch { viewModel.state.collect { } }
         runCurrent()
 
-        assertTrue(state.hint)
-        assertFalse(state.active)
+        viewModel.setQuery("cr")
+        runCurrent()
+        advanceTimeBy(1_000)
+
+        assertTrue(viewModel.state.value.hint)
+        assertFalse(viewModel.state.value.active)
     }
 
     @Test
     fun `a query becomes active once the debounce passes`() = runTest {
+        backgroundScope.launch { viewModel.state.collect { } }
+        runCurrent()
+
         viewModel.setQuery("cricket")
+        runCurrent()
         advanceTimeBy(DEBOUNCE_MILLIS - 1)
         runCurrent()
-        assertEquals("", viewModel.state.first { it.query == "cricket" }.submitted)
+        assertEquals("", viewModel.state.value.submitted)
 
         advanceTimeBy(2)
         runCurrent()
-        assertEquals("cricket", viewModel.state.first { it.submitted == "cricket" }.submitted)
+        assertEquals("cricket", viewModel.state.value.submitted)
     }
 
     @Test
     fun `a superseded query never becomes the accepted one`() = runTest {
         val accepted = mutableListOf<String>()
         backgroundScope.launch { viewModel.state.collect { accepted += it.submitted } }
+        runCurrent()
 
         viewModel.setQuery("cric")
+        runCurrent()
         advanceTimeBy(100)
         runCurrent()
         assertTrue("the debounce has not elapsed yet", accepted.all { it.isEmpty() })
@@ -105,8 +113,22 @@ class SearchViewModelTest {
         advanceTimeBy(DEBOUNCE_MILLIS + 1)
         runCurrent()
 
-        assertEquals("cricket", viewModel.state.first { it.submitted == "cricket" }.submitted)
+        assertEquals("cricket", viewModel.state.value.submitted)
         assertFalse("the superseded query was accepted", accepted.contains("cric"))
+    }
+
+    @Test
+    fun `all languages is a real filter rather than the preferred language`() = runTest {
+        backgroundScope.launch { viewModel.filterState.collect { } }
+        runCurrent()
+        viewModel.setLanguageFilter(null)
+        runCurrent()
+        assertTrue(viewModel.filterState.value.allLanguages)
+
+        viewModel.setLanguageFilter(Language.Si)
+        runCurrent()
+        assertFalse(viewModel.filterState.value.allLanguages)
+        assertEquals(Language.Si, viewModel.filterState.value.languageFilter)
     }
 
     private companion object {

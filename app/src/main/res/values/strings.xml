@@ -22,7 +22,7 @@
     <!-- Language select -->
     <string name="language_subtitle">Your daily aggregator for Sri Lankan news</string>
     <string name="language_footer">Content from public feeds; all rights reserved by respective sources.</string>
-    <string name="language_theme">Theme</string>
+    <string name="language_choose_hint">Choose the language you want to read the news in. You can change this later.</string>
 
     <!-- Home -->
     <string name="home_continue_reading">Continue reading</string>
@@ -45,6 +45,9 @@
     <string name="home_retry">Retry</string>
     <string name="home_source_all">All</string>
     <string name="home_read">Read</string>
+    <string name="home_no_source_stories_title">No stories from these sources</string>
+    <string name="home_no_source_stories_body">Try another source or show all sources.</string>
+    <string name="home_show_all_sources">Show all sources</string>
     <string name="home_all_read_title">No unread stories</string>
     <string name="home_all_read_body">Everything here is already read. Turn Hide read off to browse the full feed.</string>
     <string name="home_show_read">Show read stories</string>
@@ -111,25 +114,23 @@
     <!-- Search -->
     <string name="search_placeholder">Search articles\u2026</string>
     <string name="search_label">Search articles</string>
+    <string name="search_language_title">Search language</string>
     <string name="search_language_all">All languages</string>
     <string name="search_language_en">English</string>
     <string name="search_language_si">Sinhala</string>
     <string name="search_language_ta">Tamil</string>
+    <string name="search_browse_sources">Browse sources</string>
+    <string name="search_no_results_body">Try fewer filters or a different search.</string>
     <string name="search_recent_title">Recent searches</string>
     <string name="search_clear">Clear</string>
     <string name="search_hint">Type at least 3 characters to search</string>
-    <string name="search_initial_neutral">Type above to search across Sri Lankan news sources</string>
     <string name="search_loading">Searching\u2026</string>
     <string name="search_results_title">Search results</string>
     <string name="search_empty">No results found</string>
-    <string name="search_error">Couldn\'t reach the server</string>
+    <string name="search_error">Couldn\'t search downloaded articles</string>
     <string name="search_retry">Retry</string>
     <string name="search_remove_recent">Remove %s</string>
     <string name="search_clear_recent">Clear recent searches</string>
-    <plurals name="search_initial_sources">
-        <item quantity="one">Type above to search across %d local news source</item>
-        <item quantity="other">Type above to search across %d local news sources</item>
-    </plurals>
 
     <!-- Saved -->
     <string name="saved_title">Saved Articles</string>
@@ -153,6 +154,9 @@
     <string name="saved_create">Create</string>
     <string name="saved_move_to">Move to</string>
     <string name="saved_no_folder">No folder</string>
+    <string name="saved_folder_empty_title">Nothing in this folder</string>
+    <string name="saved_folder_empty_body">Save articles here or show all saved articles.</string>
+    <string name="saved_folder_show_all">Show all saved</string>
     <string name="saved_delete_folder">Delete folder</string>
     <string name="saved_delete_folder_body">Articles stay saved outside any folder.</string>
     <string name="saved_delete">Delete</string>

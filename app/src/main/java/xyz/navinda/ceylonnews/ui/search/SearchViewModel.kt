@@ -37,7 +37,6 @@ data class SearchUiState(
     val query: String = "",
     val submitted: String = "",
     val recent: List<String> = emptyList(),
-    val sourceCount: Int = 0,
     val language: Language = Language.En
 ) {
     /** One or two characters: too short to search but no longer the first screen. */
@@ -58,7 +57,9 @@ data class SearchUiState(
 data class SearchFilterState(
     val sources: List<SourcePill> = emptyList(),
     val selectedSourceIds: Set<String> = emptySet(),
-    val languageFilter: Language? = null
+    val languageFilter: Language? = null,
+    val allLanguages: Boolean = false,
+    val effectiveLanguage: Language = Language.En
 )
 
 /**
@@ -77,41 +78,52 @@ class SearchViewModel @Inject constructor(
     private val query = MutableStateFlow("")
     private val submitted = MutableStateFlow("")
     private val language = MutableStateFlow(Language.En)
-    private val sourceCount = MutableStateFlow(0)
+    private val allLanguages = MutableStateFlow(false)
     private val filteredSources = MutableStateFlow(emptySet<String>())
     private val languageOverride = MutableStateFlow<Language?>(null)
     private var recordedQuery: String? = null
 
     private val availableSources: Flow<List<SourcePill>> =
-        combine(languageOverride, language, sourceRepository.observeAll()) {
-                override,
-                fallback,
-                all
-            ->
-            HomeFilters.sourcesFor(all, override ?: fallback)
+        combine(
+            allLanguages,
+            languageOverride,
+            language,
+            sourceRepository.observeAll()
+        ) { all, override, fallback, sources ->
+            if (all) {
+                sources.map { SourcePill(it.id, it.name) }
+            } else {
+                HomeFilters.sourcesFor(sources, override ?: fallback)
+            }
         }
 
     private data class Filters(
         val sources: List<SourcePill> = emptyList(),
         val selected: Set<String> = emptySet(),
-        val override: Language? = null
+        val override: Language? = null,
+        val allLanguages: Boolean = false,
+        val effectiveLanguage: Language = Language.En
     )
 
     private val filters: Flow<Filters> =
-        combine(availableSources, filteredSources, languageOverride) {
-                sources,
-                selected,
-                override
-            ->
-            Filters(sources, selected, override)
+        combine(
+            availableSources,
+            filteredSources,
+            languageOverride,
+            language,
+            allLanguages
+        ) { sources, selected, override, fallback, all ->
+            Filters(sources, selected, override, all, fallback)
         }
 
     /** The result filters, separate from the search state so they never hold up its first paint. */
-    val filterState: StateFlow<SearchFilterState> = filters.map { (sources, selected, override) ->
+    val filterState: StateFlow<SearchFilterState> = filters.map { filter ->
         SearchFilterState(
-            sources = sources,
-            selectedSourceIds = selected,
-            languageFilter = override
+            sources = filter.sources,
+            selectedSourceIds = filter.selected,
+            languageFilter = filter.override,
+            allLanguages = filter.allLanguages,
+            effectiveLanguage = filter.effectiveLanguage
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchFilterState())
 
@@ -146,14 +158,12 @@ class SearchViewModel @Inject constructor(
         query,
         submitted,
         settings.settings,
-        language,
-        sourceCount
-    ) { text, accepted, stored, current, sources ->
+        language
+    ) { text, accepted, stored, current ->
         SearchUiState(
             query = text,
             submitted = accepted,
             recent = stored.recentSearches,
-            sourceCount = sources,
             language = current
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState())
@@ -177,13 +187,8 @@ class SearchViewModel @Inject constructor(
                 .collect { submitted.value = it }
         }
         viewModelScope.launch {
-            sourceRepository.observeAll().collect { sources ->
-                val effective = languageOverride.value ?: language.value
-                sourceCount.value = HomeFilters.sourcesFor(sources, language.value).size
-                val pruned = HomeFilters.prune(
-                    filteredSources.value,
-                    HomeFilters.sourcesFor(sources, effective)
-                )
+            availableSources.collect { sources ->
+                val pruned = HomeFilters.prune(filteredSources.value, sources)
                 if (pruned != filteredSources.value) filteredSources.value = pruned
             }
         }
@@ -196,13 +201,15 @@ class SearchViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val results: Flow<PagingData<SearchResultItem>> =
-        combine(submitted, languageOverride, language, filteredSources) {
-                text,
-                override,
-                fallback,
-                sources
-            ->
-            Triple(text, override ?: fallback, sources)
+        combine(
+            submitted,
+            allLanguages,
+            languageOverride,
+            language,
+            filteredSources
+        ) { text, all, override, fallback, sources ->
+            val selectedLanguage: Language? = if (all) null else override ?: fallback
+            Triple(text, selectedLanguage, sources)
         }.flatMapLatest { (text, current, sources) ->
             if (text.length < SearchUiState.MIN_QUERY_LENGTH) {
                 flowOf(PagingData.empty())
@@ -228,9 +235,15 @@ class SearchViewModel @Inject constructor(
         filteredSources.value = emptySet()
     }
 
-    /** Overrides the result language, or follows settings again with null. */
+    /** Overrides the result language, or searches every language with null. */
     fun setLanguageFilter(filter: Language?) {
-        languageOverride.value = filter
+        if (filter == null) {
+            allLanguages.value = true
+            languageOverride.value = null
+        } else {
+            allLanguages.value = false
+            languageOverride.value = filter
+        }
     }
 
     fun clearQuery() {

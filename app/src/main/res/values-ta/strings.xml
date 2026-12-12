@@ -22,7 +22,7 @@
     <!-- Language select -->
     <string name="language_subtitle">இலங்கை செய்திகளுக்கான உங்கள் தினசரி தொகுப்பு</string>
     <string name="language_footer">பொது ஊடகங்களிலிருந்து உள்ளடக்கம்; அனைத்து உரிமைகளும் அந்தந்த மூலங்களுக்கே.</string>
-    <string name="language_theme">தீம்</string>
+    <string name="language_choose_hint">நீங்கள் செய்திகளைப் படிக்க விரும்பும் மொழியைத் தேர்ந்தெடுக்கவும். பின்னர் மாற்றலாம்.</string>
 
     <!-- Home -->
     <string name="home_continue_reading">தொடர்ந்து படியுங்கள்</string>
@@ -45,6 +45,9 @@
     <string name="home_retry">மீண்டும் முயல்க</string>
     <string name="home_source_all">அனைத்தும்</string>
     <string name="home_read">படித்தது</string>
+    <string name="home_no_source_stories_title">இந்த மூலங்களில் செய்திகள் இல்லை</string>
+    <string name="home_no_source_stories_body">வேறு மூலத்தை முயற்சிக்கவும் அல்லது அனைத்து மூலங்களையும் காட்டவும்.</string>
+    <string name="home_show_all_sources">அனைத்து மூலங்களையும் காட்டு</string>
     <string name="home_all_read_title">படிக்காத கதைகள் இல்லை</string>
     <string name="home_all_read_body">இங்குள்ள அனைத்தும் ஏற்கனவே படிக்கப்பட்டுவிட்டன. முழு ஓடையையும் பார்க்க படித்தவற்றை மறை என்பதை அணைக்கவும்.</string>
     <string name="home_show_read">படித்த கதைகளைக் காட்டு</string>
@@ -111,25 +114,23 @@
     <!-- Search -->
     <string name="search_placeholder">கட்டுரைகளைத் தேடுங்கள்…</string>
     <string name="search_label">கட்டுரைகளைத் தேடுங்கள்</string>
+    <string name="search_language_title">தேடல் மொழி</string>
     <string name="search_language_all">அனைத்து மொழிகள்</string>
     <string name="search_language_en">ஆங்கிலம்</string>
     <string name="search_language_si">சிங்களம்</string>
     <string name="search_language_ta">தமிழ்</string>
+    <string name="search_browse_sources">மூலங்களைப் பார்க்கவும்</string>
+    <string name="search_no_results_body">குறைவான வடிகட்டிகளை அல்லது வேறு தேடலை முயற்சிக்கவும்.</string>
     <string name="search_recent_title">சமீபத்திய தேடல்கள்</string>
     <string name="search_clear">அழி</string>
     <string name="search_hint">தேட குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்க</string>
-    <string name="search_initial_neutral">இலங்கை செய்தி மூலங்களில் தேட மேலே தட்டச்சு செய்க</string>
     <string name="search_loading">தேடுகிறது…</string>
     <string name="search_results_title">தேடல் முடிவுகள்</string>
     <string name="search_empty">முடிவுகள் இல்லை</string>
-    <string name="search_error">சேவையகத்தை அடைய முடியவில்லை</string>
+    <string name="search_error">பதிவிறக்கிய கட்டுரைகளைத் தேட முடியவில்லை</string>
     <string name="search_retry">மீண்டும் முயல்க</string>
     <string name="search_remove_recent">%s-ஐ நீக்கு</string>
     <string name="search_clear_recent">சமீபத்திய தேடல்களை அழி</string>
-    <plurals name="search_initial_sources">
-        <item quantity="one">மேலே தட்டச்சு செய்து %d உள்ளூர் செய்தி மூலத்தில் தேடுங்கள்</item>
-        <item quantity="other">மேலே தட்டச்சு செய்து %d உள்ளூர் செய்தி மூலங்களில் தேடுங்கள்</item>
-    </plurals>
 
     <!-- Saved -->
     <string name="saved_title">சேமித்த கட்டுரைகள்</string>
@@ -153,6 +154,9 @@
     <string name="saved_create">உருவாக்கு</string>
     <string name="saved_move_to">நகர்த்து</string>
     <string name="saved_no_folder">கோப்புறை இல்லை</string>
+    <string name="saved_folder_empty_title">இந்த கோப்பகத்தில் எதுவும் இல்லை</string>
+    <string name="saved_folder_empty_body">கட்டுரைகளை இங்கே சேமிக்கவும் அல்லது அனைத்து சேமித்த கட்டுரைகளையும் காட்டவும்.</string>
+    <string name="saved_folder_show_all">அனைத்து சேமித்தவற்றையும் காட்டு</string>
     <string name="saved_delete_folder">கோப்புறையை நீக்கு</string>
     <string name="saved_delete_folder_body">கட்டுரைகள் கோப்புறைக்கு வெளியே சேமிக்கப்பட்டிருக்கும்.</string>
     <string name="saved_delete">நீக்கு</string>

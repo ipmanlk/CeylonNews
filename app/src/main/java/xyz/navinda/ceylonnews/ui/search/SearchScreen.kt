@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -37,7 +36,6 @@ import xyz.navinda.ceylonnews.data.model.SearchResultItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
-import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnSearchBox
 import xyz.navinda.ceylonnews.designsystem.components.CnSpinner
 import xyz.navinda.ceylonnews.designsystem.components.CnText
@@ -76,6 +74,7 @@ fun SearchRoute(
     val filters by viewModel.filterState.collectAsStateWithLifecycle()
     val items = viewModel.results.collectAsLazyPagingItems()
     val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
     LaunchedEffect(items.itemCount, items.loadState.refresh) {
         if (items.itemCount > 0 && items.loadState.refresh !is LoadState.Loading) {
@@ -122,7 +121,7 @@ fun SearchScreen(
     filters: SearchFilterState = SearchFilterState()
 ) {
     var headerHeight by rememberSaveable { mutableIntStateOf(0) }
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().imePadding()) {
         CnContentColumn {
             SearchContent(
                 state = state,
@@ -190,14 +189,10 @@ private fun SearchContent(
             modifier = modifier.padding(top = headerHeight.dp)
         )
 
-        !state.active && state.recent.isNotEmpty() -> RecentSearches(
+        !state.active -> SearchLanding(
             recent = state.recent,
+            filters = filters,
             actions = actions,
-            modifier = modifier.padding(top = headerHeight.dp)
-        )
-
-        !state.active -> SearchInitial(
-            sourceCount = state.sourceCount,
             modifier = modifier.padding(top = headerHeight.dp)
         )
 
@@ -217,8 +212,9 @@ private fun SearchContent(
         )
 
         items.itemCount == 0 && refresh is LoadState.NotLoading ->
-            SearchMessage(
-                text = stringResource(R.string.search_empty),
+            SearchNoResults(
+                filters = filters,
+                actions = actions,
                 modifier = modifier.padding(top = headerHeight.dp)
             )
 
@@ -239,6 +235,34 @@ private fun SearchContent(
 }
 
 @Composable
+private fun SearchNoResults(
+    filters: SearchFilterState,
+    actions: SearchActions,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        SearchFilterRows(
+            filters = filters,
+            onToggleSource = actions.onToggleSource,
+            onClearSources = actions.onClearSources,
+            onSelectLanguage = actions.onSelectLanguage
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            CnEmptyState(
+                message = stringResource(R.string.search_empty),
+                icon = PhosphorIcons.magnifyingGlass,
+                subMessage = stringResource(R.string.search_no_results_body)
+            )
+        }
+    }
+}
+
+@Composable
 private fun SearchMessage(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
@@ -251,38 +275,6 @@ private fun SearchMessage(text: String, modifier: Modifier = Modifier) {
             style = CnType.textSm,
             color = LocalCnColors.current.textMuted,
             textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun SearchInitial(sourceCount: Int, modifier: Modifier = Modifier) {
-    val palette = LocalCnColors.current
-    val copy = if (sourceCount > 0) {
-        pluralStringResource(R.plurals.search_initial_sources, sourceCount, sourceCount)
-    } else {
-        stringResource(R.string.search_initial_neutral)
-    }
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        CnIcon(
-            icon = PhosphorIcons.magnifyingGlass,
-            contentDescription = null,
-            size = 56.dp,
-            tint = palette.border
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        CnText(
-            text = copy,
-            style = CnType.textSm,
-            color = palette.textMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 16.dp)
         )
     }
 }
