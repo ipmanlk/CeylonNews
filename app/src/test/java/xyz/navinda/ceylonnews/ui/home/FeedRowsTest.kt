@@ -27,13 +27,13 @@ class FeedRowsTest {
 
         assertEquals(
             listOf(
-                "pills", "featured-carousel", "5", "6", "7", "8",
-                "more-stories", "9", "footer"
+                "pills", "featured-carousel", "more-stories", "5", "6",
+                "7", "8", "9", "footer"
             ),
             rows.map { it.key }
         )
         assertEquals(
-            listOf(true, true, true, true, false),
+            listOf(false, false, false, false, false),
             rows.filterIsInstance<FeedRow.Story>().map { it.featured }
         )
         assertEquals(
@@ -52,7 +52,7 @@ class FeedRowsTest {
         )
 
         assertEquals(
-            listOf("pills", "resume", "all-read", "1", "footer"),
+            listOf("pills", "all-read", "resume", "1", "footer"),
             rows.map { it.key }
         )
         assertEquals(

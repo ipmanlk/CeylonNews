@@ -30,7 +30,7 @@
         <item quantity="one">%d%% කියවා ඇත</item>
         <item quantity="other">%d%% කියවා ඇත</item>
     </plurals>
-    <string name="home_more_stories">තවත් පුවත්</string>
+    <string name="home_latest">නවතම</string>
     <string name="home_featured_page">විශේෂාංග පුවත %1$d / %2$d</string>
     <string name="home_featured_select">විශේෂාංග පුවත %d පෙන්වන්න</string>
     <string name="home_all_caught_up">ඔබ සම්පූර්ණයෙන්ම යාවත්කාලීනයි!</string>

@@ -59,8 +59,8 @@ internal sealed interface FeedRow {
 }
 
 /**
- * The home list: pills, the resume row, the all-read state, the featured band,
- * the more-stories title, the compact band and the footer.
+ * The home front page: the source strip, the opening package, the resume
+ * strip, the Latest heading, the story river and the footer.
  */
 internal fun homeFeedRows(
     items: List<FeedItem?>,
@@ -68,15 +68,23 @@ internal fun homeFeedRows(
     showAllRead: Boolean,
     includeCarousel: Boolean
 ): List<FeedRow> {
-    val sections = splitFeedItems(items, includeCarousel)
+    val openingCount = if (includeCarousel) minOf(items.size, FEATURED_ITEM_COUNT) else 0
+    val opening = items.take(openingCount)
     val rows = mutableListOf<FeedRow>(FeedRow.Pills)
-    resume?.let { rows += FeedRow.Resume(it) }
     if (showAllRead) {
         rows += FeedRow.AllRead
     } else if (items.isEmpty()) {
         rows += FeedRow.Empty
     }
-    rows += storyRows(items, sections, withMoreStoriesTitle = includeCarousel)
+    if (opening.isNotEmpty()) rows += FeedRow.Carousel(opening.filterNotNull())
+    resume?.let { rows += FeedRow.Resume(it) }
+    if (includeCarousel) {
+        rows += FeedRow.MoreStories(visible = items.size > openingCount)
+    }
+    for (index in openingCount until items.size) {
+        rows += items[index].toStoryRow(index, featured = false)
+    }
+    rows += FeedRow.Footer
     return rows
 }
 

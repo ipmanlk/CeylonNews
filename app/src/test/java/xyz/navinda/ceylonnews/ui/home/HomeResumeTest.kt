@@ -27,9 +27,8 @@ class HomeResumeTest {
     fun `the resume card names its article and progress`() {
         composeRule.setContent {
             CnTheme(darkTheme = false) {
-                ResumeRow(
+                ResumeStrip(
                     entry = ResumeEntry(article = article(), scroll = 0.4f),
-                    now = NOW,
                     onOpen = {}
                 )
             }
@@ -61,7 +60,7 @@ class HomeResumeTest {
     private companion object {
         const val NOW = 1_700_000_000_000
         const val TITLE = "Fuel prices revised"
-        const val SECTION = "CONTINUE READING"
+        const val SECTION = "Continue reading"
         const val PERCENT = "40% read"
     }
 }

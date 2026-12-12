@@ -30,7 +30,7 @@
         <item quantity="one">%d%% வாசிக்கப்பட்டது</item>
         <item quantity="other">%d%% வாசிக்கப்பட்டது</item>
     </plurals>
-    <string name="home_more_stories">மேலும் செய்திகள்</string>
+    <string name="home_latest">சமீபத்தியவை</string>
     <string name="home_featured_page">சிறப்புச் செய்தி %1$d / %2$d</string>
     <string name="home_featured_select">சிறப்புச் செய்தி %dஐக் காட்டு</string>
     <string name="home_all_caught_up">நீங்கள் முழுமையாகப் புதுப்பித்துவிட்டீர்கள்!</string>

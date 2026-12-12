@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -275,64 +276,42 @@ internal object FeedEntranceSession {
     }
 }
 
-/** The first-load placeholder, shown only when the cache has nothing yet. */
+/** The first-load placeholder that mirrors the front-page package. */
 @Composable
 fun HomeSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = CnSpacing.containerPadding)
-    ) {
-        CnSkeletonBox(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(280.dp),
-            shape = CnShape.xl
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CnSkeletonBox(modifier = Modifier.size(32.dp), shape = CnShape.full)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                CnSkeletonBox(
-                    modifier = Modifier.width(120.dp).height(12.dp),
-                    shape = CnShape.skeletonBar
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                CnSkeletonBox(
-                    modifier = Modifier.width(80.dp).height(12.dp),
-                    shape = CnShape.skeletonBar
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        CnSkeletonBox(
-            modifier = Modifier.fillMaxWidth(0.8f).height(20.dp),
-            shape = CnShape.skeletonBar
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        CnSkeletonBox(
-            modifier = Modifier.fillMaxWidth().height(15.dp),
-            shape = CnShape.skeletonBar
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        CnSkeletonBox(
-            modifier = Modifier.fillMaxWidth(0.7f).height(15.dp),
-            shape = CnShape.skeletonBar
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .clip(CnShape.skeletonBar)
-        ) {
-            CnSkeletonBox(modifier = Modifier.fillMaxSize())
+    Column(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(horizontal = CnSpacing.containerPadding)) {
+            CnSkeletonBox(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f),
+                shape = CnShape.sm
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            CnSkeletonBox(
+                modifier = Modifier
+                    .fillMaxWidth(0.94f)
+                    .height(24.dp),
+                shape = CnShape.skeletonBar
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            CnSkeletonBox(
+                modifier = Modifier
+                    .fillMaxWidth(0.72f)
+                    .height(24.dp),
+                shape = CnShape.skeletonBar
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            CnSkeletonBox(
+                modifier = Modifier
+                    .width(136.dp)
+                    .height(12.dp),
+                shape = CnShape.skeletonBar
+            )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        repeat(2) {
-            HomeStandardSkeleton()
-            Spacer(modifier = Modifier.height(16.dp))
+        repeat(3) {
+            LatestStoryPlaceholder(dense = false)
         }
     }
 }
@@ -357,9 +336,9 @@ private fun HomeStandardSkeleton() {
                 modifier = Modifier.fillMaxWidth(0.9f).height(16.dp),
                 shape = CnShape.skeletonBar
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             CnSkeletonBox(
-                modifier = Modifier.fillMaxWidth(0.5f).height(16.dp),
+                modifier = Modifier.width(90.dp).height(11.dp),
                 shape = CnShape.skeletonBar
             )
         }

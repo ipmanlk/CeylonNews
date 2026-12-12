@@ -84,6 +84,41 @@ object CnType {
     /** The hero card's title. */
     val heroTitle = cnStyle(size = 24, weight = 700, lineHeightRatio = 1.2f)
 
+    /** The photograph-led story at the top of the home page. */
+    val leadTitle = cnStyle(
+        size = 28,
+        weight = 700,
+        lineHeightRatio = 1.18f,
+        letterSpacingEm = -0.02f
+    )
+
+    /** One of the three opening headlines under the lead. */
+    val secondaryTitle = cnStyle(
+        size = 18,
+        weight = 600,
+        lineHeightRatio = 1.3f,
+        letterSpacingEm = -0.01f
+    )
+
+    /** A row in the Latest river. */
+    val latestTitle = cnStyle(
+        size = 16,
+        weight = 600,
+        lineHeightRatio = 1.35f,
+        letterSpacingEm = -0.01f
+    )
+
+    /** A sentence-case section heading on the home page. */
+    val homeSection = cnStyle(
+        size = 20,
+        weight = 700,
+        lineHeightRatio = 1.3f,
+        letterSpacingEm = -0.01f
+    )
+
+    /** A publisher tab in the home source strip. */
+    val sourceTab = cnStyle(size = 14, weight = 500, lineHeightRatio = 1.4f)
+
     /** A standard card's title. */
     val standardTitle = cnStyle(size = 16, weight = 600, lineHeightRatio = 1.35f)
 
