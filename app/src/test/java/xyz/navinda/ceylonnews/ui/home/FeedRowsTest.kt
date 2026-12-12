@@ -143,7 +143,7 @@ class FeedRowsTest {
             rows.map { it.key }
         )
         assertEquals(
-            listOf(true, true, true, true, false),
+            listOf(false, false, false, false, false),
             rows.filterIsInstance<FeedRow.Story>().map { it.featured }
         )
         assertEquals(

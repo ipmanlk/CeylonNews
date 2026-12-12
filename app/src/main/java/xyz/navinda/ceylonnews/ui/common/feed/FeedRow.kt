@@ -88,12 +88,18 @@ internal fun homeFeedRows(
     return rows
 }
 
-/** The source feed list: the empty state, the featured band and the footer. */
+/** The source feed list: the opening package, the story river and the footer. */
 internal fun sourceFeedRows(items: List<FeedItem?>, showEmpty: Boolean): List<FeedRow> {
-    val sections = splitFeedItems(items, includeCarousel = true)
+    val openingCount = minOf(items.size, FEATURED_ITEM_COUNT)
     val rows = mutableListOf<FeedRow>()
     if (showEmpty) rows += FeedRow.Empty
-    rows += storyRows(items, sections, withMoreStoriesTitle = false)
+    if (openingCount > 0) {
+        rows += FeedRow.Carousel(items.take(openingCount).filterNotNull())
+    }
+    for (index in openingCount until items.size) {
+        rows += items[index].toStoryRow(index, featured = false)
+    }
+    rows += FeedRow.Footer
     return rows
 }
 

@@ -29,7 +29,6 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.model.CardRecipe
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
@@ -46,14 +45,14 @@ import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
-import xyz.navinda.ceylonnews.ui.common.feed.FeaturedCarousel
-import xyz.navinda.ceylonnews.ui.common.feed.FeedCard
 import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
-import xyz.navinda.ceylonnews.ui.common.feed.FeedPlaceholderCard
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.HomeError
 import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
+import xyz.navinda.ceylonnews.ui.common.feed.HomeTopStories
+import xyz.navinda.ceylonnews.ui.common.feed.LatestStory
+import xyz.navinda.ceylonnews.ui.common.feed.LatestStoryPlaceholder
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
 
@@ -297,65 +296,49 @@ private fun SourceFeedList(
                     FeedEmptyState(isSourceFeed = true, onRefresh = actions.onRefresh)
                 }
 
-                is FeedRow.Carousel -> item(key = row.key, contentType = "featured") {
-                    FeaturedCarousel(
+                is FeedRow.Carousel -> item(key = row.key, contentType = "top-stories") {
+                    HomeTopStories(
                         items = row.stories,
                         now = now,
-                        onOpenArticle = actions.onOpenArticle,
-                        onOpenMenu = onOpenMenu,
-                        onOpenSource = actions.onOpenSource,
                         readLabel = readLabel,
                         actionsLabel = actionsLabel,
-                        sourceClickLabel = sourceClickLabel
+                        sourceClickLabel = sourceClickLabel,
+                        onOpenArticle = actions.onOpenArticle,
+                        onOpenMenu = onOpenMenu,
+                        onOpenSource = actions.onOpenSource
                     )
                 }
 
-                is FeedRow.Story -> item(
-                    key = row.key,
-                    contentType = if (row.featured) "featured" else "compact"
-                ) {
+                is FeedRow.Story -> item(key = row.key, contentType = "latest") {
                     items.at(row.snapshotIndex)?.let { item ->
-                        FeedCard(
-                            index = row.snapshotIndex,
+                        LatestStory(
                             item = item,
                             now = now,
-                            onClick = { actions.onOpenArticle(item.article.id) },
                             readLabel = readLabel,
                             actionsLabel = actionsLabel,
-                            onLongPress = { onOpenMenu(item) },
                             sourceClickLabel = sourceClickLabel,
-                            onOpenSource = actions.onOpenSource,
-                            recipeOverride = if (row.featured) {
-                                CardRecipe.Standard
-                            } else {
-                                CardRecipe.Compact
-                            }
+                            dense = false,
+                            onOpen = { actions.onOpenArticle(item.article.id) },
+                            onLongPress = { onOpenMenu(item) },
+                            onOpenSource = actions.onOpenSource
                         )
                     }
                 }
 
-                is FeedRow.Placeholder -> item(
-                    key = row.key,
-                    contentType = if (row.featured) "featured" else "compact"
-                ) {
+                is FeedRow.Placeholder -> item(key = row.key, contentType = "latest-placeholder") {
                     items.at(row.snapshotIndex)?.let { item ->
-                        FeedCard(
-                            index = row.snapshotIndex,
+                        LatestStory(
                             item = item,
                             now = now,
-                            onClick = { actions.onOpenArticle(item.article.id) },
                             readLabel = readLabel,
                             actionsLabel = actionsLabel,
-                            onLongPress = { onOpenMenu(item) },
                             sourceClickLabel = sourceClickLabel,
-                            onOpenSource = actions.onOpenSource,
-                            recipeOverride = if (row.featured) {
-                                CardRecipe.Standard
-                            } else {
-                                CardRecipe.Compact
-                            }
+                            dense = false,
+                            onOpen = { actions.onOpenArticle(item.article.id) },
+                            onLongPress = { onOpenMenu(item) },
+                            onOpenSource = actions.onOpenSource
                         )
-                    } ?: FeedPlaceholderCard(featured = row.featured)
+                    } ?: LatestStoryPlaceholder(dense = false)
                 }
 
                 FeedRow.Footer -> item(key = row.key, contentType = "footer") {
