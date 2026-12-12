@@ -29,7 +29,7 @@ class ArticleTimestampPipelineTest {
 
     @Test
     fun `feed batch without page evidence keeps low confidence and feed order`() {
-        val feed = "2026-12-01T00:00:00Z"
+        val feed = "2026-12-01T10:00:00Z"
         val resolved = ArticleTimestampPipeline.resolveBatch(
             listOf(input(0, feed, null), input(1, feed, null), input(2, feed, null)),
             source(),

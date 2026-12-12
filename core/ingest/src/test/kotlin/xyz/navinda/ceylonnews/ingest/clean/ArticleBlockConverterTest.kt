@@ -62,6 +62,24 @@ class ArticleBlockConverterTest {
     }
 
     @Test
+    fun `publisher placeholder images are dropped from the reader`() {
+        val blocks = ArticleBlockConverter.convert(
+            """
+            <p>Useful reporting with enough detail for readers.</p>
+            <img src="https://static.example.com/grey-placeholder.png">
+            <img src="https://static.example.com/1x1.gif">
+            <img src="https://static.example.com/photo.jpg">
+            """.trimIndent(),
+            base
+        )
+
+        assertEquals(
+            listOf("https://static.example.com/photo.jpg"),
+            blocks.filterIsInstance<ArticleContentBlock.Image>().map { it.url }
+        )
+    }
+
+    @Test
     fun `block JSON keeps the established schema including nullable image fields`() {
         val block = ArticleContentBlock.Image(
             url = "https://example.com/photo.jpg",

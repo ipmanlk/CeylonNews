@@ -25,6 +25,7 @@
     <string name="language_choose_hint">Choose the language you want to read the news in. You can change this later.</string>
 
     <!-- Home -->
+    <string name="home_resume_percent">Resume · %1$d%%</string>
     <string name="home_continue_reading">Continue reading</string>
     <plurals name="home_percent_read">
         <item quantity="one">%d%% read</item>
@@ -83,7 +84,7 @@
     <string name="article_unavailable">This article is no longer available</string>
     <string name="article_go_back">Go Back</string>
     <string name="article_retry">Try Again</string>
-    <string name="article_read_original">Read Original on %s</string>
+    <string name="article_read_original">Read on %s</string>
     <string name="article_related">Related stories</string>
     <string name="article_share">Share article</string>
     <string name="article_back">Back</string>
@@ -100,7 +101,7 @@
     <string name="toast_gallery_failed">Could not save the image</string>
     <string name="toast_gallery_denied">Gallery permission denied</string>
     <string name="article_text_size">Text size</string>
-    <string name="text_size_preview">News headlines shape the day.</string>
+    <string name="text_size_preview">This is how articles will look.</string>
     <string name="article_listen">Listen</string>
     <string name="article_pause">Pause</string>
     <string name="article_stop">Stop</string>
@@ -132,7 +133,7 @@
     <string name="search_clear_recent">Clear recent searches</string>
 
     <!-- Saved -->
-    <string name="saved_title">Saved Articles</string>
+    <string name="saved_title">Saved articles</string>
     <string name="saved_time">Saved %1$s</string>
     <string name="saved_select_all_failed">Couldn\'t select saved articles. Try again.</string>
     <string name="saved_load_failed_title">Couldn\'t load saved articles</string>
@@ -142,7 +143,7 @@
     <string name="library_retry">Retry</string>
     <string name="saved_empty_title">No saved articles yet</string>
     <string name="saved_empty_body">Tap the bookmark icon on any article to save it</string>
-    <string name="saved_browse">Browse Articles</string>
+    <string name="saved_browse">Browse news</string>
     <string name="saved_search_placeholder">Search saved articles…</string>
     <string name="saved_search_label">Search saved articles</string>
     <string name="saved_no_match_title">No matches in saved</string>
@@ -151,7 +152,7 @@
     <string name="saved_removed">Removed</string>
     <string name="saved_undo">Undo</string>
     <string name="saved_sort">Sort</string>
-    <string name="saved_sort_newest">Newest saved</string>
+    <string name="saved_sort_newest">Recently saved</string>
     <string name="saved_sort_oldest">Oldest saved</string>
     <string name="saved_sort_published">Newest published</string>
     <string name="saved_folders_all">All</string>
@@ -194,7 +195,7 @@
     <string name="feed_empty_refresh">Refresh</string>
 
     <!-- Read history -->
-    <string name="history_title">Read History</string>
+    <string name="history_title">Reading history</string>
     <string name="history_empty_title">No read history yet</string>
     <string name="history_empty_body">Articles you read will appear here</string>
     <string name="history_clear_action">Clear history</string>
@@ -211,28 +212,28 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_black">AMOLED black</string>
-    <string name="settings_content_language">Content Language</string>
+    <string name="settings_content_language">News language</string>
     <string name="settings_display">Display</string>
     <string name="settings_script_font">Sinhala and Tamil fonts</string>
-    <string name="settings_article_text_size">Article Text Size</string>
+    <string name="settings_article_text_size">Article text size</string>
     <string name="settings_feed">Feed</string>
-    <string name="settings_feed_density">Feed Density</string>
-    <string name="settings_refresh_interval">Refresh interval</string>
-    <string name="settings_refresh_30">30 minutes</string>
-    <string name="settings_refresh_60">1 hour</string>
-    <string name="settings_refresh_120">2 hours</string>
-    <string name="settings_refresh_180">3 hours</string>
-    <string name="settings_mobile_data">Use mobile data for refresh</string>
-    <string name="settings_data_media">Data &amp; media</string>
-    <string name="settings_images">Images</string>
+    <string name="settings_feed_density">News layout</string>
+    <string name="settings_refresh_interval">Update news</string>
+    <string name="settings_refresh_30">Every 30 minutes</string>
+    <string name="settings_refresh_60">Every hour</string>
+    <string name="settings_refresh_120">Every 2 hours</string>
+    <string name="settings_refresh_180">Every 3 hours</string>
+    <string name="settings_mobile_data">Update over mobile data</string>
+    <string name="settings_data_media">Data use</string>
+    <string name="settings_images">Load images</string>
     <string name="settings_image_always">Always</string>
     <string name="settings_image_unmetered">Wi-Fi only</string>
     <string name="settings_image_never">Never</string>
-    <string name="settings_video_players">Video players</string>
-    <string name="settings_video_with_article">Load with article</string>
+    <string name="settings_video_players">Load videos</string>
+    <string name="settings_video_with_article">When I open an article</string>
     <string name="settings_video_tap">Tap to load</string>
-    <string name="settings_preload_articles">Preload articles</string>
-    <string name="settings_data_media_note">Choose how often feeds refresh, whether articles load in advance, and when images and videos load to manage data use.</string>
+    <string name="settings_preload_articles">Load articles in advance</string>
+    <string name="settings_data_media_note">Loading articles and images in advance uses more data.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_new_story_alerts">New story alerts</string>
     <string name="settings_alert_interval">Alert at most</string>
@@ -253,40 +254,41 @@
     </plurals>
 
     <string name="settings_hide_read">Hide read articles</string>
-    <string name="feed_density_comfortable">Comfortable</string>
+    <string name="feed_density_comfortable">Standard</string>
     <string name="feed_density_compact">Compact</string>
     <string name="settings_library">Library</string>
-    <string name="settings_saved_articles">Saved Articles</string>
-    <string name="settings_read_history">Read History</string>
-    <string name="settings_source_status">Source status</string>
+    <string name="settings_saved_articles">Saved articles</string>
+    <string name="settings_read_history">Reading history</string>
+    <string name="settings_source_status">News sources</string>
+    <string name="settings_sources_included">Available now</string>
     <plurals name="settings_source_status_value">
-        <item quantity="one">%1$d source • bundle v%2$d</item>
-        <item quantity="other">%1$d sources • bundle v%2$d</item>
+        <item quantity="one">%1$d source</item>
+        <item quantity="other">%1$d sources</item>
     </plurals>
-    <string name="settings_check_source_updates">Check for source updates</string>
-    <string name="settings_reset_source_list">Reset source list</string>
-    <string name="settings_source_update_complete">Source list check complete</string>
-    <string name="settings_source_update_failed">Could not check source updates</string>
-    <string name="settings_source_reset_complete">Source list reset to the bundled version</string>
-    <string name="settings_source_reset_failed">Could not reset the source list</string>
-    <string name="settings_share_diagnostics">Share diagnostics</string>
+    <string name="settings_check_source_updates">Check for updates</string>
+    <string name="settings_reset_source_list">Restore default sources</string>
+    <string name="settings_source_update_complete">Sources updated</string>
+    <string name="settings_source_update_failed">Could not check for updates</string>
+    <string name="settings_source_reset_complete">Sources restored</string>
+    <string name="settings_source_reset_failed">Could not restore sources</string>
+    <string name="settings_share_diagnostics">Share a troubleshooting report</string>
     <string name="settings_share_diagnostics_title">Ceylon News diagnostics</string>
     <string name="settings_share_diagnostics_failed">Could not prepare or share diagnostics</string>
     <string name="settings_storage">Storage</string>
-    <string name="settings_cache_details">Cache details</string>
+    <string name="settings_cache_details">Temporary files</string>
     <string name="settings_calculating">Calculating\u2026</string>
     <string name="settings_not_available">Not available</string>
-    <string name="settings_storage_articles">Article bodies</string>
-    <string name="settings_storage_http">HTTP responses</string>
+    <string name="settings_storage_articles">Article text</string>
+    <string name="settings_storage_http">Downloaded pages</string>
     <string name="settings_storage_images">Loaded images</string>
     <string name="settings_storage_saved_images">Saved images</string>
-    <string name="settings_cache_note">Clearing removes temporary article bodies and caches. Saved articles and images stay.</string>
-    <string name="settings_clear_cache">Clear Cache</string>
+    <string name="settings_cache_note">Clearing removes temporary article text and downloaded pages. Saved articles and images stay.</string>
+    <string name="settings_clear_cache">Clear temporary files</string>
     <string name="settings_clear_cache_message">Clear all cached data? This may slow down the app initially.</string>
     <string name="settings_clear">Clear</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
-    <string name="settings_developed_by">Developed By</string>
+    <string name="settings_developed_by">Developer</string>
     <string name="settings_developed_by_value">Navinda Dissanayake</string>
     <string name="settings_web">Website</string>
     <string name="settings_mail">Email</string>

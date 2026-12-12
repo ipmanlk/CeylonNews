@@ -233,7 +233,7 @@ internal class ArchiveDiscovery(
                 title = post.title?.rendered?.let(::plainText)?.trim()?.ifBlank { null },
                 excerpt = post.excerpt?.rendered?.let(::plainText)?.trim()?.ifBlank { null },
                 contentHtml = null,
-                feedPublishedRaw = post.dateGmt?.takeIf(String::isNotBlank),
+                feedPublishedRaw = utcIso(post.dateGmt),
                 feedUpdatedRaw = null,
                 imageUrl = null,
                 feedPosition = 0
@@ -267,11 +267,22 @@ internal class ArchiveDiscovery(
                 title = post.title?.rendered?.let(::plainText)?.trim()?.ifBlank { null },
                 excerpt = post.excerpt?.rendered?.let(::plainText)?.trim()?.ifBlank { null },
                 contentHtml = null,
-                feedPublishedRaw = post.dateGmt?.takeIf(String::isNotBlank),
+                feedPublishedRaw = utcIso(post.dateGmt),
                 feedUpdatedRaw = null,
                 imageUrl = post.images?.thumbnail?.let { UrlRules.canonicalize(it, pageUrl) },
                 feedPosition = 0
             )
+        }
+    }
+
+    private fun utcIso(raw: String?): String? {
+        val value = raw?.trim()?.takeIf(String::isNotBlank) ?: return null
+        return if (value.endsWith("Z") ||
+            Regex("""[+-]\d{2}:?\d{2}$""").containsMatchIn(value)
+        ) {
+            value
+        } else {
+            "${value}Z"
         }
     }
 

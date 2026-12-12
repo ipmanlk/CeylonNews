@@ -3,7 +3,7 @@
     "id": "economynext",
     "name": "EconomyNext",
     "homepage": "https://economynext.com",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -14,7 +14,10 @@
             "max_items": 10,
             "head_items": 2,
             "refresh_minutes": 60,
-            "date_formats": [],
+            "date_formats": [
+                "h:mm a,EEEE MMMM d, yyyy",
+                "yyyy-MM-dd'T'h:mm aZ"
+            ],
             "date_style": "dmy",
             "zone_abbreviations": {},
             "discovery": {

@@ -40,7 +40,7 @@ fun CnSettingRow(
     label: String,
     modifier: Modifier = Modifier,
     icon: PhosphorIcon? = null,
-    iconTint: Color = LocalCnColors.current.accent,
+    iconTint: Color = LocalCnColors.current.textSecondary,
     value: String? = null,
     showCaret: Boolean = false,
     showDivider: Boolean = true,
@@ -127,17 +127,14 @@ fun CnSettingRow(
     }
 }
 
-/** The 36 dp accent-tinted box that holds a settings icon. */
+/** A bare icon in a fixed alignment column, so rows read as one list. */
 @Composable
 private fun SettingIcon(icon: PhosphorIcon, tint: Color) {
     Box(
-        modifier = Modifier
-            .size(36.dp)
-            .clip(CnShape.sm)
-            .background(LocalCnColors.current.accentLight),
+        modifier = Modifier.size(28.dp),
         contentAlignment = Alignment.Center
     ) {
-        CnIcon(icon = icon, contentDescription = null, size = 20.dp, tint = tint)
+        CnIcon(icon = icon, contentDescription = null, size = 22.dp, tint = tint)
     }
 }
 

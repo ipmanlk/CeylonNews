@@ -204,6 +204,7 @@ fun HomeScreen(
                     pillListState = pillListState,
                     hasLoaded = hasLoaded,
                     headerHeight = headerHeight,
+                    resume = visibleResume,
                     onOpenMenu = {
                         platform.haptics.tick()
                         actions.onOpenMenu(it)

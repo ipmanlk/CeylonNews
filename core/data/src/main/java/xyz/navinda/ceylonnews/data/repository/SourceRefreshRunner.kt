@@ -282,13 +282,11 @@ internal class SourceRefreshRunner @Inject constructor(
         val inputs = extracted.map { target ->
             ArticlePreparationInput(
                 target.page,
-                ArticleTimestampInput.fromPage(
+                pageTimestampInput(
+                    target.candidate,
+                    target.article,
                     target.page,
-                    Instant.ofEpochMilli(target.article.ingestedAt),
-                    language.timezone ?: source.timezone,
-                    target.candidate.feedPosition,
-                    target.candidate.feedPublishedRaw,
-                    target.candidate.feedUpdatedRaw
+                    language.timezone ?: source.timezone
                 ),
                 ingestor.feedFallbackPage(target.candidate)
             )

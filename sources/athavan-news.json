@@ -3,7 +3,7 @@
     "id": "athavan-news",
     "name": "Athavan News",
     "homepage": "https://www.athavannews.com",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -32,7 +32,7 @@
                 "content": {
                     "scope_selector": ".entry-content",
                     "title_selector": "h1.jeg_post_title",
-                    "prune_selector": ".jeg_share, .jeg_meta, .jeg_related, .comments, .advert, .advertisement, .newsletter",
+                    "prune_selector": ".jeg_share, .jeg_meta, .jeg_related, .jeg_post_tags, .jp-relatedposts, .comments, .advert, .advertisement, .newsletter",
                     "dismiss_selectors": [],
                     "body_dateline": false
                 }

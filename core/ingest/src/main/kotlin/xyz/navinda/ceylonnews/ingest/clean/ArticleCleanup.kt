@@ -54,13 +54,13 @@ object ArticleCleanup {
         Regex(
             "(?i)^(?:(?:click|tap)\\s+(?:here|to\\s+read(?:\\s+more)?)(?:\\s+to\\s+continue)?|for\\s+more\\s+click\\s+here|read\\s+(?:more|more\\s+here|full\\s+(?:story|article))|continue\\s+reading)[.!…]*$"
         )
-    private val datePrefix =
-        Regex("^[\\s,.\\-/()-]*(?:[0-9][0-9,]*[\\s,.\\-/()-]+)+[0-9]{1,2}:[0-9]{2}[\\s,.\\-/()-]*")
+    private val datePrefix = ArticleChrome.dateAtStart
     private val boilerplateTokens = listOf(
-        "advert", "banner", "breadcrumb", "comment", "cookie", "follow-us", "hit-count",
-        "more-link", "newsletter", "outbrain", "popular", "print", "read-more", "recommend",
-        "related", "share", "screen-reader", "social", "subscribe", "taboola", "trending",
-        "view-count", "whatsapp"
+        "advert", "also-read", "banner", "breadcrumb", "comment", "cookie", "follow-us",
+        "hit-count", "jp-relatedposts", "more-link", "most-read", "newsletter", "outbrain",
+        "popular", "post-tags", "post_tags", "print", "read-more", "recommend", "related",
+        "share", "screen-reader", "sidebar", "social", "subscribe", "taboola", "trending",
+        "view-count", "whatsapp", "widget"
     )
     private val safeList = Safelist.none()
         .addTags(

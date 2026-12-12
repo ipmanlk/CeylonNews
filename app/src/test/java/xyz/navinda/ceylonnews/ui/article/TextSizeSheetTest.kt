@@ -49,6 +49,6 @@ class TextSizeSheetTest {
         const val MEDIUM = "Medium"
         const val LARGE = "Large"
         const val EXTRA_LARGE = "Extra Large"
-        const val PREVIEW = "News headlines shape the day."
+        const val PREVIEW = "This is how articles will look."
     }
 }

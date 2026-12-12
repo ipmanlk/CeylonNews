@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.discovery
 
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
@@ -11,6 +12,8 @@ import xyz.navinda.ceylonnews.ingest.extraction.PageDateMetadata
 import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.http.RobotsEvaluator
 import xyz.navinda.ceylonnews.ingest.time.TimeContext
+import xyz.navinda.ceylonnews.ingest.time.TimeKind
+import xyz.navinda.ceylonnews.ingest.time.TimeSource
 import xyz.navinda.ceylonnews.ingest.time.TimestampParser
 
 /**
@@ -34,14 +37,32 @@ internal class PageMetadataEnricher(
             sourceZone = ZoneId.of(language.timezone ?: source.timezone),
             now = Instant.now(),
             extraFormats = language.dateFormats,
-            zoneAbbreviations = language.zoneAbbreviations
+            zoneAbbreviations = language.zoneAbbreviations,
+            locale = Locale.forLanguageTag(language.language)
         )
         val fetchImages = language.discovery.thumbnailPage
         val incomplete = candidates.filter { candidate ->
+            val hasParsableTime = listOf(
+                Triple(
+                    candidate.feedPublishedRaw,
+                    TimeSource.FeedPublished,
+                    TimeKind.Published
+                ),
+                Triple(
+                    candidate.listingPublishedRaw,
+                    TimeSource.ListingPublished,
+                    TimeKind.Published
+                ),
+                Triple(
+                    candidate.pagePublishedRaw,
+                    TimeSource.PageMeta,
+                    TimeKind.Published
+                )
+            ).any { (raw, source, kind) ->
+                raw != null && parser.parse(raw, context, source, kind) != null
+            }
             val needsTime = timeFallback &&
-                candidate.feedPublishedRaw == null &&
-                candidate.listingPublishedRaw == null &&
-                candidate.pagePublishedRaw == null &&
+                !hasParsableTime &&
                 parser.parseUrlDate(candidate.url, context) == null
             needsTime || (fetchImages && candidate.imageUrl.isNullOrBlank())
         }

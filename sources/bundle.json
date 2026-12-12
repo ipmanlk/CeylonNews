@@ -335,7 +335,7 @@
             "id": "athavan-news",
             "name": "Athavan News",
             "homepage": "https://www.athavannews.com",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -366,7 +366,7 @@
                         "content": {
                             "scope_selector": ".entry-content",
                             "title_selector": "h1.jeg_post_title",
-                            "prune_selector": ".jeg_share, .jeg_meta, .jeg_related, .comments, .advert, .advertisement, .newsletter",
+                            "prune_selector": ".jeg_share, .jeg_meta, .jeg_related, .jeg_post_tags, .jp-relatedposts, .comments, .advert, .advertisement, .newsletter",
                             "dismiss_selectors": [],
                             "body_dateline": false
                         }
@@ -1164,7 +1164,7 @@
         {
             "id": "derana",
             "name": "Derana",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -1197,7 +1197,7 @@
                         "allow_scripts": [],
                         "allow_xhr": [],
                         "content": {
-                            "scope_selector": "article .ck-content",
+                            "scope_selector": "article .prose, article .ck-content",
                             "dismiss_selectors": [],
                             "body_dateline": false
                         }
@@ -1305,7 +1305,7 @@
                         "allow_scripts": [],
                         "allow_xhr": [],
                         "content": {
-                            "scope_selector": "article .ck-content",
+                            "scope_selector": "article .prose, article .ck-content",
                             "dismiss_selectors": [],
                             "body_dateline": false
                         }
@@ -1507,7 +1507,7 @@
             "id": "economynext",
             "name": "EconomyNext",
             "homepage": "https://economynext.com",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -1519,7 +1519,10 @@
                     "head_items": 2,
                     "refresh_minutes": 60,
                     "site_host": "economynext.com",
-                    "date_formats": [],
+                    "date_formats": [
+                        "h:mm a,EEEE MMMM d, yyyy",
+                        "yyyy-MM-dd'T'h:mm aZ"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -3128,7 +3131,7 @@
             "id": "newsfirst",
             "name": "Newsfirst",
             "homepage": "https://www.newsfirst.lk",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -3139,7 +3142,9 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "d-M-yyyy | h:mm a"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -3168,7 +3173,8 @@
                         "item": {
                             "title_selector": "h1",
                             "excerpt_selector": ".top_stories_details",
-                            "image_selector": "img"
+                            "image_selector": "img",
+                            "timestamp_selector": ".time_date"
                         },
                         "thumbnail_page": false
                     },
@@ -3213,7 +3219,9 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "d-M-yyyy | h:mm a"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -3242,7 +3250,8 @@
                         "item": {
                             "title_selector": "h1",
                             "excerpt_selector": ".top_stories_details",
-                            "image_selector": "img"
+                            "image_selector": "img",
+                            "timestamp_selector": ".time_date"
                         },
                         "thumbnail_page": false
                     },
@@ -3287,7 +3296,9 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
-                    "date_formats": [],
+                    "date_formats": [
+                        "d-M-yyyy | h:mm a"
+                    ],
                     "date_style": "dmy",
                     "zone_abbreviations": {},
                     "discovery": {
@@ -3316,7 +3327,8 @@
                         "item": {
                             "title_selector": "h1",
                             "excerpt_selector": ".top_stories_details",
-                            "image_selector": "img"
+                            "image_selector": "img",
+                            "timestamp_selector": ".time_date"
                         },
                         "thumbnail_page": false
                     },

@@ -6,12 +6,13 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
+import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
 import xyz.navinda.ceylonnews.ingest.policy.AdHostList
 
 /** Converts sanitized article markup into the reader's established block schema. */
 object ArticleBlockConverter {
     /** Bump when stored body, title or cleanup output changes; older rows re-extract. */
-    const val VERSION = 3
+    const val VERSION = 5
     const val MAX_BLOCKS = 20_000
     const val MAX_DEPTH = 32
     const val MAX_SPANS_PER_BLOCK = 2_000
@@ -266,21 +267,27 @@ object ArticleBlockConverter {
 
         private fun image(element: Element, inheritedHref: String?): ArticleContentBlock? {
             val url = UrlRules.canonicalize(element.attr("src"), baseUrl) ?: return null
-            val host = URI(url).host?.lowercase() ?: return null
-            var parent = host
-            while (true) {
-                if (parent in blockedImageHosts) return null
-                val dot = parent.indexOf('.')
-                if (dot < 0) break
-                parent = parent.substring(dot + 1)
+            val width = element.attr("width").toIntOrNull()?.takeIf { it > 0 }
+            val height = element.attr("height").toIntOrNull()?.takeIf { it > 0 }
+            val identity = listOf("class", "id", "alt").joinToString(" ") { element.attr(it) }
+            if (
+                ImageExtractor.isRejectedImage(
+                    url,
+                    identity,
+                    width,
+                    height,
+                    blockedImageHosts
+                )
+            ) {
+                return null
             }
             val anchor = element.closest("a")
             val href = linkFor(anchor, inheritedHref)
             return ArticleContentBlock.Image(
                 url = url,
                 alt = element.attr("alt"),
-                width = element.attr("width").toIntOrNull()?.takeIf { it > 0 },
-                height = element.attr("height").toIntOrNull()?.takeIf { it > 0 },
+                width = width,
+                height = height,
                 caption = null,
                 href = href
             )

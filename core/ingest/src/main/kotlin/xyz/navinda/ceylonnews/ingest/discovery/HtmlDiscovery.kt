@@ -189,7 +189,7 @@ object HtmlDiscovery {
     private const val MAX_DATE_CLIMB = 5
     private val PAGE_TAGS = setOf("body", "html")
     private val DATE_TEXT = Regex(
-        """^(?:\d{1,2}\s+[a-z]{3,9}\s+\d{4}|[a-z]{3,9}\s+\d{1,2},?\s+\d{4}|""" +
+        """^(?:\d{1,2}\s+\p{L}{3,20}\.?\s+\d{4}|\p{L}{3,20}\.?\s+\d{1,2},?\s+\d{4}|""" +
             """\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:second|sec|minute|min|hour|hr|day|week|""" +
             """month|year)s?\s+ago|\d{1,2}\s+(?:පැය|මිනිත්තු|තත්පර|දින|සති|මාස|වසර)\s+""" +
             """කට\s+පෙර|\d{1,2}\s+(?:நிமிட|மணி|நாட்கள்|வாரங்கள்|மாதங்கள்|ஆண்டுகள்).*""" +

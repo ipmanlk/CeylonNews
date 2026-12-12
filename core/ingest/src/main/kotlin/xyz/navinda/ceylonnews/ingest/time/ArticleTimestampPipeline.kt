@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.time
 
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
@@ -68,7 +69,8 @@ object ArticleTimestampPipeline {
             sourceZone = zone,
             now = now,
             extraFormats = sourceLanguage.dateFormats,
-            zoneAbbreviations = sourceLanguage.zoneAbbreviations
+            zoneAbbreviations = sourceLanguage.zoneAbbreviations,
+            locale = Locale.forLanguageTag(sourceLanguage.language)
         )
         val candidates = inputs.map { input -> parseCandidates(input, sourceLanguage, context) }
         val penalized = TimeResolver.penalizeFeedBatch(candidates.flatten())

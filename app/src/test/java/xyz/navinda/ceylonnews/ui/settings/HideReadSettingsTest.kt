@@ -93,7 +93,7 @@ class HideReadSettingsTest {
 
         composeRule.onNodeWithText("Wi-Fi only").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Tap to load").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Preload articles").performScrollTo().assertIsOff()
+        composeRule.onNodeWithText("Load articles in advance").performScrollTo().assertIsOff()
         composeRule.onNodeWithText("New story alerts").performScrollTo().assertIsOn()
         composeRule.onNodeWithText("2 hours").performScrollTo().assertIsDisplayed()
     }
@@ -114,7 +114,7 @@ class HideReadSettingsTest {
             }
         }
 
-        composeRule.onNodeWithText("Share diagnostics")
+        composeRule.onNodeWithText("Share a troubleshooting report")
             .performSemanticsAction(SemanticsActions.OnClick) { click -> click() }
 
         composeRule.runOnIdle { assertTrue(shared) }

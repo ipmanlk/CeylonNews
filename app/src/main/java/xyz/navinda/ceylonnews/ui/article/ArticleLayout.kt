@@ -208,7 +208,7 @@ private fun ArticleMetaRow(
         )
         if (readMinutes != null) {
             CnIcon(
-                icon = PhosphorIcons.clockCounterClockwise,
+                icon = PhosphorIcons.bookOpen,
                 contentDescription = null,
                 size = 20.dp,
                 tint = palette.textSecondary

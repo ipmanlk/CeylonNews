@@ -112,7 +112,7 @@ class ArchiveDiscoveryTest {
             assertEquals(1, page.candidates.size)
             assertEquals("Hello & bye", page.candidates.single().title)
             assertEquals("Summary text", page.candidates.single().excerpt)
-            assertEquals("2026-12-01T10:00:00", page.nextToken)
+            assertEquals("2026-12-01T10:00:00Z", page.nextToken)
             val url = server.takeRequest().url.toString()
             assertTrue(url, url.contains("before=2026-12-05T00%3A00%3A01Z"))
             assertTrue(url, url.contains("per_page=50"))

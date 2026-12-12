@@ -73,7 +73,9 @@ object TimeResolver {
      */
     fun penalizeFeedBatch(candidates: List<ParsedTime>): List<ParsedTime> {
         val feedDates = candidates.filter {
-            it.source == TimeSource.FeedPublished && it.kind == TimeKind.Published
+            it.source == TimeSource.FeedPublished &&
+                it.kind == TimeKind.Published &&
+                it.precision != TimePrecision.Day
         }
         if (feedDates.size < 3) return candidates
         if (feedDates.map { it.instant }.distinct().size != 1) return candidates

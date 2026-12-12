@@ -385,6 +385,68 @@ class ArticleCleanupTest {
     }
 
     @Test
+    fun `clean html removes a title and publication line that share one block`() {
+        val html = """
+            <div id="content-body">
+              <p><strong>Local News</strong> Published December 12, 2026 4:15pm</p>
+              <p>Useful reporting with enough detail for readers.</p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Local News", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertFalse(cleaned.contains("Published"))
+        assertFalse(cleaned.contains("Local News"))
+    }
+
+    @Test
+    fun `clean html removes a localized dateline glued to the first paragraph`() {
+        val html = """
+            <div id="content-body">
+              <p>2026 දෙසැම්බර් 12 | ප.ව. 07:21 මාතර සමූපකාර මූල්‍ය වංචාව සම්බන්ධයෙන්
+                තවත් පුද්ගලයින් කිහිප දෙනෙකු අත්අඩංගුවට ගෙන ඇත.</p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("මාතර සමූපකාර"))
+        assertFalse(cleaned.contains("2026 දෙසැම්බර්"))
+        assertFalse(cleaned.contains("ප.ව."))
+    }
+
+    @Test
+    fun `clean html removes a leading relative timestamp`() {
+        val html = """
+            <div id="content-body">
+              <p>3 hours ago</p>
+              <p>Useful reporting with enough detail for readers.</p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertFalse(cleaned.contains("3 hours ago"))
+    }
+
+    @Test
+    fun `clean html removes a labelled trailing tag block with one link`() {
+        val html = """
+            <div id="content-body">
+              <p>Useful reporting with enough detail for readers.</p>
+              <p><a href="https://news.example/tag">Tags: Anton Plendon removed from the position!</a></p>
+            </div>
+        """.trimIndent()
+
+        val cleaned = ArticleCleanup.cleanHtml(html, "Headline", "https://news.example/story")
+
+        assertTrue(cleaned.contains("Useful reporting"))
+        assertFalse(cleaned.contains("Tags:"))
+    }
+
+    @Test
     fun `clean html keeps useful byline independent prose and is idempotent`() {
         val html = """
             <p><img src="https://news.example/lead.jpg"></p>

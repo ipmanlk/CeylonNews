@@ -26,6 +26,69 @@ object PhosphorIcons {
     /** An arrow leaving a square, used for "open original". */
     val arrowSquareOut = PhosphorIcon(R.drawable.ic_ph_arrow_square_out_regular)
 
+    /** A single circular update arrow, used for the news refresh cadence. */
+    val arrowClockwise = PhosphorIcon(R.drawable.ic_ph_arrow_clockwise_regular)
+
+    /** Two circular update arrows, used for checking source updates. */
+    val arrowsClockwise = PhosphorIcon(R.drawable.ic_ph_arrows_clockwise_regular)
+
+    /** A counter-clockwise arrow, used to restore defaults. */
+    val arrowCounterClockwise = PhosphorIcon(R.drawable.ic_ph_arrow_counter_clockwise_regular)
+
+    /** A bell, used for story alerts and their frequency. */
+    val bell = PhosphorIcon(R.drawable.ic_ph_bell_regular)
+
+    /** An open book, used for reading duration and history. */
+    val bookOpen = PhosphorIcon(R.drawable.ic_ph_book_open_regular)
+
+    /** A broadcast mark, used for the news source inventory. */
+    val broadcast = PhosphorIcon(R.drawable.ic_ph_broadcast_regular)
+
+    /** A half-shaded circle, used for the theme choice. */
+    val circleHalfTilt = PhosphorIcon(R.drawable.ic_ph_circle_half_tilt_regular)
+
+    /** Stacked storage, used for temporary files. */
+    val database = PhosphorIcon(R.drawable.ic_ph_database_regular)
+
+    /** An envelope, used for contact mail. */
+    val envelopeSimple = PhosphorIcon(R.drawable.ic_ph_envelope_simple_regular)
+
+    /** A crossed-out eye, used to hide read articles. */
+    val eyeSlash = PhosphorIcon(R.drawable.ic_ph_eye_slash_regular)
+
+    /** A folded document, used for licences and legal copy. */
+    val fileText = PhosphorIcon(R.drawable.ic_ph_file_text_regular)
+
+    /** A six-tooth gear, used for the Settings destination. */
+    val gearSix = PhosphorIcon(
+        R.drawable.ic_ph_gear_six_regular,
+        R.drawable.ic_ph_gear_six_fill
+    )
+
+    /** A globe, used for language and web links. */
+    val globe = PhosphorIcon(R.drawable.ic_ph_globe_regular)
+
+    /** A landscape, used for image loading. */
+    val image = PhosphorIcon(R.drawable.ic_ph_image_regular)
+
+    /** A folded newspaper with both outline and solid variants. */
+    val newspaper = PhosphorIcon(
+        R.drawable.ic_ph_newspaper_regular,
+        R.drawable.ic_ph_newspaper_fill
+    )
+
+    /** A paper plane, used to share a troubleshooting report. */
+    val paperPlaneTilt = PhosphorIcon(R.drawable.ic_ph_paper_plane_tilt_regular)
+
+    /** Unequal text rows, used for the news layout choice. */
+    val rows = PhosphorIcon(R.drawable.ic_ph_rows_regular)
+
+    /** A video camera, used for video loading. */
+    val videoCamera = PhosphorIcon(R.drawable.ic_ph_video_camera_regular)
+
+    /** Ascending signal bars, used for mobile data. */
+    val wifiHigh = PhosphorIcon(R.drawable.ic_ph_wifi_high_regular)
+
     /** A solid bookmark, used when an article is saved. */
     val bookmark = PhosphorIcon(R.drawable.ic_ph_bookmark_fill)
 
@@ -35,8 +98,8 @@ object PhosphorIcons {
         R.drawable.ic_ph_bookmark_simple_fill
     )
 
-    /** A solid broom, used for clearing cached data. */
-    val broom = PhosphorIcon(R.drawable.ic_ph_broom_fill)
+    /** A broom, used for clearing cached data. */
+    val broom = PhosphorIcon(R.drawable.ic_ph_broom_regular)
 
     /** A circled check mark, used as the read indicator on feed cards. */
     val checkCircle = PhosphorIcon(R.drawable.ic_ph_check_circle_regular)
@@ -86,9 +149,6 @@ object PhosphorIcons {
     /** A solid moon, used for dark mode. */
     val moon = PhosphorIcon(R.drawable.ic_ph_moon_fill)
 
-    /** A solid newspaper, used for feeds. */
-    val newspaper = PhosphorIcon(R.drawable.ic_ph_newspaper_fill)
-
     /** A solid clipping of a newspaper, used on the language screen. */
     val newspaperClipping = PhosphorIcon(R.drawable.ic_ph_newspaper_clipping_fill)
 
@@ -98,8 +158,8 @@ object PhosphorIcons {
         R.drawable.ic_ph_text_aa_fill
     )
 
-    /** A solid text size mark, used for the largest text setting. */
-    val textT = PhosphorIcon(R.drawable.ic_ph_text_t_fill)
+    /** A text mark, used for the script font choice. */
+    val textT = PhosphorIcon(R.drawable.ic_ph_text_t_regular)
 
     /** A solid translate mark, used for the language setting. */
     val translate = PhosphorIcon(R.drawable.ic_ph_translate_fill)

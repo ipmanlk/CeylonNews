@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.time
 
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -45,9 +46,14 @@ class TimestampParserTest {
             Triple("2026-12-04T05:24:06+0530", "2026-12-03T23:54:06Z", TimePrecision.Instant),
             Triple("2026-12-03T20:11:57.045Z", "2026-12-03T20:11:57.045Z", TimePrecision.Instant),
             Triple(
+                "2026-12-03T10:15:00+00:00Z",
+                "2026-12-03T10:15:00Z",
+                TimePrecision.Instant
+            ),
+            Triple(
                 "2026-12-03T00:00:00+00:00Z",
                 "2026-12-03T00:00:00Z",
-                TimePrecision.Instant
+                TimePrecision.Day
             ),
             Triple(
                 "2026-12-03T20:11:57.123456Z",
@@ -64,6 +70,58 @@ class TimestampParserTest {
             assertEquals(raw, Instant.parse(expected), parsed?.instant)
             assertEquals(raw, precision, parsed?.precision)
         }
+    }
+
+    @Test
+    fun `a trailing region zone resolves in that zone`() {
+        val parsed = parser.parse(
+            "2026-12-02 03:31:14Asia/Colombo",
+            context(),
+            TimeSource.PageUpdated,
+            TimeKind.Updated
+        )
+
+        assertNotNull(parsed)
+        assertEquals(Instant.parse("2026-12-01T22:01:14Z"), parsed?.instant)
+        assertEquals(TimePrecision.Instant, parsed?.precision)
+        assertEquals(ZoneId.of("Asia/Colombo"), parsed?.zone)
+    }
+
+    @Test
+    fun `source date formats accept lowercase periods and named zones`() {
+        val formats = listOf(
+            "h:mm a,EEEE MMMM d, yyyy",
+            "yyyy-MM-dd'T'h:mm aZ"
+        )
+        val published = parser.parse(
+            "5:34 pm,Saturday November 28, 2026",
+            context(extraFormats = formats),
+            TimeSource.PageMeta,
+            TimeKind.Published
+        )
+        val updated = parser.parse(
+            "2026-12-03T5:34 pm+00:00",
+            context(extraFormats = formats),
+            TimeSource.PageUpdated,
+            TimeKind.Updated
+        )
+
+        assertEquals(Instant.parse("2026-11-28T12:04:00Z"), published?.instant)
+        assertEquals(Instant.parse("2026-12-03T17:34:00Z"), updated?.instant)
+    }
+
+    @Test
+    fun `localized month names follow the source language`() {
+        val parsed = parser.parse(
+            "3 දෙසැම්බර් 2026",
+            context(extraFormats = listOf("d MMMM yyyy"), locale = Locale.forLanguageTag("si")),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+
+        assertNotNull(parsed)
+        assertEquals(Instant.parse("2026-12-02T18:30:00Z"), parsed?.instant)
+        assertEquals(TimePrecision.Day, parsed?.precision)
     }
 
     @Test
@@ -524,11 +582,13 @@ class TimestampParserTest {
 
     private fun context(
         extraFormats: List<String> = emptyList(),
-        zoneAbbreviations: Map<String, String> = emptyMap()
+        zoneAbbreviations: Map<String, String> = emptyMap(),
+        locale: Locale = Locale.ENGLISH
     ): TimeContext = TimeContext(
         sourceZone = colombo,
         now = now,
         extraFormats = extraFormats,
-        zoneAbbreviations = zoneAbbreviations
+        zoneAbbreviations = zoneAbbreviations,
+        locale = locale
     )
 }

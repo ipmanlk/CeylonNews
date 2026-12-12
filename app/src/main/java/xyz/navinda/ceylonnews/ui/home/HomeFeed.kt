@@ -15,6 +15,7 @@ import androidx.paging.compose.LazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
@@ -40,6 +41,7 @@ internal fun HomeContent(
     pillListState: LazyListState,
     hasLoaded: Boolean,
     headerHeight: Int,
+    resume: ResumeEntry? = null,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val refresh = items.loadState.refresh
@@ -64,6 +66,7 @@ internal fun HomeContent(
             listState = listState,
             pillListState = pillListState,
             headerHeight = headerHeight,
+            resume = resume,
             onOpenMenu = onOpenMenu
         )
     }
@@ -79,6 +82,7 @@ private fun HomeList(
     listState: LazyListState,
     pillListState: LazyListState,
     headerHeight: Int,
+    resume: ResumeEntry?,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val insets = LocalCnInsets.current
@@ -125,7 +129,8 @@ private fun HomeList(
                         sourceClickLabel = sourceClickLabel,
                         onOpenArticle = actions.onOpenArticle,
                         onOpenMenu = onOpenMenu,
-                        onOpenSource = actions.onOpenSource
+                        onOpenSource = actions.onOpenSource,
+                        resume = resume
                     )
                 }
 

@@ -300,6 +300,7 @@ object ArticlePipeline {
             return "short_text"
         }
         if (Text.linkDensity(bodyHtml) > densityLimit) return "link_density"
+        if (extractor != "selector" && chromeMarkerCount(bodyText) >= 2) return "chrome_body"
         if (
             !Text.hasSentenceTerminator(bodyText) &&
             imageCount < MIN_DOCUMENT_GALLERY_IMAGES
@@ -307,6 +308,11 @@ object ArticlePipeline {
             return "no_sentence"
         }
         return null
+    }
+
+    private fun chromeMarkerCount(text: String): Int {
+        val lower = text.lowercase()
+        return CHROME_MARKERS.count(lower::contains)
     }
 
     private fun removeLeadingTitle(text: String, title: String): String {
@@ -344,4 +350,16 @@ object ArticlePipeline {
 
     /** A publisher-scoped body may be a legitimate short news brief. */
     private const val SCOPED_MIN_TEXT_LENGTH = 60
+
+    private val CHROME_MARKERS = listOf(
+        "you may also like",
+        "related stories",
+        "related articles",
+        "most read",
+        "recommended for you",
+        "share this article",
+        "subscribe to our newsletter",
+        "download our app",
+        "follow us on"
+    )
 }

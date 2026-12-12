@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.ingest.extraction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
@@ -51,6 +52,25 @@ class ArticleExtractorTest {
         assertFalse(article.bodyHtml.contains("Share this story"))
         assertFalse(article.bodyHtml.contains("lead.jpg"))
         assertTrue(article.bodyHtml.contains("complete news sentence"))
+    }
+
+    @Test
+    fun `a blank configured scope fails instead of storing the page shell`() {
+        val html = """
+            <html><body>
+              <article><h1>Template change</h1>
+                <div class="article-body"></div>
+                <p>${"A substantial sentence for the reader. ".repeat(12)}</p>
+              </article>
+            </body></html>
+        """.trimIndent()
+        val config = ExtractionConfig(
+            content = ContentConfig(scopeSelector = ".article-body")
+        )
+
+        assertThrows(ArticleExtractionException::class.java) {
+            ArticleExtractor.extract(html, url, config)
+        }
     }
 
     @Test

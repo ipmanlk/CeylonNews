@@ -125,7 +125,11 @@ interface ArticleDao {
           sort_at = :sortAt,
           row_updated_at = :now
         WHERE id = :articleId
-          AND (published_at IS NULL OR time_status IN ('missing', 'low', 'dateonly'))
+          AND (
+              published_at IS NULL
+              OR time_status IN ('missing', 'lowconfidence')
+              OR (time_status = 'dateonly' AND :precision != 'day')
+          )
         """
     )
     suspend fun fillMissingTime(

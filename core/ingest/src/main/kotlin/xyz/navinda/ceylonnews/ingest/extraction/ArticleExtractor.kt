@@ -147,7 +147,13 @@ object ArticleExtractor {
         val selector = contentConfig.scopeSelector
         if (selector != null) {
             val scope = document.selectFirst(selector)
-            if (scope != null && scope.text().isNotBlank()) {
+            if (scope != null) {
+                // A matched but empty scope means the template changed or the
+                // body renders later. Falling through to Readability would
+                // store the page shell, so fail and let the feed fallback win.
+                if (scope.text().isBlank()) {
+                    throw ArticleExtractionException("scope_empty")
+                }
                 val fragment = scope.clone()
                 prune(fragment, contentConfig.pruneSelector)
                 return Triple(fragment, "selector", null)
@@ -207,7 +213,8 @@ object ArticleExtractor {
         if (!jsonDate.isNullOrBlank()) return DateMetadata(jsonDate, TimeSource.PageJsonLd)
         val selectors = if (kind == "published") {
             "meta[property=article:published_time], meta[name=datePublished], " +
-                "meta[name=pubdate], meta[name=publication_date], time[pubdate], time[datetime]"
+                "meta[name=pubdate], meta[name=publication_date], time[pubdate], " +
+                "time[itemprop=datePublished][datetime]"
         } else {
             "meta[property=article:modified_time], meta[name=dateModified], " +
                 "meta[name=last-modified], time[itemprop=dateModified][datetime]"
@@ -241,8 +248,30 @@ object ArticleExtractor {
     private fun jsonLdValues(document: Document, key: String): List<String> =
         document.select("script[type=application/ld+json]").flatMap { script ->
             val value = runCatching { json.parseToJsonElement(script.data()) }.getOrNull()
-            value?.let { valuesFor(it, key) }.orEmpty()
+            if (value == null) {
+                emptyList()
+            } else {
+                articleValues(value, key).ifEmpty { valuesFor(value, key) }
+            }
         }
+
+    /** Reads dates from the article object, not from related-story JSON-LD. */
+    private fun articleValues(value: JsonElement, key: String): List<String> = when (value) {
+        is JsonArray -> value.flatMap { articleValues(it, key) }
+
+        is JsonObject -> {
+            val types = value["@type"]?.let(::primitiveValues).orEmpty()
+            if (types.any { it.contains("Article", ignoreCase = true) }) {
+                value[key]?.let(::primitiveValues)
+                    ?: value["@graph"]?.let { articleValues(it, key) }
+                    ?: emptyList()
+            } else {
+                value["@graph"]?.let { articleValues(it, key) }.orEmpty()
+            }
+        }
+
+        else -> emptyList()
+    }
 
     private fun valuesFor(value: JsonElement, key: String): List<String> = when (value) {
         is JsonArray -> value.flatMap { valuesFor(it, key) }

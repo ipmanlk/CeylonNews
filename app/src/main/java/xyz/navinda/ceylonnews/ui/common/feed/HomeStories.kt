@@ -16,10 +16,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnText
@@ -49,11 +53,14 @@ internal fun HomeTopStories(
     onOpenArticle: (String) -> Unit,
     onOpenMenu: (FeedItem) -> Unit,
     onOpenSource: (String, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    resume: ResumeEntry? = null
 ) {
     if (items.isEmpty()) return
     val lead = items.first()
     val secondary = items.drop(1).take(3)
+    val resumePercent = resume?.let { ((it.scroll * 100).toInt()).coerceIn(1, 99) }
+    val resumeId = resume?.article?.id
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
@@ -78,6 +85,7 @@ internal fun HomeTopStories(
                     onOpen = { onOpenArticle(lead.article.id) },
                     onLongPress = { onOpenMenu(lead) },
                     onOpenSource = onOpenSource,
+                    resumePercent = resumePercent.takeIf { resumeId == lead.article.id },
                     modifier = Modifier.width(leadWidth)
                 )
                 Column(modifier = Modifier.width(secondaryWidth)) {
@@ -99,7 +107,8 @@ internal fun HomeTopStories(
                             showImage = false,
                             onOpen = { onOpenArticle(item.article.id) },
                             onLongPress = { onOpenMenu(item) },
-                            onOpenSource = onOpenSource
+                            onOpenSource = onOpenSource,
+                            resumePercent = resumePercent.takeIf { resumeId == item.article.id }
                         )
                     }
                 }
@@ -114,7 +123,8 @@ internal fun HomeTopStories(
                     sourceClickLabel = sourceClickLabel,
                     onOpen = { onOpenArticle(lead.article.id) },
                     onLongPress = { onOpenMenu(lead) },
-                    onOpenSource = onOpenSource
+                    onOpenSource = onOpenSource,
+                    resumePercent = resumePercent.takeIf { resumeId == lead.article.id }
                 )
                 if (secondary.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
@@ -136,7 +146,8 @@ internal fun HomeTopStories(
                             showImage = true,
                             onOpen = { onOpenArticle(item.article.id) },
                             onLongPress = { onOpenMenu(item) },
-                            onOpenSource = onOpenSource
+                            onOpenSource = onOpenSource,
+                            resumePercent = resumePercent.takeIf { resumeId == item.article.id }
                         )
                     }
                 }
@@ -155,6 +166,7 @@ private fun LeadStory(
     onOpen: () -> Unit,
     onLongPress: () -> Unit,
     onOpenSource: (String, String) -> Unit,
+    resumePercent: Int?,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalCnColors.current
@@ -187,11 +199,7 @@ private fun LeadStory(
         CnText(
             text = article.title,
             style = CnType.leadTitle.withContentFont(content),
-            color = if (item.isRead) {
-                palette.textMain.copy(alpha = 0.86f)
-            } else {
-                palette.textMain
-            },
+            color = palette.textMain,
             maxLines = 4,
             overflow = TextOverflow.Ellipsis
         )
@@ -201,7 +209,8 @@ private fun LeadStory(
             now = now,
             readLabel = readLabel,
             sourceClickLabel = sourceClickLabel,
-            onOpenSource = onOpenSource
+            onOpenSource = onOpenSource,
+            resumePercent = resumePercent
         )
     }
 }
@@ -217,6 +226,7 @@ private fun SecondaryStory(
     onOpen: () -> Unit,
     onLongPress: () -> Unit,
     onOpenSource: (String, String) -> Unit,
+    resumePercent: Int?,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalCnColors.current
@@ -249,7 +259,8 @@ private fun SecondaryStory(
                 now = now,
                 readLabel = readLabel,
                 sourceClickLabel = sourceClickLabel,
-                onOpenSource = onOpenSource
+                onOpenSource = onOpenSource,
+                resumePercent = resumePercent
             )
         }
         if (showImage && !article.imageUrl.isNullOrBlank()) {
@@ -275,49 +286,59 @@ internal fun HomeByline(
     readLabel: String,
     sourceClickLabel: String,
     onOpenSource: ((String, String) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    resumePercent: Int? = null
 ) {
     val palette = LocalCnColors.current
     val article = item.article
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        CnText(
-            text = article.sourceName,
-            style = CnType.sourceLabel,
-            color = palette.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = if (onOpenSource != null) {
-                Modifier.cnClickable(
-                    onClick = { onOpenSource(article.sourceId, article.sourceName) },
-                    role = Role.Button,
-                    onClickLabel = sourceClickLabel,
-                    pressedScale = 1f
+    Column(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            CnText(
+                text = article.sourceName,
+                style = CnType.sourceLabel,
+                color = palette.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (onOpenSource != null) {
+                    Modifier.cnClickable(
+                        onClick = { onOpenSource(article.sourceId, article.sourceName) },
+                        role = Role.Button,
+                        onClickLabel = sourceClickLabel,
+                        pressedScale = 1f
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            CnText(
+                text = "•",
+                style = CnType.textSm,
+                color = palette.textMuted
+            )
+            CnText(
+                text = articleTimeLabel(article.timeDisplay(), now),
+                style = CnType.textSm,
+                color = palette.textMuted,
+                maxLines = 1
+            )
+            if (item.isRead && resumePercent == null) {
+                CnIcon(
+                    icon = PhosphorIcons.checkCircle,
+                    contentDescription = readLabel,
+                    size = 14.dp,
+                    tint = palette.textSecondary
                 )
-            } else {
-                Modifier
             }
-        )
-        CnText(
-            text = "•",
-            style = CnType.textSm,
-            color = palette.textMuted
-        )
-        CnText(
-            text = articleTimeLabel(article.timeDisplay(), now),
-            style = CnType.textSm,
-            color = palette.textMuted,
-            maxLines = 1
-        )
-        if (item.isRead) {
-            CnIcon(
-                icon = PhosphorIcons.checkCircle,
-                contentDescription = readLabel,
-                size = 14.dp,
-                tint = palette.textSecondary
+        }
+        if (resumePercent != null) {
+            Spacer(modifier = Modifier.height(2.dp))
+            CnText(
+                text = stringResource(R.string.home_resume_percent, resumePercent),
+                style = CnType.textSm.copy(fontWeight = FontWeight.Medium),
+                color = palette.accent
             )
         }
     }
@@ -337,5 +358,16 @@ internal fun HomeSectionHeading(text: String, modifier: Modifier = Modifier) {
             top = 24.dp,
             bottom = 8.dp
         )
+    )
+}
+
+/** A hairline between the front-page bands, aligned to the content gutters. */
+@Composable
+internal fun HomeRule(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(LocalCnColors.current.border)
     )
 }

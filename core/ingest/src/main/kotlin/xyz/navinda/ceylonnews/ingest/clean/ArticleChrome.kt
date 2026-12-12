@@ -20,6 +20,27 @@ internal object ArticleChrome {
             "ඔක්තෝබර්|නොවැම්බර්|දෙසැම්බර්|" +
             "ஜனவரி|பிப்ரவரி|மார்ச்|ஏப்ரல்|மே|ஜூன்|ஜூலை|ஆகஸ்ட்|செப்டம்பர்|அக்டோபர்|" +
             "நவம்பர்|டிசம்பர்)"
+    private val leadingDate = Regex(
+        "(?i)^(?:$monthName\\s+\\d{1,2},?\\s+\\d{2,4}|" +
+            "\\d{1,2}\\s+$monthName,?\\s+\\d{2,4}|" +
+            "\\d{4}\\s+$monthName\\s+\\d{1,2}|" +
+            "\\d{1,4}[-/.]\\d{1,2}[-/.]\\d{1,4}|" +
+            "\\d{1,2}\\s+\\d{1,2}\\s+\\d{4})" +
+            "(?:\\s*[|,–—-]?\\s*(?:ප\\.ව\\.|පෙ\\.ව\\.|பி\\.ப\\.|மு\\.ப\\.)?\\s*" +
+            "\\d{1,2}:\\d{2}(?:\\s*[ap]\\.?m\\.?)?)?"
+    )
+
+    /** A date, with optional clock, that opens a line or a chrome prefix. */
+    internal val dateAtStart = Regex(
+        "^[\\s,.\\-/()|]*" + leadingDate.pattern.removePrefix("(?i)^") +
+            "[\\s,.\\-/()|:]*",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val trailingTags = Regex(
+        "(?i)^(?:tags?|tagged|labels?|categories|topics)\\s*[:•·|–—-]"
+    )
+    private const val META_SEPARATORS = " |•·-–—:,"
     private val dateOnlyLine = Regex(
         "(?i)^(?:" +
             "$monthName\\s+\\d{1,2},?\\s+\\d{2,4}|" +
@@ -28,6 +49,15 @@ internal object ArticleChrome {
             "\\d{1,4}[-/.]\\d{1,2}[-/.]\\d{1,4}|" +
             "\\d{1,2}\\s+\\d{1,2}\\s+\\d{4}" +
             ")(?:\\s*,?\\s*\\d{1,2}:\\d{2}(?:\\s*[ap]m)?)?$"
+    )
+    private val relativeLine = Regex(
+        "(?i)^(?:" +
+            "just\\s+now|(?:an?|\\d+)\\s+(?:second|sec|minute|min|hour|hr|day|week|" +
+            "month|year)s?\\s+ago|" +
+            "\\d+\\s+(?:තත්පර|මිනිත්තු|පැය|දින|සති|මාස|වසර)\\s+කට\\s+පෙර|" +
+            "\\d+\\s+(?:நிமிடங்கள்|மணி\\s*நேரம்|நாட்கள்|வாரங்கள்|மாதங்கள்|ஆண்டுகள்)" +
+            "\\s+முன்" +
+            ")$"
     )
     private val promoLine = Regex(
         "(?i)\\b(?:newsletter|subscribe|sign\\s+up|follow\\s+us|download\\s+(?:our|the)\\s+app|" +
@@ -73,6 +103,7 @@ internal object ArticleChrome {
         val text = Text.normalize(input)
         if (text.isEmpty() || text.length > MAX_PROMO_CHARS) return false
         if (dateOnlyLine.matches(text)) return true
+        if (relativeLine.matches(text)) return true
         val rest = publishedLine.matchEntire(text)?.groupValues?.getOrNull(1) ?: return false
         return dateEvidence.containsMatchIn(rest)
     }
@@ -88,6 +119,8 @@ internal object ArticleChrome {
                 duplicateTitle ->
                     if (hasOtherBlock(root, block)) block.remove() else return
 
+                stripLeadingTitleMeta(block, text, wanted) -> Unit
+
                 isStandaloneMetaLine(text) -> block.remove()
 
                 isKicker(block, text) && hasOtherBlock(root, block) -> block.remove()
@@ -95,6 +128,106 @@ internal object ArticleChrome {
                 else -> return
             }
         }
+    }
+
+    /**
+     * Some templates keep the headline, the publication line and sometimes the
+     * first paragraph in one container. Drops exactly the title and metadata
+     * prefix so the reader keeps the prose that follows.
+     */
+    private fun stripLeadingTitleMeta(block: Element, text: String, wanted: String): Boolean {
+        if (wanted.isEmpty() || !text.startsWith(wanted)) return false
+        val separatorCount = text.substring(wanted.length).takeWhile {
+            it in META_SEPARATORS
+        }.length
+        val rest = text.substring(wanted.length + separatorCount)
+        if (rest.isEmpty()) return false
+        val metaLength = metaPrefixLength(rest)
+        if (metaLength <= 0) return false
+        removeLeadingCharacters(block, wanted.length + separatorCount + metaLength)
+        return true
+    }
+
+    private fun metaPrefixLength(text: String): Int {
+        val published = publishedLine.find(text)
+        if (published != null && published.range.first == 0) {
+            val group = published.groups[1] ?: return 0
+            val date = leadingDate.find(group.value) ?: return 0
+            if (date.range.first != 0) return 0
+            return group.range.first + date.range.last + 1
+        }
+        val date = leadingDate.find(text) ?: return 0
+        return if (date.range.first == 0) date.range.last + 1 else 0
+    }
+
+    private fun removeLeadingCharacters(element: Element, characters: Int): Int {
+        var remaining = characters
+        element.childNodes().toList().forEach { node ->
+            if (remaining <= 0) return@forEach
+            when (node) {
+                is org.jsoup.nodes.TextNode -> {
+                    val text = node.getWholeText()
+                    val normalized = Text.normalize(text)
+                    if (normalized.isEmpty()) {
+                        node.remove()
+                        return@forEach
+                    }
+                    if (normalized.length <= remaining) {
+                        remaining -= normalized.length
+                        node.remove()
+                    } else {
+                        val kept = text.substring(rawOffsetAfter(text, remaining)).trimStart()
+                        if (kept.isEmpty()) node.remove() else node.text(kept)
+                        remaining = 0
+                    }
+                }
+
+                is Element -> {
+                    val normalized = Text.normalize(node.text())
+                    if (normalized.isEmpty()) {
+                        node.remove()
+                        return@forEach
+                    }
+                    if (normalized.length <= remaining) {
+                        remaining -= normalized.length
+                        node.remove()
+                    } else {
+                        remaining = removeLeadingCharacters(node, remaining)
+                        if (Text.normalize(node.text()).isEmpty() &&
+                            node.selectFirst(MEDIA_SELECTOR) == null
+                        ) {
+                            node.remove()
+                        }
+                    }
+                }
+
+                else -> node.remove()
+            }
+        }
+        return remaining
+    }
+
+    /** Maps a normalized character offset back onto the raw text node. */
+    private fun rawOffsetAfter(text: String, characters: Int): Int {
+        var counted = 0
+        var index = 0
+        var pendingSpace = false
+        while (index < text.length && counted < characters) {
+            val character = text[index]
+            if (character.isWhitespace() || character == '\u00A0') {
+                if (counted > 0) pendingSpace = true
+                index++
+                continue
+            }
+            if (pendingSpace) {
+                counted++
+                pendingSpace = false
+                if (counted >= characters) break
+            }
+            counted++
+            index++
+        }
+        return index
     }
 
     private fun stripTrailing(root: Element, wanted: String) {
@@ -215,6 +348,9 @@ internal object ArticleChrome {
 
     private fun isTrailingLinkBlock(block: Element, text: String): Boolean {
         if (text.isEmpty() || text.length > 300) return false
+        if (trailingTags.containsMatchIn(text) && block.selectFirst("a[href]") != null) {
+            return true
+        }
         if (Text.hasSentenceTerminator(text)) return false
         val anchors = block.select("a[href]")
         if (anchors.size < 2 && block.normalName() !in setOf("ul", "ol", "nav")) {

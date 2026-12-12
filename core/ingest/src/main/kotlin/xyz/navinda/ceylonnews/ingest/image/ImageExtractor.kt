@@ -29,6 +29,11 @@ object ImageExtractor {
         "(?:^|[-_\\s])(logo|avatar|icon|advert|advertisement|sponsor|promo)(?:$|[-_\\s])",
         RegexOption.IGNORE_CASE
     )
+    private val placeholderImage = Regex(
+        "(?:^|/)(?:grey-)?placeholder[^/]*\\.(?:png|gif|jpe?g|webp)$|" +
+            "(?:^|/)(?:blank|spacer|transparent|pixel|1x1)[^/]*\\.(?:png|gif|jpe?g|webp)$",
+        RegexOption.IGNORE_CASE
+    )
     private val tinyLimit = 64
 
     fun extract(
@@ -263,6 +268,7 @@ object ImageExtractor {
         val path = uri.path.orEmpty().lowercase()
         if (uri.scheme !in setOf("http", "https") || host.isBlank()) return true
         if (path.substringBefore('?').endsWith(".svg")) return true
+        if (placeholderImage.containsMatchIn(path)) return true
         if (blockedHosts.any { host == it || host.endsWith(".$it") }) return true
         if (smallImageClass.containsMatchIn(identity)) return true
         if ((width != null && width < tinyLimit) || (height != null && height < tinyLimit)) {

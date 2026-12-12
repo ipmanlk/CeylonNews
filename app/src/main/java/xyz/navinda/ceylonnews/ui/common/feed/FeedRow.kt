@@ -77,7 +77,10 @@ internal fun homeFeedRows(
         rows += FeedRow.Empty
     }
     if (opening.isNotEmpty()) rows += FeedRow.Carousel(opening.filterNotNull())
-    resume?.let { rows += FeedRow.Resume(it) }
+    val openingIds = opening.mapNotNull { it?.article?.id }.toSet()
+    if (resume != null && resume.article.id !in openingIds) {
+        rows += FeedRow.Resume(resume)
+    }
     if (includeCarousel) {
         rows += FeedRow.MoreStories(visible = items.size > openingCount)
     }

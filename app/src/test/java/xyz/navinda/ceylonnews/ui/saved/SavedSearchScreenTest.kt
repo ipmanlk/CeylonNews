@@ -111,7 +111,7 @@ class SavedSearchScreenTest {
         const val NO_MATCH_TITLE = "No matches in saved"
         const val NO_MATCH_BODY = "Try a different title or source name"
         const val CLEAR = "Clear search"
-        const val BROWSE = "Browse Articles"
+        const val BROWSE = "Browse news"
         const val UNDO = "Undo"
     }
 }

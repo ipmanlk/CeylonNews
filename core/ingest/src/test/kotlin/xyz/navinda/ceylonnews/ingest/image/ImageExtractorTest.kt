@@ -69,6 +69,21 @@ class ImageExtractorTest {
     }
 
     @Test
+    fun `publisher grey placeholders are rejected`() {
+        assertTrue(
+            ImageExtractor.isRejectedImage(
+                "https://static.files.bbci.co.uk/bbcdotcom/web/grey-placeholder.png"
+            )
+        )
+        assertTrue(
+            ImageExtractor.isRejectedImage("https://example.com/assets/1x1.gif")
+        )
+        assertFalse(
+            ImageExtractor.isRejectedImage("https://example.com/assets/news-photo.jpg")
+        )
+    }
+
+    @Test
     fun `data URI placeholder falls back to the lazy attribute`() {
         val html = "<img src='data:image/svg+xml;base64,AA' data-src='/img/story.jpg'>"
 

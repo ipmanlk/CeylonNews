@@ -276,8 +276,8 @@ private fun useRailNavigation(): Boolean {
 
 @Composable
 private fun navItems(): List<CnNavItem> = listOf(
-    CnNavItem(PhosphorIcons.house, stringResource(R.string.tab_home)),
+    CnNavItem(PhosphorIcons.newspaper, stringResource(R.string.tab_home)),
     CnNavItem(PhosphorIcons.magnifyingGlass, stringResource(R.string.tab_search)),
     CnNavItem(PhosphorIcons.bookmarkSimple, stringResource(R.string.tab_saved)),
-    CnNavItem(PhosphorIcons.gear, stringResource(R.string.tab_settings))
+    CnNavItem(PhosphorIcons.gearSix, stringResource(R.string.tab_settings))
 )

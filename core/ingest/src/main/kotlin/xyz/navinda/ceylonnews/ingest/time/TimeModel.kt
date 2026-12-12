@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.time
 
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 
 enum class TimePrecision(val rank: Int) {
     Day(1),
@@ -48,7 +49,9 @@ data class TimeContext(
     val now: Instant = Instant.now(),
     val extraFormats: List<String> = emptyList(),
     /** Ambiguous abbreviations the source has explicitly defined, e.g. IST → +05:30. */
-    val zoneAbbreviations: Map<String, String> = emptyMap()
+    val zoneAbbreviations: Map<String, String> = emptyMap(),
+    /** The publisher's language, used for localized month and weekday names. */
+    val locale: Locale = Locale.ENGLISH
 )
 
 data class ParsedTime(

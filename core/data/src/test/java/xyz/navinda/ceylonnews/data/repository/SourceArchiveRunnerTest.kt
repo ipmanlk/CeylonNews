@@ -96,7 +96,7 @@ class SourceArchiveRunnerTest {
         assertTrue(database.articleDao().needingContent("en", 10).isEmpty())
         val state = database.sourceStateDao().get("news-example", "en")
         assertNotNull(state?.depthCursorAt)
-        assertEquals("2026-11-30T09:00:00", state?.depthToken)
+        assertEquals("2026-11-30T09:00:00Z", state?.depthToken)
     }
 
     @Test

@@ -68,14 +68,14 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_theme),
-                        icon = PhosphorIcons.moon,
+                        icon = PhosphorIcons.circleHalfTilt,
                         value = themeName(state.theme),
                         showCaret = true,
                         onClick = { dialog = SettingsDialog.Theme }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_content_language),
-                        icon = PhosphorIcons.translate,
+                        icon = PhosphorIcons.globe,
                         value = languageName(state.language),
                         showCaret = true,
                         showDivider = false,
@@ -107,14 +107,14 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_feed_density),
-                        icon = PhosphorIcons.newspaper,
+                        icon = PhosphorIcons.rows,
                         value = densityName(state.density),
                         showCaret = true,
                         onClick = { dialog = SettingsDialog.Density }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_hide_read),
-                        icon = PhosphorIcons.newspaperClipping,
+                        icon = PhosphorIcons.eyeSlash,
                         toggleChecked = state.hideRead,
                         onToggleChange = actions.onHideReadChange,
                         showDivider = false
@@ -126,14 +126,14 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_refresh_interval),
-                        icon = PhosphorIcons.clockCounterClockwise,
+                        icon = PhosphorIcons.arrowClockwise,
                         value = refreshIntervalName(state.refreshIntervalMinutes),
                         showCaret = true,
                         onClick = { dialog = SettingsDialog.RefreshInterval }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_mobile_data),
-                        icon = PhosphorIcons.wifiSlash,
+                        icon = PhosphorIcons.wifiHigh,
                         toggleChecked = state.allowMobileData,
                         onToggleChange = actions.onMobileDataChange
                     )
@@ -145,14 +145,14 @@ fun SettingsScreen(
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_images),
-                        icon = PhosphorIcons.downloadSimple,
+                        icon = PhosphorIcons.image,
                         value = imageLoadingName(state.imageLoading),
                         showCaret = true,
                         onClick = { dialog = SettingsDialog.ImageLoading }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_video_players),
-                        icon = PhosphorIcons.play,
+                        icon = PhosphorIcons.videoCamera,
                         value = videoLoadingName(state.videoLoading),
                         showCaret = true,
                         onClick = { dialog = SettingsDialog.VideoLoading },
@@ -171,7 +171,7 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_new_story_alerts),
-                        icon = PhosphorIcons.newspaper,
+                        icon = PhosphorIcons.bell,
                         toggleChecked = state.newStoryAlerts,
                         onToggleChange = actions.onNewStoryAlertsChange,
                         showDivider = state.newStoryAlerts
@@ -199,7 +199,7 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_saved_articles),
-                        icon = PhosphorIcons.bookmark,
+                        icon = PhosphorIcons.bookmarkSimple,
                         showCaret = true,
                         onClick = actions.onOpenSaved
                     )
@@ -217,7 +217,7 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_cache_details),
-                        icon = PhosphorIcons.hardDrive,
+                        icon = PhosphorIcons.database,
                         value = cacheValue(state.cache),
                         showCaret = true,
                         onClick = { dialog = SettingsDialog.CacheDetails }
@@ -225,7 +225,6 @@ fun SettingsScreen(
                     CnSettingRow(
                         label = stringResource(R.string.settings_clear_cache),
                         icon = PhosphorIcons.broom,
-                        iconTint = palette.accent,
                         showDivider = false,
                         onClick = { dialog = SettingsDialog.ClearCache }
                     )
@@ -241,16 +240,17 @@ fun SettingsScreen(
                 CnSectionTitle(text = stringResource(R.string.settings_source_status))
                 CnSettingsCard {
                     CnSettingRow(
-                        label = stringResource(R.string.settings_source_status),
+                        label = stringResource(R.string.settings_sources_included),
+                        icon = PhosphorIcons.broadcast,
                         value = pluralStringResource(
                             R.plurals.settings_source_status_value,
                             state.sourceCount,
-                            state.sourceCount,
-                            state.sourceBundleVersion
+                            state.sourceCount
                         )
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_check_source_updates),
+                        icon = PhosphorIcons.arrowsClockwise,
                         showCaret = true,
                         onClick = {
                             actions.onCheckSourceUpdates { _, _ -> }
@@ -258,6 +258,7 @@ fun SettingsScreen(
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_reset_source_list),
+                        icon = PhosphorIcons.arrowCounterClockwise,
                         showCaret = true,
                         onClick = {
                             actions.onResetSourceList { }
@@ -265,6 +266,7 @@ fun SettingsScreen(
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_share_diagnostics),
+                        icon = PhosphorIcons.paperPlaneTilt,
                         showCaret = true,
                         showDivider = false,
                         onClick = actions.onShareDiagnostics
@@ -289,12 +291,14 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_web),
+                        icon = PhosphorIcons.globe,
                         value = "minihq.app",
                         showCaret = true,
                         onClick = { openLink(WEB_URL) }
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_mail),
+                        icon = PhosphorIcons.envelopeSimple,
                         value = "support@minihq.app",
                         showCaret = true,
                         showDivider = false,
@@ -307,7 +311,7 @@ fun SettingsScreen(
                 CnSettingsCard {
                     CnSettingRow(
                         label = stringResource(R.string.settings_licenses),
-                        icon = PhosphorIcons.newspaperClipping,
+                        icon = PhosphorIcons.fileText,
                         showCaret = true,
                         showDivider = false,
                         onClick = actions.onOpenLicenses

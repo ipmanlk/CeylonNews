@@ -7,6 +7,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import xyz.navinda.ceylonnews.ingest.config.DateStyle
@@ -142,13 +143,38 @@ class TimestampParser {
         }
         if (!iso.contains('T')) return null
 
+        REGION_ZONE.matchEntire(iso)?.let { match ->
+            val local = runCatching {
+                LocalDateTime.parse(match.groupValues[1])
+            }.getOrNull()
+            val zone = runCatching { ZoneId.of(match.groupValues[2]) }.getOrNull()
+            if (local != null && zone != null) {
+                return Candidate(
+                    local.atZone(zone).toInstant(),
+                    precisionOf(match.groupValues[1]),
+                    true,
+                    zone
+                )
+            }
+        }
+
         val normalized = iso
             .replace(Regex("""([+-]\d{2}:\d{2})Z$"""), "$1")
             .replace(Regex("""([+-]\d{2})(\d{2})Z$"""), "$1:$2")
             .replace(Regex("""([+-]\d{2})Z$"""), "$1:00")
             .replace(Regex("""([+-]\d{2})(\d{2})$"""), "$1:$2")
             .replace(Regex("""([+-]\d{2})$"""), "$1:00")
-        val precision = precisionOf(normalized)
+        val parsedPrecision = precisionOf(normalized)
+        // Publishers that only know the day emit midnight ISO values. Treat
+        // them as day precision so listing times can order the day correctly.
+        val precision = if (
+            parsedPrecision == TimePrecision.Instant &&
+            normalized.contains("T00:00:00")
+        ) {
+            TimePrecision.Day
+        } else {
+            parsedPrecision
+        }
 
         if (normalized.endsWith("Z")) {
             return runCatching {
@@ -203,15 +229,41 @@ class TimestampParser {
         }
     }
 
-    private fun parseExtra(text: String, context: TimeContext): Candidate? =
-        context.extraFormats.firstNotNullOfOrNull { pattern ->
-            parsePattern(text, pattern, context)
+    private fun parseExtra(text: String, context: TimeContext): Candidate? {
+        val normalized = TimeText.replaceAbbreviations(text, context)
+        return context.extraFormats.firstNotNullOfOrNull { pattern ->
+            parsePattern(normalized, pattern, context)
         }
+    }
 
     private fun parsePattern(text: String, pattern: String, context: TimeContext): Candidate? {
-        val formatter = DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)
-        val hasZone = pattern.any { it == 'Z' || it == 'X' || it == 'z' }
-        val hasTime = pattern.any { it == 'H' || it == 'h' }
+        val locales = if (context.locale == Locale.ENGLISH) {
+            listOf(Locale.ENGLISH)
+        } else {
+            listOf(context.locale, Locale.ENGLISH)
+        }
+        return locales.firstNotNullOfOrNull { locale ->
+            parsePattern(text, pattern, context, locale)
+        }
+    }
+
+    private fun parsePattern(
+        text: String,
+        pattern: String,
+        context: TimeContext,
+        locale: Locale
+    ): Candidate? {
+        val effectivePattern = if (pattern.contains('z')) {
+            pattern.replace('z', 'Z')
+        } else {
+            pattern
+        }
+        val formatter = DateTimeFormatterBuilder()
+            .parseCaseInsensitive()
+            .appendPattern(effectivePattern)
+            .toFormatter(locale)
+        val hasZone = effectivePattern.any { it == 'Z' || it == 'X' }
+        val hasTime = effectivePattern.any { it == 'H' || it == 'h' }
         return runCatching {
             if (!hasTime) {
                 val date = LocalDate.parse(text, formatter)
@@ -226,7 +278,11 @@ class TimestampParser {
                 val parsed = OffsetDateTime.parse(text, formatter)
                 return@runCatching Candidate(
                     parsed.toInstant(),
-                    if (pattern.contains("ss")) TimePrecision.Instant else TimePrecision.Minute,
+                    if (effectivePattern.contains("ss")) {
+                        TimePrecision.Instant
+                    } else {
+                        TimePrecision.Minute
+                    },
                     true,
                     parsed.offset
                 )
@@ -234,7 +290,11 @@ class TimestampParser {
             val parsed = LocalDateTime.parse(text, formatter)
             Candidate(
                 parsed.atZone(context.sourceZone).toInstant(),
-                if (pattern.contains("ss")) TimePrecision.Instant else TimePrecision.Minute,
+                if (effectivePattern.contains("ss")) {
+                    TimePrecision.Instant
+                } else {
+                    TimePrecision.Minute
+                },
                 false,
                 context.sourceZone
             )
@@ -310,6 +370,10 @@ class TimestampParser {
     )
 
     private companion object {
+        val REGION_ZONE = Regex(
+            """^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?)\s*""" +
+                """([A-Za-z][A-Za-z_]+/[A-Za-z_]+)$"""
+        )
         val NOW_WORDS = setOf(
             "now",
             "just now",

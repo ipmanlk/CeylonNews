@@ -54,8 +54,7 @@ data class SettingsUiState(
     val preloadArticles: Boolean = true,
     val newStoryAlerts: Boolean = false,
     val alertIntervalMinutes: Int = 60,
-    val sourceCount: Int = 0,
-    val sourceBundleVersion: Long = 1
+    val sourceCount: Int = 0
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
@@ -93,8 +92,7 @@ class SettingsViewModel @Inject constructor(
             preloadArticles = stored.preloadArticles,
             newStoryAlerts = stored.newStoryAlerts,
             alertIntervalMinutes = stored.alertIntervalMinutes,
-            sourceCount = catalog?.sourceCount ?: 0,
-            sourceBundleVersion = catalog?.version ?: 1
+            sourceCount = catalog?.sourceCount ?: 0
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 

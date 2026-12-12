@@ -14,6 +14,7 @@ import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 import xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
+import xyz.navinda.ceylonnews.ingest.time.TimeStatus
 
 internal data class StoredArticle(val article: ArticleEntity, val content: ArticleContentEntity)
 
@@ -56,7 +57,8 @@ internal object ArticleRecordFactory {
         page: ExtractedArticlePage,
         prepared: PreparedArticle,
         sourceRevision: Int,
-        now: Long
+        now: Long,
+        preserveTimeOnMissing: Boolean = false
     ): StoredArticle? {
         if (!prepared.accepted) return null
         val json = prepared.blocksJson
@@ -73,7 +75,7 @@ internal object ArticleRecordFactory {
         val compressed = StoredContentCodec.encode(json)
         val image = page.image
         val time = prepared.resolvedTime
-        val article = current.copy(
+        val updated = current.copy(
             title = prepared.title,
             url = prepared.canonicalUrl,
             language = prepared.language,
@@ -90,7 +92,15 @@ internal object ArticleRecordFactory {
             sourceRevision = sourceRevision,
             claimOwner = null,
             claimUntil = null
-        ).withResolvedTime(time)
+        )
+        val article = if (preserveTimeOnMissing &&
+            time.status == TimeStatus.Missing &&
+            current.publishedAt != null
+        ) {
+            updated
+        } else {
+            updated.withResolvedTime(time)
+        }
         val content = ArticleContentEntity(
             articleId = article.id,
             blocksVersion = ArticleBlockConverter.VERSION,
