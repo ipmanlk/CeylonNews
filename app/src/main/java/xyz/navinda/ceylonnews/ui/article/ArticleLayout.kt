@@ -48,7 +48,10 @@ import xyz.navinda.ceylonnews.ui.common.readMinutes
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 @Composable
-internal fun ArticleHero(state: ArticleUiState, onImageClick: (() -> Unit)? = null) {
+internal fun ArticleHero(
+    state: ArticleUiState,
+    onImageClick: (() -> Unit)? = null
+) {
     val article = state.article ?: return
     val openLabel = stringResource(R.string.viewer_open)
     var imageModifier = Modifier.fillMaxSize()
@@ -82,6 +85,7 @@ internal fun ArticlePanel(
     state: ArticleUiState,
     actions: ArticleActions,
     now: Long,
+    hasHero: Boolean = true,
     onImageClick: (ContentBlock.Image) -> Unit = {}
 ) {
     val article = state.article ?: return
@@ -89,22 +93,23 @@ internal fun ArticlePanel(
     val insets = LocalCnInsets.current
     val content = CnContentText.of(state.contentLanguage, state.customFont)
     val bodyStyle = CnType.articleBodyStyle(state.fontSizeSp).withContentFont(content)
+    val topPadding = if (hasHero) 32.dp else insets.articleButtonTop + 56.dp
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .offset(y = -CnSpacing.articlePanelBottom)
+            .offset(y = if (hasHero) -CnSpacing.articlePanelBottom else 0.dp)
             .background(palette.background, CnShape.articlePanel)
             .padding(
                 start = CnSpacing.containerPadding,
                 end = CnSpacing.containerPadding,
-                top = 32.dp,
+                top = topPadding,
                 bottom = insets.bodyBottom
             ),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = CnSpacing.containerMaxWidth)
+                .widthIn(max = CnSpacing.articleMaxWidth)
                 .fillMaxWidth()
         ) {
             SourceBadgeRow(sourceName = article.sourceName)

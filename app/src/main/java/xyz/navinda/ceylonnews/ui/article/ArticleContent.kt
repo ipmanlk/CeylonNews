@@ -1,9 +1,11 @@
 package xyz.navinda.ceylonnews.ui.article
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,8 +18,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnGlassEdge
+import xyz.navinda.ceylonnews.designsystem.components.CnGlassSurface
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
+import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ReadingProgressBar
 import xyz.navinda.ceylonnews.ui.common.progressFraction
@@ -37,6 +47,7 @@ fun ArticleContent(
     onProgress: (Float?) -> Unit = {}
 ) {
     val insets = LocalCnInsets.current
+    val palette = LocalCnColors.current
     var textSizeOpen by remember { mutableStateOf(false) }
     var viewerIndex by remember { mutableStateOf<Int?>(null) }
     val images = remember(state.article, state.blocks) {
@@ -50,16 +61,21 @@ fun ArticleContent(
     val openImage: (Int) -> Unit = { index ->
         if (index in images.indices) viewerIndex = index
     }
-    // The hero leads the viewer list, so it opens the first photo; a missing
-    // hero stays inert rather than opening an unrelated body photo.
-    val heroClick: (() -> Unit)? = if (!state.article?.imageUrl.isNullOrBlank()) {
-        { openImage(0) }
-    } else {
-        null
-    }
     val scroller = rememberScrollState()
     val progress by remember {
         derivedStateOf { progressFraction(scroller.value, scroller.maxValue) }
+    }
+    val scrollThreshold = with(LocalDensity.current) { 12.dp.roundToPx() }
+    val scrolled by remember(scrollThreshold) {
+        derivedStateOf { scroller.value > scrollThreshold }
+    }
+    val showHero = !state.article?.imageUrl.isNullOrBlank()
+    // The hero leads the viewer list, so it opens the first photo; a hidden
+    // hero stays inert rather than opening an unrelated body photo.
+    val heroClick: (() -> Unit)? = if (showHero) {
+        { openImage(0) }
+    } else {
+        null
     }
     // Restores the saved position once the body has laid out, then never
     // again, so rotation keeps the reader's live position instead of jumping.
@@ -91,10 +107,39 @@ fun ArticleContent(
                 .cnHazeSource()
                 .verticalScroll(scroller)
         ) {
-            ArticleHero(state, onImageClick = heroClick)
-            ArticlePanel(state = state, actions = actions, now = now, onImageClick = { block ->
-                openImage(images.indexOfFirst { it.url == block.url })
-            })
+            if (showHero) {
+                ArticleHero(state = state, onImageClick = heroClick)
+            }
+            ArticlePanel(
+                state = state,
+                actions = actions,
+                now = now,
+                hasHero = showHero,
+                onImageClick = { block ->
+                    openImage(images.indexOfFirst { it.url == block.url })
+                }
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(insets.statusBarTop + 12.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            palette.background.copy(alpha = 0.94f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+        if (scrolled) {
+            CnGlassSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(insets.articleButtonTop + 64.dp),
+                edge = CnGlassEdge.Bottom
+            )
         }
         ReadingProgressBar(
             progress = progress,

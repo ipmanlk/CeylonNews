@@ -72,8 +72,8 @@ fun ListenControls(
             ),
             onClick = { if (state == ListenState.Playing) onPause() else onPlay() },
             tint = palette.onAccent,
-            background = palette.accent,
-            borderColor = palette.accent,
+            background = palette.accentStrong,
+            borderColor = palette.accentStrong,
             hazeState = hazeState
         )
     }

@@ -82,8 +82,8 @@ internal fun ArticleFloatingButtons(
                 ),
                 onClick = actions.onToggleSaved,
                 tint = if (state.saved) palette.onAccent else palette.textMain,
-                background = if (state.saved) palette.accent else palette.glassBackground,
-                borderColor = if (state.saved) palette.accent else palette.glassBorder,
+                background = if (state.saved) palette.accentStrong else palette.glassBackground,
+                borderColor = if (state.saved) palette.accentStrong else palette.glassBorder,
                 fill = state.saved,
                 hazeState = hazeState
             )

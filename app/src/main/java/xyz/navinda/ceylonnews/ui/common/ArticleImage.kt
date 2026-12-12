@@ -125,7 +125,9 @@ fun ArticleImage(
                     },
                     onError = {
                         failed = true
-                        onLoadState?.invoke(false)
+                        // A policy-blocked cache miss keeps the manual-load
+                        // action; only a real allowed-request failure is final.
+                        if (networkAllowed) onLoadState?.invoke(false)
                     }
                 )
             }
