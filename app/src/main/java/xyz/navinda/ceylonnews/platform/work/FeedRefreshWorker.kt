@@ -31,7 +31,11 @@ class FeedRefreshWorker @AssistedInject constructor(
             language = language,
             sourceIds = current.sourcesFor(language)?.toSet()
         )
-        if (refreshed.isFailure) return Result.retry()
+        val report = refreshed.getOrElse { return Result.retry() }
+        val attempted = report.sourcesVisited - report.sourcesSkipped
+        if (attempted > 0 && report.failures.size >= attempted) {
+            return Result.retry()
+        }
         newStoryNotifier.notifyIfEnabled(language)
         HeadlinesWidget.refresh(applicationContext)
         if (current.preloadArticles) {

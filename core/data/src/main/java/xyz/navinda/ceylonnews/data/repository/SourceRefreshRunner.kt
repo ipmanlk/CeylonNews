@@ -107,6 +107,14 @@ internal class SourceRefreshRunner @Inject constructor(
             finish(source, language, owner, batch, now, 0, 0)
             return SourceRefreshResult(discovered = batch.candidates.size)
         }
+        // A feed that used to produce head URLs but now returns nothing usually
+        // means changed markup or a broken response, not a publisher with no news.
+        // Keep the previous head and let the normal backoff retry it.
+        if (batch.candidates.isEmpty() &&
+            UrlListCodec.decode(previous?.headUrls).isNotEmpty()
+        ) {
+            throw IllegalStateException("empty_discovery")
+        }
         val databaseToken = generation.databaseToken()
         val catalogToken = generation.catalogToken()
         val previousHead = UrlListCodec.decode(previous?.headUrls)

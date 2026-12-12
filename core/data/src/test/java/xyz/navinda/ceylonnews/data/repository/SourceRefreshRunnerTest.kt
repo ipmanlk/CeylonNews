@@ -14,6 +14,7 @@ import okhttp3.OkHttp
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -201,6 +202,54 @@ class SourceRefreshRunnerTest {
                 database.sourceStateDao().get("example", "en")?.leaseOwner
             }
             assertNull(owner)
+        }
+    }
+
+    @Test
+    fun `an empty feed after a productive refresh keeps the previous head`() = runTest {
+        val server = MockWebServer()
+        server.start()
+        val feed = { title: String, item: String ->
+            """
+            <rss version="2.0"><channel><title>$title</title>$item</channel></rss>
+            """.trimIndent()
+        }
+        server.enqueue(
+            MockResponse.Builder()
+                .body(
+                    feed(
+                        "Example",
+                        "<item><title>Publisher headline</title>" +
+                            "<link>${server.url("/story")}</link></item>"
+                    )
+                )
+                .build()
+        )
+        server.enqueue(MockResponse.Builder().body(feed("Example", "")).build())
+        try {
+            val source = source(server.url("/feed.xml").toString())
+            val first = runner(ingestor()).refresh(
+                source,
+                source.languages.single(),
+                foreground = false,
+                force = true,
+                budget = budget()
+            )
+            assertNull(first.failure)
+
+            val second = runner(ingestor()).refresh(
+                source,
+                source.languages.single(),
+                foreground = false,
+                force = true,
+                budget = budget()
+            )
+
+            assertNotNull(second.failure)
+            assertEquals(1, database.articleDao().count())
+            assertNotNull(database.sourceStateDao().get("example", "en")?.headUrls)
+        } finally {
+            server.close()
         }
     }
 

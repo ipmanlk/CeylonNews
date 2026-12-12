@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-release sources-live android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test
+.PHONY: help sources-validate sources-bundle sources-release sources-live android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -22,6 +22,7 @@ help:
 	@echo "  make android-release     - Build the Android release bundle (AAB)"
 	@echo "  make android-run         - Install the debug app on a device"
 	@echo "  make android-device-test - Run Android instrumentation tests on a device"
+	@echo "  make release-check       - Validate sources, lint, test and build the release bundle"
 
 sources-validate:
 	./gradlew :tools:sources:validate :tools:sources:verifyBundledBundle $(GRADLE_ARGS)
@@ -64,3 +65,5 @@ android-run:
 
 android-device-test:
 	./gradlew :app:connectedDebugAndroidTest $(GRADLE_ARGS)
+
+release-check: sources-validate android-lint android-test android-release

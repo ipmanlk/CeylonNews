@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.platform.work
 
 import android.content.Context
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -17,6 +18,7 @@ object RefreshWorkScheduler {
     private const val BODY_PREFETCH = "body-prefetch"
     private const val SOURCE_BUNDLE_UPDATE = "source-bundle-update"
     private const val ARCHIVE_BACKFILL = "archive-backfill"
+    private const val RETRY_BACKOFF_MINUTES = 15L
 
     /**
      * Schedules the periodic feed refresh. An app start keeps the existing
@@ -34,6 +36,11 @@ object RefreshWorkScheduler {
             TimeUnit.MINUTES
         )
             .setInitialDelay((0..15).random().toLong(), TimeUnit.MINUTES)
+            .setBackoffCriteria(
+                BackoffPolicy.EXPONENTIAL,
+                RETRY_BACKOFF_MINUTES,
+                TimeUnit.MINUTES
+            )
             .setConstraints(feedConstraints(allowMobileData))
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -45,6 +52,11 @@ object RefreshWorkScheduler {
 
     fun enqueueImmediate(context: Context) {
         val request = OneTimeWorkRequestBuilder<FeedRefreshWorker>()
+            .setBackoffCriteria(
+                BackoffPolicy.EXPONENTIAL,
+                RETRY_BACKOFF_MINUTES,
+                TimeUnit.MINUTES
+            )
             .setConstraints(connectedConstraints())
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
