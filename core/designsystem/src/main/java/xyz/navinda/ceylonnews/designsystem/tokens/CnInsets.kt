@@ -32,6 +32,9 @@ data class CnInsets(
     /** The bottom padding the bottom bar keeps above the gesture bar. */
     val navBottomPadding: Dp get() = maxOf(CnSpacing.navBottomPaddingMin, navigationBarBottom)
 
+    /** Where the article's listen control sits above the gesture bar. */
+    val articleControlBottom: Dp get() = CnSpacing.lg + navigationBarBottom
+
     /** The distance a toast or banner keeps from the bottom edge. */
     val feedbackBottom: Dp
         get() = if (railNavigation) {

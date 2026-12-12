@@ -47,7 +47,7 @@ object CnSpacing {
     val bodyBottomPadding = 110.dp
 
     /** The gap between a page's content and the bar on the article screen. */
-    val articlePanelBottom = 40.dp
+    val articlePanelBottom = 16.dp
 
     /** The padding inside a bordered card. */
     val cardPadding = 16.dp

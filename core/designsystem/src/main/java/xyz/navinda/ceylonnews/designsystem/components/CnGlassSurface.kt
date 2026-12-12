@@ -56,11 +56,12 @@ fun CnGlassSurface(
     edge: CnGlassEdge = CnGlassEdge.None,
     shape: Shape = RectangleShape,
     blurRadius: Dp = 20.dp,
+    opaque: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val palette = LocalCnColors.current
     val blurEnabled = LocalCnBlurEnabled.current
-    val surface = if (blurEnabled && hazeState != null) {
+    val surface = if (!opaque && blurEnabled && hazeState != null) {
         Modifier.hazeEffect(
             state = hazeState,
             style = HazeStyle(
@@ -76,8 +77,8 @@ fun CnGlassSurface(
             inputScale = HazeInputScale.Fixed(0.5f)
         }
     } else {
-        // Without backdrop blur a translucent bar would let scrolling text
-        // show through, so the fallback is the opaque page colour.
+        // Without backdrop blur, or when a bar must stay readable over moving
+        // content, the fallback is the opaque page colour.
         Modifier.background(palette.background, shape)
     }
     Box(

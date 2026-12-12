@@ -64,7 +64,8 @@ fun GlassHeader(
                     Modifier
                 }
             ),
-        edge = CnGlassEdge.Bottom
+        edge = CnGlassEdge.Bottom,
+        opaque = true
     ) {
         Box(
             modifier = Modifier

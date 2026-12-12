@@ -217,7 +217,7 @@ fun ArticleScreen(
                         .align(Alignment.BottomEnd)
                         .padding(
                             end = LocalCnInsets.current.articleButtonSide,
-                            bottom = LocalCnInsets.current.feedbackBottom
+                            bottom = LocalCnInsets.current.articleControlBottom
                         )
                 )
             }

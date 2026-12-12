@@ -38,7 +38,8 @@ fun CnBottomBar(
             .heightIn(min = CnSpacing.navHeight),
         hazeState = hazeState,
         edge = CnGlassEdge.Top,
-        shape = RectangleShape
+        shape = RectangleShape,
+        opaque = true
     ) {
         Row(
             modifier = Modifier
