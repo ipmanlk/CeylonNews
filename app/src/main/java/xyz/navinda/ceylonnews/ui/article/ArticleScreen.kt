@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.article
 
 import android.content.ClipData
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,11 +98,13 @@ fun ArticleRoute(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    // The reader only offers the voice when the engine is connected and speaks
-    // the article's language.
-    val canListen = state.article?.language?.let { language ->
+    // The reader only offers the voice when the engine is connected, speaks the
+    // article's language and the body has readable text.
+    val listenText = remember(state.blocks) { state.blocks.plainText() }
+    val speaksLanguage = state.article?.language?.let { language ->
         ttsLocale(language).language in spokenCodes
     } == true
+    val canListen = speaksLanguage && listenText.isNotBlank()
     val actions = ArticleActions(
         onBack = onBack,
         onRetry = viewModel::retry,
@@ -142,15 +145,21 @@ fun ArticleRoute(
             showListen = canListen,
             listenState = listenState,
             onListenPlay = {
-                val text = state.blocks.plainText().takeIf { it.isNotBlank() }
-                if (text == null) {
-                    feedback.showToast(noText)
-                } else {
-                    scope.launch {
-                        when (speech.speak(text, state.article?.language)) {
+                when {
+                    listenState == ListenState.Playing -> Unit
+
+                    listenState == ListenState.Paused -> speech.resume()
+
+                    listenText.isBlank() -> feedback.showToast(noText)
+
+                    else -> scope.launch {
+                        when (speech.speak(listenText, state.article?.language)) {
                             SpeakResult.Spoken -> Unit
+
                             SpeakResult.NoVoice -> feedback.showToast(noVoice)
-                            SpeakResult.NotReady -> feedback.showToast(listenUnavailable)
+
+                            SpeakResult.NotReady,
+                            SpeakResult.Failed -> feedback.showToast(listenUnavailable)
                         }
                     }
                 }
@@ -198,28 +207,38 @@ fun ArticleScreen(
 
         state.loading -> ArticleLoading(actions = actions, modifier = modifier)
 
-        else -> Box(modifier = modifier.fillMaxSize()) {
-            ArticleContent(
-                state = state,
-                actions = actions,
-                now = remember { System.currentTimeMillis() },
-                articleId = articleId,
-                startFraction = startFraction,
-                onProgress = onProgress
-            )
-            if (showListen) {
-                ListenControls(
-                    state = listenState,
-                    onPlay = onListenPlay,
-                    onPause = onListenPause,
-                    onStop = onListenStop,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            end = LocalCnInsets.current.articleButtonSide,
-                            bottom = LocalCnInsets.current.articleControlBottom
-                        )
+        else -> Column(modifier = modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                ArticleContent(
+                    state = state,
+                    actions = actions,
+                    now = remember { System.currentTimeMillis() },
+                    articleId = articleId,
+                    startFraction = startFraction,
+                    onProgress = onProgress
                 )
+            }
+            if (showListen) {
+                val insets = LocalCnInsets.current
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(LocalCnColors.current.background)
+                        .padding(
+                            start = insets.articleButtonSide,
+                            end = insets.articleButtonSide,
+                            top = 8.dp,
+                            bottom = insets.navigationBarBottom + 8.dp
+                        ),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    ListenControls(
+                        state = listenState,
+                        onPlay = onListenPlay,
+                        onPause = onListenPause,
+                        onStop = onListenStop
+                    )
+                }
             }
         }
     }

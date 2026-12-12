@@ -13,5 +13,6 @@ data class WidgetArticle(
     val timeKind: String,
     val timeStatus: String,
     val timeConfidence: Int,
-    val timePrecision: String
+    val timePrecision: String,
+    val publishedZone: String? = null
 )

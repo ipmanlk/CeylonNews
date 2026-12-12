@@ -7,6 +7,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -20,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -35,7 +37,6 @@ import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnSearchBox
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
@@ -145,7 +146,14 @@ fun SavedScreen(
     var sortOpen by remember { mutableStateOf(false) }
     var newFolderOpen by remember { mutableStateOf(false) }
     var moveOpen by remember { mutableStateOf(false) }
+    var selectionBarHeight by remember { mutableIntStateOf(0) }
+    var undoBarHeight by remember { mutableIntStateOf(0) }
     val selecting = selection.isNotEmpty()
+    val undoVisible = pendingUndoCount > 0
+    val selectionHeight = if (selecting) selectionBarHeight.dp else 0.dp
+    val undoHeight = if (undoVisible) undoBarHeight.dp else 0.dp
+    val overlayHeight = selectionHeight + undoHeight +
+        if (selecting && undoVisible) CnSpacing.sm else 0.dp
     // Held with a plain remember: the keyed scroll restore below owns
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
@@ -160,16 +168,22 @@ fun SavedScreen(
     LaunchedEffect(scrollTick) {
         if (scrollTick > 0) listState.animateScrollToItem(0)
     }
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                start = if (insets.railNavigation) 0.dp else insets.safeStart,
+                end = insets.safeEnd
+            )
+            .imePadding()
+    ) {
         CnContentColumn {
             LazyColumn(
                 state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .cnHazeSource(),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     top = headerHeight.dp + CnSpacing.md,
-                    bottom = insets.bodyBottom
+                    bottom = insets.contentBottom(overlayHeight = overlayHeight)
                 )
             ) {
                 item(key = "saved-search") {
@@ -265,12 +279,16 @@ fun SavedScreen(
                 heading = true
             )
         }
-        if (pendingUndoCount > 0) {
+        if (undoVisible) {
             UndoBar(
                 onUndo = onUndo,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = insets.bodyBottom)
+                    .padding(
+                        bottom = insets.bodyBottom + selectionHeight +
+                            if (selecting) CnSpacing.sm else 0.dp
+                    )
+                    .onSizeChanged { undoBarHeight = it.height }
             )
         }
         if (selecting) {
@@ -283,9 +301,11 @@ fun SavedScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(
-                        horizontal = CnSpacing.containerPadding,
-                        vertical = insets.bodyBottom
+                        start = CnSpacing.containerPadding,
+                        end = CnSpacing.containerPadding,
+                        bottom = insets.bodyBottom
                     )
+                    .onSizeChanged { selectionBarHeight = it.height }
             )
         }
         if (sortOpen) {

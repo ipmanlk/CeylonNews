@@ -19,6 +19,10 @@ data class CacheUsage(
 ) {
     val totalBytes: Long
         get() = articleBytes + httpBytes + imageBytes + savedImageBytes
+
+    /** The bytes the clear action can actually reclaim. */
+    val reclaimableBytes: Long
+        get() = articleBytes + httpBytes + imageBytes
 }
 
 /**
@@ -54,8 +58,9 @@ class CacheRepository @Inject constructor(
             imageCache.clear()
         }
         database.withWriteTransaction {
+            // Keep the lightweight feed rows so a conditional publisher request
+            // cannot leave the reader with an empty list after a 304.
             database.articleContentDao().deleteCached()
-            database.articleDao().deleteCached()
             database.articleSearchDao().clearIndex()
             database.articleSearchDao().rebuildIndex()
         }

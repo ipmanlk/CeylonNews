@@ -84,7 +84,11 @@ class RefreshCoordinator @Inject internal constructor(
             rejected = results.sumOf(SourceRefreshResult::rejected),
             failures = failures
         )
-        Result.success(report)
+        if (report.completeFailure) {
+            Result.failure(RefreshFailedException(report))
+        } else {
+            Result.success(report)
+        }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (error: Exception) {
@@ -204,12 +208,14 @@ class RefreshCoordinator @Inject internal constructor(
                 }
                 visitedSource = true
                 page++
-                val result = archiveRunner.archive(
-                    source = source,
-                    language = pipeline,
-                    reason = reason,
-                    foreground = foreground
-                )
+                val result = withContext(Dispatchers.Default) {
+                    archiveRunner.archive(
+                        source = source,
+                        language = pipeline,
+                        reason = reason,
+                        foreground = foreground
+                    )
+                }
                 inserted += result.inserted
                 if (reason == ArchiveReason.Gap) {
                     when (result.gapState) {

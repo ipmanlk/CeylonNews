@@ -44,7 +44,11 @@ fun CnBottomBar(
         Row(
             modifier = Modifier
                 .defaultMinSize(minHeight = CnSpacing.navHeight)
-                .padding(bottom = insets.navBottomPadding),
+                .padding(
+                    start = insets.safeStart,
+                    end = insets.safeEnd,
+                    bottom = insets.navBottomPadding
+                ),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -140,7 +140,7 @@ private fun SearchResultCard(
     actionsLabel: String = "Show actions",
     onLongPress: (() -> Unit)? = null,
     sourceClickLabel: String = "Show source feed",
-    onOpenSource: ((String, String) -> Unit)? = null
+    onOpenSource: ((String, String, String?) -> Unit)? = null
 ) {
     val article = result.article
     val recency = articleTimeLabel(article.timeDisplay(), now)
@@ -204,7 +204,11 @@ private fun SearchResultCard(
                         modifier = if (onOpenSource != null) {
                             Modifier.cnClickable(
                                 onClick = {
-                                    onOpenSource(article.sourceId, article.sourceName)
+                                    onOpenSource(
+                                        article.sourceId,
+                                        article.sourceName,
+                                        article.language
+                                    )
                                 },
                                 role = Role.Button,
                                 onClickLabel = sourceClickLabel,

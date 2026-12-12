@@ -105,6 +105,23 @@ class SearchViewModel @Inject constructor(
         val effectiveLanguage: Language = Language.En
     )
 
+    private data class SuggestionInput(
+        val text: String,
+        val recent: List<String>,
+        val language: Language,
+        val allLanguages: Boolean
+    )
+
+    private data class SuggestionScope(val language: Language, val allLanguages: Boolean)
+
+    private val suggestionScope = combine(
+        languageOverride,
+        allLanguages,
+        language
+    ) { override, all, fallback ->
+        SuggestionScope(language = override ?: fallback, allLanguages = all)
+    }
+
     private val filters: Flow<Filters> =
         combine(
             availableSources,
@@ -133,21 +150,34 @@ class SearchViewModel @Inject constructor(
      * so suggestions never hold up the search state. No endpoint.
      */
     val suggestions: StateFlow<List<QuerySuggestion>> = combine(
-        query,
-        settings.settings,
+        combine(query, settings.settings, suggestionScope) { text, stored, scope ->
+            SuggestionInput(
+                text = text,
+                recent = stored.recentSearches,
+                language = scope.language,
+                allLanguages = scope.allLanguages
+            )
+        },
         sourceRepository.observeAll(),
         libraryRepository.observeSavedTitles(),
         libraryRepository.observeHistoryTitles()
-    ) { text, stored, all, saved, history ->
-        val current = Language.fromCode(stored.language)
-            .takeIf { it != Language.Unknown }
-            ?: Language.En
+    ) { input, all, saved, history ->
+        val sources = if (input.allLanguages) {
+            all.map { it.name }
+        } else {
+            HomeFilters.sourcesFor(all, input.language).map { it.name }
+        }
+        val historyTitles = if (input.allLanguages) {
+            history.map { it.title }
+        } else {
+            history.filter { it.language == input.language.code }.map { it.title }
+        }
         suggestQueries(
-            input = text,
-            recent = stored.recentSearches,
-            sources = HomeFilters.sourcesFor(all, current).map { it.name },
+            input = input.text,
+            recent = input.recent,
+            sources = sources,
             saved = saved,
-            history = history.filter { it.language == current.code }.map { it.title }
+            history = historyTitles
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -221,6 +251,12 @@ class SearchViewModel @Inject constructor(
 
     fun setQuery(value: String) {
         query.value = value
+    }
+
+    /** Accepts the field text now, so the keyboard action does not wait for the debounce. */
+    fun submitQuery() {
+        val text = query.value.trim()
+        if (text.isNotEmpty()) submitted.value = text
     }
 
     /** Turns one source filter on or off; the selection stays while paging. */

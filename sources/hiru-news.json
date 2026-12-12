@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "hiru-news",
     "name": "Hiru News",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -22,7 +22,7 @@
             "discovery": {
                 "type": "html",
                 "url": "https://www.hirunews.lk",
-                "browser": false,
+                "browser": true,
                 "link_selectors": [
                     "a.card-featured",
                     "a[class*=\"card-v\"]"
@@ -42,7 +42,7 @@
                 }
             },
             "extraction": {
-                "browser": false,
+                "browser": true,
                 "allow_images": false,
                 "allow_scripts": [],
                 "content": {
@@ -67,7 +67,8 @@
             "archive": {
                 "type": "none",
                 "reason": "listing has no paginated archive"
-            }
+            },
+            "site_host": "hirunews.lk"
         },
         {
             "language": "en",
@@ -83,7 +84,7 @@
             "discovery": {
                 "type": "html",
                 "url": "https://www.hirunews.lk/en/",
-                "browser": false,
+                "browser": true,
                 "link_selectors": [
                     "a.card-featured",
                     "a[class*=\"card-v\"]"
@@ -103,7 +104,7 @@
                 }
             },
             "extraction": {
-                "browser": false,
+                "browser": true,
                 "allow_images": false,
                 "allow_scripts": [],
                 "content": {
@@ -128,7 +129,8 @@
             "archive": {
                 "type": "none",
                 "reason": "listing has no paginated archive"
-            }
+            },
+            "site_host": "hirunews.lk"
         },
         {
             "language": "ta",
@@ -144,7 +146,7 @@
             "discovery": {
                 "type": "html",
                 "url": "https://www.hirunews.lk/tm/",
-                "browser": false,
+                "browser": true,
                 "link_selectors": [
                     "a.card-featured",
                     "a[class*=\"card-v\"]"
@@ -164,7 +166,7 @@
                 }
             },
             "extraction": {
-                "browser": false,
+                "browser": true,
                 "allow_images": false,
                 "allow_scripts": [],
                 "content": {
@@ -189,7 +191,8 @@
             "archive": {
                 "type": "none",
                 "reason": "listing has no paginated archive"
-            }
+            },
+            "site_host": "hirunews.lk"
         }
     ]
 }

@@ -26,7 +26,6 @@ import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
-import xyz.navinda.ceylonnews.designsystem.components.CnBadge
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonSize
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
@@ -85,6 +84,7 @@ internal fun ArticlePanel(
     state: ArticleUiState,
     actions: ArticleActions,
     now: Long,
+    modifier: Modifier = Modifier,
     hasHero: Boolean = true,
     onImageClick: (ContentBlock.Image) -> Unit = {}
 ) {
@@ -140,6 +140,7 @@ internal fun ArticlePanel(
                     blocks = state.blocks,
                     bodyStyle = bodyStyle,
                     language = state.contentLanguage,
+                    modifier = modifier,
                     onImageClick = onImageClick,
                     imageReferer = article.imageReferer
                 )
@@ -172,11 +173,15 @@ private fun SourceBadgeRow(sourceName: String) {
         CnIcon(
             icon = PhosphorIcons.newspaper,
             contentDescription = null,
-            fill = true,
-            size = 20.dp,
-            tint = palette.accent
+            size = 18.dp,
+            tint = palette.textSecondary
         )
-        CnBadge(text = sourceName, solid = true)
+        CnText(
+            text = sourceName,
+            style = CnType.sourceLabel,
+            color = palette.textSecondary,
+            maxLines = 1
+        )
     }
 }
 

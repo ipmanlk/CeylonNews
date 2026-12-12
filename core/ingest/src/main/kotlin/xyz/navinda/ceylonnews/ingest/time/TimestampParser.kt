@@ -143,7 +143,7 @@ class TimestampParser {
         }
         if (!iso.contains('T')) return null
 
-        REGION_ZONE.matchEntire(iso)?.let { match ->
+        TimeText.regionZone.matchEntire(iso)?.let { match ->
             val local = runCatching {
                 LocalDateTime.parse(match.groupValues[1])
             }.getOrNull()
@@ -207,6 +207,9 @@ class TimestampParser {
         val patterns = listOf(
             "d MMM yyyy HH:mm:ss Z",
             "d MMM yyyy HH:mm Z",
+            "d MMMM yyyy HH:mm:ss",
+            "d MMMM yyyy HH:mm",
+            "d MMMM yyyy",
             "d MMM yyyy HH:mm:ss",
             "d MMM yyyy HH:mm",
             "d MMM yyyy",
@@ -370,10 +373,6 @@ class TimestampParser {
     )
 
     private companion object {
-        val REGION_ZONE = Regex(
-            """^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?)\s*""" +
-                """([A-Za-z][A-Za-z_]+/[A-Za-z_]+)$"""
-        )
         val NOW_WORDS = setOf(
             "now",
             "just now",

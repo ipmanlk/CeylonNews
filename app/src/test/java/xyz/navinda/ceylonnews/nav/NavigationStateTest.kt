@@ -186,6 +186,42 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `a source feed keeps the language it was opened with`() {
+        val state = state()
+
+        state.pushDistinct(SourceFeed("thinakkural", "Thinakkural", "ta"))
+
+        assertEquals(
+            SourceFeed("thinakkural", "Thinakkural", "ta"),
+            state.current.lastOrNull()
+        )
+    }
+
+    @Test
+    fun `a repeated article deep link keeps one entry`() {
+        val state = state()
+
+        state.openDeepLink(DeepLink.Article("deep-1"))
+        state.openDeepLink(DeepLink.Article("deep-1"))
+
+        assertEquals(
+            listOf<NavKey>(Home, Article("deep-1")),
+            state.stack(TopLevelRoute.Home).toList()
+        )
+    }
+
+    @Test
+    fun `a home deep link asks the front page to show its top`() {
+        val state = state()
+        state.select(TopLevelRoute.Saved)
+
+        state.openDeepLink(DeepLink.Tab(TopLevelRoute.Home))
+
+        assertEquals(TopLevelRoute.Home, state.active)
+        assertEquals(1, state.scrollRequests.value[TopLevelRoute.Home])
+    }
+
+    @Test
     fun `pushing another source feed stacks it`() {
         val state = state()
         state.push(SourceFeed("daily-news", "Daily News"))

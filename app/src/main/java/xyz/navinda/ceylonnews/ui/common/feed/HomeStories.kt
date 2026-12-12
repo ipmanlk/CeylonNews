@@ -302,16 +302,18 @@ internal fun HomeByline(
                 color = palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = if (onOpenSource != null) {
-                    Modifier.cnClickable(
-                        onClick = { onOpenSource(article.sourceId, article.sourceName) },
-                        role = Role.Button,
-                        onClickLabel = sourceClickLabel,
-                        pressedScale = 1f
-                    )
-                } else {
-                    Modifier
-                }
+                modifier = (
+                    if (onOpenSource != null) {
+                        Modifier.cnClickable(
+                            onClick = { onOpenSource(article.sourceId, article.sourceName) },
+                            role = Role.Button,
+                            onClickLabel = sourceClickLabel,
+                            pressedScale = 1f
+                        )
+                    } else {
+                        Modifier
+                    }
+                    ).weight(1f, fill = false)
             )
             CnText(
                 text = "•",

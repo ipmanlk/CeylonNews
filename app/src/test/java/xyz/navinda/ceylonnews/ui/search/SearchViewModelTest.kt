@@ -98,6 +98,20 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `the search action accepts the query without waiting for the debounce`() = runTest {
+        backgroundScope.launch { viewModel.state.collect { } }
+        runCurrent()
+
+        viewModel.setQuery("cricket")
+        runCurrent()
+        viewModel.submitQuery()
+        runCurrent()
+
+        assertEquals("cricket", viewModel.state.value.submitted)
+        assertFalse(viewModel.state.value.searching)
+    }
+
+    @Test
     fun `a superseded query never becomes the accepted one`() = runTest {
         val accepted = mutableListOf<String>()
         backgroundScope.launch { viewModel.state.collect { accepted += it.submitted } }

@@ -206,8 +206,13 @@ class ArticleViewModel @Inject constructor(
     /** Stores progress; a finished read clears it so the article reads complete. */
     fun saveScroll(articleId: String, fraction: Float?) {
         if (articleId.isEmpty()) return
+        val current = state.value
+        if (current.article?.id != articleId || current.blocks.isEmpty()) return
         viewModelScope.launch {
-            libraryRepository.saveProgress(articleId, fraction)
+            libraryRepository.saveProgress(
+                articleId,
+                fraction?.coerceIn(0f, 1f)
+            )
         }
     }
 

@@ -60,12 +60,31 @@ class SearchRepositoryTest {
     }
 
     @Test
+    fun `sinhala vowel signs stay inside their word`() = runTest {
+        store("news", "lankadeepa", "si", "පුවත් විස්තර")
+        store("other", "lankadeepa", "si", "පිවත්")
+
+        val results = repository.pagingData("පුවත්", Language.Si, emptySet()).asSnapshot()
+
+        assertEquals(listOf("news"), results.map { it.article.id })
+    }
+
+    @Test
+    fun `tamil vowel signs stay inside their word`() = runTest {
+        store("morning", "thinakkural", "ta", "காலை செய்திகள்")
+        store("harbour", "thinakkural", "ta", "காலி துறைமுகம்")
+
+        val results = repository.pagingData("காலை", Language.Ta, emptySet()).asSnapshot()
+
+        assertEquals(listOf("morning"), results.map { it.article.id })
+    }
+
+    @Test
     fun `query punctuation cannot become FTS syntax`() {
         assertEquals(
-            "\"sinhala\" \"OR\" \"cricket\"",
+            "\"sinhala\"* \"OR\"* \"cricket\"*",
             FtsQuery.matchQuery("sinhala OR cricket*")
         )
-        assertEquals("%100\\% \\_safe%", FtsQuery.titlePattern("100% _safe"))
     }
 
     private suspend fun store(id: String, sourceId: String, language: String, title: String) {

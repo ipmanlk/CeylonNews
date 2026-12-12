@@ -34,7 +34,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
 fun CnOfflineBanner(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    message: String = "You are offline. Showing cached content."
+    message: String = "You are offline."
 ) {
     val palette = LocalCnColors.current
     AnimatedVisibility(

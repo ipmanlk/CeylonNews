@@ -27,6 +27,10 @@ data object Licenses : NavKey
 @Serializable
 data class Article(val id: String, val url: String? = null) : NavKey
 
-/** One source's articles, opened from a card's source badge. */
+/**
+ * One source's articles, opened from a card's source badge or a search result.
+ * The language is the one the reader was browsing when the source was opened.
+ */
 @Serializable
-data class SourceFeed(val sourceId: String, val sourceName: String) : NavKey
+data class SourceFeed(val sourceId: String, val sourceName: String, val language: String? = null) :
+    NavKey

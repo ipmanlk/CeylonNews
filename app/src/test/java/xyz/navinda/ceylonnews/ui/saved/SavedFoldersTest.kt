@@ -1,8 +1,15 @@
 package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -76,13 +83,44 @@ class SavedFoldersTest {
     }
 
     @Test
-    fun `the new folder dialog names its field`() {
+    fun `the new folder dialog names its field and waits for a name`() {
         composeRule.setContent {
             NewFolderDialog(onCreate = {}, onDismiss = {})
         }
 
-        composeRule.onNodeWithText(NEW_FOLDER, useUnmergedTree = true).assertIsDisplayed()
-        composeRule.onNodeWithText(CREATE, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onAllNodesWithText(NEW_FOLDER, useUnmergedTree = true)
+            .onFirst()
+            .assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(NEW_FOLDER, useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(CREATE).assertIsNotEnabled()
+
+        composeRule.onNodeWithContentDescription(NEW_FOLDER, useUnmergedTree = true)
+            .performTextInput("Tech")
+
+        composeRule.onNodeWithText(CREATE).assertIsEnabled()
+
+        composeRule.onNodeWithContentDescription(NEW_FOLDER, useUnmergedTree = true)
+            .performTextInput("x".repeat(50))
+
+        composeRule.onNodeWithText("40/40", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the last folder in a long move list is reachable`() {
+        composeRule.setContent {
+            MoveDialog(
+                folders = (1..30).map { index ->
+                    FolderEntity("folder-$index", "Folder $index", index.toLong())
+                },
+                onMove = {},
+                onDismiss = {}
+            )
+        }
+
+        composeRule.onNodeWithText("Folder 30", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     private companion object {

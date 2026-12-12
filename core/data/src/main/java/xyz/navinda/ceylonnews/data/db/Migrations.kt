@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.db
 
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import xyz.navinda.ceylonnews.data.db.entity.FTS_TOKENIZER_ARGS
 
 /**
  * Version 2 stores each search row's server snippet next to its ranking, so a
@@ -225,6 +226,51 @@ internal val MIGRATION_7_8 = object : Migration(7, 8) {
         connection.execute("ALTER TABLE saved_articles ADD COLUMN published_raw TEXT")
         connection.execute("ALTER TABLE saved_articles ADD COLUMN published_zone TEXT")
         connection.execute("ALTER TABLE saved_articles ADD COLUMN updated_at INTEGER")
+    }
+}
+
+/**
+ * Version 10 rebuilds the article search index with a tokenizer that keeps
+ * Sinhala and Tamil combining marks inside their words. The stable map rows
+ * stay, so every stored article gets a fresh index entry.
+ */
+internal val MIGRATION_9_10 = object : Migration(9, 10) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execute("DROP TRIGGER IF EXISTS article_search_map_delete")
+        connection.execute("DROP TABLE IF EXISTS articles_fts")
+        connection.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS `articles_fts` USING FTS5(" +
+                "`title`, `excerpt`, `search_text`, " +
+                "tokenize=`unicode61 $FTS_TOKENIZER_ARGS`)"
+        )
+        connection.execute(
+            "INSERT INTO articles_fts(rowid, title, excerpt, search_text) " +
+                "SELECT m.rowid, a.title, COALESCE(a.excerpt, ''), " +
+                "substr(COALESCE(c.content_text, a.excerpt, ''), 1, 500) " +
+                "FROM article_search_map m JOIN articles a ON a.id = m.article_id " +
+                "LEFT JOIN article_content c ON c.article_id = a.id"
+        )
+        connection.execute(
+            "CREATE TRIGGER IF NOT EXISTS article_search_map_delete " +
+                "AFTER DELETE ON article_search_map BEGIN " +
+                "DELETE FROM articles_fts WHERE rowid = OLD.rowid; END"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS index_read_history_read_at " +
+                "ON read_history(read_at)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS index_saved_articles_saved_at " +
+                "ON saved_articles(saved_at)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS index_saved_articles_folder_id_saved_at " +
+                "ON saved_articles(folder_id, saved_at)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS index_articles_language_first_seen_at " +
+                "ON articles(language, first_seen_at)"
+        )
     }
 }
 

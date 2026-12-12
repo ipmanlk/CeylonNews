@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ui.article
 
+import android.speech.tts.TextToSpeech
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,7 @@ class ArticleTtsTest {
         val availability = mutableMapOf("en" to 0, "si" to 0, "ta" to -2)
         val spoken = mutableListOf<Pair<String, String>>()
         var stopped = 0
+        var speakResult = TextToSpeech.SUCCESS
 
         override fun setUtteranceListener(listener: android.speech.tts.UtteranceProgressListener) {
             this.listener = listener
@@ -41,8 +43,9 @@ class ArticleTtsTest {
         override fun setLanguage(locale: Locale): Int =
             availability[locale.language] ?: -2
 
-        override fun speak(text: String, utteranceId: String) {
+        override fun speak(text: String, utteranceId: String): Int {
             spoken += text to utteranceId
+            return speakResult
         }
 
         override fun stop() {
@@ -108,6 +111,97 @@ class ArticleTtsTest {
         val result = tts.speak("Hello", "en")
 
         assertEquals(SpeakResult.NotReady, result)
+    }
+
+    @Test
+    fun `speak reports a rejected request and returns to idle`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        backend.speakResult = TextToSpeech.ERROR
+        val tts = ArticleTts(backend)
+
+        val result = tts.speak("Hello", "en")
+
+        assertEquals(SpeakResult.Failed, result)
+        assertEquals(ListenState.Idle, tts.listenState.value)
+    }
+
+    @Test
+    fun `completion continues with the next chunk`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        val tts = ArticleTts(backend)
+        val text = longArticle()
+        val chunks = speechChunks(text, TextToSpeech.getMaxSpeechInputLength())
+        tts.speak(text, "en")
+        val firstUtterance = backend.spoken.single().second
+
+        backend.listener!!.onDone(firstUtterance)
+
+        assertEquals(ListenState.Playing, tts.listenState.value)
+        assertEquals(2, backend.spoken.size)
+        assertEquals(text.substring(chunks[0].start, chunks[0].end), backend.spoken[0].first)
+        assertEquals(text.substring(chunks[1].start, chunks[1].end), backend.spoken[1].first)
+    }
+
+    @Test
+    fun `a chunk completing while paused does not start the next chunk`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        val tts = ArticleTts(backend)
+        val text = longArticle()
+        val chunks = speechChunks(text, TextToSpeech.getMaxSpeechInputLength())
+        tts.speak(text, "en")
+        val firstUtterance = backend.spoken.single().second
+
+        tts.pause()
+        backend.listener!!.onDone(firstUtterance)
+
+        assertEquals(ListenState.Paused, tts.listenState.value)
+        assertEquals(1, backend.spoken.size)
+
+        tts.resume()
+
+        assertEquals(ListenState.Playing, tts.listenState.value)
+        assertEquals(
+            text.substring(chunks[1].start, chunks[1].end),
+            backend.spoken.last().first
+        )
+    }
+
+    @Test
+    fun `resume continues a later chunk from its absolute offset`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        val tts = ArticleTts(backend)
+        val text = longArticle()
+        val chunks = speechChunks(text, TextToSpeech.getMaxSpeechInputLength())
+        tts.speak(text, "en")
+        backend.listener!!.onDone(backend.spoken.single().second)
+        val secondUtterance = backend.spoken.last().second
+        backend.listener!!.onRangeStart(secondUtterance, 0, 100, 0)
+
+        tts.pause()
+        backend.listener!!.onStop(secondUtterance, true)
+        assertEquals(ListenState.Paused, tts.listenState.value)
+
+        tts.resume()
+
+        assertEquals(
+            text.substring(chunks[1].start + 100, chunks[1].end),
+            backend.spoken.last().first
+        )
+
+        val resumedUtterance = backend.spoken.last().second
+        backend.listener!!.onRangeStart(resumedUtterance, 0, 10, 0)
+        tts.pause()
+        backend.listener!!.onStop(resumedUtterance, true)
+        tts.resume()
+
+        assertEquals(
+            text.substring(chunks[1].start + 110, chunks[1].end),
+            backend.spoken.last().first
+        )
     }
 
     @Test
@@ -202,6 +296,11 @@ class ArticleTtsTest {
         tts.stopSession("b")
 
         assertEquals(ListenState.Idle, tts.listenState.value)
+    }
+
+    private fun longArticle(): String {
+        val sentence = "A".repeat(2_500) + ". "
+        return sentence.repeat(3)
     }
 
     private suspend fun awaitSpokenCodes(

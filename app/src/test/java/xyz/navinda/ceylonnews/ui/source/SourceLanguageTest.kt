@@ -37,4 +37,40 @@ class SourceLanguageTest {
             supportedSourceLanguage(Language.En, emptyList())
         )
     }
+
+    @Test
+    fun `a search result language wins when the source supports it`() {
+        assertEquals(
+            Language.Ta,
+            sourceLanguageFor(
+                stored = Language.En,
+                requested = Language.Ta,
+                supportedCodes = listOf("si", "en", "ta")
+            )
+        )
+    }
+
+    @Test
+    fun `a missing result language falls back to the publisher language`() {
+        assertEquals(
+            Language.Si,
+            sourceLanguageFor(
+                stored = Language.En,
+                requested = Language.Ta,
+                supportedCodes = listOf("si")
+            )
+        )
+    }
+
+    @Test
+    fun `an unknown requested language keeps the stored one`() {
+        assertEquals(
+            Language.En,
+            sourceLanguageFor(
+                stored = Language.En,
+                requested = Language.Unknown,
+                supportedCodes = listOf("si", "en")
+            )
+        )
+    }
 }

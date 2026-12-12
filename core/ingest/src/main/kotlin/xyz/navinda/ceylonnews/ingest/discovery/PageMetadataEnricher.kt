@@ -114,7 +114,7 @@ internal class PageMetadataEnricher(
     }
 
     private companion object {
-        const val MAX_PAGE_FETCHES = 10
+        const val MAX_PAGE_FETCHES = 6
         const val MAX_PAGE_BYTES = 1024 * 1024
     }
 }

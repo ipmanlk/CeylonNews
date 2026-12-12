@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -18,8 +20,8 @@ import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
  * The glass rail along the start edge. It carries the same destinations as the
  * bottom bar and is shown while the window is wide enough for the side layout,
  * so the extra width widens the content instead of spreading the destinations
- * apart. A caller with no active destination passes null, which leaves every
- * destination inactive.
+ * apart. The destinations scroll when the window is too short to show them all,
+ * and the rail clears any side system bar or cutout.
  */
 @Composable
 fun CnNavRail(
@@ -34,7 +36,7 @@ fun CnNavRail(
     CnGlassSurface(
         modifier = modifier
             .fillMaxHeight()
-            .width(CnSpacing.railWidth),
+            .width(CnSpacing.railWidth + insets.safeStart),
         hazeState = hazeState,
         edge = CnGlassEdge.End,
         shape = RectangleShape
@@ -42,7 +44,9 @@ fun CnNavRail(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(
+                    start = insets.safeStart,
                     top = insets.statusBarTop + CnSpacing.lg,
                     bottom = insets.navBottomPadding
                 ),

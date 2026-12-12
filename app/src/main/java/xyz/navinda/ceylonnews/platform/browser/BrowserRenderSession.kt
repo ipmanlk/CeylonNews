@@ -20,7 +20,9 @@ import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
@@ -295,9 +297,22 @@ class BrowserRenderSession @Inject constructor() : SourceBrowserRenderer {
                 if (pending !== operation) return@postDelayed
                 view.evaluateJavascript(BrowserJavascript.extractContent) { encoded ->
                     if (pending !== operation) return@evaluateJavascript
-                    when (val rendered = renderedBrowserContent(encoded, operation.request)) {
-                        is BrowserRenderedContent.Content -> finish(operation, rendered.html)
-                        is BrowserRenderedContent.Failure -> finish(operation, rendered.error)
+                    CoroutineScope(Dispatchers.Default).launch {
+                        val rendered = renderedBrowserContent(encoded, operation.request)
+                        handler.post {
+                            if (pending !== operation) return@post
+                            when (rendered) {
+                                is BrowserRenderedContent.Content -> finish(
+                                    operation,
+                                    rendered.html
+                                )
+
+                                is BrowserRenderedContent.Failure -> finish(
+                                    operation,
+                                    rendered.error
+                                )
+                            }
+                        }
                     }
                 }
             }, SCROLL_SETTLE_MILLIS)

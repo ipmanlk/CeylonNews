@@ -16,7 +16,7 @@ import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.WidgetArticle
 
-data class ArticleTimeDisplay(val timestamp: Long, val dateOnly: Boolean)
+data class ArticleTimeDisplay(val timestamp: Long, val dateOnly: Boolean, val zone: ZoneId? = null)
 
 fun ArticleEntity.timeDisplay(): ArticleTimeDisplay = timeDisplay(
     ingestedAt = ingestedAt,
@@ -25,7 +25,8 @@ fun ArticleEntity.timeDisplay(): ArticleTimeDisplay = timeDisplay(
     timeKind = timeKind,
     timeStatus = timeStatus,
     timeConfidence = timeConfidence,
-    timePrecision = timePrecision
+    timePrecision = timePrecision,
+    zone = publishedZone
 )
 
 fun SavedEntity.timeDisplay(): ArticleTimeDisplay = timeDisplay(
@@ -35,7 +36,8 @@ fun SavedEntity.timeDisplay(): ArticleTimeDisplay = timeDisplay(
     timeKind = timeKind,
     timeStatus = timeStatus,
     timeConfidence = timeConfidence,
-    timePrecision = timePrecision
+    timePrecision = timePrecision,
+    zone = publishedZone
 )
 
 fun ArticleSummary.timeDisplay(): ArticleTimeDisplay = timeDisplay(
@@ -45,7 +47,8 @@ fun ArticleSummary.timeDisplay(): ArticleTimeDisplay = timeDisplay(
     timeKind = timeKind,
     timeStatus = timeStatus,
     timeConfidence = timeConfidence,
-    timePrecision = timePrecision
+    timePrecision = timePrecision,
+    zone = publishedZone
 )
 
 fun WidgetArticle.timeDisplay(): ArticleTimeDisplay = timeDisplay(
@@ -55,7 +58,8 @@ fun WidgetArticle.timeDisplay(): ArticleTimeDisplay = timeDisplay(
     timeKind = timeKind,
     timeStatus = timeStatus,
     timeConfidence = timeConfidence,
-    timePrecision = timePrecision
+    timePrecision = timePrecision,
+    zone = publishedZone
 )
 
 private fun timeDisplay(
@@ -65,7 +69,8 @@ private fun timeDisplay(
     timeKind: String,
     timeStatus: String,
     timeConfidence: Int,
-    timePrecision: String
+    timePrecision: String,
+    zone: String?
 ): ArticleTimeDisplay {
     val timestamp = if (publishedAt == null || timeConfidence < 2 ||
         timeStatus == "missing" || timeStatus == "lowconfidence"
@@ -76,33 +81,47 @@ private fun timeDisplay(
     } else {
         publishedAt
     }
-    return ArticleTimeDisplay(timestamp, timePrecision == "day")
+    return ArticleTimeDisplay(
+        timestamp,
+        timePrecision == "day",
+        zone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+    )
 }
 
 @Composable
 fun articleTimeLabel(
     display: ArticleTimeDisplay,
     now: Long,
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: ZoneId? = null,
     locale: Locale = Locale.getDefault()
 ): String = when (val label = timeLabel(display, now)) {
     is TimeLabel.Relative -> relativeLabel(label)
 
     is TimeLabel.Absolute ->
-        absoluteLabel(display, zone, locale, withTime = label.withTime)
+        absoluteLabel(
+            display,
+            zone ?: display.zone ?: ZoneId.systemDefault(),
+            locale,
+            withTime = label.withTime
+        )
 }
 
 fun articleTimeLabel(
     context: Context,
     display: ArticleTimeDisplay,
     now: Long,
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: ZoneId? = null,
     locale: Locale = Locale.getDefault()
 ): String = when (val label = timeLabel(display, now)) {
     is TimeLabel.Relative -> relativeLabel(context, label)
 
     is TimeLabel.Absolute ->
-        absoluteLabel(display, zone, locale, withTime = label.withTime)
+        absoluteLabel(
+            display,
+            zone ?: display.zone ?: ZoneId.systemDefault(),
+            locale,
+            withTime = label.withTime
+        )
 }
 
 private sealed interface TimeLabel {

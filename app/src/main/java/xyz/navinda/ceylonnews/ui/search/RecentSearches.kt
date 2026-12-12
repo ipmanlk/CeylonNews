@@ -119,7 +119,14 @@ internal fun SearchLanding(
                         CnPill(
                             text = source.name,
                             selected = false,
-                            onClick = { actions.onOpenSource(source.id, source.name) }
+                            onClick = {
+                                actions.onOpenSource(
+                                    source.id,
+                                    source.name,
+                                    filters.languageFilter?.code
+                                        ?: filters.effectiveLanguage.code
+                                )
+                            }
                         )
                     }
                 }

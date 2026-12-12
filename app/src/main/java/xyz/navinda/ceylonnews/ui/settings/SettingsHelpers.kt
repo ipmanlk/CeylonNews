@@ -26,7 +26,7 @@ internal fun rememberOpenLink(): (String) -> Unit {
 @Composable
 internal fun cacheValue(state: CacheSizeState): String = when (state) {
     CacheSizeState.Loading -> stringResource(R.string.settings_calculating)
-    is CacheSizeState.Value -> Formatters.cacheSize(state.usage.totalBytes)
+    is CacheSizeState.Value -> Formatters.cacheSize(state.usage.reclaimableBytes)
     CacheSizeState.Unavailable -> stringResource(R.string.settings_not_available)
 }
 

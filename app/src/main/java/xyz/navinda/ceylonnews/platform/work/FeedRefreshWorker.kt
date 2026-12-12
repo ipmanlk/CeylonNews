@@ -1,6 +1,8 @@
 package xyz.navinda.ceylonnews.platform.work
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker.Result
@@ -26,16 +28,15 @@ class FeedRefreshWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         storageBudget.enforce()
         val current = settings.current()
+        if (!refreshAllowed(current.allowMobileData, isMetered())) return Result.success()
         val language = current.language ?: return Result.success()
         val refreshed = coordinator.refresh(
             language = language,
-            sourceIds = current.sourcesFor(language)?.toSet()
+            sourceIds = current.sourcesFor(language)?.toSet(),
+            includeBodies = false
         )
         val report = refreshed.getOrElse { return Result.retry() }
-        val attempted = report.sourcesVisited - report.sourcesSkipped
-        if (attempted > 0 && report.failures.size >= attempted) {
-            return Result.retry()
-        }
+        if (report.completeFailure) return Result.retry()
         newStoryNotifier.notifyIfEnabled(language)
         HeadlinesWidget.refresh(applicationContext)
         if (current.preloadArticles) {
@@ -44,4 +45,15 @@ class FeedRefreshWorker @AssistedInject constructor(
         }
         return Result.success()
     }
+
+    private fun isMetered(): Boolean {
+        val manager = applicationContext.getSystemService(ConnectivityManager::class.java)
+            ?: return false
+        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
 }
+
+/** A background refresh may use the current connection only when the reader allows it. */
+internal fun refreshAllowed(allowMobileData: Boolean, metered: Boolean): Boolean =
+    allowMobileData || !metered

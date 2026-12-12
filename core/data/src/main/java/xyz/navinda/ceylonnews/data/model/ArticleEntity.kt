@@ -13,7 +13,8 @@ import androidx.room3.PrimaryKey
     tableName = "articles",
     indices = [
         Index(value = ["language", "sort_at", "id"]),
-        Index(value = ["source_id", "sort_at", "id"])
+        Index(value = ["source_id", "sort_at", "id"]),
+        Index(value = ["language", "first_seen_at"])
     ]
 )
 data class ArticleEntity(

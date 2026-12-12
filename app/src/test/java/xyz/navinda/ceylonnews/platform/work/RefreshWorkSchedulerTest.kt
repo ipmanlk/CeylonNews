@@ -40,6 +40,13 @@ class RefreshWorkSchedulerTest {
     }
 
     @Test
+    fun `a metered connection is rejected when mobile updates are off`() {
+        assertFalse(refreshAllowed(allowMobileData = false, metered = true))
+        assertTrue(refreshAllowed(allowMobileData = false, metered = false))
+        assertTrue(refreshAllowed(allowMobileData = true, metered = true))
+    }
+
+    @Test
     fun `unique work keeps periodic work but replaces stale language refreshes`() {
         assertEquals(
             ExistingPeriodicWorkPolicy.KEEP,
@@ -51,7 +58,7 @@ class RefreshWorkSchedulerTest {
         )
         assertEquals(ExistingWorkPolicy.REPLACE, RefreshWorkScheduler.immediateWorkPolicy())
         assertEquals(
-            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            ExistingWorkPolicy.REPLACE,
             RefreshWorkScheduler.bodyPrefetchWorkPolicy()
         )
     }

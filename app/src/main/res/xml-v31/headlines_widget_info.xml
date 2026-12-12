@@ -5,7 +5,7 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:previewLayout="@layout/widget_headlines"
+    android:previewLayout="@layout/widget_headlines_preview"
     android:initialLayout="@layout/widget_headlines"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />

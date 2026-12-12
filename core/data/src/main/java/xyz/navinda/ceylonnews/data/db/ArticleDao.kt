@@ -205,10 +205,11 @@ interface ArticleDao {
     /** The newest cached articles for the headlines widget. */
     @Query(
         "SELECT * FROM articles " +
-            "WHERE NOT (discovered_via = 'archive' AND published_at IS NULL) " +
+            "WHERE language = :language " +
+            "AND NOT (discovered_via = 'archive' AND published_at IS NULL) " +
             "ORDER BY sort_at DESC, id DESC LIMIT :limit"
     )
-    suspend fun latest(limit: Int): List<ArticleEntity>
+    suspend fun latest(language: String, limit: Int): List<ArticleEntity>
 
     @Query(
         """
@@ -273,19 +274,6 @@ interface ArticleDao {
 
     @Query("DELETE FROM articles")
     suspend fun deleteAll(): Int
-
-    /**
-     * Deletes every cached article row the user did not save and has not read.
-     * Clearing the cache must never remove something the user kept.
-     */
-    @Query(
-        """
-        DELETE FROM articles
-        WHERE id NOT IN (SELECT article_id FROM saved_articles)
-          AND id NOT IN (SELECT article_id FROM read_history)
-        """
-    )
-    suspend fun deleteCached(): Int
 
     /**
      * Drops cached rows older than the cutoff, but never a row the user saved or

@@ -63,13 +63,14 @@ class ListenTest {
                 ListenControls(state = ListenState.Paused, onPlay = {}, onPause = {}, onStop = {})
             }
 
-            composeRule.onNodeWithContentDescription(PLAY).assertIsDisplayed()
+            composeRule.onNodeWithContentDescription(RESUME).assertIsDisplayed()
             composeRule.onNodeWithContentDescription(STOP).assertIsDisplayed()
             composeRule.onNodeWithContentDescription(PAUSE).assertDoesNotExist()
         }
 
         private companion object {
             const val PLAY = "Listen"
+            const val RESUME = "Resume"
             const val PAUSE = "Pause"
             const val STOP = "Stop"
         }

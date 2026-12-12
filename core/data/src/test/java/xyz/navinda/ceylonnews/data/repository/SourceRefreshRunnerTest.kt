@@ -121,7 +121,7 @@ class SourceRefreshRunnerTest {
             assertNull(result.failure)
             assertEquals(1, database.articleDao().count())
             assertEquals(1, server.requestCount)
-            val article = database.articleDao().latest(1).single()
+            val article = database.articleDao().latest("en", 1).single()
             assertNull(database.articleContentDao().byArticleId(article.id))
         } finally {
             server.close()

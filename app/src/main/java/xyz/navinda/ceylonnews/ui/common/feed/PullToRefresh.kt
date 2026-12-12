@@ -17,9 +17,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,9 +32,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -52,6 +58,14 @@ private val RefreshLineHeight = 3.dp
 private val RefreshThreshold = CnSpacing.pullToRefreshThreshold
 private val RefreshLineMs = 1400
 
+/** The pull distance as a fraction of the threshold, in pixels. */
+internal fun refreshFraction(pullPx: Float, thresholdPx: Float): Float =
+    if (thresholdPx <= 0f) 1f else (pullPx / thresholdPx).coerceIn(0f, 1f)
+
+/** True when a release may start a refresh, and no refresh is already running. */
+internal fun canStartRefresh(pullPx: Float, thresholdPx: Float, refreshing: Boolean): Boolean =
+    !refreshing && thresholdPx > 0f && pullPx >= thresholdPx
+
 /**
  * The pull-to-refresh wrapper. Dragging down from the top reveals a short hint;
  * releasing past the threshold runs [onRefresh]. While [refreshing] is true a
@@ -69,18 +83,25 @@ fun CnPullToRefresh(
     content: @Composable BoxScope.() -> Unit
 ) {
     val pull = remember { mutableFloatStateOf(0f) }
-    val connection = remember(onRefresh) {
+    val triggered = remember { mutableStateOf(false) }
+    val refreshingState = rememberUpdatedState(refreshing)
+    val refreshAction = rememberUpdatedState(onRefresh)
+    val thresholdPx = with(LocalDensity.current) { RefreshThreshold.toPx() }
+    LaunchedEffect(refreshing) {
+        if (!refreshing) triggered.value = false
+    }
+    val connection = remember(thresholdPx) {
         object : NestedScrollConnection {
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
                 source: NestedScrollSource
             ): Offset {
-                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                if (source == NestedScrollSource.UserInput && available.y > 0f &&
+                    !refreshingState.value
+                ) {
                     pull.floatValue =
-                        (pull.floatValue + available.y * 0.5f).coerceAtMost(
-                            RefreshThreshold.value * 2
-                        )
+                        (pull.floatValue + available.y * 0.5f).coerceAtMost(thresholdPx * 2)
                     return Offset(0f, available.y)
                 }
                 return Offset.Zero
@@ -99,8 +120,11 @@ fun CnPullToRefresh(
             }
 
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (pull.floatValue >= RefreshThreshold.value) {
-                    onRefresh()
+                if (!triggered.value &&
+                    canStartRefresh(pull.floatValue, thresholdPx, refreshingState.value)
+                ) {
+                    triggered.value = true
+                    refreshAction.value()
                 }
                 pull.floatValue = 0f
                 return Velocity.Zero
@@ -110,12 +134,25 @@ fun CnPullToRefresh(
     val progress = if (refreshing) {
         1f
     } else {
-        (pull.floatValue / RefreshThreshold.value).coerceIn(
-            0f,
-            1f
-        )
+        refreshFraction(pull.floatValue, thresholdPx)
     }
-    Box(modifier = modifier.nestedScroll(connection)) {
+    val refreshLabel = stringResource(R.string.feed_empty_refresh)
+    Box(
+        modifier = modifier
+            .nestedScroll(connection)
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(refreshLabel) {
+                        if (refreshing) {
+                            false
+                        } else {
+                            onRefresh()
+                            true
+                        }
+                    }
+                )
+            }
+    ) {
         content()
         if (refreshing) {
             RefreshLine(

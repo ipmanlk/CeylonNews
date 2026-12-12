@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Ceylon News</string>
     <string name="widget_desc">Latest headlines</string>
-    <string name="widget_empty">No cached stories yet</string>
+    <string name="widget_empty">Open Ceylon News to get headlines</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_search_long">Search articles</string>
     <string name="shortcut_saved">Saved</string>
@@ -17,10 +17,11 @@
     <string name="tab_settings">Settings</string>
 
     <!-- Global feedback -->
-    <string name="offline_banner">You are offline. Showing cached content.</string>
+    <string name="offline_banner">You are offline. Showing downloaded stories.</string>
+    <string name="feed_refresh_failed">Couldn\'t update news. Showing downloaded stories.</string>
 
     <!-- Language select -->
-    <string name="language_subtitle">Your daily aggregator for Sri Lankan news</string>
+    <string name="language_subtitle">Sri Lankan news in English, Sinhala and Tamil.</string>
     <string name="language_footer">Content from public feeds; all rights reserved by respective sources.</string>
     <string name="language_choose_hint">Choose the language you want to read the news in. You can change this later.</string>
 
@@ -104,6 +105,7 @@
     <string name="text_size_preview">This is how articles will look.</string>
     <string name="article_listen">Listen</string>
     <string name="article_pause">Pause</string>
+    <string name="article_resume">Resume</string>
     <string name="article_stop">Stop</string>
     <string name="toast_listen_no_voice">No voice available for this language</string>
     <string name="toast_listen_unavailable">Listen is not ready yet</string>
@@ -196,11 +198,11 @@
 
     <!-- Read history -->
     <string name="history_title">Reading history</string>
-    <string name="history_empty_title">No read history yet</string>
+    <string name="history_empty_title">No articles read yet</string>
     <string name="history_empty_body">Articles you read will appear here</string>
-    <string name="history_clear_action">Clear history</string>
-    <string name="history_clear_title">Clear History</string>
-    <string name="history_clear_message">Clear all read history?</string>
+    <string name="history_clear_action">Clear reading history</string>
+    <string name="history_clear_title">Clear reading history?</string>
+    <string name="history_clear_message">This removes the list of articles you have read. Saved articles stay.</string>
     <string name="history_clear">Clear</string>
     <string name="history_remove_entry">Remove from history</string>
 
@@ -211,7 +213,7 @@
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_black">AMOLED black</string>
+    <string name="theme_black">Pure black</string>
     <string name="settings_content_language">News language</string>
     <string name="settings_display">Display</string>
     <string name="settings_script_font">Sinhala and Tamil fonts</string>
@@ -236,7 +238,7 @@
     <string name="settings_data_media_note">Loading articles and images in advance uses more data.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_new_story_alerts">New story alerts</string>
-    <string name="settings_alert_interval">Alert at most</string>
+    <string name="settings_alert_interval">How often</string>
     <string name="settings_alert_every_refresh">Every refresh</string>
     <string name="settings_alert_1_hour">1 hour</string>
     <string name="settings_alert_2_hours">2 hours</string>
@@ -284,7 +286,7 @@
     <string name="settings_storage_saved_images">Saved images</string>
     <string name="settings_cache_note">Clearing removes temporary article text and downloaded pages. Saved articles and images stay.</string>
     <string name="settings_clear_cache">Clear temporary files</string>
-    <string name="settings_clear_cache_message">Clear all cached data? This may slow down the app initially.</string>
+    <string name="settings_clear_cache_message">Remove temporary article text and downloaded pages? Saved articles and images stay.</string>
     <string name="settings_clear">Clear</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
@@ -295,16 +297,17 @@
     <string name="settings_contact">Contact</string>
     <string name="settings_reset">Reset</string>
     <string name="settings_reset_title">Reset App</string>
-    <string name="settings_reset_message">This clears your saved articles, read history, cached data and all settings.</string>
+    <string name="settings_reset_message">This clears your saved articles, reading history, downloaded stories and all settings.</string>
     <string name="settings_reset_confirm">Reset</string>
+    <string name="settings_privacy">Privacy policy</string>
     <string name="settings_licenses">Licenses</string>
     <string name="settings_legal">Legal</string>
     <string name="settings_text_size_small">Small</string>
     <string name="settings_text_size_medium">Medium</string>
     <string name="settings_text_size_large">Large</string>
     <string name="settings_text_size_extra_large">Extra Large</string>
-    <string name="toast_cache_cleared">Cache cleared</string>
-    <string name="toast_cache_failed">Failed to clear cache</string>
+    <string name="toast_cache_cleared">Temporary files cleared</string>
+    <string name="toast_cache_failed">Could not clear temporary files</string>
 
     <!-- Licenses -->
     <string name="licenses_title">Licenses</string>

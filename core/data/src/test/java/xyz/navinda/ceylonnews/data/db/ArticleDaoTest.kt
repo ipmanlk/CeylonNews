@@ -115,9 +115,27 @@ class ArticleDaoTest {
             )
         )
 
-        val ids = dao.latest(4).map { it.id }
+        val ids = dao.latest("en", 4).map { it.id }
 
         assertEquals(listOf("live"), ids)
+    }
+
+    @Test
+    fun `widget returns only the selected language in newest order`() = runTest {
+        dao.upsertAll(
+            listOf(
+                article(id = "en-old", ingestedAt = 1_000),
+                article(id = "si-new", ingestedAt = 3_000).copy(language = "si"),
+                article(id = "en-new", ingestedAt = 2_000),
+                article(id = "ta-new", ingestedAt = 4_000).copy(language = "ta")
+            )
+        )
+
+        val english = dao.latest("en", 4).map { it.id }
+        val sinhala = dao.latest("si", 4).map { it.id }
+
+        assertEquals(listOf("en-new", "en-old"), english)
+        assertEquals(listOf("si-new"), sinhala)
     }
 
     @Test

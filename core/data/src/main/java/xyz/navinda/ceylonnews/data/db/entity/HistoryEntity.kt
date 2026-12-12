@@ -2,10 +2,14 @@ package xyz.navinda.ceylonnews.data.db.entity
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 /** One durable read-history entry. */
-@Entity(tableName = "read_history")
+@Entity(
+    tableName = "read_history",
+    indices = [Index(value = ["read_at"])]
+)
 data class HistoryEntity(
     @PrimaryKey
     @ColumnInfo(name = "article_id")

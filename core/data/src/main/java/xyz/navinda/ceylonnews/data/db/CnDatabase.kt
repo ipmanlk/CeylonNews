@@ -33,7 +33,7 @@ import xyz.navinda.ceylonnews.data.model.SavedEntity
         ArticlesFtsEntity::class,
         SourceQuotaEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class CnDatabase : RoomDatabase() {

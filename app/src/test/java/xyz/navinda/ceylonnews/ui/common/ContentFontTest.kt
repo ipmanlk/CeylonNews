@@ -29,7 +29,7 @@ class ContentFontTest {
     fun `an enabled setting uses the bundled face for the language`() {
         assertEquals(CnFonts.Sinhala, CnContentText.of("si", customFont = true).family)
         assertEquals(CnFonts.Tamil, CnContentText.of("ta", customFont = true).family)
-        assertEquals(CnFonts.English, CnContentText.of("en", customFont = true).family)
+        assertEquals(CnFonts.Inter, CnContentText.of("en", customFont = true).family)
     }
 
     @Test
@@ -66,6 +66,16 @@ class ContentFontTest {
                 CnContentText.of("en", customFont = false)
             ).letterSpacing
         )
+    }
+
+    @Test
+    fun `script headlines gain leading without changing the token size`() {
+        val paired = CnType.articleTitle.withContentFont(
+            CnContentText.of("si", customFont = false)
+        )
+
+        assertTrue(paired.lineHeight > CnType.articleTitle.lineHeight)
+        assertEquals(CnType.articleTitle.fontSize, paired.fontSize)
     }
 
     @Test

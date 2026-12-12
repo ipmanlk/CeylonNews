@@ -1,28 +1,20 @@
 package xyz.navinda.ceylonnews.ui.settings
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
-import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnChoiceRow
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
-import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
-import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.ui.common.Languages
 import xyz.navinda.ceylonnews.ui.common.fontSizeName
 
@@ -42,6 +34,8 @@ internal enum class SettingsDialog {
 }
 
 internal const val WEB_URL = "https://minihq.app"
+internal const val PRIVACY_URL =
+    "https://navinda.me/apps/privacy/cn/privacy_policy.html"
 internal const val MAIL_URL = "mailto:support@minihq.app"
 
 @Composable
@@ -219,19 +213,7 @@ internal fun CacheDetailsDialog(
 
 @Composable
 private fun DialogChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalCnColors.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .cnClickable(onClick = onClick, role = Role.Button, pressedScale = 1f)
-            .padding(vertical = 14.dp)
-    ) {
-        CnText(
-            text = label,
-            style = CnType.settingLabel,
-            color = if (selected) palette.accent else palette.textMain
-        )
-    }
+    CnChoiceRow(label = label, selected = selected, onClick = onClick)
 }
 
 @Composable

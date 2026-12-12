@@ -56,7 +56,7 @@ interface ArticleSearchDao {
           FROM articles_fts
           WHERE articles_fts MATCH :matchQuery
         ) matched ON matched.rowid = m.rowid
-        WHERE (matched.rowid IS NOT NULL OR a.title LIKE :titlePattern ESCAPE '\')
+        WHERE matched.rowid IS NOT NULL
           AND (:language IS NULL OR a.language = :language)
           AND (:allSources = 1 OR a.source_id IN (:sourceIds))
         ORDER BY COALESCE(matched.score, 1000000), a.sort_at DESC, a.id DESC
@@ -64,7 +64,6 @@ interface ArticleSearchDao {
     )
     fun paging(
         matchQuery: String,
-        titlePattern: String,
         language: String?,
         sourceIds: List<String>,
         allSources: Int

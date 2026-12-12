@@ -80,6 +80,9 @@ object PhosphorIcons {
     /** A paper plane, used to share a troubleshooting report. */
     val paperPlaneTilt = PhosphorIcon(R.drawable.ic_ph_paper_plane_tilt_regular)
 
+    /** A shield with a check, used for the privacy policy. */
+    val shieldCheck = PhosphorIcon(R.drawable.ic_ph_shield_check_regular)
+
     /** Unequal text rows, used for the news layout choice. */
     val rows = PhosphorIcon(R.drawable.ic_ph_rows_regular)
 
@@ -100,6 +103,9 @@ object PhosphorIcons {
 
     /** A broom, used for clearing cached data. */
     val broom = PhosphorIcon(R.drawable.ic_ph_broom_regular)
+
+    /** A check mark, used for a selected choice. */
+    val check = PhosphorIcon(R.drawable.ic_ph_check_regular)
 
     /** A circled check mark, used as the read indicator on feed cards. */
     val checkCircle = PhosphorIcon(R.drawable.ic_ph_check_circle_regular)

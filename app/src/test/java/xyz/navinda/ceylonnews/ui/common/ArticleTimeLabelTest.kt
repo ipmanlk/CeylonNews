@@ -62,6 +62,25 @@ class ArticleTimeLabelTest {
         )
     }
 
+    @Test
+    fun `date only labels use the publisher zone`() {
+        val display = ArticleTimeDisplay(
+            timestamp = Instant.parse("2026-11-28T18:30:00Z").toEpochMilli(),
+            dateOnly = true,
+            zone = ZoneId.of("Asia/Colombo")
+        )
+
+        val text = articleTimeLabel(
+            context = context,
+            display = display,
+            now = now,
+            zone = null,
+            locale = Locale.US
+        )
+
+        assertTrue("expected 29 November in $text", text.contains("29"))
+    }
+
     private fun label(
         timestamp: Long,
         dateOnly: Boolean = false,

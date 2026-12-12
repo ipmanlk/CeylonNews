@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
@@ -25,6 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
@@ -56,7 +59,7 @@ internal fun SourceTabsRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             SourceTab(
@@ -134,12 +137,15 @@ private fun SourceTab(
     val palette = LocalCnColors.current
     Column(
         modifier = modifier
-            .height(44.dp)
+            .heightIn(min = 48.dp)
             .width(IntrinsicSize.Max)
-            .semantics { this.selected = selected }
+            .semantics {
+                this.selected = selected
+                toggleableState = if (selected) ToggleableState.On else ToggleableState.Off
+            }
             .cnClickable(
                 onClick = onClick,
-                role = Role.Tab,
+                role = Role.Checkbox,
                 onClickLabel = label,
                 pressedScale = 1f
             )

@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.ui.settings
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -26,10 +27,13 @@ import xyz.navinda.ceylonnews.data.repository.DiagnosticsRepository
 import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
+import xyz.navinda.ceylonnews.platform.browser.clearBrowserStorage
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryNotifier
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
+import xyz.navinda.ceylonnews.widget.HeadlinesWidget
 
 /** The cache size row: still counting, a number, or not measurable. */
 sealed interface CacheSizeState {
@@ -54,7 +58,8 @@ data class SettingsUiState(
     val preloadArticles: Boolean = true,
     val newStoryAlerts: Boolean = false,
     val alertIntervalMinutes: Int = 60,
-    val sourceCount: Int = 0
+    val sourceCount: Int = 0,
+    val sourceUpdatesEnabled: Boolean = false
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
@@ -92,7 +97,8 @@ class SettingsViewModel @Inject constructor(
             preloadArticles = stored.preloadArticles,
             newStoryAlerts = stored.newStoryAlerts,
             alertIntervalMinutes = stored.alertIntervalMinutes,
-            sourceCount = catalog?.sourceCount ?: 0
+            sourceCount = catalog?.sourceCount ?: 0,
+            sourceUpdatesEnabled = SourceCatalogEndpoint.enabled
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -243,6 +249,12 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun reset() {
-        viewModelScope.launch { resetRepository.reset() }
+        viewModelScope.launch {
+            resetRepository.reset()
+            clearBrowserStorage()
+            newStoryNotifier.cancel()
+            HeadlinesWidget.refresh(context)
+            WorkManager.getInstance(context).cancelAllWork()
+        }
     }
 }

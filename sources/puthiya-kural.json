@@ -3,7 +3,7 @@
     "id": "puthiya-kural",
     "name": "Puthiya Kural",
     "homepage": "https://www.puthiyakural.lk",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -22,7 +22,7 @@
             "discovery": {
                 "type": "html",
                 "url": "https://www.puthiyakural.lk/",
-                "browser": false,
+                "browser": true,
                 "link_selectors": [
                     "a[href*='20']"
                 ],
@@ -42,7 +42,7 @@
                 }
             },
             "extraction": {
-                "browser": false,
+                "browser": true,
                 "allow_images": false,
                 "allow_scripts": [],
                 "content": {

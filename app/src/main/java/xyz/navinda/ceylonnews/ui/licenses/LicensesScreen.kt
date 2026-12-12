@@ -30,7 +30,6 @@ import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingsCard
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -60,8 +59,7 @@ fun LicensesScreen(
         CnContentColumn {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .cnHazeSource(),
+                    .fillMaxSize(),
                 contentPadding = PaddingValues(
                     top = headerHeight.dp + CnSpacing.md,
                     bottom = insets.bodyBottom

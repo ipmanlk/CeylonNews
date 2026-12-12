@@ -649,7 +649,7 @@ class SourceIngestorTest {
     }
 
     @Test
-    fun `thumbnail page fills every item in a ten story batch`() = runTest {
+    fun `thumbnail page fills at most six items in a ten story batch`() = runTest {
         val server = MockWebServer()
         server.start()
         val items = (0 until 10).joinToString("") { index ->
@@ -657,7 +657,7 @@ class SourceIngestorTest {
                 "<link>${server.url("/news/$index")}</link></item>"
         }
         server.enqueue(MockResponse.Builder().body(feed(items)).build())
-        repeat(10) { index ->
+        repeat(6) { index ->
             server.enqueue(
                 MockResponse.Builder()
                     .body(
@@ -682,13 +682,14 @@ class SourceIngestorTest {
             val batch = ingestor().discover(source(), language)
 
             assertEquals(10, batch.candidates.size)
-            batch.candidates.forEachIndexed { index, candidate ->
+            batch.candidates.take(6).forEachIndexed { index, candidate ->
                 assertEquals(
                     server.url("/img/$index.jpg").toString(),
                     candidate.imageUrl
                 )
             }
-            assertEquals(11, server.requestCount)
+            assertTrue(batch.candidates.drop(6).all { it.imageUrl == null })
+            assertEquals(7, server.requestCount)
         } finally {
             server.close()
         }

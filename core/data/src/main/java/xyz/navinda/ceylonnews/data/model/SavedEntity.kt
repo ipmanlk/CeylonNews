@@ -2,13 +2,20 @@ package xyz.navinda.ceylonnews.data.model
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 /**
  * A saved article with the small snapshot the Saved list shows even when the
  * cached article row has been pruned.
  */
-@Entity(tableName = "saved_articles")
+@Entity(
+    tableName = "saved_articles",
+    indices = [
+        Index(value = ["saved_at"]),
+        Index(value = ["folder_id", "saved_at"])
+    ]
+)
 data class SavedEntity(
     @PrimaryKey
     @ColumnInfo(name = "article_id")

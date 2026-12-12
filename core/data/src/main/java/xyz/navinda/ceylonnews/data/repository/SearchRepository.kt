@@ -34,7 +34,6 @@ class SearchRepository @Inject constructor(private val database: CnDatabase) {
         return Pager(config) {
             database.articleSearchDao().paging(
                 matchQuery = safeMatch,
-                titlePattern = FtsQuery.titlePattern(query),
                 language = language?.code,
                 sourceIds = sourceIds.toList().ifEmpty { listOf("") },
                 allSources = if (sourceIds.isEmpty()) 1 else 0

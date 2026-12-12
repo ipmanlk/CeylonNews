@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -51,7 +52,9 @@ class HomeViewModel @Inject constructor(
     /** null shows every source for the language; an empty set shows none. */
     private val selected = MutableStateFlow<Set<String>?>(null)
     private val refreshing = MutableStateFlow(false)
+    private val refreshFailed = MutableStateFlow(false)
     private val refreshProgress = MutableStateFlow(0f)
+    val progress: StateFlow<Float> = refreshProgress.asStateFlow()
     private val syncing = MutableStateFlow(false)
     private val archiveLoading = MutableStateFlow(false)
     private val archiveExhausted = MutableStateFlow(false)
@@ -101,8 +104,8 @@ class HomeViewModel @Inject constructor(
             .combine(refreshing) { current, isRefreshing ->
                 current.copy(refreshing = isRefreshing)
             }
-            .combine(refreshProgress) { current, progress ->
-                current.copy(refreshProgress = progress)
+            .combine(refreshFailed) { current, failed ->
+                current.copy(refreshFailed = failed)
             }
             .combine(syncing) { current, isSyncing ->
                 current.copy(syncing = isSyncing)
@@ -239,7 +242,6 @@ class HomeViewModel @Inject constructor(
     fun refreshFeed() {
         refreshSelection(selected.value, prefetchBodiesAfter = true)
     }
-
     private fun refreshSelection(
         sourceIds: Set<String>?,
         refreshLanguage: String = language.value.code,
@@ -261,6 +263,7 @@ class HomeViewModel @Inject constructor(
             var requestedSources = sourceIds
             var requestedLanguage = refreshLanguage
             var shouldPrefetchBodies = prefetchBodiesAfter
+            refreshFailed.value = false
             try {
                 do {
                     refreshQueued = false
@@ -272,7 +275,7 @@ class HomeViewModel @Inject constructor(
                     discovered = false
                     fastSources = 0
                     if (requestedSources?.isEmpty() != true) {
-                        if (!networkAllowsRefresh()) return@launch
+                        if (!canRefreshNow(networkMonitor, settings)) return@launch
                         sourceRepository.refresh()
                         val fast = discover(
                             force = true,
@@ -303,6 +306,7 @@ class HomeViewModel @Inject constructor(
                     }
                 } while (refreshQueued)
             } finally {
+                refreshFailed.value = !discovered
                 refreshing.value = false
                 refreshProgress.value = 0f
                 refreshQueued = false
@@ -311,7 +315,15 @@ class HomeViewModel @Inject constructor(
                 queuedBodyPrefetch = false
             }
             if (!discovered) return@launch
-            if (shouldPrefetchBodies) prefetchBodies(requestedLanguage)
+            if (shouldPrefetchBodies) {
+                prefetchBodies(
+                    viewModelScope,
+                    bodyPrefetch,
+                    networkMonitor,
+                    settings,
+                    requestedLanguage
+                )
+            }
             if (fastSources > 0) {
                 viewModelScope.launch {
                     discover(
@@ -325,12 +337,16 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun consumeRefreshFailure() {
+        refreshFailed.value = false
+    }
+
     /** Refreshes due sources quietly after the feed has painted. */
     private fun refreshOnOpen() {
         val refreshLanguage = language.value.code
         val refreshSources = selected.value
         viewModelScope.launch {
-            if (refreshing.value || !networkAllowsRefresh()) return@launch
+            if (refreshing.value || !canRefreshNow(networkMonitor, settings)) return@launch
             syncing.value = true
             var discovered = false
             var fastSources = 0
@@ -381,15 +397,4 @@ class HomeViewModel @Inject constructor(
         browserDiscovery = browserDiscovery,
         onSourceFinished = onSourceFinished
     )
-
-    private fun prefetchBodies(languageCode: String) {
-        viewModelScope.launch {
-            if (!networkAllowsRefresh() || !settings.current().preloadArticles) return@launch
-            bodyPrefetch.prefetch(languageCode)
-        }
-    }
-
-    private suspend fun networkAllowsRefresh(): Boolean =
-        networkMonitor.isOnline.first() &&
-            (!networkMonitor.isMetered() || settings.current().allowMobileData)
 }

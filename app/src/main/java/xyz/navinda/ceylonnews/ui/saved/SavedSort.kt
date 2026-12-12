@@ -1,6 +1,5 @@
 package xyz.navinda.ceylonnews.ui.saved
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnChoiceRow
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnText
@@ -96,17 +96,5 @@ fun SortDialog(
 
 @Composable
 private fun SortChoiceRow(sort: SavedSort, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalCnColors.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .cnClickable(onClick = onClick, role = Role.Button, pressedScale = 1f)
-            .padding(vertical = 14.dp)
-    ) {
-        CnText(
-            text = sortName(sort),
-            style = CnType.settingLabel,
-            color = if (selected) palette.accent else palette.textMain
-        )
-    }
+    CnChoiceRow(label = sortName(sort), selected = selected, onClick = onClick)
 }

@@ -125,6 +125,39 @@ class TimestampParserTest {
     }
 
     @Test
+    fun `localized day periods become a 24-hour clock`() {
+        val parsed = parser.parse(
+            "12 நவம்பர் 2026 8:15 பி.ப.",
+            context(locale = Locale.forLanguageTag("ta")),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+
+        assertNotNull(parsed)
+        assertEquals(Instant.parse("2026-11-12T14:45:00Z"), parsed?.instant)
+        assertEquals(TimePrecision.Minute, parsed?.precision)
+    }
+
+    @Test
+    fun `day-first full month names parse in every locale`() {
+        val english = parser.parse(
+            "12 November 2026",
+            context(),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+        val tamil = parser.parse(
+            "12 நவம்பர் 2026 20:15",
+            context(locale = Locale.forLanguageTag("ta")),
+            TimeSource.ListingPublished,
+            TimeKind.Published
+        )
+
+        assertEquals(Instant.parse("2026-11-11T18:30:00Z"), english?.instant)
+        assertEquals(Instant.parse("2026-11-12T14:45:00Z"), tamil?.instant)
+    }
+
+    @Test
     fun `an ambiguous abbreviation is rejected without a source mapping`() {
         assertNull(
             parser.parse(

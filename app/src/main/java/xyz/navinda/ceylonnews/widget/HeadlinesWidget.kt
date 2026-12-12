@@ -8,11 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import androidx.core.net.toUri
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.MainActivity
 import xyz.navinda.ceylonnews.R
 
@@ -23,39 +18,14 @@ import xyz.navinda.ceylonnews.R
  */
 @Suppress("DEPRECATION")
 class HeadlinesWidget : AppWidgetProvider() {
-    private var scope = newScope()
-
     override fun onUpdate(
         context: Context,
         manager: AppWidgetManager,
         ids: IntArray
     ) {
-        val pending = goAsync()
-        scope.launch {
-            try {
-                val repository = WidgetDependencies.from(context)
-                val rows = widgetRows(
-                    context = context,
-                    articles = repository.latest(HEADLINE_LIMIT),
-                    now = System.currentTimeMillis()
-                )
-                HeadlineViewsFactory.store(rows)
-                ids.forEach { id -> manager.updateAppWidget(id, views(context, id)) }
-                manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list)
-            } finally {
-                pending.finish()
-            }
-        }
+        ids.forEach { id -> manager.updateAppWidget(id, views(context, id)) }
+        manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list)
     }
-
-    override fun onDisabled(context: Context) {
-        // The system may reuse this provider instance when a widget is added
-        // again, so replace the cancelled scope rather than leaving it dead.
-        scope.cancel()
-        scope = newScope()
-    }
-
-    private fun newScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
         fun refresh(context: Context) {
@@ -75,9 +45,9 @@ class HeadlinesWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.widget_header, context.getString(R.string.app_name))
         val adapter = Intent(context, HeadlineViewsService::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-            data = toUri(Intent.URI_INTENT_SCHEME).toUri()
+            data = "ceylonnews://widget/$id".toUri()
         }
-        views.setRemoteAdapter(R.id.widget_list, id, adapter)
+        views.setRemoteAdapter(R.id.widget_list, adapter)
         views.setEmptyView(R.id.widget_list, R.id.widget_empty)
         views.applyWidgetPalette(context)
         val openApp = PendingIntent.getActivity(
@@ -87,11 +57,13 @@ class HeadlinesWidget : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.widget_header, openApp)
+        // Collection rows add the article URI as a fill-in. The template must
+        // be explicit and mutable, or the platform drops that URI.
         val template = PendingIntent.getActivity(
             context,
             0,
-            Intent(Intent.ACTION_VIEW),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
         views.setPendingIntentTemplate(R.id.widget_list, template)
         return views

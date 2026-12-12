@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,7 +41,6 @@ import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
 import xyz.navinda.ceylonnews.designsystem.components.CnSearchBox
 import xyz.navinda.ceylonnews.designsystem.components.CnSpinner
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -56,16 +57,17 @@ data class SearchActions(
     val onClearRecent: () -> Unit,
     val onOpenArticle: (String) -> Unit,
     val onOpenMenu: (ArticleEntity) -> Unit,
-    val onOpenSource: (String, String) -> Unit,
+    val onOpenSource: (String, String, String?) -> Unit,
     val onToggleSource: (String) -> Unit,
     val onClearSources: () -> Unit,
-    val onSelectLanguage: (Language?) -> Unit
+    val onSelectLanguage: (Language?) -> Unit,
+    val onSearch: () -> Unit = {}
 )
 
 @Composable
 fun SearchRoute(
     onOpenArticle: (String) -> Unit,
-    onOpenSource: (String, String) -> Unit,
+    onOpenSource: (String, String, String?) -> Unit,
     scrollTick: Int = 0,
     viewModel: SearchViewModel = hiltViewModel()
 ) {
@@ -74,7 +76,8 @@ fun SearchRoute(
     val filters by viewModel.filterState.collectAsStateWithLifecycle()
     val items = viewModel.results.collectAsLazyPagingItems()
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(items.itemCount, items.loadState.refresh) {
         if (items.itemCount > 0 && items.loadState.refresh !is LoadState.Loading) {
@@ -100,7 +103,12 @@ fun SearchRoute(
             onOpenSource = onOpenSource,
             onToggleSource = viewModel::toggleSourceFilter,
             onClearSources = viewModel::clearSourceFilters,
-            onSelectLanguage = viewModel::setLanguageFilter
+            onSelectLanguage = viewModel::setLanguageFilter,
+            onSearch = {
+                viewModel.submitQuery()
+                keyboard?.hide()
+                focusManager.clearFocus()
+            }
         ),
         scrollTick = scrollTick,
         suggestions = suggestions,
@@ -128,7 +136,7 @@ fun SearchScreen(
                 items = items,
                 actions = actions,
                 headerHeight = headerHeight,
-                modifier = Modifier.cnHazeSource(),
+
                 scrollTick = scrollTick,
                 suggestions = suggestions,
                 filters = filters
@@ -156,6 +164,7 @@ private fun SearchHeader(
             onValueChange = actions.onQueryChange,
             placeholder = stringResource(R.string.search_placeholder),
             label = stringResource(R.string.search_label),
+            onSearch = actions.onSearch,
             onClear = actions.onClearQuery,
             focusRequester = focusRequester,
             modifier = Modifier.fillMaxWidth()

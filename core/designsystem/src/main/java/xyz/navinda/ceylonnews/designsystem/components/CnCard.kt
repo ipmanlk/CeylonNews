@@ -285,16 +285,28 @@ fun CnCardCompact(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     metaSecondary: String? = null,
-    selected: Boolean = false
+    selected: Boolean = false,
+    flat: Boolean = false
 ) {
     val palette = LocalCnColors.current
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
+    val surface = if (flat) {
+        Modifier
+            .background(
+                if (selected) palette.accentLight else Color.Transparent,
+                CnShape.lg
+            )
+            .clip(CnShape.lg)
+    } else {
+        Modifier
             .cnShadow(CnShadows.sm, CnShape.lg)
             .background(palette.card, CnShape.lg)
             .clip(CnShape.lg)
             .border(1.dp, if (selected) palette.accent else palette.border, CnShape.lg)
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(surface)
             .cnClickable(
                 onClick = onClick,
                 role = Role.Button,
@@ -304,7 +316,10 @@ fun CnCardCompact(
                 onLongClickLabel = onLongClickLabel
             )
             .semantics { this.selected = selected }
-            .padding(CnSpacing.cardPadding),
+            .padding(
+                horizontal = if (flat) 0.dp else CnSpacing.cardPadding,
+                vertical = if (flat) CnSpacing.sm else CnSpacing.cardPadding
+            ),
         horizontalArrangement = Arrangement.spacedBy(CnSpacing.compactGap),
         verticalAlignment = Alignment.CenterVertically
     ) {

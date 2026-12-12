@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "neth-news",
     "name": "Neth News",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -60,6 +60,20 @@
                     {
                         "field": "body",
                         "pattern": "\\{\\{[^{}]*\\}\\}",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "title",
+                        "pattern": "(?i)\\s+Local News\\s*$",
+                        "replacement": "",
+                        "regex": true,
+                        "case_sensitive": false
+                    },
+                    {
+                        "field": "title",
+                        "pattern": "(?i)\\s*-\\s*Neth News\\s*$",
                         "replacement": "",
                         "regex": true,
                         "case_sensitive": false

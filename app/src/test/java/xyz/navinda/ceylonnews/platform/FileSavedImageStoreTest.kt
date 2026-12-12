@@ -86,6 +86,22 @@ class FileSavedImageStoreTest {
         assertNull(store.pin("f".repeat(64), "https://publisher.example/extra.jpg", null))
     }
 
+    @Test
+    fun `the stored image policy can block a download`() = runTest {
+        val store = FileSavedImageStore(
+            context,
+            OkHttpClient.Builder().addInterceptor(
+                imageResponse("image/jpeg", byteArrayOf(1, 2, 3))
+            ).build(),
+            object : ImageDownloadPolicy {
+                override suspend fun allowsDownload(): Boolean = false
+            }
+        )
+
+        assertNull(store.pin(articleId, "https://publisher.example/image.jpg", null))
+        assertFalse(File(root, articleId).exists())
+    }
+
     private fun store(contentType: String, bytes: ByteArray) = FileSavedImageStore(
         context,
         OkHttpClient.Builder().addInterceptor(imageResponse(contentType, bytes)).build()

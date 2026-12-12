@@ -9,5 +9,4 @@
 <full-backup-content>
     <include domain="database" path="." />
     <include domain="file" path="datastore" />
-    <include domain="file" path="saved" />
 </full-backup-content>

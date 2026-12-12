@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Ceylon News</string>
     <string name="widget_desc">නවතම ප්‍රධාන පුවත්</string>
-    <string name="widget_empty">තවම කෑෂ් කළ පුවත් නැත</string>
+    <string name="widget_empty">ශීර්ෂ පුවත් සඳහා Ceylon News විවෘත කරන්න</string>
     <string name="shortcut_search">සොයන්න</string>
     <string name="shortcut_search_long">ලිපි සොයන්න</string>
     <string name="shortcut_saved">සුරකින ලද</string>
@@ -17,10 +17,11 @@
     <string name="tab_settings">සැකසීම්</string>
 
     <!-- Global feedback -->
-    <string name="offline_banner">ඔබ අන්තර්ජාලයට සම්බන්ධ වී නැත. කෑෂ් කළ අන්තර්ගතය පෙන්වනු ලැබේ.</string>
+    <string name="offline_banner">ඔබ නොබැඳි ය. බාගත කළ පුවත් පෙන්වයි.</string>
+    <string name="feed_refresh_failed">පුවත් යාවත්කාලීන කළ නොහැකි විය. බාගත කළ පුවත් පෙන්වයි.</string>
 
     <!-- Language select -->
-    <string name="language_subtitle">ශ්‍රී ලංකා පුවත් සඳහා ඔබේ දෛනික එකතුව</string>
+    <string name="language_subtitle">ශ්‍රී ලංකා පුවත් ඉංග්‍රීසි, සිංහල සහ දෙමළ භාෂාවලින්.</string>
     <string name="language_footer">ප්‍රසිද්ධ ප්‍රභවවලින් අන්තර්ගතය; සියලු හිමිකම් අදාළ මූලාශ්‍ර සතුය.</string>
     <string name="language_choose_hint">ඔබට පුවත් කියවීමට අවශ්‍ය භාෂාව තෝරන්න. පසුව වෙනස් කළ හැක.</string>
 
@@ -104,6 +105,7 @@
     <string name="text_size_preview">ලිපි පෙනෙන ආකාරය මෙයයි.</string>
     <string name="article_listen">සවන් දෙන්න</string>
     <string name="article_pause">විරාමය</string>
+    <string name="article_resume">දිගටම සවන් දෙන්න</string>
     <string name="article_stop">නවත්වන්න</string>
     <string name="toast_listen_no_voice">මෙම භාෂාව සඳහා හඬක් නොමැත</string>
     <string name="toast_listen_unavailable">සවන්දීම තවම සූදානම් නැත</string>
@@ -196,11 +198,11 @@
 
     <!-- Read history -->
     <string name="history_title">කියවීමේ ඉතිහාසය</string>
-    <string name="history_empty_title">තවම කියවූ ඉතිහාසයක් නැත</string>
+    <string name="history_empty_title">තවම කියවූ ලිපි නැත</string>
     <string name="history_empty_body">ඔබ කියවන ලිපි මෙහි දිස්වේ</string>
-    <string name="history_clear_action">ඉතිහාසය මකන්න</string>
-    <string name="history_clear_title">ඉතිහාසය මකන්න</string>
-    <string name="history_clear_message">සියලු කියවූ ඉතිහාසය මකා දමන්නද?</string>
+    <string name="history_clear_action">කියවීමේ ඉතිහාසය ඉවත් කරන්න</string>
+    <string name="history_clear_title">කියවීමේ ඉතිහාසය ඉවත් කරන්නද?</string>
+    <string name="history_clear_message">ඔබ කියවූ ලිපි ලැයිස්තුව ඉවත් වේ. සුරකින ලද ලිපි රැඳේ.</string>
     <string name="history_clear">මකන්න</string>
     <string name="history_remove_entry">ඉතිහාසයෙන් ඉවත් කරන්න</string>
 
@@ -211,7 +213,7 @@
     <string name="theme_system">පද්ධති පෙරනිමිය</string>
     <string name="theme_light">ආලෝක</string>
     <string name="theme_dark">අඳුරු</string>
-    <string name="theme_black">AMOLED කළු</string>
+    <string name="theme_black">සම්පූර්ණ කළු</string>
     <string name="settings_content_language">පුවත් භාෂාව</string>
     <string name="settings_display">දර්ශනය</string>
     <string name="settings_script_font">සිංහල සහ දෙමළ අකුරු</string>
@@ -236,7 +238,7 @@
     <string name="settings_data_media_note">ලිපි සහ පින්තූර කලින් පූරණය කිරීම වැඩි දත්ත භාවිතයක් ගනී.</string>
     <string name="settings_notifications">දැනුම්දීම්</string>
     <string name="settings_new_story_alerts">නව පුවත් දැනුම්දීම්</string>
-    <string name="settings_alert_interval">වැඩිම වශයෙන් දැනුම්දීම්</string>
+    <string name="settings_alert_interval">කොපමණ වාරයක්</string>
     <string name="settings_alert_every_refresh">සෑම නැවුම් කිරීමකදීම</string>
     <string name="settings_alert_1_hour">පැය 1</string>
     <string name="settings_alert_2_hours">පැය 2</string>
@@ -261,8 +263,8 @@
     <string name="settings_source_status">පුවත් මූලාශ්‍ර</string>
     <string name="settings_sources_included">දැන් ලබා ගත හැකි</string>
     <plurals name="settings_source_status_value">
-        <item quantity="one">%1$d source</item>
-        <item quantity="other">%1$d sources</item>
+        <item quantity="one">මූලාශ්‍ර %1$dක්</item>
+        <item quantity="other">මූලාශ්‍ර %1$dක්</item>
     </plurals>
     <string name="settings_check_source_updates">යාවත්කාලීන සඳහා පරීක්ෂා කරන්න</string>
     <string name="settings_reset_source_list">පෙරනිමි මූලාශ්‍ර ප්‍රතිසාධනය කරන්න</string>
@@ -283,7 +285,7 @@
     <string name="settings_storage_saved_images">සුරැකි රූප</string>
     <string name="settings_cache_note">ඉවත් කිරීමෙන් තාවකාලික ලිපි පෙළ සහ බාගත කළ පිටු ඉවත් වේ. සුරකින ලද ලිපි සහ පින්තූර රැඳේ.</string>
     <string name="settings_clear_cache">තාවකාලික ගොනු ඉවත් කරන්න</string>
-    <string name="settings_clear_cache_message">සියලු කෑෂ් දත්ත මකා දමන්නද? මෙය මුලදී යෙදුම මන්දගාමී කළ හැක.</string>
+    <string name="settings_clear_cache_message">තාවකාලික ලිපි පෙළ සහ බාගත කළ පිටු ඉවත් කරන්නද? සුරකින ලද ලිපි සහ පින්තූර රැඳේ.</string>
     <string name="settings_clear">මකන්න</string>
     <string name="settings_about">පිළිබඳ</string>
     <string name="settings_version">අනුවාදය</string>
@@ -294,16 +296,17 @@
     <string name="settings_contact">සම්බන්ධ වන්න</string>
     <string name="settings_reset">යළි සකසන්න</string>
     <string name="settings_reset_title">යෙදුම යළි සකසන්න</string>
-    <string name="settings_reset_message">මෙය ඔබේ සුරකින ලද ලිපි, කියවූ ඉතිහාසය, කෑෂ් දත්ත සහ සියලු සැකසීම් මකා දමයි.</string>
+    <string name="settings_reset_message">මෙය ඔබේ සුරකින ලද ලිපි, කියවීමේ ඉතිහාසය, බාගත කළ පුවත් සහ සියලු සැකසුම් ඉවත් කරයි.</string>
     <string name="settings_reset_confirm">යළි සකසන්න</string>
+    <string name="settings_privacy">රහස්‍යතා ප්‍රතිපත්තිය</string>
     <string name="settings_licenses">බලපත්‍ර</string>
     <string name="settings_legal">නීතිමය</string>
     <string name="settings_text_size_small">කුඩා</string>
     <string name="settings_text_size_medium">මධ්‍යම</string>
     <string name="settings_text_size_large">විශාල</string>
     <string name="settings_text_size_extra_large">ඉතා විශාල</string>
-    <string name="toast_cache_cleared">කෑෂ් මකන ලදී</string>
-    <string name="toast_cache_failed">කෑෂ් මැකීම අසාර්ථක විය</string>
+    <string name="toast_cache_cleared">තාවකාලික ගොනු ඉවත් කළා</string>
+    <string name="toast_cache_failed">තාවකාලික ගොනු ඉවත් කළ නොහැකි විය</string>
 
     <!-- Licenses -->
     <string name="licenses_title">බලපත්‍ර</string>

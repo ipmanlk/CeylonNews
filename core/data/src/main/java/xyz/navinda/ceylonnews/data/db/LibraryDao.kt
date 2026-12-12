@@ -25,6 +25,12 @@ interface LibraryDao {
     @Query("DELETE FROM saved_articles WHERE article_id = :articleId")
     suspend fun unsave(articleId: String)
 
+    @Query("DELETE FROM saved_articles WHERE article_id IN (:articleIds)")
+    suspend fun unsaveAll(articleIds: List<String>)
+
+    @Query("UPDATE saved_articles SET image_url = :imageUrl WHERE article_id = :articleId")
+    suspend fun updateSavedImage(articleId: String, imageUrl: String)
+
     @Query("SELECT EXISTS(SELECT 1 FROM saved_articles WHERE article_id = :articleId)")
     fun observeIsSaved(articleId: String): Flow<Boolean>
 
@@ -129,10 +135,30 @@ interface LibraryDao {
     fun observeScroll(articleId: String): Flow<Float?>
 
     /**
-     * The resume pick: the newest article with unfinished progress and its
-     * cached row, so the card shows the title without another query. The
-     * articles table still pins history rows, so the join always hits.
+     * The resume pick: the newest article with meaningful unfinished progress
+     * in the reader's language and source selection, with its cached row so the
+     * card shows the title without another query. The articles table still pins
+     * history rows, so the join always hits.
      */
+    @Query(
+        """
+        SELECT a.*, h.scroll AS scroll FROM articles a
+        INNER JOIN read_history h ON h.article_id = a.id
+        WHERE h.scroll >= :minimumProgress
+          AND (:language IS NULL OR a.language = :language)
+          AND (:allSources = 1 OR a.source_id IN (:sourceIds))
+        ORDER BY h.read_at DESC, h.rowid DESC
+        LIMIT 1
+        """
+    )
+    fun observeResume(
+        minimumProgress: Float,
+        language: String?,
+        sourceIds: List<String>,
+        allSources: Int
+    ): Flow<ResumeEntry?>
+
+    /** The unfiltered pick, used where no reader settings are available. */
     @Query(
         """
         SELECT a.*, h.scroll AS scroll FROM articles a

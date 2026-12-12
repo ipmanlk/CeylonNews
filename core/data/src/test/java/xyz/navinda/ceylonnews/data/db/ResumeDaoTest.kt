@@ -80,6 +80,110 @@ class ResumeDaoTest {
         assertEquals(0.5f, resume?.scroll)
     }
 
+    @Test
+    fun `a newly opened story does not hide real unfinished progress`() = runTest {
+        database.articleDao().upsertAll(listOf(article("finished"), article("opened")))
+        database.libraryDao().recordRead(HistoryEntity("finished", 1_000))
+        database.libraryDao().recordRead(HistoryEntity("opened", 2_000))
+        database.libraryDao().saveProgress("finished", 0.4f)
+        database.libraryDao().saveProgress("opened", 0f)
+
+        val resume = database.libraryDao()
+            .observeResume(
+                minimumProgress = 0.01f,
+                language = null,
+                sourceIds = emptyList(),
+                allSources = 1
+            )
+            .first()
+
+        assertEquals("finished", resume?.article?.id)
+    }
+
+    @Test
+    fun `the resume pick follows the current language`() = runTest {
+        database.articleDao().upsertAll(
+            listOf(
+                article("sinhala").copy(language = "si"),
+                article("english").copy(language = "en")
+            )
+        )
+        database.libraryDao().recordRead(HistoryEntity("sinhala", 1_000))
+        database.libraryDao().recordRead(HistoryEntity("english", 2_000))
+        database.libraryDao().saveProgress("sinhala", 0.4f)
+        database.libraryDao().saveProgress("english", 0.5f)
+
+        val english = database.libraryDao()
+            .observeResume(
+                minimumProgress = 0.01f,
+                language = "en",
+                sourceIds = emptyList(),
+                allSources = 1
+            )
+            .first()
+        val sinhala = database.libraryDao()
+            .observeResume(
+                minimumProgress = 0.01f,
+                language = "si",
+                sourceIds = emptyList(),
+                allSources = 1
+            )
+            .first()
+
+        assertEquals("english", english?.article?.id)
+        assertEquals("sinhala", sinhala?.article?.id)
+    }
+
+    @Test
+    fun `the resume pick follows two selected sources`() = runTest {
+        database.articleDao().upsertAll(
+            listOf(
+                article("first").copy(sourceId = "first-source"),
+                article("second").copy(sourceId = "second-source")
+            )
+        )
+        database.libraryDao().recordRead(HistoryEntity("first", 1_000))
+        database.libraryDao().recordRead(HistoryEntity("second", 2_000))
+        database.libraryDao().saveProgress("first", 0.4f)
+        database.libraryDao().saveProgress("second", 0.5f)
+
+        val resume = database.libraryDao()
+            .observeResume(
+                minimumProgress = 0.01f,
+                language = null,
+                sourceIds = listOf("first-source", "second-source"),
+                allSources = 0
+            )
+            .first()
+
+        assertEquals("second", resume?.article?.id)
+    }
+
+    @Test
+    fun `the resume pick follows the selected sources`() = runTest {
+        database.articleDao().upsertAll(
+            listOf(
+                article("chosen").copy(sourceId = "chosen-source"),
+                article("other").copy(sourceId = "other-source")
+            )
+        )
+        database.libraryDao().recordRead(HistoryEntity("chosen", 1_000))
+        database.libraryDao().recordRead(HistoryEntity("other", 2_000))
+        database.libraryDao().saveProgress("chosen", 0.4f)
+        database.libraryDao().saveProgress("other", 0.5f)
+
+        val resume = database.libraryDao()
+            .observeResume(
+                minimumProgress = 0.01f,
+                language = null,
+                sourceIds = listOf("chosen-source"),
+                allSources = 0
+            )
+            .first()
+
+        assertEquals("chosen", resume?.article?.id)
+    }
+
     private fun article(id: String) = ArticleEntity(
         id = id,
         sourceId = "source",

@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,7 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,9 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
@@ -120,36 +130,72 @@ private fun FolderPill(
     }
 }
 
-/** The dialog that names a new folder. Blank names never leave it. */
+/**
+ * The dialog that names a new folder. It focuses the field on open, keeps the
+ * name within [FOLDER_NAME_MAX_LENGTH] and never leaves with a blank name.
+ */
 @Composable
 fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
+    val palette = LocalCnColors.current
+    val focusRequester = remember { FocusRequester() }
+    val label = stringResource(R.string.saved_new_folder)
+    val create = {
+        if (name.isNotBlank()) {
+            onCreate(name.trim())
+            onDismiss()
+        }
+    }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     CnDialog(
         onDismiss = onDismiss,
-        title = stringResource(R.string.saved_new_folder)
+        title = label
     ) {
+        CnText(
+            text = label,
+            style = CnType.textSm,
+            color = palette.textSecondary
+        )
+        Spacer(modifier = Modifier.height(CnSpacing.xs))
         BasicTextField(
             value = name,
-            onValueChange = { name = it },
-            textStyle = CnType.settingLabel.copy(color = LocalCnColors.current.textMain),
+            onValueChange = { name = it.take(FOLDER_NAME_MAX_LENGTH) },
+            textStyle = CnType.settingLabel.copy(color = palette.textMain),
             singleLine = true,
+            cursorBrush = SolidColor(palette.accent),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { create() }),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = CnSpacing.sm)
+                .focusRequester(focusRequester)
+                .semantics { contentDescription = label }
+                .clip(CnShape.md)
+                .background(palette.cardHover)
+                .border(1.dp, palette.border, CnShape.md)
+                .padding(horizontal = 14.dp, vertical = 14.dp)
         )
+        CnText(
+            text = "${name.length}/$FOLDER_NAME_MAX_LENGTH",
+            style = CnType.textXs,
+            color = palette.textMuted,
+            textAlign = TextAlign.End,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = CnSpacing.xs)
+        )
+        Spacer(modifier = Modifier.height(CnSpacing.md))
         CnSettingRow(
             label = stringResource(R.string.saved_create),
-            onClick = {
-                if (name.isNotBlank()) {
-                    onCreate(name.trim())
-                    onDismiss()
-                }
-            },
+            onClick = create,
+            enabled = name.isNotBlank(),
             showDivider = false
         )
         Spacer(modifier = Modifier.height(CnSpacing.sm))
     }
 }
+
+/** The longest folder name the field accepts. */
+private const val FOLDER_NAME_MAX_LENGTH = 40
 
 /** The dialog that files the selection into a folder, or back out of folders. */
 @Composable

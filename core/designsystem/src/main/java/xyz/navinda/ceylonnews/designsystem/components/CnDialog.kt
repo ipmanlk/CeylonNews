@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -12,9 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -41,8 +47,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
 
 /**
  * A centred modal with the app's own header and a scale-and-fade entrance. It
- * sizes itself to 90 percent of the width up to 320 dp, and tapping the scrim
- * dismisses it.
+ * sizes itself to 90 percent of the width up to 320 dp, keeps at most 90 percent
+ * of the window height and scrolls its body, so a long list stays reachable.
+ * Tapping the scrim dismisses it.
  */
 @Composable
 fun CnDialog(
@@ -67,7 +74,7 @@ fun CnDialog(
             animationSpec = CnMotion.tween(CnMotion.dialogMs),
             label = "dialogScale"
         )
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(CnColors.DialogScrim)
@@ -78,6 +85,7 @@ fun CnDialog(
                 modifier = modifier
                     .widthIn(max = 320.dp)
                     .fillMaxWidth()
+                    .heightIn(max = maxHeight * 0.9f)
                     .graphicsLayer {
                         this.alpha = alpha
                         scaleX = scale
@@ -91,7 +99,10 @@ fun CnDialog(
                     DialogHeader(title = title, onDismiss = onDismiss)
                 }
                 Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
                     content = content
                 )
             }
@@ -111,7 +122,14 @@ private fun DialogHeader(title: String, onDismiss: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            CnText(text = title, style = CnType.modalTitle, color = palette.textMain)
+            CnText(
+                text = title,
+                style = CnType.modalTitle,
+                color = palette.textMain,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            )
             Box(
                 modifier = Modifier
                     .width(48.dp)
@@ -141,9 +159,9 @@ private fun DialogHeader(title: String, onDismiss: () -> Unit) {
 }
 
 /**
- * A confirmation modal: a message and a right-aligned pair of buttons. The
- * confirm button uses the outline danger style so red text is never drawn on a
- * red fill.
+ * A confirmation modal: a message and a pair of buttons. The confirm button
+ * uses the outline danger style so red text is never drawn on a red fill. A
+ * short window stacks the buttons so both labels keep their full width.
  */
 @Composable
 fun CnConfirmDialog(
@@ -156,6 +174,9 @@ fun CnConfirmDialog(
     cancelLabel: String? = null
 ) {
     val cancel = cancelLabel ?: stringResource(R.string.cn_dialog_cancel)
+    val stacked = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height.toDp()
+    } < StackedActionsHeight
     CnDialog(onDismiss = onDismiss, modifier = modifier, title = title) {
         CnText(
             text = message,
@@ -164,28 +185,55 @@ fun CnConfirmDialog(
             modifier = Modifier.padding(vertical = 8.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
-        ) {
-            Box(modifier = Modifier.widthIn(min = 90.dp)) {
+        if (stacked) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 CnButton(
                     text = cancel,
                     onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
                     variant = CnButtonVariant.Outline,
                     autoWidth = true
                 )
-            }
-            Box(modifier = Modifier.widthIn(min = 90.dp)) {
                 CnButton(
                     text = confirmLabel,
                     onClick = onConfirm,
+                    modifier = Modifier.fillMaxWidth(),
                     variant = CnButtonVariant.DangerOutline,
                     autoWidth = true
                 )
             }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
+            ) {
+                Box(modifier = Modifier.widthIn(min = 90.dp)) {
+                    CnButton(
+                        text = cancel,
+                        onClick = onDismiss,
+                        variant = CnButtonVariant.Outline,
+                        autoWidth = true
+                    )
+                }
+                Box(modifier = Modifier.widthIn(min = 90.dp)) {
+                    CnButton(
+                        text = confirmLabel,
+                        onClick = onConfirm,
+                        variant = CnButtonVariant.DangerOutline,
+                        autoWidth = true
+                    )
+                }
+            }
         }
     }
 }
+
+/** The window height below which confirmation buttons stack. */
+private val StackedActionsHeight = 560.dp

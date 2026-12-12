@@ -55,6 +55,9 @@ class SavedViewModel @Inject constructor(
     private val selectionIds = MutableStateFlow(emptySet<String>())
     private val selectAllFailed = MutableStateFlow(false)
     private var selectAllJob: Job? = null
+    private val removalJobs = mutableMapOf<String, Job>()
+    private val removalGenerations = mutableMapOf<String, Long>()
+    private var nextRemovalGeneration = 0L
 
     /** The long-press menu, shared with the feed and search. */
     val menu = CardMenuState(libraryRepository, viewModelScope)
@@ -132,20 +135,14 @@ class SavedViewModel @Inject constructor(
         if (articleId in removingIds.value) return
         selectAllJob?.cancel()
         selectionIds.update { it - articleId }
-        removingIds.update { it + articleId }
-        pendingIds.update { it + articleId }
-        viewModelScope.launch {
-            delay(UNSAVE_UNDO_MILLIS)
-            if (articleId in pendingIds.value) {
-                libraryRepository.unsave(articleId)
-                pendingIds.update { it - articleId }
-                removingIds.update { it - articleId }
-            }
-        }
+        scheduleRemoval(listOf(articleId))
     }
 
     /** Restores every removal still waiting out its undo window. */
     fun undoUnsave() {
+        removalJobs.values.toSet().forEach { it.cancel() }
+        removalJobs.clear()
+        removalGenerations.clear()
         pendingIds.value = emptySet()
         removingIds.value = emptySet()
     }
@@ -200,17 +197,39 @@ class SavedViewModel @Inject constructor(
         if (ids.isEmpty()) return
         selectAllJob?.cancel()
         selectionIds.value = emptySet()
-        ids.forEach { id ->
-            removingIds.update { it + id }
-            pendingIds.update { it + id }
+        scheduleRemoval(ids)
+    }
+
+    /**
+     * Starts one undo window for the given rows. Each window carries a fresh
+     * generation, so an older cancelled window can never delete a row that was
+     * removed again after an undo.
+     */
+    private fun scheduleRemoval(ids: List<String>) {
+        val targets = ids.toSet()
+        if (targets.isEmpty()) return
+        val generation = ++nextRemovalGeneration
+        targets.forEach { id ->
+            removalJobs.remove(id)?.cancel()
+            removalGenerations[id] = generation
         }
-        viewModelScope.launch {
+        removingIds.update { it + targets }
+        pendingIds.update { it + targets }
+        val job = viewModelScope.launch {
             delay(UNSAVE_UNDO_MILLIS)
-            val doomed = ids.filter { it in pendingIds.value }
-            doomed.forEach { libraryRepository.unsave(it) }
+            val doomed = targets.filter {
+                removalGenerations[it] == generation && it in pendingIds.value
+            }
+            if (doomed.isEmpty()) return@launch
+            libraryRepository.unsave(doomed)
+            doomed.forEach { id ->
+                removalJobs.remove(id)
+                removalGenerations.remove(id)
+            }
             removingIds.update { it - doomed.toSet() }
             pendingIds.update { it - doomed.toSet() }
         }
+        targets.forEach { id -> removalJobs[id] = job }
     }
 
     /** Files the selection into a folder, or unfiles it with null. */

@@ -102,13 +102,13 @@ fun ArticleImage(
                 .build()
         }
     }
-    val blocked = !networkAllowed && !loaded
+    val blocked = !networkAllowed
     Box(
         modifier = modifier
             .onSizeChanged { containerSize = it }
             .background(LocalCnColors.current.borderLight)
     ) {
-        if (request != null) {
+        if (request != null && networkAllowed) {
             // A new painter for each policy state, so enabling the network after
             // a tap really restarts the request instead of reusing the blocked
             // painter's result.

@@ -85,6 +85,7 @@ internal fun homeFeedRows(
         rows += FeedRow.MoreStories(visible = items.size > openingCount)
     }
     for (index in openingCount until items.size) {
+        if (resume != null && items[index]?.article?.id == resume.article.id) continue
         rows += items[index].toStoryRow(index, featured = false)
     }
     rows += FeedRow.Footer

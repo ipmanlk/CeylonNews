@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,6 +42,19 @@ class SavedSortTest {
         composeRule.onNodeWithText(OLDEST, useUnmergedTree = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `the sort dialog marks the active order as selected`() {
+        composeRule.setContent {
+            SortDialog(
+                current = SavedSort.NewestPublished,
+                onSelect = {},
+                onDismiss = {}
+            )
+        }
+
+        composeRule.onNodeWithText(PUBLISHED).assertIsSelected()
+    }
+
     private fun row() = SavedEntity(
         articleId = "1",
         savedAt = NOW - 3_600_000,
@@ -54,5 +68,6 @@ class SavedSortTest {
         const val NOW = 1_700_000_000_000
         const val SAVED_AGO = "Saved 1 hr ago"
         const val OLDEST = "Oldest saved"
+        const val PUBLISHED = "Newest published"
     }
 }

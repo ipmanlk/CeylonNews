@@ -22,5 +22,6 @@ internal fun ArticleEntity.toSummary(): ArticleSummary = ArticleSummary(
     timePrecision = timePrecision,
     timeConfidence = timeConfidence,
     timeKind = timeKind,
-    timeStatus = timeStatus
+    timeStatus = timeStatus,
+    publishedZone = publishedZone
 )

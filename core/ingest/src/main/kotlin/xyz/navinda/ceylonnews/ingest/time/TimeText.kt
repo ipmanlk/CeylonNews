@@ -4,15 +4,45 @@ import org.jsoup.parser.Parser
 
 /** Normalizes the text before any date pattern is tried. */
 object TimeText {
+    /** A local timestamp followed by an IANA region id, as some CMSs emit. */
+    internal val regionZone = Regex(
+        """^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?)\s*""" +
+            """([A-Za-z][A-Za-z_]+/[A-Za-z_]+)$"""
+    )
+
     fun clean(text: String): String {
         val unescaped = Parser.unescapeEntities(text, false)
-        return normalizeDigits(unescaped)
+        return normalizeMeridiem(normalizeDigits(unescaped))
             // RFC 822 sometimes appends a redundant "(UTC)" after the offset.
             // Only universal names are dropped here; an ambiguous regional
             // abbreviation must go through the source's declared map.
             .replace(Regex("""\s*\((?:UTC|GMT|UT|SLST)\)\s*$""", RegexOption.IGNORE_CASE), "")
             .replace(Regex("""\s+"""), " ")
             .trim()
+    }
+
+    /**
+     * Tamil and Sinhala publishers write the day period as a localized
+     * abbreviation that the platform formatter does not accept. Converting the
+     * clock to 24-hour form lets the locale-aware date patterns parse it.
+     */
+    private fun normalizeMeridiem(text: String): String {
+        val pattern = Regex(
+            """(\d{1,2}):(\d{2})\s*(பி\.ப\.|மு\.ப\.|ප\.ව\.|පෙ\.ව\.)""",
+            RegexOption.IGNORE_CASE
+        )
+        return pattern.replace(text) { match ->
+            val hour = match.groupValues[1].toIntOrNull() ?: return@replace match.value
+            val minute = match.groupValues[2]
+            val afternoon = match.groupValues[3].startsWith("பி") ||
+                match.groupValues[3].startsWith("ප.ව")
+            val adjusted = when {
+                afternoon && hour < 12 -> hour + 12
+                !afternoon && hour == 12 -> 0
+                else -> hour
+            }
+            "%02d:%s".format(adjusted, minute)
+        }
     }
 
     fun stripWeekday(text: String): String {

@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import xyz.navinda.ceylonnews.designsystem.R
 
@@ -22,8 +23,6 @@ import xyz.navinda.ceylonnews.designsystem.R
  */
 object CnFonts {
     val Inter = variableInter()
-
-    val English = FontFamily(Font(R.font.open_sans_regular))
 
     val Sinhala = FontFamily(
         Font(R.font.noto_sans_sinhala, FontWeight.W400),
@@ -42,7 +41,6 @@ object CnFonts {
         return when (languageCode) {
             "si" -> Sinhala
             "ta" -> Tamil
-            "en" -> English
             else -> Inter
         }
     }
@@ -99,10 +97,23 @@ val LocalCnContentText = staticCompositionLocalOf { CnContentText.Default }
  * script content drops the tracking the tokens carry for Latin text, whichever
  * family ends up drawing the glyphs.
  */
-fun TextStyle.withContentFont(content: CnContentText): TextStyle = copy(
-    fontFamily = content.family,
-    letterSpacing = if (content.script) 0.sp else letterSpacing
-)
+fun TextStyle.withContentFont(content: CnContentText): TextStyle {
+    val headline = fontSize >= 18.sp && (fontWeight?.weight ?: 0) >= 600
+    val leading = if (
+        content.script &&
+        headline &&
+        lineHeight != TextUnit.Unspecified
+    ) {
+        lineHeight * 1.15f
+    } else {
+        lineHeight
+    }
+    return copy(
+        fontFamily = content.family,
+        lineHeight = leading,
+        letterSpacing = if (content.script) 0.sp else letterSpacing
+    )
+}
 
 /**
  * Reports whether the text uses a script whose shaping letter tracking breaks.

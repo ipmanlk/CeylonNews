@@ -84,11 +84,5 @@ private fun rememberAnimatedPalette(darkTheme: Boolean, amoled: Boolean): CnPale
         animationSpec = CnMotion.tween(CnMotion.themeMs),
         label = "theme"
     )
-    return remember(progress) {
-        when {
-            progress < 0.5f -> CnColors.Light
-            progress < 1.5f -> CnColors.lerp(CnColors.Light, CnColors.Dark, progress)
-            else -> CnColors.lerp(CnColors.Dark, CnColors.Black, progress - 1f)
-        }
-    }
+    return remember(progress) { CnColors.paletteAt(progress) }
 }

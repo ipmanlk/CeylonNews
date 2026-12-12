@@ -1,6 +1,8 @@
 package xyz.navinda.ceylonnews.ingest.discovery
 
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePipeline
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryType
@@ -147,14 +149,16 @@ class SourceIngestor(
                     }
                 }.bodyText()
             }
-            ArticleExtractor.extract(
-                html,
-                articleUrl,
-                language.extraction,
-                candidate.title,
-                candidate.imageUrl,
-                canonicalHost = trustedHost
-            )
+            withContext(Dispatchers.Default) {
+                ArticleExtractor.extract(
+                    html,
+                    articleUrl,
+                    language.extraction,
+                    candidate.title,
+                    candidate.imageUrl,
+                    canonicalHost = trustedHost
+                )
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: SourceIngestException) {

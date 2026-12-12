@@ -18,9 +18,14 @@ object Formatters {
         now: Long,
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault()
-    ): String = DateTimeFormatter.ofPattern("EEEE, MMM d", locale)
-        .format(Instant.ofEpochMilli(now).atZone(zone))
-        .uppercase(locale)
+    ): String {
+        val formatter = HEADER_FORMATS.getOrPut(locale) {
+            DateTimeFormatter.ofPattern("EEEE, MMM d", locale)
+        }
+        return formatter.format(Instant.ofEpochMilli(now).atZone(zone)).uppercase(locale)
+    }
+
+    private val HEADER_FORMATS = java.util.concurrent.ConcurrentHashMap<Locale, DateTimeFormatter>()
 
     /** The Settings cache size, or "0 MB" when there is nothing to reclaim. */
     @Composable

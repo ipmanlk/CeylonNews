@@ -100,7 +100,7 @@ class SourcePipelineFixtureTest {
             assertEquals(45, bundle.sources.size)
             assertEquals(57, pipelines.size)
             assertEquals(
-                12,
+                16,
                 pipelines.count { (_, language) ->
                     language.discovery.browser || language.extraction.browser
                 }

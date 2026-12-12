@@ -30,7 +30,6 @@ import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingsCard
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -55,7 +54,6 @@ fun SettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .cnHazeSource()
                     .verticalScroll(rememberScrollState())
                     .padding(
                         start = CnSpacing.containerPadding,
@@ -173,19 +171,21 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_new_story_alerts),
                         icon = PhosphorIcons.bell,
                         toggleChecked = state.newStoryAlerts,
-                        onToggleChange = actions.onNewStoryAlertsChange,
-                        showDivider = state.newStoryAlerts
+                        onToggleChange = actions.onNewStoryAlertsChange
                     )
-                    if (state.newStoryAlerts) {
-                        CnSettingRow(
-                            label = stringResource(R.string.settings_alert_interval),
-                            icon = PhosphorIcons.clockCounterClockwise,
-                            value = alertIntervalName(state.alertIntervalMinutes),
-                            showCaret = true,
-                            showDivider = false,
-                            onClick = { dialog = SettingsDialog.AlertInterval }
-                        )
-                    }
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_alert_interval),
+                        icon = PhosphorIcons.clockCounterClockwise,
+                        value = alertIntervalName(state.alertIntervalMinutes),
+                        showCaret = state.newStoryAlerts,
+                        showDivider = false,
+                        enabled = state.newStoryAlerts,
+                        onClick = if (state.newStoryAlerts) {
+                            { dialog = SettingsDialog.AlertInterval }
+                        } else {
+                            null
+                        }
+                    )
                 }
                 CnText(
                     text = stringResource(R.string.settings_notifications_note),
@@ -248,22 +248,24 @@ fun SettingsScreen(
                             state.sourceCount
                         )
                     )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_check_source_updates),
-                        icon = PhosphorIcons.arrowsClockwise,
-                        showCaret = true,
-                        onClick = {
-                            actions.onCheckSourceUpdates { _, _ -> }
-                        }
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_reset_source_list),
-                        icon = PhosphorIcons.arrowCounterClockwise,
-                        showCaret = true,
-                        onClick = {
-                            actions.onResetSourceList { }
-                        }
-                    )
+                    if (state.sourceUpdatesEnabled) {
+                        CnSettingRow(
+                            label = stringResource(R.string.settings_check_source_updates),
+                            icon = PhosphorIcons.arrowsClockwise,
+                            showCaret = true,
+                            onClick = {
+                                actions.onCheckSourceUpdates { _, _ -> }
+                            }
+                        )
+                        CnSettingRow(
+                            label = stringResource(R.string.settings_reset_source_list),
+                            icon = PhosphorIcons.arrowCounterClockwise,
+                            showCaret = true,
+                            onClick = {
+                                actions.onResetSourceList { }
+                            }
+                        )
+                    }
                     CnSettingRow(
                         label = stringResource(R.string.settings_share_diagnostics),
                         icon = PhosphorIcons.paperPlaneTilt,
@@ -309,6 +311,12 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_legal))
                 CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_privacy),
+                        icon = PhosphorIcons.shieldCheck,
+                        showCaret = true,
+                        onClick = { openLink(PRIVACY_URL) }
+                    )
                     CnSettingRow(
                         label = stringResource(R.string.settings_licenses),
                         icon = PhosphorIcons.fileText,

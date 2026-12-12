@@ -1595,7 +1595,7 @@
         {
             "id": "gagana",
             "name": "Gagana",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -1633,7 +1633,7 @@
                             }
                         ],
                         "item": {
-                            "title_selector": "h4",
+                            "title_selector": "h4 a",
                             "timestamp_selector": "span.ap-at"
                         },
                         "thumbnail_page": false
@@ -1690,7 +1690,7 @@
         {
             "id": "hiru-news",
             "name": "Hiru News",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -1701,6 +1701,7 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
+                    "site_host": "hirunews.lk",
                     "date_formats": [
                         "d MMMM yyyy h:mm a",
                         "d MMMM yyyy"
@@ -1710,7 +1711,7 @@
                     "discovery": {
                         "type": "html",
                         "url": "https://www.hirunews.lk",
-                        "browser": false,
+                        "browser": true,
                         "link_selectors": [
                             "a.card-featured",
                             "a[class*=\"card-v\"]"
@@ -1731,7 +1732,7 @@
                         "thumbnail_page": false
                     },
                     "extraction": {
-                        "browser": false,
+                        "browser": true,
                         "allow_images": false,
                         "allow_scripts": [],
                         "allow_xhr": [],
@@ -1770,6 +1771,7 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
+                    "site_host": "hirunews.lk",
                     "date_formats": [
                         "d MMMM yyyy h:mm a",
                         "d MMMM yyyy"
@@ -1779,7 +1781,7 @@
                     "discovery": {
                         "type": "html",
                         "url": "https://www.hirunews.lk/en/",
-                        "browser": false,
+                        "browser": true,
                         "link_selectors": [
                             "a.card-featured",
                             "a[class*=\"card-v\"]"
@@ -1800,7 +1802,7 @@
                         "thumbnail_page": false
                     },
                     "extraction": {
-                        "browser": false,
+                        "browser": true,
                         "allow_images": false,
                         "allow_scripts": [],
                         "allow_xhr": [],
@@ -1839,6 +1841,7 @@
                     "max_items": 10,
                     "head_items": 2,
                     "refresh_minutes": 60,
+                    "site_host": "hirunews.lk",
                     "date_formats": [
                         "d MMMM yyyy h:mm a",
                         "d MMMM yyyy"
@@ -1848,7 +1851,7 @@
                     "discovery": {
                         "type": "html",
                         "url": "https://www.hirunews.lk/tm/",
-                        "browser": false,
+                        "browser": true,
                         "link_selectors": [
                             "a.card-featured",
                             "a[class*=\"card-v\"]"
@@ -1869,7 +1872,7 @@
                         "thumbnail_page": false
                     },
                     "extraction": {
-                        "browser": false,
+                        "browser": true,
                         "allow_images": false,
                         "allow_scripts": [],
                         "allow_xhr": [],
@@ -2790,7 +2793,7 @@
         {
             "id": "neth-news",
             "name": "Neth News",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -2850,6 +2853,20 @@
                             {
                                 "field": "body",
                                 "pattern": "\\{\\{[^{}]*\\}\\}",
+                                "replacement": "",
+                                "regex": true,
+                                "case_sensitive": false
+                            },
+                            {
+                                "field": "title",
+                                "pattern": "(?i)\\s+Local News\\s*$",
+                                "replacement": "",
+                                "regex": true,
+                                "case_sensitive": false
+                            },
+                            {
+                                "field": "title",
+                                "pattern": "(?i)\\s*-\\s*Neth News\\s*$",
                                 "replacement": "",
                                 "regex": true,
                                 "case_sensitive": false
@@ -3131,7 +3148,7 @@
             "id": "newsfirst",
             "name": "Newsfirst",
             "homepage": "https://www.newsfirst.lk",
-            "revision": 2,
+            "revision": 3,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -3171,7 +3188,7 @@
                             }
                         ],
                         "item": {
-                            "title_selector": "h1",
+                            "title_selector": "h1, h4.top_stories_sub_header",
                             "excerpt_selector": ".top_stories_details",
                             "image_selector": "img",
                             "timestamp_selector": ".time_date"
@@ -3248,7 +3265,7 @@
                             }
                         ],
                         "item": {
-                            "title_selector": "h1",
+                            "title_selector": "h1, h4.top_stories_sub_header",
                             "excerpt_selector": ".top_stories_details",
                             "image_selector": "img",
                             "timestamp_selector": ".time_date"
@@ -3325,7 +3342,7 @@
                             }
                         ],
                         "item": {
-                            "title_selector": "h1",
+                            "title_selector": "h1, h4.top_stories_sub_header",
                             "excerpt_selector": ".top_stories_details",
                             "image_selector": "img",
                             "timestamp_selector": ".time_date"
@@ -3445,7 +3462,7 @@
             "id": "puthiya-kural",
             "name": "Puthiya Kural",
             "homepage": "https://www.puthiyakural.lk",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -3465,7 +3482,7 @@
                     "discovery": {
                         "type": "html",
                         "url": "https://www.puthiyakural.lk/",
-                        "browser": false,
+                        "browser": true,
                         "link_selectors": [
                             "a[href*='20']"
                         ],
@@ -3486,7 +3503,7 @@
                         "thumbnail_page": false
                     },
                     "extraction": {
-                        "browser": false,
+                        "browser": true,
                         "allow_images": false,
                         "allow_scripts": [],
                         "allow_xhr": [],
@@ -4523,7 +4540,7 @@
         {
             "id": "virakesari",
             "name": "Virakesari",
-            "revision": 1,
+            "revision": 2,
             "timezone": "Asia/Colombo",
             "robots": {
                 "disabled": false
@@ -4563,7 +4580,7 @@
                             }
                         ],
                         "item": {
-                            "title_selector": ".news-title",
+                            "title_selector": "h3.heading-title, .news-title",
                             "image_selector": "img",
                             "timestamp_selector": ".news-date"
                         },

@@ -59,6 +59,21 @@ class DeepLinkTest {
     }
 
     @Test
+    fun `a consumed launch link is not restored again`() {
+        val article = android.net.Uri.parse("ceylonnews://article/abc123")
+
+        assertEquals(
+            DeepLink.Article("abc123"),
+            pendingDeepLinkOnCreate(savedPending = true, launchData = article)
+        )
+        assertNull(pendingDeepLinkOnCreate(savedPending = false, launchData = article))
+        assertEquals(
+            DeepLink.Article("abc123"),
+            pendingDeepLinkOnCreate(savedPending = null, launchData = article)
+        )
+    }
+
+    @Test
     fun `anything else resolves to nothing`() {
         assertNull(parseDeepLink(null))
         assertNull(parseDeepLink(android.net.Uri.parse("ceylonnews://article")))

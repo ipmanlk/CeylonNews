@@ -35,7 +35,6 @@ import xyz.navinda.ceylonnews.designsystem.LocalCnBlurEnabled
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcon
 import xyz.navinda.ceylonnews.designsystem.tokens.CnAlpha
-import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnMotion
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -90,7 +89,7 @@ fun CnButton(
     val borderColor = when (variant) {
         CnButtonVariant.Primary -> Color.Transparent
         CnButtonVariant.Outline -> if (pressed) palette.accent else palette.border
-        CnButtonVariant.DangerOutline -> CnColors.Danger
+        CnButtonVariant.DangerOutline -> palette.danger
     }
     val horizontal = if (size == CnButtonSize.Large) 32.dp else 24.dp
     val vertical = if (size == CnButtonSize.Large) 18.dp else 14.dp
@@ -148,7 +147,7 @@ fun CnButton(
     val contentColor = when (variant) {
         CnButtonVariant.Primary -> palette.onAccent
         CnButtonVariant.Outline -> palette.textMain
-        CnButtonVariant.DangerOutline -> CnColors.Danger
+        CnButtonVariant.DangerOutline -> palette.danger
     }
     CnButton(
         onClick = onClick,

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light preview colours; values-night carries the matching dark set. -->
+    <color name="cn_widget_preview_background">#FFFFFFFF</color>
+    <color name="cn_widget_preview_title">#FF1A1A1A</color>
+    <color name="cn_widget_preview_meta">#FF555555</color>
+    <color name="cn_widget_preview_divider">#FFEEEEEE</color>
+</resources>

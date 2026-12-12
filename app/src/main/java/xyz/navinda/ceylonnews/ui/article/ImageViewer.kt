@@ -40,19 +40,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ContentBlock
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnText
+import xyz.navinda.ceylonnews.designsystem.components.CnToast
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
-import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 
 /** One photo the viewer can show, with its spoken description if it has one. */
 data class ViewerImage(val url: String?, val description: String?, val imageReferer: String? = null)
@@ -71,7 +72,8 @@ fun viewerImages(
     val hero = heroUrl?.takeIf { it.isNotBlank() }?.let { url ->
         ViewerImage(url, heroAlt?.takeIf { it.isNotBlank() }, imageReferer)
     }
-    return listOfNotNull(hero) + blocks.flatMap { block -> blockImages(block, imageReferer) }
+    return (listOfNotNull(hero) + blocks.flatMap { block -> blockImages(block, imageReferer) })
+        .distinctBy(ViewerImage::url)
 }
 
 private fun blockImages(
@@ -110,7 +112,13 @@ fun ImageViewerDialog(
     val insets = LocalCnInsets.current
     val palette = LocalCnColors.current
     val context = LocalContext.current
-    val feedback = LocalFeedback.current
+    var status by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(status) {
+        if (status != null) {
+            delay(2_500)
+            status = null
+        }
+    }
     val scope = rememberCoroutineScope()
     val saver = remember(context) { GallerySaver(context) }
     val savedToast = stringResource(R.string.toast_gallery_saved)
@@ -120,7 +128,7 @@ fun ImageViewerDialog(
         val url = images.getOrNull(pagerState.currentPage)?.url ?: return
         scope.launch {
             val ok = saver.save(url)
-            feedback.showToast(if (ok) savedToast else failedToast)
+            status = if (ok) savedToast else failedToast
         }
     }
     // API 28 still needs the legacy write permission; newer releases save
@@ -131,7 +139,7 @@ fun ImageViewerDialog(
         if (granted) {
             storeCurrent()
         } else {
-            feedback.showToast(deniedToast)
+            status = deniedToast
         }
     }
     fun onSaveClick() {
@@ -214,6 +222,13 @@ fun ImageViewerDialog(
                     borderColor = palette.glassBorder
                 )
             }
+            CnToast(
+                message = status.orEmpty(),
+                visible = status != null,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = insets.feedbackBottom)
+            )
         }
     }
 }

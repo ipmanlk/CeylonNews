@@ -30,8 +30,8 @@ import xyz.navinda.ceylonnews.platform.NetworkStatus
 
 /**
  * One source's articles. It reuses the home feed's pager with a single source
- * id, following the stored language when the publisher supports it and falling
- * back to the publisher's first language otherwise.
+ * id, starting from the language a result was opened with, then the stored
+ * language, then the publisher's first supported language.
  */
 @HiltViewModel
 class SourceFeedViewModel @Inject constructor(
@@ -44,6 +44,7 @@ class SourceFeedViewModel @Inject constructor(
 ) : ViewModel() {
     private val sourceId = MutableStateFlow("")
     private val storedLanguage = MutableStateFlow(Language.En)
+    private val requestedLanguage = MutableStateFlow<Language?>(null)
     private val language = MutableStateFlow(Language.En)
     private val refreshing = MutableStateFlow(false)
     private var settingsLoaded = false
@@ -81,6 +82,7 @@ class SourceFeedViewModel @Inject constructor(
                     settingsLoaded = true
                     if (sourceId.value.isBlank()) language.value = nextLanguage
                 } else if (storedChanged) {
+                    requestedLanguage.value = null
                     if (sourceId.value.isBlank()) {
                         language.value = nextLanguage
                     } else {
@@ -95,12 +97,19 @@ class SourceFeedViewModel @Inject constructor(
         }
     }
 
-    /** Points the pager at one source. */
-    fun openSource(id: String) {
+    /**
+     * Points the pager at one source. A result language travels with the
+     * route so the first query already uses the language the reader searched.
+     */
+    fun openSource(id: String, requested: Language? = null) {
+        val requestedCode = requested?.takeIf { it != Language.Unknown }
         val changed = sourceId.value != id
+        val requestChanged = requestedLanguage.value != requestedCode
         if (changed) archiveExhausted.value = false
+        if (requestedCode != null) language.value = requestedCode
+        requestedLanguage.value = requestedCode
         sourceId.value = id
-        if (changed) {
+        if (changed || requestChanged) {
             if (settingsLoaded) {
                 resolveLanguage(refresh = true)
             } else {
@@ -110,23 +119,28 @@ class SourceFeedViewModel @Inject constructor(
     }
 
     /**
-     * Chooses the publisher's stored language when it supports it, so browsing
-     * a Tamil-only source from an English search still finds its stories.
+     * Chooses the requested language when the publisher supports it, then the
+     * stored language, then the publisher's first language. The catalog is
+     * loaded here so a source opened before the first language event still
+     * resolves against its real language list.
      */
     private fun resolveLanguage(refresh: Boolean) {
         val targetId = sourceId.value
         if (targetId.isBlank()) return
         viewModelScope.launch {
-            val resolved = supportedSourceLanguage(
+            val supportedCodes = runCatching {
+                sourceRepository.refresh()
+                sourceRepository.observeAll().first()
+                    .firstOrNull { it.id == targetId }
+                    ?.languages
+                    ?.split(',')
+                    ?.map(String::trim)
+                    .orEmpty()
+            }.getOrDefault(emptyList())
+            val resolved = sourceLanguageFor(
                 stored = storedLanguage.value,
-                supportedCodes = runCatching {
-                    sourceRepository.observeAll().first()
-                        .firstOrNull { it.id == targetId }
-                        ?.languages
-                        ?.split(',')
-                        ?.map(String::trim)
-                        .orEmpty()
-                }.getOrDefault(emptyList())
+                requested = requestedLanguage.value,
+                supportedCodes = supportedCodes
             )
             if (sourceId.value != targetId) return@launch
             val changed = language.value != resolved
@@ -219,6 +233,16 @@ class SourceFeedViewModel @Inject constructor(
         menu.open(item.article.toMenuArticle(item.isRead), item.article)
     }
 }
+
+/** The requested language first, then the stored one, within the publisher's list. */
+internal fun sourceLanguageFor(
+    stored: Language,
+    requested: Language?,
+    supportedCodes: List<String>
+): Language = supportedSourceLanguage(
+    stored = requested?.takeIf { it != Language.Unknown } ?: stored,
+    supportedCodes = supportedCodes
+)
 
 /** The stored language when the publisher supports it, else its first language. */
 internal fun supportedSourceLanguage(stored: Language, supportedCodes: List<String>): Language {

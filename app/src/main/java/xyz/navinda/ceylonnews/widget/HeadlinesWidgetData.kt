@@ -33,6 +33,7 @@ fun widgetRows(
             uri = Uri.Builder()
                 .scheme("ceylonnews")
                 .authority("article")
+                .appendPath(article.id)
                 .appendQueryParameter("url", article.url)
                 .build()
                 .toString()

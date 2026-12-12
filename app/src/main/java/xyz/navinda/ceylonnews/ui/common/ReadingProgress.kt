@@ -41,19 +41,28 @@ internal fun progressTransformOrigin(layoutDirection: LayoutDirection): Transfor
 @Composable
 fun ReadingProgressBar(progress: Float, modifier: Modifier = Modifier) {
     if (progress <= 0f) return
+    ReadingProgressBar(progress = { progress }, modifier = modifier)
+}
+
+/**
+ * The same bar with the progress read in the draw phase, so scrolling does not
+ * recompose the screen that hosts it.
+ */
+@Composable
+fun ReadingProgressBar(progress: () -> Float, modifier: Modifier = Modifier) {
     val origin = progressTransformOrigin(LocalLayoutDirection.current)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(CnSpacing.xs)
             .graphicsLayer {
-                scaleX = progress
+                scaleX = progress().coerceIn(0f, 1f)
                 transformOrigin = origin
             }
             .background(LocalCnColors.current.accent)
             .semantics {
                 progressBarRangeInfo = ProgressBarRangeInfo(
-                    current = progress,
+                    current = progress().coerceIn(0f, 1f),
                     range = 0f..1f
                 )
             }

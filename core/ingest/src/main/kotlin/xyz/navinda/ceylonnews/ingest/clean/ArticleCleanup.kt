@@ -165,7 +165,14 @@ object ArticleCleanup {
     private fun stripLeadingMeta(input: String): String {
         val trimmed = input.trimStart()
         val offset = input.length - trimmed.length
-        val dateEnd = datePrefix.find(trimmed)?.range?.last?.plus(1) ?: 0
+        // A bare date at the start of a sentence is prose, not a dateline.
+        // Publisher datelines always carry a clock beside the date.
+        val dateEnd = datePrefix.find(trimmed)
+            ?.takeIf { it.value.contains(':') }
+            ?.range
+            ?.last
+            ?.plus(1)
+            ?: 0
         val walkEnd = metaPrefixWalkEnd(trimmed)
         val cut = maxOf(dateEnd, walkEnd)
         if (cut == 0) return input

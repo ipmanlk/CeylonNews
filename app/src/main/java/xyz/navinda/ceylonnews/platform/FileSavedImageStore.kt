@@ -1,8 +1,14 @@
 package xyz.navinda.ceylonnews.platform
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -16,14 +22,55 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
+import xyz.navinda.ceylonnews.data.model.ImageLoading
+import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.ingest.http.PublicOnlyDns
+
+/** Whether the reader's data settings allow downloading a saved article image. */
+internal interface ImageDownloadPolicy {
+    suspend fun allowsDownload(): Boolean
+}
+
+/** Applies the stored image policy, including the current metered connection. */
+@Singleton
+internal class SettingsImageDownloadPolicy @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val settings: SettingsRepository
+) : ImageDownloadPolicy {
+    override suspend fun allowsDownload(): Boolean = when (settings.current().imageLoading) {
+        ImageLoading.Always -> true
+        ImageLoading.Never -> false
+        ImageLoading.UnmeteredOnly -> !isMetered()
+    }
+
+    private fun isMetered(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+}
+
+/** Binds the app settings to the saved-image download gate. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class ImageDownloadPolicyModule {
+    @Binds
+    @Singleton
+    abstract fun bindImageDownloadPolicy(
+        policy: SettingsImageDownloadPolicy
+    ): ImageDownloadPolicy
+}
 
 /** Copies a small verified publisher image into app-private storage while saved. */
 @Singleton
-class FileSavedImageStore @Inject constructor(
+class FileSavedImageStore @Inject internal constructor(
     @ApplicationContext context: Context,
-    @Named("ingest_http_cache") client: OkHttpClient
+    @Named("ingest_http_cache") client: OkHttpClient,
+    private val downloadPolicy: ImageDownloadPolicy
 ) : SavedImageStore {
+    constructor(context: Context, client: OkHttpClient) :
+        this(context, client, AlwaysImageDownloadPolicy)
+
     private val root = File(context.filesDir, "saved")
     private val activationMutex = Mutex()
     private val client = client.newBuilder()
@@ -33,6 +80,7 @@ class FileSavedImageStore @Inject constructor(
 
     override suspend fun pin(articleId: String, imageUrl: String, referer: String?): String? =
         withContext(Dispatchers.IO) {
+            if (!downloadPolicy.allowsDownload()) return@withContext null
             if (!ARTICLE_ID.matches(articleId)) return@withContext null
             val url = imageUrl.toHttpUrlOrNull()
                 ?.takeIf { it.isHttps && isPublicHost(it.host) }
@@ -134,4 +182,8 @@ class FileSavedImageStore @Inject constructor(
         const val SOFT_BUDGET_BYTES = 15L * 1024 * 1024
         const val HARD_BUDGET_BYTES = 25L * 1024 * 1024
     }
+}
+
+private object AlwaysImageDownloadPolicy : ImageDownloadPolicy {
+    override suspend fun allowsDownload(): Boolean = true
 }

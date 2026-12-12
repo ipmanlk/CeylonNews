@@ -56,8 +56,20 @@ Signing material stays outside the repository. See [`AGENTS.md`](AGENTS.md) and
 the signed endpoint documented in [`sources/SPEC.md`](sources/SPEC.md) is hosted;
 the packaged catalog remains the source of truth.
 
+## Privacy
+
+The app has no account, advertising or analytics. It requests publisher feeds
+and pages directly, so publishers receive the same request information a browser
+would send, including the device's IP address. Saved articles, reading history,
+searches and settings stay in local app storage; Android backup follows the
+device's backup setting. Text-to-speech runs through the device's speech engine.
+
 ## Links
 
 - [Google Play](https://play.google.com/store/apps/details?id=xyz.navinda.ceylonnews&hl=en)
 - [Issue tracker](https://github.com/ipmanlk/CeylonNews/issues)
 - [Source code](https://github.com/ipmanlk/CeylonNews)
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).

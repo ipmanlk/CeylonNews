@@ -10,12 +10,6 @@ object Languages {
         else -> "English"
     }
 
-    fun badge(language: Language): String = when (language) {
-        Language.Si -> "SI"
-        Language.Ta -> "TA"
-        else -> "EN"
-    }
-
     /** The three choices the screen offers, always in this order. */
     val choices = listOf(Language.En, Language.Si, Language.Ta)
 }

@@ -29,6 +29,7 @@ import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.settings.ThemeLaunchStore
 import xyz.navinda.ceylonnews.nav.DeepLink
 import xyz.navinda.ceylonnews.nav.parseDeepLink
+import xyz.navinda.ceylonnews.nav.pendingDeepLinkOnCreate
 import xyz.navinda.ceylonnews.nav.tabForShortcut
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.browser.BrowserRendererHost
@@ -63,7 +64,10 @@ class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         splashScreen.setKeepOnScreenCondition { !ready.value }
         super.onCreate(savedInstanceState)
-        pendingLink = parseDeepLink(intent.data)
+        pendingLink = pendingDeepLinkOnCreate(
+            savedPending = savedInstanceState?.getBoolean(STATE_PENDING_DEEP_LINK, true),
+            launchData = intent.data
+        )
         // Draws edge to edge without the deprecated window-bar APIs that
         // enableEdgeToEdge still calls on older platforms. Transparent bar
         // colours and the cutout mode come from the theme instead.
@@ -75,7 +79,7 @@ class MainActivity : ComponentActivity() {
             // live; the manifest keeps uiMode so the activity never restarts.
             val resolved = state.theme.resolve(systemDark = isSystemInDarkTheme())
             val dark = resolved == ThemeChoice.Dark || resolved == ThemeChoice.Black
-            LaunchedEffect(state.loaded, dark) {
+            LaunchedEffect(state.loaded, state.theme, dark) {
                 if (state.loaded) {
                     themeLaunchStore.write(state.theme)
                     applyApplicationNightMode(state.theme)
@@ -89,11 +93,18 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     darkTheme = dark,
                     startTab = tabForShortcut(intent.data),
-                    deepLink = pendingLink,
-                    onConsumeDeepLink = { pendingLink = null }
+                    deepLink = pendingLink.takeIf { state.loaded && !state.showLanguage },
+                    onConsumeDeepLink = {
+                        pendingLink = null
+                        intent.data = null
+                    }
                 )
             }
         }
+    }
+
+    private companion object {
+        const val STATE_PENDING_DEEP_LINK = "pending_deep_link"
     }
 
     private fun launchTheme(): Int {
@@ -112,7 +123,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingLink = parseDeepLink(intent.data)
+        parseDeepLink(intent.data)?.let { pendingLink = it }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_PENDING_DEEP_LINK, pendingLink != null)
     }
 
     override fun onStop() {

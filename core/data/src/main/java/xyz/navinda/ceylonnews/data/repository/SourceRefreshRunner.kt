@@ -6,6 +6,8 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
 import xyz.navinda.ceylonnews.data.db.entity.SourceStateEntity
@@ -22,8 +24,6 @@ import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestException
 import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestor
 import xyz.navinda.ceylonnews.ingest.discovery.SourceValidators
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
-import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampInput
-import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampPipeline
 import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
 
 /** Discovers, persists and extracts one source-language pipeline under a lease. */
@@ -81,7 +81,9 @@ internal class SourceRefreshRunner @Inject constructor(
             )
             return SourceRefreshResult(failure = "${source.id}/${language.language}: $message")
         } finally {
-            stateDao.release(source.id, language.language, owner)
+            withContext(NonCancellable) {
+                stateDao.release(source.id, language.language, owner)
+            }
         }
     }
 
@@ -97,12 +99,19 @@ internal class SourceRefreshRunner @Inject constructor(
     ): SourceRefreshResult {
         val sourceState = database.sourceStateDao()
         val now = clock.nowMillis()
+        val databaseToken = generation.databaseToken()
+        val catalogToken = generation.catalogToken()
         val batch = ingestor.discover(
             source,
             language,
             SourceValidators(previous?.etag, previous?.lastModified),
             foreground
         )
+        if (databaseToken != generation.databaseToken() ||
+            catalogToken != generation.catalogToken()
+        ) {
+            return SourceRefreshResult(failure = "reset")
+        }
         if (batch.notModified || batch.browserDeferred) {
             finish(source, language, owner, batch, now, 0, 0)
             return SourceRefreshResult(discovered = batch.candidates.size)
@@ -115,8 +124,6 @@ internal class SourceRefreshRunner @Inject constructor(
         ) {
             throw IllegalStateException("empty_discovery")
         }
-        val databaseToken = generation.databaseToken()
-        val catalogToken = generation.catalogToken()
         val previousHead = UrlListCodec.decode(previous?.headUrls)
         val previousNewest = database.articleDao()
             .newestSortAt(source.id, language.language) ?: 0L
@@ -209,7 +216,16 @@ internal class SourceRefreshRunner @Inject constructor(
         } else {
             bodyTargets(batch, language, source.revision, now)
         }
-        val stored = extractBodies(source, language, foreground, browser, budget, bodyTargets)
+        val stored = extractBodies(
+            source,
+            language,
+            foreground,
+            browser,
+            budget,
+            bodyTargets,
+            databaseToken,
+            catalogToken
+        )
         return SourceRefreshResult(
             discovered = batch.candidates.size,
             summariesStored = summaries.size,
@@ -217,31 +233,6 @@ internal class SourceRefreshRunner @Inject constructor(
             rejected = stored.second
         )
     }
-
-    private fun resolveFeedTimes(
-        source: SourceConfig,
-        language: SourceLanguage,
-        batch: DiscoveryBatch,
-        now: Long
-    ) = ArticleTimestampPipeline.resolveBatch(
-        batch.candidates.map { candidate ->
-            ArticleTimestampInput(
-                url = candidate.url,
-                firstSeen = Instant.ofEpochMilli(now),
-                sourceTimezone = language.timezone ?: source.timezone,
-                feedPosition = candidate.feedPosition,
-                feedPublishedRaw = candidate.feedPublishedRaw,
-                listingPublishedRaw = candidate.listingPublishedRaw,
-                feedUpdatedRaw = candidate.feedUpdatedRaw,
-                pagePublishedRaw = candidate.pagePublishedRaw,
-                pagePublishedSource = candidate.pagePublishedSource,
-                pageUpdatedRaw = candidate.pageUpdatedRaw,
-                pageUpdatedSource = candidate.pageUpdatedSource
-            )
-        },
-        language,
-        Instant.ofEpochMilli(now)
-    )
 
     private suspend fun bodyTargets(
         batch: DiscoveryBatch,
@@ -268,7 +259,9 @@ internal class SourceRefreshRunner @Inject constructor(
         foreground: Boolean,
         browser: Boolean,
         budget: RefreshBudget,
-        targets: List<Pair<SourceArticleCandidate, ArticleEntity>>
+        targets: List<Pair<SourceArticleCandidate, ArticleEntity>>,
+        databaseToken: Long,
+        catalogToken: Long
     ): Pair<Int, Int> {
         val extracted = mutableListOf<ExtractedTarget>()
         for ((candidate, article) in targets) {
@@ -298,7 +291,12 @@ internal class SourceRefreshRunner @Inject constructor(
         )
         var storedCount = 0
         var rejectedCount = 0
-        extracted.zip(prepared).forEach { (target, result) ->
+        for ((target, result) in extracted.zip(prepared)) {
+            if (databaseToken != generation.databaseToken() ||
+                catalogToken != generation.catalogToken()
+            ) {
+                break
+            }
             val storedPage = if (result.extractor == "feed") {
                 ingestor.feedFallbackPage(target.candidate) ?: target.page
             } else {

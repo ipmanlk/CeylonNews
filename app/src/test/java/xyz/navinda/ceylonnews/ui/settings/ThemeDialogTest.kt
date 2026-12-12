@@ -39,6 +39,6 @@ class ThemeDialogTest {
         const val SYSTEM = "System default"
         const val LIGHT = "Light"
         const val DARK = "Dark"
-        const val BLACK = "AMOLED black"
+        const val BLACK = "Pure black"
     }
 }

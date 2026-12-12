@@ -17,21 +17,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
+import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
@@ -61,9 +65,18 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val items = viewModel.feed.collectAsLazyPagingItems()
     val resume by viewModel.resume.collectAsStateWithLifecycle()
+    val feedback = LocalFeedback.current
+    val refreshFailedMessage = stringResource(R.string.feed_refresh_failed)
+    LaunchedEffect(state.refreshFailed) {
+        if (state.refreshFailed) {
+            feedback.showToast(refreshFailedMessage)
+            viewModel.consumeRefreshFailure()
+        }
+    }
     HomeScreen(
         state = state,
         items = items,
+        refreshProgress = viewModel.progress,
         resume = resume,
         actions = HomeActions(
             onToggleSource = viewModel::toggleSource,
@@ -88,6 +101,7 @@ fun HomeScreen(
     items: LazyPagingItems<FeedItem>,
     actions: HomeActions,
     modifier: Modifier = Modifier,
+    refreshProgress: StateFlow<Float>? = null,
     scrollTick: Int = 0,
     onNewStories: (Int) -> Unit = {},
     resume: ResumeEntry? = null,
@@ -182,15 +196,14 @@ fun HomeScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     Box(modifier = modifier.fillMaxSize()) {
-        CnPullToRefresh(
+        HomeRefreshSurface(
             refreshing = state.refreshing,
-            refreshProgress = state.refreshProgress,
+            progress = refreshProgress,
             onRefresh = {
                 platform.haptics.tick()
                 actions.onRefreshFeed()
                 items.refresh()
             },
-            modifier = Modifier.cnHazeSource(),
             topOffset = headerHeight.dp
         ) {
             CnContentColumn {
@@ -232,4 +245,25 @@ fun HomeScreen(
             )
         }
     }
+}
+
+/** Collects the refresh fraction below the feed so progress never rebuilds it. */
+@Composable
+private fun HomeRefreshSurface(
+    refreshing: Boolean,
+    progress: StateFlow<Float>?,
+    onRefresh: () -> Unit,
+    topOffset: androidx.compose.ui.unit.Dp,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
+) {
+    val fallback = remember { MutableStateFlow(0f) }
+    val value by (progress ?: fallback).collectAsStateWithLifecycle()
+    CnPullToRefresh(
+        refreshing = refreshing,
+        refreshProgress = value,
+        onRefresh = onRefresh,
+        modifier = Modifier,
+        topOffset = topOffset,
+        content = content
+    )
 }

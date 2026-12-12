@@ -19,6 +19,7 @@ data class CnPalette(
     val textMain: Color,
     val textSecondary: Color,
     val textMuted: Color,
+    val danger: Color,
     val accent: Color,
     val accentStrong: Color,
     val accentLight: Color,
@@ -37,8 +38,8 @@ object CnColors {
     /** White text drawn on the accent colour in both themes. */
     val OnAccent = Color(0xFFFFFFFF)
 
-    /** The error red used by the danger button and warning copy. */
-    val Danger = Color(0xFFEF4444)
+    /** The fixed red for error icons and fills; text reads the danger token. */
+    val Danger = Color(0xFFC0271B)
 
     /** The dim layer behind a dialog. */
     val DialogScrim = Color(0x80000000)
@@ -64,7 +65,8 @@ object CnColors {
         textMain = Color(0xFF1A1A1A),
         textSecondary = Color(0xFF555555),
         textMuted = Color(0xFF6B6B6B),
-        accent = Color(0xFFD63A2C),
+        danger = Color(0xFFC0271B),
+        accent = Color(0xFFC63A2B),
         accentStrong = Color(0xFFC73E31),
         accentLight = Color(0xFFFEF2F2),
         border = Color(0xFFEEEEEE),
@@ -86,6 +88,7 @@ object CnColors {
         textMain = Color(0xFFFFFFFF),
         textSecondary = Color(0xFFA0A0A0),
         textMuted = Color(0xFF8F8F8F),
+        danger = Color(0xFFFF6B5B),
         accent = Color(0xFFFF6B5B),
         accentStrong = Color(0xFFC73E31),
         accentLight = Color(0x26FF6B5B),
@@ -111,6 +114,7 @@ object CnColors {
         textMain = Color(0xFFFFFFFF),
         textSecondary = Color(0xFFA0A0A0),
         textMuted = Color(0xFF8F8F8F),
+        danger = Color(0xFFFF6B5B),
         accent = Color(0xFFFF6B5B),
         accentStrong = Color(0xFFC73E31),
         accentLight = Color(0x26FF6B5B),
@@ -138,6 +142,7 @@ object CnColors {
             textMain = mix(start.textMain, stop.textMain),
             textSecondary = mix(start.textSecondary, stop.textSecondary),
             textMuted = mix(start.textMuted, stop.textMuted),
+            danger = mix(start.danger, stop.danger),
             accent = mix(start.accent, stop.accent),
             accentStrong = mix(start.accentStrong, stop.accentStrong),
             accentLight = mix(start.accentLight, stop.accentLight),
@@ -150,6 +155,16 @@ object CnColors {
             heroOverlay = start.heroOverlay.zip(stop.heroOverlay, ::mix),
             heroMeta = mix(start.heroMeta, stop.heroMeta)
         )
+    }
+
+    /**
+     * The palette at a theme progress. Progress runs light to dark over 0..1
+     * and dark to true black over 1..2, so every step stays on one segment and
+     * the two ends never overshoot their palettes.
+     */
+    fun paletteAt(progress: Float): CnPalette = when {
+        progress <= 1f -> lerp(Light, Dark, progress.coerceIn(0f, 1f))
+        else -> lerp(Dark, Black, (progress - 1f).coerceIn(0f, 1f))
     }
 
     /** The dark gradient laid over a hero image so white text stays readable. */

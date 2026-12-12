@@ -55,6 +55,7 @@ class CacheRepositoryTest {
 
         val readAndCached = 2 * BLOCKS.toByteArray(Charsets.UTF_8).size.toLong()
         assertEquals(100 + 200 + 300 + readAndCached, repository.sizeBytes())
+        assertEquals(100 + 200 + readAndCached, repository.usage().reclaimableBytes)
     }
 
     @Test
@@ -88,7 +89,7 @@ class CacheRepositoryTest {
         assertEquals(false, savedImages.cleared)
         assertNotNull(database.articleDao().byId("saved"))
         assertNotNull(database.articleDao().byId("read"))
-        assertNull(database.articleDao().byId("cached"))
+        assertNotNull(database.articleDao().byId("cached"))
         assertNotNull(database.articleContentDao().byArticleId("saved"))
         assertNull(database.articleContentDao().byArticleId("read"))
         assertNull(database.articleContentDao().byArticleId("cached"))

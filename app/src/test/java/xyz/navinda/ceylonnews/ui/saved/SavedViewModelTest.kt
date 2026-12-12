@@ -117,6 +117,25 @@ class SavedViewModelTest {
     }
 
     @Test
+    fun `removing the same article again after undo gets a fresh window`() = runTest {
+        database.articleDao().upsertAll(listOf(article("1")))
+        database.libraryDao().save(saved("1"))
+
+        viewModel.unsave("1")
+        testScheduler.advanceTimeBy(3_000)
+        viewModel.undoUnsave()
+        viewModel.unsave("1")
+
+        testScheduler.advanceTimeBy(3_000)
+        runCurrent()
+        assertNotNull(database.libraryDao().saved("1"))
+
+        testScheduler.advanceTimeBy(UNSAVE_UNDO_MILLIS - 3_000 + 1)
+        runCurrent()
+        assertNull(database.libraryDao().saved("1"))
+    }
+
+    @Test
     fun `changing the sort updates the order`() = runTest {
         viewModel.savedSort.test {
             assertEquals(SavedSort.NewestSaved, awaitItem())

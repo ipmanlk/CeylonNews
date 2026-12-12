@@ -14,7 +14,7 @@ data class HomeUiState(
     val hasReadStories: Boolean = false,
     val density: FeedDensity = FeedDensity.Comfortable,
     val refreshing: Boolean = false,
-    val refreshProgress: Float = 0f,
+    val refreshFailed: Boolean = false,
     val syncing: Boolean = false,
     val archiveLoading: Boolean = false,
     val archiveExhausted: Boolean = false

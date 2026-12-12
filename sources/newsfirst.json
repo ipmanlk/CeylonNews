@@ -3,14 +3,16 @@
     "id": "newsfirst",
     "name": "Newsfirst",
     "homepage": "https://www.newsfirst.lk",
-    "revision": 2,
+    "revision": 3,
     "timezone": "Asia/Colombo",
     "languages": [
         {
             "language": "en",
             "max_items": 10,
             "head_items": 2,
-            "date_formats": ["d-M-yyyy | h:mm a"],
+            "date_formats": [
+                "d-M-yyyy | h:mm a"
+            ],
             "discovery": {
                 "type": "html",
                 "url": "https://www.newsfirst.lk/latest-news",
@@ -29,7 +31,7 @@
                     }
                 ],
                 "item": {
-                    "title_selector": "h1",
+                    "title_selector": "h1, h4.top_stories_sub_header",
                     "excerpt_selector": ".top_stories_details",
                     "image_selector": "img",
                     "timestamp_selector": ".time_date"
@@ -56,7 +58,9 @@
             "language": "si",
             "max_items": 10,
             "head_items": 2,
-            "date_formats": ["d-M-yyyy | h:mm a"],
+            "date_formats": [
+                "d-M-yyyy | h:mm a"
+            ],
             "discovery": {
                 "type": "html",
                 "url": "https://www.newsfirst.lk/sinhala/latest-news",
@@ -75,7 +79,7 @@
                     }
                 ],
                 "item": {
-                    "title_selector": "h1",
+                    "title_selector": "h1, h4.top_stories_sub_header",
                     "excerpt_selector": ".top_stories_details",
                     "image_selector": "img",
                     "timestamp_selector": ".time_date"
@@ -102,7 +106,9 @@
             "language": "ta",
             "max_items": 10,
             "head_items": 2,
-            "date_formats": ["d-M-yyyy | h:mm a"],
+            "date_formats": [
+                "d-M-yyyy | h:mm a"
+            ],
             "discovery": {
                 "type": "html",
                 "url": "https://www.newsfirst.lk/tamil/latest-news",
@@ -121,7 +127,7 @@
                     }
                 ],
                 "item": {
-                    "title_selector": "h1",
+                    "title_selector": "h1, h4.top_stories_sub_header",
                     "excerpt_selector": ".top_stories_details",
                     "image_selector": "img",
                     "timestamp_selector": ".time_date"

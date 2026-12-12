@@ -2,8 +2,11 @@ package xyz.navinda.ceylonnews.data.repository
 
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.mapper.toSummary
@@ -26,17 +29,17 @@ class ArticleRepository @Inject constructor(
     fun summary(id: String): Flow<ArticleEntity?> = database.articleDao().observeById(id)
 
     fun content(id: String): Flow<Content?> =
-        database.articleContentDao().observeByArticleId(id).map { entity ->
-            entity?.let(StoredContentCodec::decodeBlocks)
-        }
+        database.articleContentDao().observeByArticleId(id)
+            .map { entity -> entity?.let(StoredContentCodec::decodeBlocks) }
+            .flowOn(Dispatchers.Default)
 
     suspend fun refresh(id: String): Result<Unit> = contentRefresher.refresh(id)
 
     /** True when the stored body is absent, corrupt or predates the current pipeline. */
-    suspend fun needsContentRefresh(id: String): Boolean {
-        val entity = database.articleContentDao().byArticleId(id) ?: return true
+    suspend fun needsContentRefresh(id: String): Boolean = withContext(Dispatchers.Default) {
+        val entity = database.articleContentDao().byArticleId(id) ?: return@withContext true
         val decoded = runCatching { StoredContentCodec.decodeBlocks(entity) }.getOrNull()
-        return entity.blocksVersion < ArticleBlockConverter.VERSION ||
+        entity.blocksVersion < ArticleBlockConverter.VERSION ||
             entity.bodyHtml.isNullOrBlank() ||
             decoded == null ||
             decoded.blocks.isEmpty()

@@ -9,7 +9,6 @@
     <cloud-backup>
         <include domain="database" path="." />
         <include domain="file" path="datastore" />
-        <include domain="file" path="saved" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />

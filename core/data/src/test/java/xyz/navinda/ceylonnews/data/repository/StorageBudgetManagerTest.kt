@@ -77,7 +77,7 @@ class StorageBudgetManagerTest {
 
     @Test
     fun `image soft limit evicts only the image cache`() = runTest {
-        images.bytes = 56 * MIB
+        images.bytes = 76 * MIB
         http.bytes = 10 * MIB
 
         manager().enforce()

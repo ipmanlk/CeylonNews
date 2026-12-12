@@ -59,15 +59,16 @@ internal fun SavedCard(
                 contentDescription = stringResource(R.string.article_remove_saved),
                 onClick = onUnsave,
                 size = 36.dp,
-                tint = palette.accent,
-                background = palette.accentLight,
-                borderColor = palette.border,
+                tint = palette.textSecondary,
+                background = androidx.compose.ui.graphics.Color.Transparent,
+                borderColor = androidx.compose.ui.graphics.Color.Transparent,
                 fill = true
             )
         },
         onLongClick = onLongPress,
         onLongClickLabel = actionsLabel,
-        selected = selected
+        selected = selected,
+        flat = true
     )
 }
 

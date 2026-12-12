@@ -78,7 +78,7 @@ object RefreshWorkScheduler {
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             ARCHIVE_BACKFILL,
-            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            ExistingWorkPolicy.REPLACE,
             request
         )
     }
@@ -128,7 +128,7 @@ object RefreshWorkScheduler {
 
     internal fun immediateWorkPolicy() = ExistingWorkPolicy.REPLACE
 
-    internal fun bodyPrefetchWorkPolicy() = ExistingWorkPolicy.APPEND_OR_REPLACE
+    internal fun bodyPrefetchWorkPolicy() = ExistingWorkPolicy.REPLACE
 
     internal fun feedConstraints(allowMobileData: Boolean) = Constraints.Builder()
         .setRequiredNetworkType(

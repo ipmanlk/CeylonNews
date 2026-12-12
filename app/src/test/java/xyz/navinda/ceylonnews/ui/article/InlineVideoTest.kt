@@ -85,6 +85,23 @@ class InlineVideoTest {
     }
 
     @Test
+    fun `media loads only near the viewport`() {
+        assertTrue(isNearViewport(top = 0f, bottom = 100f, viewportHeight = 1_000, margin = 1_000))
+        assertTrue(
+            isNearViewport(top = 1_900f, bottom = 2_000f, viewportHeight = 1_000, margin = 1_000)
+        )
+        assertTrue(
+            isNearViewport(top = -1_000f, bottom = -900f, viewportHeight = 1_000, margin = 1_000)
+        )
+        assertFalse(
+            isNearViewport(top = 2_001f, bottom = 2_100f, viewportHeight = 1_000, margin = 1_000)
+        )
+        assertFalse(
+            isNearViewport(top = -1_101f, bottom = -1_001f, viewportHeight = 1_000, margin = 1_000)
+        )
+    }
+
+    @Test
     fun `vimeo pages resolve to the provider player`() {
         assertEquals(
             "https://player.vimeo.com/video/123",

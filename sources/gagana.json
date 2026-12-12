@@ -2,7 +2,7 @@
     "$schema": "https://ceylon-news.navinda.me/schemas/source-catalog-v1.schema.json",
     "id": "gagana",
     "name": "Gagana",
-    "revision": 1,
+    "revision": 2,
     "timezone": "Asia/Colombo",
     "robots": {
         "disabled": false
@@ -40,7 +40,7 @@
                     }
                 ],
                 "item": {
-                    "title_selector": "h4",
+                    "title_selector": "h4 a",
                     "timestamp_selector": "span.ap-at"
                 }
             },

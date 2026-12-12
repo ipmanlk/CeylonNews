@@ -203,6 +203,9 @@ private fun NavigationHost(
             val openSource: (String, String) -> Unit = { id, name ->
                 navigation.pushDistinct(SourceFeed(id, name))
             }
+            val openSourceFromSearch: (String, String, String?) -> Unit = { id, name, language ->
+                navigation.pushDistinct(SourceFeed(id, name, language))
+            }
             val browseArticles: () -> Unit = {
                 navigation.selectRoot(TopLevelRoute.Home)
             }
@@ -217,7 +220,7 @@ private fun NavigationHost(
 
                 Search -> SearchRoute(
                     onOpenArticle = openArticle,
-                    onOpenSource = openSource,
+                    onOpenSource = openSourceFromSearch,
                     scrollTick = scrollTicks[TopLevelRoute.Search] ?: 0
                 )
 
@@ -253,6 +256,7 @@ private fun NavigationHost(
                 is SourceFeed -> SourceFeedRoute(
                     sourceId = key.sourceId,
                     sourceName = key.sourceName,
+                    language = key.language,
                     onBack = { navigation.popOrExit(onExit) },
                     onOpenArticle = openArticle,
                     onOpenSource = openSource

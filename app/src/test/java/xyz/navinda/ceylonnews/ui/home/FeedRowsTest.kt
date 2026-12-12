@@ -83,6 +83,21 @@ class FeedRowsTest {
     }
 
     @Test
+    fun `an unfinished story is not repeated in the latest river`() {
+        val rows = homeFeedRows(
+            items = (1..6).map { item(it.toString()) },
+            resume = ResumeEntry(item("5").article, scroll = 0.4f),
+            showAllRead = false,
+            includeCarousel = false
+        )
+
+        assertEquals(
+            listOf("pills", "resume", "1", "2", "3", "4", "6", "footer"),
+            rows.map { it.key }
+        )
+    }
+
+    @Test
     fun `the more-stories title hides when nothing follows`() {
         val rows = homeFeedRows(
             items = listOf(item("1"), item("2"), item("3"), item("4")),

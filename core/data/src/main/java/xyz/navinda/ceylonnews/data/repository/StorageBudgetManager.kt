@@ -123,7 +123,7 @@ class StorageBudgetManager @Inject constructor(
         const val BACKUP_TRIM_BATCH = 500
         const val DATABASE_SOFT_BYTES = 20 * MIB
         const val DATABASE_HARD_BYTES = 30 * MIB
-        const val IMAGE_SOFT_BYTES = 55 * MIB
+        const val IMAGE_SOFT_BYTES = 75 * MIB
         const val TOTAL_SOFT_BYTES = 120 * MIB
         const val TOTAL_HARD_BYTES = 180 * MIB
         const val SUMMARY_RETENTION_MS = 365L * 24 * 60 * 60_000L

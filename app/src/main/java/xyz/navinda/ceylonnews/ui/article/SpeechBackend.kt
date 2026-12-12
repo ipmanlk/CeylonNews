@@ -36,7 +36,12 @@ interface SpeechBackend {
 
     fun setLanguage(locale: java.util.Locale): Int
 
-    fun speak(text: String, utteranceId: String)
+    /**
+     * Queues [text] for speech and returns [TextToSpeech.SUCCESS] when the
+     * engine accepted it, or [TextToSpeech.ERROR] when the engine is not ready
+     * or rejected the request.
+     */
+    fun speak(text: String, utteranceId: String): Int
 
     fun stop()
 }
@@ -70,9 +75,10 @@ internal class AndroidSpeechBackend @Inject constructor(@ApplicationContext cont
             ?.setLanguage(locale)
             ?: TextToSpeech.LANG_NOT_SUPPORTED
 
-    override fun speak(text: String, utteranceId: String) {
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
-    }
+    override fun speak(text: String, utteranceId: String): Int =
+        engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
+            ?.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+            ?: TextToSpeech.ERROR
 
     override fun stop() {
         engine.stop()

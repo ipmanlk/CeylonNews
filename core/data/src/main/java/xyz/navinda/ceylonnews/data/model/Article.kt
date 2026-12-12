@@ -108,5 +108,6 @@ data class ArticleSummary(
     val timePrecision: String = "day",
     val timeConfidence: Int = 0,
     val timeKind: String = "added",
-    val timeStatus: String = "missing"
+    val timeStatus: String = "missing",
+    val publishedZone: String? = null
 )

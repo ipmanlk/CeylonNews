@@ -97,103 +97,101 @@ private fun HomeList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = headerHeight.dp, bottom = insets.bodyBottom)
     ) {
-        rows.forEach { row ->
-            when (row) {
-                FeedRow.Pills -> item(key = row.key, contentType = "pills") {
-                    SourceTabsRow(
-                        sources = state.sources,
-                        selectedIds = state.selectedIds,
-                        onToggle = actions.onToggleSource,
-                        onClear = actions.onClearSources,
-                        state = pillListState
-                    )
-                }
+        items(
+            count = rows.size,
+            key = { index -> rows[index].key },
+            contentType = { index -> rowContentType(rows[index]) }
+        ) { index ->
+            when (val row = rows[index]) {
+                FeedRow.Pills -> SourceTabsRow(
+                    sources = state.sources,
+                    selectedIds = state.selectedIds,
+                    onToggle = actions.onToggleSource,
+                    onClear = actions.onClearSources,
+                    state = pillListState
+                )
 
-                is FeedRow.Resume -> item(key = row.key, contentType = "resume") {
-                    ResumeStrip(
-                        entry = row.entry,
-                        onOpen = { actions.onOpenArticle(row.entry.article.id) }
-                    )
-                }
+                is FeedRow.Resume -> ResumeStrip(
+                    entry = row.entry,
+                    onOpen = { actions.onOpenArticle(row.entry.article.id) }
+                )
 
-                FeedRow.AllRead -> item(key = row.key, contentType = "all-read") {
-                    AllRead(onShowRead = { actions.onSetHideRead(false) })
-                }
+                FeedRow.AllRead -> AllRead(onShowRead = { actions.onSetHideRead(false) })
 
-                is FeedRow.Carousel -> item(key = row.key, contentType = "top-stories") {
-                    HomeTopStories(
-                        items = row.stories,
+                is FeedRow.Carousel -> HomeTopStories(
+                    items = row.stories,
+                    now = now,
+                    readLabel = readLabel,
+                    actionsLabel = actionsLabel,
+                    sourceClickLabel = sourceClickLabel,
+                    onOpenArticle = actions.onOpenArticle,
+                    onOpenMenu = onOpenMenu,
+                    onOpenSource = actions.onOpenSource,
+                    resume = resume
+                )
+
+                is FeedRow.Story -> items.at(row.snapshotIndex)?.let { item ->
+                    LatestStory(
+                        item = item,
                         now = now,
                         readLabel = readLabel,
                         actionsLabel = actionsLabel,
                         sourceClickLabel = sourceClickLabel,
-                        onOpenArticle = actions.onOpenArticle,
-                        onOpenMenu = onOpenMenu,
-                        onOpenSource = actions.onOpenSource,
-                        resume = resume
+                        dense = state.density == FeedDensity.Compact,
+                        onOpen = { actions.onOpenArticle(item.article.id) },
+                        onLongPress = { onOpenMenu(item) },
+                        onOpenSource = actions.onOpenSource
                     )
                 }
 
-                is FeedRow.Story -> item(key = row.key, contentType = "latest") {
-                    items.at(row.snapshotIndex)?.let { item ->
-                        LatestStory(
-                            item = item,
-                            now = now,
-                            readLabel = readLabel,
-                            actionsLabel = actionsLabel,
-                            sourceClickLabel = sourceClickLabel,
-                            dense = state.density == FeedDensity.Compact,
-                            onOpen = { actions.onOpenArticle(item.article.id) },
-                            onLongPress = { onOpenMenu(item) },
-                            onOpenSource = actions.onOpenSource
-                        )
-                    }
-                }
-
-                is FeedRow.Placeholder -> item(key = row.key, contentType = "latest-placeholder") {
-                    items.at(row.snapshotIndex)?.let { item ->
-                        LatestStory(
-                            item = item,
-                            now = now,
-                            readLabel = readLabel,
-                            actionsLabel = actionsLabel,
-                            sourceClickLabel = sourceClickLabel,
-                            dense = state.density == FeedDensity.Compact,
-                            onOpen = { actions.onOpenArticle(item.article.id) },
-                            onLongPress = { onOpenMenu(item) },
-                            onOpenSource = actions.onOpenSource
-                        )
-                    } ?: LatestStoryPlaceholder(dense = state.density == FeedDensity.Compact)
-                }
-
-                is FeedRow.MoreStories -> item(key = row.key, contentType = "section") {
-                    if (row.visible) {
-                        HomeSectionHeading(text = stringResource(R.string.home_latest))
-                    }
-                }
-
-                FeedRow.Footer -> item(key = row.key, contentType = "footer") {
-                    HomeFooter(
-                        loadState = items.loadState,
-                        itemCount = items.itemCount,
-                        onRetry = items::retry,
-                        onLoadOlder = actions.onLoadOlder,
-                        archiveLoading = state.archiveLoading,
-                        archiveExhausted = state.archiveExhausted,
-                        autoLoadOlder = true
+                is FeedRow.Placeholder -> items.at(row.snapshotIndex)?.let { item ->
+                    LatestStory(
+                        item = item,
+                        now = now,
+                        readLabel = readLabel,
+                        actionsLabel = actionsLabel,
+                        sourceClickLabel = sourceClickLabel,
+                        dense = state.density == FeedDensity.Compact,
+                        onOpen = { actions.onOpenArticle(item.article.id) },
+                        onLongPress = { onOpenMenu(item) },
+                        onOpenSource = actions.onOpenSource
                     )
+                } ?: LatestStoryPlaceholder(dense = state.density == FeedDensity.Compact)
+
+                is FeedRow.MoreStories -> if (row.visible) {
+                    HomeSectionHeading(text = stringResource(R.string.home_latest))
                 }
 
-                FeedRow.Empty -> item(key = row.key) {
-                    if (state.selectedIds.isNotEmpty() &&
-                        items.loadState.refresh is LoadState.NotLoading
-                    ) {
-                        NoStoriesFromSources(onShowAll = actions.onClearSources)
-                    } else {
-                        FeedEmptyState(onRefresh = actions.onRefreshFeed)
-                    }
+                FeedRow.Footer -> HomeFooter(
+                    loadState = items.loadState,
+                    itemCount = items.itemCount,
+                    onRetry = items::retry,
+                    onLoadOlder = actions.onLoadOlder,
+                    archiveLoading = state.archiveLoading,
+                    archiveExhausted = state.archiveExhausted,
+                    autoLoadOlder = true
+                )
+
+                FeedRow.Empty -> if (state.selectedIds.isNotEmpty() &&
+                    items.loadState.refresh is LoadState.NotLoading
+                ) {
+                    NoStoriesFromSources(onShowAll = actions.onClearSources)
+                } else {
+                    FeedEmptyState(onRefresh = actions.onRefreshFeed)
                 }
             }
         }
     }
+}
+
+private fun rowContentType(row: FeedRow): String = when (row) {
+    FeedRow.Pills -> "pills"
+    is FeedRow.Resume -> "resume"
+    FeedRow.AllRead -> "all-read"
+    is FeedRow.Carousel -> "top-stories"
+    is FeedRow.Story -> "latest"
+    is FeedRow.Placeholder -> "latest-placeholder"
+    is FeedRow.MoreStories -> "section"
+    FeedRow.Footer -> "footer"
+    FeedRow.Empty -> "empty"
 }

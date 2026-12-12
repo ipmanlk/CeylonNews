@@ -6,6 +6,9 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
@@ -62,13 +65,17 @@ internal class ArticleBodyRefresher @Inject constructor(
             return Result.failure(IllegalStateException("article_claimed"))
         }
         return try {
-            fetchAndStore(article, source, language, foreground, databaseToken)
+            withContext(Dispatchers.Default) {
+                fetchAndStore(article, source, language, foreground, databaseToken)
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             Result.failure(error)
         } finally {
-            database.articleDao().releaseArticle(articleId, owner)
+            withContext(NonCancellable) {
+                database.articleDao().releaseArticle(articleId, owner)
+            }
         }
     }
 

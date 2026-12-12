@@ -291,6 +291,53 @@ class MigrationHarnessTest {
     }
 
     @Test
+    fun `migrating to version 10 rebuilds search with mark-aware tokens`() = runTest {
+        helper.createDatabase(9).apply {
+            prepare(
+                "INSERT INTO articles " +
+                    "(id, source_id, source_name, title, url, language, first_seen_at, " +
+                    "excerpt, image_url, image_width, image_height, fetched_at, " +
+                    "content_fetched_at) " +
+                    "VALUES ('article-1', 'source', 'Source', 'පුවත් විස්තර', " +
+                    "'https://example.test/1', 'si', 1000, NULL, NULL, NULL, NULL, 1000, NULL)"
+            ).use { it.step() }
+            prepare(
+                "INSERT INTO article_content " +
+                    "(article_id, blocks_version, blocks_json, content_text, fetched_at) " +
+                    "VALUES ('article-1', 1, '[]', 'පුවත් විස්තර', 1500)"
+            ).use { it.step() }
+            prepare(
+                "INSERT INTO article_search_map (article_id) VALUES ('article-1')"
+            ).use { it.step() }
+            prepare(
+                "INSERT INTO articles_fts(rowid, title, excerpt, search_text) " +
+                    "SELECT rowid, title, '', '' FROM articles"
+            ).use { it.step() }
+        }.close()
+
+        helper.runMigrationsAndValidate(10, listOf(MIGRATION_9_10)).use { connection ->
+            connection.prepare(
+                "SELECT COUNT(*) FROM articles_fts WHERE articles_fts MATCH 'පුවත්'"
+            ).use { statement ->
+                assertTrue(statement.step())
+                assertEquals(1, statement.getLong(0))
+            }
+            connection.prepare(
+                "SELECT COUNT(*) FROM articles_fts WHERE articles_fts MATCH 'පිවත්'"
+            ).use { statement ->
+                assertTrue(statement.step())
+                assertEquals(0, statement.getLong(0))
+            }
+            connection.prepare(
+                "SELECT COUNT(*) FROM article_search_map WHERE article_id = 'article-1'"
+            ).use { statement ->
+                assertTrue(statement.step())
+                assertEquals(1, statement.getLong(0))
+            }
+        }
+    }
+
+    @Test
     fun `migrating to version 9 adds archive state and keeps existing rows`() = runTest {
         helper.createDatabase(8).apply {
             prepare(

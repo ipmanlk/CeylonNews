@@ -36,7 +36,6 @@ import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnSpinner
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -44,6 +43,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
+import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
 /** Everything the history screen can ask the app to do. */
@@ -81,7 +81,7 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {}
 ) {
-    val now = remember { System.currentTimeMillis() }
+    val now = rememberRelativeNow()
     val insets = LocalCnInsets.current
     var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     var confirming by remember { mutableStateOf(false) }
@@ -106,8 +106,7 @@ fun HistoryScreen(
 
                 else -> LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .cnHazeSource(),
+                        .fillMaxSize(),
                     contentPadding = PaddingValues(
                         top = headerHeight.dp + CnSpacing.md,
                         bottom = insets.bodyBottom
@@ -221,6 +220,7 @@ private fun HistoryCard(
             horizontal = CnSpacing.containerPadding,
             vertical = CnSpacing.sm
         ),
+        flat = true,
         trailing = {
             CnIconButton(
                 icon = PhosphorIcons.x,

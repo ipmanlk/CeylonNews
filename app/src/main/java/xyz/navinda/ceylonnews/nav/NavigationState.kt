@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.nav
 
+import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
@@ -52,9 +53,7 @@ class NavigationState internal constructor(
             // behaviour the platform's bottom bar follows, and asks its list to
             // scroll to the top.
             popToRoot(route)
-            scrollRequestsMutable.value =
-                scrollRequestsMutable.value +
-                (route to ((scrollRequestsMutable.value[route] ?: 0) + 1))
+            requestScrollToTop(route)
         } else {
             active = route
         }
@@ -85,14 +84,26 @@ class NavigationState internal constructor(
 
     /**
      * Routes a deep link: tabs select, articles push onto the active tab so
-     * back returns to where the reader was.
+     * back returns to where the reader was. A repeated article link keeps one
+     * entry, and a Home link asks the front page to show its top.
      */
     fun openDeepLink(link: DeepLink) {
         when (link) {
-            is DeepLink.Tab -> selectRoot(link.route)
-            is DeepLink.Article -> push(Article(link.id))
-            is DeepLink.ArticleUrl -> push(Article(id = "", url = link.url))
+            is DeepLink.Tab -> {
+                selectRoot(link.route)
+                if (link.route == TopLevelRoute.Home) requestScrollToTop(link.route)
+            }
+
+            is DeepLink.Article -> pushDistinct(Article(link.id))
+
+            is DeepLink.ArticleUrl -> pushDistinct(Article(id = "", url = link.url))
         }
+    }
+
+    private fun requestScrollToTop(route: TopLevelRoute) {
+        scrollRequestsMutable.value =
+            scrollRequestsMutable.value +
+            (route to ((scrollRequestsMutable.value[route] ?: 0) + 1))
     }
 
     /** Pops the active stack. Returns false when it is already at its root. */
@@ -141,3 +152,11 @@ class NavigationState internal constructor(
         return TopLevelRoute.entries.firstOrNull { it.startKey == top }?.ordinal
     }
 }
+
+/**
+ * Resolves the launch link once. A saved state with no pending link means the
+ * intent data was already consumed; a saved pending link, or a fresh launch,
+ * still reads the intent data.
+ */
+internal fun pendingDeepLinkOnCreate(savedPending: Boolean?, launchData: Uri?): DeepLink? =
+    if (savedPending == false) null else parseDeepLink(launchData)

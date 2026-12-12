@@ -104,6 +104,12 @@ android {
             }
         }
     }
+
+    packaging {
+        resources.excludes += setOf(
+            "org/bouncycastle/pqc/legacy/**"
+        )
+    }
 }
 
 dependencies {

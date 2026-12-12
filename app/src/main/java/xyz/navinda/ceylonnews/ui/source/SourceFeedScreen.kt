@@ -30,11 +30,11 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -55,6 +55,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.LatestStory
 import xyz.navinda.ceylonnews.ui.common.feed.LatestStoryPlaceholder
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
+import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
 data class SourceFeedUiState(
@@ -82,9 +83,12 @@ fun SourceFeedRoute(
     onBack: () -> Unit,
     onOpenArticle: (String) -> Unit,
     onOpenSource: (String, String) -> Unit,
+    language: String? = null,
     viewModel: SourceFeedViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(sourceId) { viewModel.openSource(sourceId) }
+    LaunchedEffect(sourceId, language) {
+        viewModel.openSource(sourceId, Language.fromCode(language))
+    }
     val items = viewModel.feed.collectAsLazyPagingItems()
     val refreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     SourceFeedScreen(
@@ -117,7 +121,7 @@ fun SourceFeedScreen(
     modifier: Modifier = Modifier,
     resolvePosition: suspend (String) -> Int? = { null }
 ) {
-    val now = remember { System.currentTimeMillis() }
+    val now = rememberRelativeNow()
     // Held with a plain remember: the keyed scroll restore below owns
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
@@ -285,76 +289,83 @@ private fun SourceFeedList(
     val sourceClickLabel = stringResource(R.string.menu_source_label)
     LazyColumn(
         state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .cnHazeSource(),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = headerHeight.dp, bottom = insets.bodyBottom)
     ) {
-        rows.forEach { row ->
-            when (row) {
-                FeedRow.Empty -> item(key = row.key, contentType = "empty") {
-                    FeedEmptyState(isSourceFeed = true, onRefresh = actions.onRefresh)
-                }
+        items(
+            count = rows.size,
+            key = { index -> rows[index].key },
+            contentType = { index -> sourceRowContentType(rows[index]) }
+        ) { index ->
+            when (val row = rows[index]) {
+                FeedRow.Empty -> FeedEmptyState(
+                    isSourceFeed = true,
+                    onRefresh = actions.onRefresh
+                )
 
-                is FeedRow.Carousel -> item(key = row.key, contentType = "top-stories") {
-                    HomeTopStories(
-                        items = row.stories,
+                is FeedRow.Carousel -> HomeTopStories(
+                    items = row.stories,
+                    now = now,
+                    readLabel = readLabel,
+                    actionsLabel = actionsLabel,
+                    sourceClickLabel = sourceClickLabel,
+                    onOpenArticle = actions.onOpenArticle,
+                    onOpenMenu = onOpenMenu,
+                    onOpenSource = actions.onOpenSource
+                )
+
+                is FeedRow.Story -> items.at(row.snapshotIndex)?.let { item ->
+                    LatestStory(
+                        item = item,
                         now = now,
                         readLabel = readLabel,
                         actionsLabel = actionsLabel,
                         sourceClickLabel = sourceClickLabel,
-                        onOpenArticle = actions.onOpenArticle,
-                        onOpenMenu = onOpenMenu,
+                        dense = false,
+                        onOpen = { actions.onOpenArticle(item.article.id) },
+                        onLongPress = { onOpenMenu(item) },
                         onOpenSource = actions.onOpenSource
                     )
                 }
 
-                is FeedRow.Story -> item(key = row.key, contentType = "latest") {
-                    items.at(row.snapshotIndex)?.let { item ->
-                        LatestStory(
-                            item = item,
-                            now = now,
-                            readLabel = readLabel,
-                            actionsLabel = actionsLabel,
-                            sourceClickLabel = sourceClickLabel,
-                            dense = false,
-                            onOpen = { actions.onOpenArticle(item.article.id) },
-                            onLongPress = { onOpenMenu(item) },
-                            onOpenSource = actions.onOpenSource
-                        )
-                    }
-                }
-
-                is FeedRow.Placeholder -> item(key = row.key, contentType = "latest-placeholder") {
-                    items.at(row.snapshotIndex)?.let { item ->
-                        LatestStory(
-                            item = item,
-                            now = now,
-                            readLabel = readLabel,
-                            actionsLabel = actionsLabel,
-                            sourceClickLabel = sourceClickLabel,
-                            dense = false,
-                            onOpen = { actions.onOpenArticle(item.article.id) },
-                            onLongPress = { onOpenMenu(item) },
-                            onOpenSource = actions.onOpenSource
-                        )
-                    } ?: LatestStoryPlaceholder(dense = false)
-                }
-
-                FeedRow.Footer -> item(key = row.key, contentType = "footer") {
-                    HomeFooter(
-                        loadState = items.loadState,
-                        itemCount = items.itemCount,
-                        onRetry = items::retry,
-                        onLoadOlder = actions.onLoadOlder,
-                        archiveLoading = state.archiveLoading,
-                        archiveExhausted = state.archiveExhausted,
-                        autoLoadOlder = true
+                is FeedRow.Placeholder -> items.at(row.snapshotIndex)?.let { item ->
+                    LatestStory(
+                        item = item,
+                        now = now,
+                        readLabel = readLabel,
+                        actionsLabel = actionsLabel,
+                        sourceClickLabel = sourceClickLabel,
+                        dense = false,
+                        onOpen = { actions.onOpenArticle(item.article.id) },
+                        onLongPress = { onOpenMenu(item) },
+                        onOpenSource = actions.onOpenSource
                     )
-                }
+                } ?: LatestStoryPlaceholder(dense = false)
+
+                FeedRow.Footer -> HomeFooter(
+                    loadState = items.loadState,
+                    itemCount = items.itemCount,
+                    onRetry = items::retry,
+                    onLoadOlder = actions.onLoadOlder,
+                    archiveLoading = state.archiveLoading,
+                    archiveExhausted = state.archiveExhausted,
+                    autoLoadOlder = true
+                )
 
                 FeedRow.Pills, FeedRow.AllRead, is FeedRow.Resume, is FeedRow.MoreStories -> Unit
             }
         }
     }
+}
+
+private fun sourceRowContentType(row: FeedRow): String = when (row) {
+    FeedRow.Pills -> "pills"
+    is FeedRow.Resume -> "resume"
+    FeedRow.AllRead -> "all-read"
+    is FeedRow.Carousel -> "top-stories"
+    is FeedRow.Story -> "latest"
+    is FeedRow.Placeholder -> "latest-placeholder"
+    is FeedRow.MoreStories -> "section"
+    FeedRow.Footer -> "footer"
+    FeedRow.Empty -> "empty"
 }
