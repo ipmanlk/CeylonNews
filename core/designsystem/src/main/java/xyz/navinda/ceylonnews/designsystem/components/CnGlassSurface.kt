@@ -76,7 +76,9 @@ fun CnGlassSurface(
             inputScale = HazeInputScale.Fixed(0.5f)
         }
     } else {
-        Modifier.background(palette.glassBackground, shape)
+        // Without backdrop blur a translucent bar would let scrolling text
+        // show through, so the fallback is the opaque page colour.
+        Modifier.background(palette.background, shape)
     }
     Box(
         modifier = modifier

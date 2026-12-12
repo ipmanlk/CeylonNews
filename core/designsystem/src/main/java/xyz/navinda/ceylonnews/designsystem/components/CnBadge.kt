@@ -28,7 +28,7 @@ fun CnBadge(
     onClickLabel: String? = null
 ) {
     val palette = LocalCnColors.current
-    val background = if (solid) palette.accent else palette.accentLight
+    val background = if (solid) palette.accentStrong else palette.accentLight
     val contentColor = if (solid) palette.onAccent else palette.accent
     val clickModifier = if (onClick != null) {
         Modifier

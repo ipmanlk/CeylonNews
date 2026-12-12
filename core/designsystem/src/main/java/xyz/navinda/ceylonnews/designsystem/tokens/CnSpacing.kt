@@ -28,11 +28,14 @@ object CnSpacing {
     /** The widest the content column ever grows, matching the browser layout. */
     val containerMaxWidth = 600.dp
 
+    /** The reading measure for article prose, kept below the full column width. */
+    val articleMaxWidth = 560.dp
+
     /** The bottom bar's height. */
     val navHeight = 80.dp
 
     /** The navigation rail's width. */
-    val railWidth = 88.dp
+    val railWidth = 96.dp
 
     /** The window width where the destinations move from the bar into the rail. */
     val railBreakpoint = 600.dp

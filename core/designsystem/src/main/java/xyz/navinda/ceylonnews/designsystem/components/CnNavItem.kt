@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcon
@@ -43,7 +44,8 @@ fun CnNavItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     indicator: Boolean = false,
-    showBadge: Boolean = false
+    showBadge: Boolean = false,
+    horizontalPadding: Dp = 16.dp
 ) {
     val palette = LocalCnColors.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -66,7 +68,7 @@ fun CnNavItem(
                 pressedScale = 1f,
                 interactionSource = interactionSource
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = horizontalPadding, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {

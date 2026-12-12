@@ -40,7 +40,7 @@ fun CnEmptyState(
                 icon = icon,
                 contentDescription = null,
                 size = iconSize,
-                tint = palette.border
+                tint = palette.textMuted.copy(alpha = 0.6f)
             )
             Spacer(modifier = Modifier.height(16.dp))
         }

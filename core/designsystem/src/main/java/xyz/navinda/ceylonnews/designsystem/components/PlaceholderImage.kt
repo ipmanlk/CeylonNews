@@ -21,8 +21,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.R
-import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 
 /**
  * The artwork shown when an article has no image. It recreates the current
@@ -35,12 +35,13 @@ fun PlaceholderImage(
     contentDescription: String? = null,
     caption: String? = null
 ) {
+    val palette = LocalCnColors.current
     val captionText = caption ?: stringResource(R.string.cn_placeholder_image)
     val measurer = rememberTextMeasurer()
     val captionStyle = TextStyle(
         fontFamily = FontFamily.Default,
         fontSize = 15.sp,
-        color = CnColors.PlaceholderText
+        color = palette.textMuted.copy(alpha = 0.8f)
     )
     Box(
         modifier = modifier
@@ -57,21 +58,21 @@ fun PlaceholderImage(
                     translate(left = left, top = top)
                     scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
                 }) {
-                    drawRect(color = CnColors.ImagePlaceholder, size = Size(400f, 260f))
+                    drawRect(color = palette.borderLight, size = Size(400f, 260f))
                     val stroke = Stroke(
                         width = 8f,
                         cap = StrokeCap.Round,
                         join = StrokeJoin.Round
                     )
                     drawRoundRect(
-                        color = CnColors.PlaceholderStroke,
+                        color = palette.textMuted.copy(alpha = 0.55f),
                         topLeft = Offset(150f, 90f),
                         size = Size(100f, 80f),
                         cornerRadius = CornerRadius(10f),
                         style = stroke
                     )
                     drawCircle(
-                        color = CnColors.PlaceholderStroke,
+                        color = palette.textMuted.copy(alpha = 0.55f),
                         radius = 8f,
                         center = Offset(180f, 118f)
                     )
@@ -82,7 +83,11 @@ fun PlaceholderImage(
                         lineTo(216f, 126f)
                         lineTo(250f, 158f)
                     }
-                    drawPath(path = mountains, color = CnColors.PlaceholderStroke, style = stroke)
+                    drawPath(
+                        path = mountains,
+                        color = palette.textMuted.copy(alpha = 0.55f),
+                        style = stroke
+                    )
                     val layout = measurer.measure(
                         text = captionText,
                         style = captionStyle,

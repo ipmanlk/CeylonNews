@@ -8,14 +8,20 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 
 class CnColorsContrastTest {
     @Test
-    fun `informative metadata color passes AA on every surface`() {
+    fun `informative text passes AA on every surface`() {
         listOf(
-            "light" to (CnColors.Light.textSecondary to CnColors.Light.card),
-            "dark" to (CnColors.Dark.textSecondary to CnColors.Dark.card),
-            "amoled" to (CnColors.Black.textSecondary to CnColors.Black.card)
+            "light secondary" to (CnColors.Light.textSecondary to CnColors.Light.card),
+            "dark secondary" to (CnColors.Dark.textSecondary to CnColors.Dark.card),
+            "amoled secondary" to (CnColors.Black.textSecondary to CnColors.Black.card),
+            "light muted" to (CnColors.Light.textMuted to CnColors.Light.background),
+            "dark muted" to (CnColors.Dark.textMuted to CnColors.Dark.background),
+            "amoled muted" to (CnColors.Black.textMuted to CnColors.Black.background),
+            "light filled accent" to (CnColors.Light.onAccent to CnColors.Light.accentStrong),
+            "dark filled accent" to (CnColors.Dark.onAccent to CnColors.Dark.accentStrong),
+            "amoled filled accent" to (CnColors.Black.onAccent to CnColors.Black.accentStrong)
         ).forEach { (name, colors) ->
             assertTrue(
-                "$name metadata contrast was ${contrast(colors.first, colors.second)}",
+                "$name contrast was ${contrast(colors.first, colors.second)}",
                 contrast(colors.first, colors.second) >= AA_CONTRAST
             )
         }

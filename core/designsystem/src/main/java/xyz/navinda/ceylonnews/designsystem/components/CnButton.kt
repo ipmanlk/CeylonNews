@@ -80,7 +80,13 @@ fun CnButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = if (size == CnButtonSize.Large) CnShape.lg else CnShape.md
-    val background = if (variant == CnButtonVariant.Primary) palette.accent else Color.Transparent
+    val background = if (variant ==
+        CnButtonVariant.Primary
+    ) {
+        palette.accentStrong
+    } else {
+        Color.Transparent
+    }
     val borderColor = when (variant) {
         CnButtonVariant.Primary -> Color.Transparent
         CnButtonVariant.Outline -> if (pressed) palette.accent else palette.border

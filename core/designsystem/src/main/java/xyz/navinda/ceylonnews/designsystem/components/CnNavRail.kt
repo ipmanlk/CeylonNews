@@ -57,7 +57,8 @@ fun CnNavRail(
                     showBadge = index in badgeIndices,
                     modifier = Modifier
                         .padding(horizontal = CnSpacing.sm)
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
+                    horizontalPadding = CnSpacing.sm
                 )
             }
         }
