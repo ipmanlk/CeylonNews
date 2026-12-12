@@ -235,10 +235,13 @@ private fun NavigationHost(
 
                 ReadHistory -> HistoryRoute(
                     onOpenArticle = openArticle,
-                    onBrowseArticles = browseArticles
+                    onBrowseArticles = browseArticles,
+                    onBack = { navigation.popOrExit(onExit) }
                 )
 
-                Licenses -> LicensesRoute()
+                Licenses -> LicensesRoute(
+                    onBack = { navigation.popOrExit(onExit) }
+                )
 
                 is Article -> ArticleRoute(
                     id = key.id,

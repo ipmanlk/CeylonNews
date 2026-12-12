@@ -41,6 +41,10 @@ class LibraryRepository @Inject constructor(
             SavedSort.NewestPublished -> database.libraryDao().savedPagingPublished(folderId)
         }
 
+    /** Every saved row, optionally narrowed to one folder, for bulk actions. */
+    suspend fun savedInFolder(folderId: String?): List<SavedEntity> =
+        database.libraryDao().savedForFolder(folderId)
+
     /** Files new folders; ids come from the caller. */
     suspend fun createFolder(folder: FolderEntity) = database.libraryDao().insertFolder(folder)
 

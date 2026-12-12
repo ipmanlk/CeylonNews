@@ -125,7 +125,6 @@
     <string name="search_clear">Clear</string>
     <string name="search_hint">Type at least 3 characters to search</string>
     <string name="search_loading">Searching\u2026</string>
-    <string name="search_results_title">Search results</string>
     <string name="search_empty">No results found</string>
     <string name="search_error">Couldn\'t search downloaded articles</string>
     <string name="search_retry">Retry</string>
@@ -135,6 +134,12 @@
     <!-- Saved -->
     <string name="saved_title">Saved Articles</string>
     <string name="saved_time">Saved %1$s</string>
+    <string name="saved_select_all_failed">Couldn\'t select saved articles. Try again.</string>
+    <string name="saved_load_failed_title">Couldn\'t load saved articles</string>
+    <string name="saved_load_failed_body">Your saved articles are still on this device. Try again.</string>
+    <string name="history_load_failed_title">Couldn\'t load reading history</string>
+    <string name="history_load_failed_body">Your history is still on this device. Try again.</string>
+    <string name="library_retry">Retry</string>
     <string name="saved_empty_title">No saved articles yet</string>
     <string name="saved_empty_body">Tap the bookmark icon on any article to save it</string>
     <string name="saved_browse">Browse Articles</string>
@@ -208,7 +213,7 @@
     <string name="theme_black">AMOLED black</string>
     <string name="settings_content_language">Content Language</string>
     <string name="settings_display">Display</string>
-    <string name="settings_script_font">Script font</string>
+    <string name="settings_script_font">Sinhala and Tamil fonts</string>
     <string name="settings_article_text_size">Article Text Size</string>
     <string name="settings_feed">Feed</string>
     <string name="settings_feed_density">Feed Density</string>

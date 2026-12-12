@@ -2,8 +2,12 @@ package xyz.navinda.ceylonnews.ui.history
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -28,6 +34,7 @@ import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
+import xyz.navinda.ceylonnews.designsystem.components.CnSpinner
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
@@ -36,7 +43,6 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
-import xyz.navinda.ceylonnews.ui.common.HeaderTitleRow
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
 
@@ -52,6 +58,7 @@ data class HistoryActions(
 fun HistoryRoute(
     onOpenArticle: (String) -> Unit,
     onBrowseArticles: () -> Unit,
+    onBack: () -> Unit = {},
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val items = viewModel.history.collectAsLazyPagingItems()
@@ -62,7 +69,8 @@ fun HistoryRoute(
             onRemoveEntry = viewModel::removeEntry,
             onClearHistory = viewModel::clearHistory,
             onBrowseArticles = onBrowseArticles
-        )
+        ),
+        onBack = onBack
     )
 }
 
@@ -70,22 +78,33 @@ fun HistoryRoute(
 fun HistoryScreen(
     items: LazyPagingItems<ArticleEntity>,
     actions: HistoryActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = {}
 ) {
     val now = remember { System.currentTimeMillis() }
     val insets = LocalCnInsets.current
     var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     var confirming by remember { mutableStateOf(false) }
 
+    val refresh = items.loadState.refresh
     Box(modifier = modifier.fillMaxSize()) {
         CnContentColumn {
-            if (items.itemCount == 0 && items.loadState.refresh !is LoadState.Loading) {
-                HistoryEmptyState(
+            when {
+                items.itemCount == 0 && refresh is LoadState.Loading -> HistoryLoading(
+                    modifier = Modifier.padding(top = headerHeight.dp)
+                )
+
+                items.itemCount == 0 && refresh is LoadState.Error -> HistoryError(
+                    onRetry = items::retry,
+                    modifier = Modifier.padding(top = headerHeight.dp)
+                )
+
+                items.itemCount == 0 -> HistoryEmptyState(
                     onBrowse = actions.onBrowseArticles,
                     modifier = Modifier.padding(top = headerHeight.dp)
                 )
-            } else {
-                LazyColumn(
+
+                else -> LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .cnHazeSource(),
@@ -114,6 +133,7 @@ fun HistoryScreen(
         HistoryHeader(
             showClear = items.itemCount > 0,
             onClear = { confirming = true },
+            onBack = onBack,
             onHeight = { headerHeight = it }
         )
     }
@@ -133,30 +153,45 @@ fun HistoryScreen(
 }
 
 @Composable
-private fun HistoryHeader(showClear: Boolean, onClear: () -> Unit, onHeight: (Int) -> Unit) {
+private fun HistoryHeader(
+    showClear: Boolean,
+    onClear: () -> Unit,
+    onBack: () -> Unit,
+    onHeight: (Int) -> Unit
+) {
     val palette = LocalCnColors.current
     GlassHeader(onHeight = onHeight) {
-        HeaderTitleRow(
-            trailing = if (showClear) {
-                {
-                    CnIconButton(
-                        icon = PhosphorIcons.trash,
-                        contentDescription = stringResource(R.string.history_clear_action),
-                        onClick = onClear,
-                        background = palette.card,
-                        borderColor = palette.border
-                    )
-                }
-            } else {
-                null
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            CnIconButton(
+                icon = PhosphorIcons.arrowLeft,
+                contentDescription = stringResource(R.string.article_back),
+                onClick = onBack,
+                tint = palette.textMain,
+                autoMirror = true
+            )
+            Spacer(modifier = Modifier.width(CnSpacing.sm))
             CnText(
                 text = stringResource(R.string.history_title),
-                style = CnType.h1,
+                style = CnType.h1.copy(fontSize = 28.sp),
                 color = palette.textMain,
-                heading = true
+                heading = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            if (showClear) {
+                Spacer(modifier = Modifier.width(CnSpacing.sm))
+                CnIconButton(
+                    icon = PhosphorIcons.trash,
+                    contentDescription = stringResource(R.string.history_clear_action),
+                    onClick = onClear,
+                    background = palette.card,
+                    borderColor = palette.border
+                )
+            }
         }
     }
 }
@@ -198,6 +233,27 @@ private fun HistoryCard(
             )
         }
     )
+}
+
+@Composable
+private fun HistoryLoading(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CnSpinner()
+    }
+}
+
+@Composable
+private fun HistoryError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CnEmptyState(
+            message = stringResource(R.string.history_load_failed_title),
+            icon = PhosphorIcons.warningCircle,
+            iconSize = 64.dp,
+            subMessage = stringResource(R.string.history_load_failed_body),
+            actionLabel = stringResource(R.string.library_retry),
+            onAction = onRetry
+        )
+    }
 }
 
 @Composable

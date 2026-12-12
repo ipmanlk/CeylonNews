@@ -68,6 +68,9 @@ interface LibraryDao {
     @Query("SELECT * FROM saved_articles WHERE article_id = :articleId")
     suspend fun saved(articleId: String): SavedEntity?
 
+    @Query("SELECT * FROM saved_articles WHERE (:folderId IS NULL OR folder_id = :folderId)")
+    suspend fun savedForFolder(folderId: String?): List<SavedEntity>
+
     @Query("SELECT article_id FROM saved_articles")
     suspend fun savedArticleIds(): List<String>
 

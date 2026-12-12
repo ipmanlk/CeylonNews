@@ -10,6 +10,7 @@ import androidx.paging.filter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,8 @@ class SavedViewModel @Inject constructor(
     private val removingIds = MutableStateFlow(emptySet<String>())
     private val pendingIds = MutableStateFlow(emptySet<String>())
     private val selectionIds = MutableStateFlow(emptySet<String>())
+    private val selectAllFailed = MutableStateFlow(false)
+    private var selectAllJob: Job? = null
 
     /** The long-press menu, shared with the feed and search. */
     val menu = CardMenuState(libraryRepository, viewModelScope)
@@ -69,6 +72,9 @@ class SavedViewModel @Inject constructor(
 
     /** Ids picked for a bulk action; empty means no selection mode. */
     val selection: StateFlow<Set<String>> = selectionIds.asStateFlow()
+
+    /** A failed bulk selection read, shown once by the screen. */
+    val selectAllError: StateFlow<Boolean> = selectAllFailed.asStateFlow()
 
     private val sort = MutableStateFlow(SavedSort.NewestSaved)
 
@@ -124,6 +130,7 @@ class SavedViewModel @Inject constructor(
 
     fun unsave(articleId: String) {
         if (articleId in removingIds.value) return
+        selectAllJob?.cancel()
         selectionIds.update { it - articleId }
         removingIds.update { it + articleId }
         pendingIds.update { it + articleId }
@@ -145,18 +152,42 @@ class SavedViewModel @Inject constructor(
 
     /** Toggles one row in the bulk selection. */
     fun toggleSelection(articleId: String) {
+        selectAllJob?.cancel()
         selectionIds.update { current ->
             if (articleId in current) current - articleId else current + articleId
         }
     }
 
-    /** Selects every given row, typically the loaded page. */
-    fun selectAll(ids: List<String>) {
-        selectionIds.value = ids.toSet()
+    /** Selects every saved row matching the active folder and query. */
+    fun selectAllMatching() {
+        selectAllJob?.cancel()
+        val folder = activeFolderId.value
+        val text = query.value
+        selectAllJob = viewModelScope.launch {
+            val ids = try {
+                libraryRepository.savedInFolder(folder)
+                    .filter { it.matches(text) }
+                    .mapTo(mutableSetOf()) { it.articleId }
+            } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                selectAllFailed.value = true
+                return@launch
+            }
+            if (activeFolderId.value == folder && query.value == text) {
+                selectionIds.value = ids
+            }
+        }
+    }
+
+    /** Acknowledges a failed bulk selection read. */
+    fun acknowledgeSelectAllError() {
+        selectAllFailed.value = false
     }
 
     /** Leaves selection mode with nothing picked. */
     fun clearSelection() {
+        selectAllJob?.cancel()
         selectionIds.value = emptySet()
     }
 
@@ -167,6 +198,7 @@ class SavedViewModel @Inject constructor(
     fun removeSelected() {
         val ids = selectionIds.value.toList()
         if (ids.isEmpty()) return
+        selectAllJob?.cancel()
         selectionIds.value = emptySet()
         ids.forEach { id ->
             removingIds.update { it + id }
@@ -185,6 +217,7 @@ class SavedViewModel @Inject constructor(
     fun moveSelected(folderId: String?) {
         val ids = selectionIds.value.toList()
         if (ids.isEmpty()) return
+        selectAllJob?.cancel()
         selectionIds.value = emptySet()
         viewModelScope.launch {
             libraryRepository.moveToFolder(ids, folderId)
@@ -193,6 +226,8 @@ class SavedViewModel @Inject constructor(
 
     /** Filters the list to one folder, or shows everything with null. */
     fun selectFolder(folderId: String?) {
+        selectAllJob?.cancel()
+        selectionIds.value = emptySet()
         activeFolderId.value = folderId
     }
 
@@ -213,7 +248,12 @@ class SavedViewModel @Inject constructor(
 
     /** Deletes a folder and unfiles its rows; showing it resets to everything. */
     fun deleteFolder(folderId: String) {
-        if (activeFolderId.value == folderId) activeFolderId.value = null
+        if (activeFolderId.value == folderId) {
+            selectFolder(null)
+        } else {
+            selectAllJob?.cancel()
+            selectionIds.value = emptySet()
+        }
         viewModelScope.launch {
             libraryRepository.deleteFolder(folderId)
         }
@@ -221,11 +261,17 @@ class SavedViewModel @Inject constructor(
 
     /** Narrows the list to locally matching rows. */
     fun setQuery(value: String) {
+        if (value != query.value) {
+            selectAllJob?.cancel()
+            selectionIds.value = emptySet()
+        }
         query.value = value
     }
 
     /** Clears the filter and restores the full list. */
     fun clearQuery() {
+        selectAllJob?.cancel()
+        selectionIds.value = emptySet()
         query.value = ""
     }
 

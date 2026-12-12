@@ -25,7 +25,6 @@ import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.SearchResultItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnCardStandard
-import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
@@ -76,21 +75,13 @@ internal fun SearchResults(
             bottom = insets.bodyBottom
         )
     ) {
-        item(key = "search-title") {
-            CnSectionTitle(
-                text = stringResource(R.string.search_results_title),
-                modifier = Modifier.padding(
-                    horizontal = CnSpacing.containerPadding,
-                    vertical = CnSpacing.md
-                )
-            )
-        }
         item(key = "search-filters") {
             SearchFilterRows(
                 filters = filters,
                 onToggleSource = actions.onToggleSource,
                 onClearSources = actions.onClearSources,
-                onSelectLanguage = actions.onSelectLanguage
+                onSelectLanguage = actions.onSelectLanguage,
+                modifier = Modifier.padding(top = CnSpacing.sm)
             )
         }
         items(
@@ -118,8 +109,8 @@ internal fun SearchResults(
 }
 
 /**
- * The lazy row of a result key: the title and filter rows sit above the
- * results, so the paging index shifts by [HEADER_ROWS].
+ * The lazy row of a result key: the filter row sits above the results, so the
+ * paging index shifts by [HEADER_ROWS].
  */
 private fun resultRowFor(items: LazyPagingItems<SearchResultItem>, key: String): Int {
     for (index in 0 until items.itemCount) {
@@ -128,8 +119,8 @@ private fun resultRowFor(items: LazyPagingItems<SearchResultItem>, key: String):
     return -1
 }
 
-/** The rows composed above the results. */
-private const val HEADER_ROWS = 2
+/** The filter row composed above the results. */
+private const val HEADER_ROWS = 1
 
 @Composable
 private fun SearchResultCard(

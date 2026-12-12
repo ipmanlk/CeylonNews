@@ -15,6 +15,7 @@ import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnCardCompact
 import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
+import xyz.navinda.ceylonnews.designsystem.components.CnSpinner
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
@@ -58,9 +59,9 @@ internal fun SavedCard(
                 contentDescription = stringResource(R.string.article_remove_saved),
                 onClick = onUnsave,
                 size = 36.dp,
-                tint = palette.onAccent,
-                background = palette.accent,
-                borderColor = palette.accent,
+                tint = palette.accent,
+                background = palette.accentLight,
+                borderColor = palette.border,
                 fill = true
             )
         },
@@ -68,6 +69,38 @@ internal fun SavedCard(
         onLongClickLabel = actionsLabel,
         selected = selected
     )
+}
+
+@Composable
+internal fun SavedLoadingState(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        CnSpinner()
+    }
+}
+
+/** A database read error must not look like an empty library. */
+@Composable
+internal fun SavedErrorState(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        CnEmptyState(
+            message = stringResource(R.string.saved_load_failed_title),
+            icon = PhosphorIcons.warningCircle,
+            iconSize = 64.dp,
+            subMessage = stringResource(R.string.saved_load_failed_body),
+            actionLabel = stringResource(R.string.library_retry),
+            onAction = onRetry
+        )
+    }
 }
 
 @Composable

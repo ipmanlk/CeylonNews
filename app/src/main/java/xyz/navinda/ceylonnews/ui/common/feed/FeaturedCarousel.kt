@@ -175,7 +175,9 @@ private fun FeaturedPageIndicator(
                         )
                         .height(CnSpacing.featuredIndicatorDotSize)
                         .clip(CnShape.full)
-                        .background(if (selected) palette.accent else palette.border)
+                        .background(
+                            if (selected) palette.accent else palette.textMuted.copy(alpha = 0.5f)
+                        )
                 )
             }
         }

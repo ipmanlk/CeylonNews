@@ -40,7 +40,10 @@ class LicensesViewModel @Inject constructor(@ApplicationContext private val cont
     private fun titleFor(file: String): String = file
         .substringBeforeLast('.')
         .split('_')
-        .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
+        .joinToString(" ") { part ->
+            part.replace(Regex("(?<=[A-Za-z])(?=\\d)"), " ")
+                .replaceFirstChar { it.uppercase() }
+        }
 
     private companion object {
         const val LICENSES_DIR = "licenses"

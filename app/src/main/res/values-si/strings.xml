@@ -125,7 +125,6 @@
     <string name="search_clear">මකන්න</string>
     <string name="search_hint">සෙවීමට අක්ෂර 3 ක් වත් ටයිප් කරන්න</string>
     <string name="search_loading">සොයමින්…</string>
-    <string name="search_results_title">සෙවුම් ප්‍රතිඵල</string>
     <string name="search_empty">ප්‍රතිඵල හමු නොවීය</string>
     <string name="search_error">බාගත කළ ලිපි සෙවීමට නොහැකි විය</string>
     <string name="search_retry">යළි උත්සාහ</string>
@@ -135,6 +134,12 @@
     <!-- Saved -->
     <string name="saved_title">සුරකින ලද ලිපි</string>
     <string name="saved_time">සුරකින ලදී %1$s</string>
+    <string name="saved_select_all_failed">සුරකින ලද ලිපි තෝරා ගත නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="saved_load_failed_title">සුරකින ලද ලිපි පූරණය කළ නොහැකි විය</string>
+    <string name="saved_load_failed_body">ඔබේ සුරකින ලද ලිපි තවමත් මෙම උපාංගයේ ඇත. නැවත උත්සාහ කරන්න.</string>
+    <string name="history_load_failed_title">කියවීමේ ඉතිහාසය පූරණය කළ නොහැකි විය</string>
+    <string name="history_load_failed_body">ඔබේ ඉතිහාසය තවමත් මෙම උපාංගයේ ඇත. නැවත උත්සාහ කරන්න.</string>
+    <string name="library_retry">නැවත උත්සාහ කරන්න</string>
     <string name="saved_empty_title">තවම සුරකින ලද ලිපි නැත</string>
     <string name="saved_empty_body">ලිපියක් සුරැකීමට එහි පිටු සලකුණු නිරූපකය තට්ටු කරන්න</string>
     <string name="saved_browse">ලිපි බලන්න</string>
@@ -208,7 +213,7 @@
     <string name="theme_black">AMOLED කළු</string>
     <string name="settings_content_language">අන්තර්ගත භාෂාව</string>
     <string name="settings_display">දර්ශනය</string>
-    <string name="settings_script_font">හෝඩි අකුරු</string>
+    <string name="settings_script_font">සිංහල සහ දෙමළ අකුරු</string>
     <string name="settings_article_text_size">ලිපි අකුරු ප්‍රමාණය</string>
     <string name="settings_feed">පුවත් සංග්‍රහය</string>
     <string name="settings_feed_density">සංග්‍රහ ඝනත්වය</string>

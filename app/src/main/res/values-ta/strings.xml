@@ -125,7 +125,6 @@
     <string name="search_clear">அழி</string>
     <string name="search_hint">தேட குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்க</string>
     <string name="search_loading">தேடுகிறது…</string>
-    <string name="search_results_title">தேடல் முடிவுகள்</string>
     <string name="search_empty">முடிவுகள் இல்லை</string>
     <string name="search_error">பதிவிறக்கிய கட்டுரைகளைத் தேட முடியவில்லை</string>
     <string name="search_retry">மீண்டும் முயல்க</string>
@@ -135,6 +134,12 @@
     <!-- Saved -->
     <string name="saved_title">சேமித்த கட்டுரைகள்</string>
     <string name="saved_time">சேமிக்கப்பட்டது %1$s</string>
+    <string name="saved_select_all_failed">சேமித்த கட்டுரைகளைத் தேர்ந்தெடுக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="saved_load_failed_title">சேமித்த கட்டுரைகளை ஏற்ற முடியவில்லை</string>
+    <string name="saved_load_failed_body">உங்கள் சேமித்த கட்டுரைகள் இன்னும் இந்த சாதனத்தில் உள்ளன. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="history_load_failed_title">படித்த வரலாற்றை ஏற்ற முடியவில்லை</string>
+    <string name="history_load_failed_body">உங்கள் வரலாறு இன்னும் இந்த சாதனத்தில் உள்ளது. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="library_retry">மீண்டும் முயற்சி</string>
     <string name="saved_empty_title">சேமித்த கட்டுரைகள் இன்னும் இல்லை</string>
     <string name="saved_empty_body">ஒரு கட்டுரையைச் சேமிக்க அதன் புத்தகக் குறி சின்னத்தைத் தட்டவும்</string>
     <string name="saved_browse">கட்டுரைகளைப் பார்</string>
@@ -208,7 +213,7 @@
     <string name="theme_black">AMOLED கருப்பு</string>
     <string name="settings_content_language">உள்ளடக்க மொழி</string>
     <string name="settings_display">தோற்றம்</string>
-    <string name="settings_script_font">எழுத்துரு</string>
+    <string name="settings_script_font">சிங்கள மற்றும் தமிழ் எழுத்துருக்கள்</string>
     <string name="settings_article_text_size">கட்டுரை எழுத்து அளவு</string>
     <string name="settings_feed">செய்தி ஓடை</string>
     <string name="settings_feed_density">ஓடை அடர்த்தி</string>

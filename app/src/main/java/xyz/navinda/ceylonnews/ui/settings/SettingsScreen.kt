@@ -29,7 +29,6 @@ import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingsCard
-import xyz.navinda.ceylonnews.designsystem.components.CnSwitch
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnHazeSource
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
@@ -90,13 +89,8 @@ fun SettingsScreen(
                     CnSettingRow(
                         label = stringResource(R.string.settings_script_font),
                         icon = PhosphorIcons.textT,
-                        onClick = { actions.onCustomFontChange(!state.customFont) },
-                        trailing = {
-                            CnSwitch(
-                                checked = state.customFont,
-                                onCheckedChange = actions.onCustomFontChange
-                            )
-                        }
+                        toggleChecked = state.customFont,
+                        onToggleChange = actions.onCustomFontChange
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_article_text_size),

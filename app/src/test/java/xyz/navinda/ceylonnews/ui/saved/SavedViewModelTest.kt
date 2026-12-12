@@ -10,6 +10,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -127,7 +128,9 @@ class SavedViewModelTest {
     }
 
     @Test
-    fun `selection toggles, fills and clears`() = runTest {
+    fun `selection toggles, fills every match and clears with scope`() = runTest {
+        database.libraryDao().save(saved("a"))
+        database.libraryDao().save(saved("b"))
         viewModel.selection.test {
             assertEquals(emptySet<String>(), awaitItem())
 
@@ -137,10 +140,16 @@ class SavedViewModelTest {
             viewModel.toggleSelection("a")
             assertEquals(emptySet<String>(), awaitItem())
 
-            viewModel.selectAll(listOf("a", "b"))
+            viewModel.selectAllMatching()
+            withContext(Dispatchers.Default) {
+                withContext(Dispatchers.Default) {
+                    withTimeout(5_000) { viewModel.selection.first { it.isNotEmpty() } }
+                }
+            }
             assertEquals(setOf("a", "b"), awaitItem())
 
-            viewModel.clearSelection()
+            viewModel.setQuery("Title a")
+            runCurrent()
             assertEquals(emptySet<String>(), awaitItem())
         }
     }
@@ -150,7 +159,10 @@ class SavedViewModelTest {
         database.articleDao().upsertAll(listOf(article("1"), article("2")))
         database.libraryDao().save(saved("1"))
         database.libraryDao().save(saved("2"))
-        viewModel.selectAll(listOf("1", "2"))
+        viewModel.selectAllMatching()
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) { viewModel.selection.first { it.isNotEmpty() } }
+        }
 
         viewModel.removeSelected()
 
@@ -162,7 +174,10 @@ class SavedViewModelTest {
             assertEquals(emptySet<String>(), awaitItem())
         }
 
-        viewModel.selectAll(listOf("1", "2"))
+        viewModel.selectAllMatching()
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) { viewModel.selection.first { it.isNotEmpty() } }
+        }
         viewModel.removeSelected()
         viewModel.removing.test {
             assertEquals(setOf("1", "2"), awaitItem())

@@ -42,6 +42,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
+import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
 
@@ -52,7 +53,7 @@ data class SavedActions(
     val onBrowseArticles: () -> Unit,
     val onOpenMenu: (SavedEntity) -> Unit,
     val onToggleSelect: (String) -> Unit = {},
-    val onSelectAll: (List<String>) -> Unit = {},
+    val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onRemoveSelected: () -> Unit = {},
     val onMoveSelected: (String?) -> Unit = {},
@@ -76,6 +77,15 @@ fun SavedRoute(
     val activeFolder by viewModel.activeFolder.collectAsStateWithLifecycle()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val platformActions = LocalPlatformActions.current
+    val feedback = LocalFeedback.current
+    val selectAllError by viewModel.selectAllError.collectAsStateWithLifecycle()
+    val selectAllMessage = stringResource(R.string.saved_select_all_failed)
+    LaunchedEffect(selectAllError) {
+        if (selectAllError) {
+            feedback.showToast(selectAllMessage)
+            viewModel.acknowledgeSelectAllError()
+        }
+    }
     SavedScreen(
         items = items,
         removing = removing,
@@ -88,7 +98,7 @@ fun SavedRoute(
                 viewModel.openMenu(it)
             },
             onToggleSelect = viewModel::toggleSelection,
-            onSelectAll = viewModel::selectAll,
+            onSelectAll = viewModel::selectAllMatching,
             onClearSelection = viewModel::clearSelection,
             onRemoveSelected = viewModel::removeSelected,
             onMoveSelected = viewModel::moveSelected,
@@ -190,18 +200,27 @@ fun SavedScreen(
                         onDeleteFolder = actions.onDeleteFolder
                     )
                 }
-                if (items.itemCount == 0 &&
-                    items.loadState.refresh !is LoadState.Loading
-                ) {
-                    item(key = "saved-empty") {
-                        when {
-                            query.isNotBlank() -> SavedNoMatchState(onClear = onClearQuery)
+                val refresh = items.loadState.refresh
+                if (items.itemCount == 0) {
+                    when {
+                        refresh is LoadState.Loading -> item(key = "saved-loading") {
+                            SavedLoadingState()
+                        }
 
-                            activeFolderId != null -> SavedFolderEmptyState(
-                                onShowAll = { actions.onSelectFolder(null) }
-                            )
+                        refresh is LoadState.Error -> item(key = "saved-error") {
+                            SavedErrorState(onRetry = items::retry)
+                        }
 
-                            else -> SavedEmptyState(onBrowse = actions.onBrowseArticles)
+                        else -> item(key = "saved-empty") {
+                            when {
+                                query.isNotBlank() -> SavedNoMatchState(onClear = onClearQuery)
+
+                                activeFolderId != null -> SavedFolderEmptyState(
+                                    onShowAll = { actions.onSelectFolder(null) }
+                                )
+
+                                else -> SavedEmptyState(onBrowse = actions.onBrowseArticles)
+                            }
                         }
                     }
                 } else {
@@ -258,9 +277,7 @@ fun SavedScreen(
             SelectionBar(
                 count = selection.size,
                 onClose = actions.onClearSelection,
-                onSelectAll = {
-                    actions.onSelectAll(items.itemSnapshotList.items.map { it.articleId })
-                },
+                onSelectAll = actions.onSelectAll,
                 onMove = { moveOpen = true },
                 onRemove = actions.onRemoveSelected,
                 modifier = Modifier
