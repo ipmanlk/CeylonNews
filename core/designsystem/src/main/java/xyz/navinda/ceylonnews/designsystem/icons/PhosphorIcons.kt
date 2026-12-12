@@ -50,6 +50,9 @@ object PhosphorIcons {
     /** Two overlapping squares, used for copying a link. */
     val copy = PhosphorIcon(R.drawable.ic_ph_copy_regular)
 
+    /** Three vertical dots, used for an overflow menu. */
+    val dotsThreeVertical = PhosphorIcon(R.drawable.ic_ph_dots_three_vertical_regular)
+
     /** An arrow into a tray, used for saving an image. */
     val downloadSimple = PhosphorIcon(R.drawable.ic_ph_download_simple_regular)
 

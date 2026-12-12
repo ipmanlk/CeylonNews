@@ -42,7 +42,7 @@ fun ArticleBody(
     onImageClick: (ContentBlock.Image) -> Unit = {},
     imageReferer: String? = null
 ) {
-    val proseStyle = bodyStyle.justified(language)
+    val proseStyle = bodyStyle.readingProse(language)
     Column(modifier = modifier.fillMaxWidth()) {
         blocks.forEach { block ->
             ArticleBlock(
@@ -206,17 +206,14 @@ private fun QuoteBlock(
 }
 
 /**
- * Justifies flowing prose the way a typeset page does. Lines break with
- * whole-paragraph optimisation and hyphenate at full frequency, so the slack a
- * ragged line would leave is taken by a hyphen where it costs least and the
- * gaps between words stay tight instead of widening into rivers. The locale
- * tells the platform which hyphenation rules to use: English and Tamil carry
- * them, and a language without them, such as Sinhala, justifies with word
- * spacing alone, like its print.
+ * Reading text stays start-aligned so Sinhala and Tamil never open the wide
+ * word gaps that full justification creates with shaped scripts. High-quality
+ * line breaking and locale-aware hyphenation remain on for the scripts that
+ * support them.
  */
-internal fun TextStyle.justified(language: String?): TextStyle = copy(
-    textAlign = TextAlign.Justify,
-    hyphens = Hyphens.Auto,
+internal fun TextStyle.readingProse(language: String?): TextStyle = copy(
+    textAlign = TextAlign.Start,
+    hyphens = if (language == "si") Hyphens.None else Hyphens.Auto,
     lineBreak = LineBreak(
         strategy = LineBreak.Strategy.HighQuality,
         strictness = LineBreak.Strictness.Default,

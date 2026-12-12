@@ -9,31 +9,30 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The prose contract: every body paragraph justifies with full hyphenation and
- * whole-paragraph breaking, and carries the article language so the platform
- * picks the matching hyphenation rules. Layout itself belongs to the platform;
- * this pins what the app requests.
+ * The prose contract: body text stays start-aligned, uses the article language
+ * for shaping and line breaking, and requests hyphenation only where the script
+ * supports it. Layout itself belongs to the platform; this pins the request.
  */
 class ArticleJustificationTest {
     @Test
-    fun `english prose justifies with full hyphenation`() {
-        assertProse("en")
+    fun `english prose starts aligned with hyphenation`() {
+        assertProse("en", Hyphens.Auto)
     }
 
     @Test
-    fun `sinhala prose justifies with full hyphenation`() {
-        assertProse("si")
+    fun `sinhala prose starts aligned without hyphenation`() {
+        assertProse("si", Hyphens.None)
     }
 
     @Test
-    fun `tamil prose justifies with full hyphenation`() {
-        assertProse("ta")
+    fun `tamil prose starts aligned with hyphenation`() {
+        assertProse("ta", Hyphens.Auto)
     }
 
-    private fun assertProse(language: String) {
-        val style = TextStyle(fontSize = 18.sp).justified(language)
-        assertEquals(TextAlign.Justify, style.textAlign)
-        assertEquals(Hyphens.Auto, style.hyphens)
+    private fun assertProse(language: String, hyphens: Hyphens) {
+        val style = TextStyle(fontSize = 18.sp).readingProse(language)
+        assertEquals(TextAlign.Start, style.textAlign)
+        assertEquals(hyphens, style.hyphens)
         assertEquals(LineBreak.Strategy.HighQuality, style.lineBreak.strategy)
         assertEquals(LineBreak.Strictness.Default, style.lineBreak.strictness)
         assertEquals(LineBreak.WordBreak.Default, style.lineBreak.wordBreak)

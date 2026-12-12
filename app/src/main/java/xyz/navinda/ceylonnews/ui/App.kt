@@ -129,6 +129,7 @@ private fun MainScaffold(
         onBack = { navigation.popOrExit(exit) }
     )
     val rail = useRailNavigation()
+    val articleOpen = navigation.current.lastOrNull() is Article
     val insets = if (rail) systemInsets.copy(railNavigation = true) else systemInsets
     val tabs = navItems()
     val activeTab = navigation.activeTabIndex()
@@ -163,7 +164,7 @@ private fun MainScaffold(
                         .fillMaxHeight()
                 )
             }
-            if (!rail) {
+            if (!rail && !articleOpen) {
                 CnBottomBar(
                     items = tabs,
                     activeIndex = activeTab,

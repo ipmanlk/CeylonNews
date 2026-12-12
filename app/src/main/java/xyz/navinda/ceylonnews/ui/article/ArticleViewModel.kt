@@ -98,7 +98,7 @@ class ArticleViewModel @Inject constructor(
             related = relatedItems,
             fontSizeSp = metaState.fontSizeSp,
             customFont = metaState.customFont,
-            contentLanguage = metaState.contentLanguage,
+            contentLanguage = article?.language ?: metaState.contentLanguage,
             notFound = metaState.failure == ArticleFailure.NotFound,
             failed = metaState.failure == ArticleFailure.Retryable,
             bodyLoading = metaState.bodyLoading
@@ -165,7 +165,8 @@ class ArticleViewModel @Inject constructor(
     }
 
     private suspend fun fetchRelated(articleId: String) {
-        val language = Language.fromCode(settings.current().language)
+        val articleLanguage = articleRepository.summary(articleId).first()?.language
+        val language = Language.fromCode(articleLanguage ?: settings.current().language)
             .takeIf { it != Language.Unknown }
         articleRepository.related(articleId, language).onSuccess { items ->
             related.value = items.filter { it.id != articleId }.take(2)

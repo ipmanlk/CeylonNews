@@ -50,7 +50,8 @@ fun ArticleImage(
     referer: String? = null,
     requestScale: Float = 1f,
     crossfadeOnLoad: Boolean = false,
-    allowManualLoad: Boolean = false
+    allowManualLoad: Boolean = false,
+    onLoadState: ((Boolean) -> Unit)? = null
 ) {
     if (url.isNullOrBlank()) {
         PlaceholderImage(
@@ -120,8 +121,12 @@ fun ArticleImage(
                     onSuccess = {
                         failed = false
                         loaded = true
+                        onLoadState?.invoke(true)
                     },
-                    onError = { failed = true }
+                    onError = {
+                        failed = true
+                        onLoadState?.invoke(false)
+                    }
                 )
             }
         }
