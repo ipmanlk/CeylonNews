@@ -1,11 +1,18 @@
 package xyz.navinda.ceylonnews.ui.search
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -13,10 +20,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -24,9 +33,9 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.SearchResultItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
-import xyz.navinda.ceylonnews.designsystem.components.CnCardStandard
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
+import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
@@ -144,34 +153,96 @@ private fun SearchResultCard(
             mark = SpanStyle(color = palette.accent, fontWeight = FontWeight.Bold)
         )
     } ?: article.excerpt?.let { androidx.compose.ui.text.AnnotatedString(it) }
-    CnCardStandard(
-        title = article.title,
-        source = article.sourceName,
-        meta = recency,
-        onClick = onClick,
-        modifier = Modifier.padding(
-            horizontal = CnSpacing.containerPadding,
-            vertical = CnSpacing.sm
-        ),
-        image = article.imageUrl?.let { url ->
-            {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .cnClickable(
+                    onClick = onClick,
+                    role = Role.Button,
+                    pressedScale = 0.995f,
+                    onLongClick = onLongPress,
+                    onLongClickLabel = actionsLabel
+                )
+                .padding(
+                    horizontal = CnSpacing.containerPadding,
+                    vertical = 14.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                CnText(
+                    text = article.title,
+                    style = CnType.latestTitle,
+                    color = palette.textMain,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (excerpt != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    CnText(
+                        text = excerpt,
+                        style = CnType.textSm,
+                        color = palette.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(
+                        6.dp
+                    ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CnText(
+                        text = article.sourceName,
+                        style = CnType.sourceLabel,
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = if (onOpenSource != null) {
+                            Modifier.cnClickable(
+                                onClick = {
+                                    onOpenSource(article.sourceId, article.sourceName)
+                                },
+                                role = Role.Button,
+                                onClickLabel = sourceClickLabel,
+                                pressedScale = 1f
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    CnText(text = "•", style = CnType.textSm, color = palette.textMuted)
+                    CnText(
+                        text = recency,
+                        style = CnType.textSm,
+                        color = palette.textMuted,
+                        maxLines = 1
+                    )
+                }
+            }
+            if (!article.imageUrl.isNullOrBlank()) {
+                Spacer(modifier = Modifier.width(12.dp))
                 ArticleImage(
-                    url,
+                    article.imageUrl,
                     null,
-                    Modifier.fillMaxSize(),
+                    Modifier
+                        .size(72.dp)
+                        .clip(CnShape.sm),
                     referer = article.imageReferer
                 )
             }
-        },
-        excerpt = article.excerpt,
-        excerptAnnotated = excerpt,
-        onLongClick = onLongPress,
-        onLongClickLabel = actionsLabel,
-        onSourceClick = onOpenSource?.let { open ->
-            { open(article.sourceId, article.sourceName) }
-        },
-        sourceClickLabel = sourceClickLabel
-    )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CnSpacing.containerPadding)
+                .height(1.dp)
+                .background(palette.border)
+        )
+    }
 }
 
 @Composable
