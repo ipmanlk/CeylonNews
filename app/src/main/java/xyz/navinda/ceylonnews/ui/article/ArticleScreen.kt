@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.ui.article
 
 import android.content.ClipData
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -207,38 +206,28 @@ fun ArticleScreen(
 
         state.loading -> ArticleLoading(actions = actions, modifier = modifier)
 
-        else -> Column(modifier = modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                ArticleContent(
-                    state = state,
-                    actions = actions,
-                    now = remember { System.currentTimeMillis() },
-                    articleId = articleId,
-                    startFraction = startFraction,
-                    onProgress = onProgress
-                )
-            }
+        else -> Box(modifier = modifier.fillMaxSize()) {
+            ArticleContent(
+                state = state,
+                actions = actions,
+                now = remember { System.currentTimeMillis() },
+                articleId = articleId,
+                startFraction = startFraction,
+                onProgress = onProgress
+            )
             if (showListen) {
-                val insets = LocalCnInsets.current
-                Box(
+                ListenControls(
+                    state = listenState,
+                    onPlay = onListenPlay,
+                    onPause = onListenPause,
+                    onStop = onListenStop,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .background(LocalCnColors.current.background)
+                        .align(Alignment.BottomEnd)
                         .padding(
-                            start = insets.articleButtonSide,
-                            end = insets.articleButtonSide,
-                            top = 8.dp,
-                            bottom = insets.navigationBarBottom + 8.dp
-                        ),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
-                    ListenControls(
-                        state = listenState,
-                        onPlay = onListenPlay,
-                        onPause = onListenPause,
-                        onStop = onListenStop
-                    )
-                }
+                            end = LocalCnInsets.current.articleButtonSide,
+                            bottom = LocalCnInsets.current.articleControlBottom
+                        )
+                )
             }
         }
     }

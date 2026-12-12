@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -20,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedItem
@@ -75,7 +79,10 @@ internal fun HomeTopStories(
             val gap = 24.dp
             val leadWidth = (maxWidth - gap) * 0.6f
             val secondaryWidth = (maxWidth - gap) * 0.4f
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(gap)
+            ) {
                 LeadStory(
                     item = lead,
                     now = now,
@@ -86,14 +93,19 @@ internal fun HomeTopStories(
                     onLongPress = { onOpenMenu(lead) },
                     onOpenSource = onOpenSource,
                     resumePercent = resumePercent.takeIf { resumeId == lead.article.id },
-                    modifier = Modifier.width(leadWidth)
+                    wideWidth = leadWidth,
+                    modifier = Modifier.width(leadWidth).fillMaxHeight()
                 )
-                Column(modifier = Modifier.width(secondaryWidth)) {
+                Column(
+                    modifier = Modifier.width(secondaryWidth).fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
                     secondary.forEachIndexed { index, item ->
                         if (index > 0) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .padding(vertical = 12.dp)
                                     .height(1.dp)
                                     .background(LocalCnColors.current.border)
                             )
@@ -167,7 +179,8 @@ private fun LeadStory(
     onLongPress: () -> Unit,
     onOpenSource: (String, String) -> Unit,
     resumePercent: Int?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    wideWidth: Dp? = null
 ) {
     val palette = LocalCnColors.current
     val article = item.article
@@ -184,12 +197,18 @@ private fun LeadStory(
             )
     ) {
         if (!article.imageUrl.isNullOrBlank()) {
+            // Let the photograph absorb extra height when the headlines wrap.
+            val imageSize = if (wideWidth == null) {
+                Modifier.aspectRatio(16f / 9f)
+            } else {
+                Modifier.weight(1f).heightIn(min = wideWidth * 9 / 16)
+            }
             ArticleImage(
                 article.imageUrl,
                 null,
                 Modifier
                     .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
+                    .then(imageSize)
                     .clip(CnShape.sm),
                 placeholderCaption = "",
                 referer = article.imageReferer
@@ -242,7 +261,7 @@ private fun SecondaryStory(
                 onLongClick = onLongPress,
                 onLongClickLabel = actionsLabel
             )
-            .padding(vertical = 16.dp),
+            .padding(vertical = if (showImage) 16.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {

@@ -103,7 +103,10 @@ internal fun ArticlePanel(
                 start = CnSpacing.containerPadding,
                 end = CnSpacing.containerPadding,
                 top = topPadding,
-                bottom = insets.bodyBottom
+                bottom = maxOf(
+                    insets.bodyBottom,
+                    insets.articleControlBottom + CnSpacing.touchTarget + CnSpacing.sm
+                )
             ),
         contentAlignment = Alignment.TopCenter
     ) {

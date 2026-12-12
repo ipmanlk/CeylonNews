@@ -1,8 +1,11 @@
 package xyz.navinda.ceylonnews.ui.article
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -66,6 +69,26 @@ class ListenTest {
             composeRule.onNodeWithContentDescription(RESUME).assertIsDisplayed()
             composeRule.onNodeWithContentDescription(STOP).assertIsDisplayed()
             composeRule.onNodeWithContentDescription(PAUSE).assertDoesNotExist()
+        }
+
+        @Test
+        fun `icon buttons play pause resume and stop independently`() {
+            val state = mutableStateOf(ListenState.Idle)
+            composeRule.setContent {
+                ListenControls(
+                    state = state.value,
+                    onPlay = { state.value = ListenState.Playing },
+                    onPause = { state.value = ListenState.Paused },
+                    onStop = { state.value = ListenState.Idle }
+                )
+            }
+
+            for (action in listOf(PLAY, PAUSE, RESUME, STOP)) {
+                composeRule.onNodeWithText(action).assertDoesNotExist()
+                composeRule.onNodeWithContentDescription(action).performClick()
+            }
+            composeRule.onNodeWithContentDescription(PLAY).assertIsDisplayed()
+            composeRule.onNodeWithContentDescription(STOP).assertDoesNotExist()
         }
 
         private companion object {
