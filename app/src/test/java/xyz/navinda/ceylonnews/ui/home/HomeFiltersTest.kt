@@ -21,6 +21,15 @@ class HomeFiltersTest {
     }
 
     @Test
+    fun `home selector shows all sources for All and only selected sources for a filter`() {
+        assertEquals(sources, HomeFilters.visibleSources(sources, emptySet()))
+        assertEquals(
+            listOf(sources[1], sources[2]),
+            HomeFilters.visibleSources(sources, setOf("bbc", "derana"))
+        )
+    }
+
+    @Test
     fun `the first tap selects only the tapped source`() {
         assertEquals(setOf("ada"), HomeFilters.toggle(null, sources, "ada"))
     }

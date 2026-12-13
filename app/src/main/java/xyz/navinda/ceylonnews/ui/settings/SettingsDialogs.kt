@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
+import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
 import xyz.navinda.ceylonnews.designsystem.components.CnChoiceRow
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnIcon
@@ -217,10 +219,27 @@ internal fun SourceSelectionDialog(
     onSave: (Set<String>?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selection by remember(sources) { mutableStateOf(selected) }
+    var selection by remember(sources, selected) { mutableStateOf(selected) }
     CnDialog(
         onDismiss = onDismiss,
-        title = stringResource(R.string.settings_choose_sources)
+        title = stringResource(R.string.settings_choose_sources),
+        footer = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                CnButton(
+                    text = stringResource(R.string.settings_sources_done),
+                    onClick = {
+                        onSave(selection)
+                        onDismiss()
+                    },
+                    modifier = Modifier.widthIn(min = 90.dp),
+                    variant = CnButtonVariant.Outline,
+                    autoWidth = true
+                )
+            }
+        }
     ) {
         CnText(
             text = stringResource(R.string.settings_choose_sources_description),
@@ -242,22 +261,6 @@ internal fun SourceSelectionDialog(
                 }
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
-        ) {
-            CnButton(
-                text = stringResource(R.string.settings_sources_done),
-                onClick = {
-                    onSave(selection)
-                    onDismiss()
-                },
-                autoWidth = true
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 

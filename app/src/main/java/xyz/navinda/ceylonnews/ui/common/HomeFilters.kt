@@ -16,6 +16,10 @@ object HomeFilters {
         all.filter { source -> covers(source, language) }
             .map { SourcePill(it.id, it.name) }
 
+    /** Shows every source for All, or only the active sources for a filter. */
+    fun visibleSources(sources: List<SourcePill>, selected: Set<String>): List<SourcePill> =
+        if (selected.isEmpty()) sources else sources.filter { it.id in selected }
+
     /** Drops saved ids that no longer exist, and treats an empty result as All. */
     fun prune(selected: Set<String>, available: List<SourcePill>): Set<String> {
         if (available.isEmpty()) return selected

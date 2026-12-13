@@ -56,6 +56,7 @@ fun CnDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
+    footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(
@@ -105,6 +106,15 @@ fun CnDialog(
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     content = content
                 )
+                footer?.let { action ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 12.dp)
+                    ) {
+                        action()
+                    }
+                }
             }
         }
     }
