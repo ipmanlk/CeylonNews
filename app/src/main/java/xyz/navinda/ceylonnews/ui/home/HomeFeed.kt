@@ -45,11 +45,14 @@ internal fun HomeContent(
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val refresh = items.loadState.refresh
+    val waitingForFirstPage = items.itemCount == 0 && !hasLoaded &&
+        (
+            refresh is LoadState.Loading ||
+                (refresh is LoadState.NotLoading && !refresh.endOfPaginationReached) ||
+                state.syncing
+            )
     when {
-        refresh is LoadState.Loading && items.itemCount == 0 && !hasLoaded ->
-            HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
-
-        state.syncing && items.itemCount == 0 && !hasLoaded ->
+        waitingForFirstPage ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
 
         refresh is LoadState.Error && items.itemCount == 0 && !hasLoaded ->
