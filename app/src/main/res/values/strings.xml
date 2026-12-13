@@ -21,9 +21,14 @@
     <string name="feed_refresh_failed">Couldn\'t update news. Showing downloaded stories.</string>
 
     <!-- Language select -->
-    <string name="language_subtitle">Sri Lankan news in English, Sinhala and Tamil.</string>
-    <string name="language_footer">Content from public feeds; all rights reserved by respective sources.</string>
-    <string name="language_choose_hint">Choose the language you want to read the news in. You can change this later.</string>
+    <string name="language_subtitle">Sri Lankan news in your language</string>
+    <string name="language_choose_heading">Choose your language</string>
+    <string name="language_choose_hint">භාෂාව තෝරන්න · மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="language_news_english">News in English</string>
+    <string name="language_news_sinhala">සිංහලෙන් පුවත්</string>
+    <string name="language_news_tamil">தமிழில் செய்திகள்</string>
+    <string name="language_footer">You can change the language anytime in Settings.</string>
+    <string name="language_legal_footer">Content from public feeds; all rights reserved by respective sources.</string>
 
     <!-- Home -->
     <string name="home_resume_percent">Resume · %1$d%%</string>

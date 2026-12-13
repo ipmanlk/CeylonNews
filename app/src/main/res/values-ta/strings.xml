@@ -21,9 +21,14 @@
     <string name="feed_refresh_failed">செய்திகளைப் புதுப்பிக்க முடியவில்லை. பதிவிறக்கிய செய்திகள் காட்டப்படுகின்றன.</string>
 
     <!-- Language select -->
-    <string name="language_subtitle">இலங்கைச் செய்திகள் ஆங்கிலம், சிங்களம் மற்றும் தமிழில்.</string>
-    <string name="language_footer">பொது ஊடகங்களிலிருந்து உள்ளடக்கம்; அனைத்து உரிமைகளும் அந்தந்த மூலங்களுக்கே.</string>
-    <string name="language_choose_hint">நீங்கள் செய்திகளைப் படிக்க விரும்பும் மொழியைத் தேர்ந்தெடுக்கவும். பின்னர் மாற்றலாம்.</string>
+    <string name="language_subtitle">உங்கள் மொழியில் இலங்கைச் செய்திகள்</string>
+    <string name="language_choose_heading">உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="language_choose_hint">භාෂාව තෝරන්න · மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="language_news_english">News in English</string>
+    <string name="language_news_sinhala">සිංහලෙන් පුවත්</string>
+    <string name="language_news_tamil">தமிழில் செய்திகள்</string>
+    <string name="language_footer">அமைப்புகளில் எப்போது வேண்டுமானாலும் மொழியை மாற்றலாம்.</string>
+    <string name="language_legal_footer">பொது ஊடகங்களிலிருந்து உள்ளடக்கம்; அனைத்து உரிமைகளும் அந்தந்த மூலங்களுக்கே.</string>
 
     <!-- Home -->
     <string name="home_resume_percent">தொடரவும் · %1$d%%</string>

@@ -21,9 +21,14 @@
     <string name="feed_refresh_failed">පුවත් යාවත්කාලීන කළ නොහැකි විය. බාගත කළ පුවත් පෙන්වයි.</string>
 
     <!-- Language select -->
-    <string name="language_subtitle">ශ්‍රී ලංකා පුවත් ඉංග්‍රීසි, සිංහල සහ දෙමළ භාෂාවලින්.</string>
-    <string name="language_footer">ප්‍රසිද්ධ ප්‍රභවවලින් අන්තර්ගතය; සියලු හිමිකම් අදාළ මූලාශ්‍ර සතුය.</string>
-    <string name="language_choose_hint">ඔබට පුවත් කියවීමට අවශ්‍ය භාෂාව තෝරන්න. පසුව වෙනස් කළ හැක.</string>
+    <string name="language_subtitle">ඔබේ භාෂාවෙන් ශ්‍රී ලාංකික පුවත්</string>
+    <string name="language_choose_heading">ඔබේ භාෂාව තෝරන්න</string>
+    <string name="language_choose_hint">භාෂාව තෝරන්න · மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="language_news_english">News in English</string>
+    <string name="language_news_sinhala">සිංහලෙන් පුවත්</string>
+    <string name="language_news_tamil">தமிழில் செய்திகள்</string>
+    <string name="language_footer">ඔබට ඕනෑම වෙලාවක සැකසීම් තුළින් භාෂාව වෙනස් කළ හැක.</string>
+    <string name="language_legal_footer">ප්‍රසිද්ධ ප්‍රභවවලින් අන්තර්ගතය; සියලු හිමිකම් අදාළ මූලාශ්‍ර සතුය.</string>
 
     <!-- Home -->
     <string name="home_resume_percent">දිගටම කියවන්න · %1$d%%</string>
