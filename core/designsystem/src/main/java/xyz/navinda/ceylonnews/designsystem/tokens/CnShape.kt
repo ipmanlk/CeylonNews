@@ -20,14 +20,8 @@ object CnShape {
     /** The hero card and the article's floating buttons. */
     val xl = RoundedCornerShape(24.dp)
 
-    /** The 6 dp source badge. */
-    val badge = RoundedCornerShape(6.dp)
-
     /** Fully rounded pills, switches, nav items, the search box and toasts. */
     val full = RoundedCornerShape(9999.dp)
-
-    /** The 20 dp language icon box on the language screen. */
-    val langIconBox = RoundedCornerShape(20.dp)
 
     /** The 12 dp language badge on a language card. */
     val langBadge = RoundedCornerShape(12.dp)

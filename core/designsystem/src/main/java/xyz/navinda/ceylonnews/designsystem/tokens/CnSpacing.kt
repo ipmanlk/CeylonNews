@@ -43,9 +43,6 @@ object CnSpacing {
     /** The least bottom padding the bottom bar keeps above the gesture bar. */
     val navBottomPaddingMin = 10.dp
 
-    /** The space a scrolling page leaves for the bottom bar. */
-    val bodyBottomPadding = 110.dp
-
     /** The gap between a page's content and the bar on the article screen. */
     val articlePanelBottom = 16.dp
 
@@ -58,22 +55,8 @@ object CnSpacing {
     /** The empty space used when a card does not need a bottom inset. */
     val none = 0.dp
 
-    /** The minimum and maximum heights of a featured pager. */
-    val featuredPagerMinHeight = 260.dp
-    val featuredPagerMaxHeight = 430.dp
-
-    /** The additional featured-pager height available to larger text scales. */
-    val featuredPagerScaleGrowth = 140.dp
-
-    /** The visual sizes for inactive and selected featured indicators. */
-    val featuredIndicatorDotSize = 8.dp
-    val featuredIndicatorSelectedWidth = 24.dp
-
     /** The gap between a compact card's image and its text. */
     val compactGap = 12.dp
-
-    /** The gap between a standard card's image and its text. */
-    val standardGap = 14.dp
 
     /** The padding of a settings card's rows. */
     val settingsCardPaddingVertical = 12.dp

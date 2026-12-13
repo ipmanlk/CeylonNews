@@ -71,18 +71,8 @@ object CnType {
     val headerSubtitle =
         cnStyle(size = 13, weight = 700, lineHeightRatio = 1.4f, letterSpacingEm = 0.05f)
 
-    /** A source badge on a card. */
-    val badge = cnStyle(size = 11, weight = 700, lineHeightRatio = 1.4f, letterSpacingEm = 0.05f)
-
-    /** A source badge drawn on the accent colour. */
-    val badgeSolid =
-        cnStyle(size = 11, weight = 700, lineHeightRatio = 1.4f, letterSpacingEm = 0.05f)
-
     /** A clickable source label in a standard card byline. */
     val sourceLabel = cnStyle(size = 13, weight = 600, lineHeightRatio = 1.4f)
-
-    /** The hero card's title. */
-    val heroTitle = cnStyle(size = 24, weight = 700, lineHeightRatio = 1.2f)
 
     /** The photograph-led story at the top of the home page. */
     val leadTitle = cnStyle(
@@ -119,7 +109,7 @@ object CnType {
     /** A publisher tab in the home source strip. */
     val sourceTab = cnStyle(size = 14, weight = 500, lineHeightRatio = 1.4f)
 
-    /** A standard card's title. */
+    /** The card actions menu title. */
     val standardTitle = cnStyle(size = 16, weight = 600, lineHeightRatio = 1.35f)
 
     /** A compact card's title. */

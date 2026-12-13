@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.designsystem.tokens
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
@@ -28,8 +27,6 @@ data class CnPalette(
     val glassBackground: Color,
     val glassBorder: Color,
     val onAccent: Color,
-    val accentGradient: List<Color>,
-    val heroOverlay: List<Color>,
     val heroMeta: Color
 )
 
@@ -38,23 +35,11 @@ object CnColors {
     /** White text drawn on the accent colour in both themes. */
     val OnAccent = Color(0xFFFFFFFF)
 
-    /** The fixed red for error icons and fills; text reads the danger token. */
-    val Danger = Color(0xFFC0271B)
-
     /** The dim layer behind a dialog. */
     val DialogScrim = Color(0x80000000)
 
     /** The full-screen image viewer behind the photo. */
     val ViewerBackground = Color(0xFF000000)
-
-    /** The grey a missing image settles on while it loads. */
-    val ImagePlaceholder = Color(0xFFF5F5F5)
-
-    /** The outline of the placeholder's picture glyph. */
-    val PlaceholderStroke = Color(0xFFC9C9C9)
-
-    /** The caption colour on the placeholder artwork. */
-    val PlaceholderText = Color(0xFF888888)
 
     /** The light theme. */
     val Light = CnPalette(
@@ -74,8 +59,6 @@ object CnColors {
         glassBackground = Color(0xF2FFFFFF),
         glassBorder = Color(0x14000000),
         onAccent = OnAccent,
-        accentGradient = listOf(Color(0xFFD63A2C), Color(0xFFFF6B5B)),
-        heroOverlay = listOf(Color(0xD9000000), Color(0x99000000), Color(0x00000000)),
         heroMeta = Color(0xCCFFFFFF)
     )
 
@@ -97,8 +80,6 @@ object CnColors {
         glassBackground = Color(0xF20A0A0A),
         glassBorder = Color(0x14FFFFFF),
         onAccent = OnAccent,
-        accentGradient = listOf(Color(0xFFFF6B5B), Color(0xFFFF8A7A)),
-        heroOverlay = listOf(Color(0xD9000000), Color(0x99000000), Color(0x00000000)),
         heroMeta = Color(0xCCFFFFFF)
     )
 
@@ -123,8 +104,6 @@ object CnColors {
         glassBackground = Color(0xF2000000),
         glassBorder = Color(0x14FFFFFF),
         onAccent = OnAccent,
-        accentGradient = listOf(Color(0xFFFF6B5B), Color(0xFFFF8A7A)),
-        heroOverlay = listOf(Color(0xD9000000), Color(0x99000000), Color(0x00000000)),
         heroMeta = Color(0xCCFFFFFF)
     )
 
@@ -151,8 +130,6 @@ object CnColors {
             glassBackground = mix(start.glassBackground, stop.glassBackground),
             glassBorder = mix(start.glassBorder, stop.glassBorder),
             onAccent = mix(start.onAccent, stop.onAccent),
-            accentGradient = start.accentGradient.zip(stop.accentGradient, ::mix),
-            heroOverlay = start.heroOverlay.zip(stop.heroOverlay, ::mix),
             heroMeta = mix(start.heroMeta, stop.heroMeta)
         )
     }
@@ -166,8 +143,4 @@ object CnColors {
         progress <= 1f -> lerp(Light, Dark, progress.coerceIn(0f, 1f))
         else -> lerp(Dark, Black, (progress - 1f).coerceIn(0f, 1f))
     }
-
-    /** The dark gradient laid over a hero image so white text stays readable. */
-    fun heroOverlayBrush(palette: CnPalette): Brush =
-        Brush.verticalGradient(palette.heroOverlay.reversed())
 }

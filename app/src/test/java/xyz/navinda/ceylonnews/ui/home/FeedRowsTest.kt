@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.ui.home
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.FeedItem
@@ -31,10 +30,6 @@ class FeedRowsTest {
                 "7", "8", "9", "footer"
             ),
             rows.map { it.key }
-        )
-        assertEquals(
-            listOf(false, false, false, false, false),
-            rows.filterIsInstance<FeedRow.Story>().map { it.featured }
         )
         assertEquals(
             listOf(4, 5, 6, 7, 8),
@@ -67,7 +62,7 @@ class FeedRowsTest {
     }
 
     @Test
-    fun `compact rows are all compact and have no section title`() {
+    fun `home without an opening package renders a simple story river`() {
         val rows = homeFeedRows(
             items = (1..6).map { item(it.toString()) },
             resume = null,
@@ -79,7 +74,7 @@ class FeedRowsTest {
             listOf("pills", "1", "2", "3", "4", "5", "6", "footer"),
             rows.map { it.key }
         )
-        assertTrue(rows.filterIsInstance<FeedRow.Story>().none { it.featured })
+        assertEquals(6, rows.filterIsInstance<FeedRow.Story>().size)
     }
 
     @Test
@@ -156,10 +151,6 @@ class FeedRowsTest {
         assertEquals(
             listOf("featured-carousel", "5", "6", "7", "8", "9", "footer"),
             rows.map { it.key }
-        )
-        assertEquals(
-            listOf(false, false, false, false, false),
-            rows.filterIsInstance<FeedRow.Story>().map { it.featured }
         )
         assertEquals(
             listOf(4, 5, 6, 7, 8),

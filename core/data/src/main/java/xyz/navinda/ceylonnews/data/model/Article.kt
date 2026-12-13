@@ -74,13 +74,6 @@ enum class FeedDensity(val value: String) {
     }
 }
 
-/** Which card a feed position renders. */
-enum class CardRecipe {
-    Hero,
-    Standard,
-    Compact
-}
-
 /** A news source as the filter row and the pruning rule need it. */
 data class Source(
     val id: String,

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -81,27 +80,6 @@ fun GlassHeader(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 content = content
             )
-        }
-    }
-}
-
-/**
- * The heading row shared by the Saved, History, Settings and Search screens: an
- * optional leading line and an optional trailing action.
- */
-@Composable
-fun HeaderTitleRow(
-    modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f), content = content)
-        if (trailing != null) {
-            trailing()
         }
     }
 }

@@ -19,25 +19,6 @@ object CnMotion {
     /** Material's standard accelerate curve, for screens leaving. */
     val accelerate: Easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
 
-    /**
-     * The curve the stylesheet's entrance animations use. The stylesheet calls
-     * it `ease`, which advances further per frame than [easing], so a card that
-     * fades and rises into place settles earlier in the same duration.
-     */
-    val enterEasing: Easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
-
-    /** How long a feed card takes to fade and rise into place. */
-    val feedEnterMs = 280
-
-    /** How far a feed card rises as it fades in, in dp. */
-    val feedEnterRiseDp = 12
-
-    /** The delay before the first standard card settles. */
-    val staggerHeroMs = 30
-
-    /** The delays before the second, third and fourth feed items settle. */
-    val staggerStandardMs = listOf(60, 90, 120)
-
     /** How long a press takes to shrink and recover. */
     val pressMs = 100
 
@@ -101,10 +82,6 @@ object CnMotion {
     /** Builds a tween that uses the shared easing curve. */
     fun <T> tween(durationMillis: Int): FiniteAnimationSpec<T> =
         TweenSpec(durationMillis = durationMillis, easing = easing)
-
-    /** Builds a tween that uses the entrance curve. */
-    fun <T> enterTween(durationMillis: Int): FiniteAnimationSpec<T> =
-        TweenSpec(durationMillis = durationMillis, easing = enterEasing)
 
     /** A tween with the default duration, for callers that do not care about the length. */
     fun <T> tween(): FiniteAnimationSpec<T> = tween(themeMs)

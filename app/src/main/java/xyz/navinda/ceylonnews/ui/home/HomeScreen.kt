@@ -41,6 +41,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.homeFeedRows
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
+import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 
 /** Everything the home screen can ask the app to do. */
 data class HomeActions(
@@ -107,7 +108,7 @@ fun HomeScreen(
     resume: ResumeEntry? = null,
     resolvePosition: suspend (String) -> Int? = { null }
 ) {
-    val now = rememberHomeNow()
+    val now = rememberRelativeNow()
     // Held with a plain remember: the keyed scroll restore below owns
     // surviving dispose, and the built-in index saver would clamp against the
     // briefly empty reload and land the list somewhere wrong.
