@@ -10,6 +10,7 @@ data class HomeUiState(
     val language: Language = Language.En,
     val sources: List<SourcePill> = emptyList(),
     val selectedIds: Set<String> = emptySet(),
+    val feedSourceIds: Set<String>? = null,
     val hideRead: Boolean = false,
     val hasReadStories: Boolean = false,
     val density: FeedDensity = FeedDensity.Comfortable,

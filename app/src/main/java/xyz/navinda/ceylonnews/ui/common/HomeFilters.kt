@@ -16,9 +16,19 @@ object HomeFilters {
         all.filter { source -> covers(source, language) }
             .map { SourcePill(it.id, it.name) }
 
-    /** Shows every source for All, or only the active sources for a filter. */
-    fun visibleSources(sources: List<SourcePill>, selected: Set<String>): List<SourcePill> =
-        if (selected.isEmpty()) sources else sources.filter { it.id in selected }
+    /** Shows every source when no source list is configured. */
+    fun visibleSources(sources: List<SourcePill>, configured: Set<String>?): List<SourcePill> =
+        configured?.let { ids -> sources.filter { it.id in ids } } ?: sources
+
+    /** Applies a temporary Home filter within the sources enabled for the language. */
+    fun effectiveFeedSources(
+        configured: Set<String>?,
+        activeFilter: Set<String>?
+    ): Set<String>? {
+        if (activeFilter.isNullOrEmpty()) return configured
+        if (configured == null) return activeFilter
+        return activeFilter.intersect(configured).ifEmpty { configured }
+    }
 
     /** Drops saved ids that no longer exist, and treats an empty result as All. */
     fun prune(selected: Set<String>, available: List<SourcePill>): Set<String> {

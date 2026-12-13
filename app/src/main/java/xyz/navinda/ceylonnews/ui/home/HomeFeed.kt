@@ -17,7 +17,6 @@ import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
@@ -105,7 +104,7 @@ private fun HomeList(
         ) { index ->
             when (val row = rows[index]) {
                 FeedRow.Pills -> SourceTabsRow(
-                    sources = HomeFilters.visibleSources(state.sources, state.selectedIds),
+                    sources = state.sources,
                     selectedIds = state.selectedIds,
                     onToggle = actions.onToggleSource,
                     onClear = actions.onClearSources,

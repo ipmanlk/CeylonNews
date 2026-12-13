@@ -126,7 +126,7 @@ fun HomeScreen(
     val showAllRead = state.hasReadStories && feedItems.isEmpty() && state.hideRead &&
         items.loadState.refresh !is LoadState.Loading
     val includeCarousel = state.density == FeedDensity.Comfortable
-    val visibleResume = resumeForFilter(resume, state.selectedIds)
+    val visibleResume = resumeForFilter(resume, state.feedSourceIds)
     // Rows keep their identity while the paging snapshot, resume card and
     // density stay put, so scrolling does not rebuild the list or hand the
     // carousel a new stories list.

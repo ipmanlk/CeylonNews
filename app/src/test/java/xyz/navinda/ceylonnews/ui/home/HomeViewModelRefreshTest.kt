@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -108,6 +109,9 @@ class HomeViewModelRefreshTest {
         backgroundScope.launch { viewModel.state.collect() }
         sourceRepository.refresh()
         runCurrent()
+        settings.setSelectedSourceIds("en", listOf("bbc"))
+        settings.setSelectedSourceIds("si", listOf("ada", "derana"))
+        runCurrent()
         refreshOperations.requests.clear()
 
         settings.setLanguage("si")
@@ -115,7 +119,9 @@ class HomeViewModelRefreshTest {
 
         assertTrue(
             refreshOperations.requests.any { request ->
-                request.language == "si" && request.force
+                request.language == "si" &&
+                    request.sourceIds == setOf("ada", "derana") &&
+                    request.force
             }
         )
     }
@@ -135,6 +141,30 @@ class HomeViewModelRefreshTest {
                 request.language == "en" &&
                     request.sourceIds == setOf("bbc") &&
                     request.force
+            }
+        )
+    }
+
+    @Test
+    fun `All restores configured sources without enabling the rest`() = runTest {
+        backgroundScope.launch { viewModel.state.collect() }
+        sourceRepository.refresh()
+        settings.setSelectedSourceIds("en", listOf("bbc", "derana"))
+        runCurrent()
+        refreshOperations.requests.clear()
+
+        viewModel.toggleSource("bbc")
+        runCurrent()
+        refreshOperations.requests.clear()
+        viewModel.clearSources()
+        runCurrent()
+
+        assertEquals(listOf("bbc", "derana"), settings.current().sourcesFor("en"))
+        assertEquals(setOf("bbc", "derana"), viewModel.state.value.sources.map { it.id }.toSet())
+        assertEquals(emptySet<String>(), viewModel.state.value.selectedIds)
+        assertTrue(
+            refreshOperations.requests.any { request ->
+                request.sourceIds == setOf("bbc", "derana") && request.force
             }
         )
     }

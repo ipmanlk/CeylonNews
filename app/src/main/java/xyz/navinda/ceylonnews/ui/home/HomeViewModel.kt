@@ -49,7 +49,7 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
     private val language = MutableStateFlow(Language.En)
 
-    /** null shows every source for the language; an empty set shows none. */
+    private val configuredSources = MutableStateFlow<Set<String>?>(null)
     private val selected = MutableStateFlow<Set<String>?>(null)
     private val refreshing = MutableStateFlow(false)
     private val refreshFailed = MutableStateFlow(false)
@@ -65,7 +65,6 @@ class HomeViewModel @Inject constructor(
     private var queuedRefreshLanguage: String? = null
     private var queuedBodyPrefetch = false
 
-    /** The long-press menu, shared with search and saved. */
     val menu = CardMenuState(libraryRepository, viewModelScope)
 
     private val hideRead: Flow<Boolean> =
@@ -74,12 +73,16 @@ class HomeViewModel @Inject constructor(
     private val density: Flow<FeedDensity> =
         settings.settings.map { it.feedDensity }.distinctUntilChanged()
 
+    private val feedSourceIds = combine(configuredSources, selected) { configured, active ->
+        HomeFilters.effectiveFeedSources(configured, active)
+    }.distinctUntilChanged()
+
     private val hasReadStories: Flow<Boolean> =
-        homeHasReadStories(hideRead, language, selected, feedRepository)
+        homeHasReadStories(hideRead, language, feedSourceIds, feedRepository)
 
     private val availableSources: Flow<List<SourcePill>> =
-        combine(language, sourceRepository.observeAll()) { lang, all ->
-            HomeFilters.sourcesFor(all, lang)
+        combine(language, sourceRepository.observeAll(), configuredSources) { lang, all, chosen ->
+            HomeFilters.visibleSources(HomeFilters.sourcesFor(all, lang), chosen)
         }
 
     val state: StateFlow<HomeUiState> =
@@ -98,6 +101,9 @@ class HomeViewModel @Inject constructor(
                 density = compact
             )
         }
+            .combine(feedSourceIds) { current, feedSources ->
+                current.copy(feedSourceIds = feedSources)
+            }
             .combine(hasReadStories) { current, hasRead ->
                 current.copy(hasReadStories = hasRead)
             }
@@ -123,7 +129,7 @@ class HomeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val feed: Flow<PagingData<FeedItem>> =
-        homeFeedFlow(language, selected, hideRead, feedRepository, viewModelScope)
+        homeFeedFlow(language, feedSourceIds, hideRead, feedRepository, viewModelScope)
 
     init {
         viewModelScope.launch {
@@ -131,21 +137,22 @@ class HomeViewModel @Inject constructor(
                 val storedLanguage = Language.fromCode(stored.language)
                     .takeIf { it != Language.Unknown }
                     ?: Language.En
-                val storedSelection = HomeFilters.normalize(
+                val storedSources = HomeFilters.normalize(
                     stored.sourcesFor(storedLanguage.code)?.toSet()
                 )
                 if (!initialized || language.value != storedLanguage) {
                     val languageChanged = initialized
                     initialized = true
                     language.value = storedLanguage
-                    selected.value = storedSelection
+                    configuredSources.value = storedSources
+                    selected.value = null
                     archiveExhausted.value = false
                     sourceRepository.refresh()
-                    if (languageChanged) refreshSelection(selected.value)
-                } else if (selected.value != storedSelection) {
-                    selected.value = storedSelection
+                    if (languageChanged) refreshSelection(currentFeedSources(), storedLanguage.code)
+                } else if (configuredSources.value != storedSources) {
+                    configuredSources.value = storedSources
                     archiveExhausted.value = false
-                    refreshSelection(storedSelection)
+                    refreshSelection(currentFeedSources(), storedLanguage.code)
                 }
                 if (!startupRefreshStarted) {
                     startupRefreshStarted = true
@@ -159,23 +166,26 @@ class HomeViewModel @Inject constructor(
                 val pruned = HomeFilters.normalize(HomeFilters.prune(current, sources))
                 if (pruned != current) {
                     selected.value = pruned
-                    settings.setSelectedSourceIds(language.value.code, pruned?.toList())
+                    archiveExhausted.value = false
+                    refreshSelection(currentFeedSources())
                 }
             }
         }
     }
 
-    /** Turns one source pill on or off and stores the choice for this language. */
+    /** Toggles the temporary feed filter among enabled sources. */
     fun toggleSource(id: String) {
         val selection = HomeFilters.toggle(selected.value, state.value.sources, id)
-        persistSelection(selection)
-        refreshSelection(selection)
+        selected.value = selection
+        archiveExhausted.value = false
+        refreshSelection(currentFeedSources())
     }
 
-    /** Clears the filter so every source for the language is shown again. */
+    /** Shows all sources enabled for the current language. */
     fun clearSources() {
-        persistSelection(null)
-        refreshSelection(null)
+        selected.value = null
+        archiveExhausted.value = false
+        refreshSelection(currentFeedSources())
     }
 
     fun openMenu(item: FeedItem) {
@@ -189,29 +199,18 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun persistSelection(ids: Set<String>?) {
-        val selectionLanguage = language.value.code
-        val normalized = HomeFilters.normalize(ids)
-        selected.value = normalized
-        archiveExhausted.value = false
-        viewModelScope.launch {
-            settings.setSelectedSourceIds(selectionLanguage, normalized?.toList())
-        }
-    }
-
     suspend fun positionOf(articleId: String): Int? = positionOfArticle(
         feedRepository,
         language.value,
-        selected.value,
+        currentFeedSources(),
         settings.current().hideRead,
         articleId
     )
 
-    /** Loads one older page for the current selection. */
     fun loadOlder() {
         if (archiveLoading.value) return
         val archivedLanguage = language.value.code
-        val archivedSources = selected.value
+        val archivedSources = currentFeedSources()
         archiveLoading.value = true
         viewModelScope.launch {
             try {
@@ -226,7 +225,9 @@ class HomeViewModel @Inject constructor(
                     foreground = true,
                     maxPages = 2
                 ).getOrNull() ?: return@launch
-                if (language.value.code == archivedLanguage && selected.value == archivedSources) {
+                if (language.value.code == archivedLanguage &&
+                    currentFeedSources() == archivedSources
+                ) {
                     archiveExhausted.value = report.exhausted
                 }
             } finally {
@@ -235,13 +236,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Refreshes the active feed while the screen can host browser discovery.
-     * Plain feeds finish first and close the pull indicator; browser-backed
-     * sources and article bodies continue afterwards without holding the UI.
-     */
+    /** Refreshes the feed and starts article body prefetch. */
     fun refreshFeed() {
-        refreshSelection(selected.value, prefetchBodiesAfter = true)
+        refreshSelection(currentFeedSources(), prefetchBodiesAfter = true)
     }
     private fun refreshSelection(
         sourceIds: Set<String>?,
@@ -342,10 +339,13 @@ class HomeViewModel @Inject constructor(
         refreshFailed.value = false
     }
 
+    private fun currentFeedSources(): Set<String>? =
+        HomeFilters.effectiveFeedSources(configuredSources.value, selected.value)
+
     /** Refreshes due sources quietly after the feed has painted. */
     private fun refreshOnOpen() {
         val refreshLanguage = language.value.code
-        val refreshSources = selected.value
+        val refreshSources = currentFeedSources()
         viewModelScope.launch {
             if (refreshing.value || !canRefreshNow(networkMonitor, settings)) return@launch
             syncing.value = true
@@ -385,7 +385,7 @@ class HomeViewModel @Inject constructor(
     private suspend fun discover(
         force: Boolean,
         browserDiscovery: BrowserDiscovery,
-        sourceIds: Set<String>? = selected.value,
+        sourceIds: Set<String>? = currentFeedSources(),
         languageCode: String = language.value.code,
         onSourceFinished: ((done: Int, total: Int) -> Unit)? = null
     ): Result<RefreshReport> =

@@ -21,12 +21,21 @@ class HomeFiltersTest {
     }
 
     @Test
-    fun `home selector shows all sources for All and only selected sources for a filter`() {
-        assertEquals(sources, HomeFilters.visibleSources(sources, emptySet()))
+    fun `home selector shows all configured sources or the configured subset`() {
+        assertEquals(sources, HomeFilters.visibleSources(sources, null))
         assertEquals(
             listOf(sources[1], sources[2]),
             HomeFilters.visibleSources(sources, setOf("bbc", "derana"))
         )
+    }
+
+    @Test
+    fun `All uses configured sources without expanding them`() {
+        val configured = setOf("bbc", "derana")
+
+        assertEquals(configured, HomeFilters.effectiveFeedSources(configured, null))
+        assertEquals(setOf("bbc"), HomeFilters.effectiveFeedSources(configured, setOf("bbc")))
+        assertEquals(setOf("ada"), HomeFilters.effectiveFeedSources(null, setOf("ada")))
     }
 
     @Test

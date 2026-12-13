@@ -34,10 +34,10 @@ private const val MIN_RESUME_PROGRESS = 0.05f
 /** The resume row belongs to the current filter, and never to an empty one. */
 internal fun resumeForFilter(
     resume: ResumeEntry?,
-    selectedIds: Set<String>
+    sourceIds: Set<String>?
 ): ResumeEntry? = resume?.takeIf { entry ->
     entry.scroll >= MIN_RESUME_PROGRESS &&
-        (selectedIds.isEmpty() || entry.article.sourceId in selectedIds)
+        (sourceIds == null || entry.article.sourceId in sourceIds)
 }
 
 /**
