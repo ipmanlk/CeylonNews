@@ -261,6 +261,14 @@
     <string name="settings_saved_articles">சேமித்த கட்டுரைகள்</string>
     <string name="settings_read_history">படித்த வரலாறு</string>
     <string name="settings_source_status">செய்தி மூலங்கள்</string>
+    <string name="settings_choose_sources">மூலங்களைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="settings_choose_sources_description">நீங்கள் தேர்ந்தெடுக்கும் மூலங்களின் செய்திகள் மட்டுமே உங்கள் ஊட்டத்தில் தோன்றும்.</string>
+    <string name="settings_sources_all">அனைத்து மூலங்களும்</string>
+    <string name="settings_sources_done">முடிந்தது</string>
+    <plurals name="settings_sources_selected_value">
+        <item quantity="one">%1$d மூலம் தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d மூலங்கள் தேர்ந்தெடுக்கப்பட்டுள்ளன</item>
+    </plurals>
     <string name="settings_sources_included">இப்போது கிடைக்கும்</string>
     <plurals name="settings_source_status_value">
         <item quantity="one">%1$d மூலம்</item>

@@ -248,6 +248,19 @@ fun SettingsScreen(
                             state.sourceCount
                         )
                     )
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_choose_sources),
+                        icon = PhosphorIcons.check,
+                        value = state.selectedSourceIds?.let { selected ->
+                            pluralStringResource(
+                                R.plurals.settings_sources_selected_value,
+                                selected.size,
+                                selected.size
+                            )
+                        } ?: stringResource(R.string.settings_sources_all),
+                        showCaret = true,
+                        onClick = { dialog = SettingsDialog.ChooseSources }
+                    )
                     if (state.sourceUpdatesEnabled) {
                         CnSettingRow(
                             label = stringResource(R.string.settings_check_source_updates),

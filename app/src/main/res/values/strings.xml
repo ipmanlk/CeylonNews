@@ -262,6 +262,14 @@
     <string name="settings_saved_articles">Saved articles</string>
     <string name="settings_read_history">Reading history</string>
     <string name="settings_source_status">News sources</string>
+    <string name="settings_choose_sources">Choose sources</string>
+    <string name="settings_choose_sources_description">Only stories from the sources you choose appear in your feed.</string>
+    <string name="settings_sources_all">All sources</string>
+    <string name="settings_sources_done">Done</string>
+    <plurals name="settings_sources_selected_value">
+        <item quantity="one">%1$d source selected</item>
+        <item quantity="other">%1$d sources selected</item>
+    </plurals>
     <string name="settings_sources_included">Available now</string>
     <plurals name="settings_source_status_value">
         <item quantity="one">%1$d source</item>

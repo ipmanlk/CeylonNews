@@ -35,10 +35,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 
 /**
  * An article image. It requests the bitmap at the slot's measured pixel size,
- * so a feed card never decodes a hero-sized photo for a thumbnail. A light
- * panel shows while the image arrives, and the placeholder artwork appears only
- * when the article has no image or the load fails, so it never flashes during
- * an ordinary load.
+ * so a feed card never decodes a hero-sized photo for a thumbnail. A quiet
+ * crossfade brings the photograph in over its placeholder surface, and the
+ * artwork appears only when the article has no image or the load fails.
  */
 @Composable
 fun ArticleImage(
@@ -49,7 +48,7 @@ fun ArticleImage(
     placeholderCaption: String? = null,
     referer: String? = null,
     requestScale: Float = 1f,
-    crossfadeOnLoad: Boolean = false,
+    crossfadeOnLoad: Boolean = true,
     allowManualLoad: Boolean = false,
     onLoadState: ((Boolean) -> Unit)? = null
 ) {

@@ -121,6 +121,25 @@ class HomeViewModelRefreshTest {
     }
 
     @Test
+    fun `changing source selection in settings immediately refreshes that feed`() = runTest {
+        backgroundScope.launch { viewModel.state.collect() }
+        sourceRepository.refresh()
+        runCurrent()
+        refreshOperations.requests.clear()
+
+        settings.setSelectedSourceIds("en", listOf("bbc"))
+        runCurrent()
+
+        assertTrue(
+            refreshOperations.requests.any { request ->
+                request.language == "en" &&
+                    request.sourceIds == setOf("bbc") &&
+                    request.force
+            }
+        )
+    }
+
+    @Test
     fun `rapid source changes coalesce to the latest selection`() = runTest {
         backgroundScope.launch { viewModel.state.collect() }
         sourceRepository.refresh()

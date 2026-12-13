@@ -18,6 +18,7 @@ import xyz.navinda.ceylonnews.BuildConfig
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
+import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.repository.AppResetRepository
@@ -33,6 +34,8 @@ import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.browser.clearBrowserStorage
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryNotifier
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
+import xyz.navinda.ceylonnews.ui.common.HomeFilters
+import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.widget.HeadlinesWidget
 
 /** The cache size row: still counting, a number, or not measurable. */
@@ -59,7 +62,9 @@ data class SettingsUiState(
     val newStoryAlerts: Boolean = false,
     val alertIntervalMinutes: Int = 60,
     val sourceCount: Int = 0,
-    val sourceUpdatesEnabled: Boolean = false
+    val sourceUpdatesEnabled: Boolean = false,
+    val availableSources: List<SourcePill> = emptyList(),
+    val selectedSourceIds: Set<String>? = null
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
@@ -80,8 +85,16 @@ class SettingsViewModel @Inject constructor(
     val state: StateFlow<SettingsUiState> = combine(
         settings.settings,
         cache,
+        sourceRepository.observeAll(),
         sourceRepository.observeCatalogStatus()
-    ) { stored, size, catalog ->
+    ) { stored, size, allSources, catalog ->
+        val language = Language.fromCode(stored.language ?: "en")
+            .takeIf { it != Language.Unknown }
+            ?: Language.En
+        val availableSources = HomeFilters.sourcesFor(allSources, language)
+        val selectedSourceIds = HomeFilters.normalize(
+            stored.sourcesFor(language.code)?.toSet()
+        )
         SettingsUiState(
             theme = stored.theme,
             language = stored.language ?: "en",
@@ -98,7 +111,9 @@ class SettingsViewModel @Inject constructor(
             newStoryAlerts = stored.newStoryAlerts,
             alertIntervalMinutes = stored.alertIntervalMinutes,
             sourceCount = catalog?.sourceCount ?: 0,
-            sourceUpdatesEnabled = SourceCatalogEndpoint.enabled
+            sourceUpdatesEnabled = SourceCatalogEndpoint.enabled,
+            availableSources = availableSources,
+            selectedSourceIds = selectedSourceIds
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -200,6 +215,17 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = sourceRepository.checkForUpdates(force = true)
             onResult(result.isSuccess, result.getOrDefault(false))
+        }
+    }
+
+    /** Stores the sources shown in the feed for the current language. */
+    fun setSourceSelection(sourceIds: Set<String>?) {
+        viewModelScope.launch {
+            val available = state.value.availableSources
+            val normalized = sourceIds?.let {
+                HomeFilters.normalize(HomeFilters.prune(it, available))
+            }
+            settings.setSelectedSourceIds(state.value.language, normalized?.toList())
         }
     }
 

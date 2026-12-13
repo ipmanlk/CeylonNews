@@ -261,6 +261,14 @@
     <string name="settings_saved_articles">සුරකින ලද ලිපි</string>
     <string name="settings_read_history">කියවීමේ ඉතිහාසය</string>
     <string name="settings_source_status">පුවත් මූලාශ්‍ර</string>
+    <string name="settings_choose_sources">මූලාශ්‍ර තෝරන්න</string>
+    <string name="settings_choose_sources_description">ඔබ තෝරන මූලාශ්‍රවල පුවත් පමණක් ඔබේ පුවත් පිටුවේ දිස් වේ.</string>
+    <string name="settings_sources_all">සියලු මූලාශ්‍ර</string>
+    <string name="settings_sources_done">සිදු කරන්න</string>
+    <plurals name="settings_sources_selected_value">
+        <item quantity="one">මූලාශ්‍ර %1$dක් තෝරාගෙන ඇත</item>
+        <item quantity="other">මූලාශ්‍ර %1$dක් තෝරාගෙන ඇත</item>
+    </plurals>
     <string name="settings_sources_included">දැන් ලබා ගත හැකි</string>
     <plurals name="settings_source_status_value">
         <item quantity="one">මූලාශ්‍ර %1$dක්</item>

@@ -118,8 +118,7 @@ class HomeViewModel @Inject constructor(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    /** The newest unfinished article for the resume card, separate from the
-     * feed state so it never holds up the first paint. */
+    /** The newest unfinished article, independent of the feed state. */
     val resume: StateFlow<ResumeEntry?> = libraryRepository.observeResume()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -132,16 +131,21 @@ class HomeViewModel @Inject constructor(
                 val storedLanguage = Language.fromCode(stored.language)
                     .takeIf { it != Language.Unknown }
                     ?: Language.En
+                val storedSelection = HomeFilters.normalize(
+                    stored.sourcesFor(storedLanguage.code)?.toSet()
+                )
                 if (!initialized || language.value != storedLanguage) {
                     val languageChanged = initialized
                     initialized = true
                     language.value = storedLanguage
-                    selected.value = HomeFilters.normalize(
-                        stored.sourcesFor(storedLanguage.code)?.toSet()
-                    )
+                    selected.value = storedSelection
                     archiveExhausted.value = false
                     sourceRepository.refresh()
                     if (languageChanged) refreshSelection(selected.value)
+                } else if (selected.value != storedSelection) {
+                    selected.value = storedSelection
+                    archiveExhausted.value = false
+                    refreshSelection(storedSelection)
                 }
                 if (!startupRefreshStarted) {
                     startupRefreshStarted = true
@@ -174,7 +178,6 @@ class HomeViewModel @Inject constructor(
         refreshSelection(null)
     }
 
-    /** Opens the long-press menu for one feed row. */
     fun openMenu(item: FeedItem) {
         menu.open(item.article.toMenuArticle(item.isRead), item.article)
     }
@@ -196,15 +199,13 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** The feed position of a story after rows were inserted around it. */
-    suspend fun positionOf(articleId: String): Int? = runCatching {
-        feedRepository.positionOf(
-            language = language.value,
-            sourceIds = selected.value,
-            hideRead = settings.current().hideRead,
-            articleId = articleId
-        )
-    }.getOrNull()
+    suspend fun positionOf(articleId: String): Int? = positionOfArticle(
+        feedRepository,
+        language.value,
+        selected.value,
+        settings.current().hideRead,
+        articleId
+    )
 
     /** Loads one older page for the current selection. */
     fun loadOlder() {
@@ -381,20 +382,19 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
-
     private suspend fun discover(
         force: Boolean,
         browserDiscovery: BrowserDiscovery,
         sourceIds: Set<String>? = selected.value,
         languageCode: String = language.value.code,
         onSourceFinished: ((done: Int, total: Int) -> Unit)? = null
-    ): Result<RefreshReport> = refreshCoordinator.refresh(
-        language = languageCode,
-        sourceIds = sourceIds,
-        foreground = true,
-        force = force,
-        includeBodies = false,
-        browserDiscovery = browserDiscovery,
-        onSourceFinished = onSourceFinished
-    )
+    ): Result<RefreshReport> =
+        discoverFeed(
+            refreshCoordinator,
+            force,
+            browserDiscovery,
+            sourceIds,
+            languageCode,
+            onSourceFinished
+        )
 }

@@ -1,21 +1,45 @@
 package xyz.navinda.ceylonnews.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.repository.CacheUsage
+import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnChoiceRow
 import xyz.navinda.ceylonnews.designsystem.components.CnDialog
+import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
+import xyz.navinda.ceylonnews.designsystem.components.CnText
+import xyz.navinda.ceylonnews.designsystem.components.cnClickable
+import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
+import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.Languages
+import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.fontSizeName
 
 /** The modal a settings row or button can open. */
@@ -28,6 +52,7 @@ internal enum class SettingsDialog {
     ImageLoading,
     VideoLoading,
     AlertInterval,
+    ChooseSources,
     CacheDetails,
     ClearCache,
     Reset
@@ -182,6 +207,98 @@ internal fun AlertIntervalDialog(
             )
         }
         Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+@Composable
+internal fun SourceSelectionDialog(
+    sources: List<SourcePill>,
+    selected: Set<String>?,
+    onSave: (Set<String>?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var selection by remember(sources) { mutableStateOf(selected) }
+    CnDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.settings_choose_sources)
+    ) {
+        CnText(
+            text = stringResource(R.string.settings_choose_sources_description),
+            style = CnType.textSm,
+            color = LocalCnColors.current.textSecondary,
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+        )
+        SourceSelectionRow(
+            label = stringResource(R.string.settings_sources_all),
+            selected = selection == null,
+            onClick = { selection = null }
+        )
+        sources.forEach { source ->
+            SourceSelectionRow(
+                label = source.name,
+                selected = selection?.contains(source.id) == true,
+                onClick = {
+                    selection = HomeFilters.toggle(selection, sources, source.id)
+                }
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
+        ) {
+            CnButton(
+                text = stringResource(R.string.settings_sources_done),
+                onClick = {
+                    onSave(selection)
+                    onDismiss()
+                },
+                autoWidth = true
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+/** One selectable publisher row; the set itself reads as a checkbox. */
+@Composable
+private fun SourceSelectionRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val palette = LocalCnColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = CnSpacing.touchTarget)
+            .semantics { this.selected = selected }
+            .cnClickable(
+                onClick = onClick,
+                role = Role.Checkbox,
+                onClickLabel = label,
+                pressedScale = 1f
+            )
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CnText(
+            text = label,
+            style = CnType.settingLabel,
+            color = if (selected) palette.accent else palette.textMain,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (selected) {
+            CnIcon(
+                icon = PhosphorIcons.checkCircle,
+                contentDescription = null,
+                size = 20.dp,
+                tint = palette.accent
+            )
+        }
     }
 }
 

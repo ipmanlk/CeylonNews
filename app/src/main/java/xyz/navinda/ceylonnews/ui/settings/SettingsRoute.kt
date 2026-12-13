@@ -37,6 +37,7 @@ data class SettingsActions(
     val onPreloadArticlesChange: (Boolean) -> Unit = {},
     val onNewStoryAlertsChange: (Boolean) -> Unit = {},
     val onAlertIntervalChange: (Int) -> Unit = {},
+    val onSourcesChange: (Set<String>?) -> Unit = {},
     val onCheckSourceUpdates: (onResult: (Boolean, Boolean) -> Unit) -> Unit = {},
     val onResetSourceList: (onResult: (Boolean) -> Unit) -> Unit = {},
     val onShareDiagnostics: () -> Unit = {},
@@ -110,6 +111,7 @@ fun SettingsRoute(
                 }
             },
             onAlertIntervalChange = viewModel::setAlertInterval,
+            onSourcesChange = viewModel::setSourceSelection,
             onCheckSourceUpdates = { onResult ->
                 viewModel.checkSourceUpdates { success, _ ->
                     feedback.showToast(if (success) sourceUpdateComplete else sourceUpdateFailed)
