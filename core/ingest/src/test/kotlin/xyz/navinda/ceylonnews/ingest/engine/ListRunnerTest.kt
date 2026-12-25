@@ -14,6 +14,7 @@ import mockwebserver3.RecordedRequest
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -263,6 +264,7 @@ class ListRunnerTest {
                 val path = request.url.encodedPath
                 if (path == "/list") return htmlAnswer(listAnswer)
                 val number = path.substringAfterLast('/')
+                if (number == "3") return MockResponse.Builder().code(404).build()
                 return htmlAnswer(
                     """
                     <html><head>
@@ -302,12 +304,17 @@ class ListRunnerTest {
 
         assertEquals(11, page.items.size)
         assertEquals(11, seen.size)
-        assertEquals(10, page.items.count { it.rawArticle != null })
-        assertEquals(10, page.items.count { it.titleRaw.startsWith("Page ") })
+        assertEquals(9, page.items.count { it.rawArticle != null })
+        assertEquals(9, page.items.count { it.title.startsWith("Page ") })
         assertNotNull(page.items[0].time)
         assertNotNull(page.items[0].image)
-        assertEquals("no_title", page.items.last().rejected)
-        assertTrue(page.items.last().titleRaw.isEmpty())
+        assertNull(page.items[2].rejected)
+        assertTrue(page.items[2].title.isEmpty())
+        assertFalse(page.items[2].filled)
+        assertNull(page.items[2].rawArticle)
+        assertNull(page.items[10].rejected)
+        assertTrue(page.items[10].title.isEmpty())
+        assertFalse(page.items[10].filled)
     }
 
     @Test
@@ -511,6 +518,17 @@ class ListRunnerTest {
         )
         assertEquals(FailureKind.NEEDS_FOREGROUND, (background as ListResult.Failed).kind)
         assertEquals(1, renderer.requests.size)
+
+        val refresh = runner.latest(
+            recipe(latest = bot),
+            "source",
+            validators = null,
+            lane = Lane.REFRESH,
+            listId = null
+        )
+        assertTrue(refresh is ListResult.Page)
+        assertEquals(2, renderer.requests.size)
+        assertEquals(Lane.REFRESH, renderer.requests.last().lane)
     }
 
     @Test
@@ -633,6 +651,244 @@ class ListRunnerTest {
 
         assertEquals(Instant.parse("2026-12-04T07:30:00Z"), one.items.single().time?.at)
         assertEquals(Instant.parse("2026-12-05T07:30:00Z"), two.items.single().time?.at)
+        assertEquals(Instant.parse("2026-12-04T10:00:00Z"), one.answerNow)
+        assertEquals(Instant.parse("2026-12-05T10:00:00Z"), two.answerNow)
+    }
+
+    @Test
+    fun `a fill step that finds no title rejects the item`() = runBlocking {
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.url.encodedPath) {
+                    "/list" -> htmlAnswer(
+                        "<html><body><div class=\"story\"><a href=\"/story/one\"></a></div></body></html>"
+                    )
+
+                    else -> htmlAnswer("<html><head></head><body></body></html>")
+                }
+        })
+        val article = Article(
+            from = listOf(
+                ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+            ),
+            title = Value.One(Extractor(meta = "og:title"))
+        )
+        val latest = htmlList(server).copy(
+            parse = htmlList(server).parse.copy(title = null),
+            fill = listOf(Fill.FromPage(fields = listOf(FillField.TITLE), max = 1))
+        )
+        val recipe = recipe(latest = latest, article = article)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val page = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+
+        assertEquals("no_title", page.items.single().rejected)
+        assertFalse(page.items.single().filled)
+        assertNotNull(page.items.single().rawArticle)
+    }
+
+    @Test
+    fun `checks keep their reason and do not spend a fill download`() = runBlocking {
+        val answer = """
+            [ {"link":"/story/one","title":"Advert"},
+              {"link":"/story/two"},
+              {"link":"/story/three"} ]
+        """.trimIndent()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.url.encodedPath) {
+                    "/list" -> jsonAnswer(answer)
+
+                    else -> htmlAnswer(
+                        """
+                        <html><head>
+                          <meta property="og:title"
+                            content="Page ${request.url.encodedPath.substringAfterLast('/')}">
+                        </head><body></body></html>
+                        """.trimIndent()
+                    )
+                }
+        })
+        val article = Article(
+            from = listOf(
+                ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+            ),
+            title = Value.One(Extractor(meta = "og:title"))
+        )
+        val latest = Listing.Own(
+            fetch = Fetch(url = server.url("/list").toString()),
+            parse = jsonList(server).parse,
+            checks = listOf(Check(field = CheckField.TITLE, notContains = "Advert")),
+            fill = listOf(Fill.FromPage(fields = listOf(FillField.TITLE), max = 1))
+        )
+        val recipe = recipe(latest = latest, article = article)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val page = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+
+        assertEquals(3, page.items.size)
+        assertEquals("check:title:not_contains", page.items[0].rejected)
+        assertNull(page.items[0].rawArticle)
+        assertEquals("Advert", page.items[0].title)
+        assertEquals("Page two", page.items[1].title)
+        assertNotNull(page.items[1].rawArticle)
+        assertNull(page.items[2].rejected)
+        assertTrue(page.items[2].title.isEmpty())
+        assertFalse(page.items[2].filled)
+    }
+
+    @Test
+    fun `raw card text stays raw while the title and excerpt are tidied`() = runBlocking {
+        val answer = """
+            [ {"link":"/story/one","title":"Story one - 1,000 views",
+              "excerpt":"<p>Raw excerpt</p>"} ]
+        """.trimIndent()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = jsonAnswer(answer)
+        })
+        val parse = jsonList(server).parse.copy(
+            excerpt = Value.One(Extractor(json = "excerpt"))
+        )
+        val latest = Listing.Own(
+            fetch = Fetch(url = server.url("/list").toString()),
+            parse = parse
+        )
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val page = runner.latest(recipe(latest = latest), "source", lane = Lane.BACKGROUND)
+            as ListResult.Page
+
+        assertEquals("Story one - 1,000 views", page.items.single().titleRaw)
+        assertEquals("Story one", page.items.single().title)
+        assertEquals("<p>Raw excerpt</p>", page.items.single().excerptRaw)
+        assertEquals("Raw excerpt", page.items.single().excerpt)
+    }
+
+    @Test
+    fun `a stale prepared token is dropped and retried once`() = runBlocking {
+        val requests = mutableListOf<RecordedRequest>()
+        var sessions = 0
+        var accepted = false
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requests += request
+                return when (request.url.encodedPath) {
+                    "/session" -> {
+                        sessions++
+                        htmlAnswer(
+                            "<html><head><meta name=\"csrf\" content=\"token-$sessions\">" +
+                                "</head></html>"
+                        )
+                    }
+
+                    "/list" -> {
+                        val token = request.url.queryParameter("token")
+                        if (token == "token-1" && accepted) {
+                            MockResponse.Builder().code(401).build()
+                        } else {
+                            if (token == "token-1") accepted = true
+                            jsonAnswer("""[{"link":"/story/one","title":"One"}]""")
+                        }
+                    }
+
+                    else -> MockResponse.Builder().code(404).build()
+                }
+            }
+        })
+        val prepare = Prepare(
+            fetch = Fetch(url = server.url("/session").toString()),
+            take = mapOf("token" to Value.One(Extractor(meta = "csrf")))
+        )
+        val fetch = Fetch(
+            url = "${origin(server)}/list?token={token}",
+            prepare = prepare
+        )
+        val latest = Listing.Own(fetch = fetch, parse = jsonList(server).parse)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val first = runner.latest(recipe(latest = latest), "source", lane = Lane.BACKGROUND)
+        val second = runner.latest(recipe(latest = latest), "source", lane = Lane.BACKGROUND)
+
+        assertTrue(first is ListResult.Page)
+        assertTrue(second is ListResult.Page)
+        assertEquals(2, sessions)
+        assertEquals(
+            listOf("token-1", "token-1", "token-2"),
+            requests.filter { it.url.encodedPath == "/list" }
+                .map { it.url.queryParameter("token") }
+        )
+    }
+
+    @Test
+    fun `the prepare cache keeps only a bounded number of values`() = runBlocking {
+        val sessions = mutableListOf<String>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                sessions += request.url.encodedPath
+                return when {
+                    request.url.encodedPath.startsWith("/session/") -> htmlAnswer(
+                        "<html><head><meta name=\"csrf\" content=\"token" +
+                            request.url.encodedPath.substringAfterLast('/') + "\">" +
+                            "</head></html>"
+                    )
+
+                    else -> jsonAnswer("""[{"link":"/story/one","title":"One"}]""")
+                }
+            }
+        })
+        val prepare = Prepare(
+            fetch = Fetch(url = "${origin(server)}/session/{n}"),
+            take = mapOf("token" to Value.One(Extractor(meta = "csrf")))
+        )
+        val parse = jsonList(server).parse
+        val recipe = recipe(
+            latest = Listing.Own(
+                fetch = Fetch(url = server.url("/list").toString()),
+                parse = parse
+            )
+        )
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        (1..70).forEach { number ->
+            runner.page(
+                ListPageRequest(
+                    recipe = recipe,
+                    sourceId = "source",
+                    fetch = Fetch(
+                        url = "${origin(server)}/list?token={token}",
+                        prepare = prepare
+                    ),
+                    parse = parse,
+                    lane = Lane.BACKGROUND,
+                    values = mapOf("n" to number.toString())
+                )
+            )
+        }
+        runner.page(
+            ListPageRequest(
+                recipe = recipe,
+                sourceId = "source",
+                fetch = Fetch(
+                    url = "${origin(server)}/list?token={token}",
+                    prepare = prepare
+                ),
+                parse = parse,
+                lane = Lane.BACKGROUND,
+                values = mapOf("n" to "1")
+            )
+        )
+
+        assertEquals(2, sessions.count { it == "/session/1" })
     }
 
     @Test

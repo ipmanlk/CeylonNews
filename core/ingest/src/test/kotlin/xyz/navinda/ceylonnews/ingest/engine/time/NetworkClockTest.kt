@@ -69,4 +69,18 @@ class NetworkClockTest {
         assertEquals(header, clock.answerNow(header, phoneNow))
         assertEquals(phoneNow, clock.answerNow(null, phoneNow))
     }
+
+    @Test
+    fun `a shared copy is judged by its date plus age but relative times keep the date`() {
+        val server = phoneNow.plusSeconds(3_600)
+        val header = server.minusSeconds(120)
+        val clock = NetworkClock()
+            .observe("a.example", header, phoneNow, ageSeconds = 120)
+            .observe("b.example", header, phoneNow, ageSeconds = 120)
+            .observe("c.example", header, phoneNow, ageSeconds = 120)
+
+        assertEquals(3_600_000L, clock.offsetMillis)
+        assertEquals(header, clock.answerNow(header, phoneNow))
+        assertEquals(server, clock.now(phoneNow))
+    }
 }

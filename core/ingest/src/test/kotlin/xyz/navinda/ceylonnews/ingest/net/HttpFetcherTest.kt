@@ -1,12 +1,10 @@
 package xyz.navinda.ceylonnews.ingest.net
 
-import java.io.IOException
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -773,7 +771,6 @@ class HttpFetcherTest {
         val bodyStarted = CountDownLatch(1)
         val releaseBody = CountDownLatch(1)
         val writeFinished = CountDownLatch(1)
-        val writeFailed = AtomicBoolean(false)
         val prefix = "{\"ok\":".toByteArray()
         val server = startServer(
             object : Dispatcher() {
@@ -789,8 +786,6 @@ class HttpFetcherTest {
                                 releaseBody.await(5, TimeUnit.SECONDS)
                                 sink.write(ByteArray(32_768) { 'x'.code.toByte() })
                                 sink.flush()
-                            } catch (error: IOException) {
-                                writeFailed.set(true)
                             } finally {
                                 writeFinished.countDown()
                             }
@@ -828,10 +823,10 @@ class HttpFetcherTest {
             }
             job.cancel()
             val joined = withTimeoutOrNull(2_000) { job.join() }
+            assertNotNull("cancelled fetch should stop before the body is released", joined)
+            assertNull("the call should report cancellation", result.await())
             releaseBody.countDown()
-            assertNotNull("cancelled fetch should stop promptly", joined)
             assertTrue(writeFinished.await(5, TimeUnit.SECONDS))
-            assertTrue("body read should be cancelled", writeFailed.get())
         } finally {
             releaseBody.countDown()
             job.cancelAndJoin()

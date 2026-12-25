@@ -83,6 +83,8 @@ sealed interface ListResult {
         val next: Cursor?,
         val end: EndEvidence?,
         val validators: Validators?,
+        /** The answer's own time, from its `Date` header or the corrected clock. */
+        val answerNow: Instant,
         /** The list this answer belongs to. */
         val listId: String = ListPageRequest.DEFAULT_LIST_ID,
         /** Child sitemap addresses when the answer was a sitemap index. */
@@ -107,8 +109,16 @@ data class Item(
     val keys: List<ArticleKey>,
     val url: String,
     val ref: String? = null,
+    /** The publisher's own title, before the `card` steps. */
     val titleRaw: String,
+    /** The publisher's own excerpt, before the `card` steps. */
     val excerptRaw: String? = null,
+    /** The title after the `card` steps. */
+    val title: String = "",
+    /** The excerpt after the `card` steps. */
+    val excerpt: String? = null,
+    /** False when the title is still blank after the fill steps. */
+    val filled: Boolean = true,
     val image: ImageRef? = null,
     val time: ParsedTime? = null,
     val inlineBody: String? = null,

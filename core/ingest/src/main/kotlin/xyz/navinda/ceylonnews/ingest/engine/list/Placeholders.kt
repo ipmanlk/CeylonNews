@@ -3,7 +3,10 @@ package xyz.navinda.ceylonnews.ingest.engine.list
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -25,7 +28,10 @@ internal object Placeholders {
     private val NAME = Regex(
         """\{\{([^{}]+)}}|\{([A-Za-z][A-Za-z0-9_]*)(?::number)?}"""
     )
+    private val NUMBER = Regex("^\\{([A-Za-z][A-Za-z0-9_]*):number}" + "$")
     private const val EXPANSION_ROUNDS = 4
+    private val WHOLE_SECONDS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+    private const val NANOS_PER_MILLI = 1_000_000
 
     /** The same request with every known name replaced; unknown names stay written. */
     fun expand(fetch: Fetch, values: Map<String, String>): Fetch = fetch.copy(
@@ -54,10 +60,21 @@ internal object Placeholders {
     /** Named values for the first page of one pager. */
     fun firstPage(pager: Pager, now: Instant, zone: ZoneId): Map<String, String> = when (pager) {
         is Pager.None, is Pager.Segments -> emptyMap()
-        is Pager.Time -> mapOf("before" to timeValue(now, pager, zone))
+
+        is Pager.Time -> mapOf(
+            "before" to timeValue(
+                now.plusMillis(pager.overlapMs.toLong().coerceAtLeast(0)),
+                pager,
+                zone
+            )
+        )
+
         is Pager.Page -> mapOf("page" to pager.first.toString())
+
         is Pager.Offset -> mapOf("offset" to pager.first.toString())
+
         is Pager.Next -> mapOf("next" to pager.first.orEmpty())
+
         is Pager.Date -> dateValues(pager, now, zone)
     }
 
@@ -120,16 +137,19 @@ internal object Placeholders {
     }
 
     private fun timeValue(before: Instant, pager: Pager.Time, zone: ZoneId): String {
-        val withOverlap = before.plusMillis(pager.overlapMs.toLong().coerceAtLeast(0))
+        val value = before.truncatedTo(ChronoUnit.MILLIS)
+        val millis = value.nano / NANOS_PER_MILLI
+        val fraction = if (millis == 0) "" else String.format(Locale.ROOT, ".%03d", millis)
         return when (pager.format) {
-            PagerTimeFormat.ISO_UTC -> DateTimeFormatter.ISO_INSTANT.format(withOverlap)
+            PagerTimeFormat.ISO_UTC ->
+                WHOLE_SECONDS.format(value.atOffset(ZoneOffset.UTC)) + fraction + "Z"
 
             PagerTimeFormat.ISO_LOCAL ->
-                DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(withOverlap.atZone(zone))
+                WHOLE_SECONDS.format(value.atZone(zone)) + fraction
 
-            PagerTimeFormat.EPOCH_S -> withOverlap.epochSecond.toString()
+            PagerTimeFormat.EPOCH_S -> value.epochSecond.toString()
 
-            PagerTimeFormat.EPOCH_MS -> withOverlap.toEpochMilli().toString()
+            PagerTimeFormat.EPOCH_MS -> value.toEpochMilli().toString()
         }
     }
 
@@ -157,9 +177,18 @@ internal object Placeholders {
             is JsonArray -> JsonArray(value.map { element(it, values) })
 
             is JsonPrimitive -> if (value.isString) {
-                JsonPrimitive(text(value.content, values))
+                number(value.content, values) ?: JsonPrimitive(text(value.content, values))
             } else {
                 value
             }
         }
+
+    /** A whole string `{name:number}` writes a JSON number instead of text. */
+    private fun number(value: String, values: Map<String, String>): JsonPrimitive? {
+        val name = NUMBER.matchEntire(value)?.groupValues?.get(1) ?: return null
+        val raw = values[name]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val whole = raw.toLongOrNull()
+        if (whole != null) return JsonPrimitive(whole)
+        return raw.toDoubleOrNull()?.let { JsonPrimitive(it) }
+    }
 }

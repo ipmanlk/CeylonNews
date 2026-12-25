@@ -7,13 +7,21 @@ import kotlin.math.abs
 
 /**
  * Keeps the difference between each host's response `Date` header and the phone clock.
+ * A shared cache adds its `Age` to that header, so the observation uses `Date + Age` while
+ * a stored answer's relative dates are still read against its plain `Date`.
  * The app clock follows the median difference over at least three hosts when it is more
  * than ten minutes; within ten minutes, or with fewer hosts, the phone clock is used.
  */
 data class NetworkClock(val offsetsMillis: Map<String, Long> = emptyMap()) {
-    fun observe(host: String, dateHeader: Instant, phoneNow: Instant): NetworkClock {
+    fun observe(
+        host: String,
+        dateHeader: Instant,
+        phoneNow: Instant,
+        ageSeconds: Long = 0L
+    ): NetworkClock {
         val key = host.trim().lowercase(Locale.ROOT)
-        val difference = dateHeader.toEpochMilli() - phoneNow.toEpochMilli()
+        val corrected = dateHeader.plusSeconds(ageSeconds.coerceAtLeast(0L))
+        val difference = corrected.toEpochMilli() - phoneNow.toEpochMilli()
         return copy(offsetsMillis = offsetsMillis + (key to difference))
     }
 

@@ -66,11 +66,18 @@ internal class ListFetcher(
     networkClock: NetworkClock = NetworkClock()
 ) {
     private val json = Json { ignoreUnknownKeys = true }
-    private val prepareCache = mutableMapOf<String, Captured>()
+    private val clockLock = Any()
+    private val prepareLock = Any()
+    private val prepareCache = object : LinkedHashMap<String, Captured>() {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, Captured>?
+        ): Boolean =
+            size > MAX_PREPARE_ENTRIES
+    }
     private var networkClock = networkClock
 
     /** The current corrected time, used to build a dated page address. */
-    fun now(): Instant = networkClock.now(clock.instant())
+    fun now(): Instant = synchronized(clockLock) { networkClock }.now(clock.instant())
 
     suspend fun fetch(
         fetch: xyz.navinda.ceylonnews.ingest.recipe.Fetch,
@@ -88,10 +95,20 @@ internal class ListFetcher(
         if (captured is PrepareOutcome.Failed) {
             return FetchOutcome.Failed(captured.kind, captured.retryAt, captured.detail)
         }
-        val taken = (captured as PrepareOutcome.Values).values
-        val expanded = Placeholders.expand(fetch, values + taken)
-        return attempt(
+        val taken = (captured as PrepareOutcome.Values)
+        val expanded = Placeholders.expand(fetch, values + taken.values)
+        val outcome = attempt(
             expanded, browser, sourceId, site, lane, budget, validators, expected, resource
+        )
+        if (!taken.fromCache || !staleToken(outcome)) return outcome
+        forget(taken.cacheKey)
+        val fresh = capture(fetch.prepare, values, sourceId, site, browser, lane, budget)
+        if (fresh is PrepareOutcome.Failed) {
+            return FetchOutcome.Failed(fresh.kind, fresh.retryAt, fresh.detail)
+        }
+        val retried = Placeholders.expand(fetch, values + (fresh as PrepareOutcome.Values).values)
+        return attempt(
+            retried, browser, sourceId, site, lane, budget, validators, expected, resource
         )
     }
 
@@ -182,7 +199,9 @@ internal class ListFetcher(
                                     status = 200,
                                     headers = null,
                                     fetchedAt = phoneNow,
-                                    answerNow = networkClock.now(phoneNow)
+                                    answerNow = synchronized(clockLock) {
+                                        networkClock.now(phoneNow)
+                                    }
                                 )
                             )
                         }
@@ -206,8 +225,12 @@ internal class ListFetcher(
         val phoneNow = result.fetchedAt
         val header = result.headers.dateInstant()
         val host = result.url.toHttpUrlOrNull()?.host
-        if (host != null && header != null) {
-            networkClock = networkClock.observe(host, header, phoneNow)
+        val age = result.headers.ageSeconds()
+        val answerNow = synchronized(clockLock) {
+            if (host != null && header != null) {
+                networkClock = networkClock.observe(host, header, phoneNow, age)
+            }
+            networkClock.answerNow(header, phoneNow)
         }
         return FetchAnswer(
             text = result.bodyText(charset),
@@ -215,7 +238,7 @@ internal class ListFetcher(
             status = result.status,
             headers = result.headers,
             fetchedAt = phoneNow,
-            answerNow = networkClock.answerNow(header, phoneNow)
+            answerNow = answerNow
         )
     }
 
@@ -231,9 +254,9 @@ internal class ListFetcher(
         if (prepare == null) return PrepareOutcome.Values(emptyMap())
         val expanded = Placeholders.expand(prepare.fetch, values)
         val key = "$sourceId\n$expanded"
-        val cached = prepareCache[key]
-        if (cached != null && cached.at.isAfter(clock.instant().minus(PREPARE_TTL))) {
-            return PrepareOutcome.Values(cached.values)
+        val cached = cachedPrepare(key)
+        if (cached != null) {
+            return PrepareOutcome.Values(cached.values, key, fromCache = true)
         }
         val outcome = attempt(
             expanded,
@@ -260,9 +283,29 @@ internal class ListFetcher(
         if (taken.values.any { it.isEmpty() }) {
             return PrepareOutcome.Failed(FailureKind.WRONG_TYPE, detail = "prepare_take")
         }
-        prepareCache[key] = Captured(taken, clock.instant())
-        return PrepareOutcome.Values(taken)
+        rememberPrepare(key, Captured(taken, clock.instant()))
+        return PrepareOutcome.Values(taken, key)
     }
+
+    private fun cachedPrepare(key: String): Captured? = synchronized(prepareLock) {
+        prepareCache[key]?.takeIf { it.at.isAfter(clock.instant().minus(PREPARE_TTL)) }
+    }
+
+    private fun rememberPrepare(key: String, captured: Captured) = synchronized(prepareLock) {
+        prepareCache[key] = captured
+    }
+
+    private fun forget(key: String?) = synchronized(prepareLock) {
+        if (key != null) prepareCache.remove(key)
+    }
+
+    private fun staleToken(outcome: FetchOutcome): Boolean =
+        outcome is FetchOutcome.Failed &&
+            (
+                outcome.kind == FailureKind.WRONG_TYPE ||
+                    outcome.detail == "status_401" ||
+                    outcome.detail == "status_403"
+                )
 
     private fun answerSource(text: String, address: String): ExtractionSource {
         val trimmed = text.trim()
@@ -274,7 +317,7 @@ internal class ListFetcher(
         }
     }
 
-    private fun foreground(lane: Lane): Boolean = lane == Lane.TAP || lane == Lane.SCROLL
+    private fun foreground(lane: Lane): Boolean = lane != Lane.BACKGROUND
 
     private fun Headers.dateInstant(): Instant? {
         val text = this["Date"] ?: return null
@@ -283,10 +326,17 @@ internal class ListFetcher(
         }.getOrNull()
     }
 
+    private fun Headers.ageSeconds(): Long =
+        (this["Age"]?.trim()?.toLongOrNull() ?: 0L).coerceAtLeast(0L)
+
     private data class Captured(val values: Map<String, String>, val at: Instant)
 
     private sealed interface PrepareOutcome {
-        data class Values(val values: Map<String, String>) : PrepareOutcome
+        data class Values(
+            val values: Map<String, String>,
+            val cacheKey: String? = null,
+            val fromCache: Boolean = false
+        ) : PrepareOutcome
 
         data class Failed(
             val kind: FailureKind,
@@ -296,6 +346,7 @@ internal class ListFetcher(
     }
 
     private companion object {
+        const val MAX_PREPARE_ENTRIES = 64
         val PREPARE_TTL: Duration = Duration.ofMinutes(10)
         val ANY_PREPARE_CONTENT: ExpectedContent = ExpectedContent.ANY
     }

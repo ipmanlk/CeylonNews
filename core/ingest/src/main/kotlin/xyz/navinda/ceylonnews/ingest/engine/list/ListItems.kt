@@ -12,12 +12,9 @@ internal object ListItems {
         val resolved = LinkRules.absolute(story.url, base, recipe.site) ?: return null
         val linked = LinkRules.apply(resolved, recipe.site, request.links) ?: return null
         val keys = LinkRules.keys(linked, recipe.site)
+        val rawTitle = story.title.orEmpty()
         val title = CardRules.title(
-            CardRules.fillTitleFromUrl(
-                story.title.orEmpty(),
-                linked,
-                request.parse.titleFromUrl
-            ),
+            CardRules.fillTitleFromUrl(rawTitle, linked, request.parse.titleFromUrl),
             recipe.card
         )
         val excerpt = CardRules.excerpt(story.excerpt, recipe.card)
@@ -34,8 +31,11 @@ internal object ListItems {
             keys = keys,
             url = linked.toString(),
             ref = story.ref,
-            titleRaw = title,
-            excerptRaw = excerpt,
+            titleRaw = rawTitle,
+            excerptRaw = story.excerpt,
+            title = title,
+            excerpt = excerpt,
+            filled = title.isNotBlank(),
             image = image,
             time = story.time,
             inlineBody = story.body?.takeIf { it.isNotBlank() },

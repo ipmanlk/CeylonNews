@@ -28,46 +28,72 @@ import xyz.navinda.ceylonnews.ingest.recipe.Value
 internal class ListFill(private val network: ListFetcher, private val dates: ListDateFactory) {
     suspend fun fill(items: List<Item>, request: ListPageRequest): List<Item> {
         var current = items
+        val blocked = BooleanArray(items.size)
         request.fill.orEmpty().take(MAX_FILL_STEPS).forEach { step ->
             current = when (step) {
-                is Fill.FromPage -> fillFromPage(current, step, request)
-                is Fill.FromListing -> fillFromListing(current, step, request)
+                is Fill.FromPage -> fillFromPage(current, step, request, blocked)
+                is Fill.FromListing -> fillFromListing(current, step, request, blocked)
             }
         }
-        return current.map { item ->
-            val missing = CardRules.noTitle(item.titleRaw)
-            if (missing != null) item.copy(rejected = missing) else item
+        return current.mapIndexed { index, item ->
+            when {
+                item.rejected != null -> item
+
+                item.title.isNotBlank() -> item.copy(filled = true)
+
+                blocked[index] -> item.copy(filled = false)
+
+                else -> item.copy(
+                    filled = false,
+                    rejected = CardRules.noTitle(item.title)
+                )
+            }
         }
     }
 
     private suspend fun fillFromPage(
         items: List<Item>,
         step: Fill.FromPage,
-        request: ListPageRequest
+        request: ListPageRequest,
+        blocked: BooleanArray
     ): List<Item> {
         val fields = step.fields
         val maximum = step.max.coerceIn(0, RecipeDefaults.FILL_PAGE_MAX_CEILING)
         var fetched = 0
-        return items.map { item ->
+        return items.mapIndexed { index, item ->
             currentCoroutineContext().ensureActive()
-            if (fetched >= maximum || !misses(item, fields)) {
-                item
-            } else {
-                fetched++
-                fillPageItem(item, fields, request)
+            val needsTitle = titleMissing(item, fields)
+            when {
+                item.rejected != null -> item
+
+                !misses(item, fields) -> item
+
+                fetched >= maximum -> {
+                    if (needsTitle) blocked[index] = true
+                    item
+                }
+
+                else -> {
+                    fetched++
+                    fillPageItem(item, fields, request) ?: run {
+                        if (needsTitle) blocked[index] = true
+                        item
+                    }
+                }
             }
         }
     }
 
+    /** The page's fields, or null when the page could not be downloaded. */
     private suspend fun fillPageItem(
         item: Item,
         fields: List<FillField>,
         request: ListPageRequest
-    ): Item {
+    ): Item? {
         val recipe = request.recipe
         val template = recipe.article.from.firstOrNull {
             it.kind == ArticleAs.PAGE && it.fetch != null
-        }?.fetch ?: Fetch(url = "{" + "url}")
+        }?.fetch ?: Fetch(url = "{url}")
         val values = request.values + mapOf(
             "url" to item.url,
             "ref" to item.ref.orEmpty()
@@ -85,15 +111,17 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
             expected = ExpectedContent.HTML,
             resource = FetchResource.PAGE
         )
-        if (outcome !is FetchOutcome.Success) return item
+        if (outcome !is FetchOutcome.Success) return null
         val answer = outcome.answer
         val pageDates = dates.datesFor(recipe, answer.answerNow)
         val source = ExtractionSource.ofPage(answer.text, answer.finalUrl)
-        var title = item.titleRaw
+        var titleRaw = item.titleRaw
+        var title = item.title
         var time = item.time
         var image = item.image
         if (FillField.TITLE in fields && title.isBlank()) {
-            title = CardRules.title(ExtractorReader.read(recipe.article.title, source), recipe.card)
+            titleRaw = ExtractorReader.read(recipe.article.title, source)?.trim().orEmpty()
+            title = CardRules.title(titleRaw, recipe.card)
         }
         if (FillField.TIME in fields && time == null) {
             time = StoryReading.time(recipe.article.published, source, pageDates)
@@ -102,7 +130,9 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
             image = pageImage(recipe, source, answer.finalUrl)
         }
         return item.copy(
-            titleRaw = title,
+            titleRaw = titleRaw,
+            title = title,
+            filled = title.isNotBlank(),
             time = time,
             image = image,
             rawArticle = RawArticle(
@@ -117,7 +147,7 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
                 time = time,
                 image = image,
                 inlineBody = item.inlineBody,
-                excerpt = item.excerptRaw
+                excerpt = item.excerpt
             )
         )
     }
@@ -125,7 +155,8 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
     private suspend fun fillFromListing(
         items: List<Item>,
         step: Fill.FromListing,
-        request: ListPageRequest
+        request: ListPageRequest,
+        blocked: BooleanArray
     ): List<Item> {
         val recipe = request.recipe
         val outcome = network.fetch(
@@ -140,7 +171,10 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
             expected = ListAnswerRules.expected(step.parse),
             resource = FetchResource.LIST
         )
-        if (outcome !is FetchOutcome.Success) return items
+        if (outcome !is FetchOutcome.Success) {
+            blockTitles(items, step.fields, blocked)
+            return items
+        }
         val answer = outcome.answer
         val pageDates = dates.datesFor(recipe, answer.answerNow)
         val parsed = try {
@@ -148,9 +182,13 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            blockTitles(items, step.fields, blocked)
             return items
         }
-        if (parsed.sitemapIndex) return items
+        if (parsed.sitemapIndex) {
+            blockTitles(items, step.fields, blocked)
+            return items
+        }
         val base = ListAnswerRules.baseUrl(step.parse, answer.finalUrl)
         val byKey = mutableMapOf<String, RawStory>()
         parsed.items.forEach { story ->
@@ -162,34 +200,55 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
             }
         }
         val fields = step.fields
-        return items.map { item ->
+        return items.mapIndexed { index, item ->
             currentCoroutineContext().ensureActive()
-            if (!misses(item, fields)) return@map item
-            val story = item.keys.firstNotNullOfOrNull {
-                byKey[ListAnswerRules.keyIdentity(it)]
-            } ?: return@map item
-            var title = item.titleRaw
-            var excerpt = item.excerptRaw
-            var time = item.time
-            var image = item.image
-            if (FillField.TITLE in fields && title.isBlank()) {
-                title = CardRules.title(story.title, recipe.card)
+            when {
+                item.rejected != null -> item
+
+                !misses(item, fields) -> item
+
+                else -> {
+                    val story = item.keys.firstNotNullOfOrNull {
+                        byKey[ListAnswerRules.keyIdentity(it)]
+                    } ?: return@mapIndexed item
+                    var titleRaw = item.titleRaw
+                    var title = item.title
+                    var excerptRaw = item.excerptRaw
+                    var excerpt = item.excerpt
+                    var time = item.time
+                    var image = item.image
+                    if (titleMissing(item, fields)) {
+                        titleRaw = story.title.orEmpty()
+                        title = CardRules.title(titleRaw, recipe.card)
+                    }
+                    if (FillField.EXCERPT in fields && excerpt.isNullOrBlank()) {
+                        excerptRaw = story.excerpt
+                        excerpt = CardRules.excerpt(excerptRaw, recipe.card)
+                    }
+                    if (FillField.TIME in fields && time == null) {
+                        time = story.time
+                    }
+                    if (FillField.IMAGE in fields && image == null) {
+                        image = image(story.image, base)
+                    }
+                    item.copy(
+                        titleRaw = titleRaw,
+                        title = title,
+                        filled = title.isNotBlank(),
+                        excerptRaw = excerptRaw,
+                        excerpt = excerpt,
+                        time = time,
+                        image = image
+                    )
+                }
             }
-            if (FillField.EXCERPT in fields && excerpt.isNullOrBlank()) {
-                excerpt = CardRules.excerpt(story.excerpt, recipe.card)
-            }
-            if (FillField.TIME in fields && time == null) {
-                time = story.time
-            }
-            if (FillField.IMAGE in fields && image == null) {
-                image = image(story.image, base)
-            }
-            item.copy(
-                titleRaw = title,
-                excerptRaw = excerpt,
-                time = time,
-                image = image
-            )
+        }
+    }
+
+    private fun blockTitles(items: List<Item>, fields: List<FillField>, blocked: BooleanArray) {
+        if (FillField.TITLE !in fields) return
+        items.forEachIndexed { index, item ->
+            if (item.rejected == null && item.title.isBlank()) blocked[index] = true
         }
     }
 
@@ -227,9 +286,12 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
         return ImageRef(url.toString()).takeIf { url.scheme == "http" || url.scheme == "https" }
     }
 
+    private fun titleMissing(item: Item, fields: List<FillField>): Boolean =
+        FillField.TITLE in fields && item.title.isBlank()
+
     private fun misses(item: Item, fields: List<FillField>): Boolean =
-        (FillField.TITLE in fields && item.titleRaw.isBlank()) ||
-            (FillField.EXCERPT in fields && item.excerptRaw.isNullOrBlank()) ||
+        titleMissing(item, fields) ||
+            (FillField.EXCERPT in fields && item.excerpt.isNullOrBlank()) ||
             (FillField.TIME in fields && item.time == null) ||
             (FillField.IMAGE in fields && item.image == null)
 

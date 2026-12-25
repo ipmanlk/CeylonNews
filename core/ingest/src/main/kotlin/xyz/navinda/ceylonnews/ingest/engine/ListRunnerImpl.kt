@@ -115,6 +115,7 @@ class ListRunnerImpl(
                 next = null,
                 end = null,
                 validators = ListAnswerRules.validators(answer),
+                answerNow = answer.answerNow,
                 listId = request.listId,
                 sitemap = segments
             )
@@ -137,6 +138,7 @@ class ListRunnerImpl(
             next = null,
             end = null,
             validators = ListAnswerRules.validators(answer),
+            answerNow = answer.answerNow,
             listId = request.listId,
             sitemap = emptyList()
         )
