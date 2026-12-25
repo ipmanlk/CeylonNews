@@ -8,9 +8,32 @@ class NetworkClockTest {
     private val phoneNow = Instant.parse("2026-12-04T12:00:00Z")
 
     @Test
-    fun `a difference over ten minutes corrects the app clock`() {
+    fun `one wrong host does not move the app clock`() {
         val server = phoneNow.plusSeconds(86_400)
         val clock = NetworkClock().observe("news.example", server, phoneNow)
+
+        assertEquals(0L, clock.offsetMillis)
+        assertEquals(phoneNow, clock.now(phoneNow))
+    }
+
+    @Test
+    fun `two hosts do not move the app clock`() {
+        val server = phoneNow.plusSeconds(86_400)
+        val clock = NetworkClock()
+            .observe("a.example", server, phoneNow)
+            .observe("b.example", server, phoneNow)
+
+        assertEquals(0L, clock.offsetMillis)
+        assertEquals(phoneNow, clock.now(phoneNow))
+    }
+
+    @Test
+    fun `three hosts over ten minutes correct the app clock`() {
+        val server = phoneNow.plusSeconds(86_400)
+        val clock = NetworkClock()
+            .observe("a.example", server, phoneNow)
+            .observe("b.example", server, phoneNow)
+            .observe("c.example", server, phoneNow)
 
         assertEquals(86_400_000L, clock.offsetMillis)
         assertEquals(server, clock.now(phoneNow))
@@ -21,6 +44,7 @@ class NetworkClockTest {
         val clock = NetworkClock()
             .observe("a.example", phoneNow.plusSeconds(600), phoneNow)
             .observe("b.example", phoneNow.plusSeconds(600), phoneNow)
+            .observe("c.example", phoneNow.plusSeconds(600), phoneNow)
 
         assertEquals(0L, clock.offsetMillis)
         assertEquals(phoneNow, clock.now(phoneNow))
@@ -43,6 +67,6 @@ class NetworkClockTest {
         val header = phoneNow.plusSeconds(600)
 
         assertEquals(header, clock.answerNow(header, phoneNow))
-        assertEquals(clock.now(phoneNow), clock.answerNow(null, phoneNow))
+        assertEquals(phoneNow, clock.answerNow(null, phoneNow))
     }
 }

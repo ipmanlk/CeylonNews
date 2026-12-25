@@ -65,6 +65,105 @@ class PositionerTest {
     }
 
     @Test
+    fun `rough spreads never place a story after now`() {
+        val answerNow = Instant.parse("2026-12-25T12:30:00Z")
+        val cases = listOf(
+            Triple(
+                Instant.parse("2026-12-25T12:00:00Z"),
+                TimeStatus.EXACT,
+                TimePrecision.HOUR
+            ),
+            Triple(
+                Instant.parse("2026-12-25T00:00:00Z"),
+                TimeStatus.DATE_ONLY,
+                TimePrecision.DAY
+            )
+        )
+        cases.forEach { (at, status, precision) ->
+            val time = resolved(at, status, precision)
+            val placed = Positioner.place(
+                (0..2).map { PlacementItem(time, answerNow, it) },
+                StoryOrigin.LATEST,
+                answerNow
+            )
+            val sorts = placed.map { requireNotNull(it.sortAt) }
+            assertTrue(sorts.all { it >= at && it <= answerNow })
+            assertTrue(sorts[0] > sorts[1])
+            assertTrue(sorts[1] > sorts[2])
+            assertEquals(
+                if (precision == TimePrecision.HOUR) Placement.HOUR else Placement.DAY,
+                placed[0].placement
+            )
+        }
+    }
+
+    @Test
+    fun `three pages of one day keep publisher order at millisecond resolution`() {
+        val day = Instant.parse("2026-12-23T18:30:00Z")
+        val time = resolved(day, TimeStatus.DATE_ONLY, TimePrecision.DAY)
+        val bucket = RoughBucket(day, TimePrecision.DAY)
+        val all = mutableListOf<Instant>()
+        var previous = emptyMap<RoughBucket, Instant>()
+        repeat(3) {
+            val placed = Positioner.place(
+                (0..2).map { PlacementItem(time, now, it) },
+                StoryOrigin.LATEST,
+                now,
+                previous
+            )
+            val sorts = placed.map { requireNotNull(it.sortAt) }
+            assertTrue(sorts.all { it == it.truncatedTo(ChronoUnit.MILLIS) })
+            assertTrue(sorts.all { it >= day && it < day.plus(Duration.ofDays(1)) })
+            assertTrue(sorts.all { it <= now })
+            all += sorts
+            previous = mapOf(bucket to sorts.minOrNull()!!)
+        }
+        all.zipWithNext().forEach { (newer, older) ->
+            assertTrue("$newer should be newer than $older", newer > older)
+        }
+        assertEquals(9, all.map { it.toEpochMilli() }.toSet().size)
+    }
+
+    @Test
+    fun `generated feed dates use first seen only for latest near now`() {
+        val recent = generated(now.minusSeconds(600))
+        val recentPlaced = Positioner.placeOne(
+            PlacementItem(recent, now, 0),
+            StoryOrigin.LATEST,
+            now
+        )
+        assertEquals(now, recentPlaced.sortAt)
+        assertEquals(Placement.ESTIMATED, recentPlaced.placement)
+
+        val ahead = generated(now.plusSeconds(30))
+        val aheadPlaced = Positioner.placeOne(
+            PlacementItem(ahead, now, 0),
+            StoryOrigin.LATEST,
+            now
+        )
+        assertEquals(now, aheadPlaced.sortAt)
+        assertEquals(Placement.ESTIMATED, aheadPlaced.placement)
+
+        val slightlyOlder = generated(now.minusSeconds(601))
+        val oldPlaced = Positioner.placeOne(
+            PlacementItem(slightlyOlder, now, 0),
+            StoryOrigin.LATEST,
+            now
+        )
+        assertEquals(slightlyOlder.publishedAt, oldPlaced.sortAt)
+        assertEquals(Placement.EXACT, oldPlaced.placement)
+
+        val history = generated(now.minusSeconds(60))
+        val historyPlaced = Positioner.placeOne(
+            PlacementItem(history, now, 0),
+            StoryOrigin.HISTORY,
+            now
+        )
+        assertEquals(history.publishedAt, historyPlaced.sortAt)
+        assertEquals(Placement.EXACT, historyPlaced.placement)
+    }
+
+    @Test
     fun `undated stories sit between dated neighbours in both origins`() {
         val newer = resolved(Instant.parse("2026-12-25T11:00:00Z"), TimeStatus.EXACT)
         val older = resolved(Instant.parse("2026-12-25T09:00:00Z"), TimeStatus.EXACT)
@@ -204,6 +303,17 @@ class PositionerTest {
         )
         assertTrue(coverage.ranges.isEmpty())
     }
+
+    private fun generated(at: Instant): ResolvedTime = ResolvedTime(
+        publishedAt = at,
+        updatedAt = null,
+        precision = TimePrecision.EXACT,
+        confidence = 1,
+        source = TimeSource.LIST,
+        status = TimeStatus.LOW_CONFIDENCE,
+        raw = "raw",
+        zone = "Asia/Colombo"
+    )
 
     private fun resolved(
         at: Instant,

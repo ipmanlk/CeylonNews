@@ -114,14 +114,19 @@ class DateReader(words: WordTable, english: WordTable) {
         }
         if (yesterdayPatterns.any { it.matches(value) }) {
             return DateCandidate(
-                context.now.minus(1, ChronoUnit.DAYS),
+                startOfDay(context.now.minus(1, ChronoUnit.DAYS), defaultZone),
                 TimePrecision.DAY,
                 false,
                 defaultZone
             )
         }
         if (todayPatterns.any { it.matches(value) }) {
-            return DateCandidate(context.now, TimePrecision.DAY, false, defaultZone)
+            return DateCandidate(
+                startOfDay(context.now, defaultZone),
+                TimePrecision.DAY,
+                false,
+                defaultZone
+            )
         }
         val match = relativePatterns.firstNotNullOfOrNull { it.matchEntire(value) } ?: return null
         val nText = match.groups["n"]?.value ?: return null
@@ -139,13 +144,20 @@ class DateReader(words: WordTable, english: WordTable) {
             RelativeUnit.DAY, RelativeUnit.WEEK, RelativeUnit.MONTH, RelativeUnit.YEAR ->
                 TimePrecision.DAY
         }
-        return DateCandidate(
-            context.now.minusSeconds(seconds),
-            precision,
-            false,
-            defaultZone
-        )
+        val base = context.now.minusSeconds(seconds)
+        val at = when (precision) {
+            TimePrecision.HOUR -> startOfHour(base, defaultZone)
+            TimePrecision.DAY -> startOfDay(base, defaultZone)
+            TimePrecision.EXACT -> base
+        }
+        return DateCandidate(at, precision, false, defaultZone)
     }
+
+    private fun startOfHour(at: Instant, zone: ZoneId): Instant =
+        at.atZone(zone).truncatedTo(ChronoUnit.HOURS).toInstant()
+
+    private fun startOfDay(at: Instant, zone: ZoneId): Instant =
+        at.atZone(zone).toLocalDate().atStartOfDay(zone).toInstant()
 
     private fun phrasePatterns(phrases: List<String>): List<Regex> =
         phrases.filter { it.isNotBlank() }

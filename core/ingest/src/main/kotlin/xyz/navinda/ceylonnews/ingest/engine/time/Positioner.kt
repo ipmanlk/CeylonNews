@@ -16,6 +16,9 @@ enum class Placement {
 /** One story in publisher order, with its chosen date and first-seen time. */
 data class PlacementItem(val time: ResolvedTime, val firstSeen: Instant, val position: Int)
 
+/** The rough hour or day a story belongs to, identified by its start. */
+data class RoughBucket(val at: Instant, val precision: TimePrecision)
+
 /** Where a story sits, or that it is not stored. */
 data class StoryPosition(val sortAt: Instant?, val placement: Placement?) {
     val stored: Boolean get() = sortAt != null && placement != null
@@ -24,29 +27,42 @@ data class StoryPosition(val sortAt: Instant?, val placement: Placement?) {
 /**
  * Works out `sort_at` and `placement`. Exact dates use their instant, a scheduled
  * date sits at now, rough hour and day dates spread through their hour or day in
- * publisher order, and undated stories sit between dated neighbours or follow the
- * latest-list first-seen rule. An undated history story without both neighbours is
- * not stored.
+ * publisher order and never after now, and undated stories sit between dated
+ * neighbours or follow the latest-list first-seen rule. An undated history story
+ * without both neighbours is not stored.
  */
 object Positioner {
+    private val GENERATED_NEAR_NOW = Duration.ofMinutes(10)
+    private val HOUR_MILLIS = Duration.ofHours(1).toMillis()
+    private val DAY_MILLIS = Duration.ofDays(1).toMillis()
+
+    /**
+     * Places [items] in publisher order. [previousLowest] holds the lowest sort time
+     * already given to stories in the same rough bucket on earlier pages, so new
+     * stories spread below them.
+     */
     fun place(
         items: List<PlacementItem>,
         origin: StoryOrigin,
-        now: Instant
+        now: Instant,
+        previousLowest: Map<RoughBucket, Instant> = emptyMap()
     ): List<StoryPosition> {
         val sorts = arrayOfNulls<Instant>(items.size)
         val placements = arrayOfNulls<Placement>(items.size)
-        val roughGroups = LinkedHashMap<Pair<Instant, TimePrecision>, MutableList<Int>>()
+        val roughGroups = LinkedHashMap<RoughBucket, MutableList<Int>>()
         val generated = BooleanArray(items.size)
 
         items.forEachIndexed { index, item ->
             val time = item.time
             if (!time.hasDate) return@forEachIndexed
-            if (isGeneratedFeedDate(time)) {
-                generated[index] = true
-                return@forEachIndexed
-            }
             val at = time.publishedAt ?: return@forEachIndexed
+            if (isGeneratedFeedDate(time)) {
+                val recent = !at.isBefore(now.minus(GENERATED_NEAR_NOW))
+                if (origin == StoryOrigin.LATEST && recent) {
+                    generated[index] = true
+                    return@forEachIndexed
+                }
+            }
             when {
                 time.status == TimeStatus.SCHEDULED -> {
                     sorts[index] = now
@@ -54,29 +70,36 @@ object Positioner {
                 }
 
                 time.precision == TimePrecision.EXACT -> {
-                    sorts[index] = at
+                    sorts[index] = minOf(at, now)
                     placements[index] = Placement.EXACT
                 }
 
                 time.precision == TimePrecision.HOUR || time.precision == TimePrecision.DAY -> {
-                    roughGroups.getOrPut(at to time.precision) { mutableListOf() }.add(index)
+                    val bucket = RoughBucket(at, time.precision)
+                    roughGroups.getOrPut(bucket) { mutableListOf() }.add(index)
                 }
             }
         }
 
-        roughGroups.forEach { (key, indices) ->
-            val at = key.first
-            val durationNanos = when (key.second) {
-                TimePrecision.HOUR -> Duration.ofHours(1).toNanos()
-                TimePrecision.DAY -> Duration.ofDays(1).toNanos()
+        val nowMillis = now.toEpochMilli()
+        roughGroups.forEach { (bucket, indices) ->
+            val startMillis = bucket.at.toEpochMilli()
+            val durationMillis = when (bucket.precision) {
+                TimePrecision.HOUR -> HOUR_MILLIS
+                TimePrecision.DAY -> DAY_MILLIS
                 else -> 0L
             }
+            val endMillis = minOf(startMillis + durationMillis, nowMillis)
+            val prior = previousLowest[bucket]?.toEpochMilli()
+            val highMillis = if (prior != null) minOf(endMillis, prior) else endMillis
+            val spanMillis = (highMillis - startMillis).coerceAtLeast(0L)
             val count = indices.size.toLong()
+            val denominator = 2L * count
             indices.forEachIndexed { order, index ->
-                val part = 2L * count - 2L * order - 1L
-                val offset = durationNanos / (2L * count) * part
-                sorts[index] = at.plusNanos(offset)
-                placements[index] = if (key.second == TimePrecision.HOUR) {
+                val part = denominator - 2L * order - 1L
+                val offset = spanMillis * part / denominator
+                sorts[index] = Instant.ofEpochMilli(startMillis + offset)
+                placements[index] = if (bucket.precision == TimePrecision.HOUR) {
                     Placement.HOUR
                 } else {
                     Placement.DAY
@@ -87,7 +110,8 @@ object Positioner {
         items.forEachIndexed { index, item ->
             if (generated[index]) {
                 val position = item.position.coerceAtLeast(0).toLong()
-                sorts[index] = item.firstSeen.minusSeconds(position)
+                val base = minOf(item.firstSeen, now)
+                sorts[index] = base.minusSeconds(position)
                 placements[index] = Placement.ESTIMATED
             }
         }
@@ -134,7 +158,8 @@ object Positioner {
             } else if (origin == StoryOrigin.LATEST) {
                 indices.forEach { index ->
                     val position = items[index].position.coerceAtLeast(0).toLong()
-                    sorts[index] = items[index].firstSeen.minusSeconds(position)
+                    val base = minOf(items[index].firstSeen, now)
+                    sorts[index] = base.minusSeconds(position)
                     placements[index] = Placement.ESTIMATED
                 }
             }
@@ -145,7 +170,7 @@ object Positioner {
             if (sort == null) {
                 StoryPosition(null, null)
             } else {
-                StoryPosition(sort, placements[index])
+                StoryPosition(minOf(sort, now), placements[index])
             }
         }
     }

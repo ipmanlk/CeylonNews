@@ -7,8 +7,8 @@ import kotlin.math.abs
 
 /**
  * Keeps the difference between each host's response `Date` header and the phone clock.
- * The app clock follows the median difference when it is more than ten minutes; within
- * ten minutes the phone clock is used unchanged.
+ * The app clock follows the median difference over at least three hosts when it is more
+ * than ten minutes; within ten minutes, or with fewer hosts, the phone clock is used.
  */
 data class NetworkClock(val offsetsMillis: Map<String, Long> = emptyMap()) {
     fun observe(host: String, dateHeader: Instant, phoneNow: Instant): NetworkClock {
@@ -19,7 +19,7 @@ data class NetworkClock(val offsetsMillis: Map<String, Long> = emptyMap()) {
 
     val offsetMillis: Long
         get() {
-            if (offsetsMillis.isEmpty()) return 0L
+            if (offsetsMillis.size < MINIMUM_HOSTS) return 0L
             val sorted = offsetsMillis.values.sorted()
             val middle = sorted.size / 2
             val median = if (sorted.size % 2 == 1) {
@@ -39,6 +39,7 @@ data class NetworkClock(val offsetsMillis: Map<String, Long> = emptyMap()) {
         dateHeader ?: now(phoneNow)
 
     companion object {
+        private const val MINIMUM_HOSTS = 3
         private val TEN_MINUTES_MILLIS = Duration.ofMinutes(10).toMillis()
     }
 }

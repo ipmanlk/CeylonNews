@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.engine.time
 
 import java.io.File
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -12,6 +13,8 @@ import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
 import xyz.navinda.ceylonnews.ingest.engine.TimeSource
 import xyz.navinda.ceylonnews.ingest.recipe.DateOrder
 import xyz.navinda.ceylonnews.ingest.recipe.Dates
+import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
+import xyz.navinda.ceylonnews.ingest.timeline.TimedStory
 
 class DateReaderTest {
     private val colombo = ZoneId.of("Asia/Colombo")
@@ -702,7 +705,7 @@ class DateReaderTest {
     fun `relative times in english`() {
         assertParsed(
             "5 hours ago",
-            "2026-12-04T07:00:00Z",
+            "2026-12-04T06:30:00Z",
             TimePrecision.HOUR,
             zone = "Asia/Colombo",
             confidence = 2,
@@ -724,21 +727,21 @@ class DateReaderTest {
         )
         assertParsed(
             "16h ago",
-            "2026-12-03T20:00:00Z",
+            "2026-12-03T19:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = englishReader
         )
         assertParsed(
             "a day ago",
-            "2026-12-03T12:00:00Z",
+            "2026-12-02T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = englishReader
         )
         assertParsed(
             "an hour ago",
-            "2026-12-04T11:00:00Z",
+            "2026-12-04T10:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = englishReader
@@ -752,35 +755,35 @@ class DateReaderTest {
         )
         assertParsed(
             "2 days ago",
-            "2026-12-02T12:00:00Z",
+            "2026-12-01T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = englishReader
         )
         assertParsed(
             "3 weeks ago",
-            "2026-11-13T12:00:00Z",
+            "2026-11-12T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = englishReader
         )
         assertParsed(
             "2 months ago",
-            "2026-10-05T12:00:00Z",
+            "2026-10-04T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = englishReader
         )
         assertParsed(
             "1 year ago",
-            "2025-12-04T12:00:00Z",
+            "2025-12-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = englishReader
         )
         assertParsed(
             "5 hours ago.",
-            "2026-12-04T07:00:00Z",
+            "2026-12-04T06:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = englishReader
@@ -791,7 +794,7 @@ class DateReaderTest {
     fun `relative times in sinhala in both word orders`() {
         assertParsed(
             "5 \u0db4\u0dd0\u0dba \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-12-04T07:00:00Z",
+            "2026-12-04T06:30:00Z",
             TimePrecision.HOUR,
             zone = "Asia/Colombo",
             confidence = 2,
@@ -799,14 +802,14 @@ class DateReaderTest {
         )
         assertParsed(
             "\u0db4\u0dd0\u0dba 5 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-12-04T07:00:00Z",
+            "2026-12-04T06:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0db4\u0dd0\u0dba 2 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-12-04T10:00:00Z",
+            "2026-12-04T09:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = sinhalaReader
@@ -834,35 +837,35 @@ class DateReaderTest {
         )
         assertParsed(
             "\u0daf\u0dd2\u0db1 2 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-12-02T12:00:00Z",
+            "2026-12-01T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0daf\u0dc0\u0dc3\u0dca 2 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-12-02T12:00:00Z",
+            "2026-12-01T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0dc3\u0dad\u0dd2 1 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-11-27T12:00:00Z",
+            "2026-11-26T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0db8\u0dcf\u0dc3 1 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2026-11-04T12:00:00Z",
+            "2026-11-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0dc0\u0dc3\u0dbb 1 \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
-            "2025-12-04T12:00:00Z",
+            "2025-12-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
@@ -873,7 +876,7 @@ class DateReaderTest {
     fun `relative times in tamil with singular and plural forms`() {
         assertParsed(
             "1 \u0ba8\u0bbe\u0bb3\u0bcd \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-12-03T12:00:00Z",
+            "2026-12-02T18:30:00Z",
             TimePrecision.DAY,
             zone = "Asia/Colombo",
             confidence = 2,
@@ -881,35 +884,35 @@ class DateReaderTest {
         )
         assertParsed(
             "1 \u0ba8\u0bbe\u0bb3\u0bcd \u0bae\u0bc1\u0ba9\u0bcd\u0baa\u0bc1",
-            "2026-12-03T12:00:00Z",
+            "2026-12-02T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "\u0b92\u0bb0\u0bc1 \u0ba8\u0bbe\u0bb3\u0bcd \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-12-03T12:00:00Z",
+            "2026-12-02T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "3 \u0ba8\u0bbe\u0b9f\u0bcd\u0b95\u0bb3\u0bc1\u0b95\u0bcd\u0b95\u0bc1 \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-12-01T12:00:00Z",
+            "2026-11-30T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "2 \u0bae\u0ba3\u0bbf \u0ba8\u0bc7\u0bb0\u0ba4\u0bcd\u0ba4\u0bbf\u0bb1\u0bcd\u0b95\u0bc1 \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-12-04T10:00:00Z",
+            "2026-12-04T09:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "\u0bae\u0ba3\u0bbf \u0ba8\u0bc7\u0bb0\u0bae\u0bcd 2 \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-12-04T10:00:00Z",
+            "2026-12-04T09:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = tamilReader
@@ -944,21 +947,21 @@ class DateReaderTest {
         )
         assertParsed(
             "3 \u0bb5\u0bbe\u0bb0\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-11-13T12:00:00Z",
+            "2026-11-12T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "1 \u0bae\u0bbe\u0ba4\u0bae\u0bcd \u0bae\u0bc1\u0ba9\u0bcd",
-            "2026-11-04T12:00:00Z",
+            "2026-11-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "1 \u0b86\u0ba3\u0bcd\u0b9f\u0bc1 \u0bae\u0bc1\u0ba9\u0bcd",
-            "2025-12-04T12:00:00Z",
+            "2025-12-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
@@ -1019,7 +1022,7 @@ class DateReaderTest {
         listOf("today", "yesterday").forEach { raw ->
             assertParsed(
                 raw,
-                if (raw == "today") "2026-12-04T12:00:00Z" else "2026-12-03T12:00:00Z",
+                if (raw == "today") "2026-12-03T18:30:00Z" else "2026-12-02T18:30:00Z",
                 TimePrecision.DAY,
                 confidence = 2,
                 reader = englishReader
@@ -1027,32 +1030,53 @@ class DateReaderTest {
         }
         assertParsed(
             "\u0d85\u0daf",
-            "2026-12-04T12:00:00Z",
+            "2026-12-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0d8a\u0dba\u0dda",
-            "2026-12-03T12:00:00Z",
+            "2026-12-02T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = sinhalaReader
         )
         assertParsed(
             "\u0b87\u0ba9\u0bcd\u0bb1\u0bc1",
-            "2026-12-04T12:00:00Z",
+            "2026-12-03T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
         assertParsed(
             "\u0ba8\u0bc7\u0bb1\u0bcd\u0bb1\u0bc1",
-            "2026-12-03T12:00:00Z",
+            "2026-12-02T18:30:00Z",
             TimePrecision.DAY,
             confidence = 2,
             reader = tamilReader
         )
+    }
+
+    @Test
+    fun `rough relative time coverage edge is never older than the true time`() {
+        val cases = listOf(
+            Triple("5 hours ago", TimePrecision.HOUR, now.minus(Duration.ofHours(5))),
+            Triple("2 days ago", TimePrecision.DAY, now.minus(Duration.ofDays(2))),
+            Triple("today", TimePrecision.DAY, now),
+            Triple("yesterday", TimePrecision.DAY, now.minus(Duration.ofDays(1)))
+        )
+        cases.forEach { (raw, precision, trueAt) ->
+            val parsed = requireNotNull(englishReader.read(raw, context()))
+            assertEquals(precision, parsed.precision)
+            val coverage = ListCoverage("main").recordLatest(
+                startedAt = now,
+                page = listOf(TimedStory(parsed.at, parsed.precision)),
+                slack = Duration.ZERO
+            )
+            val edge = requireNotNull(coverage.top?.oldestAt)
+            assertTrue("$raw edge $edge is older than $trueAt", !edge.isBefore(trueAt))
+        }
     }
 
     @Test
@@ -1195,7 +1219,7 @@ class DateReaderTest {
     fun `english is always used beside the pipeline table`() {
         assertParsed(
             "5 hours ago",
-            "2026-12-04T07:00:00Z",
+            "2026-12-04T06:30:00Z",
             TimePrecision.HOUR,
             confidence = 2,
             reader = tamilReader

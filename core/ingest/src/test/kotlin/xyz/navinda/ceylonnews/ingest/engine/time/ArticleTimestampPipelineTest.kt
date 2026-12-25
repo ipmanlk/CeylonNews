@@ -42,8 +42,8 @@ class ArticleTimestampPipelineTest {
     }
 
     @Test
-    fun `feed batch without page evidence keeps low confidence and feed order`() {
-        val feed = parsed(Instant.parse("2026-12-01T10:00:00Z"), TimeSource.LIST, confidence = 3)
+    fun `feed batch near now keeps low confidence and first seen order`() {
+        val feed = parsed(now.minusSeconds(120), TimeSource.LIST, confidence = 3)
         val resolved = DateResolver.resolveBatch(
             listOf(listOf(feed), listOf(feed), listOf(feed)),
             now
@@ -65,6 +65,49 @@ class ArticleTimestampPipelineTest {
     }
 
     @Test
+    fun `latest bulk feed date days ago sorts by the given date`() {
+        val feedAt = now.minusSeconds(3 * 86_400L)
+        val feed = parsed(feedAt, TimeSource.LIST, confidence = 3)
+        val resolved = DateResolver.resolveBatch(
+            listOf(listOf(feed), listOf(feed), listOf(feed)),
+            now
+        )
+
+        assertTrue(resolved.all { it.status == TimeStatus.LOW_CONFIDENCE })
+        assertTrue(resolved.all { it.confidence == 1 })
+        val placed = Positioner.place(
+            resolved.mapIndexed { position, time ->
+                PlacementItem(time, now, position)
+            },
+            StoryOrigin.LATEST,
+            now
+        )
+        assertTrue(placed.all { it.sortAt == feedAt })
+        assertTrue(placed.all { it.placement == Placement.EXACT })
+    }
+
+    @Test
+    fun `history bulk feed date near now sorts by the given date`() {
+        val feedAt = now.minusSeconds(120)
+        val feed = parsed(feedAt, TimeSource.LIST, confidence = 3)
+        val resolved = DateResolver.resolveBatch(
+            listOf(listOf(feed), listOf(feed), listOf(feed)),
+            now
+        )
+
+        assertTrue(resolved.all { it.status == TimeStatus.LOW_CONFIDENCE })
+        val placed = Positioner.place(
+            resolved.mapIndexed { position, time ->
+                PlacementItem(time, now, position)
+            },
+            StoryOrigin.HISTORY,
+            now
+        )
+        assertTrue(placed.all { it.sortAt == feedAt })
+        assertTrue(placed.all { it.placement == Placement.EXACT })
+    }
+
+    @Test
     fun `listing relative time resolves without page evidence`() {
         val parsed = requireNotNull(
             reader.read(
@@ -74,7 +117,7 @@ class ArticleTimestampPipelineTest {
         )
         val resolved = DateResolver.resolve(listOf(parsed), now)
 
-        assertEquals(Instant.parse("2026-12-04T05:00:00Z"), resolved.publishedAt)
+        assertEquals(Instant.parse("2026-12-04T04:30:00Z"), resolved.publishedAt)
         assertEquals(TimeSource.LIST, resolved.source)
         assertEquals(TimePrecision.HOUR, resolved.precision)
         assertEquals(TimeStatus.EXACT, resolved.status)
@@ -84,7 +127,7 @@ class ArticleTimestampPipelineTest {
             now
         )
         assertEquals(Placement.HOUR, placed.placement)
-        assertEquals(Instant.parse("2026-12-04T05:30:00Z"), placed.sortAt)
+        assertEquals(Instant.parse("2026-12-04T05:00:00Z"), placed.sortAt)
     }
 
     @Test
