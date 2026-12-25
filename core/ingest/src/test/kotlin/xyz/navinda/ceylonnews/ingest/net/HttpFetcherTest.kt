@@ -1242,6 +1242,271 @@ class HttpFetcherTest {
         assertEquals(2, server.requestCount)
     }
 
+    @Test
+    fun `content type sniffing table accepts valid shapes and rejects others`() {
+        val utf8Bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        val wordpressFeed = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<rss version=\"2.0\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\">" +
+            "<channel><title>News</title></channel></rss>"
+        val htmlError = "<!DOCTYPE html><html><head><title>Error</title></head>" +
+            "<body>Not found</body></html>"
+        val xhtml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+            "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">" +
+            "<body>Hello</body></html>"
+        data class Case(
+            val name: String,
+            val expected: ExpectedContent,
+            val contentType: String?,
+            val body: ByteArray,
+            val accepted: Boolean
+        )
+        fun textCase(
+            name: String,
+            expected: ExpectedContent,
+            contentType: String?,
+            body: String,
+            accepted: Boolean
+        ) = Case(name, expected, contentType, body.toByteArray(), accepted)
+        val cases = listOf(
+            textCase("html li fragment", ExpectedContent.HTML, "text/html", "<li>Older</li>", true),
+            textCase(
+                "html a fragment",
+                ExpectedContent.HTML,
+                "text/html",
+                "<a href=\"/2\">More</a>",
+                true
+            ),
+            textCase(
+                "html ul fragment",
+                ExpectedContent.HTML,
+                "text/html",
+                "<ul><li>One</li></ul>",
+                true
+            ),
+            textCase(
+                "html tr fragment",
+                ExpectedContent.HTML,
+                "text/html",
+                "<tr><td>One</td></tr>",
+                true
+            ),
+            textCase("html h2 fragment", ExpectedContent.HTML, "text/html", "<h2>Older</h2>", true),
+            textCase(
+                "html main fragment",
+                ExpectedContent.HTML,
+                "text/html",
+                "<main>Body</main>",
+                true
+            ),
+            textCase(
+                "html img fragment",
+                ExpectedContent.HTML,
+                "text/html",
+                "<img src=\"/a.png\">",
+                true
+            ),
+            textCase(
+                "html style fragment",
+                ExpectedContent.HTML,
+                "text/html",
+                "<style>p{}</style>",
+                true
+            ),
+            textCase("html plain text", ExpectedContent.HTML, "text/html", "No more stories", true),
+            textCase("html empty", ExpectedContent.HTML, "text/html", "", true),
+            textCase("html no header fragment", ExpectedContent.HTML, null, "<li>Older</li>", true),
+            textCase(
+                "xhtml with declaration and doctype",
+                ExpectedContent.HTML,
+                "application/xhtml+xml",
+                xhtml,
+                true
+            ),
+            textCase(
+                "html object with text plain header",
+                ExpectedContent.HTML,
+                "text/plain",
+                "{\"ok\":true}",
+                false
+            ),
+            Case(
+                "html array with no header",
+                ExpectedContent.HTML,
+                null,
+                "[1,2,3]".toByteArray(),
+                false
+            ),
+            textCase(
+                "html object with html header",
+                ExpectedContent.HTML,
+                "text/html",
+                "{\"ok\":true}",
+                true
+            ),
+            textCase(
+                "wordpress feed served as text html",
+                ExpectedContent.HTML,
+                "text/html; charset=UTF-8",
+                wordpressFeed,
+                false
+            ),
+            textCase(
+                "atom feed root for html",
+                ExpectedContent.HTML,
+                "text/html",
+                "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>",
+                false
+            ),
+            textCase(
+                "rdf root for html",
+                ExpectedContent.HTML,
+                "text/html",
+                "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"></rdf:RDF>",
+                false
+            ),
+            textCase(
+                "urlset root for html",
+                ExpectedContent.HTML,
+                "text/html",
+                "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></urlset>",
+                false
+            ),
+            textCase(
+                "sitemapindex root for html",
+                ExpectedContent.HTML,
+                "text/html",
+                "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></sitemapindex>",
+                false
+            ),
+            textCase(
+                "feed after comment for html",
+                ExpectedContent.HTML,
+                "text/html",
+                "<?xml version=\"1.0\"?><!-- feed --><rss version=\"2.0\"></rss>",
+                false
+            ),
+            textCase(
+                "wordpress feed as rss",
+                ExpectedContent.XML,
+                "application/rss+xml",
+                wordpressFeed,
+                true
+            ),
+            Case(
+                "xml with bom comment doctype and urlset",
+                ExpectedContent.XML,
+                "application/xml",
+                utf8Bom + (
+                    "  <?xml version=\"1.0\"?><!-- map -->" +
+                        "<!DOCTYPE urlset [<!ELEMENT urlset ANY>]>" +
+                        "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"></urlset>"
+                    ).toByteArray(),
+                true
+            ),
+            textCase(
+                "xml atom feed",
+                ExpectedContent.XML,
+                "application/atom+xml",
+                "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>",
+                true
+            ),
+            textCase(
+                "xml rdf feed",
+                ExpectedContent.XML,
+                "text/plain",
+                "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"></rdf:RDF>",
+                true
+            ),
+            textCase(
+                "xml sitemapindex",
+                ExpectedContent.XML,
+                "application/xml",
+                "<sitemapindex></sitemapindex>",
+                true
+            ),
+            textCase(
+                "xml any root element",
+                ExpectedContent.XML,
+                "application/xml",
+                "<root></root>",
+                true
+            ),
+            textCase(
+                "xml html root after doctype",
+                ExpectedContent.XML,
+                "application/xml",
+                "<?xml version=\"1.0\"?><!DOCTYPE html><html></html>",
+                false
+            ),
+            textCase(
+                "xml head root",
+                ExpectedContent.XML,
+                "application/xml",
+                "<head></head>",
+                false
+            ),
+            textCase(
+                "xml body root",
+                ExpectedContent.XML,
+                "application/xml",
+                "<body></body>",
+                false
+            ),
+            textCase(
+                "html error page served as rss",
+                ExpectedContent.XML,
+                "application/rss+xml",
+                htmlError,
+                false
+            ),
+            textCase("xml empty", ExpectedContent.XML, "application/xml", "", false),
+            textCase("xml plain text", ExpectedContent.XML, "application/xml", "not xml", false),
+            textCase(
+                "json object",
+                ExpectedContent.JSON,
+                "application/json",
+                "{\"ok\":true}",
+                true
+            ),
+            textCase("json array", ExpectedContent.JSON, null, "[1,2]", true),
+            textCase(
+                "json object html header",
+                ExpectedContent.JSON,
+                "text/html",
+                "{\"ok\":true}",
+                true
+            ),
+            textCase("json null", ExpectedContent.JSON, "application/json", "null", true),
+            textCase("json true", ExpectedContent.JSON, "application/json", "true", true),
+            textCase("json false", ExpectedContent.JSON, "application/json", "false", true),
+            textCase("json number", ExpectedContent.JSON, "application/json", "42", true),
+            textCase("json string", ExpectedContent.JSON, "application/json", "\"ok\"", true),
+            textCase("json null text plain", ExpectedContent.JSON, "text/plain", "null", false),
+            textCase("json true html", ExpectedContent.JSON, "text/html", "true", false),
+            textCase("json false text plain", ExpectedContent.JSON, "text/plain", "false", false),
+            textCase("json number text plain", ExpectedContent.JSON, "text/plain", "42", false),
+            textCase("json string html", ExpectedContent.JSON, "text/html", "\"ok\"", false),
+            textCase("json empty", ExpectedContent.JSON, "application/json", "", false),
+            textCase("json plain text", ExpectedContent.JSON, "application/json", "hello", false)
+        )
+        cases.forEach { case ->
+            assertEquals(
+                "${case.name}: expected ${case.expected}, header ${case.contentType}",
+                case.accepted,
+                contentTypeMatches(case.expected, case.contentType, case.body)
+            )
+        }
+    }
+
+    @Test
+    fun `bot checks see xhtml pages with declaration and doctype`() {
+        val page = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+            "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">" +
+            "<head><title>Just a moment...</title></head><body></body></html>"
+        val checks = BotChecks(title = listOf(RecipePattern("(?i)just a moment")))
+        assertTrue(checks.matches(page))
+    }
+
     private class JsonDispatcher : Dispatcher() {
         override fun dispatch(request: RecordedRequest): MockResponse =
             MockResponse.Builder()
