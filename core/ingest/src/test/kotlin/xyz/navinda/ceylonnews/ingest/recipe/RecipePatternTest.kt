@@ -159,7 +159,15 @@ class RecipePatternTest {
         }
 
         private fun MutableList<RecipePattern>.blocks(clean: Clean) {
-            (clean.leading + clean.trailing + clean.anywhere).forEach { op ->
+            blocks(clean.leading, clean.trailing, clean.anywhere)
+        }
+
+        private fun MutableList<RecipePattern>.blocks(clean: CleanOverride) {
+            blocks(clean.leading, clean.trailing, clean.anywhere)
+        }
+
+        private fun MutableList<RecipePattern>.blocks(vararg lists: List<BlockOp>?) {
+            lists.filterNotNull().flatten().forEach { op ->
                 op.dropIf?.let { add(it) }
                 op.cut?.let { add(it) }
                 op.replace?.forEach { add(it.pattern) }

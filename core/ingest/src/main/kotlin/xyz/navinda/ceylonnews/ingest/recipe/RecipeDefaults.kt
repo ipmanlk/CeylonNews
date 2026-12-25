@@ -51,7 +51,7 @@ object RecipeDefaults {
         ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}")),
         ArticleSource(
             kind = ArticleAs.EXCERPT,
-            quality = Quality(minChars = 1, minCharsSelected = 1, needsSentence = false)
+            quality = QualityOverride(minChars = 1, minCharsSelected = 1, needsSentence = false)
         )
     )
 

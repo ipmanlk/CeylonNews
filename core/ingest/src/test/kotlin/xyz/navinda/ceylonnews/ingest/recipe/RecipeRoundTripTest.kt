@@ -13,10 +13,8 @@ import org.junit.Test
  * Every finished recipe in the resources decodes and encodes without loss. The files
  * are the build's output for each draft publisher, with no page content.
  *
- * The build writes some defaulted fields only where a draft set them, while the reader
- * fills every default the format defines. Encoding is therefore allowed to spell a
- * default out, but it must never drop or change a value the file carries, and a
- * second round trip must produce exactly the same tree.
+ * Entries that override a value stay sparse in the tree, so the encoding must return
+ * exactly the same keys and values it read. A second round trip must settle too.
  */
 class RecipeRoundTripTest {
     @Test
@@ -30,7 +28,7 @@ class RecipeRoundTripTest {
             val recipe = RecipeJson.format.decodeFromJsonElement(Recipe.serializer(), input)
             val output = RecipeJson.format.encodeToJsonElement(Recipe.serializer(), recipe)
 
-            loss(input, output, "")?.let { failures += "$pipeline lost $it" }
+            difference(input, output, "")?.let { failures += "$pipeline: $it" }
 
             val again = RecipeJson.format.encodeToJsonElement(
                 Recipe.serializer(),
@@ -71,27 +69,26 @@ class RecipeRoundTripTest {
         return stream.use { it.readBytes().toString(Charsets.UTF_8) }
     }
 
-    /** The first value the output drops or changes, or null when it carries all of them. */
-    private fun loss(expected: JsonElement, actual: JsonElement, path: String): String? {
-        if (expected is JsonObject) {
-            if (actual !is JsonObject) {
-                return "$path changed kind"
+    /** The first place the two trees differ, or null when they are the same tree. */
+    private fun difference(expected: JsonElement, actual: JsonElement, path: String): String? {
+        if (expected is JsonObject && actual is JsonObject) {
+            val missing = expected.keys - actual.keys
+            val added = actual.keys - expected.keys
+            if (missing.isNotEmpty() || added.isNotEmpty()) {
+                return "$path has missing keys $missing and extra keys $added"
             }
             expected.keys.forEach { key ->
-                val child = actual[key] ?: return "$path.$key is gone"
-                loss(expected.getValue(key), child, "$path.$key")?.let { return it }
+                difference(expected.getValue(key), actual.getValue(key), "$path.$key")
+                    ?.let { return it }
             }
             return null
         }
-        if (expected is JsonArray) {
-            if (actual !is JsonArray) {
-                return "$path changed kind"
-            }
+        if (expected is JsonArray && actual is JsonArray) {
             if (expected.size != actual.size) {
                 return "$path holds ${actual.size} entries, expected ${expected.size}"
             }
             expected.indices.forEach { index ->
-                loss(expected[index], actual[index], "$path[$index]")?.let { return it }
+                difference(expected[index], actual[index], "$path[$index]")?.let { return it }
             }
             return null
         }

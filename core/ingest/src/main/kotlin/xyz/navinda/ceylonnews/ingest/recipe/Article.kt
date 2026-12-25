@@ -41,8 +41,8 @@ data class ArticleSource(
     val title: Value? = null,
     val published: Value? = null,
     val updated: Value? = null,
-    val clean: Clean? = null,
-    val quality: Quality? = null
+    val clean: CleanOverride? = null,
+    val quality: QualityOverride? = null
 )
 
 @Serializable

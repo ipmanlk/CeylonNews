@@ -26,7 +26,7 @@ data class Fetch(
     val headers: HeaderValues? = null,
     val body: FetchBody? = null,
     val prepare: Prepare? = null,
-    val browser: Browser? = null
+    val browser: BrowserOverride? = null
 )
 
 @Serializable
