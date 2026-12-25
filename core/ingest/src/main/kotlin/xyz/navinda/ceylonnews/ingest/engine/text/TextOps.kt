@@ -15,6 +15,7 @@ object TextOps {
     private const val CUT_END = "cut_end"
     private const val CUT_FROM = "cut_from"
     private const val REPLACE = "replace"
+    private val LEADING_FLAGS = Regex("""^(?:\(\?[a-zA-Z]+\))+""")
 
     fun plainText(value: String): String = TextFormat.normalize(
         Jsoup.parseBodyFragment(value).text()
@@ -57,16 +58,23 @@ object TextOps {
         return text.substring(matcher.end())
     }
 
-    /** Removes a match that ends at the very end of the value. */
+    /** Removes a match anchored at the very end of the value. */
     private fun cutEnd(pattern: RecipePattern, text: String): String {
-        val compiled = Patterns.compile(pattern) ?: return text
+        val anchored = anchoredAtEnd(pattern) ?: return text
+        val compiled = Patterns.compile(anchored) ?: return text
         val matcher = compiled.matcher(text)
-        var start = -1
-        while (runCatching { matcher.find() }.getOrDefault(false)) {
-            if (matcher.end() == text.length) start = matcher.start()
-        }
-        if (start < 0) return text
-        return text.substring(0, start)
+        if (!runCatching { matcher.find() }.getOrDefault(false)) return text
+        if (matcher.start() == matcher.end()) return text
+        return text.substring(0, matcher.start())
+    }
+
+    /** Anchors the pattern at the end, leaving any inline flags where they were. */
+    private fun anchoredAtEnd(pattern: RecipePattern): RecipePattern? {
+        val source = pattern.source
+        val flags = LEADING_FLAGS.find(source)?.value.orEmpty()
+        val body = source.substring(flags.length)
+        if (body.isEmpty()) return null
+        return RecipePattern("$flags(?:$body)$")
     }
 
     /** Removes the first match and everything after it. */

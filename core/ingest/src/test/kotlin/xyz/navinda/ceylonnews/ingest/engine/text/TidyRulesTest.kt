@@ -247,6 +247,81 @@ class TidyRulesTest {
         assertEquals(once.text, twice.text)
     }
 
+    @Test
+    fun `a legal line inside the article wrapper does not take the article`() {
+        val html = """
+            <h1>Storm warning</h1>
+            <div class="article">
+              <p>First paragraph of useful reporting with enough detail for readers to follow.</p>
+              <p>The second paragraph ends the story.</p>
+              <p>Example Newspapers &copy; 2026 All Rights Reserved.</p>
+            </div>
+        """.trimIndent()
+        val result = clean(html, Tidy(legalFooter = true), words = TestWords.ENGLISH)
+        assertTrue(result.text.contains("Storm warning"))
+        assertTrue(result.text.contains("First paragraph of useful reporting"))
+        assertTrue(result.text.contains("The second paragraph ends the story."))
+        assertFalse(result.text.contains("All Rights Reserved"))
+    }
+
+    @Test
+    fun `a wrapper holding only the footer is removed`() {
+        val html = """
+            <p>Useful reporting with enough detail for readers.</p>
+            <div class="footer">
+              <p>Contact us on 011 000 0000.</p>
+              <p>Example Newspapers &copy; 2026 All Rights Reserved.</p>
+            </div>
+        """.trimIndent()
+        val result = clean(html, Tidy(legalFooter = true), words = TestWords.ENGLISH)
+        assertEquals("Useful reporting with enough detail for readers.", result.text)
+        assertFalse(result.html.contains("011 000 0000"))
+    }
+
+    @Test
+    fun `a bare number is not a date line`() {
+        val trailing = clean(
+            "<p>Useful reporting with enough detail for readers.</p><p>25</p>",
+            Tidy(dateLines = true)
+        )
+        assertEquals("Useful reporting with enough detail for readers. 25", trailing.text)
+        val leading = clean(
+            "<p>1,500</p><p>Useful reporting with enough detail for readers.</p>",
+            Tidy(dateLines = true)
+        )
+        assertTrue(leading.text.contains("1,500"))
+        val year = clean(
+            "<p>2026</p><p>Useful reporting with enough detail for readers.</p>",
+            Tidy(dateLines = true)
+        )
+        assertTrue(year.text.contains("2026"))
+    }
+
+    @Test
+    fun `a full date, a clock and a number with a unit are still date lines`() {
+        val date = clean(
+            "<p>Useful reporting with enough detail for readers.</p><p>25/12/2026</p>",
+            Tidy(dateLines = true)
+        )
+        assertEquals("Useful reporting with enough detail for readers.", date.text)
+        val clock = clean(
+            "<p>Useful reporting with enough detail for readers.</p><p>4:15pm</p>",
+            Tidy(dateLines = true)
+        )
+        assertEquals("Useful reporting with enough detail for readers.", clock.text)
+        val relative = clean(
+            "<p>3 hours ago</p><p>Storm warning remains in force.</p>",
+            Tidy(dateLines = true)
+        )
+        assertEquals("Storm warning remains in force.", relative.text)
+        val sinhala = clean(
+            "<p>Storm warning remains in force.</p><p>පැය 3 කට පෙර</p>",
+            Tidy(dateLines = true),
+            words = TestWords.combined(TestWords.SINHALA)
+        )
+        assertEquals("Storm warning remains in force.", sinhala.text)
+    }
+
     private fun clean(
         html: String,
         tidy: Tidy,

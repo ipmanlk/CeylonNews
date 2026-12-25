@@ -5,12 +5,14 @@ import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
 /**
  * The words a date line may hold, read from the language table: month and weekday
  * names, AM and PM markers, unit names, "today" style words, date labels and the
- * fixed parts of relative phrases. A token that is only digits, a clock or a
- * numeric date counts as a date token without a word list entry.
+ * fixed parts of relative phrases. A full numeric date, a clock, a month, a
+ * "today" word, or a number next to a unit is evidence of a date; a bare number
+ * is not.
  */
 internal class DateVocabulary(words: WordTable) {
     private val dateWords = mutableSetOf<String>()
     private val evidenceWords = mutableSetOf<String>()
+    private val unitWords = mutableSetOf<String>()
     private val amPmWords = mutableSetOf<String>()
     private val glue = setOf("on", "at")
 
@@ -25,7 +27,10 @@ internal class DateVocabulary(words: WordTable) {
         add(words.today, evidence = true)
         add(words.yesterday, evidence = true)
         add(words.dateLabels, evidence = false)
-        words.units.values.forEach { add(it, evidence = false) }
+        words.units.values.forEach { unit ->
+            add(unit, evidence = false)
+            unitWords += normalizedAll(unit)
+        }
         words.relative.forEach { template ->
             val literal = PLACEHOLDER.replace(template, " ")
             add(listOf(literal), evidence = false)
@@ -37,12 +42,12 @@ internal class DateVocabulary(words: WordTable) {
         val tokens = tokens(text)
         if (tokens.isEmpty()) return false
         var evidence = false
-        for (token in tokens) {
-            val kind = classify(token.value)
-            when (kind) {
+        for (index in tokens.indices) {
+            val token = tokens[index]
+            when (classify(token.value)) {
                 TokenKind.PUNCTUATION -> Unit
-                TokenKind.DATE -> if (isEvidence(token.value)) evidence = true
                 TokenKind.OTHER -> return false
+                TokenKind.DATE -> if (isEvidence(token.value, index, tokens)) evidence = true
             }
         }
         return evidence
@@ -60,9 +65,8 @@ internal class DateVocabulary(words: WordTable) {
         var evidence = false
         while (index < tokens.size && classify(tokens[index].value) != TokenKind.OTHER) {
             val token = tokens[index].value
-            val trimmed = trim(token)
-            if (isClock(trimmed)) clock = true
-            if (isEvidence(token)) evidence = true
+            if (isClock(trim(token))) clock = true
+            if (isEvidence(token, index, tokens)) evidence = true
             index++
         }
         if (index == 0 || index >= tokens.size) return null
@@ -70,11 +74,22 @@ internal class DateVocabulary(words: WordTable) {
         return tokens[index].start
     }
 
-    private fun isEvidence(token: String): Boolean {
-        val trimmed = trim(token)
+    private fun isEvidence(value: String, index: Int, tokens: List<Token>): Boolean {
+        val trimmed = trim(value)
         if (trimmed.isEmpty()) return false
-        if (isNumeric(trimmed)) return true
+        if (isClock(trimmed)) return true
+        if (isFullDate(trimmed)) return true
+        if (isNumeric(trimmed)) return hasUnitNear(index, tokens)
         return trimmed.lowercase() in evidenceWords
+    }
+
+    private fun hasUnitNear(index: Int, tokens: List<Token>): Boolean {
+        var look = index + 1
+        while (look < tokens.size && classify(tokens[look].value) == TokenKind.PUNCTUATION) look++
+        if (look < tokens.size && trim(tokens[look].value).lowercase() in unitWords) return true
+        look = index - 1
+        while (look >= 0 && classify(tokens[look].value) == TokenKind.PUNCTUATION) look--
+        return look >= 0 && trim(tokens[look].value).lowercase() in unitWords
     }
 
     private fun classify(value: String): TokenKind {
@@ -96,6 +111,14 @@ internal class DateVocabulary(words: WordTable) {
             return lower.removeSuffix(marker).all { it.isDigit() || it in CLOCK_MARKS }
         }
         return lower.all { it.isDigit() || it in CLOCK_MARKS }
+    }
+
+    /** A numeric date such as 2026-12-25, 25/12/2026 or 07.12.2026. */
+    private fun isFullDate(value: String): Boolean {
+        val parts = value.split('-', '/', '.')
+        if (parts.size < 2) return false
+        if (parts.any { part -> part.isEmpty() || part.any { !it.isDigit() } }) return false
+        return parts.size >= 3 || parts.any { it.length == 4 }
     }
 
     private fun isNumeric(value: String): Boolean =

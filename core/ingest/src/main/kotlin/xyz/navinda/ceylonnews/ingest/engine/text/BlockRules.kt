@@ -11,8 +11,9 @@ import xyz.navinda.ceylonnews.ingest.recipe.Replacement
 
 /**
  * Runs a step list on one text block. `drop_if` and `drop_words` remove the block;
- * `cut` and `replace` change only the matching text, so links, images and the
- * formatting around it stay in place.
+ * `cut` and `replace` read the block's whole text, so anchors and matches that
+ * cross a link or bold span work, and change only the matching text. Links, images
+ * and the formatting around it stay in place.
  */
 internal object BlockRules {
     private const val MAX_PASSES = 24
@@ -43,10 +44,14 @@ internal object BlockRules {
                 }
             }
             op.cut?.let { pattern ->
-                if (cut(block, pattern)) return true
+                if (change(block, pattern, "")) return true
             }
             op.replace?.let { changes ->
-                if (replace(block, changes)) return true
+                var changed = false
+                for (change in changes) {
+                    if (change(block, change.pattern, change.text)) changed = true
+                }
+                if (changed) return true
             }
         }
         return false
@@ -62,47 +67,113 @@ internal object BlockRules {
         return phrases.any { phrase -> matches(RecipePattern(phrase), text) }
     }
 
-    private fun cut(block: Element, pattern: RecipePattern): Boolean {
-        var changed = false
-        for (node in textNodes(block)) {
-            val text = node.getWholeText()
-            val next = Patterns.replace(pattern, "", text)
-            if (next != text) {
-                changed = true
-                if (next.isBlank()) node.remove() else node.text(next)
-            }
+    /** Replaces every non-empty match of one pattern, from the end of the block back. */
+    private fun change(block: Element, pattern: RecipePattern, replacement: String): Boolean {
+        val compiled = Patterns.compile(pattern) ?: return false
+        val mapped = BlockText.of(block)
+        val matcher = compiled.matcher(mapped.text)
+        val edits = mutableListOf<Edit>()
+        while (runCatching { matcher.find() }.getOrDefault(false)) {
+            val start = matcher.start()
+            val end = matcher.end()
+            if (start == end) continue
+            val value = expand(matcher, replacement)
+            if (value == mapped.text.substring(start, end)) continue
+            edits += Edit(start, end, value)
         }
-        return changed
+        if (edits.isEmpty()) return false
+        for (edit in edits.asReversed()) applyEdit(mapped, edit)
+        return true
     }
 
-    private fun replace(
-        block: Element,
-        changes: List<Replacement>
-    ): Boolean {
-        var changed = false
-        for (node in textNodes(block)) {
-            var text = node.getWholeText()
-            for (change in changes) {
-                text = Patterns.replace(change.pattern, change.text, text)
+    private fun applyEdit(mapped: BlockText, edit: Edit) {
+        val spans = coverageOf(mapped, edit)
+        val first = spans.first()
+        val last = spans.last()
+        if (first.node is TextNode) {
+            val raw = first.node.getWholeText()
+            val prefix = raw.substring(0, first.start.coerceAtMost(raw.length))
+            val text = if (first.node === last.node) {
+                val suffix = raw.substring(last.end.coerceAtMost(raw.length))
+                prefix + edit.replacement + suffix
+            } else {
+                prefix + edit.replacement
             }
-            if (text != node.getWholeText()) {
-                changed = true
-                if (text.isBlank()) node.remove() else node.text(text)
-            }
+            setText(first.node, text)
+        } else if (edit.replacement.isNotEmpty()) {
+            first.node.before(TextNode(edit.replacement))
         }
-        return changed
-    }
-
-    private fun textNodes(element: Element): List<TextNode> {
-        val nodes = mutableListOf<TextNode>()
-        fun walk(node: Node) {
+        for (entry in spans) {
+            val node = entry.node
+            if (node === first.node) continue
             when (node) {
-                is TextNode -> nodes += node
-                is Element -> node.childNodes().forEach(::walk)
-                else -> Unit
+                is TextNode -> {
+                    val raw = node.getWholeText()
+                    val text = if (node === last.node) {
+                        raw.substring(entry.end.coerceAtMost(raw.length))
+                    } else {
+                        ""
+                    }
+                    setText(node, text)
+                }
+
+                is Element -> node.remove()
             }
         }
-        walk(element)
-        return nodes
     }
+
+    private fun coverageOf(block: BlockText, edit: Edit): List<Coverage> {
+        val covered = mutableListOf<Coverage>()
+        for (index in edit.start until edit.end) {
+            val ref = block.refs[index]
+            val existing = covered.lastOrNull()
+            if (existing != null && existing.node === ref.node) {
+                covered[covered.size - 1] = existing.copy(end = maxOf(existing.end, ref.rawEnd))
+            } else {
+                covered += Coverage(ref.node, ref.rawStart, ref.rawEnd)
+            }
+        }
+        return covered
+    }
+
+    private fun setText(node: TextNode, text: String) {
+        if (text.isBlank()) node.remove() else node.text(text)
+    }
+
+    /** Expands `$1` style groups and backslash escapes in a replacement. */
+    private fun expand(matcher: com.google.re2j.Matcher, replacement: String): String {
+        if (replacement.indexOf('\\') < 0 && replacement.indexOf('$') < 0) return replacement
+        val out = StringBuilder()
+        var index = 0
+        while (index < replacement.length) {
+            val character = replacement[index]
+            if (character == '\\' && index + 1 < replacement.length) {
+                out.append(replacement[index + 1])
+                index += 2
+                continue
+            }
+            if (character == '$' && index + 1 < replacement.length) {
+                var look = index + 1
+                var group = 0
+                var digits = 0
+                while (look < replacement.length && replacement[look].isDigit() && digits < 9) {
+                    group = group * 10 + (replacement[look] - '0')
+                    look++
+                    digits++
+                }
+                if (digits > 0 && group <= matcher.groupCount()) {
+                    out.append(matcher.group(group).orEmpty())
+                    index = look
+                    continue
+                }
+            }
+            out.append(character)
+            index++
+        }
+        return out.toString()
+    }
+
+    private data class Edit(val start: Int, val end: Int, val replacement: String)
+
+    private data class Coverage(val node: Node, val start: Int, val end: Int)
 }

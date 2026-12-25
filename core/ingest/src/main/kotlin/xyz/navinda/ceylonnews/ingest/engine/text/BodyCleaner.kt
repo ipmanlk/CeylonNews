@@ -30,6 +30,7 @@ object BodyCleaner {
 
         removeSelectors(root, clean.remove)
         RemoveWords.apply(root, clean.removeWords, skips)
+        TextBlocks.wrapLoose(root)
         if (clean.leading.isNotEmpty()) applyFromTop(root, clean.leading, words)
         if (clean.trailing.isNotEmpty()) applyFromBottom(root, clean.trailing, words)
         if (clean.anywhere.isNotEmpty()) applyEverywhere(root, clean.anywhere, words)

@@ -105,6 +105,19 @@ class TextOpsTest {
     }
 
     @Test
+    fun `cut_end anchors at the end and ignores an empty match`() {
+        val ops = listOf(TextOp(cutEnd = RecipePattern("""(?:\s*\|\s*Example Times)?$""")))
+        assertEquals("Headline", TextOps.apply(ops, "Headline | Example Times").text)
+        val flagged = listOf(TextOp(cutEnd = RecipePattern("""(?i)(?:\s*\|\s*EXAMPLE TIMES)?$""")))
+        assertEquals("Headline", TextOps.apply(flagged, "Headline | Example Times").text)
+        assertEquals("Headline - Other Paper", TextOps.apply(flagged, "Headline - Other Paper").text)
+        assertEquals(
+            "Headline",
+            TextOps.apply(listOf(TextOp(cutEnd = RecipePattern("""$"""))), "Headline").text
+        )
+    }
+
+    @Test
     fun `a broken pattern leaves the value unchanged`() {
         val result = TextOps.apply(listOf(TextOp(cut = RecipePattern("("))), "Storm warning")
         assertEquals("Storm warning", result.text)

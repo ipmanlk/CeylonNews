@@ -18,6 +18,7 @@ internal object TidyRules {
     private const val MAX_SHORT_LABEL = 80
     private const val MAX_PROMO = 240
     private const val MAX_LINK_BLOCK = 300
+    private const val MAX_FOOTER = 400
     private const val TAGS = "tags"
     private const val LEGAL = "legal"
     private const val META_SEPARATORS = " |\u2022\u00b7-\u2013\u2014:,;"
@@ -38,7 +39,7 @@ internal object TidyRules {
                 var changed = false
                 if (tidy.trailingLinks && trailingLinksOnce(root, words)) changed = true
                 if (tidy.dateLines && DateLines.trailingOnce(root, vocabulary)) changed = true
-                if (tidy.legalFooter && legalFooterOnce(root, words)) changed = true
+                if (tidy.legalFooter && legalFooterOnce(root, words, root)) changed = true
                 if (!changed) break
             }
         }
@@ -145,32 +146,51 @@ internal object TidyRules {
     }
 
     /**
-     * Removes copyright lines and the footer wrapper that holds them. Article prose
-     * that merely mentions copyright stays because the phrase needs the full form.
+     * Removes copyright lines and the footer wrapper that holds them. Only a real
+     * text block is removed; a wrapper is entered instead, so a whole article with
+     * a legal notice on its last line keeps the article. Article prose that merely
+     * mentions copyright stays because the phrase needs the full form.
      */
-    private fun legalFooterOnce(container: Element, words: WordTable): Boolean {
+    private fun legalFooterOnce(container: Element, words: WordTable, root: Element): Boolean {
         var removed = false
         while (true) {
             val last = container.children().lastOrNull() ?: break
             if (last.normalName() in TextBlocks.MEDIA_TAGS) break
             val text = TextFormat.normalize(last.text())
-            if (text.isBlank() && last.selectFirst(TextBlocks.MEDIA_SELECTOR) == null) {
+            if (text.isBlank()) {
+                if (last.selectFirst(TextBlocks.MEDIA_SELECTOR) != null) break
                 last.remove()
                 removed = true
                 continue
             }
-            if (phraseMatches(words, LEGAL, text) && last.text().length < container.text().length) {
+            if (isLegalBlock(last, text, words) && last.text().length < container.text().length) {
                 last.remove()
                 removed = true
+                continue
+            }
+            if (TextBlocks.holdsBlocks(last) && legalFooterOnce(last, words, root)) {
+                removed = true
+                if (isFooterWrapper(last, root)) last.remove()
                 continue
             }
             break
         }
-        val inner = container.children().lastOrNull()
-        if (inner != null && inner.normalName() !in TextBlocks.MEDIA_TAGS) {
-            if (legalFooterOnce(inner, words)) removed = true
-        }
         return removed
+    }
+
+    private fun isLegalBlock(element: Element, text: String, words: WordTable): Boolean {
+        if (TextBlocks.holdsBlocks(element)) return false
+        if (element.selectFirst(TextBlocks.MEDIA_SELECTOR) != null) return false
+        return phraseMatches(words, LEGAL, text)
+    }
+
+    /** A wrapper left holding only footer-sized material after its legal line went. */
+    private fun isFooterWrapper(element: Element, root: Element): Boolean {
+        if (element.selectFirst(TextBlocks.MEDIA_SELECTOR) != null) return false
+        val text = TextFormat.normalize(element.text())
+        if (text.isEmpty()) return true
+        if (text.length > MAX_FOOTER) return false
+        return text.length * 2 <= TextFormat.normalize(root.text()).length
     }
 
     private fun phraseMatches(words: WordTable, name: String, text: String): Boolean =
