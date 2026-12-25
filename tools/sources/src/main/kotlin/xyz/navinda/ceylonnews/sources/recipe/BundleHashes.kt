@@ -12,16 +12,8 @@ import xyz.navinda.ceylonnews.ingest.recipe.RecipeHashes
  * output and the word table content it reads; traffic and other settings are left out.
  */
 internal object BundleHashes {
-    private val LEFT_OUT = setOf(
-        "every_minutes",
-        "limit",
-        "joins_home",
-        "max_age_days",
-        "recheck_days",
-        "via",
-        "browser",
-        "headers"
-    )
+    private val HISTORY_SETTINGS = setOf("joins_home", "max_age_days", "recheck_days")
+    private val FETCH_SETTINGS = setOf("via", "headers", "browser")
 
     fun of(recipe: JsonObject, table: JsonObject, outputVersion: Int): RecipeHashes {
         val site = outputOnly(recipe.getValue("site"), "site")
@@ -101,19 +93,26 @@ internal object BundleHashes {
 
     private fun outputOnly(element: JsonElement, path: String): JsonElement = when (element) {
         is JsonObject -> JsonObject(
-            element.entries.filterNot { (name, _) ->
-                name in LEFT_OUT ||
-                    (name == "max" && path.endsWith("fill[]")) ||
-                    (name == "robots" && path == "site") ||
-                    (name == "referer" && path == "article.image")
-            }.associate { (name, value) ->
-                name to outputOnly(value, childPath(path, name))
-            }
+            element.entries.filterNot { (name, _) -> leftOut(path, name) }
+                .associate { (name, value) ->
+                    name to outputOnly(value, childPath(path, name))
+                }
         )
 
         is JsonArray -> JsonArray(element.map { value -> outputOnly(value, "$path[]") })
 
         else -> element
+    }
+
+    /** Drops only the recipe's own settings that format 17 leaves out, never a key an author named. */
+    private fun leftOut(path: String, name: String): Boolean = when {
+        path == "site" -> name == "robots" || name == "headers"
+        path == "article.image" -> name == "referer"
+        path == "latest" -> name == "every_minutes" || name == "limit"
+        path == "history" -> name in HISTORY_SETTINGS
+        path.endsWith("fetch") -> name in FETCH_SETTINGS
+        path.endsWith("fill[]") -> name == "max"
+        else -> false
     }
 
     private fun childPath(path: String, name: String): String =

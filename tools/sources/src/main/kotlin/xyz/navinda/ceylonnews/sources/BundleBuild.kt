@@ -46,7 +46,8 @@ internal class BundleBuild(private val sourcesDirectory: File) {
                     )
                 }
             }
-            val lowest = levels.minOrNull() ?: OutputVersion.CURRENT
+            check(levels.isNotEmpty()) { "pipeline ${ref.id}: no recipe revisions" }
+            val lowest = levels.min()
             for ((appVersion, appLevel) in engineLevels) {
                 if (appLevel < lowest) {
                     warnings += "warning: ${ref.id} needs engine level $lowest; " +
@@ -169,7 +170,6 @@ internal class BundleBuild(private val sourcesDirectory: File) {
 
     private companion object {
         val json = Json {
-            prettyPrint = true
             explicitNulls = false
             encodeDefaults = true
         }

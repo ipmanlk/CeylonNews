@@ -8,6 +8,7 @@ import java.util.Base64
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.encodeToJsonElement
@@ -38,6 +39,7 @@ class BundleBuildTest {
         val first = build(directory)
         val second = build(directory)
         assertEquals(first.text, second.text)
+        assertTrue(first.text.trim().lines().size == 1)
         assertEquals(56, first.bundle.pipelines.size)
         assertEquals(3, first.bundle.tables.size)
         assertTrue(
@@ -106,6 +108,28 @@ class BundleBuildTest {
             assertEquals(before.history, after.history)
             assertNotEquals(before.article, after.article)
         }
+    }
+
+    @Test
+    fun `a request body key named limit still changes the history hash`() {
+        val built = build(copySources()).bundle
+        val pipeline = built.pipelines.first { it.id == "aruna/si" }
+        val table = built.tables.getValue(pipeline.recipes.first().recipe.words)
+        val recipe = RecipeJson.format.encodeToJsonElement(
+            Recipe.serializer(),
+            pipeline.recipes.first().recipe
+        ) as JsonObject
+        val baseline = BundleHashes.of(recipe, table, 1)
+        val changed = mutate(
+            recipe,
+            listOf("history", "fetch", "body", "json", "structuredQuery", "limit"),
+            JsonPrimitive(13)
+        ) as JsonObject
+        val after = BundleHashes.of(changed, table, 1)
+        assertEquals(baseline.card, after.card)
+        assertEquals(baseline.article, after.article)
+        assertNotEquals(baseline.history, after.history)
+        assertNotEquals(baseline.latest, after.latest)
     }
 
     @Test
@@ -220,6 +244,24 @@ class BundleBuildTest {
     private fun editJson(file: File, edit: (JsonObject) -> JsonObject) {
         val value = Json.parseToJsonElement(file.readText(Charsets.UTF_8)) as JsonObject
         file.writeText(json.encodeToString(JsonObject.serializer(), edit(value)) + "\n")
+    }
+
+    private fun mutate(element: JsonElement, path: List<String>, value: JsonElement): JsonElement {
+        if (path.isEmpty()) return value
+        val head = path.first()
+        return when (element) {
+            is JsonObject -> JsonObject(
+                element + (head to mutate(element.getValue(head), path.drop(1), value))
+            )
+
+            is JsonArray -> JsonArray(
+                element.mapIndexed { index, item ->
+                    if (index == head.toInt()) mutate(item, path.drop(1), value) else item
+                }
+            )
+
+            else -> throw IllegalArgumentException("not a container at $head")
+        }
     }
 
     private fun copySources(): File {
