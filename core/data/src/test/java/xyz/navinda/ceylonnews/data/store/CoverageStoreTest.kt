@@ -9,6 +9,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -140,6 +142,102 @@ class CoverageStoreTest {
         assertTrue(outcome.isFailure)
         assertEquals(0, database.articleDao().count())
         assertEquals(0, database.coverageDao().rangeCount("pipe/en", "main"))
+    }
+
+    @Test
+    fun `neighbours narrower than a millisecond stay readable`() = runTest {
+        val base = Instant.ofEpochMilli(1_700_000_000_000L)
+        val listId = "main"
+        val ranges = listOf(
+            CoverageRange(listId, base.plusNanos(150_000), base.plusNanos(100_000)),
+            CoverageRange(listId, base, base.minusNanos(400_000))
+        )
+        store.saveList("pipe/en", listId, ranges, base.toEpochMilli())
+
+        val loaded = store.loadList("pipe/en", listId)
+        assertEquals(1, loaded.ranges.size)
+        val only = loaded.ranges.single()
+        assertEquals(only.newestAt, only.oldestAt)
+        assertTrue(only.newestAt <= base.plusNanos(150_000))
+    }
+
+    @Test
+    fun `an overlapping pair is stored apart`() = runTest {
+        val base = Instant.ofEpochMilli(1_700_000_000_000L)
+        val listId = "main"
+        val ranges = listOf(
+            CoverageRange(listId, base, base.minusMillis(1000)),
+            CoverageRange(listId, base.minusMillis(500), base.minusMillis(2000))
+        )
+        store.saveList("pipe/en", listId, ranges, base.toEpochMilli())
+
+        val loaded = store.loadList("pipe/en", listId)
+        assertEquals(2, loaded.ranges.size)
+        assertTrue(loaded.ranges[0].oldestAt > loaded.ranges[1].newestAt)
+        assertEquals(base.minusMillis(499), loaded.ranges[0].oldestAt)
+        assertEquals(base.minusMillis(2000), loaded.ranges[1].oldestAt)
+    }
+
+    @Test
+    fun `a saved place that cannot be read is dropped`() = runTest {
+        val base = Instant.ofEpochMilli(1_700_000_000_000L)
+        database.coverageDao().insert(
+            CoverageEntity(
+                pipelineId = "pipe/en",
+                listId = "main",
+                newestAt = base.toEpochMilli(),
+                oldestAt = base.minusMillis(1000).toEpochMilli(),
+                cursor = "{not a cursor",
+                updatedAt = base.toEpochMilli()
+            )
+        )
+
+        val loaded = store.loadList("pipe/en", "main")
+        assertEquals(1, loaded.ranges.size)
+        assertNull(loaded.ranges.single().cursor)
+    }
+
+    @Test
+    fun `an end mark that cannot be read means the list did not end`() = runTest {
+        val base = Instant.ofEpochMilli(1_700_000_000_000L)
+        database.coverageDao().insert(
+            CoverageEntity(
+                pipelineId = "pipe/en",
+                listId = "main",
+                newestAt = base.toEpochMilli(),
+                oldestAt = base.minusMillis(1000).toEpochMilli(),
+                ended = "{not an end",
+                updatedAt = base.toEpochMilli()
+            )
+        )
+
+        val loaded = store.loadList("pipe/en", "main")
+        assertFalse(loaded.ranges.single().ended)
+        assertNull(loaded.ranges.single().end)
+    }
+
+    @Test
+    fun `overlapping stored rows read as a list with no ranges`() = runTest {
+        val base = Instant.ofEpochMilli(1_700_000_000_000L)
+        listOf(
+            base to base.minusMillis(1000),
+            base.minusMillis(500) to base.minusMillis(2000)
+        ).forEach { (newest, oldest) ->
+            database.coverageDao().insert(
+                CoverageEntity(
+                    pipelineId = "pipe/en",
+                    listId = "main",
+                    newestAt = newest.toEpochMilli(),
+                    oldestAt = oldest.toEpochMilli(),
+                    updatedAt = base.toEpochMilli()
+                )
+            )
+        }
+
+        assertEquals(ListCoverage("main", emptyList()), store.loadList("pipe/en", "main"))
+        val loaded = store.load("pipe/en")
+        assertEquals(listOf("main"), loaded.map { it.listId })
+        assertTrue(loaded.single().ranges.isEmpty())
     }
 
     @Test

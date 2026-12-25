@@ -48,9 +48,9 @@ interface CoverageDao {
     @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId")
     suspend fun deletePipeline(pipelineId: String): Int
 
-    /** Removes ranges that reach no older than [edge], which cleanup can no longer claim. */
+    /** Removes ranges that sit entirely below [edge], which cleanup can no longer vouch for. */
     @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId AND newest_at <= :edge")
-    suspend fun deleteNothingBelow(pipelineId: String, edge: Long): Int
+    suspend fun deleteBelow(pipelineId: String, edge: Long): Int
 
     /** A range that lost its oldest stories can no longer claim the publisher has ended. */
     @Query("UPDATE coverage SET ended = NULL WHERE pipeline_id = :pipelineId")
@@ -64,14 +64,24 @@ class CoverageStore(private val database: NewsDatabase) {
     suspend fun load(pipelineId: String): List<ListCoverage> =
         coverage.rowsForPipeline(pipelineId)
             .groupBy { it.listId }
-            .map { (listId, rows) -> ListCoverage(listId, rows.map { it.toCoverageRange() }) }
+            .map { (listId, rows) -> coverageOf(listId, rows) }
 
     suspend fun loadList(pipelineId: String, listId: String): ListCoverage =
-        ListCoverage(listId, coverage.rowsForList(pipelineId, listId).map { it.toCoverageRange() })
+        coverageOf(listId, coverage.rowsForList(pipelineId, listId))
 
     /**
-     * Replaces the stored ranges of one list in one transaction. Saved places and end
-     * evidence travel in the row text, so a later read gets the same value back.
+     * Reads the rows into coverage. Rows that no longer form valid coverage come back as
+     * a list with no ranges, so the list is simply joined again instead of failing every
+     * load.
+     */
+    private fun coverageOf(listId: String, rows: List<CoverageEntity>): ListCoverage =
+        runCatching { ListCoverage(listId, rows.map { it.toCoverageRange() }) }
+            .getOrElse { ListCoverage(listId, emptyList()) }
+
+    /**
+     * Replaces the stored ranges of one list in one transaction. Ranges are rounded to
+     * the stored milliseconds first, and saved places and end evidence travel in the row
+     * text, so a later read gets the same value back.
      */
     suspend fun saveList(
         pipelineId: String,
@@ -80,9 +90,10 @@ class CoverageStore(private val database: NewsDatabase) {
         updatedAt: Long
     ) {
         require(ranges.all { it.listId == listId }) { "Ranges must belong to the saved list" }
+        val stored = ranges.toStoredRanges()
         database.withWriteTransaction {
             coverage.deleteList(pipelineId, listId)
-            ranges.forEach { coverage.insert(it.toCoverageEntity(pipelineId, updatedAt)) }
+            stored.forEach { coverage.insert(it.toCoverageEntity(pipelineId, updatedAt)) }
         }
     }
 }

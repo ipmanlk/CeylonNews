@@ -42,13 +42,13 @@ class StoreDatabaseTest {
             first,
             keys = listOf("https://publisher.example/story-1", "publisher-id-1"),
             searchText = "first body"
-        )
+        ).rowId
         val second = first.copy(title = "Second title", sortAt = 2000L, excerpt = "New excerpt")
         val updatedRowId = writer.saveStory(
             second,
             keys = listOf("https://publisher.example/story-1"),
             searchText = "second body"
-        )
+        ).rowId
 
         assertEquals(rowId, updatedRowId)
         assertEquals(rowId, database.articleDao().rowIdById("story-1"))
@@ -62,12 +62,25 @@ class StoreDatabaseTest {
     }
 
     @Test
+    fun `a key another story owns comes back instead of being stored`() = runTest {
+        val owner = writer.saveStory(testArticle("owner-1"), keys = listOf("shared-key"))
+        val reachable = writer.saveStory(
+            testArticle("other-2"),
+            keys = listOf("shared-key", "fresh-key")
+        )
+
+        assertEquals(listOf(KeyConflict("shared-key", owner.rowId)), reachable.conflicts)
+        assertEquals(owner.rowId, database.articleDao().rowIdForKey("shared-key"))
+        assertEquals(reachable.rowId, database.articleDao().rowIdForKey("fresh-key"))
+    }
+
+    @Test
     fun `deleting a story removes its keys body and search row`() = runTest {
         val rowId = writer.saveStory(
             testArticle("story-2", title = "Delete me", excerpt = "Gone tomorrow"),
             keys = listOf("https://publisher.example/story-2", "publisher-id-2"),
             searchText = "body text about the harbour"
-        )
+        ).rowId
         database.articleContentDao().saveBody(
             ArticleBodyEntity(articleRow = rowId, text = "body text about the harbour")
         )
@@ -167,7 +180,10 @@ class StoreDatabaseTest {
 
     @Test
     fun `saved and read stories survive cleanup candidates`() = runTest {
-        val saved = writer.saveStory(testArticle("saved-1", sortAt = 1000L), listOf("saved-key"))
+        val saved = writer.saveStory(
+            testArticle("saved-1", sortAt = 1000L),
+            listOf("saved-key")
+        ).rowId
         database.savedArticleDao().save(
             SavedArticleEntity(
                 articleId = "saved-1",
