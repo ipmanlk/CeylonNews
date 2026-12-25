@@ -20,6 +20,7 @@ hiltWork = "1.4.0"
 webkit = "1.18.0"
 jsoup = "1.24.1"
 readability4j = "1.0.8"
+re2j = "1.9"
 rssparser = "6.2.0"
 slf4j = "2.0.17"
 kotlinxSerialization = "1.11.0"
@@ -82,6 +83,7 @@ okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhtt
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver3-junit4", version.ref = "okhttp" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 readability4j = { group = "net.dankito.readability4j", name = "readability4j", version.ref = "readability4j" }
+re2j = { group = "com.google.re2j", name = "re2j", version.ref = "re2j" }
 rssparser-jvm = { group = "com.prof18.rssparser", name = "rssparser-jvm", version.ref = "rssparser" }
 slf4j-nop = { group = "org.slf4j", name = "slf4j-nop", version.ref = "slf4j" }
 json-schema-validator = { group = "com.networknt", name = "json-schema-validator", version.ref = "jsonSchemaValidator" }

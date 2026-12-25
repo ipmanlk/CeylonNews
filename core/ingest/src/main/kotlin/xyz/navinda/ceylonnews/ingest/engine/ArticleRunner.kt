@@ -1,0 +1,55 @@
+package xyz.navinda.ceylonnews.ingest.engine
+
+import java.time.Instant
+import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
+import xyz.navinda.ceylonnews.ingest.recipe.Recipe
+
+/** Fetches one article and turns it into a result. */
+interface ArticleRunner {
+    suspend fun fetch(recipe: Recipe, ref: ArticleRef, lane: Lane): RawArticle
+
+    /** Pure and network-free, so a new article, a stored one and a test share it. */
+    fun process(recipe: Recipe, raw: RawArticle): ArticleResult
+}
+
+/** Which story to fetch: its address, and the publisher's own id when a recipe needs it. */
+data class ArticleRef(val url: String, val ref: String? = null)
+
+/**
+ * One fetched article before processing: the reduced page or JSON answer, plus the
+ * values the list already gave so `inline` and `excerpt` entries and fallbacks work.
+ */
+data class RawArticle(
+    val url: String,
+    val finalUrl: String? = null,
+    val ref: String? = null,
+    val status: Int = 200,
+    val contentType: String? = null,
+    val fetchedAt: Instant? = null,
+    val content: String? = null,
+    val title: String? = null,
+    val time: ParsedTime? = null,
+    val image: ImageRef? = null,
+    val inlineBody: String? = null,
+    val excerpt: String? = null
+)
+
+sealed interface ArticleResult {
+    data class Success(
+        val title: String,
+        val published: ParsedTime? = null,
+        val updated: ParsedTime? = null,
+        val image: ImageRef? = null,
+        val bodyHtml: String? = null,
+        val text: String,
+        val source: ArticleAs
+    ) : ArticleResult
+
+    /** No entry passed: the reader sees the excerpt and a link to the publisher. */
+    data class Failed(
+        val kind: FailureKind,
+        val retryAt: Instant? = null,
+        val detail: String? = null,
+        val tried: List<String> = emptyList()
+    ) : ArticleResult
+}

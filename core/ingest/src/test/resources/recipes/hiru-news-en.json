@@ -1,0 +1,240 @@
+{
+  "site": {
+    "timezone": "Asia/Colombo",
+    "domains": [
+      "hirunews.lk"
+    ],
+    "identity": [
+      "/(\\d{5,})/"
+    ]
+  },
+  "dates": {
+    "formats": [],
+    "zones": {},
+    "order": "dmy"
+  },
+  "card": {
+    "title": [
+      {
+        "cut_end": "\\s*[-|(]\\s*\\d[\\d,]*\\s*(?:views|hits|comments)\\)?"
+      }
+    ],
+    "excerpt": [
+      {
+        "cut_from": "(?i)the post .{1,300}? appeared first on"
+      }
+    ]
+  },
+  "article": {
+    "from": [
+      {
+        "as": "inline"
+      },
+      {
+        "as": "page",
+        "fetch": {
+          "via": [
+            "http"
+          ],
+          "method": "GET",
+          "url": "{url}"
+        }
+      },
+      {
+        "as": "excerpt"
+      }
+    ],
+    "title": [
+      {
+        "meta": "og:title"
+      },
+      {
+        "ld": "headline"
+      },
+      {
+        "css": "h1"
+      }
+    ],
+    "published": [
+      {
+        "ld": "datePublished"
+      },
+      {
+        "meta": "article:published_time"
+      },
+      {
+        "css": "time[itemprop=datePublished]",
+        "attr": "datetime"
+      }
+    ],
+    "updated": [
+      {
+        "ld": "dateModified"
+      },
+      {
+        "meta": "article:modified_time"
+      }
+    ],
+    "image": {
+      "from": [
+        {
+          "meta": "og:image"
+        },
+        {
+          "meta": "twitter:image"
+        },
+        "card",
+        "body"
+      ],
+      "reject": [
+        "(?i)/(?:logo|placeholder|blank|spacer|pixel|1x1)[^/]*\\.\\w+$"
+      ],
+      "min_width": 64,
+      "referer": "article",
+      "lazy_attributes": [
+        "data-src",
+        "data-original",
+        "data-lazy-src"
+      ]
+    },
+    "clean": {
+      "remove": [
+        ".sharedaddy",
+        ".jp-relatedposts",
+        ".addtoany_share_save_container",
+        "ins.adsbygoogle"
+      ],
+      "remove_words": [
+        "advert",
+        "advertisement",
+        "share",
+        "sharing",
+        "newsletter",
+        "subscribe",
+        "related",
+        "comments",
+        "breadcrumb",
+        "outbrain",
+        "taboola"
+      ],
+      "leading": [],
+      "trailing": [
+        {
+          "drop_if": "(?i)^the post .{1,300}? appeared first on"
+        },
+        {
+          "drop_words": "promo"
+        },
+        {
+          "drop_words": "tags"
+        }
+      ],
+      "anywhere": [
+        {
+          "cut": "\\{\\{[^{}]*\\}\\}"
+        },
+        {
+          "drop_words": "read_more"
+        }
+      ],
+      "tidy": {
+        "repeated_title": true,
+        "section_label": true,
+        "trailing_links": true,
+        "date_lines": true,
+        "legal_footer": true
+      }
+    },
+    "quality": {
+      "min_chars": 200,
+      "min_chars_selected": 60,
+      "max_link_share": 0.5,
+      "needs_sentence": true,
+      "image_credit": 50,
+      "embed_credit": 200,
+      "max_phrases": {
+        "list": "related",
+        "max": 1
+      }
+    },
+    "body": [
+      {
+        "css": "div.article-content.col-lg-8",
+        "text": "html"
+      },
+      {
+        "readable": true
+      }
+    ]
+  },
+  "words": "en",
+  "latest": {
+    "same_as": "history",
+    "every_minutes": 60
+  },
+  "history": {
+    "fetch": {
+      "via": [
+        "http"
+      ],
+      "method": "GET",
+      "url": "https://www.hirunews.lk/api/fetch_en_news.php?page={page}&category={{cat}}"
+    },
+    "parse": {
+      "as": "json",
+      "items": "[*]",
+      "ref": {
+        "json": "eng_art_id"
+      },
+      "url": {
+        "json": "seourltitle"
+      },
+      "base": "https://www.hirunews.lk/en/",
+      "title": {
+        "json": "eng_title"
+      },
+      "time": {
+        "json": "eng_added_date"
+      },
+      "image": {
+        "json": "eng_image",
+        "replace": [
+          [
+            "^",
+            "https://cdn.hirunews.lk/Data/News_Images/"
+          ]
+        ]
+      },
+      "body": {
+        "json": "eng_story"
+      }
+    },
+    "lists": [
+      {
+        "id": "general",
+        "vars": {
+          "cat": "General"
+        }
+      }
+    ],
+    "pager": {
+      "first": 1,
+      "by": "page"
+    },
+    "time": "exact",
+    "order_slack_minutes": 240,
+    "joins_home": true,
+    "max_age_days": 365,
+    "recheck_days": 3
+  },
+  "browser": {
+    "quiet_ms": 1500,
+    "max_ms": 20000,
+    "scroll": false,
+    "images": false,
+    "allow_scripts": [],
+    "allow_xhr": [],
+    "dismiss": [],
+    "capture": "dom"
+  }
+}

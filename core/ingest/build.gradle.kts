@@ -30,6 +30,7 @@ dependencies {
     implementation(libs.okio)
     implementation(libs.jsoup)
     implementation(libs.readability4j)
+    implementation(libs.re2j)
     implementation(libs.rssparser.jvm)
     runtimeOnly(libs.slf4j.nop)
 
