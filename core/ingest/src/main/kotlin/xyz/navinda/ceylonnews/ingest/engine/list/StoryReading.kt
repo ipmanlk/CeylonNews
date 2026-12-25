@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ingest.engine.list
 
+import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import xyz.navinda.ceylonnews.ingest.engine.ParsedTime
 import xyz.navinda.ceylonnews.ingest.engine.TimeSource
@@ -59,11 +60,51 @@ internal object StoryReading {
         children(element, tag).firstOrNull()?.text()?.trim()?.takeIf { it.isNotEmpty() }
 
     /**
-     * The raw text of a direct child, such as an escaped body. The XML parser has
-     * already decoded the entities, so the text is the markup the feed wrote.
+     * The raw content of a direct child. Escaped text and CDATA already hold the
+     * markup the feed wrote; an element with child elements gives their markup back.
      */
-    fun childMarkup(element: Element, tag: String): String? =
-        children(element, tag).firstOrNull()?.text()?.trim()?.takeIf { it.isNotEmpty() }
+    fun childMarkup(element: Element, tag: String): String? {
+        val found = children(element, tag).firstOrNull() ?: return null
+        val text = if (found.children().isEmpty()) found.text() else found.html()
+        return text.trim().takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * A copy of the element without nested entries of the given tags. A damaged feed
+     * or sitemap can put the following entry inside this one, and every read must be
+     * limited to this story's own fields.
+     */
+    fun isolated(element: Element, nestedTags: List<String>): Element {
+        if (nestedTags.none { tag -> element.getElementsByTag(tag).any { it !== element } }) {
+            return element
+        }
+        val copy = element.clone()
+        nestedTags.forEach { tag ->
+            copy.getElementsByTag(tag).filter { it !== copy }.forEach(Element::remove)
+        }
+        return copy
+    }
+
+    /** The source of an isolated copy, kept in a document so its XML view is not reparsed. */
+    fun source(element: Element, own: Element, address: String): ExtractionSource {
+        if (own === element) return ExtractionSource.ofXmlElement(element, address)
+        val holder = Document(address)
+        holder.appendChild(own)
+        return ExtractionSource.ofXmlElement(own, address)
+    }
+
+    /**
+     * Whether the element sits inside another entry, as a damaged list leaves it. The
+     * answer is used once per answer, so a healthy list skips the isolation copy.
+     */
+    fun isNested(element: Element, tags: List<String>): Boolean {
+        var parent = element.parent()
+        while (parent != null) {
+            if (tags.any { localName(parent).equals(it, ignoreCase = true) }) return true
+            parent = parent.parent()
+        }
+        return false
+    }
 
     fun children(element: Element, tag: String): List<Element> =
         element.children().filter { it.tagName().equals(tag, ignoreCase = true) }

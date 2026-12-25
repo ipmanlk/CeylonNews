@@ -29,8 +29,9 @@ internal object SitemapListParser {
         val index = name == INDEX
         val entryName = if (index) SITEMAP else URL
         val entries = root.getElementsByTag(entryName)
+        val nested = entries.any { StoryReading.isNested(it, listOf(URL, SITEMAP)) }
         val items = entries.mapNotNull { entry ->
-            runCatching { story(rules, entry, address, dates) }.getOrNull()
+            runCatching { story(rules, entry, address, dates, nested) }.getOrNull()
         }
         return ParsedList(items, sitemapIndex = index)
     }
@@ -39,21 +40,24 @@ internal object SitemapListParser {
         rules: Parse,
         entry: Element,
         address: String,
-        dates: ListDates
+        dates: ListDates,
+        nested: Boolean
     ): RawStory? {
-        val source = ExtractionSource.ofXmlElement(entry, address)
+        val own =
+            if (nested) StoryReading.isolated(entry, listOf(URL, SITEMAP)) else entry
+        val source = StoryReading.source(entry, own, address)
         val url = StoryReading.value(rules.url, source)
-            ?: StoryReading.childText(entry, "loc")
+            ?: StoryReading.childText(own, "loc")
             ?: return null
         return RawStory(
             url = url,
             ref = StoryReading.value(rules.ref, source),
             title = StoryReading.value(rules.title, source)
-                ?: StoryReading.childText(entry, "news:title"),
+                ?: StoryReading.childText(own, "news:title"),
             excerpt = StoryReading.value(rules.excerpt, source),
-            image = StoryReading.value(rules.image, source) ?: imageLoc(entry),
+            image = StoryReading.value(rules.image, source) ?: imageLoc(own),
             body = StoryReading.body(rules.body, source),
-            time = StoryReading.time(rules.time, source, dates) ?: sitemapTime(entry, dates)
+            time = StoryReading.time(rules.time, source, dates) ?: sitemapTime(own, dates)
         )
     }
 

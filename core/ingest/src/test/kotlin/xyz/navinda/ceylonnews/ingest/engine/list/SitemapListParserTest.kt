@@ -7,8 +7,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.TimeSource
+import xyz.navinda.ceylonnews.ingest.recipe.Extractor
 import xyz.navinda.ceylonnews.ingest.recipe.Parse
 import xyz.navinda.ceylonnews.ingest.recipe.ParseAs
+import xyz.navinda.ceylonnews.ingest.recipe.Value
 
 class SitemapListParserTest {
     private val dates = ListTestDates.dates
@@ -67,6 +69,18 @@ class SitemapListParserTest {
     }
 
     @Test
+    fun `a recipe does not read a nested entry's loc`() {
+        val rules = Parse(
+            kind = ParseAs.SITEMAP,
+            url = Value.One(Extractor(xml = "loc"))
+        )
+        val list = ListParser.parse(rules, NESTED, "https://example.test/sitemap.xml", dates)
+
+        assertEquals(1, list.items.size)
+        assertEquals("https://example.test/inner", list.items[0].url)
+    }
+
+    @Test
     fun `empty and unusable answers give no entries`() {
         assertTrue(parse("").items.isEmpty())
         assertTrue(parse("<urlset></urlset>").items.isEmpty())
@@ -75,7 +89,9 @@ class SitemapListParserTest {
 
     @Test
     fun `ten thousand entries are read in under two seconds`() {
-        parse(manyEntries(1_000))
+        val warm = manyEntries(2_000)
+        parse(warm)
+        parse(warm)
         val sitemap = manyEntries(10_000)
 
         var list = ParsedList()
@@ -128,6 +144,14 @@ class SitemapListParserTest {
               <url><loc>https://example.test/one</loc><lastmod>2026-12-04T10:00:00Z</lastmod>
               <url><loc></loc><lastmod>2026-12-04T10:00:00Z</lastmod></url>
               <url><loc>https://example.test/three</loc></url>
+        """.trimIndent()
+
+        val NESTED = """
+            <urlset>
+              <url><lastmod>2026-12-04T10:00:00Z</lastmod>
+                <url><loc>https://example.test/inner</loc></url>
+              </url>
+            </urlset>
         """.trimIndent()
     }
 }

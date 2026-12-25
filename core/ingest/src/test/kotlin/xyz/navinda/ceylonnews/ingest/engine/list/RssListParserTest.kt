@@ -102,6 +102,68 @@ class RssListParserTest {
     }
 
     @Test
+    fun `a recipe does not read a nested entry's fields`() {
+        val rules = Parse(
+            kind = ParseAs.RSS,
+            url = Value.One(Extractor(xml = "custom:url"))
+        )
+        val items = parse(NESTED_FEED, rules).items
+
+        assertEquals(
+            listOf("https://example.test/outer", "https://example.test/nested"),
+            items.map { it.url }
+        )
+    }
+
+    @Test
+    fun `markup keeps escaped text, cdata and xhtml elements`() {
+        val items = parse(MARKUP).items
+
+        assertEquals("<p>Escaped</p>", items[0].excerpt)
+        assertEquals("<p>CData</p>", items[1].excerpt)
+        assertTrue(items[2].body.orEmpty().contains("<p>Para</p>"))
+        assertTrue(
+            items[2].body.orEmpty()
+                .contains("<a href=\"https://example.test/link\">link</a>")
+        )
+    }
+
+    @Test
+    fun `inline images skip a data placeholder and use the next attribute`() {
+        val items = parse(INLINE_DATA).items
+
+        assertEquals("https://cdn.example.test/lazy.jpg", items[0].image)
+    }
+
+    @Test
+    fun `inline images skip a data placeholder and use the next image`() {
+        val items = parse(INLINE_DATA).items
+
+        assertEquals("https://cdn.example.test/after.jpg", items[1].image)
+    }
+
+    @Test
+    fun `media images skip a data placeholder`() {
+        val items = parse(MEDIA_DATA).items
+
+        assertEquals("https://cdn.example.test/media.jpg", items[0].image)
+    }
+
+    @Test
+    fun `enclosures skip a data placeholder`() {
+        val items = parse(ENCLOSURE_DATA).items
+
+        assertEquals("https://cdn.example.test/enclosure.jpg", items[0].image)
+    }
+
+    @Test
+    fun `a guid is an address only when it is a web permalink`() {
+        val items = parse(GUIDS).items
+
+        assertEquals(listOf("https://example.test/guid-story"), items.map { it.url })
+    }
+
+    @Test
     fun `empty and unusable answers give no cards`() {
         assertTrue(parse("").items.isEmpty())
         assertTrue(parse("   ".trimIndent() + "\n").items.isEmpty())
@@ -184,6 +246,62 @@ class RssListParserTest {
                 <title>Built-in title</title>
                 <link>https://example.test/override</link>
               </item>
+            </channel></rss>
+        """.trimIndent()
+
+        val NESTED_FEED = """
+            <rss xmlns:custom="https://example.test/custom"><channel>
+              <item><title>Outer</title><link>https://example.test/outer</link>
+                <item><title>Nested</title><link>https://example.test/inner</link><custom:url>https://example.test/nested</custom:url></item>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+
+        val MARKUP = """
+            <rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+              <item><title>Escaped</title><link>https://example.test/escaped</link><description>&lt;p&gt;Escaped&lt;/p&gt;</description></item>
+              <item><title>CData</title><link>https://example.test/cdata</link><description><![CDATA[<p>CData</p>]]></description></item>
+              <item><title>Xhtml</title><link>https://example.test/xhtml</link>
+                <content:encoded type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Para</p><a href="https://example.test/link">link</a></div></content:encoded>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+
+        val INLINE_DATA = """
+            <rss><channel>
+              <item><title>Attribute</title><link>https://example.test/attribute</link>
+                <description><![CDATA[<p><img src="data:image/gif;base64,R0lGOD" data-src="https://cdn.example.test/lazy.jpg"> text</p>]]></description>
+              </item>
+              <item><title>Next image</title><link>https://example.test/next</link>
+                <description><![CDATA[<p><img src="data:image/gif;base64,R0lGOD"><img src="https://cdn.example.test/after.jpg"></p>]]></description>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+
+        val MEDIA_DATA = """
+            <rss xmlns:media="http://search.yahoo.com/mrss/"><channel>
+              <item><title>Media</title><link>https://example.test/media</link>
+                <media:content url="data:image/png;base64,AAA" medium="image"/>
+                <media:content url="https://cdn.example.test/media.jpg" medium="image"/>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+
+        val ENCLOSURE_DATA = """
+            <rss><channel>
+              <item><title>Enclosure</title><link>https://example.test/enclosure</link>
+                <enclosure url="data:image/png;base64,AAA" type="image/png"/>
+                <enclosure url="https://cdn.example.test/enclosure.jpg" type="image/jpeg"/>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+
+        val GUIDS = """
+            <rss><channel>
+              <item><title>Permalink</title><guid>https://example.test/guid-story</guid></item>
+              <item><title>Not a link</title><guid isPermaLink="false">https://example.test/not-a-link</guid></item>
+              <item><title>Tag guid</title><guid>tag:example.test,2026:story</guid></item>
+              <item><title>Code guid</title><guid>story-1234</guid></item>
             </channel></rss>
         """.trimIndent()
     }

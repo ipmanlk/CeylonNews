@@ -42,8 +42,11 @@ internal object RssListParser {
         val page = ExtractionSource.ofXml(answer, address)
         val document = page.document ?: return ParsedList()
         val entries = document.select(ITEM_SELECTOR)
+        val nested = entries.any {
+            StoryReading.isNested(it, listOf("item", "entry"))
+        }
         val items = entries.mapNotNull { entry ->
-            runCatching { story(rules, entry, address, dates) }.getOrNull()
+            runCatching { story(rules, entry, address, dates, nested) }.getOrNull()
         }
         return ParsedList(items)
     }
@@ -52,10 +55,12 @@ internal object RssListParser {
         rules: Parse,
         entry: Element,
         address: String,
-        dates: ListDates
+        dates: ListDates,
+        nested: Boolean
     ): RawStory? {
-        val source = ExtractionSource.ofXmlElement(entry, address)
-        val own = ownEntry(entry)
+        val own =
+            if (nested) StoryReading.isolated(entry, listOf("item", "entry")) else entry
+        val source = StoryReading.source(entry, own, address)
         val url = StoryReading.value(rules.url, source)
             ?: feedUrl(own)
             ?: return null
@@ -75,23 +80,7 @@ internal object RssListParser {
         )
     }
 
-    /**
-     * A damaged feed can leave the following entry inside this one. Its fields are
-     * read from a copy without those entries, so one story never lends text to another.
-     */
-    private fun ownEntry(entry: Element): Element {
-        if (!hasNestedEntries(entry)) return entry
-        val copy = entry.clone()
-        copy.getElementsByTag("item").filter { it !== copy }.forEach(Element::remove)
-        copy.getElementsByTag("entry").filter { it !== copy }.forEach(Element::remove)
-        return copy
-    }
-
-    private fun hasNestedEntries(entry: Element): Boolean =
-        entry.getElementsByTag("item").any { it !== entry } ||
-            entry.getElementsByTag("entry").any { it !== entry }
-
-    /** An Atom link with `href`, then a plain link, then the guid. */
+    /** An Atom link with `href`, then a plain link, then a permalink guid. */
     private fun feedUrl(entry: Element): String? {
         val links = StoryReading.children(entry, "link").filter { it.hasAttr("href") }
         val alternate = links.firstOrNull {
@@ -100,7 +89,20 @@ internal object RssListParser {
         } ?: links.firstOrNull()
         return alternate?.attr("href")?.trim()?.takeIf { it.isNotEmpty() }
             ?: StoryReading.childText(entry, "link")
-            ?: StoryReading.childText(entry, "guid")
+            ?: guidUrl(entry)
+    }
+
+    /**
+     * A guid is an address only when it is an http(s) value and not marked as no
+     * permalink. Some feeds use it as an opaque identifier, which is not a link.
+     */
+    private fun guidUrl(entry: Element): String? {
+        val guid = StoryReading.children(entry, "guid").firstOrNull() ?: return null
+        if (guid.attr("isPermaLink").equals("false", ignoreCase = true)) return null
+        val value = guid.text().trim()
+        val web = value.startsWith("http://", ignoreCase = true) ||
+            value.startsWith("https://", ignoreCase = true)
+        return value.takeIf { web && it.isNotEmpty() }
     }
 
     private fun feedTime(entry: Element, dates: ListDates): ParsedTime? {
@@ -123,26 +125,24 @@ internal object RssListParser {
 
     private fun mediaUrl(entry: Element, tag: String): String? =
         StoryReading.children(entry, tag)
-            .firstOrNull { element ->
-                tag == "media:thumbnail" ||
-                    element.attr("medium").equals("image", ignoreCase = true) ||
-                    element.attr("type").startsWith("image/", ignoreCase = true)
-            }
-            ?.attr("url")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
+            .filter { isMediaImage(it, tag) }
+            .mapNotNull { webAddress(it.attr("url")) }
+            .firstOrNull()
+
+    private fun isMediaImage(element: Element, tag: String): Boolean =
+        tag == "media:thumbnail" ||
+            element.attr("medium").equals("image", ignoreCase = true) ||
+            element.attr("type").startsWith("image/", ignoreCase = true)
 
     private fun enclosureUrl(entry: Element): String? =
         StoryReading.children(entry, "enclosure")
-            .firstOrNull { element ->
+            .filter { element ->
                 val type = element.attr("type")
-                val url = element.attr("url")
                 type.startsWith("image/", ignoreCase = true) ||
-                    imagePath.matcher(url).find()
+                    imagePath.matcher(element.attr("url")).find()
             }
-            ?.attr("url")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
+            .mapNotNull { webAddress(it.attr("url")) }
+            .firstOrNull()
 
     /** The first image written inside the entry's own text, as a feed often does. */
     private fun inlineImage(entry: Element): String? {
@@ -150,17 +150,24 @@ internal object RssListParser {
             .mapNotNull { StoryReading.childMarkup(entry, it) }
         for (markup in markups) {
             val tag = imageTag.matcher(markup)
-            if (!tag.find()) continue
-            val found = tag.group(0)
-            attributePatterns.forEach { pattern ->
-                val matcher = pattern.matcher(found)
-                if (!matcher.find()) return@forEach
-                val group = matchedGroup(matcher) ?: return@forEach
-                val value = HtmlParser.unescapeEntities(group, true).trim()
-                if (value.isNotEmpty()) return value
+            while (tag.find()) {
+                val image = tag.group(0)
+                for (pattern in attributePatterns) {
+                    val matcher = pattern.matcher(image)
+                    if (!matcher.find()) continue
+                    val value = matchedGroup(matcher) ?: continue
+                    val address = webAddress(HtmlParser.unescapeEntities(value, true))
+                    if (address != null) return address
+                }
             }
         }
         return null
+    }
+
+    /** A usable web address, skipping empty values and inline `data:` placeholders. */
+    private fun webAddress(value: String?): String? {
+        val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return trimmed.takeUnless { it.startsWith("data:", ignoreCase = true) }
     }
 
     private fun matchedGroup(matcher: com.google.re2j.Matcher): String? =
