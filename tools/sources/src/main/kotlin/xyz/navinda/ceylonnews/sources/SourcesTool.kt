@@ -196,12 +196,7 @@ object SourcesTool {
         .joinToString("") { "%02x".format(it) }
 
     private fun readBundle(directory: File, schema: SourceCatalogSchema): SourceBundle {
-        require(directory.isDirectory) { "Source JSON directory not found: $directory" }
-        val files = directory.listFiles { file -> file.extension == "json" }
-            ?.filterNot { it.name in TOOL_ONLY_FILES }
-            ?.sortedBy(File::getName)
-            .orEmpty()
-        require(files.isNotEmpty()) { "No source JSON files found in $directory" }
+        val files = sourceConfigFiles(directory)
         val sources = files.map { file ->
             val sourceJson = schema.sourceConfigJson(file)
             runCatching { json.decodeFromString(SourceConfig.serializer(), sourceJson) }
@@ -213,7 +208,24 @@ object SourcesTool {
         return bundle
     }
 
-    private val TOOL_ONLY_FILES = setOf("bundle.json", "settings.json", "retired.json")
+    /** Lists the top-level JSON files that hold old source configurations. */
+    internal fun sourceConfigFiles(directory: File): List<File> {
+        require(directory.isDirectory) { "Source JSON directory not found: $directory" }
+        val files = directory.listFiles { file -> file.extension == "json" }
+            ?.filterNot { it.name in TOOL_ONLY_FILES }
+            ?.sortedBy(File::getName)
+            .orEmpty()
+        require(files.isNotEmpty()) { "No source JSON files found in $directory" }
+        return files
+    }
+
+    private val TOOL_ONLY_FILES = setOf(
+        "bundle.json",
+        "settings.json",
+        "retired.json",
+        "engine-levels.json",
+        "published.json"
+    )
 
     private val usage = """Usage:
         validate <directory>
