@@ -19,8 +19,11 @@ data class CoverageRange(
     @Serializable(with = IsoInstantSerializer::class)
     val oldestAt: Instant,
     val cursor: Cursor? = null,
-    val ended: Boolean = false
-)
+    val end: EndEvidence? = null
+) {
+    /** Whether the publisher has nothing older than [oldestAt]. */
+    val ended: Boolean get() = end != null
+}
 
 /**
  * Why a list reached its end. A list that ended has no frontier, so nothing older can
