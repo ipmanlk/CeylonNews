@@ -12,7 +12,9 @@ data class BotChecks(
 ) {
     fun matches(body: String): Boolean {
         if (title.isEmpty() && text.isEmpty() && script.isEmpty()) return false
-        val document = Jsoup.parse(body)
+        val sample = body.take(BOT_CHECK_MAX_CHARS)
+        if (!looksLikeHtml(sample)) return false
+        val document = Jsoup.parse(sample)
         if (title.isNotEmpty() && matchesAny(title, document.title())) return true
         if (text.isNotEmpty()) {
             val textBody = document.body().text()
@@ -31,5 +33,9 @@ data class BotChecks(
             val compiled = Patterns.compile(pattern) ?: return@any false
             runCatching { compiled.matcher(text).find() }.getOrDefault(false)
         }
+    }
+
+    private companion object {
+        const val BOT_CHECK_MAX_CHARS = 128 * 1024
     }
 }

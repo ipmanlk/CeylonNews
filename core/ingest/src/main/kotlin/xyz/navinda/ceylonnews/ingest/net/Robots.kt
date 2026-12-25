@@ -7,11 +7,13 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 
 data class RobotsDecision(
     val allowed: Boolean,
     val crawlDelayMillis: Long = 0,
-    val retryAt: Instant? = null
+    val retryAt: Instant? = null,
+    val failure: FetchResult.Failed? = null
 )
 
 fun interface RobotsDownloader {
@@ -149,6 +151,7 @@ class RobotsPolicy(
     private val cacheTtlMillis: Long = DEFAULT_CACHE_TTL_MILLIS,
     private val staleLimitMillis: Long = DEFAULT_STALE_LIMIT_MILLIS,
     private val failureBaseMillis: Long = DEFAULT_FAILURE_BASE_MILLIS,
+    private val networkFailureBaseMillis: Long = DEFAULT_NETWORK_FAILURE_BASE_MILLIS,
     private val failureMaxMillis: Long = DEFAULT_FAILURE_MAX_MILLIS
 ) {
     private val hostMutexes = ConcurrentHashMap<String, Mutex>()
@@ -191,10 +194,7 @@ class RobotsPolicy(
         }
         val robotsUrl = target.resolve("/robots.txt")?.toString()
         val fetched = if (robotsUrl == null) {
-            FetchResult.Failed(
-                xyz.navinda.ceylonnews.ingest.engine.FailureKind.NETWORK,
-                detail = "robots_url"
-            )
+            FetchResult.Failed(FailureKind.NETWORK, detail = "robots_url")
         } else {
             download.download(robotsUrl)
         }
@@ -210,17 +210,70 @@ class RobotsPolicy(
             failures.remove(hostKey)
             return RobotsDecision(true, 0)
         }
-        val attempts = (failure?.attempts ?: 0) + 1
-        val backoff = failureBackoff(attempts)
-        val nextAttempt = now.plusMillis(backoff)
-        failures[hostKey] = FailureState(attempts, nextAttempt)
+        if (success != null) {
+            return recordFailure(
+                hostKey = hostKey,
+                record = record,
+                now = now,
+                failureAttempts = (failure?.attempts ?: 0) + 1,
+                baseMillis = failureBaseMillis,
+                path = path,
+                reported = null
+            )
+        }
+        if (fetched is FetchResult.Failed) {
+            if (fetched.kind == FailureKind.NETWORK || fetched.kind == FailureKind.TIMEOUT) {
+                return recordFailure(
+                    hostKey = hostKey,
+                    record = record,
+                    now = now,
+                    failureAttempts = (failure?.attempts ?: 0) + 1,
+                    baseMillis = networkFailureBaseMillis,
+                    path = path,
+                    reported = fetched
+                )
+            }
+            return localFailureDecision(hostKey, record, now, fetched, path)
+        }
+        return RobotsDecision(false)
+    }
+
+    private suspend fun recordFailure(
+        hostKey: String,
+        record: RobotsRecord?,
+        now: Instant,
+        failureAttempts: Int,
+        baseMillis: Long,
+        path: String,
+        reported: FetchResult.Failed?
+    ): RobotsDecision {
+        val nextAttempt = now.plusMillis(failureBackoff(failureAttempts, baseMillis))
+        failures[hostKey] = FailureState(failureAttempts, nextAttempt)
         val updated = RobotsRecord(
             body = record?.body,
             fetchedAt = record?.fetchedAt,
             failingSince = record?.failingSince ?: now
         )
         store.write(hostKey, updated)
-        return staleDecision(hostKey, updated, now, nextAttempt, path)
+        val failure = reported?.copy(retryAt = nextAttempt)
+        return staleDecision(hostKey, updated, now, nextAttempt, path, failure)
+    }
+
+    private fun localFailureDecision(
+        hostKey: String,
+        record: RobotsRecord?,
+        now: Instant,
+        failure: FetchResult.Failed,
+        path: String
+    ): RobotsDecision {
+        if (!hasUsableStale(record, now)) {
+            return RobotsDecision(false, retryAt = failure.retryAt, failure = failure)
+        }
+        val decision = fromRules(hostKey, record?.body.orEmpty(), path)
+        return decision.copy(
+            retryAt = failure.retryAt,
+            failure = failure
+        )
     }
 
     private fun isFresh(record: RobotsRecord, now: Instant): Boolean {
@@ -229,22 +282,25 @@ class RobotsPolicy(
         return Duration.between(fetchedAt, now).toMillis() in 0 until cacheTtlMillis
     }
 
+    private fun hasUsableStale(record: RobotsRecord?, now: Instant): Boolean {
+        if (record?.body == null) return false
+        val fetchedAt = record.fetchedAt ?: return false
+        return !now.isAfter(fetchedAt.plusMillis(staleLimitMillis))
+    }
+
     private fun staleDecision(
         hostKey: String,
         record: RobotsRecord?,
         now: Instant,
         retryAt: Instant?,
-        path: String
+        path: String,
+        failure: FetchResult.Failed? = null
     ): RobotsDecision {
-        val body = record?.body
-        val fetchedAt = record?.fetchedAt
-        val withinStaleLimit = body != null && fetchedAt != null &&
-            !now.isAfter(fetchedAt.plusMillis(staleLimitMillis))
-        if (!withinStaleLimit) {
-            return RobotsDecision(false, 0, retryAt)
+        if (!hasUsableStale(record, now)) {
+            return RobotsDecision(false, 0, retryAt, failure)
         }
-        val decision = fromRules(hostKey, body.orEmpty(), path)
-        return decision.copy(retryAt = retryAt)
+        val decision = fromRules(hostKey, record?.body.orEmpty(), path)
+        return decision.copy(retryAt = retryAt, failure = failure)
     }
 
     private fun fromRules(hostKey: String, body: String, path: String): RobotsDecision {
@@ -257,9 +313,9 @@ class RobotsPolicy(
         return RobotsDecision(rules.allows(path), rules.crawlDelayMillis)
     }
 
-    private fun failureBackoff(attempts: Int): Long {
+    private fun failureBackoff(attempts: Int, baseMillis: Long): Long {
         val shift = (attempts - 1).coerceIn(0, 10)
-        val delay = failureBaseMillis shl shift
+        val delay = baseMillis shl shift
         return minOf(delay, failureMaxMillis)
     }
 
@@ -269,6 +325,7 @@ class RobotsPolicy(
         const val DEFAULT_CACHE_TTL_MILLIS = 24L * 60 * 60 * 1_000
         const val DEFAULT_STALE_LIMIT_MILLIS = 7L * 24 * 60 * 60 * 1_000
         const val DEFAULT_FAILURE_BASE_MILLIS = 15L * 60 * 1_000
+        const val DEFAULT_NETWORK_FAILURE_BASE_MILLIS = 30L * 1_000
         const val DEFAULT_FAILURE_MAX_MILLIS = 6L * 60 * 60 * 1_000
     }
 }

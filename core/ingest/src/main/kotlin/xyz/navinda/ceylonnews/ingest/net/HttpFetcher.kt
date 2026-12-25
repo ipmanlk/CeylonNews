@@ -4,7 +4,9 @@ import java.time.Clock
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
@@ -22,7 +24,7 @@ class HttpFetcher(
     baseClient: OkHttpClient = createDefaultClient(),
     private val clock: Clock = Clock.systemUTC(),
     private val wait: suspend (Long) -> Unit = { delay(it) },
-    scheduler: RequestScheduler = RequestScheduler(
+    private val scheduler: RequestScheduler = RequestScheduler(
         nowMillis = { clock.millis() },
         wait = wait
     ),
@@ -42,7 +44,7 @@ class HttpFetcher(
         limits = limits
     )
 
-    private val inFlight = ConcurrentHashMap<String, CompletableDeferred<FetchResult>>()
+    private val inFlight = ConcurrentHashMap<String, SharedFlight>()
 
     suspend fun fetch(
         sourceId: String,
@@ -61,7 +63,15 @@ class HttpFetcher(
         if (template.method == HttpMethod.GET) {
             return fetchShared(sourceId, site, template, lane, budget, expected, resource)
         }
-        return fetchOwned(sourceId, site, template, lane, budget, expected, resource)
+        return fetchOwned(
+            sourceId = sourceId,
+            site = site,
+            template = template,
+            laneRequest = RequestScheduler.LaneRequest(lane),
+            budget = budget,
+            expected = expected,
+            resource = resource
+        )
     }
 
     private suspend fun fetchShared(
@@ -74,45 +84,57 @@ class HttpFetcher(
         resource: FetchResource
     ): FetchResult {
         val key = shareKey(sourceId, template, expected, resource)
-        val owned = CompletableDeferred<FetchResult>()
-        val existing = inFlight.putIfAbsent(key, owned)
-        if (existing != null) return awaitShared(existing)
-        return try {
-            val result = fetchOwned(sourceId, site, template, lane, budget, expected, resource)
-            owned.complete(result)
-            result
-        } catch (cancelled: CancellationException) {
-            owned.cancel(cancelled)
-            throw cancelled
-        } catch (error: Exception) {
-            val failed = FetchResult.Failed(
-                FailureKind.NETWORK,
-                detail = error.message ?: error.javaClass.simpleName
-            )
-            owned.complete(failed)
-            failed
-        } finally {
-            inFlight.remove(key, owned)
+        while (true) {
+            val owned = CompletableDeferred<FetchResult>()
+            val candidate = SharedFlight(owned, RequestScheduler.LaneRequest(lane))
+            val existing = inFlight.putIfAbsent(key, candidate)
+            if (existing != null) {
+                scheduler.raiseLane(existing.laneRequest, lane)
+                try {
+                    return existing.result.await()
+                } catch (cancelled: CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    continue
+                } catch (error: Exception) {
+                    return fetchException(error)
+                }
+            }
+            try {
+                val result = fetchOwned(
+                    sourceId = sourceId,
+                    site = site,
+                    template = template,
+                    laneRequest = candidate.laneRequest,
+                    budget = budget,
+                    expected = expected,
+                    resource = resource
+                )
+                owned.complete(result)
+                return result
+            } catch (cancelled: CancellationException) {
+                inFlight.remove(key, candidate)
+                owned.cancel(cancelled)
+                throw cancelled
+            } catch (error: Exception) {
+                val failed = fetchException(error)
+                owned.complete(failed)
+                return failed
+            } finally {
+                inFlight.remove(key, candidate)
+            }
         }
     }
 
-    private suspend fun awaitShared(shared: CompletableDeferred<FetchResult>): FetchResult =
-        try {
-            shared.await()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            FetchResult.Failed(
-                FailureKind.NETWORK,
-                detail = error.message ?: error.javaClass.simpleName
-            )
-        }
+    private fun fetchException(error: Exception): FetchResult.Failed = FetchResult.Failed(
+        FailureKind.NETWORK,
+        detail = error.message ?: error.javaClass.simpleName
+    )
 
     private suspend fun fetchOwned(
         sourceId: String,
         site: Site,
         template: RequestTemplate,
-        lane: Lane,
+        laneRequest: RequestScheduler.LaneRequest,
         budget: RunBudget,
         expected: ExpectedContent,
         resource: FetchResource
@@ -124,7 +146,7 @@ class HttpFetcher(
                 sourceId = sourceId,
                 site = site,
                 template = template,
-                lane = lane,
+                laneRequest = laneRequest,
                 budget = budget,
                 expected = expected,
                 resource = resource
@@ -144,7 +166,7 @@ class HttpFetcher(
         sourceId: String,
         site: Site,
         template: RequestTemplate,
-        lane: Lane,
+        laneRequest: RequestScheduler.LaneRequest,
         budget: RunBudget,
         expected: ExpectedContent,
         resource: FetchResource
@@ -154,29 +176,25 @@ class HttpFetcher(
         while (true) {
             val scope = HostScope.of(current.url.host, sourceId)
             transport.pauseFailure(scope)?.let { return it }
-            var budgetFailure: FetchResult.Failed? = null
             val decision = robotsPolicy.decision(
                 targetUrl = current.url.toString(),
                 ignored = site.robots?.ignore == true,
                 download = { robotsUrl ->
-                    val downloaded = downloadRobots(
+                    downloadRobots(
                         robotsUrl = robotsUrl,
                         sourceId = sourceId,
                         site = site,
-                        lane = lane,
-                        budget = budget
+                        laneRequest = laneRequest,
+                        budget = budget,
+                        defaults = defaultHeaders,
+                        transport = transport,
+                        clock = clock
                     )
-                    if (downloaded is FetchResult.Failed &&
-                        downloaded.kind == FailureKind.TOO_LARGE
-                    ) {
-                        budgetFailure = downloaded
-                    }
-                    downloaded
                 }
             )
             transport.pauseFailure(scope)?.let { return it }
             if (!decision.allowed) {
-                budgetFailure?.let { return it }
+                decision.failure?.let { return it }
                 return FetchResult.Failed(
                     FailureKind.ROBOTS,
                     retryAt = decision.retryAt,
@@ -188,7 +206,7 @@ class HttpFetcher(
             val outcome = transport.executeWithRetry(
                 template = current,
                 scope = scope,
-                lane = lane,
+                laneRequest = laneRequest,
                 extraDelayMillis = extraDelay,
                 budget = budget,
                 resource = resource
@@ -238,15 +256,20 @@ class HttpFetcher(
                             outcome.headers["Retry-After"]
                         )
                     }
-                    if (status !in 200..299) {
-                        return FetchResult.Failed(FailureKind.HTTP, detail = "status_$status")
-                    }
+                    val contentType = outcome.headers["Content-Type"]
                     val body = outcome.body
-                    val text = decodeBody(body, outcome.headers["Content-Type"], site.charset)
-                    if (botChecks.matches(text)) {
+                    if (botCheckMatches(body, contentType, site)) {
                         return FetchResult.Failed(FailureKind.BOT_CHECK, detail = "bot_check")
                     }
-                    if (!contentTypeMatches(expected, outcome.headers["Content-Type"], body)) {
+                    if (status !in 200..299) {
+                        return FetchResult.Failed(
+                            kind = FailureKind.HTTP,
+                            detail = "status_$status",
+                            status = status,
+                            bodyText = decodeBody(body, contentType, site.charset)
+                        )
+                    }
+                    if (!contentTypeMatches(expected, contentType, body, site.charset)) {
                         return FetchResult.Failed(FailureKind.WRONG_TYPE, detail = "content_type")
                     }
                     return FetchResult.Success(
@@ -261,85 +284,16 @@ class HttpFetcher(
         }
     }
 
-    private suspend fun downloadRobots(
-        robotsUrl: String,
-        sourceId: String,
-        site: Site,
-        lane: Lane,
-        budget: RunBudget
-    ): FetchResult {
-        val template = fetchTemplate(
-            fetch = Fetch(url = robotsUrl),
-            site = site,
-            defaults = defaultHeaders,
-            validators = null
-        ) ?: return FetchResult.Failed(FailureKind.OTHER_DOMAIN, detail = "robots_url")
-        var current = template
-        var redirects = 0
-        while (true) {
-            val scope = HostScope.of(current.url.host, sourceId)
-            transport.pauseFailure(scope)?.let { return it }
-            val outcome = transport.executeWithRetry(
-                template = current,
-                scope = scope,
-                lane = lane,
-                extraDelayMillis = 0,
-                budget = budget,
-                resource = FetchResource.PAGE
-            )
-            when (outcome) {
-                is FetchTransport.AttemptOutcome.Failure -> return FetchResult.Failed(
-                    kind = outcome.kind,
-                    retryAt = outcome.retryAt,
-                    detail = outcome.detail
-                )
-
-                is FetchTransport.AttemptOutcome.Response -> {
-                    val status = outcome.status
-                    if (isRedirectStatus(status)) {
-                        val location = outcome.headers["Location"]
-                        if (location != null) {
-                            if (redirects >= MAX_REDIRECTS) {
-                                return FetchResult.Failed(
-                                    FailureKind.OTHER_DOMAIN,
-                                    detail = "redirect_limit"
-                                )
-                            }
-                            val resolved = current.url.resolve(location)
-                                ?: return FetchResult.Failed(
-                                    FailureKind.OTHER_DOMAIN,
-                                    detail = "redirect_url"
-                                )
-                            val target = prepareUrl(resolved.toString(), site)
-                                ?: return FetchResult.Failed(
-                                    FailureKind.OTHER_DOMAIN,
-                                    detail = "redirect_host"
-                                )
-                            current = redirectTemplate(current, target, status)
-                            redirects++
-                            continue
-                        }
-                    }
-                    if (status == 429 ||
-                        (status == 503 && outcome.headers["Retry-After"] != null)
-                    ) {
-                        return transport.pauseForRateLimit(
-                            scope,
-                            status,
-                            outcome.headers["Retry-After"]
-                        )
-                    }
-                    return FetchResult.Success(
-                        url = current.url.toString(),
-                        status = status,
-                        headers = outcome.headers,
-                        body = outcome.body,
-                        fetchedAt = clock.instant()
-                    )
-                }
-            }
-        }
+    private fun botCheckMatches(body: ByteArray, contentType: String?, site: Site): Boolean {
+        val sampleBytes = body.copyOf(minOf(body.size, BOT_CHECK_SNIFF_BYTES))
+        val sampleText = decodeBody(sampleBytes, contentType, site.charset)
+        return botChecks.matches(sampleText)
     }
+
+    private data class SharedFlight(
+        val result: CompletableDeferred<FetchResult>,
+        val laneRequest: RequestScheduler.LaneRequest
+    )
 
     companion object {
         val DEFAULT_HEADERS: Map<String, String> = mapOf(

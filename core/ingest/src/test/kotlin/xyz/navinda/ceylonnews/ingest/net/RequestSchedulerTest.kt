@@ -1,8 +1,15 @@
 package xyz.navinda.ceylonnews.ingest.net
 
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -196,5 +203,137 @@ class RequestSchedulerTest {
         backgroundGate.complete(Unit)
         activeGates.drop(2).forEach { it.complete(Unit) }
         jobs.forEach { it.join() }
+    }
+
+    @Test
+    fun `cancellation during release does not leak a permit`() = runBlocking {
+        val releaseLock = CountDownLatch(1)
+        val enteringLock = CountDownLatch(1)
+        val blockNextNow = AtomicBoolean(false)
+        val scheduler = RequestScheduler(
+            globalLimit = 2,
+            perHostLimit = 2,
+            nowMillis = {
+                if (blockNextNow.compareAndSet(true, false)) {
+                    enteringLock.countDown()
+                    releaseLock.await(5, TimeUnit.SECONDS)
+                }
+                0L
+            }
+        )
+        val aStarted = CompletableDeferred<Unit>()
+        val aBody = CompletableDeferred<Unit>()
+        val aJob = launch(Dispatchers.Default) {
+            scheduler.withPermit(HostScope.of("a", "s"), Lane.TAP) {
+                aStarted.complete(Unit)
+                aBody.await()
+            }
+        }
+        aStarted.await()
+        blockNextNow.set(true)
+        val bStarted = CompletableDeferred<Unit>()
+        val bGate = CompletableDeferred<Unit>()
+        val bJob = launch(Dispatchers.Default) {
+            scheduler.withPermit(HostScope.of("b", "s"), Lane.TAP) {
+                bStarted.complete(Unit)
+                bGate.await()
+            }
+        }
+        var cJob: kotlinx.coroutines.Job? = null
+        val cGate = CompletableDeferred<Unit>()
+        try {
+            assertTrue(enteringLock.await(5, TimeUnit.SECONDS))
+            aJob.cancel()
+            withContext(Dispatchers.Default) {
+                repeat(100) { yield() }
+            }
+            releaseLock.countDown()
+            val granted = withTimeoutOrNull(2_000) { bStarted.await() } != null
+            assertTrue("second permit should be granted", granted)
+            withContext(Dispatchers.Default) {
+                repeat(100) { yield() }
+            }
+            val cStarted = CompletableDeferred<Unit>()
+            cJob = launch(Dispatchers.Default) {
+                scheduler.withPermit(HostScope.of("c", "s"), Lane.TAP) {
+                    cStarted.complete(Unit)
+                    cGate.await()
+                }
+            }
+            val thirdGranted = withTimeoutOrNull(2_000) { cStarted.await() } != null
+            assertTrue("cancelled permit was not released", thirdGranted)
+        } finally {
+            releaseLock.countDown()
+            aJob.cancelAndJoin()
+            bGate.complete(Unit)
+            bJob.cancelAndJoin()
+            cGate.complete(Unit)
+            cJob?.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun `host delay blocks lower lanes on that host only`() = runBlocking {
+        val clock = MutableClock(0L)
+        val never = CompletableDeferred<Unit>()
+        val scheduler = RequestScheduler(
+            nowMillis = { clock.millis() },
+            wait = { never.await() }
+        )
+        val slow = HostScope.of("slow.example", "s1")
+        scheduler.withPermit(slow, Lane.TAP) {}
+
+        val highStarted = CompletableDeferred<Unit>()
+        val highGate = CompletableDeferred<Unit>()
+        val highJob = launch {
+            scheduler.withPermit(slow, Lane.TAP, extraDelayMillis = 30_000L) {
+                highStarted.complete(Unit)
+                highGate.await()
+            }
+        }
+        val otherStarted = CompletableDeferred<Unit>()
+        val otherGate = CompletableDeferred<Unit>()
+        val otherJob = launch {
+            scheduler.withPermit(HostScope.of("fast.example", "s1"), Lane.REFRESH) {
+                otherStarted.complete(Unit)
+                otherGate.await()
+            }
+        }
+        val sameStarted = CompletableDeferred<Unit>()
+        val sameGate = CompletableDeferred<Unit>()
+        val sameJob = launch {
+            scheduler.withPermit(slow, Lane.REFRESH) {
+                sameStarted.complete(Unit)
+                sameGate.await()
+            }
+        }
+        try {
+            repeat(10) { yield() }
+            assertFalse(highStarted.isCompleted)
+            assertTrue("another host should not wait", otherStarted.isCompleted)
+            assertFalse("same host lower lane should wait", sameStarted.isCompleted)
+        } finally {
+            highJob.cancelAndJoin()
+            sameJob.cancelAndJoin()
+            otherGate.complete(Unit)
+            otherJob.cancelAndJoin()
+            highGate.cancel()
+            sameGate.cancel()
+        }
+    }
+
+    @Test
+    fun `tap bypass returns after the full host delay`() = runBlocking {
+        val clock = MutableClock(0L)
+        val wait = RecordingWait(clock)
+        val scheduler = scheduler(clock, wait)
+        val scope = HostScope.of("localhost", "s1")
+
+        scheduler.withPermit(scope, Lane.TAP) {}
+        scheduler.withPermit(scope, Lane.TAP, extraDelayMillis = 10_000L) {}
+        scheduler.withPermit(scope, Lane.TAP, extraDelayMillis = 10_000L) {}
+        scheduler.withPermit(scope, Lane.TAP, extraDelayMillis = 10_000L) {}
+
+        assertEquals(listOf(500L, 10_000L, 500L), wait.waits)
     }
 }

@@ -16,6 +16,7 @@ import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
+import kotlinx.coroutines.CompletableDeferred
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import org.bouncycastle.jce.provider.BouncyCastleProvider
@@ -42,6 +43,32 @@ internal class RecordingWait(private val clock: MutableClock) {
     suspend fun wait(millis: Long) {
         waits += millis
         clock.advance(millis)
+    }
+}
+
+/** Holds each wait until the test releases it, then advances virtual time. */
+internal class DeferredWait(private val clock: MutableClock) {
+    val waits = mutableListOf<Long>()
+    private val pending = mutableListOf<CompletableDeferred<Unit>>()
+
+    suspend fun wait(millis: Long) {
+        waits += millis
+        val gate = CompletableDeferred<Unit>()
+        pending += gate
+        try {
+            gate.await()
+            clock.advance(millis)
+        } finally {
+            pending -= gate
+        }
+    }
+
+    fun pendingCount(): Int = pending.size
+
+    fun releaseOne(): Boolean {
+        val next = pending.firstOrNull() ?: return false
+        next.complete(Unit)
+        return true
     }
 }
 

@@ -1,12 +1,14 @@
 package xyz.navinda.ceylonnews.ingest.net
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 
 /**
@@ -38,14 +40,21 @@ class RequestScheduler(
         lane: Lane,
         extraDelayMillis: Long = 0,
         block: suspend () -> T
+    ): T = withPermit(scope, LaneRequest(lane), extraDelayMillis, block)
+
+    internal suspend fun <T> withPermit(
+        scope: HostScope,
+        laneRequest: LaneRequest,
+        extraDelayMillis: Long = 0,
+        block: suspend () -> T
     ): T {
         val waiter = Waiter(
             scope = scope,
-            lane = lane,
-            extraDelayMillis = extraDelayMillis.coerceAtLeast(0),
-            sequence = nextSequence++
+            laneRequest = laneRequest,
+            extraDelayMillis = extraDelayMillis.coerceAtLeast(0)
         )
         mutex.withLock {
+            waiter.sequence = nextSequence++
             waiters += waiter
             scheduleLocked()
         }
@@ -65,20 +74,31 @@ class RequestScheduler(
             }
             return block()
         } finally {
-            mutex.withLock {
-                if (waiter.granted) {
-                    releaseLocked(waiter)
-                } else {
-                    waiters -= waiter
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    if (waiter.granted) {
+                        releaseLocked(waiter)
+                    } else {
+                        waiters -= waiter
+                    }
+                    signalAllLocked()
                 }
-                signalAllLocked()
             }
+        }
+    }
+
+    internal suspend fun raiseLane(laneRequest: LaneRequest, lane: Lane) {
+        mutex.withLock {
+            if (lane.ordinal >= laneRequest.lane.ordinal) return
+            laneRequest.lane = lane
+            scheduleLocked()
+            signalAllLocked()
         }
     }
 
     private fun scheduleLocked() {
         var changed = false
-        var blockedLane: Int? = null
+        val blockedHosts = mutableMapOf<HostScope, Int>()
         val ordered = waiters.sortedWith(
             compareBy<Waiter> { it.lane.ordinal }.thenBy { it.sequence }
         )
@@ -88,12 +108,13 @@ class RequestScheduler(
             if (!slotsAvailable(waiter.lane, host)) return@forEach
             val now = nowMillis()
             val readiness = readiness(waiter, host, now)
-            val blockedByHigher = blockedLane?.let { waiter.lane.ordinal > it } ?: false
+            val blockedByHigher = blockedHosts[waiter.scope]
+                ?.let { waiter.lane.ordinal > it } ?: false
             if (blockedByHigher) return@forEach
             if (now < readiness.startAt) {
-                val currentBlocked = blockedLane
+                val currentBlocked = blockedHosts[waiter.scope]
                 if (currentBlocked == null || waiter.lane.ordinal < currentBlocked) {
-                    blockedLane = waiter.lane.ordinal
+                    blockedHosts[waiter.scope] = waiter.lane.ordinal
                 }
                 return@forEach
             }
@@ -111,20 +132,25 @@ class RequestScheduler(
     }
 
     private fun readiness(waiter: Waiter, host: HostState, now: Long): Readiness {
+        val restoreAt = host.tapBypassRestoreAtMillis
+        if (!host.tapBypassAvailable && restoreAt != null && now >= restoreAt) {
+            host.tapBypassAvailable = true
+            host.tapBypassRestoreAtMillis = null
+        }
         val baseGap = laneGapMillis(waiter.lane)
         val gapWithExtras = maxOf(baseGap, waiter.extraDelayMillis)
         val last = host.lastStartAtMillis
-        if (last == null) return Readiness(now, usedBypass = false)
+        if (last == null) return Readiness(now, usedBypass = false, fullDelayMillis = gapWithExtras)
         val normalStartAt = last + gapWithExtras
         val bypassAllowed = waiter.lane == Lane.TAP &&
             host.tapBypassAvailable && waiter.extraDelayMillis > baseGap
         if (bypassAllowed) {
             val earlyStartAt = last + baseGap
             if (now < normalStartAt) {
-                return Readiness(earlyStartAt, usedBypass = true)
+                return Readiness(earlyStartAt, usedBypass = true, fullDelayMillis = gapWithExtras)
             }
         }
-        return Readiness(normalStartAt, usedBypass = false)
+        return Readiness(normalStartAt, usedBypass = false, fullDelayMillis = gapWithExtras)
     }
 
     private fun grantLocked(
@@ -139,7 +165,10 @@ class RequestScheduler(
         if (!waiter.lane.isForeground()) activeLowerPriority++
         host.active++
         host.lastStartAtMillis = now
-        if (readiness.usedBypass) host.tapBypassAvailable = false
+        if (readiness.usedBypass) {
+            host.tapBypassAvailable = false
+            host.tapBypassRestoreAtMillis = now + readiness.fullDelayMillis
+        }
         waiter.grantedSignal.complete(Unit)
     }
 
@@ -206,23 +235,35 @@ class RequestScheduler(
         Lane.BACKGROUND -> 5_000L
     }
 
+    internal class LaneRequest(initialLane: Lane) {
+        @Volatile
+        internal var lane: Lane = initialLane
+    }
+
     private data class Waiter(
         val scope: HostScope,
-        val lane: Lane,
+        val laneRequest: LaneRequest,
         val extraDelayMillis: Long,
-        val sequence: Long,
+        var sequence: Long = 0L,
         val grantedSignal: CompletableDeferred<Unit> = CompletableDeferred(),
         var granted: Boolean = false
-    )
+    ) {
+        val lane: Lane get() = laneRequest.lane
+    }
 
     private data class Pending(val signal: CompletableDeferred<Unit>, val delayMillis: Long?)
 
-    private data class Readiness(val startAt: Long, val usedBypass: Boolean)
+    private data class Readiness(
+        val startAt: Long,
+        val usedBypass: Boolean,
+        val fullDelayMillis: Long
+    )
 
     private class HostState(
         var active: Int = 0,
         var lastStartAtMillis: Long? = null,
-        var tapBypassAvailable: Boolean = true
+        var tapBypassAvailable: Boolean = true,
+        var tapBypassRestoreAtMillis: Long? = null
     )
 
     private companion object {

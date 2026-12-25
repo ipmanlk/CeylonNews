@@ -89,7 +89,9 @@ sealed interface FetchResult {
     data class Failed(
         val kind: FailureKind,
         val retryAt: Instant? = null,
-        val detail: String? = null
+        val detail: String? = null,
+        val status: Int? = null,
+        val bodyText: String? = null
     ) : FetchResult
 }
 

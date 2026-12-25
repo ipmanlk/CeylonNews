@@ -1,13 +1,21 @@
 package xyz.navinda.ceylonnews.ingest.net
 
+import java.io.IOException
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -16,12 +24,15 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
+import mockwebserver3.MockResponseBody
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okio.BufferedSink
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -755,6 +766,480 @@ class HttpFetcherTest {
         val sharedSecond = second as FetchResult.Success
         assertEquals(sharedFirst.bodyText(), sharedSecond.bodyText())
         assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `cancellation aborts the call while reading a body`() = runBlocking {
+        val bodyStarted = CountDownLatch(1)
+        val releaseBody = CountDownLatch(1)
+        val writeFinished = CountDownLatch(1)
+        val writeFailed = AtomicBoolean(false)
+        val prefix = "{\"ok\":".toByteArray()
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val body = object : MockResponseBody {
+                        override val contentLength: Long = (prefix.size + 32_768).toLong()
+
+                        override fun writeTo(sink: BufferedSink) {
+                            try {
+                                sink.write(prefix)
+                                sink.flush()
+                                bodyStarted.countDown()
+                                releaseBody.await(5, TimeUnit.SECONDS)
+                                sink.write(ByteArray(32_768) { 'x'.code.toByte() })
+                                sink.flush()
+                            } catch (error: IOException) {
+                                writeFailed.set(true)
+                            } finally {
+                                writeFinished.countDown()
+                            }
+                        }
+                    }
+                    return MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "application/json")
+                        .body(body)
+                        .build()
+                }
+            }
+        )
+        val fetcher = testFetcher()
+        val result = CompletableDeferred<FetchResult?>()
+        val job = launch(Dispatchers.Default) {
+            try {
+                result.complete(
+                    fetcher.fetch(
+                        "source",
+                        testSite(robots = Robots(ignore = true)),
+                        Fetch(url = server.url("/slow").toString()),
+                        Lane.TAP,
+                        RunBudget.unlimited()
+                    )
+                )
+            } catch (cancelled: CancellationException) {
+                result.complete(null)
+            }
+        }
+        try {
+            assertTrue(bodyStarted.await(5, TimeUnit.SECONDS))
+            withContext(Dispatchers.Default) {
+                repeat(50) { yield() }
+            }
+            job.cancel()
+            val joined = withTimeoutOrNull(2_000) { job.join() }
+            releaseBody.countDown()
+            assertNotNull("cancelled fetch should stop promptly", joined)
+            assertTrue(writeFinished.await(5, TimeUnit.SECONDS))
+            assertTrue("body read should be cancelled", writeFailed.get())
+        } finally {
+            releaseBody.countDown()
+            job.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun `a sharer takes over when the owner is cancelled`() = runBlocking {
+        val firstSeen = CompletableDeferred<Unit>()
+        val releaseFirst = CountDownLatch(1)
+        val requests = AtomicInteger(0)
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if (requests.getAndIncrement() == 0) {
+                        firstSeen.complete(Unit)
+                        releaseFirst.await(5, TimeUnit.SECONDS)
+                    }
+                    return jsonResponse()
+                }
+            }
+        )
+        val fetcher = testFetcher()
+        val site = testSite(robots = Robots(ignore = true))
+        val ownerFinished = CompletableDeferred<FetchResult?>()
+        val ownerJob = launch {
+            try {
+                ownerFinished.complete(
+                    fetcher.fetch(
+                        "source",
+                        site,
+                        Fetch(url = server.url("/shared").toString()),
+                        Lane.REFRESH,
+                        RunBudget.unlimited()
+                    )
+                )
+            } catch (cancelled: CancellationException) {
+                ownerFinished.complete(null)
+            }
+        }
+        assertNotNull(withTimeoutOrNull(5_000) { firstSeen.await() })
+        val sharerFinished = CompletableDeferred<FetchResult?>()
+        val sharerJob = launch {
+            try {
+                sharerFinished.complete(
+                    fetcher.fetch(
+                        "source",
+                        site,
+                        Fetch(url = server.url("/shared").toString()),
+                        Lane.TAP,
+                        RunBudget.unlimited()
+                    )
+                )
+            } catch (cancelled: CancellationException) {
+                sharerFinished.complete(null)
+            }
+        }
+        try {
+            repeat(5) { yield() }
+            ownerJob.cancel()
+            val ownerJoined = withTimeoutOrNull(1_000) { ownerJob.join() }
+            releaseFirst.countDown()
+            val sharerResult = withTimeoutOrNull(3_000) { sharerFinished.await() }
+            assertNotNull("owner cancellation should finish promptly", ownerJoined)
+            assertTrue(sharerResult is FetchResult.Success)
+            assertEquals(2, server.requestCount)
+        } finally {
+            releaseFirst.countDown()
+            ownerJob.cancelAndJoin()
+            sharerJob.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun `tap joining a waiting refresh raises the shared request to tap`() = runBlocking {
+        val server = startServer(JsonDispatcher())
+        val clock = MutableClock()
+        val deferredWait = DeferredWait(clock)
+        val scheduler = RequestScheduler(
+            nowMillis = { clock.millis() },
+            wait = { deferredWait.wait(it) }
+        )
+        val fetcher = HttpFetcher(
+            baseClient = trustedClient(),
+            clock = clock,
+            wait = { deferredWait.wait(it) },
+            scheduler = scheduler,
+            robotsPolicy = RobotsPolicy(store = freshRobotsStore(clock), clock = clock)
+        )
+        val site = testSite(robots = Robots(ignore = true))
+        val seed = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/seed").toString()),
+            Lane.TAP,
+            RunBudget.unlimited()
+        )
+        assertTrue(seed is FetchResult.Success)
+        val ownerResult = CompletableDeferred<FetchResult>()
+        val ownerJob = launch {
+            ownerResult.complete(
+                fetcher.fetch(
+                    "source",
+                    site,
+                    Fetch(url = server.url("/target").toString()),
+                    Lane.REFRESH,
+                    RunBudget.unlimited()
+                )
+            )
+        }
+        val tapResult = CompletableDeferred<FetchResult>()
+        var tapJob: kotlinx.coroutines.Job? = null
+        try {
+            var turns = 0
+            while (deferredWait.waits.isEmpty() && turns++ < 100) yield()
+            assertEquals(listOf(2_000L), deferredWait.waits)
+            tapJob = launch {
+                tapResult.complete(
+                    fetcher.fetch(
+                        "source",
+                        site,
+                        Fetch(url = server.url("/target").toString()),
+                        Lane.TAP,
+                        RunBudget.unlimited()
+                    )
+                )
+            }
+            turns = 0
+            while (deferredWait.waits.size < 2 && turns++ < 100) yield()
+            assertEquals(listOf(2_000L, 500L), deferredWait.waits)
+            assertTrue(deferredWait.releaseOne())
+            repeat(10) { yield() }
+            val owner = withTimeoutOrNull(3_000) { ownerResult.await() }
+            val tap = withTimeoutOrNull(3_000) { tapResult.await() }
+            assertTrue(owner is FetchResult.Success)
+            assertTrue(tap is FetchResult.Success)
+            assertEquals(2, server.requestCount)
+        } finally {
+            while (deferredWait.releaseOne()) yield()
+            ownerJob.cancelAndJoin()
+            tapJob?.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun `bot checks run on error answers and 503 retry after wins with header`() = runBlocking {
+        val botPage =
+            "<html><head><title>Just a moment...</title></head><body></body></html>"
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = when (
+                    request.url.encodedPath
+                ) {
+                    "/bot403" -> MockResponse.Builder()
+                        .code(403)
+                        .addHeader("Content-Type", "text/html")
+                        .body(botPage)
+                        .build()
+
+                    "/bot503" -> MockResponse.Builder()
+                        .code(503)
+                        .addHeader("Content-Type", "text/html")
+                        .body(botPage)
+                        .build()
+
+                    "/pause503" -> MockResponse.Builder()
+                        .code(503)
+                        .addHeader("Content-Type", "text/html")
+                        .addHeader("Retry-After", "10")
+                        .body(botPage)
+                        .build()
+
+                    else -> jsonResponse()
+                }
+            }
+        )
+        val clock = MutableClock()
+        val wait = RecordingWait(clock)
+        val fetcher = testFetcher(
+            clock = clock,
+            wait = wait,
+            botChecks = BotChecks(title = listOf(RecipePattern("(?i)just a moment")))
+        )
+        val site = testSite(robots = Robots(ignore = true))
+
+        val forbidden = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/bot403").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON
+        )
+        assertEquals(FailureKind.BOT_CHECK, (forbidden as FetchResult.Failed).kind)
+
+        val noRetryAfter = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/bot503").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON
+        )
+        assertEquals(FailureKind.BOT_CHECK, (noRetryAfter as FetchResult.Failed).kind)
+
+        val paused = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/pause503").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON
+        )
+        assertEquals(FailureKind.RATE_LIMITED, (paused as FetchResult.Failed).kind)
+    }
+
+    @Test
+    fun `HTTP failures carry status and bounded body text`() = runBlocking {
+        val invalidJson = "{\"code\":\"rest_post_invalid_page_number\",\"message\":" +
+            "\"The page number requested is larger than the number of pages available.\"}"
+        val largeBody = "{\"x\":\"" + "a".repeat(300 * 1024) + "\"}"
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = when (
+                    request.url.encodedPath
+                ) {
+                    "/invalid" -> MockResponse.Builder()
+                        .code(400)
+                        .addHeader("Content-Type", "application/json")
+                        .body(invalidJson)
+                        .build()
+
+                    else -> MockResponse.Builder()
+                        .code(400)
+                        .addHeader("Content-Type", "application/json")
+                        .body(largeBody)
+                        .build()
+                }
+            }
+        )
+        val fetcher = testFetcher()
+        val site = testSite(robots = Robots(ignore = true))
+
+        val invalid = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/invalid").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON,
+            FetchResource.LIST
+        )
+        val invalidFailure = invalid as FetchResult.Failed
+        assertEquals(FailureKind.HTTP, invalidFailure.kind)
+        assertEquals(400, invalidFailure.status)
+        assertEquals(invalidJson, invalidFailure.bodyText)
+
+        val large = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/large").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON,
+            FetchResource.LIST
+        )
+        val largeFailure = large as FetchResult.Failed
+        assertEquals(400, largeFailure.status)
+        assertTrue((largeFailure.bodyText?.length ?: 0) in 1..(256 * 1024))
+    }
+
+    @Test
+    fun `bot checks inspect only HTML answers within the first 128 KB`() = runBlocking {
+        val jsonBody = "{\"html\":\"<html><head><title>Just a moment...</title></head></html>\"}"
+        val longHtml = "<html><head>" + "a".repeat(140 * 1024) +
+            "<title>Just a moment...</title></head><body></body></html>"
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = when (
+                    request.url.encodedPath
+                ) {
+                    "/json" -> MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "application/json")
+                        .body(jsonBody)
+                        .build()
+
+                    else -> MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/html")
+                        .body(longHtml)
+                        .build()
+                }
+            }
+        )
+        val fetcher = testFetcher(
+            botChecks = BotChecks(title = listOf(RecipePattern("(?i)just a moment")))
+        )
+        val site = testSite(robots = Robots(ignore = true))
+
+        val jsonResult = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/json").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON
+        )
+        assertTrue(jsonResult is FetchResult.Success)
+
+        val longResult = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = server.url("/long").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.HTML
+        )
+        assertTrue(longResult is FetchResult.Success)
+    }
+
+    @Test
+    fun `content type accepts expected shape even with wrong header`() = runBlocking {
+        val feed = "<?xml version=\"1.0\"?><rss version=\"2.0\"><channel>" +
+            "<title>News</title></channel></rss>"
+        val json = "{\"ok\":true}"
+        val largeJson = "{\"ok\":true,\"pad\":\"" + "x".repeat(300 * 1024) + "\"}"
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = when (
+                    request.url.encodedPath
+                ) {
+                    "/feed-html" -> MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/html; charset=utf-8")
+                        .body(feed)
+                        .build()
+
+                    "/feed-plain" -> MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/plain")
+                        .body(feed)
+                        .build()
+
+                    "/json-html" -> MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/html")
+                        .body(largeJson)
+                        .build()
+
+                    else -> MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "text/javascript")
+                        .body(json)
+                        .build()
+                }
+            }
+        )
+        val fetcher = testFetcher()
+        val site = testSite(robots = Robots(ignore = true))
+        val cases = listOf(
+            "/feed-html" to ExpectedContent.XML,
+            "/feed-plain" to ExpectedContent.XML,
+            "/json-html" to ExpectedContent.JSON,
+            "/json-js" to ExpectedContent.JSON
+        )
+
+        cases.forEach { (path, expected) ->
+            val result = fetcher.fetch(
+                "source",
+                site,
+                Fetch(url = server.url(path).toString()),
+                Lane.TAP,
+                RunBudget.unlimited(),
+                expected
+            )
+            assertTrue("$path should be accepted as $expected", result is FetchResult.Success)
+        }
+    }
+
+    @Test
+    fun `JSON expected rejects a body starting with a tag despite the header`() = runBlocking {
+        val server = startServer(
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    MockResponse.Builder()
+                        .code(200)
+                        .addHeader("Content-Type", "application/json")
+                        .body("<html><body>not json</body></html>")
+                        .build()
+            }
+        )
+        val clock = MutableClock()
+        val wait = RecordingWait(clock)
+        val fetcher = testFetcher(clock, wait)
+
+        val result = fetcher.fetch(
+            "source",
+            testSite(),
+            Fetch(url = server.url("/api").toString()),
+            Lane.TAP,
+            RunBudget.unlimited(),
+            ExpectedContent.JSON
+        )
+
+        assertTrue(result is FetchResult.Failed)
+        assertEquals(FailureKind.WRONG_TYPE, (result as FetchResult.Failed).kind)
+        assertEquals(2, server.requestCount)
     }
 
     private class JsonDispatcher : Dispatcher() {

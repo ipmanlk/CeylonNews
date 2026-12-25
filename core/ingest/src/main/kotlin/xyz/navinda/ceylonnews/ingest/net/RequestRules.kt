@@ -254,30 +254,59 @@ internal fun shareKey(
 internal fun contentTypeMatches(
     expected: ExpectedContent,
     contentType: String?,
-    body: ByteArray
+    body: ByteArray,
+    charsetOverride: String? = null
 ): Boolean {
     if (expected == ExpectedContent.ANY) return true
-    val type = contentType?.substringBefore(';')?.trim()?.lowercase().orEmpty()
-    if (type.isEmpty()) {
-        val prefix = decodeBody(body, null, null).trimStart()
-        return when (expected) {
-            ExpectedContent.ANY -> true
-            ExpectedContent.JSON -> prefix.startsWith("{") || prefix.startsWith("[")
-            ExpectedContent.HTML, ExpectedContent.XML -> prefix.startsWith("<")
-        }
-    }
+    val sniffed = sniffContent(body, contentType, charsetOverride)
     return when (expected) {
         ExpectedContent.ANY -> true
-
-        ExpectedContent.HTML -> type == "text/html" || type == "application/xhtml+xml"
-
-        ExpectedContent.JSON ->
-            type == "application/json" || type == "text/json" ||
-                type.endsWith("+json")
-
-        ExpectedContent.XML ->
-            type == "application/xml" || type == "text/xml" ||
-                type == "application/rss+xml" || type == "application/atom+xml" ||
-                type == "application/rdf+xml" || type.endsWith("+xml")
+        ExpectedContent.JSON -> sniffed == SniffedContent.JSON
+        ExpectedContent.HTML -> sniffed == SniffedContent.HTML
+        ExpectedContent.XML -> sniffed == SniffedContent.XML
     }
 }
+
+internal enum class SniffedContent { JSON, HTML, XML, OTHER }
+
+private fun sniffContent(
+    body: ByteArray,
+    contentType: String?,
+    charsetOverride: String?
+): SniffedContent {
+    if (body.isEmpty()) return SniffedContent.OTHER
+    val prefixBytes = body.copyOf(minOf(body.size, CONTENT_SNIFF_BYTES))
+    val prefix = decodeBody(prefixBytes, contentType, charsetOverride).trimStart()
+    if (prefix.isEmpty()) return SniffedContent.OTHER
+    return when {
+        prefix.startsWith("{") || prefix.startsWith("[") -> SniffedContent.JSON
+        !prefix.startsWith("<") -> SniffedContent.OTHER
+        looksLikeHtml(prefix) -> SniffedContent.HTML
+        else -> SniffedContent.XML
+    }
+}
+
+internal fun looksLikeHtml(text: String): Boolean {
+    val prefix = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n').take(HTML_SNIFF_CHARS)
+    if (!prefix.startsWith("<")) return false
+    val lower = prefix.lowercase()
+    if (lower.startsWith("<?")) return false
+    return lower.startsWith("<!doctype html") ||
+        lower.startsWith("<html") ||
+        lower.startsWith("<head") ||
+        lower.startsWith("<body") ||
+        lower.startsWith("<title") ||
+        lower.startsWith("<meta") ||
+        lower.startsWith("<script") ||
+        lower.startsWith("<div") ||
+        lower.startsWith("<section") ||
+        lower.startsWith("<article") ||
+        lower.startsWith("<form") ||
+        lower.startsWith("<p") ||
+        lower.startsWith("<span") ||
+        lower.startsWith("<!--")
+}
+
+internal const val CONTENT_SNIFF_BYTES = 512
+internal const val BOT_CHECK_SNIFF_BYTES = 128 * 1024
+private const val HTML_SNIFF_CHARS = 512

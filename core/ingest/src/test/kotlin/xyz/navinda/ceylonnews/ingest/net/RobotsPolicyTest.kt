@@ -11,6 +11,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
@@ -176,14 +177,15 @@ class RobotsPolicyTest {
         assertNotNull(firstStale.retryAt)
         val retryAt = firstStale.retryAt
 
-        clock.advance(10L * 60 * 1_000)
+        assertEquals(clock.instant().plusSeconds(30), retryAt)
+        clock.advance(10_000L)
         val stillStale = policy.decision("https://localhost/news", false, download)
         assertTrue(stillStale.allowed)
         assertEquals(2, downloads)
         assertEquals(retryAt, stillStale.retryAt)
         assertFalse(policy.decision("https://localhost/blocked", false, download).allowed)
 
-        clock.advance(6L * 60 * 1_000)
+        clock.advance(21_000L)
         val retried = policy.decision("https://localhost/news", false, download)
         assertTrue(retried.allowed)
         assertEquals(3, downloads)
@@ -320,4 +322,156 @@ class RobotsPolicyTest {
         assertEquals(1, first.requestCount)
         assertEquals(0, second.requestCount)
     }
+
+    @Test
+    fun `local robots failures do not start backoff and keep their kind`() = runBlocking {
+        val kinds = listOf(FailureKind.OFFLINE, FailureKind.TOO_LARGE, FailureKind.RATE_LIMITED)
+        kinds.forEach { kind ->
+            val clock = MutableClock(0L)
+            val store = InMemoryRobotsStore()
+            val policy = RobotsPolicy(store = store, clock = clock)
+            var downloads = 0
+            val failed = FetchResult.Failed(
+                kind,
+                retryAt = if (kind == FailureKind.RATE_LIMITED) {
+                    clock.instant().plusSeconds(60)
+                } else {
+                    null
+                },
+                detail = "local"
+            )
+            val download = RobotsDownloader {
+                downloads++
+                failed
+            }
+            val first = policy.decision("https://localhost/news", false, download)
+            assertFalse(first.allowed)
+            assertEquals(kind, first.failure?.kind)
+            assertNull(store.read("localhost")?.failingSince)
+            clock.advance(1_000L)
+            policy.decision("https://localhost/news", false, download)
+            assertEquals("$kind should not back off", 2, downloads)
+        }
+    }
+
+    @Test
+    fun `network robots failures back off from thirty seconds`() = runBlocking {
+        listOf(FailureKind.NETWORK, FailureKind.TIMEOUT).forEach { kind ->
+            val clock = MutableClock(0L)
+            val store = InMemoryRobotsStore()
+            val policy = RobotsPolicy(store = store, clock = clock)
+            var downloads = 0
+            val download = RobotsDownloader {
+                downloads++
+                FetchResult.Failed(kind, detail = "down")
+            }
+            val first = policy.decision("https://localhost/news", false, download)
+            assertFalse(first.allowed)
+            assertEquals(kind, first.failure?.kind)
+            assertEquals(clock.instant().plusSeconds(30), first.retryAt)
+            clock.advance(29_000L)
+            policy.decision("https://localhost/news", false, download)
+            assertEquals(1, downloads)
+            clock.advance(1_001L)
+            policy.decision("https://localhost/news", false, download)
+            assertEquals(2, downloads)
+        }
+    }
+
+    @Test
+    fun `server errors in robots keep the long backoff`() = runBlocking {
+        val clock = MutableClock(0L)
+        val store = InMemoryRobotsStore()
+        val policy = RobotsPolicy(store = store, clock = clock)
+        var downloads = 0
+        val download = RobotsDownloader {
+            downloads++
+            success("", status = 503)
+        }
+        val first = policy.decision("https://localhost/news", false, download)
+        assertFalse(first.allowed)
+        assertNull(first.failure)
+        assertEquals(clock.instant().plusMillis(15L * 60 * 1_000), first.retryAt)
+        clock.advance(60_000L)
+        policy.decision("https://localhost/news", false, download)
+        assertEquals(1, downloads)
+        clock.advance(14L * 60 * 1_000)
+        policy.decision("https://localhost/news", false, download)
+        assertEquals(2, downloads)
+    }
+
+    @Test
+    fun `fetcher never fetches a page while robots is unknown except with stale copy`() =
+        runBlocking {
+            val pagePaths = mutableListOf<String>()
+            val server = startServer(
+                object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest): MockResponse =
+                        when (request.url.encodedPath) {
+                            "/robots.txt" -> MockResponse.Builder()
+                                .code(500)
+                                .body("boom")
+                                .build()
+
+                            else -> {
+                                pagePaths += request.url.encodedPath
+                                MockResponse.Builder()
+                                    .code(200)
+                                    .addHeader("Content-Type", "application/json")
+                                    .body("{\"ok\":true}")
+                                    .build()
+                            }
+                        }
+                }
+            )
+            val clock = MutableClock()
+            val wait = RecordingWait(clock)
+            val site = testSite()
+            val fetcher = HttpFetcher(
+                baseClient = trustedClient(),
+                clock = clock,
+                wait = { wait.wait(it) },
+                robotsPolicy = RobotsPolicy(store = InMemoryRobotsStore(), clock = clock)
+            )
+
+            val blocked = fetcher.fetch(
+                "source",
+                site,
+                Fetch(url = server.url("/page").toString()),
+                Lane.TAP,
+                RunBudget.unlimited(),
+                ExpectedContent.JSON
+            )
+
+            assertTrue(blocked is FetchResult.Failed)
+            assertEquals(FailureKind.ROBOTS, (blocked as FetchResult.Failed).kind)
+            assertTrue(pagePaths.isEmpty())
+
+            val staleStore = InMemoryRobotsStore().apply {
+                write(
+                    "localhost",
+                    RobotsRecord(
+                        body = "User-agent: *\nAllow: /\n",
+                        fetchedAt = clock.instant().minusSeconds(25L * 60 * 60)
+                    )
+                )
+            }
+            val staleFetcher = HttpFetcher(
+                baseClient = trustedClient(),
+                clock = clock,
+                wait = { wait.wait(it) },
+                robotsPolicy = RobotsPolicy(store = staleStore, clock = clock)
+            )
+            val allowed = staleFetcher.fetch(
+                "source",
+                site,
+                Fetch(url = server.url("/stale-page").toString()),
+                Lane.TAP,
+                RunBudget.unlimited(),
+                ExpectedContent.JSON
+            )
+
+            assertTrue(allowed is FetchResult.Success)
+            assertEquals(listOf("/stale-page"), pagePaths)
+        }
 }

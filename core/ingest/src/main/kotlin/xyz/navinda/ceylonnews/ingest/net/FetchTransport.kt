@@ -9,8 +9,10 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
@@ -78,7 +80,7 @@ internal class FetchTransport(
     suspend fun executeWithRetry(
         template: RequestTemplate,
         scope: HostScope,
-        lane: Lane,
+        laneRequest: RequestScheduler.LaneRequest,
         extraDelayMillis: Long,
         budget: RunBudget,
         resource: FetchResource
@@ -86,7 +88,7 @@ internal class FetchTransport(
         var attempt = 0
         while (true) {
             attempt++
-            val outcome = scheduler.withPermit(scope, lane, extraDelayMillis) {
+            val outcome = scheduler.withPermit(scope, laneRequest, extraDelayMillis) {
                 if (!budget.takeRequest()) {
                     return@withPermit AttemptOutcome.Failure(
                         FailureKind.TOO_LARGE,
@@ -120,39 +122,57 @@ internal class FetchTransport(
         resource: FetchResource
     ): AttemptOutcome {
         val request = template.toRequest()
-        return try {
-            withContext(Dispatchers.IO) {
-                client.newCall(request).execute().use { response ->
-                    val status = response.code
-                    if (status !in 200..299) {
-                        return@use AttemptOutcome.Response(
-                            status = status,
-                            headers = response.headers,
-                            body = ByteArray(0),
-                            url = request.url.toString()
-                        )
-                    }
-                    readSuccessfulBody(response, template.url, budget, resource)
+        return suspendCancellableCoroutine { cont ->
+            val call = client.newCall(request)
+            cont.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    cont.deliver(mapFailure(e))
                 }
-            }
-        } catch (error: IOException) {
-            when (error) {
-                is SocketTimeoutException -> AttemptOutcome.Failure(
-                    FailureKind.TIMEOUT,
-                    detail = error.message ?: "timeout"
-                )
 
-                is UnknownHostException -> AttemptOutcome.Failure(
-                    FailureKind.NETWORK,
-                    detail = error.message ?: "unknown_host"
-                )
+                override fun onResponse(call: Call, response: Response) {
+                    val outcome = try {
+                        response.use { result ->
+                            val status = result.code
+                            when {
+                                status in 200..299 ->
+                                    readSuccessfulBody(result, template.url, budget, resource)
 
-                else -> AttemptOutcome.Failure(
-                    FailureKind.NETWORK,
-                    detail = error.message ?: error.javaClass.simpleName
-                )
-            }
+                                status in 400..599 ->
+                                    readErrorBody(result, template.url, budget)
+
+                                else -> AttemptOutcome.Response(
+                                    status = status,
+                                    headers = result.headers,
+                                    body = ByteArray(0),
+                                    url = template.url.toString()
+                                )
+                            }
+                        }
+                    } catch (error: IOException) {
+                        mapFailure(error)
+                    }
+                    cont.deliver(outcome)
+                }
+            })
         }
+    }
+
+    private fun mapFailure(error: IOException): AttemptOutcome.Failure = when (error) {
+        is SocketTimeoutException -> AttemptOutcome.Failure(
+            FailureKind.TIMEOUT,
+            detail = error.message ?: "timeout"
+        )
+
+        is UnknownHostException -> AttemptOutcome.Failure(
+            FailureKind.NETWORK,
+            detail = error.message ?: "unknown_host"
+        )
+
+        else -> AttemptOutcome.Failure(
+            FailureKind.NETWORK,
+            detail = error.message ?: error.javaClass.simpleName
+        )
     }
 
     private fun readSuccessfulBody(
@@ -171,28 +191,49 @@ internal class FetchTransport(
             return AttemptOutcome.Failure(FailureKind.TOO_LARGE, detail = "run_byte_budget")
         }
         val allowed = minOf(resourceLimit, budgetLimit)
-        val output = Buffer()
-        val source = response.body.source()
-        var copied = 0L
-        while (true) {
-            val read = source.read(output, minOf(READ_CHUNK_BYTES, allowed + 1 - copied))
-            if (read == -1L) break
-            copied += read
-            if (copied > allowed) break
-        }
-        if (copied > allowed) {
+        val bytes = readAtMost(response.body.source(), allowed)
+        if (bytes.size > allowed) {
             val detail = if (allowed < resourceLimit) "run_byte_budget" else "response_size"
             return AttemptOutcome.Failure(FailureKind.TOO_LARGE, detail = detail)
         }
-        if (!budget.consumeBytes(copied)) {
+        if (!budget.consumeBytes(bytes.size.toLong())) {
             return AttemptOutcome.Failure(FailureKind.TOO_LARGE, detail = "run_byte_budget")
         }
         return AttemptOutcome.Response(
             status = response.code,
             headers = response.headers,
-            body = output.readByteArray(),
+            body = bytes,
             url = url.toString()
         )
+    }
+
+    private fun readErrorBody(response: Response, url: HttpUrl, budget: RunBudget): AttemptOutcome {
+        val allowed = minOf(ERROR_BODY_LIMIT_BYTES, budget.remainingBytes)
+        val bytes = readAtMost(response.body.source(), allowed, stopAfterLimit = true)
+        if (bytes.isNotEmpty()) budget.consumeBytes(bytes.size.toLong())
+        return AttemptOutcome.Response(
+            status = response.code,
+            headers = response.headers,
+            body = bytes,
+            url = url.toString()
+        )
+    }
+
+    private fun readAtMost(
+        source: okio.BufferedSource,
+        limit: Long,
+        stopAfterLimit: Boolean = false
+    ): ByteArray {
+        if (limit <= 0) return ByteArray(0)
+        val output = Buffer()
+        val ceiling = if (stopAfterLimit) limit else limit + 1
+        var copied = 0L
+        while (copied < ceiling) {
+            val read = source.read(output, minOf(READ_CHUNK_BYTES, ceiling - copied))
+            if (read == -1L) break
+            copied += read
+        }
+        return output.readByteArray()
     }
 
     private fun parseRetryAfterMillis(value: String?, now: Instant): Long? {
@@ -210,6 +251,11 @@ internal class FetchTransport(
 
     private fun backoffMillis(attempt: Int): Long =
         1_000L shl (attempt - 1).coerceAtMost(2)
+
+    private fun CancellableContinuation<AttemptOutcome>.deliver(outcome: AttemptOutcome) {
+        if (!isActive) return
+        resumeWith(Result.success(outcome))
+    }
 
     sealed interface AttemptOutcome {
         data class Response(
@@ -229,6 +275,7 @@ internal class FetchTransport(
     private companion object {
         const val MAX_ATTEMPTS = 3
         const val READ_CHUNK_BYTES = 8_192L
+        const val ERROR_BODY_LIMIT_BYTES = 256L * 1024
         const val MAX_RETRY_AFTER_MILLIS = 24L * 60 * 60 * 1_000
         const val DEFAULT_RATE_LIMIT_PAUSE_MILLIS = 15L * 60 * 1_000
     }
