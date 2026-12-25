@@ -8,6 +8,9 @@ plugins {
 // The migration harness reads the exported schema from assets, so the
 // schemas directory has to be on the unit-test asset path too.
 android {
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
     sourceSets {
         getByName("test").assets.directories.add("schemas")
     }
@@ -48,4 +51,7 @@ dependencies {
     testImplementation(libs.androidx.room3.testing)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.okhttp.mockwebserver)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

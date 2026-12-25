@@ -1,0 +1,1072 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "9a4453d2531a8971bb79a0883e0cf618",
+    "entities": [
+      {
+        "tableName": "pipelines",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `source_id` TEXT, `language` TEXT, `latest_hash` TEXT, `history_hash` TEXT, `article_hash` TEXT, `card_hash` TEXT, `etag` TEXT, `last_modified` TEXT, `next_due_at` INTEGER, `last_checked_at` INTEGER, `last_ok_at` INTEGER, `failures` INTEGER NOT NULL, `failure_kind` TEXT, `paused_until` INTEGER, `first_ok_at` INTEGER, `announced_to` INTEGER, `deepest_at` INTEGER, `deepest_seen_at` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceId",
+            "columnName": "source_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "language",
+            "columnName": "language",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "latestHash",
+            "columnName": "latest_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "historyHash",
+            "columnName": "history_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "articleHash",
+            "columnName": "article_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cardHash",
+            "columnName": "card_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "etag",
+            "columnName": "etag",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastModified",
+            "columnName": "last_modified",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nextDueAt",
+            "columnName": "next_due_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastCheckedAt",
+            "columnName": "last_checked_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastOkAt",
+            "columnName": "last_ok_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "failures",
+            "columnName": "failures",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "failureKind",
+            "columnName": "failure_kind",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pausedUntil",
+            "columnName": "paused_until",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "firstOkAt",
+            "columnName": "first_ok_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "announcedTo",
+            "columnName": "announced_to",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "deepestAt",
+            "columnName": "deepest_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "deepestSeenAt",
+            "columnName": "deepest_seen_at",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "catalog_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `highest_seen` INTEGER, `downloaded` INTEGER, `etags` TEXT, `checked_at` INTEGER, `updated_at` INTEGER, `last_error` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "highestSeen",
+            "columnName": "highest_seen",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "downloaded",
+            "columnName": "downloaded",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "etags",
+            "columnName": "etags",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "checkedAt",
+            "columnName": "checked_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastError",
+            "columnName": "last_error",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "recipe_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pipeline_id` TEXT NOT NULL, `active_bundle` INTEGER, `good_bundle` INTEGER, `recipe_failures` INTEGER NOT NULL, `undone_in` INTEGER, PRIMARY KEY(`pipeline_id`))",
+        "fields": [
+          {
+            "fieldPath": "pipelineId",
+            "columnName": "pipeline_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activeBundle",
+            "columnName": "active_bundle",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "goodBundle",
+            "columnName": "good_bundle",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "recipeFailures",
+            "columnName": "recipe_failures",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "undoneIn",
+            "columnName": "undone_in",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "pipeline_id"
+          ]
+        }
+      },
+      {
+        "tableName": "coverage",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `pipeline_id` TEXT NOT NULL, `list_id` TEXT NOT NULL, `newest_at` INTEGER NOT NULL, `oldest_at` INTEGER NOT NULL, `cursor` TEXT, `ended` TEXT, `updated_at` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pipelineId",
+            "columnName": "pipeline_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "listId",
+            "columnName": "list_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "newestAt",
+            "columnName": "newest_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "oldestAt",
+            "columnName": "oldest_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cursor",
+            "columnName": "cursor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ended",
+            "columnName": "ended",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_coverage_pipeline_id_list_id_newest_at",
+            "unique": false,
+            "columnNames": [
+              "pipeline_id",
+              "list_id",
+              "newest_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_coverage_pipeline_id_list_id_newest_at` ON `${TABLE_NAME}` (`pipeline_id`, `list_id`, `newest_at`)"
+          }
+        ]
+      },
+      {
+        "tableName": "articles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id` TEXT NOT NULL, `pipeline_id` TEXT NOT NULL, `source_id` TEXT NOT NULL, `source_name` TEXT NOT NULL, `language` TEXT NOT NULL, `text_language` TEXT, `url` TEXT NOT NULL, `ref` TEXT, `title` TEXT NOT NULL, `title_raw` TEXT, `excerpt` TEXT, `excerpt_raw` TEXT, `image_url` TEXT, `image_referer` TEXT, `image_width` INTEGER, `image_height` INTEGER, `published_at` INTEGER, `updated_at` INTEGER, `time_precision` TEXT, `time_confidence` INTEGER, `time_source` TEXT, `time_status` TEXT, `time_raw` TEXT, `time_zone` TEXT, `sort_at` INTEGER NOT NULL, `pending_sort_at` INTEGER, `placement` TEXT, `origin` TEXT, `announce` INTEGER NOT NULL, `first_seen_at` INTEGER NOT NULL, `changed_at` INTEGER, `word_count` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "rowId",
+            "columnName": "row_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "articleId",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pipelineId",
+            "columnName": "pipeline_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceId",
+            "columnName": "source_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceName",
+            "columnName": "source_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "language",
+            "columnName": "language",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "textLanguage",
+            "columnName": "text_language",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "url",
+            "columnName": "url",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ref",
+            "columnName": "ref",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titleRaw",
+            "columnName": "title_raw",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "excerpt",
+            "columnName": "excerpt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "excerptRaw",
+            "columnName": "excerpt_raw",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "imageUrl",
+            "columnName": "image_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "imageReferer",
+            "columnName": "image_referer",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "imageWidth",
+            "columnName": "image_width",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "imageHeight",
+            "columnName": "image_height",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "publishedAt",
+            "columnName": "published_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timePrecision",
+            "columnName": "time_precision",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeConfidence",
+            "columnName": "time_confidence",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timeSource",
+            "columnName": "time_source",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeStatus",
+            "columnName": "time_status",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeRaw",
+            "columnName": "time_raw",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeZone",
+            "columnName": "time_zone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sortAt",
+            "columnName": "sort_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pendingSortAt",
+            "columnName": "pending_sort_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "placement",
+            "columnName": "placement",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "origin",
+            "columnName": "origin",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "announce",
+            "columnName": "announce",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firstSeenAt",
+            "columnName": "first_seen_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "changedAt",
+            "columnName": "changed_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "wordCount",
+            "columnName": "word_count",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "row_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_articles_id",
+            "unique": true,
+            "columnNames": [
+              "id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_articles_id` ON `${TABLE_NAME}` (`id`)"
+          },
+          {
+            "name": "index_articles_language_sort_at_row_id",
+            "unique": false,
+            "columnNames": [
+              "language",
+              "sort_at",
+              "row_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_articles_language_sort_at_row_id` ON `${TABLE_NAME}` (`language`, `sort_at`, `row_id`)"
+          },
+          {
+            "name": "index_articles_pipeline_id_sort_at_row_id",
+            "unique": false,
+            "columnNames": [
+              "pipeline_id",
+              "sort_at",
+              "row_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_articles_pipeline_id_sort_at_row_id` ON `${TABLE_NAME}` (`pipeline_id`, `sort_at`, `row_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "article_keys",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `article_row` INTEGER NOT NULL, PRIMARY KEY(`key`), FOREIGN KEY(`article_row`) REFERENCES `articles`(`row_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "articleRow",
+            "columnName": "article_row",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_article_keys_article_row",
+            "unique": false,
+            "columnNames": [
+              "article_row"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_article_keys_article_row` ON `${TABLE_NAME}` (`article_row`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "articles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "article_row"
+            ],
+            "referencedColumns": [
+              "row_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "article_bodies",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article_row` INTEGER NOT NULL, `blocks` BLOB, `text` TEXT, `article_hash` TEXT, `extractor` TEXT, `content_hash` TEXT, `fetched_at` INTEGER, `checked_at` INTEGER, `bytes` INTEGER, PRIMARY KEY(`article_row`), FOREIGN KEY(`article_row`) REFERENCES `articles`(`row_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "articleRow",
+            "columnName": "article_row",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "blocks",
+            "columnName": "blocks",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "articleHash",
+            "columnName": "article_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "extractor",
+            "columnName": "extractor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "contentHash",
+            "columnName": "content_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetched_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "checkedAt",
+            "columnName": "checked_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bytes",
+            "columnName": "bytes",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "article_row"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "articles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "article_row"
+            ],
+            "referencedColumns": [
+              "row_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "article_raw",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article_row` INTEGER NOT NULL, `file` TEXT NOT NULL, `kind` TEXT, `base_url` TEXT, `fetched_at` INTEGER, `bytes` INTEGER, PRIMARY KEY(`article_row`), FOREIGN KEY(`article_row`) REFERENCES `articles`(`row_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "articleRow",
+            "columnName": "article_row",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "file",
+            "columnName": "file",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "baseUrl",
+            "columnName": "base_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetched_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bytes",
+            "columnName": "bytes",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "article_row"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "articles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "article_row"
+            ],
+            "referencedColumns": [
+              "row_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "rejected",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `pipeline_id` TEXT, `reason` TEXT, `rule_hash` TEXT, `sort_at` INTEGER, `expires_at` INTEGER, PRIMARY KEY(`key`))",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pipelineId",
+            "columnName": "pipeline_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reason",
+            "columnName": "reason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ruleHash",
+            "columnName": "rule_hash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sortAt",
+            "columnName": "sort_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "expiresAt",
+            "columnName": "expires_at",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_rejected_pipeline_id",
+            "unique": false,
+            "columnNames": [
+              "pipeline_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_rejected_pipeline_id` ON `${TABLE_NAME}` (`pipeline_id`)"
+          },
+          {
+            "name": "index_rejected_expires_at",
+            "unique": false,
+            "columnNames": [
+              "expires_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_rejected_expires_at` ON `${TABLE_NAME}` (`expires_at`)"
+          }
+        ]
+      },
+      {
+        "tableName": "host_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`host` TEXT NOT NULL, `paused_until` INTEGER, `day` INTEGER, `history_requests` INTEGER NOT NULL, PRIMARY KEY(`host`))",
+        "fields": [
+          {
+            "fieldPath": "host",
+            "columnName": "host",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pausedUntil",
+            "columnName": "paused_until",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "day",
+            "columnName": "day",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "historyRequests",
+            "columnName": "history_requests",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "host"
+          ]
+        }
+      },
+      {
+        "tableName": "robots",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`host` TEXT NOT NULL, `body` TEXT, `fetched_at` INTEGER, `failing_since` INTEGER, PRIMARY KEY(`host`))",
+        "fields": [
+          {
+            "fieldPath": "host",
+            "columnName": "host",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "body",
+            "columnName": "body",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetched_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "failingSince",
+            "columnName": "failing_since",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "host"
+          ]
+        }
+      },
+      {
+        "tableName": "saved_articles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article_id` TEXT NOT NULL, `saved_at` INTEGER NOT NULL, `title` TEXT NOT NULL, `source_name` TEXT NOT NULL, `image_url` TEXT, `ingested_at` INTEGER NOT NULL, `folder_id` TEXT, `image_referer` TEXT, `published_at` INTEGER, `time_precision` TEXT NOT NULL DEFAULT 'day', `time_confidence` INTEGER NOT NULL DEFAULT 0, `time_source` TEXT, `time_kind` TEXT NOT NULL DEFAULT 'added', `time_status` TEXT NOT NULL DEFAULT 'missing', `published_raw` TEXT, `published_zone` TEXT, `updated_at` INTEGER, PRIMARY KEY(`article_id`))",
+        "fields": [
+          {
+            "fieldPath": "articleId",
+            "columnName": "article_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "savedAt",
+            "columnName": "saved_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceName",
+            "columnName": "source_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imageUrl",
+            "columnName": "image_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ingestedAt",
+            "columnName": "ingested_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "folderId",
+            "columnName": "folder_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "imageReferer",
+            "columnName": "image_referer",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "publishedAt",
+            "columnName": "published_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timePrecision",
+            "columnName": "time_precision",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'day'"
+          },
+          {
+            "fieldPath": "timeConfidence",
+            "columnName": "time_confidence",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "timeSource",
+            "columnName": "time_source",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeKind",
+            "columnName": "time_kind",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'added'"
+          },
+          {
+            "fieldPath": "timeStatus",
+            "columnName": "time_status",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'missing'"
+          },
+          {
+            "fieldPath": "publishedRaw",
+            "columnName": "published_raw",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "publishedZone",
+            "columnName": "published_zone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "article_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_saved_articles_saved_at",
+            "unique": false,
+            "columnNames": [
+              "saved_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_saved_articles_saved_at` ON `${TABLE_NAME}` (`saved_at`)"
+          },
+          {
+            "name": "index_saved_articles_folder_id_saved_at",
+            "unique": false,
+            "columnNames": [
+              "folder_id",
+              "saved_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_saved_articles_folder_id_saved_at` ON `${TABLE_NAME}` (`folder_id`, `saved_at`)"
+          }
+        ]
+      },
+      {
+        "tableName": "folders",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`folder_id` TEXT NOT NULL, `name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, PRIMARY KEY(`folder_id`))",
+        "fields": [
+          {
+            "fieldPath": "folderId",
+            "columnName": "folder_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "folder_id"
+          ]
+        }
+      },
+      {
+        "tableName": "read_history",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article_row` INTEGER NOT NULL, `first_read_at` INTEGER NOT NULL, `read_at` INTEGER NOT NULL, `scroll` REAL, PRIMARY KEY(`article_row`), FOREIGN KEY(`article_row`) REFERENCES `articles`(`row_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "articleRow",
+            "columnName": "article_row",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firstReadAt",
+            "columnName": "first_read_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "readAt",
+            "columnName": "read_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scroll",
+            "columnName": "scroll",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "article_row"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_read_history_read_at",
+            "unique": false,
+            "columnNames": [
+              "read_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_read_history_read_at` ON `${TABLE_NAME}` (`read_at`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "articles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "article_row"
+            ],
+            "referencedColumns": [
+              "row_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "articles_fts",
+        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS5(`title`, `excerpt`, `search_text`, tokenize=`unicode61 tokenchars 'ஂாிீுூெேைொோௌ்ௗඁංඃ්ාැෑිීුූෘෙේෛොෝෞෟෲෳ'`)",
+        "fields": [
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "excerpt",
+            "columnName": "excerpt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "searchText",
+            "columnName": "search_text",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": []
+        },
+        "ftsVersion": "FTS5",
+        "ftsOptions": {
+          "tokenizer": "unicode61",
+          "tokenizerArgs": [
+            "tokenchars 'ஂாிீுூெேைொோௌ்ௗඁංඃ්ාැෑිීුූෘෙේෛොෝෞෟෲෳ'"
+          ],
+          "contentTable": "",
+          "languageIdColumnName": "",
+          "matchInfo": "FTS4",
+          "notIndexedColumns": [],
+          "prefixSizes": [],
+          "preferredOrder": "ASC",
+          "contentRowId": "",
+          "columnSize": true,
+          "detail": "FULL"
+        },
+        "contentSyncTriggers": []
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9a4453d2531a8971bb79a0883e0cf618')"
+    ]
+  }
+}
