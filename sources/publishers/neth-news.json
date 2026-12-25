@@ -1,0 +1,17 @@
+{
+  "id": "neth-news",
+  "name": "Neth News",
+  "homepage": "https://www.nethnews.lk",
+  "site": {
+    "domains": [
+      "nethnews.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ]
+    }
+  }
+}

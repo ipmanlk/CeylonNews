@@ -1,0 +1,27 @@
+{
+  "id": "jj-news",
+  "name": "JJ News",
+  "homepage": "https://jj-news.com",
+  "site": {
+    "domains": [
+      "jj-news.com"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".entry-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "sunday-times",
+  "name": "The Sunday Times",
+  "homepage": "https://www.sundaytimes.lk",
+  "site": {
+    "domains": [
+      "sundaytimes.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "site": {
+        "identity": [
+          "-(\\d{5,})\\.html$"
+        ]
+      },
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/{yy}{MM}{dd}/{{sec}}"
+        },
+        "parse": {
+          "as": "html",
+          "items": "div.post",
+          "url": {
+            "css": "h2.entry_title a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2.entry_title"
+          },
+          "excerpt": {
+            "css": "p:not(.postmeta)"
+          },
+          "time": {
+            "url": "/(\\d{6})/",
+            "format": "yyMMdd"
+          }
+        },
+        "lists": [
+          {
+            "id": "news",
+            "vars": {
+              "sec": "news"
+            }
+          },
+          {
+            "id": "columns",
+            "vars": {
+              "sec": "columns"
+            }
+          },
+          {
+            "id": "plus",
+            "vars": {
+              "sec": "plus"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "sec": "sports"
+            }
+          },
+          {
+            "id": "business-times",
+            "vars": {
+              "sec": "business-times"
+            }
+          }
+        ],
+        "pager": {
+          "by": "date",
+          "step": "week",
+          "weekday": "sunday"
+        },
+        "time": "day"
+      }
+    }
+  }
+}

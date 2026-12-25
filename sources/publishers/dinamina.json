@@ -1,0 +1,27 @@
+{
+  "id": "dinamina",
+  "name": "Dinamina",
+  "homepage": "https://www.dinamina.lk",
+  "site": {
+    "domains": [
+      "dinamina.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".inner-post-entry",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

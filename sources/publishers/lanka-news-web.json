@@ -1,0 +1,27 @@
+{
+  "id": "lanka-news-web",
+  "name": "Lanka News Web",
+  "homepage": "https://lankanewsweb.net",
+  "site": {
+    "domains": [
+      "lankanewsweb.net"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".td-post-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

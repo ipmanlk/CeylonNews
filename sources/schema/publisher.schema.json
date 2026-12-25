@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ceylon News publisher file",
+  "description": "The outer shape only. The parts inside are partial until merged, and the finished recipe is checked against recipe.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "homepage": {
+      "type": "string",
+      "pattern": "^https://[^/]+$"
+    },
+    "vars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "site": {
+      "type": "object"
+    },
+    "dates": {
+      "type": "object"
+    },
+    "browser": {
+      "type": "object"
+    },
+    "latest": {
+      "type": "object"
+    },
+    "history": {
+      "type": "object"
+    },
+    "card": {
+      "type": "object"
+    },
+    "article": {
+      "type": "object"
+    },
+    "words": {
+      "type": "string"
+    },
+    "pipelines": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "en": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "type": "string"
+            },
+            "use": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "uniqueItems": true
+            },
+            "vars": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "state": {
+              "enum": [
+                "active",
+                "paused"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200
+            },
+            "site": {
+              "type": "object"
+            },
+            "dates": {
+              "type": "object"
+            },
+            "browser": {
+              "type": "object"
+            },
+            "latest": {
+              "type": "object"
+            },
+            "history": {
+              "type": "object"
+            },
+            "card": {
+              "type": "object"
+            },
+            "article": {
+              "type": "object"
+            },
+            "words": {
+              "type": "string"
+            },
+            "older": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  },
+                  "use": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "uniqueItems": true
+                  },
+                  "vars": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "site": {
+                    "type": "object"
+                  },
+                  "dates": {
+                    "type": "object"
+                  },
+                  "browser": {
+                    "type": "object"
+                  },
+                  "latest": {
+                    "type": "object"
+                  },
+                  "history": {
+                    "type": "object"
+                  },
+                  "card": {
+                    "type": "object"
+                  },
+                  "article": {
+                    "type": "object"
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "const": "paused"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        "si": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "type": "string"
+            },
+            "use": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "uniqueItems": true
+            },
+            "vars": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "state": {
+              "enum": [
+                "active",
+                "paused"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200
+            },
+            "site": {
+              "type": "object"
+            },
+            "dates": {
+              "type": "object"
+            },
+            "browser": {
+              "type": "object"
+            },
+            "latest": {
+              "type": "object"
+            },
+            "history": {
+              "type": "object"
+            },
+            "card": {
+              "type": "object"
+            },
+            "article": {
+              "type": "object"
+            },
+            "words": {
+              "type": "string"
+            },
+            "older": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  },
+                  "use": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "uniqueItems": true
+                  },
+                  "vars": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "site": {
+                    "type": "object"
+                  },
+                  "dates": {
+                    "type": "object"
+                  },
+                  "browser": {
+                    "type": "object"
+                  },
+                  "latest": {
+                    "type": "object"
+                  },
+                  "history": {
+                    "type": "object"
+                  },
+                  "card": {
+                    "type": "object"
+                  },
+                  "article": {
+                    "type": "object"
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "const": "paused"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        "ta": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "type": "string"
+            },
+            "use": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "uniqueItems": true
+            },
+            "vars": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "state": {
+              "enum": [
+                "active",
+                "paused"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200
+            },
+            "site": {
+              "type": "object"
+            },
+            "dates": {
+              "type": "object"
+            },
+            "browser": {
+              "type": "object"
+            },
+            "latest": {
+              "type": "object"
+            },
+            "history": {
+              "type": "object"
+            },
+            "card": {
+              "type": "object"
+            },
+            "article": {
+              "type": "object"
+            },
+            "words": {
+              "type": "string"
+            },
+            "older": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  },
+                  "use": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "uniqueItems": true
+                  },
+                  "vars": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "site": {
+                    "type": "object"
+                  },
+                  "dates": {
+                    "type": "object"
+                  },
+                  "browser": {
+                    "type": "object"
+                  },
+                  "latest": {
+                    "type": "object"
+                  },
+                  "history": {
+                    "type": "object"
+                  },
+                  "card": {
+                    "type": "object"
+                  },
+                  "article": {
+                    "type": "object"
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "const": "paused"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      }
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "homepage",
+    "pipelines"
+  ]
+}

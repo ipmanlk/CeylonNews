@@ -1,0 +1,183 @@
+{
+  "language": "en",
+  "months": [
+    [
+      "january",
+      "jan"
+    ],
+    [
+      "february",
+      "feb"
+    ],
+    [
+      "march",
+      "mar"
+    ],
+    [
+      "april",
+      "apr"
+    ],
+    [
+      "may"
+    ],
+    [
+      "june",
+      "jun"
+    ],
+    [
+      "july",
+      "jul"
+    ],
+    [
+      "august",
+      "aug"
+    ],
+    [
+      "september",
+      "sept",
+      "sep"
+    ],
+    [
+      "october",
+      "oct"
+    ],
+    [
+      "november",
+      "nov"
+    ],
+    [
+      "december",
+      "dec"
+    ]
+  ],
+  "weekdays": [
+    [
+      "monday",
+      "mon"
+    ],
+    [
+      "tuesday",
+      "tue",
+      "tues"
+    ],
+    [
+      "wednesday",
+      "wed"
+    ],
+    [
+      "thursday",
+      "thu",
+      "thur",
+      "thurs"
+    ],
+    [
+      "friday",
+      "fri"
+    ],
+    [
+      "saturday",
+      "sat"
+    ],
+    [
+      "sunday",
+      "sun"
+    ]
+  ],
+  "am": [
+    "am",
+    "a.m."
+  ],
+  "pm": [
+    "pm",
+    "p.m."
+  ],
+  "now": [
+    "now",
+    "just now",
+    "a moment ago",
+    "moments ago",
+    "a few seconds ago"
+  ],
+  "today": [
+    "today"
+  ],
+  "yesterday": [
+    "yesterday"
+  ],
+  "one": [
+    "a",
+    "an"
+  ],
+  "units": {
+    "second": [
+      "second",
+      "seconds",
+      "sec",
+      "secs"
+    ],
+    "minute": [
+      "minute",
+      "minutes",
+      "min",
+      "mins",
+      "m"
+    ],
+    "hour": [
+      "hour",
+      "hours",
+      "hr",
+      "hrs",
+      "h"
+    ],
+    "day": [
+      "day",
+      "days",
+      "d"
+    ],
+    "week": [
+      "week",
+      "weeks"
+    ],
+    "month": [
+      "month",
+      "months"
+    ],
+    "year": [
+      "year",
+      "years"
+    ]
+  },
+  "relative": [
+    "{n} {unit} ago"
+  ],
+  "date_labels": [
+    "published",
+    "posted",
+    "updated",
+    "last updated",
+    "first published"
+  ],
+  "sentence_ends": [
+    ".",
+    "!",
+    "?",
+    "…"
+  ],
+  "phrases": {
+    "promo": [
+      "(?i)^(?:subscribe|sign\\s+up|follow\\s+us|download\\s+(?:our|the)\\s+app|join\\s+our|get\\s+our\\s+(?:flagship\\s+)?newsletter)"
+    ],
+    "tags": [
+      "(?i)^(?:tags?|tagged|labels?|categories|topics)\\s*[:•·|–—-]"
+    ],
+    "read_more": [
+      "(?i)^(?:read more|continue reading|click here)\\b.{0,40}$"
+    ],
+    "related": [
+      "(?i)\\b(?:related (?:articles|news|stories)|you may also like|latest news|most read|leave a comment)\\b"
+    ],
+    "legal": [
+      "(?i)(?:©|all\\s+rights\\s+reserved|\\bcopyright\\b\\s*(?:\\(c\\)\\s*)?(?:19|20)\\d{2})"
+    ]
+  }
+}

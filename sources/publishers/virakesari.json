@@ -1,0 +1,76 @@
+{
+  "id": "virakesari",
+  "name": "Virakesari",
+  "homepage": "https://www.virakesari.lk",
+  "site": {
+    "domains": [
+      "virakesari.lk"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "site": {
+        "identity": [
+          "/article/(\\d+)"
+        ]
+      },
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/category/local?page={page}"
+        },
+        "parse": {
+          "as": "html",
+          "items": ".group-loc .three-grid a.news-item",
+          "url": {
+            "css": ":self",
+            "attr": "href"
+          },
+          "title": [
+            {
+              "css": "h3",
+              "attr": "title"
+            },
+            {
+              "css": "h3"
+            }
+          ],
+          "time": {
+            "css": ".news-date"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "local"
+          }
+        ],
+        "pager": {
+          "by": "page"
+        },
+        "time": "exact",
+        "order_slack_minutes": 1200
+      },
+      "dates": {
+        "formats": [
+          "d MMM, yyyy | hh:mm a"
+        ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".article-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

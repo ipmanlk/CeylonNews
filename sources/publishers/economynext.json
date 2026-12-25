@@ -1,0 +1,27 @@
+{
+  "id": "economynext",
+  "name": "EconomyNext",
+  "homepage": "https://economynext.com",
+  "site": {
+    "domains": [
+      "economynext.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".story-page-text-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "divaina",
+  "name": "Divaina",
+  "homepage": "https://www.divaina.lk",
+  "site": {
+    "domains": [
+      "divaina.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ]
+    }
+  }
+}

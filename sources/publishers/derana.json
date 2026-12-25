@@ -1,0 +1,155 @@
+{
+  "id": "derana",
+  "name": "Ada Derana",
+  "homepage": "https://adaderana.lk",
+  "site": {
+    "domains": [
+      "adaderana.lk",
+      "adaderanatamil.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "derana"
+      ],
+      "vars": {
+        "site": "https://adaderana.lk"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/categories/{{cat}}/page/{page}"
+        },
+        "lists": [
+          {
+            "id": "latest",
+            "vars": {
+              "cat": "latest"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "cat": "sports"
+            }
+          },
+          {
+            "id": "science-and-tech",
+            "vars": {
+              "cat": "science-and-tech"
+            }
+          },
+          {
+            "id": "entertainment",
+            "vars": {
+              "cat": "entertainment"
+            }
+          },
+          {
+            "id": "other",
+            "vars": {
+              "cat": "other"
+            }
+          }
+        ]
+      }
+    },
+    "si": {
+      "use": [
+        "derana"
+      ],
+      "vars": {
+        "site": "https://sinhala.adaderana.lk"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/categories/{{cat}}?page={page}"
+        },
+        "lists": [
+          {
+            "id": "hot-news",
+            "vars": {
+              "cat": "hot-news"
+            }
+          },
+          {
+            "id": "international-news",
+            "vars": {
+              "cat": "international-news"
+            }
+          },
+          {
+            "id": "sports-news",
+            "vars": {
+              "cat": "sports-news"
+            }
+          },
+          {
+            "id": "feature-news",
+            "vars": {
+              "cat": "feature-news"
+            }
+          },
+          {
+            "id": "other-news",
+            "vars": {
+              "cat": "other-news"
+            }
+          }
+        ]
+      }
+    },
+    "ta": {
+      "use": [
+        "derana"
+      ],
+      "vars": {
+        "site": "https://adaderanatamil.lk"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/categories/{{cat}}?page={page}&pageSize=15"
+        },
+        "lists": [
+          {
+            "id": "breakingnews",
+            "vars": {
+              "cat": "breakingnews"
+            }
+          },
+          {
+            "id": "biz",
+            "vars": {
+              "cat": "biz"
+            }
+          },
+          {
+            "id": "cinema",
+            "vars": {
+              "cat": "cinema"
+            }
+          },
+          {
+            "id": "gossips",
+            "vars": {
+              "cat": "gossips"
+            }
+          },
+          {
+            "id": "world",
+            "vars": {
+              "cat": "world"
+            }
+          },
+          {
+            "id": "east",
+            "vars": {
+              "cat": "east"
+            }
+          }
+        ],
+        "time": "hour"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "lanka-business-online",
+  "name": "Lanka Business Online",
+  "homepage": "https://www.lankabusinessonline.com",
+  "site": {
+    "domains": [
+      "lankabusinessonline.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".entry-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

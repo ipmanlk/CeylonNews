@@ -1,0 +1,17 @@
+{
+  "id": "the-island",
+  "name": "The Island",
+  "homepage": "https://island.lk",
+  "site": {
+    "domains": [
+      "island.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ]
+    }
+  }
+}

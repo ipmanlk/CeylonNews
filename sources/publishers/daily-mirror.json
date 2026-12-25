@@ -1,0 +1,76 @@
+{
+  "id": "daily-mirror",
+  "name": "Daily Mirror",
+  "homepage": "https://www.dailymirror.lk",
+  "site": {
+    "domains": [
+      "dailymirror.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "offset-listing"
+      ],
+      "history": {
+        "parse": {
+          "as": "html",
+          "items": "div.lineg.mb-4",
+          "url": {
+            "css": "a:has(h3)",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h3.cat_title"
+          },
+          "excerpt": {
+            "css": "p.text-dark"
+          },
+          "time": {
+            "css": ".timesss h4"
+          },
+          "image": {
+            "css": ".col-md-4 img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "breaking",
+            "vars": {
+              "section": "breaking-news/108"
+            }
+          },
+          {
+            "id": "international",
+            "vars": {
+              "section": "international/107"
+            }
+          },
+          {
+            "id": "business",
+            "vars": {
+              "section": "business-news/273"
+            }
+          },
+          {
+            "id": "opinion",
+            "vars": {
+              "section": "opinion/231"
+            }
+          }
+        ],
+        "time": "day"
+      },
+      "card": {
+        "title": {
+          "$add": [
+            {
+              "cut_end": "\\s*-\\s*Breaking News \\| Daily Mirror"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

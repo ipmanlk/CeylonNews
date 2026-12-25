@@ -1,0 +1,112 @@
+{
+  "note": "The Morning, Thamilan and Aruna. The same request their own pages send.",
+  "site": {
+    "hosts": [
+      "firestore.googleapis.com"
+    ]
+  },
+  "latest": {
+    "same_as": "history"
+  },
+  "history": {
+    "fetch": {
+      "url": "https://firestore.googleapis.com/v1/projects/{{project}}/databases/(default)/documents:runQuery",
+      "method": "POST",
+      "headers": {
+        "Origin": "{{site}}"
+      },
+      "body": {
+        "json": {
+          "structuredQuery": {
+            "from": [
+              {
+                "collectionId": "articles"
+              }
+            ],
+            "orderBy": [
+              {
+                "field": {
+                  "fieldPath": "meta.createdAt"
+                },
+                "direction": "DESCENDING"
+              }
+            ],
+            "startAt": {
+              "values": [
+                {
+                  "timestampValue": "{before}"
+                }
+              ],
+              "before": false
+            },
+            "limit": 12
+          }
+        }
+      }
+    },
+    "parse": {
+      "as": "json",
+      "items": "[*].document",
+      "ref": {
+        "json": "name",
+        "match": "([^/]+)$"
+      },
+      "url": {
+        "json": "name",
+        "replace": [
+          [
+            "^.*/articles/",
+            "{{site}}/articles/"
+          ]
+        ]
+      },
+      "title": {
+        "json": "fields.title.stringValue"
+      },
+      "excerpt": {
+        "json": "fields.meta.mapValue.fields.excerpt.stringValue"
+      },
+      "time": {
+        "json": "fields.meta.mapValue.fields.createdAt.timestampValue"
+      },
+      "image": {
+        "json": "fields.media.stringValue"
+      },
+      "body": {
+        "json": "fields.content.stringValue"
+      }
+    },
+    "lists": [
+      {
+        "id": "main"
+      }
+    ],
+    "pager": {
+      "by": "time",
+      "overlap_ms": 1
+    },
+    "time": "exact"
+  },
+  "article": {
+    "from": [
+      {
+        "as": "inline"
+      },
+      {
+        "as": "json",
+        "fetch": {
+          "url": "https://firestore.googleapis.com/v1/projects/{{project}}/databases/(default)/documents/articles/{ref}",
+          "headers": {
+            "Origin": "{{site}}"
+          }
+        },
+        "body": {
+          "json": "fields.content.stringValue"
+        }
+      },
+      {
+        "as": "excerpt"
+      }
+    ]
+  }
+}

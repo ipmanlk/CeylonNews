@@ -1,0 +1,27 @@
+{
+  "id": "sunday-observer",
+  "name": "Sunday Observer",
+  "homepage": "https://www.sundayobserver.lk",
+  "site": {
+    "domains": [
+      "sundayobserver.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".inner-post-entry",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

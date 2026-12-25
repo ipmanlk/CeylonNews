@@ -1,0 +1,27 @@
+{
+  "id": "mawbima",
+  "name": "Mawbima",
+  "homepage": "https://mawbima.lk",
+  "site": {
+    "domains": [
+      "mawbima.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".td-post-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

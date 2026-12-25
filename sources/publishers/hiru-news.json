@@ -1,0 +1,51 @@
+{
+  "id": "hiru-news",
+  "name": "Hiru News",
+  "homepage": "https://www.hirunews.lk",
+  "site": {
+    "domains": [
+      "hirunews.lk"
+    ],
+    "identity": [
+      "/(\\d{5,})/"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "hiru"
+      ],
+      "vars": {
+        "file": "fetch_news.php",
+        "f": "sinhala",
+        "img": "sin_image",
+        "home": "{{site}}"
+      }
+    },
+    "en": {
+      "use": [
+        "hiru"
+      ],
+      "vars": {
+        "file": "fetch_en_news.php",
+        "f": "eng",
+        "img": "eng_image",
+        "home": "{{site}}/en"
+      },
+      "history": {
+        "order_slack_minutes": 240
+      }
+    },
+    "ta": {
+      "use": [
+        "hiru"
+      ],
+      "vars": {
+        "file": "fetch_tm_news.php",
+        "f": "tamil",
+        "img": "tam_image",
+        "home": "{{site}}/tm"
+      }
+    }
+  }
+}

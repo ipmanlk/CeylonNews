@@ -1,0 +1,21 @@
+{
+  "note": "Lankadeepa, Daily Mirror, Daily FT, Ada and Tamil Mirror. The publisher adds card selectors.",
+  "site": {
+    "identity": [
+      "/(\\d+-\\d{4,})$"
+    ]
+  },
+  "latest": {
+    "same_as": "history"
+  },
+  "history": {
+    "fetch": {
+      "url": "{{site}}/{{section}}/{offset}"
+    },
+    "pager": {
+      "by": "offset",
+      "step": 30
+    },
+    "time": "day"
+  }
+}

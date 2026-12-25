@@ -1,0 +1,41 @@
+{
+  "note": "WordPress with a closed API.",
+  "vars": {
+    "feed": "{{site}}/feed/"
+  },
+  "latest": {
+    "fetch": {
+      "url": "{{feed}}"
+    },
+    "parse": {
+      "as": "rss"
+    },
+    "covers": [
+      "main"
+    ]
+  },
+  "history": {
+    "fetch": {
+      "url": "{{feed}}?paged={page}"
+    },
+    "parse": "latest",
+    "lists": [
+      {
+        "id": "main"
+      }
+    ],
+    "pager": {
+      "by": "page"
+    },
+    "time": "exact"
+  },
+  "article": {
+    "from": {
+      "$first": [
+        {
+          "as": "inline"
+        }
+      ]
+    }
+  }
+}

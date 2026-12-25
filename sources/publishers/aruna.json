@@ -1,0 +1,20 @@
+{
+  "id": "aruna",
+  "name": "Aruna",
+  "homepage": "https://www.aruna.lk",
+  "site": {
+    "domains": [
+      "aruna.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "firestore-news"
+      ],
+      "vars": {
+        "project": "aruna-81457"
+      }
+    }
+  }
+}

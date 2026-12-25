@@ -1,0 +1,148 @@
+{
+  "id": "news-lk",
+  "name": "News.lk",
+  "homepage": "https://news.lk",
+  "site": {
+    "domains": [
+      "news.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "vars": {
+        "site": "https://sinhala.news.lk"
+      },
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/news?format=feed&start={offset}"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "offset",
+          "step": 10
+        },
+        "time": "exact"
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": "[itemprop=articleBody]",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    },
+    "ta": {
+      "vars": {
+        "site": "https://tamil.news.lk"
+      },
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/news?format=feed&start={offset}"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "offset",
+          "step": 10
+        },
+        "time": "exact"
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": "[itemprop=articleBody]",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    },
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/",
+          "via": [
+            "http",
+            "browser"
+          ],
+          "browser": {
+            "wait_for": "article.item"
+          }
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.item",
+          "url": {
+            "css": "h2 a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2 a"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        },
+        "fill": [
+          {
+            "from": "page",
+            "fields": [
+              "time"
+            ],
+            "max": 5
+          }
+        ]
+      },
+      "history": {
+        "none": "The list of older stories has no dates"
+      },
+      "article": {
+        "from": {
+          "$first": [
+            {
+              "as": "page",
+              "fetch": {
+                "url": "{url}",
+                "via": [
+                  "http",
+                  "browser"
+                ],
+                "browser": {
+                  "wait_for": "[itemprop=articleBody]"
+                }
+              },
+              "body": {
+                "css": "[itemprop=articleBody]",
+                "text": "html"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

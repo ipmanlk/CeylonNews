@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-release sources-live android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-release sources-live sources-show android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -12,6 +12,7 @@ help:
 	@echo "  make sources-bundle       - Sign the local source bundle without a version bump"
 	@echo "  make sources-release     - Increment the catalog version and prepare a signed local release bundle"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
+	@echo "  make sources-show        - Print one merged recipe with the file each value came from (ID=publisher/language)"
 	@echo "  make android-build       - Build the Android debug APK"
 	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"
 	@echo "  make android-compile     - Compile the app Kotlin without packaging"
@@ -35,6 +36,10 @@ sources-release:
 
 sources-live:
 	./gradlew :tools:sources:live --args="$(SOURCES_LIVE_ARGS)" $(GRADLE_ARGS)
+
+sources-show:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	./gradlew :tools:sources:showRecipe -PsourceId=$(ID) $(GRADLE_ARGS)
 
 android-build:
 	./gradlew :app:assembleDebug $(GRADLE_ARGS)

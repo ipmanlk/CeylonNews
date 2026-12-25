@@ -1,0 +1,36 @@
+{
+  "id": "tamilwin",
+  "name": "Tamilwin",
+  "homepage": "https://tamilwin.com",
+  "site": {
+    "domains": [
+      "tamilwin.com"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "use": [
+        "ibc"
+      ],
+      "history": {
+        "fetch": {
+          "url": "{{site}}/srilanka?page={page}"
+        },
+        "parse": {
+          "items": "div.article-item"
+        },
+        "order_slack_minutes": 480
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".ds-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

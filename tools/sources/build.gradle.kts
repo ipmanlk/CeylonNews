@@ -30,6 +30,28 @@ tasks.test {
         "sourceSchemaPath",
         rootProject.projectDir.resolve("sources/schema/source-catalog-v1.schema.json").absolutePath
     )
+    systemProperty(
+        "authoringSourcesDirectory",
+        rootProject.projectDir.resolve("sources").absolutePath
+    )
+    systemProperty(
+        "finishedRecipesDirectory",
+        rootProject.projectDir.resolve("core/ingest/src/test/resources/recipes").absolutePath
+    )
+}
+
+tasks.register<JavaExec>("showRecipe") {
+    group = "source configuration"
+    description = "Prints one finished recipe and the authoring file each value came from."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.dir(rootProject.projectDir.resolve("sources"))
+    args(
+        "show",
+        rootProject.projectDir.resolve("sources").absolutePath,
+        providers.gradleProperty("sourceId").getOrElse("")
+    )
 }
 
 tasks.register<JavaExec>("validate") {

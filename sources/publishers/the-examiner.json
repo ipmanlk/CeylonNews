@@ -1,0 +1,64 @@
+{
+  "id": "the-examiner",
+  "name": "The Examiner",
+  "homepage": "https://www.examiner.media",
+  "site": {
+    "domains": [
+      "examiner.media"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/feed/"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "covers": [
+          "main"
+        ]
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/sitemap-posts.xml"
+        },
+        "parse": {
+          "as": "sitemap"
+        },
+        "fill": [
+          {
+            "from": "page",
+            "fields": [
+              "title",
+              "time",
+              "image"
+            ],
+            "max": 10
+          }
+        ],
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "segments"
+        },
+        "time": "modified",
+        "joins_home": false
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".gh-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

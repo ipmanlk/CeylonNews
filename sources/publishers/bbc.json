@@ -1,0 +1,169 @@
+{
+  "id": "bbc",
+  "name": "BBC",
+  "homepage": "https://www.bbc.com",
+  "site": {
+    "domains": [
+      "bbc.com",
+      "bbc.co.uk"
+    ]
+  },
+  "article": {
+    "clean": {
+      "remove": {
+        "$add": [
+          "section[data-testid=byline]",
+          "[data-e2e=podcast-promo]"
+        ]
+      }
+    }
+  },
+  "pipelines": {
+    "si": {
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/sinhala/topics/cg7267dz901t?page={page}"
+        },
+        "parse": {
+          "as": "json",
+          "embedded": {
+            "find": {
+              "css": "script#__NEXT_DATA__",
+              "text": "html"
+            }
+          },
+          "items": "props.pageProps.pageData.curations[*].summaries[*]",
+          "url": {
+            "json": "link"
+          },
+          "title": {
+            "json": "title"
+          },
+          "excerpt": {
+            "json": "description"
+          },
+          "time": {
+            "json": "firstPublished"
+          },
+          "image": {
+            "json": "imageUrl",
+            "replace": [
+              [
+                "\\{width\\}",
+                "640"
+              ]
+            ]
+          }
+        },
+        "links": [
+          {
+            "keep": "/sinhala/articles/"
+          }
+        ],
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "page"
+        },
+        "time": "exact",
+        "order_slack_minutes": 1440
+      }
+    },
+    "ta": {
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/tamil/topics/cz74k7p3qw7t?page={page}"
+        },
+        "parse": {
+          "as": "json",
+          "embedded": {
+            "find": {
+              "css": "script#__NEXT_DATA__",
+              "text": "html"
+            }
+          },
+          "items": "props.pageProps.pageData.curations[*].summaries[*]",
+          "url": {
+            "json": "link"
+          },
+          "title": {
+            "json": "title"
+          },
+          "excerpt": {
+            "json": "description"
+          },
+          "time": {
+            "json": "firstPublished"
+          },
+          "image": {
+            "json": "imageUrl",
+            "replace": [
+              [
+                "\\{width\\}",
+                "640"
+              ]
+            ]
+          }
+        },
+        "links": [
+          {
+            "keep": "/tamil/articles/"
+          }
+        ],
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "page"
+        },
+        "time": "exact",
+        "order_slack_minutes": 480
+      }
+    },
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news"
+        },
+        "parse": {
+          "as": "html",
+          "items": "a[href^='/news/articles/']",
+          "url": {
+            "css": ":self",
+            "attr": "href"
+          },
+          "title": {
+            "css": "[data-testid=card-headline]"
+          },
+          "image": {
+            "css": "img[src*='ichef']",
+            "attr": "src"
+          }
+        },
+        "fill": [
+          {
+            "from": "page",
+            "fields": [
+              "time"
+            ],
+            "max": 10
+          }
+        ]
+      },
+      "history": {
+        "none": "BBC offers no older stories that apps may use"
+      }
+    }
+  }
+}

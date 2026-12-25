@@ -1,0 +1,80 @@
+{
+  "id": "daily-ft",
+  "name": "Daily FT",
+  "homepage": "https://www.ft.lk",
+  "site": {
+    "domains": [
+      "ft.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "offset-listing"
+      ],
+      "history": {
+        "parse": {
+          "as": "html",
+          "items": "div.col-md-6.lineg",
+          "url": {
+            "css": "a.date",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h3.newsch"
+          },
+          "time": {
+            "css": "a.date",
+            "text": "own"
+          },
+          "image": {
+            "css": "img.img-fluid",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "news",
+            "vars": {
+              "section": "news/56"
+            }
+          },
+          {
+            "id": "front-page",
+            "vars": {
+              "section": "front-page/44"
+            }
+          },
+          {
+            "id": "opinion",
+            "vars": {
+              "section": "opinion/14"
+            }
+          },
+          {
+            "id": "business",
+            "vars": {
+              "section": "business/34"
+            }
+          }
+        ],
+        "time": "exact"
+      },
+      "dates": {
+        "formats": [
+          "EEEE, d MMMM yyyy HH:mm"
+        ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".inner-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

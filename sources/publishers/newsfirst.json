@@ -1,0 +1,37 @@
+{
+  "id": "newsfirst",
+  "name": "News First",
+  "homepage": "https://www.newsfirst.lk",
+  "pipelines": {
+    "en": {
+      "use": [
+        "newsfirst"
+      ],
+      "vars": {
+        "api": "https://apienglish.newsfirst.lk",
+        "web": "https://english.newsfirst.lk"
+      }
+    },
+    "si": {
+      "use": [
+        "newsfirst"
+      ],
+      "vars": {
+        "api": "https://apisinhala.newsfirst.lk",
+        "web": "https://sinhala.newsfirst.lk"
+      },
+      "history": {
+        "order_slack_minutes": 15
+      }
+    },
+    "ta": {
+      "use": [
+        "newsfirst"
+      ],
+      "vars": {
+        "api": "https://apitamil.newsfirst.lk",
+        "web": "https://tamil.newsfirst.lk"
+      }
+    }
+  }
+}

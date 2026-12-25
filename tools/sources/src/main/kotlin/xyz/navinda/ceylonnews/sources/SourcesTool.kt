@@ -10,12 +10,14 @@ import java.time.Instant
 import java.util.Base64
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.config.SourceBundle
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleLoader
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceValidator
+import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
 
 /** Validates and bundles the curated source configurations. */
 object SourcesTool {
@@ -55,6 +57,11 @@ object SourcesTool {
             "verify" -> {
                 require(args.size == 4) { usage }
                 verify(File(args[1]), File(args[2]), File(args[3]))
+            }
+
+            "show" -> {
+                require(args.size == 3) { usage }
+                show(File(args[1]), args[2])
             }
 
             else -> error(usage)
@@ -145,6 +152,16 @@ object SourcesTool {
         )
     }
 
+    private fun show(sourcesDirectory: File, pipeline: String) {
+        val finished = RecipeAuthoring(sourcesDirectory).build(pipeline)
+        println(json.encodeToString(JsonElement.serializer(), finished.recipe))
+        println()
+        println("origins:")
+        for ((field, origin) in finished.origins) {
+            println("  $field <- $origin")
+        }
+    }
+
     private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
         .digest(bytes)
         .joinToString("") { "%02x".format(it) }
@@ -152,7 +169,7 @@ object SourcesTool {
     private fun readBundle(directory: File, schema: SourceCatalogSchema): SourceBundle {
         require(directory.isDirectory) { "Source JSON directory not found: $directory" }
         val files = directory.listFiles { file -> file.extension == "json" }
-            ?.filterNot { it.name == "bundle.json" }
+            ?.filterNot { it.name in TOOL_ONLY_FILES }
             ?.sortedBy(File::getName)
             .orEmpty()
         require(files.isNotEmpty()) { "No source JSON files found in $directory" }
@@ -167,10 +184,13 @@ object SourcesTool {
         return bundle
     }
 
+    private val TOOL_ONLY_FILES = setOf("bundle.json", "settings.json", "retired.json")
+
     private val usage = """Usage:
         validate <directory>
         build <directory> <output> <version> <key-id> <published-at>
         sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
         verify <directory> <bundle> <signature>
+        show <directory> <publisher/language>
     """.trimIndent()
 }

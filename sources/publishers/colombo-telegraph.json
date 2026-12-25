@@ -1,0 +1,29 @@
+{
+  "id": "colombo-telegraph",
+  "name": "Colombo Telegraph",
+  "homepage": "https://www.colombotelegraph.com",
+  "site": {
+    "domains": [
+      "colombotelegraph.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "vars": {
+        "api": "{{site}}/index.php/wp-json/wp/v2",
+        "list": "&_fields=id,date_gmt,link,title"
+      },
+      "note": "More than four fields returns a web page.",
+      "article": {
+        "image": {
+          "from": [
+            "body"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "tamil-mirror",
+  "name": "Tamil Mirror",
+  "homepage": "https://www.tamilmirror.lk",
+  "site": {
+    "domains": [
+      "tamilmirror.lk"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "use": [
+        "offset-listing"
+      ],
+      "history": {
+        "parse": {
+          "as": "html",
+          "items": "header.cate div.row:has(h3.cat-hd-tx)",
+          "url": {
+            "css": ".col-md-8 > a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h3.cat-hd-tx"
+          },
+          "excerpt": {
+            "css": "p.ptext"
+          },
+          "time": {
+            "css": "span.gtime"
+          },
+          "image": {
+            "css": ".col-md-4 img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "news",
+            "vars": {
+              "section": "news/175"
+            }
+          }
+        ],
+        "time": "day"
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".inner-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

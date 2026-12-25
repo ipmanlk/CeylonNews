@@ -1,0 +1,44 @@
+{
+  "id": "mawrata",
+  "name": "Mawrata News",
+  "homepage": "https://mawratanews.lk",
+  "site": {
+    "domains": [
+      "mawratanews.lk"
+    ]
+  },
+  "article": {
+    "body": {
+      "$first": [
+        {
+          "css": ".entry-content",
+          "text": "html"
+        }
+      ]
+    }
+  },
+  "card": {
+    "title": {
+      "$add": [
+        {
+          "cut_end": "(?i)\\s*(?:I\\s+)?Sri Lanka Latest News"
+        }
+      ]
+    }
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress-feed"
+      ]
+    },
+    "si": {
+      "use": [
+        "wordpress-feed"
+      ],
+      "vars": {
+        "feed": "https://sinhala.mawratanews.lk/feed/"
+      }
+    }
+  }
+}

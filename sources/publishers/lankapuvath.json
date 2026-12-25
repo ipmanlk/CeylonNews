@@ -1,0 +1,36 @@
+{
+  "id": "lankapuvath",
+  "name": "Lankapuvath",
+  "homepage": "https://english.lankapuvath.lk",
+  "site": {
+    "domains": [
+      "lankapuvath.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ]
+    },
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "vars": {
+        "site": "https://sinhala.lankapuvath.lk"
+      }
+    }
+  },
+  "article": {
+    "clean": {
+      "leading": {
+        "$add": [
+          {
+            "cut": "^\\(LANKAPUVATH\\s*\\|\\s*COLOMBO\\)\\s*[–—-]\\s*"
+          }
+        ]
+      }
+    }
+  }
+}
