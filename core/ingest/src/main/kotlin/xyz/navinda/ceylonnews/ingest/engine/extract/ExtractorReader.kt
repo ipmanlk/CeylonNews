@@ -1,0 +1,188 @@
+package xyz.navinda.ceylonnews.ingest.engine.extract
+
+import kotlinx.serialization.json.Json
+import net.dankito.readability4j.extended.Readability4JExtended
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+import org.jsoup.parser.Parser
+import xyz.navinda.ceylonnews.ingest.recipe.Extractor
+import xyz.navinda.ceylonnews.ingest.recipe.ExtractorText
+import xyz.navinda.ceylonnews.ingest.recipe.RecipePattern
+import xyz.navinda.ceylonnews.ingest.recipe.Value
+
+/**
+ * Reads the values a recipe describes from a page, a card, a JSON value or plain
+ * text. A broken selector, path or pattern gives nothing, never an exception.
+ */
+object ExtractorReader {
+    private val metaNames = listOf("property", "name", "itemprop")
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** The first text the value gives, or null when nothing is found. */
+    fun read(value: Value?, source: ExtractionSource): String? =
+        runCatching { value?.let { readValue(it, source) } }.getOrNull()
+
+    /** Every text the value gives, one per source match, for embedded JSON that joins. */
+    fun readAll(value: Value, source: ExtractionSource): List<String> =
+        runCatching {
+            when (value) {
+                is Value.One -> readEvery(value.extractor, source)
+
+                is Value.Many -> value.items.firstNotNullOfOrNull { extractor ->
+                    readEvery(extractor, source).takeIf { it.isNotEmpty() }
+                }.orEmpty()
+            }
+        }.getOrNull().orEmpty()
+
+    private fun readValue(value: Value, source: ExtractionSource): String? = when (value) {
+        is Value.One -> readOne(value.extractor, source)
+        is Value.Many -> value.items.firstNotNullOfOrNull { readOne(it, source) }
+    }
+
+    private fun readOne(extractor: Extractor, source: ExtractionSource): String? {
+        val candidates = candidates(extractor, source)
+        if (candidates.isEmpty()) return null
+        val text = if (extractor.all == true) {
+            candidates.filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotBlank() }
+        } else {
+            candidates.firstOrNull { it.isNotBlank() }
+        }
+        return text?.let { finish(extractor, it, source) }
+    }
+
+    private fun readEvery(extractor: Extractor, source: ExtractionSource): List<String> =
+        candidates(extractor, source).mapNotNull { process(extractor, it, source) }
+
+    /** Runs the steps the format lists after the source, in that order, and trims. */
+    private fun finish(extractor: Extractor, text: String, source: ExtractionSource): String? =
+        process(extractor, text, source)?.trim()?.takeIf { it.isNotEmpty() }
+
+    /**
+     * Runs `then`, `match` and `replace` but leaves the text untrimmed, so joining
+     * several matches keeps the spaces where a split fell.
+     */
+    private fun process(extractor: Extractor, text: String, source: ExtractionSource): String? {
+        var current = text
+        extractor.then?.let { then ->
+            current = read(then, nested(current, source)) ?: return null
+        }
+        if (hasSource(extractor)) {
+            extractor.match?.let { match ->
+                current = Patterns.first(match, current) ?: return null
+            }
+        }
+        extractor.replace?.forEach { replacement ->
+            current = Patterns.replace(replacement.pattern, replacement.text, current)
+        }
+        return current
+    }
+
+    private fun nested(text: String, source: ExtractionSource): ExtractionSource {
+        val trimmed = text.trim()
+        val value = runCatching { json.parseToJsonElement(trimmed) }.getOrNull()
+        return if (value != null) {
+            ExtractionSource.ofJson(value, source.url)
+        } else {
+            ExtractionSource.ofPage(trimmed, source.url)
+        }
+    }
+
+    private fun hasSource(extractor: Extractor): Boolean =
+        extractor.css != null ||
+            extractor.json != null ||
+            extractor.xml != null ||
+            extractor.meta != null ||
+            extractor.ld != null ||
+            extractor.url != null ||
+            extractor.constant != null ||
+            extractor.readable == true
+
+    private fun candidates(extractor: Extractor, source: ExtractionSource): List<String> = when {
+        extractor.css != null -> cssTexts(extractor, source)
+        extractor.json != null -> jsonTexts(extractor.json.orEmpty(), source)
+        extractor.xml != null -> xmlTexts(extractor, source)
+        extractor.meta != null -> metaTexts(extractor.meta.orEmpty(), source)
+        extractor.ld != null -> ldTexts(extractor.ld.orEmpty(), source)
+        extractor.url != null -> urlTexts(extractor.url, source)
+        extractor.constant != null -> listOf(extractor.constant.orEmpty())
+        extractor.readable == true -> readableTexts(source)
+        else -> patternTexts(extractor, source)
+    }
+
+    /**
+     * An extractor without a source reads the source text itself, so its `match`
+     * pattern picks the matches and its `replace` steps clean each one.
+     */
+    private fun patternTexts(extractor: Extractor, source: ExtractionSource): List<String> {
+        val match = extractor.match ?: return listOf(source.text)
+        return Patterns.all(match, source.text)
+    }
+
+    private fun cssTexts(extractor: Extractor, source: ExtractionSource): List<String> {
+        val selector = extractor.css.orEmpty()
+        val elements: List<Element> = if (selector == ":self") {
+            listOfNotNull(source.card)
+        } else {
+            val scope = source.card ?: source.document ?: return emptyList()
+            runCatching { scope.select(selector) }.getOrNull()?.toList().orEmpty()
+        }
+        return elements.map { readElement(extractor, it) }
+    }
+
+    private fun readElement(extractor: Extractor, element: Element): String {
+        val attribute = extractor.attr
+        if (!attribute.isNullOrBlank()) return element.attr(attribute)
+        return when (extractor.text ?: ExtractorText.ALL) {
+            ExtractorText.ALL -> element.text()
+            ExtractorText.OWN -> element.ownText()
+            ExtractorText.HTML -> element.html()
+        }
+    }
+
+    private fun jsonTexts(path: String, source: ExtractionSource): List<String> {
+        val value = source.json ?: return emptyList()
+        return JsonPath.read(value, path).mapNotNull { JsonPath.text(it) }
+    }
+
+    private fun xmlTexts(extractor: Extractor, source: ExtractionSource): List<String> {
+        val name = extractor.xml.orEmpty()
+        val document = runCatching {
+            if (source.text.isNotBlank()) {
+                Jsoup.parse(source.text, source.url.orEmpty(), Parser.xmlParser())
+            } else {
+                source.document
+            }
+        }.getOrNull() ?: return emptyList()
+        val elements = runCatching { document.getElementsByTag(name) }.getOrNull()
+            ?.toList().orEmpty()
+        return elements.map { readElement(extractor, it) }
+    }
+
+    private fun metaTexts(name: String, source: ExtractionSource): List<String> {
+        val document = source.document ?: return emptyList()
+        return document.select("meta")
+            .filter { element ->
+                metaNames.any { element.attr(it).equals(name, ignoreCase = true) }
+            }
+            .map { it.attr("content") }
+    }
+
+    private fun ldTexts(path: String, source: ExtractionSource): List<String> {
+        val document = source.document ?: return emptyList()
+        return JsonLd.read(document, path, source.url).mapNotNull { JsonPath.text(it) }
+    }
+
+    private fun urlTexts(pattern: RecipePattern?, source: ExtractionSource): List<String> {
+        val address = source.url ?: return emptyList()
+        return listOfNotNull(pattern?.let { Patterns.first(it, address) })
+    }
+
+    private fun readableTexts(source: ExtractionSource): List<String> {
+        val document = source.document ?: return emptyList()
+        val copy = runCatching { document.clone() }.getOrNull() ?: return emptyList()
+        copy.select("script, style, nav, footer, form").remove()
+        val article = runCatching { Readability4JExtended(source.url.orEmpty(), copy).parse() }
+            .getOrNull()
+        return listOfNotNull(article?.articleContent?.text()?.takeIf { it.isNotBlank() })
+    }
+}
