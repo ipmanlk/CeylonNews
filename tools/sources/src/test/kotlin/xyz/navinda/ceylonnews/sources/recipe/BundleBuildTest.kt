@@ -153,6 +153,19 @@ class BundleBuildTest {
     }
 
     @Test
+    fun `a word table with eleven months names its file`() {
+        val directory = copySources()
+        editJson(directory.resolve("shared/words/si.json")) { words ->
+            val months = (words["months"] as JsonArray).toMutableList()
+            JsonObject(words + ("months" to JsonArray(months.dropLast(1))))
+        }
+        val error = assertThrows(AuthoringException::class.java) { build(directory) }
+        val message = error.message.orEmpty()
+        assertTrue(message, message.contains("shared/words/si.json"))
+        assertTrue(message, message.contains("12"))
+    }
+
+    @Test
     fun `an older entry that needs the same level fails`() {
         val directory = copySources()
         editJson(directory.resolve("publishers/hiru-news.json")) { publisher ->

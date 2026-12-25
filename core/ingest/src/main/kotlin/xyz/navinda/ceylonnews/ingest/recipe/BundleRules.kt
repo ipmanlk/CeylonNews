@@ -26,6 +26,7 @@ object BundleRules {
             retired = bundle.retired
         )
         val problems = envelopeProblems(envelope, sizeBytes).toMutableList()
+        val tableProblems = tableProblems(bundle.tables)
         problems += duplicatePipelineProblems(envelope.pipelineIds).values
         bundle.pipelines.forEachIndexed { index, entry ->
             problems += pipelineProblems(
@@ -39,13 +40,20 @@ object BundleRules {
             )
             var previous = Int.MAX_VALUE
             entry.recipes.forEachIndexed { revision, value ->
+                val path = "pipelines[$index].recipes[$revision]"
                 problems += revisionProblems(
                     pipeline = entry.id,
-                    path = "pipelines[$index].recipes[$revision]",
+                    path = path,
                     previousMinEngine = previous,
                     revision = value,
                     tables = bundle.tables,
                     context = contextFor(bundle.tables, value.recipe.words)
+                )
+                problems += tableProblemsFor(
+                    pipeline = entry.id,
+                    path = path,
+                    words = value.recipe.words,
+                    tableProblems = tableProblems
                 )
                 previous = value.minEngine
             }
@@ -152,6 +160,21 @@ object BundleRules {
         }
         if (revisionCount == 0) bad("recipes", "a pipeline needs at least one recipe")
         return problems
+    }
+
+    /** Problems in every word table, computed once and keyed by the table's name. */
+    fun tableProblems(tables: Map<String, JsonElement>): Map<String, List<RecipeProblem>> =
+        tables.mapValues { (name, value) -> WordTableRules.problems(name, value) }
+            .filterValues { it.isNotEmpty() }
+
+    /** A table's problems restated for the pipeline revision that names it. */
+    fun tableProblemsFor(
+        pipeline: String,
+        path: String,
+        words: String,
+        tableProblems: Map<String, List<RecipeProblem>>
+    ): List<RecipeProblem> = tableProblems[words].orEmpty().map { problem ->
+        RecipeProblem(pipeline, "$path.recipe.words", problem.message)
     }
 
     /**

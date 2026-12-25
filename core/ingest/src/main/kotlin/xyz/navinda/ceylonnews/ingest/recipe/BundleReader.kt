@@ -71,10 +71,12 @@ class BundleReader(
         }
 
         val duplicates = BundleRules.duplicatePipelineProblems(pipelineIds)
+        val tableProblems = BundleRules.tableProblems(document.tables)
         val pipelines = mutableListOf<LoadedPipeline>()
         val refused = mutableListOf<RecipeProblem>()
         document.pipelines.forEachIndexed { index, element ->
-            val pipeline = readPipeline(document, index, element, duplicates, refused)
+            val pipeline =
+                readPipeline(document, index, element, duplicates, tableProblems, refused)
             pipelines += pipeline
         }
         return BundleRead.Accepted(
@@ -94,6 +96,7 @@ class BundleReader(
         index: Int,
         element: JsonElement,
         duplicates: Map<Int, RecipeProblem>,
+        tableProblems: Map<String, List<RecipeProblem>>,
         refused: MutableList<RecipeProblem>
     ): LoadedPipeline {
         val path = "pipelines[$index]"
@@ -171,6 +174,11 @@ class BundleReader(
                 revision = revision,
                 tables = document.tables,
                 context = BundleRules.contextFor(document.tables, revision.recipe.words)
+            ) + BundleRules.tableProblemsFor(
+                pipeline = header.id,
+                path = revisionPath,
+                words = revision.recipe.words,
+                tableProblems = tableProblems
             )
             previous = revision.minEngine
             if (problems.isNotEmpty()) {

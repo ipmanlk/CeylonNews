@@ -62,7 +62,11 @@ internal fun testBundleOf(
         )
     }
     val tables = ids.map { it.substringAfter('/') }.toSet().associate { language ->
-        language to JsonObject(mapOf("language" to JsonPrimitive(language)))
+        language to (
+            RecipeJson.format.parseToJsonElement(
+                testResource("/words/$language.json")
+            ) as JsonObject
+            )
     }
     return Bundle(
         format = 1,

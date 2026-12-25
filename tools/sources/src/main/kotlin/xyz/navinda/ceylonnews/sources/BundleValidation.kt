@@ -7,6 +7,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.BundleRules
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeContext
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeDefaults
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeRules
+import xyz.navinda.ceylonnews.ingest.recipe.WordTableRules
 import xyz.navinda.ceylonnews.sources.recipe.FinishedRecipe
 
 /**
@@ -50,10 +51,16 @@ internal class BundleValidation(private val sourcesDirectory: File) {
         }
     }
 
-    fun wordsProblems(table: JsonObject, language: String): List<Problem> =
-        schemas.issues(schemas.words, table).map {
-            Problem("", "shared/words/$language.json", it.path, it.message)
+    fun wordsProblems(table: JsonObject, language: String): List<Problem> {
+        val origin = "shared/words/$language.json"
+        val schemaProblems = schemas.issues(schemas.words, table).map {
+            Problem("", origin, it.path, it.message)
         }
+        val ruleProblems = WordTableRules.problems(language, table).map {
+            Problem("", origin, it.path, it.message)
+        }
+        return schemaProblems + ruleProblems
+    }
 
     fun recipeProblems(finished: FinishedRecipe, table: JsonObject): List<Problem> {
         val names = RecipeDefaults.PHRASE_LISTS.toMutableSet()

@@ -245,12 +245,28 @@ class BundleRulesTest {
           "published_at": "2026-12-25T06:00:00Z",
           "key_id": "test-key",
           "policy": {"min_refresh_minutes":30,"prefetch":true,"history_per_day":60},
-          "tables": {"words-en":{"language":"en"}},
+          "tables": {"words-en": ${validTable("en")}},
           "pipelines": [${pipeline("example/en")}],
           "retired": []
         }
     """
     )
+
+    private fun validTable(language: String): String = """
+        {
+          "language": "$language",
+          "months": ${JsonArray((1..12).map { JsonArray(listOf(str("month-$it"))) })},
+          "weekdays": ${JsonArray((1..7).map { JsonArray(listOf(str("weekday-$it"))) })},
+          "am": [], "pm": [], "now": [], "today": [], "yesterday": [], "one": [],
+          "units": {
+            "second": ["second"], "minute": ["minute"], "hour": ["hour"],
+            "day": ["day"], "week": ["week"], "month": ["month"], "year": ["year"]
+          },
+          "relative": ["{n} {unit} ago"],
+          "date_labels": [], "sentence_ends": [],
+          "phrases": {}
+        }
+    """
 
     private fun pipeline(
         id: String,

@@ -152,6 +152,75 @@ class BundleReaderTest {
     }
 
     @Test
+    fun `a table with eleven months refuses only the pipelines that use it`() {
+        val months = twoPipelines().getValue("tables").jsonObject
+            .getValue("si").jsonObject.getValue("months").jsonArray.take(11)
+        assertTableRefused(
+            twoPipelines().testWith("tables/si/months", JsonArray(months)),
+            "months must have 12 entries"
+        )
+    }
+
+    @Test
+    fun `a table without a unit refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWithout("tables/si/units/hour"),
+            "units needs hour"
+        )
+    }
+
+    @Test
+    fun `a table with a text where a list belongs refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWith("tables/si/months", testText("january")),
+            "months must be a list"
+        )
+    }
+
+    @Test
+    fun `a table with an empty weekday refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWith("tables/si/weekdays/0", JsonArray(emptyList())),
+            "a name list needs at least one name"
+        )
+    }
+
+    @Test
+    fun `a table with no relative phrase refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWith("tables/si/relative", JsonArray(emptyList())),
+            "relative needs at least one phrase"
+        )
+    }
+
+    @Test
+    fun `a relative phrase without placeholders refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWith("tables/si/relative/0", testText("recently")),
+            "a relative phrase needs {n} and {unit}"
+        )
+    }
+
+    @Test
+    fun `a phrase that does not compile refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWith(
+                "tables/si/phrases/related",
+                JsonArray(listOf(testText("(")))
+            ),
+            "phrase pattern does not compile"
+        )
+    }
+
+    @Test
+    fun `a blank unit name refuses only the pipelines that use it`() {
+        assertTableRefused(
+            twoPipelines().testWith("tables/si/units/hour/0", testText("")),
+            "a list cannot hold an empty value"
+        )
+    }
+
+    @Test
     fun `a tampered byte rejects the whole bundle`() {
         val bytes = bundleBytes(testBundle)
         val signature = testSign(bytes)
@@ -209,6 +278,21 @@ class BundleReaderTest {
     }
 
     private fun twoPipelines(): JsonObject = bundleTree(testBundleOf(listOf("ada/si", "bbc/en")))
+
+    private fun assertTableRefused(tree: JsonObject, message: String) {
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        val refused = result.unsupported.single()
+        assertEquals("ada/si", refused.id)
+        assertTrue(
+            refused.problems.toString(),
+            refused.problems.any { message in it.message && "word table si" in it.message }
+        )
+        assertTrue(
+            result.refused.toString(),
+            result.refused.any { it.pipeline == "ada/si" && message in it.message }
+        )
+    }
 
     private fun accepted(result: BundleRead): BundleRead.Accepted {
         assertTrue(result.toString(), result is BundleRead.Accepted)
