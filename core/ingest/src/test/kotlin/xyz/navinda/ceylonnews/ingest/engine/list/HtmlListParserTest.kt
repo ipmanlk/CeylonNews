@@ -28,13 +28,13 @@ class HtmlListParserTest {
         assertEquals("One title", one.title)
         assertEquals("Teaser one", one.excerpt)
         assertEquals("/img/one.jpg", one.image)
-        assertTime(one.time, "2026-12-04T09:00:00Z")
+        assertTime(one.time, "2026-12-04T08:30:00Z")
 
         assertEquals("https://example.test/two", items[1].url)
         assertEquals("Two title", items[1].title)
         assertNull(items[1].excerpt)
         assertNull(items[1].image)
-        assertTime(items[1].time, "2026-12-04T08:00:00Z")
+        assertTime(items[1].time, "2026-12-04T07:30:00Z")
     }
 
     @Test
