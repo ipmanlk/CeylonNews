@@ -2,9 +2,7 @@ package xyz.navinda.ceylonnews.ingest.engine.extract
 
 import kotlinx.serialization.json.Json
 import net.dankito.readability4j.extended.Readability4JExtended
-import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
-import org.jsoup.parser.Parser
 import xyz.navinda.ceylonnews.ingest.recipe.Extractor
 import xyz.navinda.ceylonnews.ingest.recipe.ExtractorText
 import xyz.navinda.ceylonnews.ingest.recipe.RecipePattern
@@ -18,9 +16,34 @@ object ExtractorReader {
     private val metaNames = listOf("property", "name", "itemprop")
     private val json = Json { ignoreUnknownKeys = true }
 
+    private enum class Mode {
+        TEXT,
+        HTML
+    }
+
     /** The first text the value gives, or null when nothing is found. */
     fun read(value: Value?, source: ExtractionSource): String? =
         runCatching { value?.let { readValue(it, source) } }.getOrNull()
+
+    /**
+     * The first body HTML the value gives. Article bodies keep their paragraphs,
+     * links and images, so a body is read as HTML even when `text` is not set.
+     */
+    fun readBody(value: Value?, source: ExtractionSource): String? =
+        bodyCandidates(value, source).firstOrNull()
+
+    /**
+     * Every body HTML the value lists, in order. An article runner can walk these
+     * and move on when a candidate cleans down to too little text.
+     */
+    fun bodyCandidates(value: Value?, source: ExtractionSource): List<String> =
+        runCatching {
+            when (value) {
+                null -> emptyList()
+                is Value.One -> listOfNotNull(readOne(value.extractor, source, Mode.HTML))
+                is Value.Many -> value.items.mapNotNull { readOne(it, source, Mode.HTML) }
+            }
+        }.getOrNull().orEmpty()
 
     /** Every text the value gives, one per source match, for embedded JSON that joins. */
     fun readAll(value: Value, source: ExtractionSource): List<String> =
@@ -39,8 +62,12 @@ object ExtractorReader {
         is Value.Many -> value.items.firstNotNullOfOrNull { readOne(it, source) }
     }
 
-    private fun readOne(extractor: Extractor, source: ExtractionSource): String? {
-        val candidates = candidates(extractor, source)
+    private fun readOne(
+        extractor: Extractor,
+        source: ExtractionSource,
+        mode: Mode = Mode.TEXT
+    ): String? {
+        val candidates = candidates(extractor, source, mode)
         if (candidates.isEmpty()) return null
         val text = if (extractor.all == true) {
             candidates.filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotBlank() }
@@ -51,7 +78,7 @@ object ExtractorReader {
     }
 
     private fun readEvery(extractor: Extractor, source: ExtractionSource): List<String> =
-        candidates(extractor, source).mapNotNull { process(extractor, it, source) }
+        candidates(extractor, source, Mode.TEXT).mapNotNull { process(extractor, it, source) }
 
     /** Runs the steps the format lists after the source, in that order, and trims. */
     private fun finish(extractor: Extractor, text: String, source: ExtractionSource): String? =
@@ -97,15 +124,19 @@ object ExtractorReader {
             extractor.constant != null ||
             extractor.readable == true
 
-    private fun candidates(extractor: Extractor, source: ExtractionSource): List<String> = when {
-        extractor.css != null -> cssTexts(extractor, source)
+    private fun candidates(
+        extractor: Extractor,
+        source: ExtractionSource,
+        mode: Mode
+    ): List<String> = when {
+        extractor.css != null -> cssTexts(extractor, source, mode)
         extractor.json != null -> jsonTexts(extractor.json.orEmpty(), source)
         extractor.xml != null -> xmlTexts(extractor, source)
         extractor.meta != null -> metaTexts(extractor.meta.orEmpty(), source)
         extractor.ld != null -> ldTexts(extractor.ld.orEmpty(), source)
         extractor.url != null -> urlTexts(extractor.url, source)
         extractor.constant != null -> listOf(extractor.constant.orEmpty())
-        extractor.readable == true -> readableTexts(source)
+        extractor.readable == true -> readableTexts(source, mode)
         else -> patternTexts(extractor, source)
     }
 
@@ -118,7 +149,11 @@ object ExtractorReader {
         return Patterns.all(match, source.text)
     }
 
-    private fun cssTexts(extractor: Extractor, source: ExtractionSource): List<String> {
+    private fun cssTexts(
+        extractor: Extractor,
+        source: ExtractionSource,
+        mode: Mode
+    ): List<String> {
         val selector = extractor.css.orEmpty()
         val elements: List<Element> = if (selector == ":self") {
             listOfNotNull(source.card)
@@ -126,7 +161,9 @@ object ExtractorReader {
             val scope = source.card ?: source.document ?: return emptyList()
             runCatching { scope.select(selector) }.getOrNull()?.toList().orEmpty()
         }
-        return elements.map { readElement(extractor, it) }
+        return elements.map { element ->
+            if (mode == Mode.HTML) element.html() else readElement(extractor, element)
+        }
     }
 
     private fun readElement(extractor: Extractor, element: Element): String {
@@ -146,15 +183,11 @@ object ExtractorReader {
 
     private fun xmlTexts(extractor: Extractor, source: ExtractionSource): List<String> {
         val name = extractor.xml.orEmpty()
-        val document = runCatching {
-            if (source.text.isNotBlank()) {
-                Jsoup.parse(source.text, source.url.orEmpty(), Parser.xmlParser())
-            } else {
-                source.document
-            }
-        }.getOrNull() ?: return emptyList()
-        val elements = runCatching { document.getElementsByTag(name) }.getOrNull()
-            ?.toList().orEmpty()
+        val document = source.xmlDocument ?: return emptyList()
+        val scope = source.xmlCard
+        val elements = runCatching {
+            if (scope == null) document.getElementsByTag(name) else scope.getElementsByTag(name)
+        }.getOrNull()?.toList().orEmpty()
         return elements.map { readElement(extractor, it) }
     }
 
@@ -177,12 +210,14 @@ object ExtractorReader {
         return listOfNotNull(pattern?.let { Patterns.first(it, address) })
     }
 
-    private fun readableTexts(source: ExtractionSource): List<String> {
+    private fun readableTexts(source: ExtractionSource, mode: Mode): List<String> {
         val document = source.document ?: return emptyList()
         val copy = runCatching { document.clone() }.getOrNull() ?: return emptyList()
         copy.select("script, style, nav, footer, form").remove()
         val article = runCatching { Readability4JExtended(source.url.orEmpty(), copy).parse() }
             .getOrNull()
-        return listOfNotNull(article?.articleContent?.text()?.takeIf { it.isNotBlank() })
+        val content = article?.articleContent ?: return emptyList()
+        val text = if (mode == Mode.HTML) content.html() else content.text()
+        return listOfNotNull(text.takeIf { it.isNotBlank() })
     }
 }

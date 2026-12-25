@@ -17,8 +17,13 @@ internal object JsonLd {
     fun read(document: Document, path: String, pageUrl: String?): List<JsonElement> {
         val articles = documents(document).flatMap { articleObjects(it) }
         if (articles.isEmpty()) return emptyList()
-        val ordered = articles.sortedBy { article -> if (isPageArticle(article, pageUrl)) 0 else 1 }
-        for (article in ordered) {
+        val matching = if (pageUrl.isNullOrBlank()) {
+            emptyList()
+        } else {
+            articles.filter { article -> isPageArticle(article, pageUrl) }
+        }
+        val chosen = if (matching.isNotEmpty()) matching else listOf(articles.first())
+        for (article in chosen) {
             val found = JsonPath.read(article, path).filter { JsonPath.text(it) != null }
             if (found.isNotEmpty()) return found
         }

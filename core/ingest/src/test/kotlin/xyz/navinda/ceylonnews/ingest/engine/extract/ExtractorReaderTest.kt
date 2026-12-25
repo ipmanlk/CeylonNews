@@ -360,6 +360,105 @@ class ExtractorReaderTest {
     }
 
     @Test
+    fun `ld reads only the page article once one matches`() {
+        val source = ExtractionSource.ofPage(
+            """
+            <script type="application/ld+json">
+            {"@type":"NewsArticle","headline":"Related story",
+             "datePublished":"2026-12-20T05:00:00Z",
+             "url":"https://example.lk/news/99/related"}
+            </script>
+            <script type="application/ld+json">
+            {"@type":"NewsArticle","headline":"Main story",
+             "url":"https://example.lk/news/42/story"}
+            </script>
+            """.trimIndent(),
+            "https://example.lk/news/42/story"
+        )
+
+        assertEquals("Main story", read(Extractor(ld = "headline"), source))
+        assertNull(read(Extractor(ld = "datePublished"), source))
+    }
+
+    @Test
+    fun `ld reads only the first article when none matches the page`() {
+        val source = ExtractionSource.ofPage(
+            """
+            <script type="application/ld+json">
+            {"@type":"NewsArticle","headline":"First article",
+             "url":"https://example.lk/news/99/related"}
+            </script>
+            <script type="application/ld+json">
+            {"@type":"NewsArticle","headline":"Second article",
+             "datePublished":"2026-12-20T05:00:00Z",
+             "url":"https://example.lk/news/98/other"}
+            </script>
+            """.trimIndent()
+        )
+
+        assertEquals("First article", read(Extractor(ld = "headline"), source))
+        assertNull(read(Extractor(ld = "datePublished"), source))
+    }
+
+    @Test
+    fun `text is made when asked for, not when the source is built`() {
+        val page = Jsoup.parse("""<div class="card"><p>First</p></div>""")
+        val card = requireNotNull(page.selectFirst(".card"))
+        val source = ExtractionSource.ofCard(page, card)
+
+        card.appendElement("p").text("Added later")
+
+        assertTrue(source.text.contains("Added later"))
+    }
+
+    @Test
+    fun `xml reads from an already parsed feed`() {
+        val source = ExtractionSource.ofXml(
+            """
+            <rss xmlns:dc="http://purl.org/dc/elements/1.1/"
+                 xmlns:media="http://search.yahoo.com/mrss/">
+              <channel>
+                <item>
+                  <title>First story</title>
+                  <dc:date>2026-12-25T05:00:00Z</dc:date>
+                  <media:thumbnail url="https://cdn.example.lk/one.jpg"/>
+                </item>
+              </channel>
+            </rss>
+            """.trimIndent()
+        )
+
+        assertEquals("2026-12-25T05:00:00Z", read(Extractor(xml = "dc:date"), source))
+        assertEquals(
+            "https://cdn.example.lk/one.jpg",
+            read(Extractor(xml = "media:thumbnail", attr = "url"), source)
+        )
+    }
+
+    @Test
+    fun `xml reads inside an already parsed item`() {
+        val feed = Jsoup.parse(
+            """
+            <rss xmlns:dc="http://purl.org/dc/elements/1.1/">
+              <channel>
+                <item>
+                  <title>First story</title>
+                  <dc:date>2026-12-25T05:00:00Z</dc:date>
+                </item>
+              </channel>
+            </rss>
+            """.trimIndent(),
+            "",
+            org.jsoup.parser.Parser.xmlParser()
+        )
+        val item = requireNotNull(feed.getElementsByTag("item").firstOrNull())
+        val source = ExtractionSource.ofXmlElement(item, "https://example.lk/news/one")
+
+        assertEquals("2026-12-25T05:00:00Z", read(Extractor(xml = "dc:date"), source))
+        assertEquals("First story", read(Extractor(xml = "title"), source))
+    }
+
+    @Test
     fun `broken input gives nothing and never throws`() {
         val page = ExtractionSource.ofPage("<p>Text</p>", "https://example.lk/news/42")
         val json = jsonSource("""{"items":[1,2]}""")

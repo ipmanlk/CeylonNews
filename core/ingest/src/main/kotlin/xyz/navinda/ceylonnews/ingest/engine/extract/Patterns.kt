@@ -1,12 +1,26 @@
 package xyz.navinda.ceylonnews.ingest.engine.extract
 
 import com.google.re2j.Pattern
+import java.util.concurrent.ConcurrentHashMap
 import xyz.navinda.ceylonnews.ingest.recipe.RecipePattern
 
-/** Pattern helpers. A pattern that does not compile gives nothing instead of failing. */
+/**
+ * Pattern helpers. Compiled patterns are kept in a bounded shared cache, so a list
+ * of cards does not compile the same recipe pattern again for every card. A pattern
+ * that does not compile gives nothing instead of failing.
+ */
 internal object Patterns {
-    fun compile(pattern: RecipePattern): Pattern? =
-        runCatching { Pattern.compile(pattern.source) }.getOrNull()
+    private const val MAX_CACHED = 256
+    private val cache = ConcurrentHashMap<String, Pattern>()
+
+    fun compile(pattern: RecipePattern): Pattern? {
+        val source = pattern.source
+        cache[source]?.let { return it }
+        val compiled = runCatching { Pattern.compile(source) }.getOrNull() ?: return null
+        if (cache.size >= MAX_CACHED) cache.clear()
+        cache[source] = compiled
+        return compiled
+    }
 
     /** Group 1 when the pattern has a group, and the whole match when it has none. */
     fun first(pattern: RecipePattern, text: String): String? {
