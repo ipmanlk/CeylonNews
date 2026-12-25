@@ -2,12 +2,14 @@ package xyz.navinda.ceylonnews.ingest.engine.list
 
 import xyz.navinda.ceylonnews.ingest.engine.ParsedTime
 import xyz.navinda.ceylonnews.ingest.engine.TimeSource
+import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractionSource
 import xyz.navinda.ceylonnews.ingest.engine.time.DateReadContext
 import xyz.navinda.ceylonnews.ingest.engine.time.DateReader
 
 /**
  * One story exactly as a list wrote it: the address is still relative, the text is
  * not cleaned and no story key is made yet. The list runner finishes those steps.
+ * The source is the card the parser read, so a `value` check can look at it again.
  */
 data class RawStory(
     val url: String,
@@ -16,7 +18,8 @@ data class RawStory(
     val excerpt: String? = null,
     val image: String? = null,
     val body: String? = null,
-    val time: ParsedTime? = null
+    val time: ParsedTime? = null,
+    val source: ExtractionSource? = null
 )
 
 /**

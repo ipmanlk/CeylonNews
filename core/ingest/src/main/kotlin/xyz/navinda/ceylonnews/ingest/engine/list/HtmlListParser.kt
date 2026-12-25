@@ -38,11 +38,10 @@ internal object HtmlListParser {
         selector: String,
         address: String,
         dates: ListDates
-    ): RawStory? = StoryReading.story(
-        rules,
-        ExtractionSource.ofCard(page, ownCard(card, selector), address),
-        dates
-    )
+    ): RawStory? {
+        val source = ExtractionSource.ofCard(page, ownCard(card, selector), address)
+        return StoryReading.story(rules, source, dates)?.copy(source = source)
+    }
 
     /**
      * A damaged page can leave the following card inside this one. Its fields are read

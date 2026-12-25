@@ -1,15 +1,80 @@
 package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Instant
+import xyz.navinda.ceylonnews.ingest.engine.list.ListDates
+import xyz.navinda.ceylonnews.ingest.net.RunBudget
+import xyz.navinda.ceylonnews.ingest.recipe.Check
+import xyz.navinda.ceylonnews.ingest.recipe.Fetch
+import xyz.navinda.ceylonnews.ingest.recipe.Fill
+import xyz.navinda.ceylonnews.ingest.recipe.LinkOp
+import xyz.navinda.ceylonnews.ingest.recipe.Parse
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 import xyz.navinda.ceylonnews.ingest.timeline.EndEvidence
 
 /** Turns a `latest` or `history` request into clean, identified items. */
 interface ListRunner {
-    suspend fun latest(recipe: Recipe, validators: Validators?, lane: Lane): ListResult
+    /**
+     * One named list of the newest stories. With no `listId` the first list is used;
+     * each answer is reported with the id it belongs to.
+     */
+    suspend fun latest(
+        recipe: Recipe,
+        sourceId: String,
+        validators: Validators? = null,
+        lane: Lane = Lane.BACKGROUND,
+        listId: String? = null,
+        budget: RunBudget = RunBudget.unlimited()
+    ): ListResult
 
-    suspend fun history(recipe: Recipe, cursor: Cursor?, lane: Lane): ListResult
+    /** One named page of the older-story list, starting at its first page without a cursor. */
+    suspend fun history(
+        recipe: Recipe,
+        sourceId: String,
+        cursor: Cursor? = null,
+        lane: Lane = Lane.SCROLL,
+        listId: String? = null,
+        budget: RunBudget = RunBudget.unlimited()
+    ): ListResult
+
+    /**
+     * One request, parsed and finished into items. The same step serves both the
+     * newest list and every older page.
+     */
+    suspend fun page(request: ListPageRequest): ListResult
+}
+
+/**
+ * Everything one list answer needs. A caller that builds its own address, such as the
+ * older-page walker, supplies the fetch, parser and values; the runner fetches once,
+ * parses, finishes the items and reports the list it belongs to.
+ */
+data class ListPageRequest(
+    val recipe: Recipe,
+    val sourceId: String,
+    val fetch: Fetch,
+    val parse: Parse,
+    val links: List<LinkOp>? = null,
+    val checks: List<Check>? = null,
+    val fill: List<Fill>? = null,
+    val limit: Int? = null,
+    val listId: String = DEFAULT_LIST_ID,
+    val lane: Lane,
+    val validators: Validators? = null,
+    val budget: RunBudget = RunBudget.unlimited(),
+    /** List variables and pager placeholders, already known for this request. */
+    val values: Map<String, String> = emptyMap(),
+    /** Query parameters a pager adds, such as the page used for ties. */
+    val extraQuery: Map<String, String> = emptyMap()
+) {
+    companion object {
+        const val DEFAULT_LIST_ID = "main"
+    }
+}
+
+/** Builds the date rules a list answer is read with, anchored on that answer's own time. */
+fun interface ListDateFactory {
+    fun datesFor(recipe: Recipe, now: Instant): ListDates
 }
 
 sealed interface ListResult {
@@ -17,7 +82,11 @@ sealed interface ListResult {
         val items: List<Item>,
         val next: Cursor?,
         val end: EndEvidence?,
-        val validators: Validators?
+        val validators: Validators?,
+        /** The list this answer belongs to. */
+        val listId: String = ListPageRequest.DEFAULT_LIST_ID,
+        /** Child sitemap addresses when the answer was a sitemap index. */
+        val sitemap: List<String> = emptyList()
     ) : ListResult
 
     /** The list answered `304`, so its validators still stand. */
@@ -43,5 +112,7 @@ data class Item(
     val image: ImageRef? = null,
     val time: ParsedTime? = null,
     val inlineBody: String? = null,
+    /** The page fill already downloaded, kept so the article runner does not fetch it again. */
+    val rawArticle: RawArticle? = null,
     val rejected: String? = null
 )

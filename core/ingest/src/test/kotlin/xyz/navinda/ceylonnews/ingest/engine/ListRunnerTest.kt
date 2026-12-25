@@ -1,0 +1,679 @@
+package xyz.navinda.ceylonnews.ingest.engine
+
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.engine.list.LinkRules
+import xyz.navinda.ceylonnews.ingest.net.BotChecks
+import xyz.navinda.ceylonnews.ingest.net.MutableClock
+import xyz.navinda.ceylonnews.ingest.net.testFetcher
+import xyz.navinda.ceylonnews.ingest.recipe.Article
+import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
+import xyz.navinda.ceylonnews.ingest.recipe.ArticleImage
+import xyz.navinda.ceylonnews.ingest.recipe.ArticleSource
+import xyz.navinda.ceylonnews.ingest.recipe.Browser
+import xyz.navinda.ceylonnews.ingest.recipe.Card
+import xyz.navinda.ceylonnews.ingest.recipe.Check
+import xyz.navinda.ceylonnews.ingest.recipe.CheckField
+import xyz.navinda.ceylonnews.ingest.recipe.Dates
+import xyz.navinda.ceylonnews.ingest.recipe.Extractor
+import xyz.navinda.ceylonnews.ingest.recipe.Fetch
+import xyz.navinda.ceylonnews.ingest.recipe.FetchBody
+import xyz.navinda.ceylonnews.ingest.recipe.Fill
+import xyz.navinda.ceylonnews.ingest.recipe.FillField
+import xyz.navinda.ceylonnews.ingest.recipe.History
+import xyz.navinda.ceylonnews.ingest.recipe.HttpMethod
+import xyz.navinda.ceylonnews.ingest.recipe.ImageSource
+import xyz.navinda.ceylonnews.ingest.recipe.LatestList
+import xyz.navinda.ceylonnews.ingest.recipe.LinkOp
+import xyz.navinda.ceylonnews.ingest.recipe.Listing
+import xyz.navinda.ceylonnews.ingest.recipe.Parse
+import xyz.navinda.ceylonnews.ingest.recipe.ParseAs
+import xyz.navinda.ceylonnews.ingest.recipe.Prepare
+import xyz.navinda.ceylonnews.ingest.recipe.Recipe
+import xyz.navinda.ceylonnews.ingest.recipe.RecipePattern
+import xyz.navinda.ceylonnews.ingest.recipe.Replacement
+import xyz.navinda.ceylonnews.ingest.recipe.Site
+import xyz.navinda.ceylonnews.ingest.recipe.Value
+import xyz.navinda.ceylonnews.ingest.recipe.Via
+
+class ListRunnerTest {
+    private val servers = mutableListOf<MockWebServer>()
+
+    @After
+    fun tearDown() {
+        servers.forEach { runCatching { it.close() } }
+    }
+
+    private fun start(dispatcher: Dispatcher): MockWebServer {
+        val server = MockWebServer()
+        server.dispatcher = dispatcher
+        server.useHttps(xyz.navinda.ceylonnews.ingest.net.TestTls.serverSocketFactory)
+        server.start()
+        servers += server
+        return server
+    }
+
+    private fun origin(server: MockWebServer): String =
+        server.url("").toString().removeSuffix("/")
+
+    private fun recipe(
+        site: Site = Site(domains = listOf("localhost")),
+        latest: Listing,
+        history: History = History.Missing("none"),
+        card: Card = Card(),
+        article: Article = Article()
+    ): Recipe = Recipe(
+        site = site,
+        dates = Dates(),
+        words = "en",
+        browser = Browser(),
+        latest = latest,
+        history = history,
+        card = card,
+        article = article
+    )
+
+    private fun jsonList(server: MockWebServer, path: String = "/list"): Listing.Own =
+        Listing.Own(
+            fetch = Fetch(url = server.url(path).toString()),
+            parse = Parse(
+                kind = ParseAs.JSON,
+                items = "[*]",
+                url = Value.One(Extractor(json = "link")),
+                title = Value.One(Extractor(json = "title"))
+            )
+        )
+
+    private fun htmlList(
+        server: MockWebServer,
+        path: String = "/list",
+        time: Value? = null
+    ): Listing.Own = Listing.Own(
+        fetch = Fetch(url = server.url(path).toString()),
+        parse = Parse(
+            kind = ParseAs.HTML,
+            items = "div.story",
+            url = Value.One(Extractor(css = "a", attr = "href")),
+            title = Value.One(Extractor(css = "a")),
+            time = time
+        )
+    )
+
+    @Test
+    fun `link rules run in written order and tracking is removed`() {
+        val site = Site(
+            domains = listOf("example.test"),
+            hostAliases = mapOf("old.example.test" to "example.test")
+        )
+        val base = "https://example.test/list".toHttpUrlOrNull()
+        val raw = "https://old.example.test/legacy/one?utm_source=x&fbclid=y&keepme=1"
+            .toHttpUrlOrNull()
+        assertNotNull(base)
+        assertNotNull(raw)
+        val absolute = LinkRules.absolute(raw.toString(), base!!, site)
+        assertNotNull(absolute)
+
+        val ordered = LinkRules.apply(
+            absolute!!,
+            site,
+            listOf(
+                LinkOp(replace = listOf(Replacement(RecipePattern("/legacy/"), "/story/"))),
+                LinkOp(keep = RecipePattern("/story/")),
+                LinkOp(stripParams = listOf("keepme"))
+            )
+        )
+
+        assertEquals("https://example.test/story/one", ordered.toString())
+        assertNull(
+            LinkRules.apply(
+                absolute,
+                site,
+                listOf(
+                    LinkOp(keep = RecipePattern("/story/")),
+                    LinkOp(replace = listOf(Replacement(RecipePattern("/legacy/"), "/story/")))
+                )
+            )
+        )
+    }
+
+    @Test
+    fun `a url key without www and a publisher id under another slug share keys`() {
+        val site = Site(
+            domains = listOf("example.test"),
+            identity = listOf(RecipePattern("story/(\\d+)"))
+        )
+        val plain = "https://example.test/story/123/hello".toHttpUrlOrNull()
+        val www = "https://www.example.test/story/123/hello".toHttpUrlOrNull()
+        val other = "https://example.test/story/123/other-slug".toHttpUrlOrNull()
+        assertNotNull(plain)
+        assertNotNull(www)
+        assertNotNull(other)
+
+        val plainKeys = LinkRules.keys(plain!!, site)
+        val wwwKeys = LinkRules.keys(www!!, site)
+        val otherKeys = LinkRules.keys(other!!, site)
+
+        assertEquals(LinkRules.urlKey(plain), LinkRules.urlKey(www))
+        assertTrue(LinkRules.urlKey(plain) != LinkRules.urlKey(other))
+        assertEquals(
+            listOf("123", "123", "123"),
+            listOf(plainKeys, wwwKeys, otherKeys).map { keys ->
+                keys.first { it.kind == ArticleKeyKind.PUBLISHER }.value
+            }
+        )
+    }
+
+    @Test
+    fun `one story at three addresses stays one item`() = runBlocking {
+        val answer = """
+            <html><body>
+              <div class="story"><a href="/story/123/hello">One</a></div>
+              <div class="story"><a href="https://www.example.test/story/123/hello">Two</a></div>
+              <div class="story"><a href="https://example.test/story/123/other-slug">Three</a></div>
+            </body></html>
+        """.trimIndent()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (request.url.encodedPath == "/list") {
+                    htmlAnswer(answer)
+                } else {
+                    MockResponse.Builder().code(404).build()
+                }
+        })
+        val site = Site(
+            domains = listOf("localhost", "example.test"),
+            identity = listOf(RecipePattern("story/(\\d+)"))
+        )
+        val recipe = recipe(site = site, latest = htmlList(server))
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val result = runner.latest(recipe, "source", lane = Lane.BACKGROUND)
+
+        assertTrue(result is ListResult.Page)
+        val page = result as ListResult.Page
+        assertEquals(1, page.items.size)
+        assertEquals("One", page.items.single().titleRaw)
+        assertEquals(
+            "123",
+            page.items.single().keys.first { it.kind == ArticleKeyKind.PUBLISHER }.value
+        )
+    }
+
+    @Test
+    fun `checks remember a failed card with its reason`() = runBlocking {
+        val answer = """
+            [ {"link":"/story/ok","title":"Good story","type":"post"},
+              {"link":"/story/not-found","title":"Page not found","type":"post"},
+              {"link":"/story/ad","title":"A real title","type":"advert"} ]
+        """.trimIndent()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                jsonAnswer(answer)
+        })
+        val checks = listOf(
+            Check(field = CheckField.TITLE, notContains = "Page not found"),
+            Check(value = Value.One(Extractor(json = "type")), notEquals = "advert")
+        )
+        val latest = Listing.Own(
+            fetch = Fetch(url = server.url("/list").toString()),
+            parse = jsonList(server).parse,
+            checks = checks
+        )
+        val recipe = recipe(latest = latest)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val page = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+
+        assertEquals(3, page.items.size)
+        assertNull(page.items[0].rejected)
+        assertEquals("check:title:not_contains", page.items[1].rejected)
+        assertEquals("check:value:not_equals", page.items[2].rejected)
+    }
+
+    @Test
+    fun `fill from a page reads title time and image and keeps at most ten pages`() = runBlocking {
+        val storyLinks = (1..11).joinToString("\n") { number ->
+            "<div class=\"story\"><a href=\"/story/$number\">Story $number</a></div>"
+        }
+        val listAnswer = "<html><body>$storyLinks</body></html>"
+        val seen = mutableListOf<RecordedRequest>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                seen += request
+                val path = request.url.encodedPath
+                if (path == "/list") return htmlAnswer(listAnswer)
+                val number = path.substringAfterLast('/')
+                return htmlAnswer(
+                    """
+                    <html><head>
+                      <meta property="og:title" content="Page $number">
+                      <meta property="og:image" content="https://example.test/img/$number.jpg">
+                      <script type="application/ld+json">
+                        {"@type":"NewsArticle","datePublished":"2026-12-04T05:00:00Z"}
+                      </script>
+                    </head><body></body></html>
+                    """.trimIndent()
+                )
+            }
+        })
+        val article = Article(
+            from = listOf(
+                ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+            ),
+            title = Value.One(Extractor(meta = "og:title")),
+            published = Value.One(Extractor(ld = "datePublished")),
+            image = ArticleImage(from = listOf(ImageSource.Given(Extractor(meta = "og:image"))))
+        )
+        val latest = htmlList(server).copy(
+            parse = htmlList(server).parse.copy(title = null),
+            fill = listOf(
+                Fill.FromPage(
+                    fields = listOf(FillField.TITLE, FillField.TIME, FillField.IMAGE),
+                    max = 10
+                )
+            )
+        )
+        val recipe = recipe(latest = latest, article = article)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val page = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+
+        assertEquals(11, page.items.size)
+        assertEquals(11, seen.size)
+        assertEquals(10, page.items.count { it.rawArticle != null })
+        assertEquals(10, page.items.count { it.titleRaw.startsWith("Page ") })
+        assertNotNull(page.items[0].time)
+        assertNotNull(page.items[0].image)
+        assertEquals("no_title", page.items.last().rejected)
+        assertTrue(page.items.last().titleRaw.isEmpty())
+    }
+
+    @Test
+    fun `fill from a listing matches by story key`() = runBlocking {
+        val main = """
+            [ {"link":"/story/one","title":"One"},
+              {"link":"/story/two","title":"Two"} ]
+        """.trimIndent()
+        val images = """
+            <html><body>
+              <div class="card">
+                <a href="/story/one?utm_source=fill">One</a>
+                <img src="/img/one.jpg">
+              </div>
+            </body></html>
+        """.trimIndent()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.url.encodedPath) {
+                    "/main" -> jsonAnswer(main)
+                    "/images" -> htmlAnswer(images)
+                    else -> MockResponse.Builder().code(404).build()
+                }
+        })
+        val fill = Fill.FromListing(
+            fields = listOf(FillField.IMAGE),
+            fetch = Fetch(url = server.url("/images").toString()),
+            parse = Parse(
+                kind = ParseAs.HTML,
+                items = "div.card",
+                url = Value.One(Extractor(css = "a", attr = "href")),
+                image = Value.One(Extractor(css = "img", attr = "src"))
+            )
+        )
+        val latest = jsonList(server, "/main").copy(fill = listOf(fill))
+        val recipe = recipe(latest = latest)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val page = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+
+        assertEquals(2, page.items.size)
+        assertEquals("${origin(server)}/img/one.jpg", page.items[0].image?.url)
+        assertNull(page.items[1].image)
+    }
+
+    @Test
+    fun `prepare captures a value once and expands the list request`() = runBlocking {
+        val requests = mutableListOf<RecordedRequest>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requests += request
+                return when (request.url.encodedPath) {
+                    "/session" -> htmlAnswer(
+                        "<html><head><meta name=\"csrf\" content=\"token-123\"></head></html>"
+                    )
+
+                    "/list" -> jsonAnswer(
+                        """[{"link":"/story/one","title":"One"}]"""
+                    )
+
+                    else -> MockResponse.Builder().code(404).build()
+                }
+            }
+        })
+        val prepare = Prepare(
+            fetch = Fetch(url = server.url("/session").toString()),
+            take = mapOf("token" to Value.One(Extractor(meta = "csrf")))
+        )
+        val fetch = Fetch(
+            url = "${origin(server)}/list?token={token}",
+            prepare = prepare
+        )
+        val latest = Listing.Own(fetch = fetch, parse = jsonList(server).parse)
+        val recipe = recipe(latest = latest)
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val first = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+        assertEquals(1, first.items.size)
+        assertEquals(2, requests.size)
+        assertEquals("token-123", requests[1].url.queryParameter("token"))
+
+        val second = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+        assertEquals(1, second.items.size)
+        assertEquals(3, requests.size)
+        assertEquals(1, requests.count { it.url.encodedPath == "/session" })
+    }
+
+    @Test
+    fun `a page request carries a POST body and already known values`() = runBlocking {
+        val requests = mutableListOf<RecordedRequest>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requests += request
+                return jsonAnswer("""[{"link":"/story/one","title":"One"}]""")
+            }
+        })
+        val body = buildJsonObject {
+            put("limit", JsonPrimitive(1))
+            put("startAt", JsonPrimitive("{before}"))
+        }
+        val fetch = Fetch(
+            url = server.url("/query").toString(),
+            method = HttpMethod.POST,
+            body = FetchBody.Json(body)
+        )
+        val parse = Parse(
+            kind = ParseAs.JSON,
+            items = "[*]",
+            url = Value.One(Extractor(json = "link")),
+            title = Value.One(Extractor(json = "title"))
+        )
+        val recipe = recipe(
+            latest = Listing.Own(fetch = Fetch(url = server.url("/list").toString()), parse = parse)
+        )
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val result = runner.page(
+            ListPageRequest(
+                recipe = recipe,
+                sourceId = "source",
+                fetch = fetch,
+                parse = parse,
+                lane = Lane.SCROLL,
+                values = mapOf("before" to "2026-12-04T10:00:00Z")
+            )
+        )
+
+        assertTrue(result is ListResult.Page)
+        assertEquals(1, (result as ListResult.Page).items.size)
+        assertEquals("POST", requests.single().method)
+        assertTrue(requests.single().body!!.utf8().contains("2026-12-04T10:00:00Z"))
+    }
+
+    @Test
+    fun `a bot check falls back to the browser only in the foreground`() = runBlocking {
+        val botPage = "<html><head><title>Just a moment</title></head><body></body></html>"
+        val normalPage =
+            "<html><body><div class=\"story\"><a href=\"/story/ok\">Good</a></div></body></html>"
+        val browserPage = "<html><body><div class=\"story\">" +
+            "<a href=\"/story/browser\">Browser</a></div></body></html>"
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.url.encodedPath) {
+                    "/bot" -> htmlAnswer(botPage)
+                    else -> htmlAnswer(normalPage)
+                }
+        })
+        val renderer = RecordingRenderer { RenderResult.Data(browserPage) }
+        val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+        val http = testFetcher(
+            clock = MutableClock(clock.millis()),
+            botChecks = BotChecks(title = listOf(RecipePattern("Just a moment")))
+        )
+        val runner = listRunner(http, renderer, clock)
+        val parse = htmlList(server, "/normal").parse
+
+        val normal = Listing.Own(
+            fetch = Fetch(
+                url = server.url("/normal").toString(),
+                via = listOf(Via.HTTP, Via.BROWSER)
+            ),
+            parse = parse
+        )
+        val normalResult = runner.latest(
+            recipe(latest = normal),
+            "source",
+            validators = null,
+            lane = Lane.TAP,
+            listId = null
+        )
+        assertTrue(normalResult is ListResult.Page)
+        assertTrue(renderer.requests.isEmpty())
+
+        val bot = Listing.Own(
+            fetch = Fetch(url = server.url("/bot").toString(), via = listOf(Via.HTTP, Via.BROWSER)),
+            parse = parse
+        )
+        val botResult = runner.latest(
+            recipe(latest = bot),
+            "source",
+            validators = null,
+            lane = Lane.TAP,
+            listId = null
+        )
+        assertTrue(botResult is ListResult.Page)
+        assertEquals(1, renderer.requests.size)
+        assertEquals(Lane.TAP, renderer.requests.single().lane)
+
+        val background = runner.latest(
+            recipe(latest = bot),
+            "source",
+            validators = null,
+            lane = Lane.BACKGROUND,
+            listId = null
+        )
+        assertEquals(FailureKind.NEEDS_FOREGROUND, (background as ListResult.Failed).kind)
+        assertEquals(1, renderer.requests.size)
+    }
+
+    @Test
+    fun `an empty latest answer is no items`() = runBlocking {
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = jsonAnswer("[]")
+        })
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val result = runner.latest(
+            recipe(latest = jsonList(server)),
+            "source",
+            lane = Lane.BACKGROUND
+        )
+
+        assertEquals(FailureKind.NO_ITEMS, (result as ListResult.Failed).kind)
+    }
+
+    @Test
+    fun `latest sends validators and a 304 keeps them`() = runBlocking {
+        val seen = mutableListOf<String?>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                seen += request.headers["If-None-Match"]
+                return MockResponse.Builder().code(304).build()
+            }
+        })
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val result = runner.latest(
+            recipe(latest = jsonList(server)),
+            "source",
+            validators = Validators(etag = "abc"),
+            lane = Lane.BACKGROUND,
+            listId = null
+        )
+
+        assertEquals(ListResult.NotModified, result)
+        assertEquals(listOf("abc"), seen)
+    }
+
+    @Test
+    fun `each named list uses its own variables and reports its id`() = runBlocking {
+        val seen = mutableListOf<String>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                seen += request.url.encodedPath
+                val title = request.url.encodedPath.removePrefix("/").removeSuffix("/list")
+                return jsonAnswer("""[{"link":"/story/one","title":"$title story"}]""")
+            }
+        })
+        val latest = Listing.Own(
+            fetch = Fetch(url = "${origin(server)}/{{cat}}/list"),
+            parse = jsonList(server).parse,
+            lists = listOf(
+                LatestList(id = "main", vars = mapOf("cat" to "news")),
+                LatestList(id = "sports", vars = mapOf("cat" to "sports"))
+            )
+        )
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+
+        val sports = runner.latest(
+            recipe(latest = latest),
+            "source",
+            validators = null,
+            lane = Lane.BACKGROUND,
+            listId = "sports"
+        ) as ListResult.Page
+        assertEquals("sports", sports.listId)
+        assertEquals("sports story", sports.items.single().titleRaw)
+
+        val main = runner.latest(
+            recipe(latest = latest),
+            "source",
+            validators = null,
+            lane = Lane.BACKGROUND,
+            listId = null
+        ) as ListResult.Page
+        assertEquals("main", main.listId)
+        assertEquals("news story", main.items.single().titleRaw)
+        assertEquals(listOf("/sports/list", "/news/list"), seen)
+    }
+
+    @Test
+    fun `relative times use the answer's own date header`() = runBlocking {
+        val answer = """
+            <html><body>
+              <div class="story">
+                <a href="/story/one">One</a><span class="when">2 hours ago</span>
+              </div>
+            </body></html>
+        """.trimIndent()
+        val first = htmlAnswer(
+            answer,
+            headers = mapOf("Date" to httpDate(Instant.parse("2026-12-04T10:00:00Z")))
+        )
+        val second = htmlAnswer(
+            answer,
+            headers = mapOf("Date" to httpDate(Instant.parse("2026-12-05T10:00:00Z")))
+        )
+        val server = MockWebServer()
+        server.useHttps(xyz.navinda.ceylonnews.ingest.net.TestTls.serverSocketFactory)
+        server.enqueue(first)
+        server.enqueue(second)
+        server.start()
+        servers += server
+        val clock = Clock.fixed(Instant.parse("2023-01-01T00:00:00Z"), ZoneOffset.UTC)
+        val runner = listRunner(fetcher(clock))
+        val latest = htmlList(server, time = Value.One(Extractor(css = "span.when")))
+        val recipe = recipe(latest = latest)
+
+        val one = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+        val two = runner.latest(recipe, "source", lane = Lane.BACKGROUND) as ListResult.Page
+
+        assertEquals(Instant.parse("2026-12-04T07:30:00Z"), one.items.single().time?.at)
+        assertEquals(Instant.parse("2026-12-05T07:30:00Z"), two.items.single().time?.at)
+    }
+
+    @Test
+    fun `a sitemap index gives its child sitemaps to the older-page walker`() = runBlocking {
+        val index = """
+            <sitemapindex>
+              <sitemap><loc>/one.xml</loc></sitemap>
+              <sitemap><loc>/two.xml</loc></sitemap>
+            </sitemapindex>
+        """.trimIndent()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = xmlAnswer(index)
+        })
+        val runner = listRunner(
+            fetcher(Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC))
+        )
+        val recipe = recipe(
+            latest = Listing.Own(
+                fetch = Fetch(url = server.url("/list").toString()),
+                parse = jsonList(server).parse
+            )
+        )
+
+        val result = runner.page(
+            ListPageRequest(
+                recipe = recipe,
+                sourceId = "source",
+                fetch = Fetch(url = server.url("/sitemap.xml").toString()),
+                parse = Parse(kind = ParseAs.SITEMAP),
+                lane = Lane.SCROLL,
+                listId = "sitemaps"
+            )
+        )
+
+        assertTrue(result is ListResult.Page)
+        val page = result as ListResult.Page
+        assertTrue(page.items.isEmpty())
+        assertEquals(
+            listOf("${origin(server)}/one.xml", "${origin(server)}/two.xml"),
+            page.sitemap
+        )
+        assertEquals("sitemaps", page.listId)
+    }
+}

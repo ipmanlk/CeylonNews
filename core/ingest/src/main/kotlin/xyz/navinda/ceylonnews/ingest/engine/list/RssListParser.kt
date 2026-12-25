@@ -76,7 +76,8 @@ internal object RssListParser {
             body = StoryReading.body(rules.body, source)
                 ?: StoryReading.childMarkup(own, "content:encoded")
                 ?: StoryReading.childMarkup(own, "content"),
-            time = StoryReading.time(rules.time, source, dates) ?: feedTime(own, dates)
+            time = StoryReading.time(rules.time, source, dates) ?: feedTime(own, dates),
+            source = source
         )
     }
 

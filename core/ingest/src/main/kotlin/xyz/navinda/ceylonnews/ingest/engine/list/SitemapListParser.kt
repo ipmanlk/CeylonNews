@@ -57,7 +57,8 @@ internal object SitemapListParser {
             excerpt = StoryReading.value(rules.excerpt, source),
             image = StoryReading.value(rules.image, source) ?: imageLoc(own),
             body = StoryReading.body(rules.body, source),
-            time = StoryReading.time(rules.time, source, dates) ?: sitemapTime(own, dates)
+            time = StoryReading.time(rules.time, source, dates) ?: sitemapTime(own, dates),
+            source = source
         )
     }
 

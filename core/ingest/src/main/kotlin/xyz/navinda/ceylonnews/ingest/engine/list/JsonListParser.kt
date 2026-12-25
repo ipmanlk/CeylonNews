@@ -44,5 +44,8 @@ internal object JsonListParser {
         entry: JsonElement,
         address: String,
         dates: ListDates
-    ): RawStory? = StoryReading.story(rules, ExtractionSource.ofJson(entry, address), dates)
+    ): RawStory? {
+        val source = ExtractionSource.ofJson(entry, address)
+        return StoryReading.story(rules, source, dates)?.copy(source = source)
+    }
 }
