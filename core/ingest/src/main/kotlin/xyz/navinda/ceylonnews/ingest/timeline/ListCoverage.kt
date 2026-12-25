@@ -205,6 +205,25 @@ data class ListCoverage(val listId: String, val ranges: List<CoverageRange> = em
     }
 
     /**
+     * Ends the top range and folds every lower range into it. Nothing older than the
+     * merged reach exists, so the saved place is dropped.
+     */
+    fun ended(evidence: EndEvidence): ListCoverage {
+        val top = requireNotNull(top) { "A list without a range has nothing to end" }
+        val one = ranges.drop(1).fold(top, ::mergePair)
+        return copy(ranges = listOf(one.copy(end = evidence, cursor = null)))
+    }
+
+    /**
+     * Replaces the top range's saved place without changing what it covers. A page or
+     * offset walk saves the connected page it read, and a time walk its ties page.
+     */
+    fun placed(cursor: Cursor?): ListCoverage {
+        val top = requireNotNull(top) { "A list without a range has no place to save" }
+        return copy(ranges = listOf(top.copy(cursor = cursor)) + ranges.drop(1))
+    }
+
+    /**
      * Removes the coverage a changed recipe can no longer vouch for. Nothing newer than
      * [recheckFrom] stays claimed, every saved place is dropped because the rules that
      * produced it changed, and a shortened range loses its ended mark.
@@ -247,7 +266,7 @@ private fun mergePair(upper: CoverageRange, lower: CoverageRange): CoverageRange
  * or day, and the slack is claimed back from there. A page can prove nothing and return
  * [startedAt], which makes an empty range.
  */
-private fun provenDownTo(
+internal fun provenDownTo(
     ordered: List<TimedStory>,
     startedAt: Instant,
     slack: Duration

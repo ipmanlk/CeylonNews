@@ -58,28 +58,33 @@ sealed interface Cursor {
         val usedAt: Instant? = null
     ) : Cursor
 
-    /** A token or address from the last answer, with when it was used. */
+    /**
+     * A token or address from the last answer, with when it was used. A null token asks
+     * the runner for the pager's first address.
+     */
     @Serializable
     @SerialName("next")
     data class Next(
-        val token: String,
+        val token: String? = null,
         @SerialName("used_at")
         @Serializable(with = IsoInstantSerializer::class)
         val usedAt: Instant? = null
     ) : Cursor
 
-    /** The day or week just read. */
+    /** The day or week just read, and how many empty periods came before it. */
     @Serializable
     @SerialName("date")
     data class Date(
         @Serializable(with = IsoLocalDateSerializer::class)
-        val day: LocalDate
+        val day: LocalDate,
+        @SerialName("empty_run")
+        val emptyRun: Int = 0
     ) : Cursor
 
     /** The sitemap segment just read and how much of it was used. */
     @Serializable
     @SerialName("segments")
-    data class Segments(val segment: String, val consumed: Int = 0) : Cursor
+    data class Segments(val segment: String? = null, val consumed: Int = 0) : Cursor
 }
 
 object IsoInstantSerializer : KSerializer<Instant> {
