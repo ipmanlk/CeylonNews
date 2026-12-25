@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.ParsedTime
 import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
@@ -234,6 +235,82 @@ class DateReaderTest {
     }
 
     @Test
+    fun `every recipe format reads its sample shape to the expected instant`() {
+        val cases = listOf(
+            RecipeCase(
+                "EEEE, d MMMM yyyy HH:mm",
+                "Monday, 7 December 2026 05:19",
+                "2026-12-06T23:49:00Z",
+                TimePrecision.EXACT,
+                "Asia/Colombo",
+                2
+            ),
+            RecipeCase(
+                "MMM d, yyyy h:mm a",
+                "Dec 7, 2026 2:16 PM",
+                "2026-12-07T08:46:00Z",
+                TimePrecision.EXACT,
+                "Asia/Colombo",
+                2
+            ),
+            RecipeCase(
+                "d M yyyy HH:mm:ss",
+                "7 12 2026 05:19:45",
+                "2026-12-06T23:49:45Z",
+                TimePrecision.EXACT,
+                "Asia/Colombo",
+                2
+            ),
+            RecipeCase(
+                "d MMM, yyyy | hh:mm a",
+                "7 Dec, 2026 | 02:16 PM",
+                "2026-12-07T08:46:00Z",
+                TimePrecision.EXACT,
+                "Asia/Colombo",
+                2
+            ),
+            RecipeCase(
+                "yyMMdd",
+                "261207",
+                "2026-12-06T18:30:00Z",
+                TimePrecision.DAY,
+                "Asia/Colombo",
+                2
+            ),
+            RecipeCase(
+                "epoch_s",
+                "1796313600",
+                "2026-12-03T16:00:00Z",
+                TimePrecision.EXACT,
+                "Z",
+                3
+            ),
+            RecipeCase(
+                "iso_utc",
+                "2026-12-03T16:00:00",
+                "2026-12-03T16:00:00Z",
+                TimePrecision.EXACT,
+                "Z",
+                3
+            )
+        )
+        cases.forEach { case ->
+            assertParsed(
+                case.raw,
+                case.at,
+                case.precision,
+                zone = case.zone,
+                confidence = case.confidence,
+                reader = englishReader,
+                context = context(
+                    dates = Dates(formats = listOf(case.format)),
+                    source = TimeSource.META
+                )
+            )
+        }
+    }
+
+    @Test
     fun `space separated dateline values parse through an extractor format`() {
         assertParsed(
             "20 09 2026 12:34",
@@ -362,6 +439,154 @@ class DateReaderTest {
             reader = tamilReader,
             context = context(source = TimeSource.LIST)
         )
+    }
+
+    @Test
+    fun `am pm markers come before or after the time in every language`() {
+        val builtIn = listOf(
+            Triple(
+                sinhalaReader,
+                "2026 \u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 25 " +
+                    "\u0db4\u0dd9.\u0dc0. 10:30",
+                "2026-12-25T05:00:00Z"
+            ),
+            Triple(
+                sinhalaReader,
+                "2026 \u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 25 " +
+                    "\u0db4.\u0dc0. 02:15",
+                "2026-12-25T08:45:00Z"
+            ),
+            Triple(
+                sinhalaReader,
+                "25 \u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 2026 " +
+                    "10:30 \u0db4\u0dd9.\u0dc0.",
+                "2026-12-25T05:00:00Z"
+            ),
+            Triple(
+                sinhalaReader,
+                "25 \u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 2026 " +
+                    "02:15 \u0db4.\u0dc0.",
+                "2026-12-25T08:45:00Z"
+            ),
+            Triple(
+                tamilReader,
+                "2026 \u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd 25 " +
+                    "\u0bae\u0bc1.\u0baa. 10:30",
+                "2026-12-25T05:00:00Z"
+            ),
+            Triple(
+                tamilReader,
+                "2026 \u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd 25 " +
+                    "\u0baa\u0bbf.\u0baa. 02:15",
+                "2026-12-25T08:45:00Z"
+            ),
+            Triple(
+                tamilReader,
+                "25 \u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd 2026 " +
+                    "10:30 \u0bae\u0bc1.\u0baa.",
+                "2026-12-25T05:00:00Z"
+            ),
+            Triple(
+                tamilReader,
+                "25 \u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd 2026 " +
+                    "02:15 \u0baa\u0bbf.\u0baa.",
+                "2026-12-25T08:45:00Z"
+            )
+        )
+        builtIn.forEach { (reader, raw, at) ->
+            assertParsed(
+                raw,
+                at,
+                TimePrecision.EXACT,
+                zone = "Asia/Colombo",
+                confidence = 2,
+                reader = reader
+            )
+        }
+        val custom = Dates(formats = listOf("h:mm a, MMMM d yyyy"))
+        val customCases = listOf(
+            Triple(
+                sinhalaReader,
+                "\u0db4\u0dd9.\u0dc0. 10:30, " +
+                    "\u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 25 2026",
+                "2026-12-25T05:00:00Z"
+            ),
+            Triple(
+                sinhalaReader,
+                "02:15 \u0db4.\u0dc0., " +
+                    "\u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 25 2026",
+                "2026-12-25T08:45:00Z"
+            ),
+            Triple(
+                tamilReader,
+                "\u0baa\u0bbf.\u0baa. 02:15, " +
+                    "\u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd 25 2026",
+                "2026-12-25T08:45:00Z"
+            ),
+            Triple(
+                tamilReader,
+                "10:30 \u0bae\u0bc1.\u0baa., " +
+                    "\u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd 25 2026",
+                "2026-12-25T05:00:00Z"
+            )
+        )
+        customCases.forEach { (reader, raw, at) ->
+            assertParsed(
+                raw,
+                at,
+                TimePrecision.EXACT,
+                zone = "Asia/Colombo",
+                confidence = 2,
+                reader = reader,
+                context = context(dates = custom)
+            )
+        }
+    }
+
+    @Test
+    fun `date and time separators accept usual punctuation words and zones`() {
+        val cases = listOf(
+            "25 December 2026, 10:30 AM" to "2026-12-25T05:00:00Z",
+            "25/12/2026 | 14:05" to "2026-12-25T08:35:00Z",
+            "25 December 2026 - 10:30 AM" to "2026-12-25T05:00:00Z",
+            "25 December 2026 \u2013 10:30 AM" to "2026-12-25T05:00:00Z",
+            "25/12/2026 @ 14:05" to "2026-12-25T08:35:00Z",
+            "25/12/2026@14:05" to "2026-12-25T08:35:00Z",
+            "December 25, 2026 at 10:30 am" to "2026-12-25T05:00:00Z",
+            "25 December 2026 at 10:30 AM" to "2026-12-25T05:00:00Z",
+            "2026-12-25 | 14:05" to "2026-12-25T08:35:00Z"
+        )
+        cases.forEach { (raw, at) ->
+            assertParsed(
+                raw,
+                at,
+                TimePrecision.EXACT,
+                zone = "Asia/Colombo",
+                confidence = 2,
+                reader = englishReader,
+                context = context(source = TimeSource.META)
+            )
+        }
+        val zones = listOf(
+            "25 December 2026, 10:30 AM GMT" to "2026-12-25T10:30:00Z",
+            "25/12/2026 | 14:05 GMT" to "2026-12-25T14:05:00Z",
+            "25 December 2026 - 10:30 AM GMT" to "2026-12-25T10:30:00Z",
+            "25 December 2026 \u2013 10:30 AM GMT" to "2026-12-25T10:30:00Z",
+            "25/12/2026 @ 14:05 GMT" to "2026-12-25T14:05:00Z",
+            "December 25, 2026 at 10:30 am GMT" to "2026-12-25T10:30:00Z",
+            "25/12/2026 | 14:05 +0530" to "2026-12-25T08:35:00Z"
+        )
+        zones.forEach { (raw, at) ->
+            assertParsed(
+                raw,
+                at,
+                TimePrecision.EXACT,
+                zone = if (raw.endsWith("+0530")) "+05:30" else "Z",
+                confidence = 3,
+                reader = englishReader,
+                context = context(source = TimeSource.META)
+            )
+        }
     }
 
     @Test
@@ -994,6 +1219,43 @@ class DateReaderTest {
     }
 
     @Test
+    fun `one thousand mixed dates read quickly`() {
+        val localDates = Dates(
+            formats = listOf("MMM d, yyyy h:mm a", "d MMMM yyyy h:mm a")
+        )
+        val readContext = context(dates = localDates)
+        val samples = listOf(
+            englishReader to "Fri, 04 Dec 2026 05:24:06 +0000",
+            englishReader to "25 December 2026, 10:30 AM",
+            englishReader to "2026-12-04T11:21:00+05:30",
+            englishReader to "25/12/2026 | 14:05",
+            englishReader to "Dec 7, 2026 2:16 PM",
+            englishReader to "5 hours ago",
+            sinhalaReader to (
+                "2026 \u0daf\u0dd9\u0dc3\u0dd0\u0db8\u0dca\u0db6\u0dbb\u0dca 25 " +
+                    "\u0db4\u0dd9.\u0dc0. 10:30"
+                ),
+            sinhalaReader to "5 \u0db4\u0dd0\u0dba \u0d9a\u0da7 \u0db4\u0dd9\u0dbb",
+            tamilReader to (
+                "12 \u0ba8\u0bb5\u0bae\u0bcd\u0baa\u0bb0\u0bcd 2026 " +
+                    "8:15 \u0baa\u0bbf.\u0baa."
+                ),
+            tamilReader to "1 \u0ba8\u0bbe\u0bb3\u0bcd \u0bae\u0bc1\u0ba9\u0bcd"
+        )
+        var parsed = 0
+        val started = System.nanoTime()
+        repeat(100) {
+            samples.forEach { (reader, raw) ->
+                requireNotNull(reader.read(raw, readContext)) { "$raw should parse" }
+                parsed++
+            }
+        }
+        val elapsedMillis = (System.nanoTime() - started) / 1_000_000
+        assertEquals(1_000, parsed)
+        assertTrue("Reading 1,000 dates took $elapsedMillis ms", elapsedMillis < 10_000)
+    }
+
+    @Test
     fun `malformed values are rejected`() {
         val rawValues = listOf(
             "",
@@ -1040,6 +1302,15 @@ class DateReaderTest {
         val raw: String,
         val at: String,
         val precision: TimePrecision,
+        val confidence: Int
+    )
+
+    private data class RecipeCase(
+        val format: String,
+        val raw: String,
+        val at: String,
+        val precision: TimePrecision,
+        val zone: String,
         val confidence: Int
     )
 

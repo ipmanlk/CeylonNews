@@ -19,6 +19,8 @@ internal class AbsoluteDateParser(
     private val englishTable: WordTable
 ) {
     private val customFormats = CustomDateFormat(table)
+    private val wordReplacer = DateText.WordReplacer(table, englishTable)
+    private val weekdayStripper = DateText.WeekdayStripper(table)
 
     private val monthLookup: Map<String, Int> = buildMap {
         table.months.forEachIndexed { index, names ->
@@ -35,31 +37,43 @@ internal class AbsoluteDateParser(
         .joinToString("|") { DateText.plainRegex(it) }
 
     private val timePattern =
-        """(?<hour>\d{1,2}):(?<minute>\d{2})(?::(?<second>\d{2}))?(?:\s*(?<ampm>AM|PM))?"""
+        """(?:(?<ampmBefore>AM|PM)\s*)?""" +
+            """(?<hour>\d{1,2}):(?<minute>\d{2})(?::(?<second>\d{2}))?""" +
+            """(?:\s*(?<ampmAfter>AM|PM))?"""
     private val zonePattern = """(?<zone>[+-]\d{2}:?\d{2}|[+-]\d{2}|Z|[A-Za-z]{2,5})"""
+    private val dateTimeSeparator =
+        """(?:\s+at\s+|\s*,\s*|\s*\|\s*|\s*@\s*|\s+[-\u2013]\s+|\s+)"""
 
     private val dayMonthYear = Regex(
         """^(?<day>\d{1,2})\s+(?<month>$monthNamePattern)\.?,?\s+(?<year>\d{2,4})""" +
-            """(?:\s+$timePattern)?(?:\s+$zonePattern)?$""",
+            """(?:$dateTimeSeparator$timePattern)?(?:\s+$zonePattern)?$""",
         RegexOption.IGNORE_CASE
     )
     private val monthDayYear = Regex(
         """^(?<month>$monthNamePattern)\.?\s+(?<day>\d{1,2}),?\s+(?<year>\d{2,4})""" +
-            """(?:\s+$timePattern)?(?:\s+$zonePattern)?$""",
+            """(?:$dateTimeSeparator$timePattern)?(?:\s+$zonePattern)?$""",
         RegexOption.IGNORE_CASE
     )
     private val yearMonthNameDay = Regex(
         """^(?<year>\d{4})\s+(?<month>$monthNamePattern)\.?\s+(?<day>\d{1,2})""" +
-            """(?:\s+$timePattern)?(?:\s+$zonePattern)?$""",
+            """(?:$dateTimeSeparator$timePattern)?(?:\s+$zonePattern)?$""",
         RegexOption.IGNORE_CASE
     )
     private val yearSlashMonthDay = Regex(
         """^(?<year>\d{4})/(?<monthNumber>\d{1,2})/(?<day>\d{1,2})""" +
-            """(?:\s+$timePattern)?(?:\s+$zonePattern)?$"""
+            """(?:$dateTimeSeparator$timePattern)?(?:\s+$zonePattern)?$""",
+        RegexOption.IGNORE_CASE
     )
     private val numericDate = Regex(
         """^(?<firstNumber>\d{1,2})[./-](?<secondNumber>\d{1,2})[./-](?<year>\d{2,4})""" +
-            """(?:\s+$timePattern)?(?:\s+$zonePattern)?$"""
+            """(?:$dateTimeSeparator$timePattern)?(?:\s+$zonePattern)?$""",
+        RegexOption.IGNORE_CASE
+    )
+    private val isoDateTimeSeparator = Regex(
+        """^(\d{4}-\d{2}-\d{2})""" +
+            dateTimeSeparator +
+            """(\d{2}:\d{2}.*)$""",
+        RegexOption.IGNORE_CASE
     )
     private val isoDateOnly = Regex("""^\d{4}-\d{2}-\d{2}$""")
     private val isoWithSpaceTime = Regex("""^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}""")
@@ -67,7 +81,6 @@ internal class AbsoluteDateParser(
         """^(\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*""" +
             """([A-Za-z][A-Za-z_]+/[A-Za-z_]+)$"""
     )
-    private val offsetSuffix = Regex("""[+-]\d{2}:\d{2}$""")
     private val epochNumber = Regex("""^\d+(?:\.\d+)?$""")
 
     fun parse(
@@ -75,8 +88,8 @@ internal class AbsoluteDateParser(
         context: DateReadContext,
         defaultZone: ZoneId
     ): DateCandidate? {
-        val replaced = DateText.replaceWords(text, table, englishTable)
-        val stripped = DateText.stripLeadingWeekday(replaced, table)
+        val replaced = wordReplacer.replace(text)
+        val stripped = weekdayStripper.strip(replaced)
         val custom = parseCustomFormats(stripped, context, defaultZone)
             ?: if (stripped != replaced) {
                 parseCustomFormats(replaced, context, defaultZone)
@@ -134,7 +147,10 @@ internal class AbsoluteDateParser(
         defaultZone: ZoneId,
         forcedZone: ZoneId?
     ): DateCandidate? {
-        val raw = text.trim()
+        val input = text.trim()
+        val raw = isoDateTimeSeparator.replace(input) { match ->
+            match.groupValues[1] + "T" + match.groupValues[2]
+        }
         regionZone.matchEntire(raw)?.let { match ->
             val local = runCatching {
                 LocalDateTime.parse(
@@ -169,17 +185,17 @@ internal class AbsoluteDateParser(
         }
         if (!iso.contains('T')) return null
         val normalized = iso
-            .replace(Regex("""([+-]\d{2}:\d{2})Z$"""), "$1")
-            .replace(Regex("""([+-]\d{2})(\d{2})Z$"""), "$1:$2")
-            .replace(Regex("""([+-]\d{2})Z$"""), "$1:00")
-            .replace(Regex("""([+-]\d{2})(\d{2})$"""), "$1:$2")
-            .replace(Regex("""([+-]\d{2})$"""), "$1:00")
+            .replace(DatePatterns.offsetWithColonZ, "$1")
+            .replace(DatePatterns.offsetCompactZ, "$1:$2")
+            .replace(DatePatterns.offsetHourZ, "$1:00")
+            .replace(DatePatterns.offsetCompactSuffix, "$1:$2")
+            .replace(DatePatterns.offsetHourSuffix, "$1:00")
         val precision = isoPrecision(normalized)
         if (normalized.endsWith("Z")) {
             val instant = runCatching { Instant.parse(normalized) }.getOrNull() ?: return null
             return DateCandidate(instant, precision, true, ZoneOffset.UTC)
         }
-        if (offsetSuffix.containsMatchIn(normalized)) {
+        if (DatePatterns.offsetSuffix.containsMatchIn(normalized)) {
             return runCatching {
                 val parsed = OffsetDateTime.parse(
                     normalized,
@@ -203,7 +219,7 @@ internal class AbsoluteDateParser(
     private fun isoPrecision(normalized: String): TimePrecision {
         val time = normalized.substringAfter('T', "")
             .removeSuffix("Z")
-            .replace(Regex("""[+-]\d{2}:\d{2}$"""), "")
+            .replace(DatePatterns.offsetSuffix, "")
         if (time.isEmpty()) return TimePrecision.DAY
         if (time.startsWith("00:00:00")) return TimePrecision.DAY
         return TimePrecision.EXACT
@@ -290,7 +306,10 @@ internal class AbsoluteDateParser(
         val hourValue = hourText.toIntOrNull() ?: return null
         val minute = groupValue(match, "minute")?.toIntOrNull() ?: return null
         val second = groupValue(match, "second")?.toIntOrNull() ?: 0
-        val marker = groupValue(match, "ampm")
+        val before = groupValue(match, "ampmBefore")
+        val after = groupValue(match, "ampmAfter")
+        if (before != null && after != null) return null
+        val marker = before ?: after
         val hour = if (marker != null) {
             if (hourValue !in 1..12) return null
             val afternoon = marker.uppercase().startsWith("P")
@@ -325,8 +344,9 @@ internal class AbsoluteDateParser(
         ) {
             return ZoneOffset.UTC
         }
-        if (Regex("""^[+-]\d{2}:?\d{2}$""").matches(value) ||
-            Regex("""^[+-]\d{2}$""").matches(value)
+        if (DatePatterns.offsetWithColon.matches(value) ||
+            DatePatterns.compactOffset.matches(value) ||
+            DatePatterns.hourOffset.matches(value)
         ) {
             return runCatching { ZoneOffset.of(normalizeOffset(value)) }.getOrNull()
         }
@@ -341,10 +361,10 @@ internal class AbsoluteDateParser(
         runCatching { ZoneId.of(normalizeOffset(value.trim())) }.getOrNull()
 
     private fun normalizeOffset(value: String): String = when {
-        Regex("""^[+-]\d{4}$""").matches(value) ->
+        DatePatterns.compactOffset.matches(value) ->
             "${value.substring(0, 3)}:${value.substring(3)}"
 
-        Regex("""^[+-]\d{2}$""").matches(value) -> "$value:00"
+        DatePatterns.hourOffset.matches(value) -> "$value:00"
 
         else -> value
     }

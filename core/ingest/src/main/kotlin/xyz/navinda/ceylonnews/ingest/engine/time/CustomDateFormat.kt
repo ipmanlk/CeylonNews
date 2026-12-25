@@ -9,6 +9,8 @@ import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
 
 /** Reads the format letter patterns recipes declare for dates. */
 internal class CustomDateFormat(private val table: WordTable) {
+    private val compiledFormats = mutableMapOf<String, CompiledFormat?>()
+
     private val monthPattern: String = table.months.flatten()
         .filter { it.isNotBlank() }
         .distinctBy { DateText.normalizeWords(it) }
@@ -37,7 +39,9 @@ internal class CustomDateFormat(private val table: WordTable) {
 
     fun parse(format: String, text: String, defaultZone: ZoneId): DateCandidate? {
         val compiled = compile(format) ?: return null
-        val match = compiled.regex.matchEntire(text) ?: return null
+        val match = compiled.regex.matchEntire(text)
+            ?: findMovedMarkerMatch(compiled, text)
+            ?: return null
         var year: Int? = null
         var month: Int? = null
         var day: Int? = null
@@ -142,21 +146,61 @@ internal class CustomDateFormat(private val table: WordTable) {
         return DateCandidate(instant, precision, zone != null, resolvedZone)
     }
 
+    private fun findMovedMarkerMatch(
+        compiled: CompiledFormat,
+        text: String
+    ): MatchResult? {
+        if (!compiled.hasAmPm) return null
+        val afterTime = moveMarkerAfterTime(text)
+        if (afterTime != null) {
+            compiled.regex.matchEntire(afterTime)?.let { return it }
+        }
+        val beforeTime = moveMarkerBeforeTime(text)
+        if (beforeTime != null) {
+            compiled.regex.matchEntire(beforeTime)?.let { return it }
+        }
+        return null
+    }
+
+    private fun moveMarkerAfterTime(text: String): String? {
+        val match = DatePatterns.beforeTimeMarker.find(text) ?: return null
+        val moved = match.groupValues[2] + " " + match.groupValues[1]
+        val start = match.range.first
+        val end = match.range.last + 1
+        return text.substring(0, start) + moved + text.substring(end)
+    }
+
+    private fun moveMarkerBeforeTime(text: String): String? {
+        val match = DatePatterns.afterTimeMarker.find(text) ?: return null
+        val moved = match.groupValues[2] + " " + match.groupValues[1]
+        val start = match.range.first
+        val end = match.range.last + 1
+        return text.substring(0, start) + moved + text.substring(end)
+    }
+
     private fun parseOffset(value: String): ZoneOffset? {
         val text = value.trim()
         if (text.equals("Z", ignoreCase = true)) return ZoneOffset.UTC
         val normalized = when {
-            Regex("""^[+-]\d{4}$""").matches(text) ->
+            DatePatterns.compactOffset.matches(text) ->
                 "${text.substring(0, 3)}:${text.substring(3)}"
 
-            Regex("""^[+-]\d{2}$""").matches(text) -> "$text:00"
+            DatePatterns.hourOffset.matches(text) -> "$text:00"
 
             else -> text
         }
         return runCatching { ZoneOffset.of(normalized) }.getOrNull()
     }
 
+    @Synchronized
     private fun compile(format: String): CompiledFormat? {
+        if (compiledFormats.containsKey(format)) return compiledFormats[format]
+        val compiled = buildCompiled(format)
+        compiledFormats[format] = compiled
+        return compiled
+    }
+
+    private fun buildCompiled(format: String): CompiledFormat? {
         val regex = StringBuilder("^")
         val tokens = mutableListOf<FormatToken>()
         var index = 0
@@ -204,7 +248,7 @@ internal class CustomDateFormat(private val table: WordTable) {
         val compiled = runCatching {
             Regex(regex.toString(), RegexOption.IGNORE_CASE)
         }.getOrNull() ?: return null
-        return CompiledFormat(compiled, tokens)
+        return CompiledFormat(compiled, tokens, tokens.contains(FormatToken.AM_PM))
     }
 
     private fun tokenAt(format: String, index: Int): Triple<FormatToken, Int, String>? {
@@ -298,5 +342,9 @@ internal class CustomDateFormat(private val table: WordTable) {
         ZONE_OFFSET
     }
 
-    private data class CompiledFormat(val regex: Regex, val tokens: List<FormatToken>)
+    private data class CompiledFormat(
+        val regex: Regex,
+        val tokens: List<FormatToken>,
+        val hasAmPm: Boolean
+    )
 }

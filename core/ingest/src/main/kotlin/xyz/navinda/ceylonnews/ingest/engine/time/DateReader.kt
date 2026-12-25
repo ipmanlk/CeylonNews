@@ -92,10 +92,10 @@ class DateReader(words: WordTable, english: WordTable) {
 
     private fun zoneFromName(value: String): ZoneId? {
         val normalized = when {
-            Regex("""^[+-]\d{4}$""").matches(value) ->
+            DatePatterns.compactOffset.matches(value) ->
                 "${value.substring(0, 3)}:${value.substring(3)}"
 
-            Regex("""^[+-]\d{2}$""").matches(value) -> "$value:00"
+            DatePatterns.hourOffset.matches(value) -> "$value:00"
 
             else -> value
         }
