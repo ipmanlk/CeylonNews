@@ -35,6 +35,8 @@ object RecipeDefaults {
     const val QUALITY_PHRASE_LIST = "related"
     const val QUALITY_PHRASE_MAX = 1
 
+    val PHRASE_LISTS: Set<String> = setOf("promo", "tags", "read_more", "related", "legal")
+
     val IMAGE_LAZY_ATTRIBUTES: List<String> = listOf("data-src", "data-original", "data-lazy-src")
 
     val IMAGE_REJECT: List<RecipePattern> =

@@ -22,7 +22,8 @@ internal data class FinishedRecipe(
     val sourceName: String = "",
     val homepage: String = "",
     val state: String = "active",
-    val reason: String? = null
+    val reason: String? = null,
+    val origin: String = ""
 )
 
 /** The merged layers of one pipeline before its defaults are finished. */

@@ -22,6 +22,9 @@ object JsonPath {
         return values
     }
 
+    /** Whether this reader can walk the path. An empty path is the whole value. */
+    fun isValid(path: String): Boolean = steps(path) != null
+
     /** Text form: strings and numbers; booleans and null are nothing. */
     fun text(value: JsonElement): String? = when (value) {
         is JsonObject, is JsonArray -> value.toString()

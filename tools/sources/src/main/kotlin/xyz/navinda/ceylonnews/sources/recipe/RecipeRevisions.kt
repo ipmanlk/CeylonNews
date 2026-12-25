@@ -42,6 +42,7 @@ internal object RecipeRevisions {
             description.sourceName,
             description.homepage,
             description.state,
-            description.reason
+            description.reason,
+            description.origin
         )
 }

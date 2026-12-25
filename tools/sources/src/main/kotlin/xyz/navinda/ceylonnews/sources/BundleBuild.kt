@@ -21,6 +21,8 @@ import xyz.navinda.ceylonnews.ingest.recipe.RetiredSource
 import xyz.navinda.ceylonnews.ingest.recipe.SourceInfo
 import xyz.navinda.ceylonnews.sources.recipe.AuthoringException
 import xyz.navinda.ceylonnews.sources.recipe.BundleHashes
+import xyz.navinda.ceylonnews.sources.recipe.FinishedRecipe
+import xyz.navinda.ceylonnews.sources.recipe.PipelineRef
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
 import xyz.navinda.ceylonnews.sources.recipe.RecipeEngineLevels
 import xyz.navinda.ceylonnews.sources.recipe.WordTables
@@ -32,21 +34,47 @@ internal class BundleBuild(private val sourcesDirectory: File) {
     fun build(version: Int, keyId: String, publishedAt: String): Built {
         val authoring = RecipeAuthoring(sourcesDirectory)
         val words = WordTables(sourcesDirectory)
+        val validation = BundleValidation(sourcesDirectory)
         val engineLevels = readEngineLevels()
         val tables = sortedMapOf<String, JsonObject>()
         val warnings = mutableListOf<String>()
-        val entries = authoring.pipelines().sortedBy { it.id }.map { ref ->
+        val problems = mutableListOf<BundleValidation.Problem>()
+        val checkedTables = mutableSetOf<String>()
+        problems += validation.publisherProblems()
+        val prepared = authoring.pipelines().sortedBy { it.id }.map { ref ->
             val revisions = authoring.buildRevisions(ref.publisherId, ref.language)
+            val table = words.forLanguage(ref.language)
+            tables[table.key] = table.json
+            if (checkedTables.add(ref.language)) {
+                problems += validation.wordsProblems(table.json, ref.language)
+            }
+            revisions.forEach { problems += validation.recipeProblems(it, table.json) }
             val levels = revisions.map { RecipeEngineLevels.minimum(it.recipe) }
             levels.forEachIndexed { index, level ->
                 if (index > 0 && level >= levels[index - 1]) {
-                    throw AuthoringException(
-                        "pipeline ${ref.id}: older[${index - 1}] needs engine level $level, " +
+                    problems += BundleValidation.Problem(
+                        ref.id,
+                        "",
+                        "",
+                        "older[${index - 1}] needs engine level $level, " +
                             "not lower than ${levels[index - 1]}"
                     )
                 }
             }
-            check(levels.isNotEmpty()) { "pipeline ${ref.id}: no recipe revisions" }
+            if (levels.isEmpty()) {
+                problems += BundleValidation.Problem(ref.id, "", "recipes", "no recipe revisions")
+            }
+            PreparedPipeline(ref, revisions, table, levels)
+        }
+        if (problems.isNotEmpty()) {
+            throw AuthoringException(
+                "source validation failed:\n" + problems.joinToString("\n")
+            )
+        }
+        val entries = prepared.map { preparedPipeline ->
+            val ref = preparedPipeline.ref
+            val revisions = preparedPipeline.revisions
+            val levels = preparedPipeline.levels
             val lowest = levels.min()
             for ((appVersion, appLevel) in engineLevels) {
                 if (appLevel < lowest) {
@@ -54,8 +82,7 @@ internal class BundleBuild(private val sourcesDirectory: File) {
                         "app version $appVersion (level $appLevel) cannot use it"
                 }
             }
-            val table = words.forLanguage(ref.language)
-            tables[table.key] = table.json
+            val table = preparedPipeline.table
             val recipeRevisions = revisions.mapIndexed { index, finished ->
                 RecipeRevision(
                     levels[index],
@@ -83,8 +110,22 @@ internal class BundleBuild(private val sourcesDirectory: File) {
             pipelines = entries,
             retired = readRetired()
         )
-        return Built(bundle, json.encodeToString(Bundle.serializer(), bundle) + "\n", warnings)
+        val text = json.encodeToString(Bundle.serializer(), bundle) + "\n"
+        val bundleProblems = validation.bundleProblems(text)
+        if (bundleProblems.isNotEmpty()) {
+            throw AuthoringException(
+                "bundle validation failed:\n" + bundleProblems.joinToString("\n")
+            )
+        }
+        return Built(bundle, text, warnings)
     }
+
+    private data class PreparedPipeline(
+        val ref: PipelineRef,
+        val revisions: List<FinishedRecipe>,
+        val table: WordTables.Table,
+        val levels: List<Int>
+    )
 
     private fun recipeOf(recipe: JsonObject, words: String): Recipe =
         RecipeJson.format.decodeFromJsonElement(Recipe.serializer(), recipe).copy(words = words)

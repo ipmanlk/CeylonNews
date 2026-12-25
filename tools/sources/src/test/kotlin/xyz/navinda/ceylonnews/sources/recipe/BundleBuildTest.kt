@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
 import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.junit.Assert.assertEquals
@@ -23,6 +24,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeHashes
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 import xyz.navinda.ceylonnews.sources.BundleBuild
+import xyz.navinda.ceylonnews.sources.BundleValidation
 import xyz.navinda.ceylonnews.sources.SourcesTool
 
 class BundleBuildTest {
@@ -55,7 +57,7 @@ class BundleBuildTest {
         val baseline = hashes(directory)
         editJson(directory.resolve("shared/defaults.json")) { defaults ->
             JsonObject(
-                defaults + ("latest" to JsonObject(mapOf("every_minutes" to JsonPrimitive(5))))
+                defaults + ("latest" to JsonObject(mapOf("every_minutes" to JsonPrimitive(120))))
             )
         }
         assertEquals(baseline, hashes(directory))
@@ -178,6 +180,69 @@ class BundleBuildTest {
         val error = assertThrows(AuthoringException::class.java) { build(directory) }
         assertTrue(error.message.orEmpty().contains("older[0]"))
         assertTrue(error.message.orEmpty().contains("engine level"))
+    }
+
+    @Test
+    fun `a recipe with two mistakes lists both and names its authoring file`() {
+        val directory = copySources()
+        editJson(directory.resolve("publishers/hiru-news.json")) { publisher ->
+            val pipelines = publisher["pipelines"] as JsonObject
+            val english = pipelines["en"] as JsonObject
+            val article = JsonObject(
+                mapOf(
+                    "body" to JsonArray(
+                        listOf(JsonObject(mapOf("css" to JsonPrimitive("div["))))
+                    )
+                )
+            )
+            val card = JsonObject(
+                mapOf(
+                    "title" to JsonArray(
+                        listOf(JsonObject(mapOf("cut" to JsonPrimitive("("))))
+                    )
+                )
+            )
+            val broken = JsonObject(english + ("article" to article) + ("card" to card))
+            JsonObject(publisher + ("pipelines" to JsonObject(pipelines + ("en" to broken))))
+        }
+        val error = assertThrows(AuthoringException::class.java) { build(directory) }
+        val message = error.message.orEmpty()
+        assertTrue(message, message.contains("jsoup cannot read"))
+        assertTrue(message, message.contains("does not compile"))
+        assertTrue(message, message.contains("publishers/hiru-news.json"))
+    }
+
+    @Test
+    fun `an unknown field in a publisher file names that file`() {
+        val directory = copySources()
+        editJson(directory.resolve("publishers/hiru-news.json")) { publisher ->
+            JsonObject(publisher + ("mystery" to JsonPrimitive(true)))
+        }
+        val error = assertThrows(AuthoringException::class.java) { build(directory) }
+        val message = error.message.orEmpty()
+        assertTrue(message, message.contains("publishers/hiru-news.json"))
+        assertTrue(message, message.contains("mystery"))
+    }
+
+    @Test
+    fun `the built bundle matches the bundle schema`() {
+        val directory = copySources()
+        val built = build(directory)
+        val problems = BundleValidation(directory).bundleProblems(built.text)
+        assertTrue(problems.toString(), problems.isEmpty())
+    }
+
+    @Test
+    fun `a bundle envelope with the wrong format is refused`() {
+        val directory = copySources()
+        val built = build(directory)
+        val bundle = Json.parseToJsonElement(built.text).jsonObject
+        val text = json.encodeToString(
+            JsonObject.serializer(),
+            JsonObject(bundle + ("format" to JsonPrimitive(2)))
+        )
+        val problems = BundleValidation(directory).bundleProblems(text)
+        assertTrue(problems.toString(), problems.any { "format must be 1" in it.message })
     }
 
     @Test
