@@ -1,0 +1,44 @@
+package xyz.navinda.ceylonnews.ingest.engine.time
+
+import java.time.Duration
+import java.time.Instant
+import java.util.Locale
+import kotlin.math.abs
+
+/**
+ * Keeps the difference between each host's response `Date` header and the phone clock.
+ * The app clock follows the median difference when it is more than ten minutes; within
+ * ten minutes the phone clock is used unchanged.
+ */
+data class NetworkClock(val offsetsMillis: Map<String, Long> = emptyMap()) {
+    fun observe(host: String, dateHeader: Instant, phoneNow: Instant): NetworkClock {
+        val key = host.trim().lowercase(Locale.ROOT)
+        val difference = dateHeader.toEpochMilli() - phoneNow.toEpochMilli()
+        return copy(offsetsMillis = offsetsMillis + (key to difference))
+    }
+
+    val offsetMillis: Long
+        get() {
+            if (offsetsMillis.isEmpty()) return 0L
+            val sorted = offsetsMillis.values.sorted()
+            val middle = sorted.size / 2
+            val median = if (sorted.size % 2 == 1) {
+                sorted[middle]
+            } else {
+                val low = sorted[middle - 1]
+                val high = sorted[middle]
+                low + (high - low) / 2
+            }
+            return if (abs(median) > TEN_MINUTES_MILLIS) median else 0L
+        }
+
+    fun now(phoneNow: Instant): Instant = phoneNow.plusMillis(offsetMillis)
+
+    /** Judges one answer by its own header, or by the corrected app clock when absent. */
+    fun answerNow(dateHeader: Instant?, phoneNow: Instant): Instant =
+        dateHeader ?: now(phoneNow)
+
+    companion object {
+        private val TEN_MINUTES_MILLIS = Duration.ofMinutes(10).toMillis()
+    }
+}
