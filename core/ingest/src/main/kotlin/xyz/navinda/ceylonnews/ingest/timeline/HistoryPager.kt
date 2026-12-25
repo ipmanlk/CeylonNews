@@ -6,6 +6,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Item
+import xyz.navinda.ceylonnews.ingest.recipe.Weekday
 
 /** How a list moves to older pages. Each shape mirrors one pager in a recipe. */
 sealed interface HistoryPager {
@@ -25,8 +26,8 @@ sealed interface HistoryPager {
     /** A `{next}` token, or the pager's first address when there is none. */
     data object Next : HistoryPager
 
-    /** One address per day, or one per week when [days] is seven. */
-    data class Dates(val days: Int = 1) : HistoryPager
+    /** One address per day, or one per week when [days] is seven; [weekday] sets the week's address day. */
+    data class Dates(val days: Int = 1, val weekday: Weekday? = null) : HistoryPager
 
     /** A sitemap index and its segments, newest first. */
     data object Segments : HistoryPager

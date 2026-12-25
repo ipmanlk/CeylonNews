@@ -2,14 +2,15 @@ package xyz.navinda.ceylonnews.ingest.timeline
 
 import java.time.Duration
 import java.time.Instant
-import java.time.temporal.ChronoUnit
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 
 /**
  * Walks a page or offset list from its saved place, guessing when none is saved and
  * stepping back and halving until a page proves the boundary. A page that is too new
  * keeps the saved place and moves; a page that is too old steps back; neighbours mean
- * the marking stories were deleted, so a new range starts from page one.
+ * the marking stories were deleted, so a new range starts from page one. A fresh saved
+ * place continues on the next page only when that page still holds one of the ids saved
+ * with the place; otherwise the walk steps back to prove the place again.
  */
 internal suspend fun runPages(state: WalkState, byOffset: Boolean): HistoryStep {
     val pager = state.rules.pager
@@ -51,13 +52,18 @@ internal suspend fun runPages(state: WalkState, byOffset: Boolean): HistoryStep 
     val saved = state.coverage.top?.cursor
     val savedPage = savedPageNumber(saved, first, safeStep, byOffset)
     val savedUsedAt = savedUsedAt(saved, byOffset)
+    val savedMarks = when (saved) {
+        is Cursor.Page -> saved.markKeys
+        is Cursor.Offset -> saved.markKeys
+        else -> emptyList()
+    }
 
     var page = 1
     var conn = false
     if (savedPage != null) {
         if (isRecent(savedUsedAt, state.startedAt)) {
             page = savedPage + 1
-            conn = true
+            conn = savedMarks.isEmpty()
         } else {
             page = savedPage
         }
@@ -111,14 +117,19 @@ internal suspend fun runPages(state: WalkState, byOffset: Boolean): HistoryStep 
             if (state.isNoItems(firstResult)) return state.aside(StepProblem.EMPTY_PAGE)
             if (firstResult !is ListResult.Page) return state.problem(firstResult)
             state.add(firstResult.items)
-            return if (firstResult.items.isNotEmpty() || firstResult.end != null) {
-                state.end(firstResult.end?.reason ?: EndReason.EMPTY_PAGE)
-            } else {
-                state.aside(StepProblem.EMPTY_PAGE)
+            if (firstResult.items.isEmpty()) return state.aside(StepProblem.EMPTY_PAGE)
+            if (conn) return state.end(EndReason.EMPTY_PAGE)
+            hi = page
+            if (neighbours()) {
+                if (!restart()) return state.aside(StepProblem.NOT_COVERED)
+                continue
             }
+            stepBack()
+            continue
         }
         if (result !is ListResult.Page) return state.problem(result)
 
+        state.add(result.items)
         if (result.end != null) {
             if (conn) return state.end(result.end.reason)
             hi = page
@@ -130,9 +141,8 @@ internal suspend fun runPages(state: WalkState, byOffset: Boolean): HistoryStep 
             continue
         }
 
-        state.add(result.items)
         val facts = state.facts(result.items)
-        conn = state.connected(facts, throughWalk = conn)
+        conn = page == 1 || state.connected(facts, throughWalk = conn)
         val compare = facts.compareIds
         val prior = previous
         if (prior != null && compare == prior.second && compare.isNotEmpty()) {
@@ -228,25 +238,24 @@ internal suspend fun runTime(state: WalkState, pager: HistoryPager.Time): Histor
         val result = state.ask(cursor) ?: return state.aside(StepProblem.UNFINISHED)
 
         if (state.isNoItems(result) || isEmptyPage(result)) {
-            if (cursor == Cursor.Time(before = base)) return state.aside(StepProblem.EMPTY_PAGE)
-            val firstResult = state.ask(Cursor.Time(before = base))
-                ?: return state.aside(StepProblem.UNFINISHED)
+            val newest = Cursor.Time(before = top.newestAt)
+            if (cursor == newest) return state.aside(StepProblem.EMPTY_PAGE)
+            val firstResult = state.ask(newest) ?: return state.aside(StepProblem.UNFINISHED)
             if (state.isNoItems(firstResult)) return state.aside(StepProblem.EMPTY_PAGE)
             if (firstResult !is ListResult.Page) return state.problem(firstResult)
             state.add(firstResult.items)
-            return if (firstResult.items.isNotEmpty() || firstResult.end != null) {
+            return if (firstResult.items.isNotEmpty()) {
                 state.end(firstResult.end?.reason ?: EndReason.EMPTY_PAGE)
             } else {
                 state.aside(StepProblem.EMPTY_PAGE)
             }
         }
         if (result !is ListResult.Page) return state.problem(result)
+        state.add(result.items)
         if (result.end != null) {
             val evidence = result.end
             return state.end(evidence.reason)
         }
-
-        state.add(result.items)
         val facts = state.facts(result.items)
         val compare = facts.compareIds
         val prior = previous
@@ -258,7 +267,7 @@ internal suspend fun runTime(state: WalkState, pager: HistoryPager.Time): Histor
                 return state.end(EndReason.EMPTY_PAGE)
             }
             previous = cursor to compare
-            cursor = nextTime(cursor, result, facts, pager, state)
+            cursor = advanceTime(cursor, result, facts, pager, state)
             continue
         }
         if (facts.ordered.doubtful) return state.aside(StepProblem.DOUBTFUL)
@@ -266,10 +275,10 @@ internal suspend fun runTime(state: WalkState, pager: HistoryPager.Time): Histor
         val topNow = state.coverage.top ?: return state.aside(StepProblem.NOT_COVERED)
         if (facts.newOldest >= topNow.oldestAt) {
             val read = cursor
-            cursor = nextTime(read, result, facts, pager, state)
+            val next = advanceTime(read, result, facts, pager, state)
+            cursor = next
             previous = read to compare
-            val ties = cursor
-            if (ties.tiesPage != null) state.coverage = state.coverage.placed(ties)
+            if (next.tiesPage != null) state.coverage = state.coverage.placed(next)
             continue
         }
         return state.extend(
@@ -279,21 +288,18 @@ internal suspend fun runTime(state: WalkState, pager: HistoryPager.Time): Histor
     }
 }
 
-private fun nextTime(
+private fun advanceTime(
     read: Cursor.Time,
     result: ListResult.Page,
     facts: PageFacts,
     pager: HistoryPager.Time,
     state: WalkState
 ): Cursor.Time {
-    val at = facts.ordered.ordered.mapNotNull { it.at }
-    val oldest = at.minOrNull() ?: return read
-    val second = oldest.truncatedTo(ChronoUnit.SECONDS)
-    val oneSecond = at.isNotEmpty() && at.all { it.truncatedTo(ChronoUnit.SECONDS) == second }
     val full = result.items.size >= state.rules.pageSize
-    if (full && oneSecond && pager.hasTies) {
+    if (full && pager.hasTies) {
         return Cursor.Time(before = read.before, tiesPage = (read.tiesPage ?: 1) + 1)
     }
+    val oldest = facts.ordered.ordered.mapNotNull { it.at }.minOrNull() ?: return read
     if (full) state.possibleMissAt = oldest
     return Cursor.Time(before = oldest)
 }
@@ -306,8 +312,10 @@ internal suspend fun runSingle(state: WalkState): HistoryStep {
     state.add(result.items)
     val facts = state.facts(result.items)
     if (facts.ordered.doubtful) return state.aside(StepProblem.DOUBTFUL)
-    if (result.end != null) return state.end(result.end.reason)
     val top = state.coverage.top ?: return state.aside(StepProblem.NOT_COVERED)
-    if (facts.newOldest < top.oldestAt) return state.extend(facts.newOldest, Cursor.None)
-    return state.finished(StepStatus.More)
+    if (facts.newOldest < top.oldestAt) {
+        val extended = state.extend(facts.newOldest, Cursor.None)
+        if (extended.status is StepStatus.Ended) return extended
+    }
+    return state.end(result.end?.reason ?: EndReason.EMPTY_PAGE)
 }

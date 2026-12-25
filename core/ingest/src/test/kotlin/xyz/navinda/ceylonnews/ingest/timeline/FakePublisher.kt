@@ -45,6 +45,15 @@ class FakePublisher(
     var onRequest: (Int) -> Unit = {}
     var sizeFor: (Int) -> Int = { pageSize }
 
+    /** Answers every request instead of the pager's own pages, for scripted answers. */
+    var respond: (suspend (Cursor) -> ListResult)? = null
+
+    /** Marks a day with no stories as an explicit empty answer. */
+    var endEmptyDays = false
+
+    /** Marks an empty segment as an end even when a next segment exists. */
+    var endEmptySegment = false
+
     var requests = 0
     val cursors = mutableListOf<Cursor>()
     private var segments: List<Pair<String, List<FakeStory>>> = emptyList()
@@ -79,6 +88,8 @@ class FakePublisher(
         }
         if (refused(cursor)) return ListResult.Failed(FailureKind.HTTP, detail = "refused")
         if (noItems(cursor)) return ListResult.Failed(FailureKind.NO_ITEMS, detail = "no items")
+        val script = respond
+        if (script != null) return script(cursor)
         return when (pager) {
             HistoryPager.Single -> single()
             is HistoryPager.Time -> time(cursor)
@@ -157,7 +168,9 @@ class FakePublisher(
             val storyDay = story.at.atZone(zone).toLocalDate()
             !storyDay.isBefore(first) && !storyDay.isAfter(day)
         }
-        if (slice.isEmpty()) return pageOf(emptyList(), null)
+        if (slice.isEmpty()) {
+            return if (endEmptyDays) emptyEnd("empty page") else pageOf(emptyList(), null)
+        }
         return pageOf(slice, null)
     }
 
@@ -180,6 +193,9 @@ class FakePublisher(
             else -> null
         }
         if (slice.isEmpty() && following == null) return emptyEnd("segments ended")
+        if (slice.isEmpty() && endEmptySegment) {
+            return pageOf(emptyList(), following, "segments ended")
+        }
         return pageOf(slice, following)
     }
 

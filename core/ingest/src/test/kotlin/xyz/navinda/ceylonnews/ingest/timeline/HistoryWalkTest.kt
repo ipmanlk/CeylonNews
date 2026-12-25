@@ -13,6 +13,7 @@ import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
+import xyz.navinda.ceylonnews.ingest.recipe.Weekday
 
 class HistoryWalkTest {
     private val listId = "main"
@@ -695,13 +696,231 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `a single request list proves its oldest story`() {
+    fun `a single request list ends after proving its oldest story`() {
         val boundary = hoursAgo(2)
         val publisher = FakePublisher(HistoryPager.Single)
         addStories(publisher, *(0 until 3).map { hoursAgo(it + 1L) }.toTypedArray())
         val result = step(publisher, coverage(boundary), rules(HistoryPager.Single))
         assertEquals(hoursAgo(3), top(result).oldestAt)
-        assertTrue(result.status is StepStatus.More)
+        assertEquals(StepStatus.Ended(EndReason.EMPTY_PAGE), result.status)
+        assertEquals(1, publisher.requests)
+        val second = step(
+            publisher,
+            result.coverage,
+            rules(HistoryPager.Single),
+            startedAt = now.plus(Duration.ofMinutes(1))
+        )
+        assertEquals(StepStatus.Ended(EndReason.EMPTY_PAGE), second.status)
+        assertEquals(1, publisher.requests)
+    }
+
+    // Fixes for the page and end rules.
+
+    @Test
+    fun `an empty page without proof steps back instead of ending`() {
+        val boundary = hoursAgo(2)
+        val publisher = FakePublisher(HistoryPager.Pages(), pageSize = 5)
+        addStories(publisher, hoursAgo(1), hoursAgo(2), hoursAgo(3), hoursAgo(4))
+        publisher.noItems = { cursor -> (cursor as? Cursor.Page)?.page == 2 }
+        val saved = Cursor.Page(page = 2, usedAt = now.minus(Duration.ofMinutes(20)))
+        val first =
+            step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Pages()))
+        assertEquals(StepStatus.More, first.status)
+        assertEquals(hoursAgo(4), top(first).oldestAt)
+        assertEquals(3, publisher.requests)
+
+        val second = step(
+            publisher,
+            first.coverage,
+            rules(HistoryPager.Pages()),
+            startedAt = now.plus(Duration.ofMinutes(1))
+        )
+        assertEquals(StepStatus.Ended(EndReason.EMPTY_PAGE), second.status)
+        assertEquals(hoursAgo(4), top(second).oldestAt)
+    }
+
+    @Test
+    fun `a page with its own end keeps the stories it listed`() {
+        val boundary = hoursAgo(3)
+        val publisher = FakePublisher(HistoryPager.Next, pageSize = 2)
+        val saved = Cursor.Next(token = "2", usedAt = now)
+        publisher.respond = {
+            ListResult.Page(
+                items = publisher.itemsOf(story("p1", hoursAgo(5))),
+                next = null,
+                end = EndEvidence(EndReason.EMPTY_PAGE, now, "empty page"),
+                validators = null
+            )
+        }
+        val result = step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Next))
+        assertEquals(StepStatus.Ended(EndReason.EMPTY_PAGE), result.status)
+        assertEquals(boundary, top(result).oldestAt)
+        assertTrue(keys(result).contains("p1"))
+        assertEquals(1, publisher.requests)
+    }
+
+    @Test
+    fun `page one is connected after stepping back from an empty last page`() {
+        val boundary = now.minus(Duration.ofMinutes(30))
+        val publisher = FakePublisher(HistoryPager.Pages(), pageSize = 5)
+        addStories(publisher, *((2..6).map { hoursAgo(it.toLong()) }.toTypedArray()))
+        val saved = Cursor.Page(page = 2, usedAt = now.minus(Duration.ofMinutes(20)))
+        val result = step(
+            publisher,
+            coverage(boundary, cursor = saved),
+            rules(HistoryPager.Pages(), slack = Duration.ofMinutes(30))
+        )
+        assertEquals(StepStatus.More, result.status)
+        assertEquals(now.minus(Duration.ofMinutes(330)), top(result).oldestAt)
+        assertEquals(2, publisher.requests)
+    }
+
+    @Test
+    fun `a fresh saved page without its marks steps back before extending`() {
+        val boundary = hoursAgo(10)
+        val publisher = FakePublisher(HistoryPager.Pages(), pageSize = 5)
+        addStories(publisher, *((0 until 25).map { hoursAgo(it + 1L) }.toTypedArray()))
+        val marks = (10 until 15).map { "s$it" }
+        val saved = Cursor.Page(page = 2, markKeys = marks, usedAt = now)
+        publisher.remove((0 until 10).map { "s$it" })
+        val result =
+            step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Pages()))
+        assertEquals(StepStatus.More, result.status)
+        assertEquals(hoursAgo(15), top(result).oldestAt)
+        assertTrue(keys(result).containsAll((15 until 25).map { "s$it" }))
+        assertEquals(3, publisher.requests)
+    }
+
+    // Fixes for the token and segment rules.
+
+    @Test
+    fun `a segment stops at the newest unfilled story`() {
+        val boundary = hoursAgo(1)
+        val publisher = FakePublisher(HistoryPager.Segments, pageSize = 2)
+        addStories(publisher, hoursAgo(1), hoursAgo(2))
+        publisher.add(story("u2", hoursAgo(5), unfilled = true))
+        publisher.add(story("u3", hoursAgo(6)))
+        publisher.add(story("u4", hoursAgo(7)))
+        val first = step(
+            publisher,
+            coverage(boundary),
+            rules(HistoryPager.Segments, pageSize = 2)
+        )
+        assertEquals(StepStatus.More, first.status)
+        assertEquals(hoursAgo(2), top(first).oldestAt)
+
+        val second = step(
+            publisher,
+            first.coverage,
+            rules(HistoryPager.Segments, pageSize = 2),
+            startedAt = now.plus(Duration.ofMinutes(1))
+        )
+        assertEquals(StepStatus.More, second.status)
+        assertEquals(hoursAgo(5), top(second).oldestAt)
+    }
+
+    @Test
+    fun `a next page with no token extends and ends`() {
+        val boundary = hoursAgo(2)
+        val publisher = FakePublisher(HistoryPager.Next, pageSize = 2)
+        addStories(publisher, hoursAgo(1), hoursAgo(2), hoursAgo(3))
+        val saved = Cursor.Next(token = "2", usedAt = now)
+        val result = step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Next))
+        assertEquals(StepStatus.Ended(EndReason.NEXT_ENDED), result.status)
+        assertEquals(hoursAgo(3), top(result).oldestAt)
+        assertEquals(1, publisher.requests)
+    }
+
+    @Test
+    fun `an empty time page asks the newest page`() {
+        val boundary = hoursAgo(10)
+        val publisher = FakePublisher(HistoryPager.Time())
+        addStories(publisher, hoursAgo(1), hoursAgo(2))
+        publisher.noItems = { cursor ->
+            cursor is Cursor.Time && cursor.before == boundary.plusSeconds(1)
+        }
+        val result = step(publisher, coverage(boundary), rules(HistoryPager.Time()))
+        assertEquals(StepStatus.Ended(EndReason.EMPTY_PAGE), result.status)
+        assertEquals(2, result.items.size)
+        assertEquals(2, publisher.requests)
+        assertEquals(Cursor.Time(before = now), publisher.cursors[1])
+    }
+
+    @Test
+    fun `a full ties page that spans two seconds still pages its ties`() {
+        val boundary = hoursAgo(2)
+        val newer = boundary.plusSeconds(5)
+        val pager = HistoryPager.Time(overlap = Duration.ofSeconds(10), hasTies = true)
+        val publisher = FakePublisher(pager, pageSize = 3)
+        repeat(5) { index ->
+            publisher.add(
+                story("u$index", newer, listedAt = newer.plusMillis(index.toLong()))
+            )
+        }
+        repeat(2) { index ->
+            publisher.add(
+                story("v$index", boundary, listedAt = boundary.plusMillis(index.toLong()))
+            )
+        }
+        publisher.add(story("older", hoursAgo(3)))
+        val result = step(publisher, coverage(boundary), rules(pager, pageSize = 3))
+        assertEquals(hoursAgo(3), top(result).oldestAt)
+        assertTrue(keys(result).containsAll(listOf("u1", "v0", "v1")))
+        assertEquals(3, publisher.requests)
+    }
+
+    @Test
+    fun `an explicit empty day is not the end`() {
+        val boundary = Instant.parse("2026-12-22T00:00:00Z")
+        val publisher = FakePublisher(HistoryPager.Dates())
+        publisher.endEmptyDays = true
+        val result = step(publisher, coverage(boundary), rules(HistoryPager.Dates()))
+        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), result.status)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-11"), 10), top(result).cursor)
+        assertEquals(10, publisher.requests)
+    }
+
+    @Test
+    fun `an empty segment with a next segment continues`() {
+        val boundary = hoursAgo(2)
+        val publisher = FakePublisher(HistoryPager.Segments)
+        publisher.respond = { cursor ->
+            when ((cursor as? Cursor.Segments)?.segment) {
+                "1" ->
+                    ListResult.Page(
+                        items = publisher.itemsOf(story("a1", hoursAgo(3))),
+                        next = null,
+                        end = null,
+                        validators = null
+                    )
+
+                else ->
+                    ListResult.Page(
+                        items = emptyList(),
+                        next = Cursor.Segments(segment = "1", consumed = 0),
+                        end = EndEvidence(EndReason.SEGMENTS_ENDED, now, "segments ended"),
+                        validators = null
+                    )
+            }
+        }
+        val result = step(publisher, coverage(boundary), rules(HistoryPager.Segments))
+        assertEquals(StepStatus.More, result.status)
+        assertEquals(hoursAgo(3), top(result).oldestAt)
+        assertTrue(keys(result).contains("a1"))
+        assertEquals(2, publisher.requests)
+    }
+
+    @Test
+    fun `a weekly walk starts on the recipe weekday`() {
+        val boundary = Instant.parse("2026-12-24T00:00:00Z")
+        val pager = HistoryPager.Dates(days = 7, weekday = Weekday.MONDAY)
+        val publisher = FakePublisher(pager)
+        publisher.add(story("w1", Instant.parse("2026-12-20T10:00:00Z")))
+        val result = step(publisher, coverage(boundary), rules(pager))
+        assertEquals(StepStatus.More, result.status)
+        assertEquals(Instant.parse("2026-12-15T00:00:00Z"), top(result).oldestAt)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-14")), top(result).cursor)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-21")), publisher.cursors.single())
         assertEquals(1, publisher.requests)
     }
 
