@@ -3,13 +3,19 @@ package xyz.navinda.ceylonnews.ui.search
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -64,27 +70,27 @@ class SearchViewModelTest {
 
     @After
     fun tearDown() {
+        // Stop the view model's own coroutines before the dispatcher is reset.
+        viewModel.viewModelScope.cancel()
         database.close()
         settingsFile.delete()
     }
 
     @Test
     fun `one or two characters stay a hint`() = runTest {
-        backgroundScope.launch { viewModel.state.collect { } }
-        runCurrent()
+        awaitFirst(viewModel.state)
 
         viewModel.setQuery("cr")
-        runCurrent()
         advanceTimeBy(1_000)
 
-        assertTrue(viewModel.state.value.hint)
-        assertFalse(viewModel.state.value.active)
+        val state = settledState { it.query == "cr" }
+        assertTrue(state.hint)
+        assertFalse(state.active)
     }
 
     @Test
     fun `a query becomes active once the debounce passes`() = runTest {
-        backgroundScope.launch { viewModel.state.collect { } }
-        runCurrent()
+        awaitFirst(viewModel.state)
 
         viewModel.setQuery("cricket")
         runCurrent()
@@ -94,28 +100,37 @@ class SearchViewModelTest {
 
         advanceTimeBy(2)
         runCurrent()
-        assertEquals("cricket", viewModel.state.value.submitted)
+        assertEquals("cricket", settledState { it.submitted.isNotEmpty() }.submitted)
     }
 
     @Test
     fun `the search action accepts the query without waiting for the debounce`() = runTest {
-        backgroundScope.launch { viewModel.state.collect { } }
-        runCurrent()
+        awaitFirst(viewModel.state)
 
         viewModel.setQuery("cricket")
         runCurrent()
         viewModel.submitQuery()
-        runCurrent()
 
-        assertEquals("cricket", viewModel.state.value.submitted)
-        assertFalse(viewModel.state.value.searching)
+        val state = settledState { it.submitted.isNotEmpty() }
+        assertTrue(
+            "the action accepted the query before the debounce elapsed",
+            testScheduler.currentTime < DEBOUNCE_MILLIS
+        )
+        assertEquals("cricket", state.submitted)
+        assertFalse(state.searching)
     }
 
     @Test
     fun `a superseded query never becomes the accepted one`() = runTest {
         val accepted = mutableListOf<String>()
-        backgroundScope.launch { viewModel.state.collect { accepted += it.submitted } }
-        runCurrent()
+        val firstEmission = CompletableDeferred<Unit>()
+        backgroundScope.launch {
+            viewModel.state.collect {
+                accepted += it.submitted
+                firstEmission.complete(Unit)
+            }
+        }
+        firstEmission.await()
 
         viewModel.setQuery("cric")
         runCurrent()
@@ -127,23 +142,38 @@ class SearchViewModelTest {
         advanceTimeBy(DEBOUNCE_MILLIS + 1)
         runCurrent()
 
-        assertEquals("cricket", viewModel.state.value.submitted)
+        assertEquals("cricket", settledState { it.submitted.isNotEmpty() }.submitted)
         assertFalse("the superseded query was accepted", accepted.contains("cric"))
     }
 
     @Test
     fun `all languages is a real filter rather than the preferred language`() = runTest {
-        backgroundScope.launch { viewModel.filterState.collect { } }
-        runCurrent()
+        awaitFirst(viewModel.filterState)
         viewModel.setLanguageFilter(null)
-        runCurrent()
-        assertTrue(viewModel.filterState.value.allLanguages)
+        val all = viewModel.filterState.first { it.allLanguages }
+        assertTrue(all.allLanguages)
 
         viewModel.setLanguageFilter(Language.Si)
-        runCurrent()
-        assertFalse(viewModel.filterState.value.allLanguages)
-        assertEquals(Language.Si, viewModel.filterState.value.languageFilter)
+        val sinhala = viewModel.filterState.first { it.languageFilter == Language.Si }
+        assertFalse(sinhala.allLanguages)
+        assertEquals(Language.Si, sinhala.languageFilter)
     }
+
+    /**
+     * The state flows are fed by the settings file and the database, so their
+     * first value arrives after a real read that no amount of virtual time
+     * reaches. Waiting here keeps later assertions from reading the initial
+     * value instead of the one under test.
+     */
+    private suspend fun TestScope.awaitFirst(flow: Flow<*>) {
+        val ready = CompletableDeferred<Unit>()
+        backgroundScope.launch { flow.collect { ready.complete(Unit) } }
+        ready.await()
+    }
+
+    /** Waits for the state flow to emit a state that [matching] accepts. */
+    private suspend fun settledState(matching: (SearchUiState) -> Boolean): SearchUiState =
+        viewModel.state.first(matching)
 
     private companion object {
         const val DEBOUNCE_MILLIS = 300L

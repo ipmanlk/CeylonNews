@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
@@ -9,8 +10,10 @@ import app.cash.turbine.test
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -19,6 +22,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -74,6 +78,8 @@ class SavedViewModelTest {
 
     @After
     fun tearDown() {
+        // Stop the view model's own coroutines before the dispatcher is reset.
+        viewModel.viewModelScope.cancel()
         database.close()
         settingsFile.delete()
     }
@@ -87,7 +93,7 @@ class SavedViewModelTest {
             awaitItem()
             viewModel.unsave("1")
             assertEquals(setOf("1"), awaitItem())
-            assertNotNull(database.libraryDao().saved("1"))
+            assertTrue("the row waits out its window", hasSavedRow("1"))
 
             testScheduler.advanceTimeBy(UNSAVE_UNDO_MILLIS + 1)
             assertEquals(emptySet<String>(), awaitItem())
@@ -128,10 +134,11 @@ class SavedViewModelTest {
 
         testScheduler.advanceTimeBy(3_000)
         runCurrent()
-        assertNotNull(database.libraryDao().saved("1"))
+        assertTrue("the fresh window is still open", "1" in viewModel.removing.value)
+        assertTrue("the row outlives the first window", hasSavedRow("1"))
 
         testScheduler.advanceTimeBy(UNSAVE_UNDO_MILLIS - 3_000 + 1)
-        runCurrent()
+        viewModel.removing.first { it.isEmpty() }
         assertNull(database.libraryDao().saved("1"))
     }
 
@@ -200,6 +207,8 @@ class SavedViewModelTest {
         viewModel.removeSelected()
         viewModel.removing.test {
             assertEquals(setOf("1", "2"), awaitItem())
+            assertTrue(hasSavedRow("1"))
+            assertTrue(hasSavedRow("2"))
 
             testScheduler.advanceTimeBy(UNSAVE_UNDO_MILLIS + 1)
             assertEquals(emptySet<String>(), awaitItem())
@@ -228,6 +237,15 @@ class SavedViewModelTest {
 
         assertEquals("tech", database.libraryDao().saved("1")?.folderId)
         assertEquals(emptySet<String>(), viewModel.selection.value)
+    }
+
+    /**
+     * Reads the saved row without suspending the test coroutine. A suspension
+     * here lets the test clock run to the next pending timer, which is the
+     * delete this window is holding back.
+     */
+    private fun hasSavedRow(articleId: String): Boolean = runBlocking(Dispatchers.IO) {
+        database.libraryDao().saved(articleId) != null
     }
 
     private fun article(id: String) = ArticleEntity(
