@@ -11,9 +11,11 @@ import java.util.Base64
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.config.SourceBundle
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleLoader
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceValidator
@@ -44,6 +46,17 @@ object SourcesTool {
                     File(args[1]),
                     File(args[2]),
                     args[3].toLong(),
+                    args[4],
+                    Instant.parse(args[5]).toString()
+                )
+            }
+
+            "bundle" -> {
+                require(args.size == 6) { usage }
+                bundle(
+                    File(args[1]),
+                    File(args[2]),
+                    args[3].toInt(),
                     args[4],
                     Instant.parse(args[5]).toString()
                 )
@@ -100,11 +113,27 @@ object SourcesTool {
         println("Built ${sourceBundle.sources.size} sources into $output")
     }
 
+    private fun bundle(
+        directory: File,
+        output: File,
+        version: Int,
+        keyId: String,
+        publishedAt: String
+    ) {
+        val built = BundleBuild(directory).build(version, keyId, publishedAt)
+        output.parentFile?.mkdirs()
+        output.writeText(built.text)
+        built.warnings.forEach(::println)
+        println("Built ${built.bundle.pipelines.size} pipelines into $output")
+    }
+
     private fun sign(input: File, output: File, keyFile: File, keyId: String) {
         require(input.isFile) { "Bundle not found: $input" }
         require(keyFile.isFile) { "Signing key not found: $keyFile" }
-        val bundle = SourceBundleLoader.parse(input.readText())
-        require(bundle.keyId == keyId) { "Bundle key_id does not match signing key id" }
+        val keyIdInBundle = (json.parseToJsonElement(input.readText()) as? JsonObject)
+            ?.get("key_id")
+            ?.let { (it as? JsonPrimitive)?.contentOrNull }
+        require(keyIdInBundle == keyId) { "Bundle key_id does not match signing key id" }
         val pem = keyFile.readText()
             .replace("-----BEGIN PRIVATE KEY-----", "")
             .replace("-----END PRIVATE KEY-----", "")
@@ -189,6 +218,7 @@ object SourcesTool {
     private val usage = """Usage:
         validate <directory>
         build <directory> <output> <version> <key-id> <published-at>
+        bundle <directory> <output> <version> <key-id> <published-at>
         sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
         verify <directory> <bundle> <signature>
         show <directory> <publisher/language>

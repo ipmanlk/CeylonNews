@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-release sources-live sources-show android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-live sources-show android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -10,6 +10,7 @@ help:
 	@echo "Ceylon News - Available Commands"
 	@echo "  make sources-validate     - Validate the bundled source catalog"
 	@echo "  make sources-bundle       - Sign the local source bundle without a version bump"
+	@echo "  make sources-build        - Build and sign the new recipe bundle into sources/dist/"
 	@echo "  make sources-release     - Increment the catalog version and prepare a signed local release bundle"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
 	@echo "  make sources-show        - Print one merged recipe with the file each value came from (ID=publisher/language)"
@@ -30,6 +31,9 @@ sources-validate:
 
 sources-bundle:
 	./gradlew :tools:sources:publishBundle $(GRADLE_ARGS)
+
+sources-build:
+	./gradlew :tools:sources:publishRecipeBundle $(GRADLE_ARGS)
 
 sources-release:
 	./gradlew :tools:sources:publishBundle -PsourceBundleRelease=true $(GRADLE_ARGS)

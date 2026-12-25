@@ -18,12 +18,30 @@ internal data class PipelineRef(val publisherId: String, val language: String) {
 internal data class FinishedRecipe(
     val pipeline: PipelineRef,
     val recipe: JsonObject,
-    val origins: Map<String, String>
+    val origins: Map<String, String>,
+    val sourceName: String = "",
+    val homepage: String = "",
+    val state: String = "active",
+    val reason: String? = null
+)
+
+/** The merged layers of one pipeline before its defaults are finished. */
+internal data class PipelineBuild(
+    val pipeline: PipelineRef,
+    val origin: String,
+    val sourceName: String,
+    val homepage: String,
+    val state: String,
+    val reason: String?,
+    val merged: SourcedObject,
+    val older: List<SourcedObject>,
+    val variables: Map<String, String>
 )
 
 /**
  * Reads the layered authoring files and merges one pipeline in the format's order:
- * defaults, templates, publisher, pipeline.
+ * defaults, templates, publisher, pipeline. The `older` entries are applied over the
+ * finished recipe, one more layer for each lower engine level.
  */
 internal class RecipeAuthoring(private val sourcesDirectory: File) {
     private val sharedDirectory = sourcesDirectory.resolve("shared")
@@ -45,15 +63,33 @@ internal class RecipeAuthoring(private val sourcesDirectory: File) {
         }
     }
 
-    fun build(pipeline: String): FinishedRecipe {
+    fun build(pipeline: String): FinishedRecipe = buildRevisions(pipeline).first()
+
+    fun build(publisherId: String, language: String): FinishedRecipe =
+        buildRevisions(publisherId, language).first()
+
+    fun buildRevisions(pipeline: String): List<FinishedRecipe> {
         val parts = pipeline.split('/')
         if (parts.size != 2 || parts.any(String::isEmpty)) {
             throw AuthoringException("Pipeline id must be publisher/language, not $pipeline")
         }
-        return build(parts[0], parts[1])
+        return buildRevisions(parts[0], parts[1])
     }
 
-    fun build(publisherId: String, language: String): FinishedRecipe {
+    fun buildRevisions(publisherId: String, language: String): List<FinishedRecipe> =
+        RecipeRevisions.build(describe(publisherId, language))
+
+    fun buildAll(): List<FinishedRecipe> = pipelines().map { build(it.publisherId, it.language) }
+
+    private data class Publisher(
+        val id: String,
+        val name: String,
+        val origin: String,
+        val document: SourcedObject,
+        val homepage: String
+    )
+
+    private fun describe(publisherId: String, language: String): PipelineBuild {
         val publisher = publishers.firstOrNull { it.id == publisherId }
             ?: throw AuthoringException("publisher not found: $publisherId")
         val pipelines = publisher.document.fields["pipelines"] as? SourcedObject
@@ -99,26 +135,24 @@ internal class RecipeAuthoring(private val sourcesDirectory: File) {
         val mergedRecipe = merged as? SourcedObject
             ?: throw AuthoringException("$pipelineOrigin: merged recipe is not an object")
 
-        val listNames = listVariableNames(mergedRecipe)
-        val filled = fillVariables(mergedRecipe, variables - listNames) as SourcedObject
-        checkVariables(filled, listNames, "")
-        checkListIds(filled)
-        val finished = RecipeFinish.finish(filled, pipelineOrigin)
-        return FinishedRecipe(
+        val state =
+            textOf(pipeline.fields["state"] ?: sourced(JsonPrimitive("active"), pipelineOrigin))
+                ?: throw MergeException(pipelineOrigin, "state", "state must be text")
+        val reason = pipeline.fields["reason"]?.let { value ->
+            textOf(value) ?: throw MergeException(pipelineOrigin, "reason", "reason must be text")
+        }
+        return PipelineBuild(
             PipelineRef(publisher.id, language),
-            finished.toJson(),
-            originsOf(finished)
+            pipelineOrigin,
+            publisher.name,
+            publisher.homepage,
+            state,
+            reason,
+            mergedRecipe,
+            olderLayers(pipeline, pipelineOrigin),
+            variables
         )
     }
-
-    fun buildAll(): List<FinishedRecipe> = pipelines().map { build(it.publisherId, it.language) }
-
-    private data class Publisher(
-        val id: String,
-        val origin: String,
-        val document: SourcedObject,
-        val homepage: String
-    )
 
     private fun readPublishers(): List<Publisher> {
         if (!publishersDirectory.isDirectory) {
@@ -145,12 +179,17 @@ internal class RecipeAuthoring(private val sourcesDirectory: File) {
                 throw MergeException(origin, "id", "duplicate publisher id $id, also in $earlier")
             }
             seen[id] = origin
+            val name = textOf(
+                document.fields["name"]
+                    ?: throw MergeException(origin, "name", "missing publisher name")
+            )
+                ?: throw MergeException(origin, "name", "publisher name must be text")
             val homepage = textOf(
                 document.fields["homepage"]
                     ?: throw MergeException(origin, "homepage", "missing homepage")
             )
                 ?: throw MergeException(origin, "homepage", "homepage must be text")
-            Publisher(id, origin, document, homepage)
+            Publisher(id, name, origin, document, homepage)
         }
     }
 
@@ -189,17 +228,13 @@ internal class RecipeAuthoring(private val sourcesDirectory: File) {
         }
     }
 
-    private fun addVariables(
-        layer: SourcedObject,
-        into: MutableMap<String, String>,
-        origin: String = layer.origin
-    ) {
-        val vars = layer.fields["vars"] ?: return
-        val values = vars as? SourcedObject
-            ?: throw MergeException(origin, "vars", "vars must be an object")
-        for ((name, value) in values.fields) {
-            into[name] = textOf(value)
-                ?: throw MergeException(origin, "vars.$name", "variable must be text")
+    private fun olderLayers(pipeline: SourcedObject, origin: String): List<SourcedObject> {
+        val value = pipeline.fields["older"] ?: return emptyList()
+        val entries = value as? SourcedArray
+            ?: throw MergeException(origin, "older", "older needs a list")
+        return entries.items.mapIndexed { index, entry ->
+            entry as? SourcedObject
+                ?: throw MergeException(origin, "older[$index]", "an older entry must be an object")
         }
     }
 
@@ -228,103 +263,8 @@ internal class RecipeAuthoring(private val sourcesDirectory: File) {
         else -> element
     }
 
-    private fun listVariableNames(recipe: SourcedObject): Set<String> {
-        val names = mutableSetOf<String>()
-        for (part in listOf("latest", "history")) {
-            val lists = (
-                (recipe.fields[part] as? SourcedObject)
-                    ?.fields?.get("lists") as? SourcedArray
-                ) ?: continue
-            for (entry in lists.items) {
-                val vars = (entry as? SourcedObject)?.fields?.get("vars") as? SourcedObject
-                    ?: continue
-                names += vars.fields.keys
-            }
-        }
-        return names
-    }
-
-    private fun fillVariables(recipe: Sourced, variables: Map<String, String>): Sourced =
-        when (recipe) {
-            is SourcedObject -> recipe.copy(
-                fields = recipe.fields.mapValues { (_, value) -> fillVariables(value, variables) }
-            )
-
-            is SourcedArray -> recipe.copy(
-                items = recipe.items.map {
-                    fillVariables(it, variables)
-                }
-            )
-
-            is SourcedLiteral -> if (recipe.value.isString) {
-                recipe.copy(value = JsonPrimitive(fillText(recipe.value.content, variables)))
-            } else {
-                recipe
-            }
-        }
-
-    private fun fillText(text: String, variables: Map<String, String>): String {
-        var current = text
-        repeat(5) {
-            val next = VARIABLE.replace(current) { match ->
-                variables[match.groupValues[1]] ?: match.value
-            }
-            if (next == current) return current
-            current = next
-        }
-        return current
-    }
-
-    private fun checkVariables(recipe: Sourced, listNames: Set<String>, path: String) {
-        when (recipe) {
-            is SourcedObject -> recipe.fields.forEach { (name, value) ->
-                checkVariables(value, listNames, if (path.isEmpty()) name else "$path.$name")
-            }
-
-            is SourcedArray -> recipe.items.forEachIndexed { index, value ->
-                checkVariables(value, listNames, "$path[$index]")
-            }
-
-            is SourcedLiteral -> if (recipe.value.isString) {
-                for (match in VARIABLE.findAll(recipe.value.content)) {
-                    val name = match.groupValues[1]
-                    if (name !in listNames) {
-                        throw MergeException(
-                            recipe.origin,
-                            path,
-                            "unresolved variable ${match.value}"
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private fun checkListIds(recipe: SourcedObject) {
-        for (part in listOf("latest", "history")) {
-            val lists = (
-                (recipe.fields[part] as? SourcedObject)
-                    ?.fields?.get("lists") as? SourcedArray
-                ) ?: continue
-            val seen = mutableSetOf<String>()
-            lists.items.forEachIndexed { index, entry ->
-                val id =
-                    textOf((entry as? SourcedObject)?.fields?.get("id") ?: return@forEachIndexed)
-                        ?: return@forEachIndexed
-                if (!seen.add(id)) {
-                    throw MergeException(
-                        entry.origin,
-                        "$part.lists[$index].id",
-                        "duplicate list id $id"
-                    )
-                }
-            }
-        }
-    }
-
     private companion object {
         const val LANGUAGE_ORIGIN = "pipeline language"
-        val VARIABLE = Regex("\\{\\{([\\w-]+)\\}\\}")
         val PUBLISHER_META = setOf("id", "name", "homepage", "pipelines")
         val PIPELINE_META = setOf("use", "vars", "state", "reason", "older")
     }

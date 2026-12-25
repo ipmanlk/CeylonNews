@@ -85,6 +85,11 @@ val builtBundle = layout.buildDirectory.file("generated/sourceBundle/sources/bun
 val builtSignature = layout.buildDirectory.file("generated/sourceBundle/sources/bundle.sig")
 val builtSignatures = layout.buildDirectory.dir("generated/sourceBundle/sources/signatures")
 val curatedSources = rootProject.projectDir.resolve("sources")
+val recipeSourcesDirectory = curatedSources
+val recipeDistDirectory = recipeSourcesDirectory.resolve("dist")
+val builtRecipeBundle = recipeDistDirectory.resolve("bundle.json")
+val builtRecipeSignature = recipeDistDirectory.resolve("bundle.sig")
+val recipeSignaturesDirectory = recipeDistDirectory.resolve("signatures")
 val bundledBundle = curatedSources.resolve("bundle.json")
 val bundledSignature = curatedSources.resolve("bundle.sig")
 val sourceSigningKey = System.getenv("SOURCE_BUNDLE_SIGNING_KEY")
@@ -127,6 +132,11 @@ val sourcePublishedAt = System.getenv("SOURCE_BUNDLE_PUBLISHED_AT")
         currentSourcePublishedAt ?: Instant.now().toString()
     }
 
+val recipeBuildVersion = providers.gradleProperty("sourceVersion").orNull?.toIntOrNull() ?: 1
+val recipePublishedAt = System.getenv("SOURCE_BUNDLE_PUBLISHED_AT")
+    ?: providers.gradleProperty("sourcePublishedAt").getOrElse("1970-01-01T00:00:00Z")
+val recipeBuildKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID") ?: productionSourceKeyId
+
 val buildBundle = tasks.register<JavaExec>("buildBundle") {
     group = "source configuration"
     description = "Builds the bundled source configuration without bumping its version by default."
@@ -166,6 +176,53 @@ val signBundle = tasks.register<JavaExec>("signBundle") {
         sourceSigningKey,
         sourceKeyId
     )
+}
+
+val buildRecipeBundle = tasks.register<JavaExec>("buildRecipeBundle") {
+    group = "source configuration"
+    description = "Builds the signed recipe bundle from the layered authoring files."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.files(fileTree(recipeSourcesDirectory) { exclude("dist/**") })
+    inputs.property("sourceVersion", recipeBuildVersion)
+    inputs.property("sourceKeyId", recipeBuildKeyId)
+    inputs.property("sourcePublishedAt", recipePublishedAt)
+    outputs.file(builtRecipeBundle)
+    args(
+        "bundle",
+        recipeSourcesDirectory.absolutePath,
+        builtRecipeBundle.absolutePath,
+        recipeBuildVersion.toString(),
+        recipeBuildKeyId,
+        recipePublishedAt
+    )
+}
+
+val signRecipeBundle = tasks.register<JavaExec>("signRecipeBundle") {
+    group = "source configuration"
+    description = "Signs the recipe bundle with the external ML-DSA-65 key."
+    dependsOn(buildRecipeBundle)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.file(builtRecipeBundle)
+    inputs.file(sourceSigningKey)
+    inputs.property("sourceKeyId", recipeBuildKeyId)
+    outputs.file(builtRecipeSignature)
+    outputs.dir(recipeSignaturesDirectory)
+    args(
+        "sign",
+        builtRecipeBundle.absolutePath,
+        builtRecipeSignature.absolutePath,
+        sourceSigningKey,
+        recipeBuildKeyId
+    )
+}
+
+tasks.register("publishRecipeBundle") {
+    group = "source configuration"
+    description = "Builds and signs sources/dist/bundle.json ready to upload."
+    dependsOn(signRecipeBundle)
 }
 
 val verifyGeneratedBundle = tasks.register<JavaExec>("verifyGeneratedBundle") {
