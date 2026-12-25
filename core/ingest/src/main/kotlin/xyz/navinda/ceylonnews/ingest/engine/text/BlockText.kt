@@ -10,10 +10,7 @@ import org.jsoup.nodes.TextNode
  * link or bold span behave like the reader's text; a match is then cut from the
  * nodes that hold it, leaving the formatting, links and images around it.
  */
-internal class BlockText private constructor(
-    val text: String,
-    val refs: List<Ref>
-) {
+internal class BlockText private constructor(val text: String, val refs: List<Ref>) {
     /** One visible character: a text node and its raw range, or a break element. */
     data class Ref(val node: Node, val rawStart: Int, val rawEnd: Int)
 
@@ -71,8 +68,11 @@ internal class BlockText private constructor(
                     is TextNode -> nodes.add(node)
 
                     is Element ->
-                        if (node.normalName() == "br") nodes.add(node)
-                        else node.childNodes().forEach(::walk)
+                        if (node.normalName() == "br") {
+                            nodes.add(node)
+                        } else {
+                            node.childNodes().forEach(::walk)
+                        }
 
                     else -> Unit
                 }

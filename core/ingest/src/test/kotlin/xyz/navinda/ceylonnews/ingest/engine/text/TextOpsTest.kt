@@ -110,7 +110,10 @@ class TextOpsTest {
         assertEquals("Headline", TextOps.apply(ops, "Headline | Example Times").text)
         val flagged = listOf(TextOp(cutEnd = RecipePattern("""(?i)(?:\s*\|\s*EXAMPLE TIMES)?$""")))
         assertEquals("Headline", TextOps.apply(flagged, "Headline | Example Times").text)
-        assertEquals("Headline - Other Paper", TextOps.apply(flagged, "Headline - Other Paper").text)
+        assertEquals(
+            "Headline - Other Paper",
+            TextOps.apply(flagged, "Headline - Other Paper").text
+        )
         assertEquals(
             "Headline",
             TextOps.apply(listOf(TextOp(cutEnd = RecipePattern("""$"""))), "Headline").text

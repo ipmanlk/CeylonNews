@@ -134,8 +134,10 @@ internal object TextBlocks {
     private fun hasContent(nodes: List<Node>): Boolean = nodes.any { node ->
         when (node) {
             is TextNode -> node.text().isNotBlank()
+
             is Element -> node.normalName() == "br" || node.text().isNotBlank() ||
                 node.selectFirst(MEDIA_SELECTOR) != null
+
             else -> false
         }
     }
