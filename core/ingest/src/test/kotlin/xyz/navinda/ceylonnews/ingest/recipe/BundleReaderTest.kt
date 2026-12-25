@@ -1,0 +1,222 @@
+package xyz.navinda.ceylonnews.ingest.recipe
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Reading a signed bundle, the pipelines it refuses, and the envelope it rejects whole. */
+class BundleReaderTest {
+    @Test
+    fun `all fifty-six pipelines read from one signed bundle`() {
+        val bundle = testBundle.copy(
+            retired = listOf(RetiredSource("old-source/en", "ada/si"))
+        )
+        val bytes = bundleBytes(bundle)
+        val started = System.nanoTime()
+        val result = testReader().read(bytes, testSign(bytes))
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+
+        val accepted = accepted(result)
+        assertEquals(56, accepted.usable.size)
+        assertEquals(56, accepted.pipelines.size)
+        assertTrue(accepted.unsupported.toString(), accepted.unsupported.isEmpty())
+        assertTrue(accepted.paused.toString(), accepted.paused.isEmpty())
+        assertTrue(accepted.refused.toString(), accepted.refused.isEmpty())
+        assertEquals(3, accepted.tables.size)
+        assertEquals(listOf("https://example.lk/recipes/v1"), accepted.envelope.updateUrls)
+        assertEquals(30, accepted.envelope.policy.minRefreshMinutes)
+        assertEquals(listOf(RetiredSource("old-source/en", "ada/si")), accepted.retired)
+        assertTrue("read 56 pipelines in $elapsedMs ms", elapsedMs < 5_000)
+        println("read 56 pipelines in $elapsedMs ms")
+    }
+
+    @Test
+    fun `an unknown field refuses only its own pipeline`() {
+        val tree = twoPipelines().testWith(
+            "pipelines/0/recipes/0/recipe/site/unexpected",
+            testNumber(1)
+        )
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        val refused = result.unsupported.single()
+        assertEquals("ada/si", refused.id)
+        assertTrue(refused.problems.toString(), refused.problems.any { "schema" in it.message })
+        assertTrue(result.refused.any { it.pipeline == "ada/si" })
+    }
+
+    @Test
+    fun `a bad pattern refuses only its own pipeline`() {
+        val title = JsonArray(
+            listOf(JsonObject(mapOf("cut" to testText("("))))
+        )
+        val tree = twoPipelines().testWith(
+            "pipelines/0/recipes/0/recipe/card/title",
+            title
+        )
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        val refused = result.unsupported.single()
+        assertEquals("ada/si", refused.id)
+        assertTrue(
+            refused.problems.toString(),
+            refused.problems.any { "card.title" in it.path && "does not compile" in it.message }
+        )
+    }
+
+    @Test
+    fun `a too-new engine refuses only its own pipeline`() {
+        val tree = twoPipelines().testWith(
+            "pipelines/0/recipes/0/min_engine",
+            testNumber(2)
+        )
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        val refused = result.unsupported.single()
+        assertEquals("ada/si", refused.id)
+        assertTrue(
+            refused.problems.toString(),
+            refused.problems.any { "needs engine level 2" in it.message }
+        )
+    }
+
+    @Test
+    fun `a wrong type refuses only its own pipeline`() {
+        val tree = twoPipelines().testWith(
+            "pipelines/0/recipes/0/recipe/latest/fetch",
+            testText("not a request")
+        )
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        val refused = result.unsupported.single()
+        assertEquals("ada/si", refused.id)
+        assertTrue(refused.problems.toString(), refused.problems.any { "schema" in it.message })
+    }
+
+    @Test
+    fun `an older revision is used when the newest needs a newer engine`() {
+        val tree = twoPipelines()
+        val revision = tree["pipelines"]!!.jsonArray[0].jsonObject["recipes"]!!
+            .jsonArray[0].jsonObject
+        val newest = revision.testWith("min_engine", testNumber(2))
+        val older = revision.testWith("min_engine", testNumber(1))
+        val updated = tree.testWith(
+            "pipelines/0/recipes",
+            JsonArray(listOf(newest, older))
+        )
+
+        val result = accepted(testRead(updated.toString().toByteArray()))
+        assertEquals(setOf("ada/si", "bbc/en"), result.usable.map { it.id }.toSet())
+        val chosen = result.usable.first { it.id == "ada/si" }
+        assertEquals(1, chosen.revision.minEngine)
+        assertTrue(
+            result.refused.toString(),
+            result.refused.any { it.pipeline == "ada/si" && "needs engine level 2" in it.message }
+        )
+    }
+
+    @Test
+    fun `a wrong word table refuses only the pipelines that use it`() {
+        val tree = twoPipelines().testWith("tables/si", testText("not a table"))
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        val refused = result.unsupported.single()
+        assertEquals("ada/si", refused.id)
+        assertTrue(
+            refused.problems.toString(),
+            refused.problems.any { "not an object" in it.message }
+        )
+    }
+
+    @Test
+    fun `a missing word table refuses only the pipelines that use it`() {
+        val tree = twoPipelines().testWithout("tables/si")
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("bbc/en"), result.usable.map { it.id }.toSet())
+        assertEquals(setOf("ada/si"), result.unsupported.map { it.id }.toSet())
+        assertTrue(
+            result.refused.toString(),
+            result.refused.any { it.pipeline == "ada/si" && "not in the bundle" in it.message }
+        )
+    }
+
+    @Test
+    fun `a tampered byte rejects the whole bundle`() {
+        val bytes = bundleBytes(testBundle)
+        val signature = testSign(bytes)
+        val damaged = bytes.copyOf()
+        val index = damaged.size / 2
+        damaged[index] = (damaged[index].toInt() xor 1).toByte()
+
+        val rejected = rejected(testReader().read(damaged, signature))
+        assertTrue(rejected.reason, "signature" in rejected.reason)
+    }
+
+    @Test
+    fun `an unknown key rejects the whole bundle`() {
+        val bytes = bundleBytes(testBundle)
+        val rejected = rejected(
+            testReader(keys = mapOf("other-key" to testPublicKey))
+                .read(bytes, testSign(bytes))
+        )
+        assertTrue(rejected.reason, "not pinned" in rejected.reason)
+    }
+
+    @Test
+    fun `a bad envelope rejects the whole bundle`() {
+        val format = bundleTree(testBundle).testWith("format", testNumber(2))
+        val rejectedFormat = rejected(testRead(format.toString().toByteArray()))
+        assertTrue(rejectedFormat.reason, "format must be 1" in rejectedFormat.reason)
+
+        val unknown = bundleTree(testBundle).testWith("unexpected", testText("no"))
+        val rejectedUnknown = rejected(testRead(unknown.toString().toByteArray()))
+        assertTrue(rejectedUnknown.reason, "bundle schema" in rejectedUnknown.reason)
+    }
+
+    @Test
+    fun `the size limit is checked before the signature`() {
+        val oversized = ByteArray(BundleRules.MAX_BYTES + 1)
+        val rejected = rejected(testReader().read(oversized, ByteArray(0)))
+        assertTrue(rejected.reason, "larger than 2 MB" in rejected.reason)
+    }
+
+    @Test
+    fun `a paused pipeline comes back with its reason and revision`() {
+        val bundle = testBundleOf(listOf("ada/si"))
+        val paused = bundle.copy(
+            pipelines = bundle.pipelines.map {
+                it.copy(state = PipelineState.PAUSED, reason = "Site is down")
+            }
+        )
+
+        val result = accepted(testRead(bundleBytes(paused)))
+        val pipeline = result.paused.single()
+        assertEquals("ada/si", pipeline.id)
+        assertEquals("Site is down", pipeline.reason)
+        assertNotNull(pipeline.revision)
+        assertTrue(result.usable.isEmpty())
+    }
+
+    private fun twoPipelines(): JsonObject = bundleTree(testBundleOf(listOf("ada/si", "bbc/en")))
+
+    private fun accepted(result: BundleRead): BundleRead.Accepted {
+        assertTrue(result.toString(), result is BundleRead.Accepted)
+        return result as BundleRead.Accepted
+    }
+
+    private fun rejected(result: BundleRead): BundleRead.Rejected {
+        assertTrue(result.toString(), result is BundleRead.Rejected)
+        return result as BundleRead.Rejected
+    }
+}
