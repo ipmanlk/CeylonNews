@@ -209,7 +209,13 @@ class HistoryWalkFuzzTest {
             end: EndEvidence? = null
         ): ListResult {
             everReturned += list.map { it.key }
-            return ListResult.Page(list.map(::item), next, end, validators = null)
+            return ListResult.Page(
+                list.map(::item),
+                next,
+                end,
+                validators = null,
+                answerNow = now
+            )
         }
 
         private fun item(story: FuzzStory): Item =
@@ -217,6 +223,7 @@ class HistoryWalkFuzzTest {
                 keys = listOf(ArticleKey(story.key)),
                 url = story.key,
                 titleRaw = "Story ${story.key}",
+                title = "Story ${story.key}",
                 time = ParsedTime(story.at, TimePrecision.EXACT, TimeSource.LIST, 100),
                 rejected = if (story.rejected) "fuzz" else null
             )

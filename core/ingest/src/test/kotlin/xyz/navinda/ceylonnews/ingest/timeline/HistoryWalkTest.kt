@@ -749,7 +749,8 @@ class HistoryWalkTest {
                 items = publisher.itemsOf(story("p1", hoursAgo(5))),
                 next = null,
                 end = EndEvidence(EndReason.EMPTY_PAGE, now, "empty page"),
-                validators = null
+                validators = null,
+                answerNow = now
             )
         }
         val result = step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Next))
@@ -891,7 +892,8 @@ class HistoryWalkTest {
                         items = publisher.itemsOf(story("a1", hoursAgo(3))),
                         next = null,
                         end = null,
-                        validators = null
+                        validators = null,
+                        answerNow = now
                     )
 
                 else ->
@@ -899,7 +901,8 @@ class HistoryWalkTest {
                         items = emptyList(),
                         next = Cursor.Segments(segment = "1", consumed = 0),
                         end = EndEvidence(EndReason.SEGMENTS_ENDED, now, "segments ended"),
-                        validators = null
+                        validators = null,
+                        answerNow = now
                     )
             }
         }

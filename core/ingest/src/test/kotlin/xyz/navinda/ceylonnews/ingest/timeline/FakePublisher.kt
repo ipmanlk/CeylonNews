@@ -227,7 +227,13 @@ class FakePublisher(
     ): ListResult {
         val items = list.map(::item)
         val evidence = end?.let(::endEvidence)
-        return ListResult.Page(items = items, next = next, end = evidence, validators = null)
+        return ListResult.Page(
+            items = items,
+            next = next,
+            end = evidence,
+            validators = null,
+            answerNow = Instant.now()
+        )
     }
 
     private fun endEvidence(kind: String): EndEvidence {
@@ -244,6 +250,8 @@ class FakePublisher(
             keys = listOf(ArticleKey(story.key)),
             url = story.key,
             titleRaw = if (story.unfilled) "" else "Story ${story.key}",
+            title = if (story.unfilled) "" else "Story ${story.key}",
+            filled = !story.unfilled,
             time = ParsedTime(
                 at = story.at,
                 precision = story.precision,

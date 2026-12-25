@@ -96,7 +96,8 @@ internal object Placeholders {
         pager is Pager.Offset && cursor is Cursor.Offset ->
             mapOf("offset" to cursor.offset.toString())
 
-        pager is Pager.Next && cursor is Cursor.Next -> mapOf("next" to cursor.token)
+        pager is Pager.Next && cursor is Cursor.Next ->
+            mapOf("next" to (cursor.token ?: pager.first).orEmpty())
 
         pager is Pager.Date && cursor is Cursor.Date -> {
             val day = cursor.day

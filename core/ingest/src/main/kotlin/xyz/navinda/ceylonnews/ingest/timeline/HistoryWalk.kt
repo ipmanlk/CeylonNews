@@ -195,7 +195,7 @@ internal fun storyKey(story: TimedStory): String? =
 
 /** The first item on a page that still needs its story page, if any. */
 internal fun firstUnfilled(page: List<Item>): Item? =
-    page.firstOrNull { it.rejected.isNullOrEmpty() && it.titleRaw.isBlank() }
+    page.firstOrNull { it.rejected == null && !it.filled }
 
 private suspend fun runHistory(state: WalkState): HistoryStep =
     when (val pager = state.rules.pager) {
