@@ -136,7 +136,7 @@
                         "url_rules": [],
                         "thumbnail_listing": {
                             "url": "https://www.aljazeera.com/",
-                            "link_selector": "a[href*='/news/2026/']",
+                            "link_selector": "a[href*='/news/']",
                             "image_selector": "img"
                         },
                         "thumbnail_page": true
