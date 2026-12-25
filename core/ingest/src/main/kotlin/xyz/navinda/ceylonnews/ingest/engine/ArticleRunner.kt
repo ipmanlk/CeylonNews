@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Instant
+import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 
@@ -12,8 +13,19 @@ interface ArticleRunner {
     fun process(recipe: Recipe, raw: RawArticle): ArticleResult
 }
 
-/** Which story to fetch: its address, and the publisher's own id when a recipe needs it. */
-data class ArticleRef(val url: String, val ref: String? = null)
+/**
+ * Which story to fetch: its address, the publisher's own id when a recipe needs it,
+ * and the values the list already gave for inline and excerpt entries.
+ */
+data class ArticleRef(
+    val url: String,
+    val ref: String? = null,
+    val title: String? = null,
+    val time: ParsedTime? = null,
+    val image: ImageRef? = null,
+    val inlineBody: String? = null,
+    val excerpt: String? = null
+)
 
 /**
  * One fetched article before processing: the reduced page or JSON answer, plus the
@@ -31,7 +43,13 @@ data class RawArticle(
     val time: ParsedTime? = null,
     val image: ImageRef? = null,
     val inlineBody: String? = null,
-    val excerpt: String? = null
+    val excerpt: String? = null,
+    val kind: ArticleAs? = null,
+    val failure: FailureKind? = null,
+    val retryAt: Instant? = null,
+    val detail: String? = null,
+    val tried: List<String> = emptyList(),
+    val entryIndex: Int? = null
 )
 
 sealed interface ArticleResult {
@@ -42,7 +60,10 @@ sealed interface ArticleResult {
         val image: ImageRef? = null,
         val bodyHtml: String? = null,
         val text: String,
-        val source: ArticleAs
+        val source: ArticleAs,
+        val blocks: List<ArticleContentBlock> = emptyList(),
+        val textLanguage: String? = null,
+        val imageReferer: String? = null
     ) : ArticleResult
 
     /** No entry passed: the reader sees the excerpt and a link to the publisher. */

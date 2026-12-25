@@ -33,17 +33,74 @@ object ExtractorReader {
         bodyCandidates(value, source).firstOrNull()
 
     /**
-     * Every body HTML the value lists, in order. An article runner can walk these
-     * and move on when a candidate cleans down to too little text.
+     * Every body HTML the value lists, in order. The candidates are read lazily as
+     * they are asked for, so Readability only runs when earlier candidates failed.
      */
     fun bodyCandidates(value: Value?, source: ExtractionSource): List<String> =
-        runCatching {
-            when (value) {
+        BodyCandidateList(value, source)
+
+    private class BodyCandidateList(
+        private val value: Value?,
+        private val source: ExtractionSource
+    ) : AbstractList<String>() {
+        private val found = ArrayList<String>()
+        private var next = 0
+        private var exhausted = value == null
+
+        private val extractors: List<Extractor>
+            get() = when (value) {
                 null -> emptyList()
-                is Value.One -> listOfNotNull(readOne(value.extractor, source, Mode.HTML))
-                is Value.Many -> value.items.mapNotNull { readOne(it, source, Mode.HTML) }
+                is Value.One -> listOf(value.extractor)
+                is Value.Many -> value.items
             }
-        }.getOrNull().orEmpty()
+
+        private fun advanceTo(count: Int) {
+            val list = extractors
+            while (!exhausted && found.size < count) {
+                if (next >= list.size) {
+                    exhausted = true
+                    break
+                }
+                val extractor = list[next++]
+                val text = runCatching { readOne(extractor, source, Mode.HTML) }.getOrNull()
+                if (text != null) found += text
+            }
+        }
+
+        override val size: Int
+            get() {
+                advanceTo(Int.MAX_VALUE)
+                return found.size
+            }
+
+        override fun isEmpty(): Boolean = !iterator().hasNext()
+
+        override fun get(index: Int): String {
+            if (index < 0) throw IndexOutOfBoundsException("index: $index")
+            advanceTo(index + 1)
+            if (index >= found.size) throw IndexOutOfBoundsException("index: $index")
+            return found[index]
+        }
+
+        override fun iterator(): Iterator<String> = object : Iterator<String> {
+            private var index = 0
+            private var checked = false
+
+            override fun hasNext(): Boolean {
+                if (!checked) {
+                    checked = true
+                    advanceTo(index + 1)
+                }
+                return index < found.size
+            }
+
+            override fun next(): String {
+                if (!hasNext()) throw NoSuchElementException()
+                checked = false
+                return found[index++]
+            }
+        }
+    }
 
     /** Every text the value gives, one per source match, for embedded JSON that joins. */
     fun readAll(value: Value, source: ExtractionSource): List<String> =
