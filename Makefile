@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-build sources-release sources-live sources-show android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-live sources-show sources-try sources-capture sources-test sources-diff android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -14,6 +14,10 @@ help:
 	@echo "  make sources-release     - Increment the catalog version and prepare a signed local release bundle"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
 	@echo "  make sources-show        - Print one merged recipe with the file each value came from (ID=publisher/language)"
+	@echo "  make sources-try         - Run one recipe live and print every phase (ID=publisher/language, optional URL=)"
+	@echo "  make sources-capture     - Save the pages a pipeline reads in SOURCES_CORPUS or this checkout's corpus/ (ID=publisher/language)"
+	@echo "  make sources-test        - Compare saved pages with expected results (optional ID=, ACCEPT=1)"
+	@echo "  make sources-diff        - List pipelines whose output changed since the last bundle or commit"
 	@echo "  make android-build       - Build the Android debug APK"
 	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"
 	@echo "  make android-compile     - Compile the app Kotlin without packaging"
@@ -44,6 +48,20 @@ sources-live:
 sources-show:
 	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
 	./gradlew :tools:sources:showRecipe -PsourceId=$(ID) $(GRADLE_ARGS)
+
+sources-try:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	@tools/sources/run.sh try "$(ID)" $(URL)
+
+sources-capture:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	@tools/sources/run.sh capture "$(ID)"
+
+sources-test:
+	@tools/sources/run.sh test $(ID) $(if $(filter 1,$(ACCEPT)),--accept)
+
+sources-diff:
+	@tools/sources/run.sh diff
 
 android-build:
 	./gradlew :app:assembleDebug $(GRADLE_ARGS)

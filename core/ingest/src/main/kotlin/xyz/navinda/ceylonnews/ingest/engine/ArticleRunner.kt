@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Instant
 import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.text.Skip
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
@@ -75,6 +76,11 @@ sealed interface ArticleResult {
         val blocks: List<ArticleContentBlock> = emptyList(),
         val textLanguage: String? = null,
         val imageReferer: String? = null,
+        /** Visible code points in the body before and after the cleaner ran. */
+        val cleanBefore: Int = 0,
+        val cleanAfter: Int = 0,
+        /** Cleaning rules that were refused because they removed too much. */
+        val cleanSkips: List<Skip> = emptyList(),
         val failure: FailureKind? = null,
         val retryAt: Instant? = null,
         val tried: List<String> = emptyList()

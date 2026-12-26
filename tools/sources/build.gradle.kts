@@ -327,3 +327,18 @@ configurations.create("sourceBundleElements") {
     }
     outgoing.artifact(sourceBundleJar)
 }
+
+tasks.register("sourceToolClasspath") {
+    group = "source configuration"
+    description = "Writes the runtime classpath the run.sh source tool uses."
+    dependsOn(tasks.classes)
+    val classpathFile = layout.buildDirectory.file("source-tool/classpath.txt")
+    outputs.file(classpathFile)
+    outputs.upToDateWhen { false }
+    notCompatibleWithConfigurationCache("Resolves the module runtime classpath")
+    doLast {
+        val file = classpathFile.get().asFile
+        file.parentFile.mkdirs()
+        file.writeText(sourceSets.main.get().runtimeClasspath.asPath)
+    }
+}

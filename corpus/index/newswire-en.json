@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "newswire/en",
+    "captured_at": "2026-12-26T01:40:56.008282586Z",
+    "clock": "2026-12-26T01:40:56.008282586Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.newswire.lk/robots.txt",
+            "file": "newswire-en/0001.txt",
+            "sha256": "7cacaa956d61f0325917b26b6c35ba73f15a2ec15fe9bb61cb8a247595dfa445",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 105,
+            "headers": {
+                "content-type": "text/plain",
+                "date": "Sat, 26 Dec 2026 01:40:57 GMT",
+                "etag": "\"6838c766-69\"",
+                "last-modified": "Thu, 29 May 2025 20:45:26 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "newswire-en/0002.json",
+            "sha256": "6436ff10455809ad49a95da3cf0f1ff2e902160c4a6c124fe50fe810da89c68a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 108366,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:40:58 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T01:40:57.008Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "newswire-en/0003.json",
+            "sha256": "5772572f9eb12f837126237bcb18053f8ee46cef541c7eb9c85a7a85642a93db",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 261867,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:40:59 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T01%3A40%3A57.008Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-25T01:10:29Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "newswire-en/0004.json",
+            "sha256": "d056416618dbc60e56884d1b95875d5688ae3cd5f18f75ccfbd966f60520a7b0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 248207,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:01 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-25T01%3A10%3A29Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T13:52:10Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "newswire-en/0005.json",
+            "sha256": "f27dfc87fae1b9d59bdb526a66dc2348348a7d9541cb3142f6789f158b600f8d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 254260,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:02 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T13%3A52%3A10Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T13:16:17Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "newswire-en/0006.json",
+            "sha256": "988f22509b54987d4e26af45133a2ac66ffbbd632fa92b863d0168ac00954b19",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 258947,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:04 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T13%3A16%3A17Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/274825?_fields=id,link,title,content",
+            "file": "newswire-en/0007.json",
+            "sha256": "eebed66fd7a147fb7fc388c83896b7816f986e36bb3c1dc90b3f0bf14f2c0eeb",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3753,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:05 GMT",
+                "link": "<https://www.newswire.lk/2026/12/26/22-years-on-a-bottle-of-tsunami-water-keeps-memories-alive-in-galle/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/274822?_fields=id,link,title,content",
+            "file": "newswire-en/0008.json",
+            "sha256": "0b95f215119402d699b7c626232174c9b73f016f06fd574da60014737ba6c2e8",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2014,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:05 GMT",
+                "link": "<https://www.newswire.lk/2026/12/26/two-youngsters-arrested-with-8-illegally-imported-high-capacity-motorcycles/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/274771?_fields=id,link,title,content",
+            "file": "newswire-en/0009.json",
+            "sha256": "96a8e9731a218692ebe7f0c996a727eb9f81d4a1149959a7df8b09cf94bcc48f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2136,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:06 GMT",
+                "link": "<https://www.newswire.lk/2026/12/25/two-women-remanded-over-israel-job-scam/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/274820?_fields=id,link,title,content",
+            "file": "newswire-en/0010.json",
+            "sha256": "dafcba7ce9faa4eb9781e14420690709ac5ded97be2b96b76a0bff015f49184b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1157,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:06 GMT",
+                "link": "<https://www.newswire.lk/2026/12/26/fairly-heavy-rainfall-expected-in-several-parts-of-sri-lanka-today/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/274817?_fields=id,link,title,content",
+            "file": "newswire-en/0011.json",
+            "sha256": "6116e81e1eb4bf69df14128dbacaab74164944650106d4268bd129dabcdc9266",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1442,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 01:41:07 GMT",
+                "link": "<https://www.newswire.lk/2026/12/26/al-jazeera-condemns-pakistans-decision-to-shut-down-islamabad-bureau/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "100a0acedd174ff86dd8936b324d7408e5cdadb3c49761cf794f3fae5873e0a8"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e5b8c1684205b5d92d86374644fef32d17c5fdb4310a800a13700221f3d24e3f"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "4861ecc886a8f48053a50ce5632948f4c53e6669457ac2129ef932b4b23ba617"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "5345d2eb4d42882ce4f16da7d6d26d352ec112fff84fda1c636e571724805476"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3938a7c487d9486bb3024aafb2a42300d53cded9a0e1c3f0ec0bdecdc247365f"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.newswire.lk/2026/12/26/22-years-on-a-bottle-of-tsunami-water-keeps-memories-alive-in-galle/",
+                "text_length": 1302,
+                "sha256": "0eb38eeda29fd1822461fc5537dfd0ecac2fc21c0d70e9f2751a017cc0ea28f5"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.newswire.lk/2026/12/26/two-youngsters-arrested-with-8-illegally-imported-high-capacity-motorcycles/",
+                "text_length": 578,
+                "sha256": "8ccdb0e57b607bd58130e0ad78e9f684ee93881de76325f6f1b6c128aea64c5f"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.newswire.lk/2026/12/25/two-women-remanded-over-israel-job-scam/",
+                "text_length": 1041,
+                "sha256": "0438053d4113cddcc8ca2344c1267cc205889b326910309f09ea1a3d269dd2d1"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.newswire.lk/2026/12/26/fairly-heavy-rainfall-expected-in-several-parts-of-sri-lanka-today/",
+                "text_length": 836,
+                "sha256": "8e994c4ab20226f3a694dc584ea70c0af2be9a19c1ed7aa62320ff4903e9559a"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.newswire.lk/2026/12/26/al-jazeera-condemns-pakistans-decision-to-shut-down-islamabad-bureau/",
+                "text_length": 1062,
+                "sha256": "4a9682cfc87ff14ed1a61d6d029f065af0fa9e47df0eb94c17b7687c2c1560b0"
+            }
+        ]
+    }
+}

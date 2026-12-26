@@ -371,7 +371,10 @@ internal object ArticleEntryEvaluator {
                 source = entry.kind,
                 blocks = blocks,
                 textLanguage = detected.detected.ifEmpty { detected.language },
-                imageReferer = imageRefererFor(rules.referer, baseUrl)
+                imageReferer = imageRefererFor(rules.referer, baseUrl),
+                cleanBefore = cleaned.textBefore,
+                cleanAfter = cleaned.textAfter,
+                cleanSkips = cleaned.skips
             )
         )
     }

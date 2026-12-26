@@ -24,3 +24,8 @@ captures/
 keystore.properties
 *.jks
 *.keystore
+
+# Saved publisher pages; only the per-pipeline index files under corpus/index are committed
+/corpus/*
+!/corpus/index/
+!/corpus/index/**
