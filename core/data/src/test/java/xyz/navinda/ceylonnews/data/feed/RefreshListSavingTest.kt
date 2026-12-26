@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -15,6 +16,7 @@ import xyz.navinda.ceylonnews.data.store.testArticle
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
 import xyz.navinda.ceylonnews.ingest.engine.ImageRef
+import xyz.navinda.ceylonnews.ingest.engine.RawArticle
 import xyz.navinda.ceylonnews.ingest.engine.time.StoryOrigin
 import xyz.navinda.ceylonnews.ingest.recipe.ImageReferer
 
@@ -235,4 +237,31 @@ internal class RefreshListSavingTest : FeedTestBase() {
         MessageDigest.getInstance("SHA-256")
             .digest(text.toByteArray(StandardCharsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
+
+    @Test
+    fun `a fill page raw article is stored beside its list story`() = runTest {
+        val recipe = ownRecipe(covers = listOf("main"))
+        val catalog = loadCatalog(recipe)
+        val url = "https://ada.example/filled"
+        val raw = RawArticle(
+            url = url,
+            finalUrl = url,
+            content = "<p>filled page body</p>",
+            fetchedAt = TEST_NOW,
+            answerNow = TEST_NOW
+        )
+        val item = storyItem(url).copy(rawArticle = raw)
+        val lists = StubLists(latestAnswer = { pageAnswer(listOf(item)) })
+        val store = rawStore()
+
+        val report = service(lists, catalog = catalog, rawCopies = store)
+            .refresh(RefreshRequest(force = true))
+
+        assertEquals(1, report.stories)
+        val row = checkNotNull(database.storedStories()[url])
+        val entity = checkNotNull(database.articleContentDao().rawFor(row.rowId))
+        assertEquals("page", entity.kind)
+        assertEquals(raw.content, store.load(entity)?.content)
+        assertTrue(store.exists(entity.file))
+    }
 }

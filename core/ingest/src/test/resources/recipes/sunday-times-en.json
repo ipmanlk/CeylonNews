@@ -110,7 +110,17 @@
         ".sharedaddy",
         ".jp-relatedposts",
         ".addtoany_share_save_container",
-        "ins.adsbygoogle"
+        "ins.adsbygoogle",
+        "h1",
+        ".subnav",
+        ".single-default",
+        ".hitAddBlock",
+        "#gab_share_widget-4",
+        ".gab_share_widget",
+        ".clear",
+        ".related",
+        ".comments",
+        ".advertisement"
       ],
       "remove_words": [
         "advert",
@@ -160,7 +170,11 @@
         "whatsapp",
         "widget-area"
       ],
-      "leading": [],
+      "leading": [
+        {
+          "drop_if": "(?i)^By [A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+){0,5}$"
+        }
+      ],
       "trailing": [
         {
           "drop_if": "(?i)^the post .{1,300}? appeared first on"
@@ -201,6 +215,10 @@
       }
     },
     "body": [
+      {
+        "css": "#content",
+        "text": "html"
+      },
       {
         "readable": true
       }

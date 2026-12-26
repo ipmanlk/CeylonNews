@@ -255,8 +255,13 @@ internal suspend fun runTime(state: WalkState, pager: HistoryPager.Time): Histor
             cursor = Cursor.Time(before = base)
         } else if (check !is ListResult.Page) {
             return state.problem(check)
-        } else if (state.facts(check.items).compareIds != cursor.markKeys.toSet()) {
-            cursor = Cursor.Time(before = base)
+        } else {
+            // The page is reread to prove its place, and its stories are kept because
+            // cleanup may have removed the copies an earlier step stored.
+            state.add(check.items)
+            if (state.facts(check.items).compareIds != cursor.markKeys.toSet()) {
+                cursor = Cursor.Time(before = base)
+            }
         }
     }
 

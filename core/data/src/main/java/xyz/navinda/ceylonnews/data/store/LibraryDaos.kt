@@ -68,7 +68,7 @@ interface ReadHistoryDao {
         VALUES(:articleRow, :readAt, :readAt, :scroll)
         ON CONFLICT(article_row) DO UPDATE SET
           read_at = excluded.read_at,
-          scroll = excluded.scroll
+          scroll = COALESCE(excluded.scroll, read_history.scroll)
         """
     )
     suspend fun markRead(articleRow: Long, readAt: Long, scroll: Float?)

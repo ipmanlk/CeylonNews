@@ -22,6 +22,9 @@
       },
       {
         "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      },
+      {
+        "cut_end": "\\s*\\|\\s*Virakesari\\.lk\\s*$"
       }
     ],
     "excerpt": [

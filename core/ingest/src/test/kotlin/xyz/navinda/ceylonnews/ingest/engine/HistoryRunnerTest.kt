@@ -247,6 +247,153 @@ class HistoryRunnerTest {
     }
 
     @Test
+    fun `a missing weekly issue reads the previous issue`() = runBlocking {
+        val recorded = mutableListOf<RecordedRequest>()
+        val server = server { request, _ ->
+            recorded += request
+            when (request.url.encodedPath) {
+                "/261129/news" -> MockResponse.Builder().code(404).build()
+                "/261122/news" -> htmlAnswer(datePage("/261122/news"))
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+        val result = runner.latest(recipe, "sunday-times", lane = Lane.BACKGROUND)
+
+        val page = page(result)
+        assertEquals(1, page.items.size)
+        assertEquals(
+            listOf("/261129/news", "/261122/news"),
+            recorded.map { it.url.encodedPath }
+        )
+        val period = checkNotNull(page.period)
+        assertTrue(period.previous)
+        assertEquals(Instant.parse("2026-11-15T18:30:00Z"), period.start)
+        assertEquals(Instant.parse("2026-11-22T18:30:00Z"), period.end)
+    }
+
+    @Test
+    fun `a missing issue with no previous issue is missing`() = runBlocking {
+        val recorded = mutableListOf<RecordedRequest>()
+        val server = server { request, _ ->
+            recorded += request
+            MockResponse.Builder().code(410).build()
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+        val result = runner.latest(recipe, "sunday-times", lane = Lane.BACKGROUND)
+
+        assertTrue("Expected a missing issue but got $result", result is ListResult.Missing)
+        val missing = result as ListResult.Missing
+        assertEquals(410, missing.status)
+        assertEquals(
+            listOf("/261129/news", "/261122/news"),
+            recorded.map { it.url.encodedPath }
+        )
+    }
+
+    @Test
+    fun `a missing issue over a failed previous issue is a failure`() = runBlocking {
+        val server = server { request, _ ->
+            when (request.url.encodedPath) {
+                "/261129/news" -> MockResponse.Builder().code(404).build()
+                else -> MockResponse.Builder().code(500).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+        val result = runner.latest(recipe, "sunday-times", lane = Lane.BACKGROUND)
+
+        assertTrue("Expected a failure but got $result", result is ListResult.Failed)
+        assertEquals(500, (result as ListResult.Failed).status)
+    }
+
+    @Test
+    fun `a failed current issue never reads the previous one`() = runBlocking {
+        for (code in listOf(403, 500)) {
+            val recorded = mutableListOf<RecordedRequest>()
+            val server = server { request, _ ->
+                recorded += request
+                MockResponse.Builder().code(code).build()
+            }
+            val runner = listRunner(fetcher(clock), clock = clock)
+            val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+            val result = runner.latest(recipe, "sunday-times", lane = Lane.BACKGROUND)
+
+            assertTrue("Expected a failure but got $result", result is ListResult.Failed)
+            assertEquals(code, (result as ListResult.Failed).status)
+            assertTrue(recorded.isNotEmpty())
+            assertTrue(
+                "Read a previous issue: ${recorded.map { it.url.encodedPath }}",
+                recorded.all { it.url.encodedPath == "/261129/news" }
+            )
+        }
+    }
+
+    @Test
+    fun `an empty dated issue falls back to the previous issue`() = runBlocking {
+        val recorded = mutableListOf<RecordedRequest>()
+        val server = server { request, _ ->
+            recorded += request
+            when (request.url.encodedPath) {
+                "/261129/news" -> htmlAnswer("<html><body></body></html>")
+                "/261122/news" -> htmlAnswer(datePage("/261122/news"))
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+        val result = runner.latest(recipe, "sunday-times", lane = Lane.BACKGROUND)
+
+        val page = page(result)
+        assertEquals(1, page.items.size)
+        assertEquals(
+            listOf("/261129/news", "/261122/news"),
+            recorded.map { it.url.encodedPath }
+        )
+        val period = checkNotNull(page.period)
+        assertTrue(period.previous)
+        assertEquals(Instant.parse("2026-11-15T18:30:00Z"), period.start)
+        assertEquals(Instant.parse("2026-11-22T18:30:00Z"), period.end)
+    }
+
+    @Test
+    fun `an empty dated issue over an empty previous issue is missing`() = runBlocking {
+        val server = server { _, _ ->
+            htmlAnswer("<html><body></body></html>")
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+        val result = runner.latest(recipe, "sunday-times", lane = Lane.BACKGROUND)
+
+        assertTrue("Expected a missing issue but got $result", result is ListResult.Missing)
+        assertEquals(DATE_EMPTY_DETAIL, (result as ListResult.Missing).detail)
+    }
+
+    @Test
+    fun `a missing history issue is reported missing`() = runBlocking {
+        val server = server { _, _ -> MockResponse.Builder().code(404).build() }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = loadedRecipe("sunday-times-en", origin(server))
+
+        val result = runner.history(
+            recipe,
+            "sunday-times",
+            Cursor.Date(LocalDate.parse("2026-11-29"))
+        )
+
+        assertTrue("Expected a missing issue but got $result", result is ListResult.Missing)
+        assertEquals(404, (result as ListResult.Missing).status)
+    }
+
+    @Test
     fun `a wordpress invalid page is an end but other failures are not`() = runBlocking {
         val recorded = mutableListOf<RecordedRequest>()
         val server = server { request, _ ->

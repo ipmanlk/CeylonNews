@@ -115,6 +115,12 @@ private fun pageSnapshot(result: ListResult): ExpectedPage = when (result) {
 
     ListResult.NotModified -> ExpectedPage(0, emptyList(), next = "not_modified")
 
+    is ListResult.Missing -> ExpectedPage(
+        answerItems = 0,
+        items = emptyList(),
+        next = "missing:${result.status ?: ""}"
+    )
+
     is ListResult.Failed -> ExpectedPage(
         answerItems = 0,
         items = emptyList(),

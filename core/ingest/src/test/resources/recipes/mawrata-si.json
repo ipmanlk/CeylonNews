@@ -98,7 +98,8 @@
         "body"
       ],
       "reject": [
-        "(?i)/(?:logo|placeholder|blank|spacer|pixel|1x1)[^/]*\\.\\w+$"
+        "(?i)/(?:logo|placeholder|blank|spacer|pixel|1x1)[^/]*\\.\\w+$",
+        "(?i)/(?:mawrata-[^/]*logo[^/]*|mawurata_logo|epaper-[^/]*)\\.\\w+"
       ],
       "min_width": 64,
       "referer": "article",
@@ -181,6 +182,9 @@
         },
         {
           "drop_words": "read_more"
+        },
+        {
+          "cut": "(?i)\\s*(?:I\\s+)?Sri Lanka Latest News\\s*$"
         }
       ],
       "tidy": {
@@ -227,6 +231,15 @@
     },
     "covers": [
       "main"
+    ],
+    "fill": [
+      {
+        "from": "page",
+        "fields": [
+          "image"
+        ],
+        "max": 5
+      }
     ],
     "every_minutes": 60,
     "limit": 50

@@ -1,0 +1,153 @@
+{
+    "version": 1,
+    "pipeline": "thamilan/ta",
+    "captured_at": "2026-12-26T06:16:46.782386183Z",
+    "clock": "2026-12-26T06:16:46.782386183Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://firestore.googleapis.com/robots.txt",
+            "file": "thamilan-ta/0001.html",
+            "sha256": "6adee83a3eba87d30fdca3997d27097697f2767805f222a0f78c3f04392004d2",
+            "status": 404,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 1571,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:47 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/thamilan-d410a/databases/(default)/documents:runQuery",
+            "request_sha256": "7700c53f2d367556255bb9ca2354fed64a6c2f7902a30e09acfdc4563d059ccf",
+            "file": "thamilan-ta/0002.json",
+            "sha256": "0b6bd450b0b3446a462776b0cf02a65d9936f71a1392e139cd2c65403ccc7b42",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 643029,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:48 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/thamilan-d410a/databases/(default)/documents:runQuery",
+            "request_sha256": "d8a5fdfae9590191924b03fa8f0b96607ab13f5dc67ab502bcd1de522be9fcb6",
+            "file": "thamilan-ta/0003.json",
+            "sha256": "21a2985c2b8b5bc0c6239e99f0cb46737cc98eddc7a81f0ed01caf1b24e87588",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 114426,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:50 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/thamilan-d410a/databases/(default)/documents:runQuery",
+            "request_sha256": "54b92277259d87b37381af2f8588853da6029607add940429ee6276431175a69",
+            "file": "thamilan-ta/0004.json",
+            "sha256": "a48060103e93024be6284115313fb2160b0bc81014fc29706c7220d8b10ba73b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 106119,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:51 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/thamilan-d410a/databases/(default)/documents:runQuery",
+            "request_sha256": "e0fdfd61751890d004d4a425521539095bcc4b686d374c8de35fe6205cca1661",
+            "file": "thamilan-ta/0005.json",
+            "sha256": "4e4f6911339689c64aa6667d7444a86b6d8e41de9f5dcf6155f7d112a7f9642e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 111444,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:52 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "72f0c4ffed429d93f48d58d76f3c0561e01e54ba0898182cd83708c760aadb10"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "534cc49586e573eaf2715e88e8e0fae8e960dfd601feac62a6ab04eeacf7e68a"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "68fd05f260677631837500200beb241aaa7d0df357d897f2319ebac4a6268c4f"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "fdf081ad22b28a0fdb8a68e823c17840c5f73ecdb16a6ed4f3898d808dd0a0b9"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "209ea91f06b6a432159365c1ceacdd64bdb20bb1efb3f49272bfc45ba7b58099"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.thamilan.lk/articles/ASrdw9wY79uMvFFlocyt",
+                "text_length": 1895,
+                "sha256": "8294adad1c915cf2c03f7cc13fa7af4d98f4d7314d233aacd3a8a4683b1a51b2"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.thamilan.lk/articles/WLNUWTUpzMVOAFwAS7Dv",
+                "text_length": 604,
+                "sha256": "7f3ced780e3615de2353dd033f47239fad91e301f34e97b5307b2f0fced929d1"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.thamilan.lk/articles/Vzy1p4aL9cljfhKSiOI1",
+                "text_length": 998,
+                "sha256": "8eab07321aa170062f6f7caa788fcc897314601edf5e53d6d75af03ec84737b8"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.thamilan.lk/articles/8wi7AFBuIJu6AA7Horza",
+                "text_length": 1211,
+                "sha256": "60f3aec694a609cfc1c06283b9735de3b00e029aa5fd4757e53223d4a89a6228"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.thamilan.lk/articles/zw1o4t3D08yiRJToO21t",
+                "text_length": 1096,
+                "sha256": "296b92b949a9e81221bc137ebaf33f299f785f7c1cc6aa8ab14c9b6b9bbe7bd5"
+            }
+        ]
+    }
+}

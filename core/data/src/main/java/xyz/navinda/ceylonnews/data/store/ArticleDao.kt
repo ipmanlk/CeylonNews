@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.store
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
@@ -140,4 +141,35 @@ interface ArticleDao {
         "SELECT MIN(sort_at) FROM articles WHERE pipeline_id = :pipelineId"
     )
     suspend fun oldestSortAt(pipelineId: String): Long?
+
+    /** Newest stories of a pipeline that did not arrive through history. */
+    @Query(
+        """
+        SELECT * FROM articles
+        WHERE pipeline_id = :pipelineId
+          AND (origin IS NULL OR origin != 'history')
+        ORDER BY sort_at DESC, row_id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun newestNonHistory(pipelineId: String, limit: Int): List<StoredArticleEntity>
+
+    /** How many stories of each pipeline sit in read history, used to order prefetch. */
+    @Query(
+        """
+        SELECT a.pipeline_id AS pipeline_id, COUNT(*) AS reads
+        FROM read_history h
+        INNER JOIN articles a ON a.row_id = h.article_row
+        GROUP BY a.pipeline_id
+        """
+    )
+    suspend fun pipelineReadCounts(): List<PipelineReadCount>
 }
+
+/** One pipeline and the number of its stories in read history. */
+data class PipelineReadCount(
+    @ColumnInfo(name = "pipeline_id")
+    val pipelineId: String,
+    @ColumnInfo(name = "reads")
+    val reads: Int
+)

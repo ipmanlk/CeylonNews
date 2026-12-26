@@ -162,6 +162,9 @@ internal class WalkState(
 
             is ListResult.NotModified -> aside(StepProblem.FAILED, detail = "not modified")
 
+            is ListResult.Missing ->
+                aside(StepProblem.EMPTY_PAGE, FailureKind.NO_ITEMS, DATE_MISSING_DETAIL)
+
             is ListResult.Failed ->
                 when (result.kind) {
                     FailureKind.BOT_CHECK -> aside(

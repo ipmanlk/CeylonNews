@@ -1,8 +1,53 @@
 package xyz.navinda.ceylonnews.data.store
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Upsert
+
+/** One raw-copy row with the story facts needed to keep and evict it. */
+data class RawCopyRow(
+    @ColumnInfo(name = "article_row")
+    val articleRow: Long,
+    @ColumnInfo(name = "file")
+    val file: String,
+    @ColumnInfo(name = "kind")
+    val kind: String? = null,
+    @ColumnInfo(name = "base_url")
+    val baseUrl: String? = null,
+    @ColumnInfo(name = "fetched_at")
+    val fetchedAt: Long? = null,
+    @ColumnInfo(name = "bytes")
+    val bytes: Long? = null,
+    @ColumnInfo(name = "article_id")
+    val articleId: String,
+    @ColumnInfo(name = "first_seen_at")
+    val firstSeenAt: Long,
+    @ColumnInfo(name = "sort_at")
+    val sortAt: Long,
+    @ColumnInfo(name = "saved")
+    val saved: Int
+)
+
+/** One stale stored body with its raw copy, read to choose reprocessing work. */
+data class ReprocessRow(
+    @ColumnInfo(name = "article_row")
+    val articleRow: Long,
+    @ColumnInfo(name = "article_id")
+    val articleId: String,
+    @ColumnInfo(name = "pipeline_id")
+    val pipelineId: String,
+    @ColumnInfo(name = "sort_at")
+    val sortAt: Long,
+    @ColumnInfo(name = "saved")
+    val saved: Int,
+    @ColumnInfo(name = "article_hash")
+    val articleHash: String? = null,
+    @ColumnInfo(name = "failed_hash")
+    val failedHash: String? = null,
+    @ColumnInfo(name = "file")
+    val file: String
+)
 
 /** Article bodies and the untouched copies used to reprocess them. */
 @Dao
@@ -32,6 +77,21 @@ interface ArticleContentDao {
     )
     suspend fun dueForReprocessing(pipelineId: String): List<Long>
 
+    /** Stored bodies with a raw copy, without reading the body blocks. */
+    @Query(
+        """
+        SELECT b.article_row, a.id AS article_id, a.pipeline_id, a.sort_at,
+          CASE WHEN s.article_id IS NULL THEN 0 ELSE 1 END AS saved,
+          b.article_hash, raw.failed_hash, raw.file
+        FROM article_bodies b
+        INNER JOIN articles a ON a.row_id = b.article_row
+        INNER JOIN article_raw raw ON raw.article_row = b.article_row
+        LEFT JOIN saved_articles s ON s.article_id = a.id
+        ORDER BY a.sort_at DESC, a.row_id DESC
+        """
+    )
+    suspend fun reprocessRows(): List<ReprocessRow>
+
     @Upsert
     suspend fun saveRaw(raw: ArticleRawEntity)
 
@@ -41,6 +101,26 @@ interface ArticleContentDao {
     @Query("DELETE FROM article_raw WHERE article_row = :articleRow")
     suspend fun deleteRaw(articleRow: Long): Int
 
+    @Query("UPDATE article_raw SET failed_hash = :hash WHERE article_row = :articleRow")
+    suspend fun markRawFailed(articleRow: Long, hash: String): Int
+
+    @Query("UPDATE article_raw SET failed_hash = NULL WHERE article_row = :articleRow")
+    suspend fun clearRawFailed(articleRow: Long): Int
+
     @Query("SELECT article_row FROM article_bodies ORDER BY bytes DESC LIMIT :limit")
     suspend fun largestBodies(limit: Int): List<Long>
+
+    /** Every raw row joined to its story, with whether the story is saved. */
+    @Query(
+        """
+        SELECT raw.article_row, raw.file, raw.kind, raw.base_url, raw.fetched_at,
+          raw.bytes, a.id AS article_id, a.first_seen_at, a.sort_at,
+          CASE WHEN s.article_id IS NULL THEN 0 ELSE 1 END AS saved
+        FROM article_raw raw
+        INNER JOIN articles a ON a.row_id = raw.article_row
+        LEFT JOIN saved_articles s ON s.article_id = a.id
+        ORDER BY raw.article_row
+        """
+    )
+    suspend fun rawRows(): List<RawCopyRow>
 }

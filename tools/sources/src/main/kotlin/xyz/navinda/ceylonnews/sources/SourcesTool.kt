@@ -17,8 +17,11 @@ import kotlinx.serialization.json.contentOrNull
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.config.SourceBundle
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
+import xyz.navinda.ceylonnews.ingest.config.SourceBundleTrustedKeys
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceValidator
+import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
+import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
 
 /** Validates and bundles the curated source configurations. */
@@ -68,8 +71,34 @@ object SourcesTool {
             }
 
             "verify" -> {
+                require(args.size == 4 || args.size == 6) { usage }
+                val spareKeyId = args.getOrNull(4) ?: System.getenv(SPARE_KEY_ID_ENV)
+                val sparePublicKey = args.getOrNull(5) ?: System.getenv(SPARE_PUBLIC_KEY_ENV)
+                verify(
+                    File(args[1]),
+                    File(args[2]),
+                    File(args[3]),
+                    SourceBundleTrustedKeys.keys(spareKeyId, sparePublicKey)
+                )
+            }
+
+            "verify-bundle" -> {
+                require(args.size == 3 || args.size == 5) { usage }
+                val spareKeyId = args.getOrNull(3) ?: System.getenv(SPARE_KEY_ID_ENV)
+                val sparePublicKey = args.getOrNull(4) ?: System.getenv(SPARE_PUBLIC_KEY_ENV)
+                verifyBundleSignature(
+                    File(args[1]),
+                    File(args[2]),
+                    SourceBundleTrustedKeys.keys(spareKeyId, sparePublicKey)
+                )
+            }
+
+            "preview-key" -> {
                 require(args.size == 4) { usage }
-                verify(File(args[1]), File(args[2]), File(args[3]))
+                require(
+                    xyz.navinda.ceylonnews.sources.tools.DebugPreviewKeyCommand(System.out)
+                        .run(args[1], args[2], args[3])
+                ) { "The debug preview key could not be written" }
             }
 
             "show" -> {
@@ -161,15 +190,17 @@ object SourcesTool {
         println("Signed $input into $output with key $keyId")
     }
 
-    private fun verify(directory: File, bundleFile: File, signatureFile: File) {
+    private fun verify(
+        directory: File,
+        bundleFile: File,
+        signatureFile: File,
+        trustedKeys: Map<String, String>
+    ) {
         val schema = SourceCatalogSchema(directory)
         val curated = readBundle(directory, schema)
         val bundleBytes = bundleFile.readBytes()
         val signatureBytes = signatureFile.readBytes()
-        val bundle = SourceBundleSignature(SourceBundleSignature.productionKeys).verify(
-            bundleBytes,
-            signatureBytes
-        )
+        val bundle = SourceBundleSignature(trustedKeys).verify(bundleBytes, signatureBytes)
         schema.validateBundle(bundleBytes, bundleFile.path)
         val digestSignature = File(
             bundleFile.parentFile,
@@ -184,6 +215,30 @@ object SourcesTool {
         println(
             "Verified signed bundle ${bundle.bundleVersion} with ${bundle.sources.size} sources"
         )
+    }
+
+    private fun verifyBundleSignature(
+        bundleFile: File,
+        signatureFile: File,
+        trustedKeys: Map<String, String>
+    ) {
+        require(bundleFile.isFile) { "Bundle not found: $bundleFile" }
+        require(signatureFile.isFile) { "Signature not found: $signatureFile" }
+        val read = BundleReader(trustedKeys)
+            .read(bundleFile.readBytes(), signatureFile.readBytes())
+        when (read) {
+            is BundleRead.Rejected -> {
+                require(false) {
+                    "Bundle signature refused: " + read.problems.joinToString("; ") { it.message }
+                }
+            }
+
+            is BundleRead.Accepted -> {
+                println(
+                    "Verified bundle signature ${read.envelope.version} with key ${read.keyId}"
+                )
+            }
+        }
     }
 
     private fun show(sourcesDirectory: File, pipeline: String) {
@@ -237,8 +292,13 @@ object SourcesTool {
         build <directory> <output> <version> <key-id> <published-at>
         bundle <directory> <output> <version> <key-id> <published-at>
         sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
-        verify <directory> <bundle> <signature>
+        verify <directory> <bundle> <signature> [<spare-key-id> <spare-public-key>]
+        verify-bundle <bundle> <signature> [<spare-key-id> <spare-public-key>]
+        preview-key <private> <public> <key-id>
         show <directory> <publisher/language>
         fixtures <directory> <resources-directory>
     """.trimIndent()
+
+    private const val SPARE_KEY_ID_ENV = "SOURCE_BUNDLE_SPARE_KEY_ID"
+    private const val SPARE_PUBLIC_KEY_ENV = "SOURCE_BUNDLE_SPARE_PUBLIC_KEY"
 }

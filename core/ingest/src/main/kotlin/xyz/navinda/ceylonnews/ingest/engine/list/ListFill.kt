@@ -1,10 +1,13 @@
 package xyz.navinda.ceylonnews.ingest.engine.list
 
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
+import xyz.navinda.ceylonnews.ingest.engine.FillLookup
 import xyz.navinda.ceylonnews.ingest.engine.ImageRef
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.ListDateFactory
@@ -27,14 +30,51 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeDefaults
 import xyz.navinda.ceylonnews.ingest.recipe.Value
 
-/** Completes missing card fields from a story page or from a second listing. */
-internal class ListFill(private val network: ListFetcher, private val dates: ListDateFactory) {
+/** Completes missing card fields from stored stories, a story page or another listing. */
+internal class ListFill(
+    private val network: ListFetcher,
+    private val dates: ListDateFactory,
+    private val lookup: FillLookup = FillLookup.NONE
+) {
+    private sealed interface PageOutcome {
+        data class Success(val item: Item) : PageOutcome
+
+        data class Gone(val item: Item) : PageOutcome
+    }
+
+    private data object FailedPage : PageOutcome
+
     suspend fun fill(items: List<Item>, request: ListPageRequest): List<Item> {
-        var current = items
+        val pipelineId = request.pipelineId
+        val stored = if (pipelineId != null) {
+            val keys = items.filter { it.rejected == null }
+                .flatMap(::lookupKeys)
+                .distinct()
+            if (keys.isEmpty()) emptyList() else lookup.stored(pipelineId, keys)
+        } else {
+            emptyList()
+        }
+        val storedByKey = stored
+            .flatMap { entry -> entry.keys.map { key -> key to entry } }
+            .groupBy({ it.first }, { it.second })
+        val now = if (pipelineId != null) network.now() else null
+        val attempts = Array(items.size) { index ->
+            attemptState(items[index], storedByKey)
+        }
+        var current = applyStored(items, storedByKey)
         val blocked = BooleanArray(items.size)
         request.fill.orEmpty().take(MAX_FILL_STEPS).forEach { step ->
             current = when (step) {
-                is Fill.FromPage -> fillFromPage(current, step, request, blocked)
+                is Fill.FromPage -> fillFromPage(
+                    current,
+                    step,
+                    request,
+                    blocked,
+                    attempts,
+                    pipelineId,
+                    now
+                )
+
                 is Fill.FromListing -> fillFromListing(current, step, request, blocked)
             }
         }
@@ -58,7 +98,10 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
         items: List<Item>,
         step: Fill.FromPage,
         request: ListPageRequest,
-        blocked: BooleanArray
+        blocked: BooleanArray,
+        attempts: Array<AttemptState>,
+        pipelineId: String?,
+        now: Instant?
     ): List<Item> {
         val fields = step.fields
         val maximum = step.max.coerceIn(0, RecipeDefaults.FILL_PAGE_MAX_CEILING)
@@ -71,6 +114,11 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
 
                 !misses(item, fields) -> item
 
+                !attempts[index].canOpen(now) -> {
+                    if (needsTitle) blocked[index] = true
+                    item
+                }
+
                 fetched >= maximum -> {
                     if (needsTitle) blocked[index] = true
                     item
@@ -78,21 +126,37 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
 
                 else -> {
                     fetched++
-                    fillPageItem(item, fields, request) ?: run {
-                        if (needsTitle) blocked[index] = true
-                        item
+                    when (val outcome = fillPageItem(item, fields, request)) {
+                        is PageOutcome.Gone -> outcome.item
+
+                        FailedPage -> {
+                            if (needsTitle) blocked[index] = true
+                            item
+                        }
+
+                        is PageOutcome.Success -> {
+                            val filled = outcome.item
+                            if (pipelineId != null && now != null && misses(filled, fields)) {
+                                lookup.recordAttempt(
+                                    pipelineId,
+                                    lookupKeys(filled),
+                                    now
+                                )
+                            }
+                            filled
+                        }
                     }
                 }
             }
         }
     }
 
-    /** The page's fields, or null when the page could not be downloaded. */
+    /** The page's fields, or why it could not give them. */
     private suspend fun fillPageItem(
         item: Item,
         fields: List<FillField>,
         request: ListPageRequest
-    ): Item? {
+    ): PageOutcome {
         val recipe = request.recipe
         val template = recipe.article.from.firstOrNull {
             it.kind == ArticleAs.PAGE && it.fetch != null
@@ -118,12 +182,14 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
             val gone = outcome is FetchOutcome.Failed &&
                 (outcome.status == 404 || outcome.status == 410)
             return if (gone) {
-                item.copy(
-                    filled = false,
-                    rejected = CardRules.GONE
+                PageOutcome.Gone(
+                    item.copy(
+                        filled = false,
+                        rejected = CardRules.GONE
+                    )
                 )
             } else {
-                null
+                FailedPage
             }
         }
         val answer = outcome.answer
@@ -143,26 +209,28 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
         if (FillField.IMAGE in fields && image == null) {
             image = pageImage(recipe, source, answer.finalUrl)
         }
-        return item.copy(
-            titleRaw = titleRaw,
-            title = title,
-            filled = title.isNotBlank(),
-            time = time,
-            image = image,
-            rawArticle = RawArticle(
-                url = item.url,
-                finalUrl = answer.finalUrl,
-                ref = item.ref,
-                status = answer.status,
-                contentType = answer.headers?.get("Content-Type"),
-                fetchedAt = answer.fetchedAt,
-                content = answer.text,
-                answerNow = answer.answerNow,
-                title = title.takeIf { it.isNotBlank() },
+        return PageOutcome.Success(
+            item.copy(
+                titleRaw = titleRaw,
+                title = title,
+                filled = title.isNotBlank(),
                 time = time,
                 image = image,
-                inlineBody = item.inlineBody,
-                excerpt = item.excerpt
+                rawArticle = RawArticle(
+                    url = item.url,
+                    finalUrl = answer.finalUrl,
+                    ref = item.ref,
+                    status = answer.status,
+                    contentType = answer.headers?.get("Content-Type"),
+                    fetchedAt = answer.fetchedAt,
+                    content = answer.text,
+                    answerNow = answer.answerNow,
+                    title = title.takeIf { it.isNotBlank() },
+                    time = time,
+                    image = image,
+                    inlineBody = item.inlineBody,
+                    excerpt = item.excerpt
+                )
             )
         )
     }

@@ -58,10 +58,11 @@ internal data class StorySaveStats(
     )
 }
 
-/** What the story writer stored, and the rows that carried inline text. */
+/** What the story writer stored, and the rows that carried inline text or a raw copy. */
 internal data class StorySaveOutcome(
     val stats: StorySaveStats = StorySaveStats(),
-    val inlineRows: List<SavedInlineStory> = emptyList()
+    val inlineRows: List<SavedInlineStory> = emptyList(),
+    val savedRows: List<SavedInlineStory> = emptyList()
 )
 
 /**
@@ -90,19 +91,14 @@ internal class StorySaver(private val database: NewsDatabase, private val nowMil
     ): StorySaveOutcome {
         var stats = StorySaveStats()
         val inlineRows = mutableListOf<SavedInlineStory>()
+        val savedRows = mutableListOf<SavedInlineStory>()
         for (page in pages) {
             stats += savePage(
-                info,
-                page,
-                origin,
-                now,
-                recipe,
-                announceBefore,
-                announceCutoff,
-                inlineRows
+                info, page, origin, now, recipe, announceBefore, announceCutoff,
+                inlineRows, savedRows
             )
         }
-        return StorySaveOutcome(stats, inlineRows)
+        return StorySaveOutcome(stats, inlineRows, savedRows)
     }
 
     private suspend fun savePage(
@@ -113,7 +109,8 @@ internal class StorySaver(private val database: NewsDatabase, private val nowMil
         recipe: Recipe?,
         announceBefore: Long?,
         announceCutoff: Instant?,
-        inlineRows: MutableList<SavedInlineStory>
+        inlineRows: MutableList<SavedInlineStory>,
+        savedRows: MutableList<SavedInlineStory>
     ): StorySaveStats {
         val resolved = DateResolver.resolveBatch(
             page.items.map { item -> item.time?.let { listOf(it) }.orEmpty() },
@@ -188,6 +185,7 @@ internal class StorySaver(private val database: NewsDatabase, private val nowMil
             val saved = writer.saveStory(story, keys)
             if (newAnnounce && !(existing?.announce ?: false)) announced++
             stories++
+            savedRows += SavedInlineStory(saved.rowId, item.url)
             if (origin == StoryOrigin.LATEST && item.inlineBody != null) {
                 inlineRows += SavedInlineStory(saved.rowId, item.url)
             }

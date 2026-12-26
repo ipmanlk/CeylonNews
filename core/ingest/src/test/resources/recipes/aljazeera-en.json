@@ -107,7 +107,10 @@
         ".sharedaddy",
         ".jp-relatedposts",
         ".addtoany_share_save_container",
-        "ins.adsbygoogle"
+        "ins.adsbygoogle",
+        ".more-on",
+        ".in-article-ads",
+        ".container--ads"
       ],
       "remove_words": [
         "advert",
@@ -198,6 +201,14 @@
       }
     },
     "body": [
+      {
+        "css": ".wysiwyg--all-content",
+        "text": "html"
+      },
+      {
+        "css": "p.article__subhead",
+        "text": "html"
+      },
       {
         "readable": true
       }
@@ -317,6 +328,13 @@
         "vars": {
           "cat": "opinion",
           "type": "post_type"
+        }
+      },
+      {
+        "id": "newsfeed",
+        "vars": {
+          "cat": "newsfeed",
+          "type": "categories"
         }
       }
     ],

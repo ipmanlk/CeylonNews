@@ -30,6 +30,7 @@ import xyz.navinda.ceylonnews.data.db.SourceQuotaDao
 import xyz.navinda.ceylonnews.data.db.SourceStateDao
 import xyz.navinda.ceylonnews.data.repository.ArticleBodyRefresher
 import xyz.navinda.ceylonnews.data.repository.ArticleContentRefresher
+import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 
 /**
@@ -56,6 +57,14 @@ internal object DatabaseModule {
                 MIGRATION_8_9,
                 MIGRATION_9_10
             )
+            .build()
+
+    @Provides
+    @Singleton
+    fun provideNewsDatabase(@ApplicationContext context: Context): NewsDatabase =
+        Room.databaseBuilder(context, NewsDatabase::class.java, NewsDatabase.DATABASE_NAME)
+            .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+            .setDriver(BundledSQLiteDriver())
             .build()
 
     @Provides

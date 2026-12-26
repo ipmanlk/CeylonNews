@@ -66,7 +66,11 @@ class TimelineSimulatorTest {
                     "joined=${stats.joined.get()}, multiList=${stats.multiList.get()}, " +
                     "outOfOrder=${stats.outOfOrder.get()}, rough=${stats.rough.get()}, " +
                     "slow=${stats.slow.get()}, repeated=${stats.repeated.get()}, " +
-                    "trimmed=${stats.trimmed.get()}, changed=${stats.changed.get()}"
+                    "trimmed=${stats.trimmed.get()}, changed=${stats.changed.get()}, " +
+                    "absences=${stats.absences.get()}, segments=${stats.segments.get()}, " +
+                    "coversNone=${stats.coversNone.get()}, coversSome=${stats.coversSome.get()}, " +
+                    "coversAll=${stats.coversAll.get()}, stale=${stats.staleRefresh.get()}, " +
+                    "mid=${stats.midPublish.get()}"
                 ).format(seconds)
         )
         if (failures.isNotEmpty()) {
@@ -84,6 +88,13 @@ class TimelineSimulatorTest {
         assertTrue("no seed repeated its last page", stats.repeated.get() > 0)
         assertTrue("no seed trimmed its storage", stats.trimmed.get() > 0)
         assertTrue("no save was changed by another writer", stats.changed.get() > 0)
+        assertTrue("no seed had an absence with several new pages", stats.absences.get() > 0)
+        assertTrue("no seed had a sitemap list", stats.segments.get() > 0)
+        assertTrue("no latest covered nothing", stats.coversNone.get() > 0)
+        assertTrue("no latest covered some lists", stats.coversSome.get() > 0)
+        assertTrue("no latest covered every list", stats.coversAll.get() > 0)
+        assertTrue("no latest left a list behind", stats.staleRefresh.get() > 0)
+        assertTrue("no story arrived during a request", stats.midPublish.get() > 0)
         assertTrue("the simulator took too long", seconds < 900.0)
     }
 
@@ -102,9 +113,12 @@ class TimelineSimulatorTest {
         val clock = SimClock(base)
         val store = SimStore()
         val pages = SimPages(clock, mutableMapOf())
+        // A request takes real time, so a page published while one is open lands after
+        // its start. The walker must judge the page by the time before the request.
+        pages.requestTime = Duration.ofMillis(random.nextLong(250, 900))
         fun now(): Instant = clock.instant
         val sources = buildSources(random, pages, store, seed, stats)
-        refreshAll(sources, pages, store, now(), seed, stats)
+        refreshAll(sources, pages, store, clock, seed, stats)
         val limits = simulatorLimits()
         // Each seed gets its own gate: a shared one would let concurrent seeds wait on
         // each other's pipelines and trip the virtual-time limit while doing so.
@@ -127,7 +141,6 @@ class TimelineSimulatorTest {
         if (sources.any { it.lists.size > 1 }) stats.multiList.incrementAndGet()
 
         clock.advance(Duration.ofMinutes(random.nextLong(3, 180)))
-        publishGap(random, sources, pages, store, now(), stats)
         val walked = load(seed, session, sources, pages, store, clock, limits, gate, null, stats)
         session = walked
         visible = session.visible(store)
@@ -140,8 +153,9 @@ class TimelineSimulatorTest {
                     Duration.ofMinutes(random.nextLong(1, 360))
                 }
             )
-            when (random.nextInt(100)) {
-                in 0 until 36 -> {
+            val action = random.nextInt(100)
+            when (action) {
+                in 0 until 32 -> {
                     val changed = changedOnce(random, seed, store)
                     val next = load(
                         seed, session, sources, pages, store, clock, limits, gate,
@@ -155,11 +169,12 @@ class TimelineSimulatorTest {
                     )
                     session = next
                     visible = after
+                    checkMid(seed, sources, store, pages)
                 }
 
-                in 36 until 54 -> {
+                in 32 until 48 -> {
                     mutate(random, sources, now())
-                    refreshAll(sources, pages, store, now(), seed, stats)
+                    refreshAll(sources, pages, store, clock, seed, stats)
                     assertEquals(
                         "seed $seed changed the visible list by a refresh",
                         visible,
@@ -167,7 +182,12 @@ class TimelineSimulatorTest {
                     )
                 }
 
-                in 54 until 64 -> mutate(random, sources, now())
+                in 48 until 56 -> {
+                    // A reader is away for days while a source publishes several pages.
+                    absence(random, sources, pages, store, clock, seed, stats)
+                }
+
+                in 56 until 64 -> mutate(random, sources, now())
 
                 in 64 until 74 -> {
                     session = FeedSession.start(
@@ -215,10 +235,24 @@ class TimelineSimulatorTest {
                     visible = session.visible(store)
                 }
             }
+            checkMid(seed, sources, store, pages)
             checkSession(seed, session, store, sources, pages, now())
             assertTrue("seed $seed went below the snapshot", visible.size <= store.allRows().size)
         }
-        settle(seed, session, sources, pages, store, clock, limits, gate, now(), stats)
+        settle(seed, random, session, sources, pages, store, clock, limits, gate, now(), stats)
+        stats.midPublish.addAndGet(pages.midPublishes())
+    }
+
+    /** A story published after a page was read must never be claimed by that page. */
+    private fun checkMid(
+        seed: Int,
+        sources: List<SimSource>,
+        store: SimStore,
+        pages: SimPages
+    ) {
+        if (pages.midSinceCheck == 0) return
+        for (source in sources) assertSourceRanges(seed, source, store)
+        pages.midSinceCheck = 0
     }
 
     private fun buildSources(
@@ -233,6 +267,9 @@ class TimelineSimulatorTest {
             val id = "s$sourceIndex"
             val host = "host-$id"
             val listCount = if (sourceIndex == 0) random.nextInt(1, 3) else random.nextInt(1, 4)
+            // Some sources have every list in the order a home feed uses, so their
+            // latest feed may cover all of them.
+            val flat = (seed + sourceIndex) % 5 == 0
             val lists = mutableListOf<SimList>()
             var shared: SimStory? = null
             for (listIndex in 0 until listCount) {
@@ -242,12 +279,8 @@ class TimelineSimulatorTest {
                     is HistoryPager.Offsets -> pager.step
                     else -> random.nextInt(2, 7)
                 }
-                val slack = if (pager.canHaveSlack()) {
-                    if (random.nextInt(3) == 0) {
-                        Duration.ofMinutes(random.nextLong(5, 120))
-                    } else {
-                        Duration.ZERO
-                    }
+                val slack = if (!flat && pager.canHaveSlack() && random.nextInt(3) == 0) {
+                    Duration.ofMinutes(random.nextLong(5, 120))
                 } else {
                     Duration.ZERO
                 }
@@ -271,8 +304,51 @@ class TimelineSimulatorTest {
                 )
                 lists += SimList(listId, rules, publisher)
             }
-            SimSource(id, "Source $id", host, null, lists)
+            val latest = buildLatest(id, lists, random, stats)
+            pages.putLatest(latest)
+            SimSource(id, "Source $id", host, null, lists, latest)
         }
+    }
+
+    /**
+     * A source's latest feed covers none, some or every list. Only lists in the order the
+     * feed uses can be covered, because a covered page must be that list's newest page.
+     */
+    private fun buildLatest(
+        sourceId: String,
+        lists: List<SimList>,
+        random: Random,
+        stats: SimStats
+    ): SimLatest {
+        val eligible = lists.filter { it.publisher.slack == Duration.ZERO }
+        val covers = when {
+            eligible.isEmpty() -> emptySet()
+
+            random.nextInt(3) == 0 -> emptySet()
+
+            random.nextInt(2) == 0 -> eligible.map { it.id }.toSet()
+
+            else -> eligible.map { it.id }
+                .shuffled(random)
+                .take(random.nextInt(1, eligible.size + 1))
+                .toSet()
+        }
+        if (covers.isEmpty()) {
+            stats.coversNone.incrementAndGet()
+        } else if (covers.size == lists.size) {
+            stats.coversAll.incrementAndGet()
+        } else {
+            stats.coversSome.incrementAndGet()
+        }
+        val latest = SimLatest(
+            sourceId,
+            lists.map { it.publisher },
+            covers,
+            random.nextInt(3, 7),
+            random
+        )
+        latest.midChance = if (random.nextInt(4) == 0) random.nextInt(3, 8) else 0
+        return latest
     }
 
     private fun pickPager(
@@ -281,14 +357,15 @@ class TimelineSimulatorTest {
         list: Int,
         seed: Int
     ): HistoryPager =
-        when ((seed + source * 3 + list) % 8) {
+        when ((seed + source * 3 + list) % 9) {
             0 -> HistoryPager.Time(overlap = Duration.ofSeconds(1), hasTies = true)
             1 -> HistoryPager.Pages()
             2 -> HistoryPager.Offsets(first = 0, step = random.nextInt(2, 7))
             3 -> HistoryPager.Next
             4 -> HistoryPager.Dates(days = if (random.nextInt(4) == 0) 7 else 1)
-            5 -> HistoryPager.Time(overlap = Duration.ofSeconds(1), hasTies = true)
-            6 -> HistoryPager.Single
+            5 -> HistoryPager.Segments
+            6 -> HistoryPager.Time(overlap = Duration.ofSeconds(1), hasTies = true)
+            7 -> HistoryPager.Single
             else -> HistoryPager.Pages()
         }
 
@@ -330,6 +407,13 @@ class TimelineSimulatorTest {
         ) {
             publisher.add(base.minus(Duration.ofMinutes(random.nextLong(5, 60))))
         }
+        if (publisher.pager is HistoryPager.Segments) {
+            stats.segments.incrementAndGet()
+            repeat(2) {
+                val index = random.nextInt(3, publisher.stories.size)
+                publisher.stories[index].unfilled = true
+            }
+        }
         if (publisher.pager.canRepeat()) {
             publisher.repeatLastPage = random.nextInt(3) == 0
             if (publisher.repeatLastPage) stats.repeated.incrementAndGet()
@@ -350,88 +434,109 @@ class TimelineSimulatorTest {
             null
         }
         publisher.slowFor = Duration.ofSeconds(random.nextLong(1, 6))
-        publisher.midRequest = if (random.nextInt(12) == 0) {
-            random.nextInt(2, 5)
-        } else {
-            null
-        }
+        // Newest pages and joins are the requests a reader sees while a story lands.
+        publisher.midChance = if (random.nextInt(3) == 0) random.nextInt(3, 8) else 0
     }
 
     private suspend fun refreshAll(
         sources: List<SimSource>,
         pages: SimPages,
         store: SimStore,
-        now: Instant,
+        clock: SimClock,
         seed: Int,
         stats: SimStats
     ) {
         for (source in sources) {
-            refreshSource(source, pages, store, now, seed)
-        }
-        if (sources.any { it.lastOkAt == now }) {
-            // The counter is used by case-level assertions, not by every seed.
-            if (seed < 0) stats.joined.incrementAndGet()
+            refreshSource(source, pages, store, clock, seed, stats)
         }
     }
 
+    /**
+     * Records one latest answer for a source. The request start is the moment the feed
+     * judges the page by, even when a story lands before the request finishes. Lists the
+     * feed does not cover keep their old coverage while the source's refresh mark moves,
+     * which is what makes them stale and forces a join.
+     */
     private suspend fun refreshSource(
         source: SimSource,
         pages: SimPages,
         store: SimStore,
-        now: Instant,
-        seed: Int
+        clock: SimClock,
+        seed: Int,
+        stats: SimStats
     ) {
-        var ok = true
-        val current = source.walkSource(store)
-        for (list in source.lists) {
-            val before = store.coverageOf(source.id, list.id) ?: ListCoverage(list.id)
-            when (val result = pages.newest(current, list.id, fresh = false)) {
-                is ListResult.Page -> {
+        val startedAt = clock.instant
+        val midBefore =
+            source.latest.midPublished + source.lists.sumOf { it.publisher.midPublished }
+        when (val result = pages.latest(source.id)) {
+            is ListResult.Page -> {
+                store.storeItems(source.id, result.items)
+                for (list in source.lists) {
+                    if (!source.latest.carries(list.id)) continue
+                    val before = store.coverageOf(source.id, list.id) ?: ListCoverage(list.id)
+                    val items = result.items.filter { item ->
+                        list.publisher.stories.any { story -> story.key == item.url }
+                    }
                     val updated = before.recordLatest(
-                        now,
-                        result.items.map(::timedStory),
+                        startedAt,
+                        items.map(::timedStory),
                         list.rules.slack,
                         result.end
                     )
-                    store.save(source.id, list.id, before, updated, result.items)
+                    store.save(source.id, list.id, before, updated, items)
                 }
+                source.lastOkAt = startedAt
+                val left = source.lists.count { list -> !source.latest.carries(list.id) }
+                if (left > 0) stats.staleRefresh.addAndGet(left)
+            }
 
-                is ListResult.NotModified -> {
-                    val updated = before.recordNotModified(now)
+            is ListResult.NotModified -> {
+                for (list in source.lists) {
+                    if (!source.latest.carries(list.id)) continue
+                    val before = store.coverageOf(source.id, list.id) ?: continue
+                    val updated = before.recordNotModified(startedAt)
                     store.save(source.id, list.id, before, updated.coverage, emptyList())
                 }
-
-                is ListResult.Failed -> ok = false
+                source.lastOkAt = startedAt
             }
+
+            is ListResult.Missing -> Unit
+
+            is ListResult.Failed -> Unit
         }
-        if (ok) source.lastOkAt = now
-        if (source.lists.any { it.publisher.midRequest != null }) {
-            // A page published mid-request must never be claimed by the request before it.
-            assertSourceRanges(seed, source, store)
-        }
+        val midAfter = source.latest.midPublished + source.lists.sumOf { it.publisher.midPublished }
+        if (midAfter > midBefore) assertSourceRanges(seed, source, store)
     }
 
-    private suspend fun publishGap(
+    /** Days away from a source that published several pages of stories in that time. */
+    private suspend fun absence(
         random: Random,
         sources: List<SimSource>,
         pages: SimPages,
         store: SimStore,
-        now: Instant,
+        clock: SimClock,
+        seed: Int,
         stats: SimStats
     ) {
-        val source = sources.firstOrNull { source ->
-            source.lists.any { it.rules.pager.canGap() }
-        } ?: return
-        val list = source.lists.first { it.rules.pager.canGap() }
-        val publisher = list.publisher
-        publisher.now = now
-        val count = list.rules.pageSize * random.nextInt(2, 4)
-        repeat(count) { index ->
-            val at = now.minusMillis(index.toLong() * 500 + 1)
-            publisher.add(at, listedAt = at, addedAt = now)
+        val source = sources.randomOrNull(random) ?: return
+        val before = clock.instant
+        clock.advance(Duration.ofDays(random.nextLong(1, 5)))
+        val now = clock.instant
+        for (list in source.lists) {
+            if (random.nextInt(6) == 0) continue
+            val publisher = list.publisher
+            publisher.now = now
+            val count = list.rules.pageSize * random.nextInt(2, 5) +
+                random.nextInt(0, list.rules.pageSize)
+            val span = Duration.between(before, now).toMillis()
+            repeat(count) { index ->
+                val offset = span * (count - index).toDouble() / (count + 1)
+                val at = before.plusMillis(offset.toLong() + 1)
+                publisher.add(at, listedAt = at, addedAt = now)
+            }
         }
-        refreshSource(source, pages, store, now, 0)
-        if (source.lists.size > 1) stats.multiList.incrementAndGet()
+        stats.absences.incrementAndGet()
+        refreshSource(source, pages, store, clock, seed, stats)
     }
 
     private suspend fun TestScope.load(
@@ -500,6 +605,25 @@ class TimelineSimulatorTest {
 
     private fun mutate(random: Random, sources: List<SimSource>, now: Instant) {
         for (source in sources) {
+            when (random.nextInt(10)) {
+                0 -> source.latest.offline = true
+
+                1 -> {
+                    val request = source.latest.requests + random.nextInt(1, 4)
+                    val kind = when (random.nextInt(4)) {
+                        0 -> FailureKind.HTTP
+                        1 -> FailureKind.NETWORK
+                        2 -> FailureKind.TIMEOUT
+                        else -> FailureKind.RATE_LIMITED
+                    }
+                    source.latest.failRequest = { number -> kind.takeIf { number == request } }
+                }
+
+                else -> {
+                    source.latest.offline = false
+                    source.latest.failRequest = { null }
+                }
+            }
             for (list in source.lists) {
                 val publisher = list.publisher
                 publisher.now = now
@@ -522,9 +646,17 @@ class TimelineSimulatorTest {
                     3 -> {
                         val story = publisher.stories.filter { !it.rejected }.randomOrNull(random)
                             ?: continue
-                        story.at = now.minus(Duration.ofSeconds(random.nextLong(0, 60)))
-                        story.listedAt = story.at
-                        story.redatedAt = now
+                        // The same story can be listed by several lists; a publisher that
+                        // moves its date moves it on every list, or the feeds disagree.
+                        val at = now.minus(Duration.ofSeconds(random.nextLong(0, 60)))
+                        for (list in source.lists) {
+                            val copy = list.publisher.stories
+                                .firstOrNull { it.key == story.key } ?: continue
+                            copy.at = at
+                            copy.listedAt = at
+                            copy.redatedAt = now
+                            list.publisher.reopen(copy)
+                        }
                     }
 
                     4 -> {
@@ -562,7 +694,9 @@ class TimelineSimulatorTest {
         val count = random.nextInt(1, publisher.pageSize + 4)
         repeat(count) { index ->
             val at = now.minus(Duration.ofSeconds(index.toLong() + random.nextLong(0, 30)))
-            val late = random.nextInt(8) == 0
+            // A sitemap lists a story at the date its file was written, so it never
+            // publishes a late story with an old date.
+            val late = publisher.pager !is HistoryPager.Segments && random.nextInt(8) == 0
             val actual = if (late) now.minus(Duration.ofHours(random.nextLong(2, 48))) else at
             publisher.add(actual, listedAt = actual, addedAt = now)
         }
@@ -579,7 +713,7 @@ class TimelineSimulatorTest {
         if (rows.size < 45) return
         val cut = rows[random.nextInt(2, minOf(20, rows.size))].sortAt
         if (cut == Instant.MIN) return
-        store.trim(sources.map { it.id }.toSet(), cut)
+        store.trim(sources.map { it.id }.toSet(), cut, now)
         stats.trimmed.incrementAndGet()
     }
 
@@ -591,6 +725,7 @@ class TimelineSimulatorTest {
 
     private suspend fun settle(
         seed: Int,
+        random: Random,
         session: FeedSession,
         sources: List<SimSource>,
         pages: SimPages,
@@ -602,6 +737,9 @@ class TimelineSimulatorTest {
         stats: SimStats
     ) {
         for (source in sources) {
+            source.latest.offline = false
+            source.latest.failRequest = { null }
+            source.latest.silentRequest = { false }
             for (list in source.lists) {
                 list.publisher.offline = false
                 list.publisher.failRequest = { null }
@@ -610,7 +748,7 @@ class TimelineSimulatorTest {
         }
         // A reader coming back later also lets stale page places be rechecked.
         clock.advance(Duration.ofMinutes(11))
-        refreshAll(sources, pages, store, clock.instant, seed, stats)
+        refreshAll(sources, pages, store, clock, seed, stats)
         var current = FeedSession.start(
             sources.map { it.walkSource(store) },
             FeedScreen.SOURCE,
@@ -643,6 +781,10 @@ class TimelineSimulatorTest {
                         }
                     }
             }
+            checkMid(seed, sources, store, pages)
+            // Cleanup also runs between the steps of one reader's walk.
+            cleanupBetweenSteps(random, sources, store, clock.instant, stats)
+            checkSession(seed, current, store, sources, pages, clock.instant)
             if (outcome.stop == WalkStop.END || outcome.stop == WalkStop.NOTHING_AVAILABLE) break
             if (outcome.stop == WalkStop.BLOCKED) break
             if (outcome.requests == 0 && outcome.joinRequests == 0) break
@@ -651,6 +793,7 @@ class TimelineSimulatorTest {
         assertTrue("seed $seed never finished its walk: $stuck", guard < 160)
         val final = current.visible(store)
         assertView(seed, current, store, final)
+        checkAboveHorizon(seed, sources, store, clock, limits)
         for (source in sources) {
             for (list in source.lists) {
                 val coverage = store.coverageOf(source.id, list.id) ?: continue
@@ -658,6 +801,8 @@ class TimelineSimulatorTest {
                     if (!expected(story)) continue
                     if (story.addedAt > list.publisher.lastAnsweredAt) continue
                     if (!coverage.claims(story)) continue
+                    val top = coverage.top ?: continue
+                    if (deletedBehindDateEnd(story, top, store)) continue
                     if (store.seen(source.id, story.keys)) continue
                     val paged = list.publisher.pagedList()
                     val timed = list.publisher.timedList()
@@ -694,6 +839,77 @@ class TimelineSimulatorTest {
         }
         checkAllRanges(seed, sources, store, stats)
         stats.finishes.incrementAndGet()
+    }
+
+    /**
+     * After the walk has gone as far as it will, nothing newer than the horizon it
+     * reached may be missing. A source whose latest never covered a list keeps its old
+     * range; without this check its new stories can go missing while the range itself
+     * still claims to be complete.
+     */
+    private suspend fun checkAboveHorizon(
+        seed: Int,
+        sources: List<SimSource>,
+        store: SimStore,
+        clock: SimClock,
+        limits: WalkLimits
+    ) {
+        val fresh = FeedSession.start(
+            sources.map { it.walkSource(store) },
+            FeedScreen.SOURCE,
+            store,
+            clock,
+            hideRead = false,
+            readBefore = clock.instant,
+            limits = limits
+        )
+        val at = fresh.view.horizon
+        for (source in sources) {
+            for (list in source.lists) {
+                // A story newer than the source's last latest answer is waiting for the
+                // next refresh, not for this walk; only answered stories are checked.
+                val answered = source.latest.lastAnsweredAt
+                for (story in list.publisher.stories) {
+                    if (!expected(story)) continue
+                    if (story.at > clock.instant) continue
+                    if (story.addedAt > answered) continue
+                    val redated = story.redatedAt
+                    if (redated != null && redated > answered) continue
+                    if (story.at <= at) continue
+                    if (story.at <= store.lastCut) continue
+                    if (store.seen(source.id, story.keys)) continue
+                    fail(
+                        "seed $seed missing ${story.id} at ${story.at} above the " +
+                            "horizon $at (added ${story.addedAt}, " +
+                            "redated ${story.redatedAt}) of ${source.id}/${list.id}" +
+                            " ${list.publisher.pager} size=${list.publisher.pageSize}" +
+                            " covers=${source.latest.covers} lastOk=${source.lastOkAt}" +
+                            " coverage=${store.coverageOf(source.id, list.id)}" +
+                            " requests=${list.publisher.requestLog}" +
+                            " responses=${list.publisher.responseLog}" +
+                            " latest=${source.latest.requestLog} " +
+                            source.latest.responseLog
+                    )
+                }
+            }
+        }
+    }
+
+    /** Cleanup between two steps of one walk. */
+    private fun cleanupBetweenSteps(
+        random: Random,
+        sources: List<SimSource>,
+        store: SimStore,
+        now: Instant,
+        stats: SimStats
+    ) {
+        val rows = store.allRows().sortedByDescending { it.sortAt }
+        if (rows.size < 45) return
+        if (random.nextInt(2) != 0) return
+        val cut = rows[random.nextInt(2, minOf(20, rows.size))].sortAt
+        if (cut == Instant.MIN) return
+        store.trim(sources.map { it.id }.toSet(), cut, now)
+        stats.trimmed.incrementAndGet()
     }
 
     private suspend fun checkSession(
@@ -747,6 +963,7 @@ class TimelineSimulatorTest {
                         if (story.at > top.oldestAt) continue
                         val seenAt = top.end?.seenAt ?: Instant.MAX
                         if (story.addedAt > seenAt) continue
+                        if (deletedBehindDateEnd(story, top, store)) continue
                         if (store.seen(source.id, story.keys)) continue
                         fail(
                             "seed $seed ended above unseen ${story.id} at ${story.at} " +
@@ -815,6 +1032,22 @@ class TimelineSimulatorTest {
         return story.addedAt <= seenAt
     }
 
+    /**
+     * A daily date walk ends after fourteen empty days, so an end recorded after cleanup
+     * can sit above stories cleanup deleted earlier. Those stories are not required again.
+     * A date end kept across cleanup still carries its old seen time and stays required.
+     */
+    private fun deletedBehindDateEnd(
+        story: SimStory,
+        top: CoverageRange,
+        store: SimStore
+    ): Boolean {
+        if (top.end?.reason != EndReason.DATE_ENDED) return false
+        if (story.at > store.lastCut) return false
+        val seenAt = top.end.seenAt
+        return seenAt >= store.lastTrimAt
+    }
+
     private fun backDated(story: SimStory): Boolean =
         story.at.isBefore(story.addedAt.minus(Duration.ofHours(1)))
 
@@ -841,6 +1074,13 @@ class TimelineSimulatorTest {
         val repeated = AtomicInteger()
         val trimmed = AtomicInteger()
         val changed = AtomicInteger()
+        val absences = AtomicInteger()
+        val segments = AtomicInteger()
+        val coversNone = AtomicInteger()
+        val coversSome = AtomicInteger()
+        val coversAll = AtomicInteger()
+        val staleRefresh = AtomicInteger()
+        val midPublish = AtomicInteger()
         val finishes = AtomicInteger()
     }
 }

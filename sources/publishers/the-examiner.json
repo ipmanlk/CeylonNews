@@ -15,10 +15,7 @@
         },
         "parse": {
           "as": "rss"
-        },
-        "covers": [
-          "main"
-        ]
+        }
       },
       "history": {
         "fetch": {
@@ -57,6 +54,21 @@
               "text": "html"
             }
           ]
+        },
+        "clean": {
+          "anywhere": {
+            "$add": [
+              {
+                "drop_if": "(?i)Listen to this story below the paywall"
+              },
+              {
+                "drop_if": "(?i)^unredacted by our political correspondent$"
+              },
+              {
+                "drop_if": "(?i)^by\\s+[A-Za-z][A-Za-z .'-]{1,40}$"
+              }
+            ]
+          }
         }
       }
     }

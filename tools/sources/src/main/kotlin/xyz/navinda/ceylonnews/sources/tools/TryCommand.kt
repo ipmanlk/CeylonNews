@@ -197,6 +197,10 @@ internal class TryCommand(
 
             ListResult.NotModified -> out.println("    not modified (304); ${took}ms")
 
+            is ListResult.Missing -> out.println(
+                "    missing issue: ${listFailure(result)}; ${took}ms"
+            )
+
             is ListResult.Failed -> out.println("    failed: ${listFailure(result)}; ${took}ms")
         }
     }
@@ -254,6 +258,7 @@ internal class TryCommand(
     private fun listFailure(result: ListResult): String = when (result) {
         is ListResult.Failed -> describe(result.kind.name.lowercase(), result.detail, result.status)
         ListResult.NotModified -> "not modified"
+        is ListResult.Missing -> describe("missing issue", result.detail, result.status)
         is ListResult.Page -> "page"
     }
 

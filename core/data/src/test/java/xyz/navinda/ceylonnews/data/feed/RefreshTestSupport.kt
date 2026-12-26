@@ -9,6 +9,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogSigning
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.PackagedBundle
@@ -108,7 +109,8 @@ internal class StubLists(
         validators: Validators?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListResult {
         val id = listId ?: ListPageRequest.DEFAULT_LIST_ID
         val call = LatestCall(
@@ -128,7 +130,8 @@ internal class StubLists(
         cursor: Cursor?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListResult {
         val id = listId ?: ListPageRequest.DEFAULT_LIST_ID
         val call = HistoryCall(
@@ -187,14 +190,18 @@ internal fun pageAnswer(
     answerNow: Instant = TEST_NOW,
     validators: Validators? = null,
     end: xyz.navinda.ceylonnews.ingest.timeline.EndEvidence? = null,
-    next: Cursor? = null
+    next: Cursor? = null,
+    period: xyz.navinda.ceylonnews.ingest.timeline.DatePeriod? = null,
+    answerItems: Int = items.size
 ): ListResult.Page = ListResult.Page(
     items = items,
     next = next,
     end = end,
     validators = validators,
     answerNow = answerNow,
-    listId = listId
+    listId = listId,
+    answerItems = answerItems,
+    period = period
 )
 
 /** One story as a list carries it, with an exact time unless told otherwise. */
@@ -271,8 +278,13 @@ internal fun pagesHistory(
 ): History.Pages {
     val latest = catalogRecipe().latest as Listing.Own
     val parse = latest.parse.copy(kind = ParseAs.RSS, items = null, embedded = null)
+    val fetchUrl = if (pager is Pager.Date) {
+        "https://ada.example/history/{yyyy}/{MM}/{dd}"
+    } else {
+        "https://ada.example/history?page={page}"
+    }
     return History.Pages(
-        fetch = latest.fetch.copy(url = "https://ada.example/history?page={page}"),
+        fetch = latest.fetch.copy(url = fetchUrl),
         parse = HistoryParse.Given(parse),
         lists = listIds.map { HistoryList(it) },
         pager = pager,
@@ -300,6 +312,7 @@ internal abstract class FeedTestBase {
     private val name = this::class.simpleName.orEmpty()
     private val databaseFile = File("build/tmp/feed/$name/database.db")
     private val catalogDirectory = File("build/tmp/feed/$name/catalog")
+    protected val rawDirectory = File("build/tmp/feed/$name/raw")
 
     protected lateinit var database: NewsDatabase
     protected val clock = TestClock()
@@ -308,6 +321,7 @@ internal abstract class FeedTestBase {
     fun openDatabase() {
         deleteTestDatabase(databaseFile)
         catalogDirectory.deleteRecursively()
+        rawDirectory.deleteRecursively()
         database = openTestDatabase(databaseFile)
     }
 
@@ -316,6 +330,7 @@ internal abstract class FeedTestBase {
         database.close()
         deleteTestDatabase(databaseFile)
         catalogDirectory.deleteRecursively()
+        rawDirectory.deleteRecursively()
     }
 
     /** Loads a signed catalog that carries exactly this recipe for the test pipeline. */
@@ -410,7 +425,8 @@ internal abstract class FeedTestBase {
         network: suspend () -> xyz.navinda.ceylonnews.ingest.timeline.NetworkState = {
             xyz.navinda.ceylonnews.ingest.timeline.NetworkState.READY
         },
-        limits: RefreshLimits = RefreshLimits()
+        limits: RefreshLimits = RefreshLimits(),
+        rawCopies: RawCopyStore? = null
     ): RefreshService = RefreshService(
         lists = lists,
         articles = articles,
@@ -419,8 +435,12 @@ internal abstract class FeedTestBase {
         clock = clock,
         settings = { settings },
         network = network,
-        limits = limits
+        limits = limits,
+        rawCopies = rawCopies
     )
+
+    /** A raw-copy store over this test class's raw directory. */
+    protected fun rawStore(): RawCopyStore = RawCopyStore(rawDirectory, database, clock)
 }
 
 /** Every stored story of a pipeline, keyed by its address. */

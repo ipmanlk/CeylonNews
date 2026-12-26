@@ -1,13 +1,12 @@
 package xyz.navinda.ceylonnews.ingest.timeline
 
-import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
+import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
-import xyz.navinda.ceylonnews.ingest.recipe.Weekday
 
 /**
  * Follows a `{next}` token. A saved token older than an hour, or one the site refuses,
@@ -90,14 +89,15 @@ internal suspend fun runNext(state: WalkState): HistoryStep {
 }
 
 /**
- * Reads one day or week per address. An empty period is normal and 14 empty days or
- * four empty weeks in a row end the list. Coverage moves only after the whole period
- * loads, back to the start of the oldest day it holds.
+ * Reads one day or week per address. A refused address, a missing issue and an empty
+ * period all count as missing: the walk moves to the previous period without claiming
+ * the gap. Four missing periods in a row are normal; a fifth sets the list aside, since
+ * nothing proves the listing still reaches further back. Coverage moves only after the
+ * whole period loads, back to the start of the oldest day it holds.
  */
 internal suspend fun runDates(state: WalkState, pager: HistoryPager.Dates): HistoryStep {
     val top = state.coverage.top ?: return state.aside(StepProblem.NOT_COVERED)
     val period = maxOf(pager.days, 1)
-    val emptyLimit = if (period >= 7) 4 else 14
     val saved = top.cursor as? Cursor.Date
 
     fun previousDay(day: LocalDate): LocalDate = day.minusDays(period.toLong())
@@ -119,20 +119,23 @@ internal suspend fun runDates(state: WalkState, pager: HistoryPager.Dates): Hist
         val request = Cursor.Date(day, emptyRun)
         val result = state.ask(request) ?: return state.aside(StepProblem.UNFINISHED)
 
-        val noItems = state.isNoItems(result)
-        val page = result as? ListResult.Page
-        if (!noItems && page == null) return state.problem(result)
-        if (noItems || page == null || page.items.isEmpty()) {
+        val missing = result is ListResult.Missing ||
+            state.isNoItems(result) ||
+            (result is ListResult.Page && result.items.isEmpty())
+        if (missing) {
             emptyRun += 1
-            // A lower range proves the list has older stories. Ending here would fold a
-            // range the walk never reached, so keep walking the gap until it merges.
-            if (emptyRun >= emptyLimit && state.coverage.ranges.size == 1) {
-                return state.end(EndReason.DATE_ENDED)
+            if (emptyRun >= MISSING_PERIOD_LIMIT) {
+                return state.aside(
+                    StepProblem.EMPTY_PAGE,
+                    FailureKind.NO_ITEMS,
+                    DATE_MISSING_DETAIL
+                )
             }
             day = previousDay(day)
             state.coverage = state.coverage.placed(Cursor.Date(day, emptyRun))
             continue
         }
+        val page = result as? ListResult.Page ?: return state.problem(result)
         state.add(page.items)
         emptyRun = 0
         if (page.end != null) return state.end(page.end.reason)
@@ -228,13 +231,5 @@ private fun startDay(oldestAt: Instant, pager: HistoryPager.Dates, zone: ZoneId)
     }
 }
 
-private val Weekday.dayOfWeek: DayOfWeek
-    get() = when (this) {
-        Weekday.MONDAY -> DayOfWeek.MONDAY
-        Weekday.TUESDAY -> DayOfWeek.TUESDAY
-        Weekday.WEDNESDAY -> DayOfWeek.WEDNESDAY
-        Weekday.THURSDAY -> DayOfWeek.THURSDAY
-        Weekday.FRIDAY -> DayOfWeek.FRIDAY
-        Weekday.SATURDAY -> DayOfWeek.SATURDAY
-        Weekday.SUNDAY -> DayOfWeek.SUNDAY
-    }
+/** How many missing periods a dated walk crosses before it gives up on the listing. */
+private const val MISSING_PERIOD_LIMIT = 5

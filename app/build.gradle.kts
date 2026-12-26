@@ -1,3 +1,7 @@
+import java.net.InetAddress
+import java.net.URI
+import java.security.MessageDigest
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -75,6 +79,38 @@ val signingStoreType = signingValue("OPENAPPS_STORE_TYPE", "storeType") ?: "jks"
 val hasReleaseSigning = signingKeystore.exists() &&
     signingKeyAlias != null && signingStorePassword != null && signingKeyPassword != null
 
+// Catalog update settings come from Gradle properties or environment variables. A blank
+// property falls back to the environment; all are blank in the repository so a release
+// build cannot pass the gate without the owner supplying them.
+fun catalogSetting(propertyName: String, environmentName: String): String {
+    val fromProperty = providers.gradleProperty(propertyName).orNull?.trim().orEmpty()
+    if (fromProperty.isNotEmpty()) return fromProperty
+    return providers.environmentVariable(environmentName).orNull?.trim().orEmpty()
+}
+
+fun catalogUrls(value: String): List<String> =
+    value.split(Regex("[,\\s]+")).map { it.trim() }.filter { it.isNotEmpty() }
+
+fun buildConfigText(value: String): String = "\"" + value
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\n", "\\n")
+    .replace("\r", "\\r") + "\""
+
+val releaseCatalogUrls = catalogUrls(catalogSetting("catalogUpdateUrls", "CATALOG_UPDATE_URLS"))
+val debugCatalogUrls =
+    catalogUrls(catalogSetting("catalogDebugUpdateUrls", "CATALOG_DEBUG_UPDATE_URLS"))
+val catalogSpareKeyId = catalogSetting("catalogSpareKeyId", "SOURCE_BUNDLE_SPARE_KEY_ID")
+val catalogSparePublicKey =
+    catalogSetting("catalogSparePublicKey", "SOURCE_BUNDLE_SPARE_PUBLIC_KEY")
+val debugPreviewPublicKeyFile =
+    rootProject.layout.buildDirectory.file("debug-preview-key/public.pem").get().asFile
+
+val generatedDebugCatalogAssets = layout.buildDirectory.dir("generated/catalogAssets/debug")
+    .get().asFile
+val generatedReleaseCatalogAssets = layout.buildDirectory.dir("generated/catalogAssets/release")
+    .get().asFile
+
 android {
     defaultConfig {
         applicationId = "xyz.navinda.ceylonnews"
@@ -99,6 +135,18 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField(
+                "String",
+                "CATALOG_UPDATE_URLS",
+                buildConfigText(debugCatalogUrls.joinToString("\n"))
+            )
+            buildConfigField("boolean", "CATALOG_ALLOW_LOCAL_HTTP", "true")
+            buildConfigField("String", "CATALOG_SPARE_KEY_ID", buildConfigText(catalogSpareKeyId))
+            buildConfigField(
+                "String",
+                "CATALOG_SPARE_PUBLIC_KEY",
+                buildConfigText(catalogSparePublicKey)
+            )
         }
         release {
             isMinifyEnabled = true
@@ -107,10 +155,27 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            buildConfigField(
+                "String",
+                "CATALOG_UPDATE_URLS",
+                buildConfigText(releaseCatalogUrls.joinToString("\n"))
+            )
+            buildConfigField("boolean", "CATALOG_ALLOW_LOCAL_HTTP", "false")
+            buildConfigField("String", "CATALOG_SPARE_KEY_ID", buildConfigText(catalogSpareKeyId))
+            buildConfigField(
+                "String",
+                "CATALOG_SPARE_PUBLIC_KEY",
+                buildConfigText(catalogSparePublicKey)
+            )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+
+    sourceSets {
+        getByName("debug").assets.srcDir(generatedDebugCatalogAssets)
+        getByName("release").assets.srcDir(generatedReleaseCatalogAssets)
     }
 
     packaging {
@@ -146,6 +211,7 @@ dependencies {
 
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.room3.runtime)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
@@ -176,4 +242,183 @@ dependencies {
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.espresso.core)
+}
+
+val releaseDistBundle = rootProject.file("sources/dist/bundle.json")
+val releaseDistSignature = rootProject.file("sources/dist/bundle.sig")
+val releasePublishLog = rootProject.file("sources/published.json")
+val previewRecipeDirectory = rootProject.file("tools/sources/build/sources-preview")
+
+val verifyReleaseCatalogConfiguration = tasks.register("verifyReleaseCatalogConfiguration") {
+    group = "verification"
+    description =
+        "Rejects a release build without update addresses, two pinned keys and a published bundle."
+
+    dependsOn(":tools:sources:verifyReleaseBundleSignature")
+    // Pin task inputs and keep the checks inside the action so the configuration cache
+    // does not capture the build script.
+    val urls = releaseCatalogUrls
+    val spareId = catalogSpareKeyId
+    val spareKey = catalogSparePublicKey
+    val distBundle = releaseDistBundle
+    val distSignature = releaseDistSignature
+    val publishLog = releasePublishLog
+    val releasePreviewKeyAssets = listOf(
+        File(generatedReleaseCatalogAssets, "catalog/preview-key.pub"),
+        File(
+            layout.buildDirectory.dir("intermediates/assets/release/mergeReleaseAssets")
+                .get().asFile,
+            "catalog/preview-key.pub"
+        ),
+        File(projectDir, "src/release/assets/catalog/preview-key.pub"),
+        File(projectDir, "src/main/assets/catalog/preview-key.pub")
+    )
+
+    doLast {
+        fun isMlDsa65PublicKey(encoded: String): Boolean {
+            val header = intArrayOf(
+                0x30, 0x82, 0x07, 0xb2,
+                0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12,
+                0x03, 0x82, 0x07, 0xa1, 0x00
+            )
+            val decoded = try {
+                Base64.getDecoder().decode(encoded)
+            } catch (error: IllegalArgumentException) {
+                return false
+            }
+            if (decoded.size != 1974) return false
+            return header.indices.all { (decoded[it].toInt() and 0xff) == header[it] }
+        }
+
+        fun catalogUrlProblem(url: String): String? {
+            val uri = runCatching { URI(url) }.getOrNull() ?: return "is not a valid address"
+            if (uri.scheme != "https") return "must use HTTPS"
+            val host = uri.host?.lowercase().orEmpty()
+            if (host.isEmpty()) return "has no host"
+            if (uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null) {
+                return "must not carry credentials, a query or a fragment"
+            }
+            if (host == "localhost" || host.endsWith(".localhost") || host == "::1" ||
+                host == "10.0.2.2" || host.startsWith("127.")
+            ) {
+                return "must not be a local address"
+            }
+            if (Regex("""^\d{1,3}(?:\.\d{1,3}){3}$""").matches(host) || host.contains(':')) {
+                val address = runCatching { InetAddress.getByName(host) }.getOrNull()
+                    ?: return "has an invalid host"
+                if (address.isAnyLocalAddress || address.isLoopbackAddress ||
+                    address.isLinkLocalAddress || address.isSiteLocalAddress ||
+                    address.isMulticastAddress
+                ) {
+                    return "must not be a local or private address"
+                }
+                if (address is java.net.Inet6Address &&
+                    (address.address[0].toInt() and 0xfe) == 0xfc
+                ) {
+                    return "must not be a local or private address"
+                }
+            }
+            return null
+        }
+
+        val problems = mutableListOf<String>()
+        if (urls.isEmpty()) {
+            problems += "the release build has no catalog update address"
+        } else {
+            urls.forEach { url ->
+                catalogUrlProblem(url)?.let { reason ->
+                    problems += "update address \"$url\" $reason"
+                }
+            }
+        }
+        val trimmedId = spareId.trim()
+        val trimmedKey = spareKey.trim()
+        if (trimmedId.isEmpty() || trimmedKey.isEmpty()) {
+            problems += "the release build must pin two signing keys; the spare key is missing"
+        } else {
+            if (trimmedId == "ceylonnews-sources-prod-ml-dsa-65-v1") {
+                problems += "the spare signing key id must differ from the production key id"
+            }
+            if (!isMlDsa65PublicKey(trimmedKey)) {
+                problems += "the spare signing key is not an ML-DSA-65 public key"
+            }
+        }
+        if (!distBundle.isFile) {
+            problems += "the packaged bundle sources/dist/bundle.json is missing"
+        }
+        if (!distSignature.isFile) {
+            problems += "the packaged signature sources/dist/bundle.sig is missing"
+        }
+        releasePreviewKeyAssets.firstOrNull { it.isFile }?.let { previewKey ->
+            problems += "the release assets must not contain a preview key (${previewKey.path})"
+        }
+        if (distBundle.isFile) {
+            val digest = MessageDigest.getInstance("SHA-256")
+                .digest(distBundle.readBytes())
+                .joinToString("") { "%02x".format(it) }
+            val logged = if (publishLog.isFile) {
+                Regex("\"sha256\"\\s*:\\s*\"([0-9a-f]{64})\"")
+                    .findAll(publishLog.readText(Charsets.UTF_8))
+                    .map { it.groupValues[1] }
+                    .toSet()
+            } else {
+                emptySet()
+            }
+            if (digest !in logged) {
+                problems += "the packaged bundle is not in sources/published.json " +
+                    "(sha256 $digest)"
+            }
+        }
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "Release catalog configuration is invalid:\n - " +
+                    problems.joinToString("\n - ")
+            )
+        }
+        println("Release catalog configuration is valid.")
+    }
+}
+
+val debugUsesDist = releaseDistBundle.isFile && releaseDistSignature.isFile
+
+val packageDebugCatalogAssets = tasks.register<Copy>("packageDebugCatalogAssets") {
+    group = "source configuration"
+    description =
+        "Packages the published catalog bundle for debug, or a signed preview before the first release."
+    val previewKeyFile = File(generatedDebugCatalogAssets, "catalog/preview-key.pub")
+    if (!debugUsesDist) {
+        dependsOn(":tools:sources:publishPreviewRecipeBundle")
+    }
+    doFirst { previewKeyFile.delete() }
+    from(if (debugUsesDist) rootProject.file("sources/dist") else previewRecipeDirectory) {
+        include("bundle.json", "bundle.sig")
+    }
+    if (!debugUsesDist) {
+        from(debugPreviewPublicKeyFile) {
+            rename { "preview-key.pub" }
+        }
+    }
+    into(File(generatedDebugCatalogAssets, "catalog"))
+}
+
+val packageReleaseCatalogAssets = tasks.register<Copy>("packageReleaseCatalogAssets") {
+    group = "source configuration"
+    description = "Copies the published catalog bundle and its signature into release assets."
+    dependsOn(verifyReleaseCatalogConfiguration)
+    from(rootProject.file("sources/dist")) {
+        include("bundle.json", "bundle.sig")
+    }
+    into(File(generatedReleaseCatalogAssets, "catalog"))
+}
+
+tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
+    dependsOn(packageDebugCatalogAssets)
+}
+tasks.matching { it.name == "mergeReleaseAssets" }.configureEach {
+    dependsOn(packageReleaseCatalogAssets)
+}
+tasks.matching {
+    it.name in setOf("preReleaseBuild", "bundleRelease", "assembleRelease")
+}.configureEach {
+    dependsOn(verifyReleaseCatalogConfiguration)
 }

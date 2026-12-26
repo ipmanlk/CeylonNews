@@ -52,7 +52,8 @@ internal class ListRequests(private val now: () -> Instant) {
         validators: Validators?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListPageRequest? = when (val listing = recipe.latest) {
         is Listing.Own -> {
             val chosen = chosenLatestList(listing.lists, listId)
@@ -69,7 +70,8 @@ internal class ListRequests(private val now: () -> Instant) {
                 lane = lane,
                 validators = validators,
                 budget = budget,
-                values = variables(chosen.vars)
+                values = variables(chosen.vars),
+                pipelineId = pipelineId
             )
         }
 
@@ -94,7 +96,8 @@ internal class ListRequests(private val now: () -> Instant) {
                     pages.pager,
                     now(),
                     zone(recipe)
-                ) + variables(chosen.vars)
+                ) + variables(chosen.vars),
+                pipelineId = pipelineId
             )
         }
     }
@@ -105,7 +108,8 @@ internal class ListRequests(private val now: () -> Instant) {
         cursor: Cursor?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListPageRequest? {
         val pages = recipe.history as? History.Pages ?: return null
         val chosen = chosenHistoryList(pages.lists, listId)
@@ -139,7 +143,8 @@ internal class ListRequests(private val now: () -> Instant) {
             budget = budget,
             values = values,
             extraQuery = extra,
-            nextTake = (pages.pager as? Pager.Next)?.take
+            nextTake = (pages.pager as? Pager.Next)?.take,
+            pipelineId = pipelineId
         )
     }
 

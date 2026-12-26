@@ -8,12 +8,35 @@
       "bbc.co.uk"
     ]
   },
+  "card": {
+    "title": {
+      "$add": [
+        {
+          "cut_end": "\\s*-\\s*BBC News.*$"
+        }
+      ]
+    }
+  },
   "article": {
     "clean": {
       "remove": {
         "$add": [
-          "section[data-testid=byline]",
-          "[data-e2e=podcast-promo]"
+          "figure p",
+          "section[data-testid=\"byline\"]",
+          "[data-e2e$=\"-heading\"]",
+          "[data-e2e=\"podcast-promo\"]",
+          "[data-e2e=\"advertisement\"]",
+          "[data-e2e=\"article-lite-site-link\"]",
+          "[data-testid=\"portrait-video-carousel\"]",
+          "[data-testid=\"most-read\"]",
+          "[data-testid=\"top-stories\"]",
+          "[data-testid=\"features\"]",
+          "[data-testid=\"topic-discovery\"]",
+          "[data-testid=\"promo-link\"]",
+          "[data-testid=\"promo-button\"]",
+          "[data-testid=\"frosted-promo-0\"]",
+          "[data-testid=\"read-time\"]",
+          "p:has(> time), div:has(> time)"
         ]
       }
     }
@@ -46,7 +69,7 @@
             "json": "description"
           },
           "time": {
-            "json": "firstPublished"
+            "json": "lastPublished"
           },
           "image": {
             "json": "imageUrl",
@@ -71,7 +94,7 @@
         "pager": {
           "by": "page"
         },
-        "time": "exact",
+        "time": "modified",
         "order_slack_minutes": 1440
       }
     },
@@ -102,7 +125,7 @@
             "json": "description"
           },
           "time": {
-            "json": "firstPublished"
+            "json": "lastPublished"
           },
           "image": {
             "json": "imageUrl",
@@ -127,11 +150,31 @@
         "pager": {
           "by": "page"
         },
-        "time": "exact",
+        "time": "modified",
         "order_slack_minutes": 480
       }
     },
     "en": {
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": "article",
+              "text": "html"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              "[data-component=headline-block]",
+              "[data-component=byline-block]",
+              "[data-component=links-block]",
+              "[data-component=tag-list-block]"
+            ]
+          }
+        }
+      },
       "latest": {
         "fetch": {
           "url": "{{site}}/news"

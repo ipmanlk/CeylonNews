@@ -65,13 +65,87 @@ internal class RecordingRenderer(
 internal fun listRunner(
     fetcher: HttpFetcher,
     renderer: PageRenderer = RecordingRenderer(),
-    clock: Clock = Clock.systemUTC()
+    clock: Clock = Clock.systemUTC(),
+    lookup: FillLookup = FillLookup.NONE
 ): ListRunner = ListRunnerImpl(
     http = fetcher,
     renderer = renderer,
     dates = ListRunnerTestDates.factory,
-    clock = clock
+    clock = clock,
+    lookup = lookup
 )
+
+/** A clock a test can move forward between refreshes. */
+internal class MutableJavaClock(start: Instant) : Clock() {
+    private var current: Long = start.toEpochMilli()
+
+    fun advanceMillis(millis: Long) {
+        current += millis
+    }
+
+    override fun getZone(): java.time.ZoneId = java.time.ZoneOffset.UTC
+
+    override fun withZone(zone: java.time.ZoneId): Clock = this
+
+    override fun instant(): Instant = Instant.ofEpochMilli(current)
+}
+
+/** Stored story fields and page-fill attempts a test sets up in memory. */
+internal class FakeFillLookup(
+    private val storedByPipeline: Map<String, List<StoredFill>> = emptyMap()
+) : FillLookup {
+    private data class AttemptKey(val pipelineId: String, val key: ArticleKey)
+
+    private val attempts = mutableMapOf<AttemptKey, Pair<Int, Instant?>>()
+
+    val recorded = mutableListOf<Pair<String, List<ArticleKey>>>()
+
+    override suspend fun stored(pipelineId: String, keys: List<ArticleKey>): List<StoredFill> {
+        val answer = mutableListOf<StoredFill>()
+        val covered = mutableSetOf<ArticleKey>()
+        storedByPipeline[pipelineId].orEmpty().forEach { entry ->
+            val matches = entry.keys.filter { it in keys }
+            if (matches.isNotEmpty()) {
+                covered += matches
+                val states = matches.map { attempts[AttemptKey(pipelineId, it)] }
+                val maxAttempts = states.maxOfOrNull { it?.first ?: 0 } ?: 0
+                val last = states.mapNotNull { it?.second }.maxOrNull()
+                answer += entry.copy(
+                    attempts = maxOf(entry.attempts, maxAttempts),
+                    lastAttemptAt = listOfNotNull(entry.lastAttemptAt, last).maxOrNull()
+                )
+            }
+        }
+        keys.filter { it !in covered }.forEach { key ->
+            val state = attempts[AttemptKey(pipelineId, key)] ?: return@forEach
+            if (state.first > 0) {
+                answer += StoredFill(
+                    keys = listOf(key),
+                    attempts = state.first,
+                    lastAttemptAt = state.second
+                )
+            }
+        }
+        return answer
+    }
+
+    override suspend fun recordAttempt(
+        pipelineId: String,
+        keys: List<ArticleKey>,
+        at: Instant
+    ) {
+        recorded += pipelineId to keys
+        keys.forEach { key ->
+            val current = attempts[AttemptKey(pipelineId, key)]
+            val count = (current?.first ?: 0) + 1
+            val last = listOfNotNull(current?.second, at).maxOrNull()
+            attempts[AttemptKey(pipelineId, key)] = count to last
+        }
+    }
+
+    fun attemptCount(pipelineId: String, key: ArticleKey): Int =
+        attempts[AttemptKey(pipelineId, key)]?.first ?: 0
+}
 
 internal fun fetcher(clock: Clock, botChecks: xyz.navinda.ceylonnews.ingest.net.BotChecks? = null) =
     if (botChecks == null) {

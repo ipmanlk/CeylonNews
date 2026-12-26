@@ -21,6 +21,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
+import xyz.navinda.ceylonnews.ingest.recipe.History
+import xyz.navinda.ceylonnews.ingest.recipe.ListingTime
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 
@@ -61,6 +63,44 @@ class SourceToolsWalkTest {
             assertTrue(text, ok)
             assertTrue(text, text.contains("after 5 page(s)"))
             assertTrue(text, text.contains("dates (main): 100.0%"))
+        }
+    }
+
+    @Test
+    fun weeklyDateWalkDropsFirstRereadAndWalksOlderWeeks() {
+        val now = Instant.parse("2026-12-26T10:00:00Z")
+        LocalServer { exchange ->
+            weeklyListing(exchange)
+        }.use { server ->
+            val base = rewrite(
+                "sunday-times-en.json",
+                "https://www.sundaytimes.lk",
+                server.origin
+            )
+            val history = base.history as History.Pages
+            val recipe = base.copy(history = history.copy(time = ListingTime.DAY))
+            val pipeline = pipeline(recipe, "local-weekly-date")
+            val output = ByteArrayOutputStream()
+            val walk = WalkCommand(
+                PipelineCatalog(sourcesDirectory()),
+                PrintStream(output, true, Charsets.UTF_8)
+            )
+            val ok = runBlocking {
+                walk.runPipeline(
+                    pipeline,
+                    pages = 3,
+                    client = localClient(),
+                    clock = Clock.fixed(now, ZoneOffset.UTC),
+                    skipGaps = true
+                )
+            }
+            val text = output.toString(Charsets.UTF_8)
+            println(text)
+            assertTrue(text, ok)
+            assertFalse(text, text.contains("FAIL"))
+            assertTrue(text, text.contains("app history (news): day 2026-12-20 gives range"))
+            assertTrue(text, text.contains("after 3 page(s)"))
+            assertTrue(text, text.contains("overlap (news): no page repeats another"))
         }
     }
 
@@ -183,6 +223,24 @@ class SourceToolsWalkTest {
                 """"excerpt":{"rendered":"Reporters in Colombo filed this account."}}"""
         }
         LocalServer.answer(exchange, 200, "application/json; charset=utf-8", body)
+        return true
+    }
+
+    private fun weeklyListing(exchange: HttpExchange): Boolean {
+        val match = Regex(
+            "^/(\\d{6})/(news|columns|plus|sports|business-times)$"
+        ).matchEntire(exchange.requestURI.path) ?: return false
+        val code = match.groupValues[1]
+        val section = match.groupValues[2]
+        val origin = originOf(exchange)
+        val items = (1..4).joinToString("\n") { index ->
+            """<div class="post"><h2 class="entry_title">""" +
+                """<a href="$origin/$code/$section/story-$code-$index.html">""" +
+                """$section Story $code $index</a></h2>""" +
+                """<p>Reporters in Colombo filed this account for $section.</p></div>"""
+        }
+        val body = """<html><body>$items</body></html>"""
+        LocalServer.answer(exchange, 200, "text/html; charset=utf-8", body)
         return true
     }
 

@@ -59,7 +59,8 @@ class DatabaseWalkPages(
             validators = validators,
             lane = Lane.SCROLL,
             listId = listId,
-            budget = RunBudget.unlimited()
+            budget = RunBudget.unlimited(),
+            pipelineId = pipeline.id
         )
     }
 
@@ -86,7 +87,8 @@ class DatabaseWalkPages(
             cursor = cursor,
             lane = Lane.SCROLL,
             listId = listId,
-            budget = RunBudget.unlimited()
+            budget = RunBudget.unlimited(),
+            pipelineId = pipeline.id
         )
     }
 

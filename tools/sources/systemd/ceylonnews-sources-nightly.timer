@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Ceylon News nightly source check every night
+
+[Timer]
+OnCalendar=*-*-* 01:00:00
+RandomizedDelaySec=4h
+AccuracySec=1min
+Persistent=true
+Unit=ceylonnews-sources-nightly.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,684 @@
+{
+    "version": 1,
+    "pipeline": "derana/ta",
+    "captured_at": "2026-12-26T06:53:40.607541124Z",
+    "clock": "2026-12-26T06:53:40.607541124Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/robots.txt",
+            "file": "derana-ta/0001.txt",
+            "sha256": "d9dcd197edc1223b9c20fe839fe9e2eb8b91c3baaf485785cda3cf4f9d1a0331",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 196,
+            "headers": {
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:53:41 GMT",
+                "last-modified": "Sat, 05 Dec 2026 17:13:05 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/rss.xml",
+            "file": "derana-ta/0002.xml",
+            "sha256": "9ac5bf8c0ea2023b5d26d83bc18fba2b6e12bd4fad3a1da05119a6070f9901e4",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 59430,
+            "headers": {
+                "age": "18",
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:23 GMT"
+            }
+        },
+        {
+            "phase": "history:breakingnews:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/breakingnews?page=1&pageSize=25",
+            "file": "derana-ta/0003.html",
+            "sha256": "824ea6187b0a657642fa21a718494f1992616e0381af66e69cd93e00b24350ec",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 401968,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:43 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:breakingnews:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/breakingnews?page=2&pageSize=25",
+            "file": "derana-ta/0004.html",
+            "sha256": "824ea6187b0a657642fa21a718494f1992616e0381af66e69cd93e00b24350ec",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 401968,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:43 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:breakingnews:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/breakingnews?page=3&pageSize=25",
+            "file": "derana-ta/0005.html",
+            "sha256": "0770578f439a9beb09d330fb8bf2f8ec6e017c109d31a9bed107334b0c28685a",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 414120,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:45 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:breakingnews:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/breakingnews?page=4&pageSize=25",
+            "file": "derana-ta/0006.html",
+            "sha256": "0770578f439a9beb09d330fb8bf2f8ec6e017c109d31a9bed107334b0c28685a",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 414120,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:45 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/sports?page=1&pageSize=25",
+            "file": "derana-ta/0007.html",
+            "sha256": "7bc74b594bd7166b5535ff996dfcae645b0ef6b72536f08184211198f76cffb7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 403347,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:47 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/sports?page=2&pageSize=25",
+            "file": "derana-ta/0008.html",
+            "sha256": "7bc74b594bd7166b5535ff996dfcae645b0ef6b72536f08184211198f76cffb7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 403347,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:47 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/sports?page=3&pageSize=25",
+            "file": "derana-ta/0009.html",
+            "sha256": "87137e38ffe20516fddd03f8d7009e411ba4eee309a0dd99d218e2a3429fb5ee",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 407071,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:49 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/sports?page=4&pageSize=25",
+            "file": "derana-ta/0010.html",
+            "sha256": "87137e38ffe20516fddd03f8d7009e411ba4eee309a0dd99d218e2a3429fb5ee",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 407071,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:49 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:cinema:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/cinema?page=1&pageSize=25",
+            "file": "derana-ta/0011.html",
+            "sha256": "80209f1274107202c685995612636e66b9fec21ea11aa4d0e8d72dcf9205f561",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 412702,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:51 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:cinema:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/cinema?page=2&pageSize=25",
+            "file": "derana-ta/0012.html",
+            "sha256": "80209f1274107202c685995612636e66b9fec21ea11aa4d0e8d72dcf9205f561",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 412702,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:51 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:cinema:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/cinema?page=3&pageSize=25",
+            "file": "derana-ta/0013.html",
+            "sha256": "3d857ee1e88987b91de08e18e649efdcc07b7d2e099968038755baacc04352a9",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 418234,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:53 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:cinema:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/cinema?page=4&pageSize=25",
+            "file": "derana-ta/0014.html",
+            "sha256": "3d857ee1e88987b91de08e18e649efdcc07b7d2e099968038755baacc04352a9",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 418234,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:53 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:north:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/north?page=1&pageSize=25",
+            "file": "derana-ta/0015.html",
+            "sha256": "5effe571b163d222aeaf046167f43006aa200ad3446f40dffcd3aedb16554fd7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 435432,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:55 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:north:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/north?page=2&pageSize=25",
+            "file": "derana-ta/0016.html",
+            "sha256": "5effe571b163d222aeaf046167f43006aa200ad3446f40dffcd3aedb16554fd7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 435432,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:55 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:north:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/north?page=3&pageSize=25",
+            "file": "derana-ta/0017.html",
+            "sha256": "28d3dd7b3513270f3b432f9b37f0871af00b120166807dbcf460eaee476fa4ca",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 437745,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:57 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:north:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/north?page=4&pageSize=25",
+            "file": "derana-ta/0018.html",
+            "sha256": "28d3dd7b3513270f3b432f9b37f0871af00b120166807dbcf460eaee476fa4ca",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 437745,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:57 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/other?page=1&pageSize=25",
+            "file": "derana-ta/0019.html",
+            "sha256": "601323eb26ec0d53865bfff012361880bab27e879818f38d8a86a24beef78ce8",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 423701,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:53:59 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/other?page=2&pageSize=25",
+            "file": "derana-ta/0020.html",
+            "sha256": "1247c9c8a3992ff5d636062e25dfff9d26829c13cb92f18e0ded22c77195a4a8",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 430666,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:00 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/other?page=3&pageSize=25",
+            "file": "derana-ta/0021.html",
+            "sha256": "9cecd50803a08c5c6596036223acfcd38ff20afb59aa2baa313f730eb051c19f",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 427238,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:01 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/other?page=4&pageSize=25",
+            "file": "derana-ta/0022.html",
+            "sha256": "bd5446866eef8b2c6a79f9fbd55429a9a8b40588411d220231b49f93cab1ab9f",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 425703,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:02 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:world:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/world?page=1&pageSize=25",
+            "file": "derana-ta/0023.html",
+            "sha256": "2d8ff0121d08b4ff4840c27261438ebc8c69ab128496223a09b0b282d7415b24",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 407365,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:03 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:world:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/world?page=2&pageSize=25",
+            "file": "derana-ta/0024.html",
+            "sha256": "f657947342f4a433181ed68ac4e60988e956785748b9ff6290494f879999dda6",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 409797,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:04 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:world:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/world?page=3&pageSize=25",
+            "file": "derana-ta/0025.html",
+            "sha256": "3c21b0f7b9c7bbb2b306e157f626d7d5fefefbad610130b886fb11ff3f4db670",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 410859,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:05 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:world:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/categories/world?page=4&pageSize=25",
+            "file": "derana-ta/0026.html",
+            "sha256": "ef506c6afe4ddbf0d0cfc2210a2721759efa179e433f066825eda301fdb4a2a1",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 413233,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:06 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/news/254039",
+            "file": "derana-ta/0027.html",
+            "sha256": "37ed7a439b97840b4a37c6a3daec23f7f294187be82fa06f7edfd51d8c959a12",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 227383,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:06 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/news/254038",
+            "file": "derana-ta/0028.html",
+            "sha256": "294d6e0c328fc8a66a328e4a115e9740f0ca8fc255212295ea679ef4d1a634f2",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 227794,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:07 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/news/254016",
+            "file": "derana-ta/0029.html",
+            "sha256": "f3a2eeaea97f9b611a1b1166b706191fab1bfd8d56f2cf4de8a3b2c2a630a904",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 239601,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:07 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/news/254037",
+            "file": "derana-ta/0030.html",
+            "sha256": "b1589d228535ff48a694e02b267f80c74312e0d55886de9224b8586d71f25250",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 247194,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:08 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://adaderanatamil.lk/news/254036",
+            "file": "derana-ta/0031.html",
+            "sha256": "5fa502b38111f1b4ac21d09314d420556f3136ab3ba8ad61ac9f5b62714ef4e7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 223823,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:54:08 GMT",
+                "link": "</_next/static/media/Inter_Italic_VariableFont_opsz%2Cwght-s.p.3i-rm1noflmft.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/Inter_VariableFont_opsz%2Cwght-s.p.11nzrr_-ml8eg.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/chunks/0uc-64luxi23z.css>; rel=preload; as=\"style\", </_next/static/chunks/2h_rrtvuc2q_1.css>; rel=preload; as=\"style\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 69,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3b4f889205e3984cd0c79be30f6db0c4b953c6229033eab3f604403c6267e14d"
+            },
+            {
+                "section": "history:breakingnews:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "912d7101e59b8f97c7e50cf97bbf89cb06f8287443c4e36fc45dc521d1697730"
+            },
+            {
+                "section": "history:breakingnews:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "50a5d9eaa2b571f6f920e89d073107724691bc12390aab6ecad28ffebb13158e"
+            },
+            {
+                "section": "history:breakingnews:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "cf81f23327d665e7862a841d11fef9c58a98a3517702adaeb1b822bcc8260f62"
+            },
+            {
+                "section": "history:breakingnews:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "2c86509476c88e1f03d433c1099142796c04016a2fa9ab93eec1822142f46308"
+            },
+            {
+                "section": "history:sports:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "75a049d27676fa41fb497cdb5d706881897489aa66d27384709d02625ebe4dac"
+            },
+            {
+                "section": "history:sports:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "f013c9cfa9469a8165de75b681ae301d7e835b86559ea1d5ba0f790253fc094b"
+            },
+            {
+                "section": "history:sports:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "eba01dd428743f8ed4cf6c7a57d6ebbb09a1865d8fda4c1639e02c4eba795295"
+            },
+            {
+                "section": "history:sports:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "660323b24e70fa8df26e26817a21e627be2f749f148b3d2540589e3772ce985c"
+            },
+            {
+                "section": "history:cinema:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "5b6523da6366e7d1abddec4e837aefa6ce7eb2a667c4bba2793085b72e22d761"
+            },
+            {
+                "section": "history:cinema:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "0bee937039c1afa9b8979b1fa3d22273278a2747d77e33484b37d572e5794267"
+            },
+            {
+                "section": "history:cinema:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "c79fa91f5bc30a413a76c2c0d1116b7c6049292e6822909c960dff850f9bb4de"
+            },
+            {
+                "section": "history:cinema:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "17b7b00ab02a77255daf883023d71fc49a5c3d38f04a8a8ca35fc17a96c691ac"
+            },
+            {
+                "section": "history:north:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "636c3caa2a05675b6394fd69d210d12fc0e92c39b8685ccc9e4867c43a19718f"
+            },
+            {
+                "section": "history:north:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "8552805fafddc052030decff8bbfb563006fd7d1e346ffe3496cf36c21c42ecc"
+            },
+            {
+                "section": "history:north:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "b61a8d9a8e906b1eed8f66d6bb086d18cbe5fe2ad72a09b923213597af866c9e"
+            },
+            {
+                "section": "history:north:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "115075da0dfe2a9ff9a69dcac45b8eea2f8a16b8f8faabf5dcaeebf2348eb538"
+            },
+            {
+                "section": "history:other:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "eb3dc54d9d89a2807e8c7bd13face09e0ffb1b4e3784470d7cc0f936e83aca3d"
+            },
+            {
+                "section": "history:other:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "885f6e5f5fb54b6882b09461e52962331674eb974767341e8d68ba80fb142b9c"
+            },
+            {
+                "section": "history:other:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "11338c9bf0263306f9b38d3c6a5f920f08ad521583ec41323b5766ccebe94f94"
+            },
+            {
+                "section": "history:other:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "77fcab3734d94bab7ae438c465efc3f7759a2946a450eebb174c1bab3462abec"
+            },
+            {
+                "section": "history:world:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "65c96420c870e9638fe531f0e85da910728c40a4572d93933ff1d7cde673c3a0"
+            },
+            {
+                "section": "history:world:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "f8bec3a4bd98f5e60e7eb133b60395adef854cb59606e8599bf0483be4c5d2d9"
+            },
+            {
+                "section": "history:world:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "93ac87f8065b64240aca1edb3dd3cb7f92ae0b77deaff49f3900e87ef8770f98"
+            },
+            {
+                "section": "history:world:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "9eb10e1f2b26c1ca5af8c6e6bf1776ba8adea57aa66fd3a92e8d7792fd719551"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://adaderanatamil.lk/news/254039",
+                "text_length": 1294,
+                "sha256": "df9218cc2599773eb08dd0ab1fef463f86ce13d212c570c83cf7b898ad8851e7"
+            },
+            {
+                "section": "article:2",
+                "url": "https://adaderanatamil.lk/news/254038",
+                "text_length": 1242,
+                "sha256": "21bba3341d1224ec10103e5ce43a729f3652b6f12135938d0377a4f30bfafc82"
+            },
+            {
+                "section": "article:3",
+                "url": "https://adaderanatamil.lk/news/254016",
+                "text_length": 2420,
+                "sha256": "99c393b19e427f089fbd44ab69e13cd8e2d2cfb6a605b5b2e3d1d0a3650bf2c9"
+            },
+            {
+                "section": "article:4",
+                "url": "https://adaderanatamil.lk/news/254037",
+                "text_length": 4525,
+                "sha256": "675384dca86e85cca0f43d5573cb59b88d35c7540209f2bb806022794f216839"
+            },
+            {
+                "section": "article:5",
+                "url": "https://adaderanatamil.lk/news/254036",
+                "text_length": 690,
+                "sha256": "84ba5c90dfbbd053cf7d4040a0d3e3219417fd6b0299777e67675f38dea24333"
+            }
+        ]
+    }
+}

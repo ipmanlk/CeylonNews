@@ -41,6 +41,9 @@ data class SimStory(
     val key: String get() = keys.first()
 }
 
+/** One fixed sitemap file: a name and the stories it held when written. */
+data class SegmentFile(val name: String, val stories: List<SimStory>)
+
 /** A publisher that may publish, delete, pin, re-date, fail, slow down, repeat pages. */
 class SimPublisher(
     val sourceId: String,
@@ -60,14 +63,23 @@ class SimPublisher(
     var endEmptyDays = false
     var endEmptySegment = false
     var brokenSegments: Set<String> = emptySet()
+    private val segmentFiles = mutableListOf<SegmentFile>()
+    private var segmentSeq = 0
+    private val reopened = mutableSetOf<String>()
     var offline = false
     var failRequest: (Int) -> FailureKind? = { null }
     var silentRequest: (Int) -> Boolean = { false }
     var slowRequest: Int? = null
     var slowFor: Duration = Duration.ZERO
-    var midRequest: Int? = null
+
+    /** One in this many answers publishes a story after its page was read. */
+    var midChance: Int = 0
     var midRequestOffset: Duration = Duration.ofMillis(200)
     var midRequestDelay: Duration = Duration.ofMillis(600)
+    var midPublished = 0
+
+    /** Called after a story is published during a request. */
+    var onMidPublish: () -> Unit = {}
     var requests = 0
 
     /** The start time of the last answer this publisher gave, never its completion time. */
@@ -148,9 +160,11 @@ class SimPublisher(
         }
         responseLog += summarise(cursor, result)
         val slow = slowRequest == number
-        if (midRequest == number) {
+        if (midChance > 0 && random.nextInt(midChance) == 0) {
             val publishedAt = startedAt.plus(midRequestOffset)
             add(publishedAt, listedAt = publishedAt, addedAt = publishedAt)
+            midPublished++
+            onMidPublish()
             delay(midRequestDelay.toMillis())
         } else if (slow) {
             delay(slowFor.toMillis())
@@ -249,35 +263,37 @@ class SimPublisher(
         return pageOf(pinsOnPageOne(list, newest), now)
     }
 
+    /**
+     * Sitemap segments are files: each keeps the stories it held when it was written,
+     * so a story deleted or published later cannot move between two files a walk is
+     * reading. Stories not in any file yet are written to a new file at the front when
+     * a walk starts from the top.
+     */
     private fun segmentPage(cursor: Cursor?, newest: Boolean): ListResult {
-        val segments = timedList().chunked(maxOf(size() * 2, 1)).mapIndexed { index, stories ->
-            "${index + 1}" to stories
-        }
+        val fresh = newest || cursor == null ||
+            (cursor is Cursor.Segments && cursor.segment == null)
+        if (fresh) freezeSegments()
+        val segments = segmentFiles
         val start = when {
-            newest -> segments.firstOrNull()
-
             cursor is Cursor.Segments -> cursor.segment?.let { name ->
-                segments.firstOrNull {
-                    it.first ==
-                        name
-                }
+                segments.firstOrNull { it.name == name }
             }
                 ?: segments.firstOrNull()
 
             else -> segments.firstOrNull()
         } ?: return empty()
-        if (start.first in brokenSegments) {
+        if (start.name in brokenSegments) {
             return ListResult.Failed(FailureKind.NO_ITEMS, detail = "broken segment")
         }
         val consumed = (cursor as? Cursor.Segments)?.consumed ?: 0
-        val slice = start.second.drop(consumed).take(size())
-        val index = segments.indexOfFirst { it.first == start.first }
+        val slice = start.stories.drop(consumed).take(size())
+        val index = segments.indexOfFirst { it.name == start.name }
         val following = when {
-            consumed + slice.size < start.second.size ->
-                Cursor.Segments(start.first, consumed + slice.size)
+            consumed + slice.size < start.stories.size ->
+                Cursor.Segments(start.name, consumed + slice.size)
 
             index + 1 < segments.size ->
-                Cursor.Segments(segments[index + 1].first, 0)
+                Cursor.Segments(segments[index + 1].name, 0)
 
             else -> null
         }
@@ -287,6 +303,28 @@ class SimPublisher(
         }
         val end = if (following == null) "segments ended" else null
         return pageOf(slice, now, following, end)
+    }
+
+    /** Writes one file for every story no file holds yet, newest story first. */
+    private fun freezeSegments() {
+        val held = segmentFiles.flatMap { it.stories }.map { it.key }.toSet()
+        val pending = stories.filter { it.key !in held || it.key in reopened }
+        reopened.clear()
+        if (pending.isEmpty()) return
+        val ordered = pending.sortedWith(
+            compareByDescending<SimStory> {
+                it.at
+            }.thenByDescending { it.id }
+        )
+        val files = ordered.chunked(maxOf(size() * 2, 1)).map { chunk ->
+            SegmentFile("s${++segmentSeq}", chunk)
+        }
+        segmentFiles.addAll(0, files)
+    }
+
+    /** Marks a story for the next sitemap file after its date moved. */
+    fun reopen(story: SimStory) {
+        reopened += story.key
     }
 
     private fun timedPage(
@@ -340,19 +378,13 @@ class SimPublisher(
 
             is ListResult.Failed -> "req ${cursorDisplay(cursor)} -> failed ${result.kind}"
 
+            is ListResult.Missing ->
+                "req ${cursorDisplay(cursor)} -> missing issue ${result.status}"
+
             is ListResult.NotModified -> "req ${cursorDisplay(cursor)} -> not modified"
         }
 
-    private fun item(story: SimStory): Item =
-        Item(
-            keys = story.keys.map { ArticleKey(it) },
-            url = story.key,
-            titleRaw = if (story.unfilled) "" else "Story ${story.id}",
-            title = if (story.unfilled) "" else "Story ${story.id}",
-            filled = !story.unfilled,
-            time = ParsedTime(story.at, story.precision, TimeSource.LIST, 100),
-            rejected = if (story.rejected) "rejected" else null
-        )
+    private fun item(story: SimStory): Item = simItem(story)
 
     private fun pageFirst(): Int = (pager as? HistoryPager.Pages)?.first ?: 1
 
@@ -361,12 +393,113 @@ class SimPublisher(
     private fun offsetStep(): Int = (pager as? HistoryPager.Offsets)?.step ?: size()
 }
 
-/** One stored story. Its sort position is set when the story is first stored. */
+private fun simItem(story: SimStory): Item =
+    Item(
+        keys = story.keys.map { ArticleKey(it) },
+        url = story.key,
+        titleRaw = if (story.unfilled) "" else "Story ${story.id}",
+        title = if (story.unfilled) "" else "Story ${story.id}",
+        filled = !story.unfilled,
+        time = ParsedTime(story.at, story.precision, TimeSource.LIST, 100),
+        rejected = if (story.rejected) "rejected" else null
+    )
+
+/**
+ * A source's home or latest feed. It returns the newest stories of the [covers] lists,
+ * or of every list when it covers none. A list it covers records the page as its newest
+ * page; a list it does not cover is left to go stale. Every answer is one page, and the
+ * items are stored whether or not a list can claim them.
+ */
+class SimLatest(
+    val sourceId: String,
+    val publishers: List<SimPublisher>,
+    var covers: Set<String>,
+    var pageSize: Int,
+    val random: Random
+) {
+    var offline = false
+    var failRequest: (Int) -> FailureKind? = { null }
+    var silentRequest: (Int) -> Boolean = { false }
+    var midChance: Int = 0
+    var midRequestOffset: Duration = Duration.ofMillis(200)
+    var midRequestDelay: Duration = Duration.ofMillis(600)
+    var midPublished = 0
+    var onMidPublish: () -> Unit = {}
+    var requests = 0
+    var lastAnsweredAt: Instant = Instant.MIN
+    val requestLog = mutableListOf<String>()
+    val responseLog = mutableListOf<String>()
+
+    /** The newest stories of the lists this feed answers for. */
+    fun scoped(): List<SimStory> =
+        publishers
+            .filter { covers.isEmpty() || it.listId in covers }
+            .flatMap { it.stories }
+            .distinctBy { it.key }
+            .sortedWith(compareByDescending<SimStory> { it.listedAt }.thenByDescending { it.id })
+
+    fun carries(listId: String): Boolean = covers.isNotEmpty() && listId in covers
+
+    suspend fun newest(at: Instant): ListResult {
+        requests++
+        val number = requests
+        val startedAt = at
+        lastAnsweredAt = startedAt
+        val failure = failRequest(number)
+        if (offline) return ListResult.Failed(FailureKind.OFFLINE, detail = "offline")
+        if (failure != null) return ListResult.Failed(failure, detail = "planned")
+        val result = if (silentRequest(number)) {
+            ListResult.Failed(FailureKind.NO_ITEMS, detail = "no items")
+        } else {
+            val page = scoped().take(maxOf(pageSize, 1))
+            ListResult.Page(
+                items = page.map(::simItem),
+                next = null,
+                end = null,
+                validators = null,
+                answerNow = startedAt
+            )
+        }
+        responseLog += "latest " + when (result) {
+            is ListResult.Page ->
+                "${result.items.size} items " +
+                    result.items.map { item -> "${item.url}@${item.time?.at}" }.joinToString(",")
+
+            is ListResult.Failed -> "failed ${result.kind}"
+
+            is ListResult.Missing -> "missing issue"
+
+            is ListResult.NotModified -> "not modified"
+        }
+        requestLog += "latest"
+        if (midChance > 0 && random.nextInt(midChance) == 0) {
+            val publishedAt = startedAt.plus(midRequestOffset)
+            val target = publishers.randomOrNull(random) ?: return result
+            target.now = publishedAt
+            target.add(publishedAt, listedAt = publishedAt, addedAt = publishedAt)
+            target.midPublished++
+            midPublished++
+            onMidPublish()
+            delay(midRequestDelay.toMillis())
+        }
+        return result
+    }
+}
+
+private fun <T> List<T>.randomOrNull(random: Random): T? =
+    if (isEmpty()) null else this[random.nextInt(size)]
+
+/**
+ * One stored story. Its sort position is set when the story is first stored, and
+ * [currentAt] is the newest date a list has listed it with since, because a re-dated
+ * story keeps its place until the next session but cleanup must judge it by its date.
+ */
 data class SimRow(
     val rowId: Long,
     val pipelineId: String,
     val key: String,
     val sortAt: Instant,
+    var currentAt: Instant = sortAt,
     var firstReadAt: Instant? = null
 )
 
@@ -406,6 +539,9 @@ class SimStore :
     /** The newest trim edge, so a test can tell a trimmed row from a lost one. */
     var lastCut: Instant = Instant.MIN
 
+    /** When cleanup last ran, so a test can tell an end made after it from an old one. */
+    var lastTrimAt: Instant = Instant.MIN
+
     fun registerList(pipelineId: String, listId: String, slack: Duration, coverage: ListCoverage) {
         slacks[pipelineId to listId] = slack
         coverages[pipelineId to listId] = coverage
@@ -444,6 +580,11 @@ class SimStore :
         if (changed) SaveAnswer.Changed(stored) else SaveAnswer.Saved
     }
 
+    /** Stores stories a latest feed returned without letting them claim any coverage. */
+    suspend fun storeItems(pipelineId: String, items: List<Item>): Unit = lock.withLock {
+        for (item in items) storeItem(pipelineId, item)
+    }
+
     private fun storeItem(pipelineId: String, item: Item) {
         val keys = (item.keys.map { it.value } + item.url).distinct()
         if (keys.isEmpty()) return
@@ -452,6 +593,7 @@ class SimStore :
         keys.forEach { seenKeys += pipelineId to it }
         val existing = keys.mapNotNull { aliases[pipelineId to it] }.firstOrNull()
         val row = if (existing != null) {
+            if (at > existing.currentAt) existing.currentAt = at
             existing
         } else {
             val key = item.keys.firstOrNull()?.value ?: item.url
@@ -488,12 +630,14 @@ class SimStore :
 
     /**
      * Cleanup for the named pipelines: stories and every list's coverage change in one
-     * lock, so no story can be trimmed without shrinking the claim above it.
+     * lock, so no story can be trimmed without shrinking the claim above it. A story's
+     * date decides, not its first sort position, because coverage promises by date.
      */
-    fun trim(pipelines: Set<String>, cut: Instant) {
+    fun trim(pipelines: Set<String>, cut: Instant, at: Instant = Instant.MIN) {
         if (cut > lastCut) lastCut = cut
+        if (at > lastTrimAt) lastTrimAt = at
         rows.entries.removeAll { (_, row) ->
-            row.pipelineId in pipelines && !row.sortAt.isAfter(cut)
+            row.pipelineId in pipelines && !row.currentAt.isAfter(cut)
         }
         for (pipelineId in pipelines) {
             for ((pair, coverage) in coverages.toList()) {
@@ -502,10 +646,11 @@ class SimStore :
                 coverages[pair] = coverage.trimmed(cut, slack)
             }
         }
+        val live = rows.values.map { it.rowId }.toSet()
         aliases.entries.removeAll { (_, row) ->
-            row.pipelineId in pipelines &&
-                row.rowId !in rows.values.map { it.rowId }
+            row.pipelineId in pipelines && row.rowId !in live
         }
+        seenKeys.removeAll { (pipelineId, key) -> aliases[pipelineId to key] == null }
     }
 }
 
@@ -516,9 +661,26 @@ class SimPages(
 ) : WalkPages {
     var up: (String) -> Boolean = { true }
 
+    /** How long one answer takes on the simulator's clock. Joins are judged by clock time. */
+    var requestTime: Duration = Duration.ZERO
+
+    /** Stories published after a page was read, since the driver last checked. */
+    var midSinceCheck = 0
+
+    private val latests = mutableMapOf<String, SimLatest>()
+
     fun put(sourceId: String, listId: String, publisher: SimPublisher) {
         publishers[sourceId to listId] = publisher
+        publisher.onMidPublish = { midSinceCheck++ }
     }
+
+    fun putLatest(latest: SimLatest) {
+        latests[latest.sourceId] = latest
+        latest.onMidPublish = { midSinceCheck++ }
+    }
+
+    fun latestOf(sourceId: String): SimLatest =
+        requireNotNull(latests[sourceId]) { "no latest for $sourceId" }
 
     fun publisher(sourceId: String, listId: String): SimPublisher =
         requireNotNull(publishers[sourceId to listId]) { "no publisher for $sourceId/$listId" }
@@ -529,7 +691,18 @@ class SimPages(
     fun listed(sourceId: String): List<SimStory> =
         publishersOf(sourceId).flatMap { it.stories }.distinctBy { it.id }
 
-    fun requests(): Int = publishers.values.sumOf { it.requests }
+    fun requests(): Int =
+        publishers.values.sumOf { it.requests } + latests.values.sumOf { it.requests }
+
+    fun midPublishes(): Int =
+        publishers.values.sumOf { it.midPublished } + latests.values.sumOf { it.midPublished }
+
+    suspend fun latest(sourceId: String): ListResult {
+        if (!up(sourceId)) return ListResult.Failed(FailureKind.OFFLINE, detail = "offline")
+        val result = latestOf(sourceId).newest(clock.now())
+        advanceRequest()
+        return result
+    }
 
     override suspend fun newest(
         source: WalkSource,
@@ -537,7 +710,9 @@ class SimPages(
         fresh: Boolean
     ): ListResult {
         if (!up(source.id)) return ListResult.Failed(FailureKind.OFFLINE, detail = "offline")
-        return publisher(source.id, listId).newest(clock.now())
+        val result = publisher(source.id, listId).newest(clock.now())
+        advanceRequest()
+        return result
     }
 
     override suspend fun history(
@@ -546,7 +721,13 @@ class SimPages(
         cursor: Cursor?
     ): ListResult {
         if (!up(source.id)) return ListResult.Failed(FailureKind.OFFLINE, detail = "offline")
-        return publisher(source.id, listId).history(cursor, clock.now())
+        val result = publisher(source.id, listId).history(cursor, clock.now())
+        advanceRequest()
+        return result
+    }
+
+    private fun advanceRequest() {
+        if (!requestTime.isZero) (clock as? SimClock)?.advance(requestTime)
     }
 }
 
@@ -568,7 +749,8 @@ data class SimSource(
     val name: String,
     val host: String,
     var lastOkAt: Instant?,
-    val lists: MutableList<SimList>
+    val lists: MutableList<SimList>,
+    val latest: SimLatest
 )
 
 /** One list and the publisher behind it. */

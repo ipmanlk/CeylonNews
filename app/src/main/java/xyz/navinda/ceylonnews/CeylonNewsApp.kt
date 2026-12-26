@@ -22,6 +22,8 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
 import xyz.navinda.ceylonnews.platform.AppForegroundTracker
 import xyz.navinda.ceylonnews.platform.CoilImageCache
+import xyz.navinda.ceylonnews.platform.work.CatalogUpdateCutover
+import xyz.navinda.ceylonnews.platform.work.CatalogUpdateScheduler
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 
 /**
@@ -50,10 +52,16 @@ class CeylonNewsApp :
                 settings.refreshIntervalMinutes,
                 settings.allowMobileData
             )
-            if (SourceCatalogEndpoint.enabled) {
-                RefreshWorkScheduler.scheduleSourceBundleUpdates(this@CeylonNewsApp)
-            } else {
+            if (CatalogUpdateCutover.ENABLED) {
                 RefreshWorkScheduler.cancelSourceBundleUpdates(this@CeylonNewsApp)
+                CatalogUpdateScheduler.schedulePeriodic(this@CeylonNewsApp)
+            } else {
+                CatalogUpdateScheduler.cancelAll(this@CeylonNewsApp)
+                if (SourceCatalogEndpoint.enabled) {
+                    RefreshWorkScheduler.scheduleSourceBundleUpdates(this@CeylonNewsApp)
+                } else {
+                    RefreshWorkScheduler.cancelSourceBundleUpdates(this@CeylonNewsApp)
+                }
             }
         }
     }

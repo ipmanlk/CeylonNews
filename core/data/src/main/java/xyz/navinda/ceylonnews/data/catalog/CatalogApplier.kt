@@ -4,6 +4,7 @@ import androidx.room3.withWriteTransaction
 import kotlinx.coroutines.CancellationException
 import xyz.navinda.ceylonnews.data.log.CnLogger
 import xyz.navinda.ceylonnews.data.store.CatalogStateEntity
+import xyz.navinda.ceylonnews.data.store.FillAttemptEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.store.RecipeStateEntity
@@ -33,6 +34,7 @@ internal class CatalogApplier(
             if (old != null) {
                 movePublisherKeys(rename.from, rename.to)
                 moveRejections(rename.from, rename.to)
+                moveAttempts(rename.from, rename.to)
                 database.catalogDao().moveArticles(
                     from = rename.from,
                     to = rename.to,
@@ -53,6 +55,7 @@ internal class CatalogApplier(
             database.recipeStateDao().delete(id)
             database.catalogDao().deleteCoverage(id)
             database.catalogDao().deleteRejected(id)
+            database.fillAttemptDao().deletePipeline(id)
         }
         for (planned in plan.pipelines) {
             val existing = carriedHealth[planned.id] ?: database.pipelineDao().byId(planned.id)
@@ -130,6 +133,45 @@ internal class CatalogApplier(
         }
         database.rejectedDao().saveAll(moved)
         database.catalogDao().moveRejectedPipeline(from, to)
+    }
+
+    /**
+     * A renamed pipeline carries its page-fill attempts, with publisher keys taking the
+     * new pipeline prefix as stored keys do. An attempt already held under the new
+     * pipeline keeps the larger count and the later time.
+     */
+    private suspend fun moveAttempts(from: String, to: String) {
+        if (from == to) return
+        val attempts = database.fillAttemptDao()
+        val rows = attempts.rowsForPipeline(from)
+        if (rows.isEmpty()) return
+        val existing = attempts.rowsForPipeline(to).associateBy { it.key }
+        attempts.deletePipeline(from)
+        val fromPrefix = StoredKeys.publisherPrefix(from)
+        val toPrefix = StoredKeys.publisherPrefix(to)
+        val merged = linkedMapOf<String, FillAttemptEntity>()
+        existing.values.forEach { merged[it.key] = it }
+        rows.forEach { row ->
+            val key = if (row.key.startsWith(fromPrefix)) {
+                toPrefix + row.key.removePrefix(fromPrefix)
+            } else {
+                row.key
+            }
+            val prior = merged[key]
+            merged[key] = FillAttemptEntity(
+                pipelineId = to,
+                key = key,
+                attempts = maxOf(prior?.attempts ?: 0, row.attempts),
+                lastAttemptAt = laterOf(prior?.lastAttemptAt, row.lastAttemptAt)
+            )
+        }
+        attempts.saveAll(merged.values.toList())
+    }
+
+    private fun laterOf(first: Long?, second: Long?): Long? = when {
+        first == null -> second
+        second == null -> first
+        else -> maxOf(first, second)
     }
 
     /** Records the bundle version whose files are on disk, before any activation. */

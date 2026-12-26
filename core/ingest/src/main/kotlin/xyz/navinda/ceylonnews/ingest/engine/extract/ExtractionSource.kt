@@ -32,6 +32,16 @@ class ExtractionSource private constructor(
     internal val xmlDocument: Document?
         get() = parsedXml
 
+    /** The same place, carrying the story address once a card's link has been read. */
+    fun withUrl(storyUrl: String): ExtractionSource = ExtractionSource(
+        url = storyUrl,
+        textValue = textValue,
+        document = document,
+        card = card,
+        json = json,
+        xmlValue = xmlValue
+    )
+
     /** The card to start an XML read from, when the card itself belongs to an XML tree. */
     internal val xmlCard: Element?
         get() = if (xmlValue != null) card else null

@@ -18,6 +18,9 @@
       },
       {
         "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      },
+      {
+        "cut_end": "\\s*-\\s*BBC News.*$"
       }
     ],
     "excerpt": [
@@ -109,8 +112,22 @@
         ".jp-relatedposts",
         ".addtoany_share_save_container",
         "ins.adsbygoogle",
-        "section[data-testid=byline]",
-        "[data-e2e=podcast-promo]"
+        "figure p",
+        "section[data-testid=\"byline\"]",
+        "[data-e2e$=\"-heading\"]",
+        "[data-e2e=\"podcast-promo\"]",
+        "[data-e2e=\"advertisement\"]",
+        "[data-e2e=\"article-lite-site-link\"]",
+        "[data-testid=\"portrait-video-carousel\"]",
+        "[data-testid=\"most-read\"]",
+        "[data-testid=\"top-stories\"]",
+        "[data-testid=\"features\"]",
+        "[data-testid=\"topic-discovery\"]",
+        "[data-testid=\"promo-link\"]",
+        "[data-testid=\"promo-button\"]",
+        "[data-testid=\"frosted-promo-0\"]",
+        "[data-testid=\"read-time\"]",
+        "p:has(> time), div:has(> time)"
       ],
       "remove_words": [
         "advert",
@@ -238,7 +255,7 @@
         "json": "description"
       },
       "time": {
-        "json": "firstPublished"
+        "json": "lastPublished"
       },
       "image": {
         "json": "imageUrl",
@@ -264,7 +281,7 @@
       "by": "page",
       "first": 1
     },
-    "time": "exact",
+    "time": "modified",
     "order_slack_minutes": 1440,
     "joins_home": true,
     "max_age_days": 365,

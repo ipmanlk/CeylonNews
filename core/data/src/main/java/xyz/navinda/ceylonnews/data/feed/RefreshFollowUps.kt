@@ -107,7 +107,8 @@ internal class RefreshFollowUps(
                         cursor = cursor,
                         lane = Lane.BACKGROUND,
                         listId = list.id,
-                        budget = budget
+                        budget = budget,
+                        pipelineId = pipeline.id
                     ).also { answer ->
                         if (answer is ListResult.Page) fetchedPages++
                     }
@@ -173,7 +174,8 @@ internal class RefreshFollowUps(
                 cursor = cursor,
                 lane = Lane.BACKGROUND,
                 listId = gap.listId,
-                budget = budget
+                budget = budget,
+                pipelineId = pipeline.id
             ).also { answer ->
                 if (answer is ListResult.Page) fetchedPages++
             }
@@ -200,26 +202,39 @@ internal class RefreshFollowUps(
         step: HistoryStep,
         startedAt: Instant,
         recheckPages: Int?
-    ): ListSaveOutcome? = withContext(NonCancellable) {
-        gate.step(pipeline.id) {
-            catalog.saveIfCurrent(pipeline.id, pipeline.generation) {
-                val pageNow = startedAt
-                saver.save(
-                    ListSavePlan(
-                        info = pipeline.storyInfo(),
-                        pages = listOf(PageItems(step.items, pageNow)),
-                        origin = StoryOrigin.HISTORY,
-                        now = pageNow,
-                        recipe = recipe,
-                        coverage = listOf(CoverageWrite.Replace(listId, step.coverage)),
-                        from = mapOf(listId to from),
-                        announceBefore = null,
-                        announceCutoff = null,
-                        recheckPages = recheckPages
-                    )
-                )
+    ): ListSaveOutcome? {
+        val pageNow = startedAt
+        val plan = ListSavePlan(
+            info = pipeline.storyInfo(),
+            pages = listOf(PageItems(step.items, pageNow)),
+            origin = StoryOrigin.HISTORY,
+            now = pageNow,
+            recipe = recipe,
+            coverage = listOf(CoverageWrite.Replace(listId, step.coverage)),
+            from = mapOf(listId to from),
+            announceBefore = null,
+            announceCutoff = null,
+            recheckPages = recheckPages
+        )
+        val prepared = saver.prepare(plan)
+        val saved = try {
+            withContext(NonCancellable) {
+                gate.step(pipeline.id) {
+                    catalog.saveIfCurrent(pipeline.id, pipeline.generation) {
+                        saver.save(plan, prepared)
+                    }
+                }
             }
+        } catch (error: Throwable) {
+            prepared.discardAll()
+            throw error
         }
+        if (saved == null) {
+            prepared.discardAll()
+            return null
+        }
+        prepared.commitCleanup()
+        return saved
     }
 
     /** The coverage writes a newest answer proves, in the same form a walker would write. */
@@ -234,21 +249,30 @@ internal class RefreshFollowUps(
             if (listIds.isEmpty()) continue
             when (val result = answer.result) {
                 is ListResult.Page -> {
-                    val page = coveragePage(result.items)
-                    listIds.forEach { listId ->
-                        writes += CoverageWrite.Latest(
-                            listId = listId,
-                            startedAt = startedAt,
-                            page = page,
-                            end = result.end,
-                            slack = slack
-                        )
+                    val period = result.period
+                    if (period != null && result.items.isNotEmpty()) {
+                        listIds.forEach { listId ->
+                            writes += CoverageWrite.Period(listId, period, startedAt)
+                        }
+                    } else if (period == null) {
+                        val page = coveragePage(result.items)
+                        listIds.forEach { listId ->
+                            writes += CoverageWrite.Latest(
+                                listId = listId,
+                                startedAt = startedAt,
+                                page = page,
+                                end = result.end,
+                                slack = slack
+                            )
+                        }
                     }
                 }
 
                 ListResult.NotModified -> listIds.forEach { listId ->
                     writes += CoverageWrite.NotModified(listId, startedAt)
                 }
+
+                is ListResult.Missing -> Unit
 
                 is ListResult.Failed -> Unit
             }

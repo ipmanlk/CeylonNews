@@ -6,6 +6,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
+import xyz.navinda.ceylonnews.ingest.engine.FillLookup
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.ListDateFactory
 import xyz.navinda.ceylonnews.ingest.engine.ListPageRequest
@@ -23,9 +24,10 @@ import xyz.navinda.ceylonnews.ingest.timeline.Cursor
  */
 internal class ListPageReader(
     private val network: ListFetcher,
-    private val dates: ListDateFactory
+    private val dates: ListDateFactory,
+    lookup: FillLookup = FillLookup.NONE
 ) {
-    private val filler = ListFill(network, dates)
+    private val filler = ListFill(network, dates, lookup)
 
     /** The answer of one request, before it is read. */
     suspend fun fetch(request: ListPageRequest): FetchOutcome =

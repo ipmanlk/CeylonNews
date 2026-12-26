@@ -41,14 +41,15 @@ internal object StoryReading {
     /** A story from values only, as JSON and HTML lists read it. */
     fun story(rules: Parse, source: ExtractionSource, dates: ListDates): RawStory? {
         val url = value(rules.url, source) ?: return null
+        val storySource = source.withUrl(url)
         return RawStory(
             url = url,
-            ref = value(rules.ref, source),
-            title = value(rules.title, source),
-            excerpt = value(rules.excerpt, source),
-            image = value(rules.image, source),
-            body = body(rules.body, source),
-            time = time(rules.time, source, dates)
+            ref = value(rules.ref, storySource),
+            title = value(rules.title, storySource),
+            excerpt = value(rules.excerpt, storySource),
+            image = value(rules.image, storySource),
+            body = body(rules.body, storySource),
+            time = time(rules.time, storySource, dates)
         )
     }
 

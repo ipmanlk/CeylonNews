@@ -61,9 +61,10 @@ class HistoryWalkTest {
         covered: ListCoverage,
         history: HistoryRules,
         startedAt: Instant = now,
-        storedAhead: Int = 0
+        storedAhead: Int = 0,
+        requestLimit: Int = HISTORY_REQUEST_LIMIT
     ): HistoryStep = runBlocking {
-        recordHistory(covered, history, startedAt, storedAhead) { cursor ->
+        recordHistory(covered, history, startedAt, storedAhead, requestLimit) { cursor ->
             publisher.fetch(cursor)
         }
     }
@@ -558,6 +559,33 @@ class HistoryWalkTest {
     }
 
     @Test
+    fun `a ties page reread to check its place keeps its stories`() {
+        val boundary = hoursAgo(2)
+        val older = hoursAgo(3)
+        val pager = HistoryPager.Time(hasTies = true)
+        val publisher = FakePublisher(pager, pageSize = 3)
+        repeat(3) { index -> publisher.add(story("t$index", boundary)) }
+        publisher.add(story("older", older))
+        val first = runBlocking {
+            recordHistory(coverage(boundary), rules(pager, pageSize = 3), now, 0, 1) { cursor ->
+                publisher.fetch(cursor)
+            }
+        }
+        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), first.status)
+        assertEquals(2, (top(first).cursor as Cursor.Time).tiesPage)
+
+        val second = step(
+            publisher,
+            first.coverage,
+            rules(pager, pageSize = 3),
+            startedAt = now.plus(Duration.ofSeconds(20))
+        )
+        assertEquals(older, top(second).oldestAt)
+        assertTrue(keys(second).containsAll(listOf("t0", "t1", "t2")))
+        assertEquals(3, publisher.requests)
+    }
+
+    @Test
     fun `a full second without ties records a possible miss`() {
         val boundary = hoursAgo(2)
         val older = hoursAgo(3)
@@ -642,69 +670,83 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `four empty weeks end a date list`() {
+    fun `four missing days are skipped and a fifth sets the list aside`() {
+        val boundary = Instant.parse("2026-12-22T00:00:00Z")
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        publisher.missing = { cursor -> cursor is Cursor.Date }
+        val result = step(publisher, coverage(boundary), rules(pager))
+        assertEquals(
+            StepStatus.SetAside(StepProblem.EMPTY_PAGE, FailureKind.NO_ITEMS, "date_missing"),
+            result.status
+        )
+        assertEquals(5, publisher.requests)
+        assertEquals(
+            listOf(
+                "2026-12-21",
+                "2026-12-20",
+                "2026-12-19",
+                "2026-12-18",
+                "2026-12-17"
+            ).map(LocalDate::parse),
+            publisher.cursors.map { (it as Cursor.Date).day }
+        )
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-17"), 4), top(result).cursor)
+        assertEquals(boundary, top(result).oldestAt)
+        assertFalse(top(result).ended)
+    }
+
+    @Test
+    fun `four missing weeks are skipped and a fifth sets the list aside`() {
         val boundary = Instant.parse("2026-12-22T00:00:00Z")
         val pager = HistoryPager.Dates(days = 7)
         val publisher = FakePublisher(pager)
+        publisher.missing = { cursor -> cursor is Cursor.Date }
         val result = step(publisher, coverage(boundary), rules(pager))
-        assertEquals(StepStatus.Ended(EndReason.DATE_ENDED), result.status)
+        assertEquals(
+            StepStatus.SetAside(StepProblem.EMPTY_PAGE, FailureKind.NO_ITEMS, "date_missing"),
+            result.status
+        )
+        assertEquals(5, publisher.requests)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-11-24"), 4), top(result).cursor)
         assertEquals(boundary, top(result).oldestAt)
-        assertEquals(4, publisher.requests)
     }
 
     @Test
-    fun `fourteen empty days end a date list across steps`() {
+    fun `four missing days then a page continue the walk`() {
         val boundary = Instant.parse("2026-12-22T00:00:00Z")
         val pager = HistoryPager.Dates()
         val publisher = FakePublisher(pager)
-        val first = step(publisher, coverage(boundary), rules(pager))
-        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), first.status)
-        assertEquals(10, publisher.requests)
-        val saved = top(first).cursor as Cursor.Date
-        assertEquals(LocalDate.parse("2026-12-11"), saved.day)
-        assertEquals(10, saved.emptyRun)
-
-        val second = step(
-            publisher,
-            first.coverage,
-            rules(pager),
-            startedAt = now.plus(Duration.ofMinutes(1))
-        )
-        assertEquals(StepStatus.Ended(EndReason.DATE_ENDED), second.status)
-        assertEquals(14, publisher.requests)
+        publisher.missing = { cursor ->
+            (cursor as? Cursor.Date)?.day in
+                listOf("2026-12-21", "2026-12-20", "2026-12-19", "2026-12-18")
+                    .map(LocalDate::parse)
+        }
+        publisher.add(story("d1", Instant.parse("2026-12-17T10:00:00Z")))
+        val result = step(publisher, coverage(boundary), rules(pager))
+        assertEquals(StepStatus.More, result.status)
+        assertEquals(5, publisher.requests)
+        assertEquals(setOf("d1"), keys(result))
+        assertEquals(Instant.parse("2026-12-17T00:00:00Z"), top(result).oldestAt)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-16"), 0), top(result).cursor)
     }
 
     @Test
-    fun `a date walk does not end above a lower range`() {
+    fun `a restart in the middle of a missing run keeps its place`() {
+        val boundary = Instant.parse("2026-12-22T00:00:00Z")
         val pager = HistoryPager.Dates()
         val publisher = FakePublisher(pager)
-        val lower = CoverageRange(
-            listId,
-            Instant.parse("2026-12-01T12:00:00Z"),
-            Instant.parse("2026-11-01T00:00:00Z")
-        )
-        val covered = coverage(Instant.parse("2026-12-24T00:00:00Z"), lower = lower)
-        val result = step(publisher, covered, rules(pager))
-        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), result.status)
-        assertEquals(10, publisher.requests)
-        assertEquals(2, result.coverage.ranges.size)
-        assertFalse(top(result).ended)
-        assertEquals(LocalDate.parse("2026-12-13"), (top(result).cursor as Cursor.Date).day)
-    }
-
-    @Test
-    fun `a date walk that crosses a gap joins the lower range`() {
-        val pager = HistoryPager.Dates()
-        val publisher = FakePublisher(pager)
-        publisher.add(story("d1", Instant.parse("2026-12-10T10:00:00Z")))
-        val lower = CoverageRange(
-            listId,
-            Instant.parse("2026-12-10T12:00:00Z"),
-            Instant.parse("2026-12-01T00:00:00Z")
-        )
-        val covered = coverage(Instant.parse("2026-12-24T00:00:00Z"), lower = lower)
-        val first = step(publisher, covered, rules(pager))
+        publisher.missing = { cursor ->
+            (cursor as? Cursor.Date)?.day in
+                listOf("2026-12-21", "2026-12-20", "2026-12-19", "2026-12-18")
+                    .map(LocalDate::parse)
+        }
+        publisher.add(story("d1", Instant.parse("2026-12-17T10:00:00Z")))
+        val first = step(publisher, coverage(boundary), rules(pager), requestLimit = 3)
         assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), first.status)
+        assertEquals(3, publisher.requests)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-18"), 3), top(first).cursor)
+
         val second = step(
             publisher,
             first.coverage,
@@ -712,10 +754,113 @@ class HistoryWalkTest {
             startedAt = now.plus(Duration.ofMinutes(1))
         )
         assertEquals(StepStatus.More, second.status)
-        assertEquals(1, second.coverage.ranges.size)
-        assertEquals(Instant.parse("2026-12-01T00:00:00Z"), top(second).oldestAt)
-        assertFalse(top(second).ended)
-        assertNull(top(second).cursor)
+        assertEquals(2, publisher.requests - 3)
+        assertEquals(setOf("d1"), keys(second))
+        assertEquals(Instant.parse("2026-12-17T00:00:00Z"), top(second).oldestAt)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-16"), 0), top(second).cursor)
+    }
+
+    @Test
+    fun `a refused date answer still sets the list aside`() {
+        val boundary = Instant.parse("2026-12-22T00:00:00Z")
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        publisher.refused = { true }
+        val result = step(publisher, coverage(boundary), rules(pager))
+        assertEquals(
+            StepStatus.SetAside(StepProblem.FAILED, FailureKind.HTTP, "refused"),
+            result.status
+        )
+        assertEquals(1, publisher.requests)
+        assertEquals(boundary, top(result).oldestAt)
+    }
+
+    @Test
+    fun `a 403 or a 500 date answer sets the list aside`() {
+        for (status in listOf(403, 500)) {
+            val boundary = Instant.parse("2026-12-22T00:00:00Z")
+            val pager = HistoryPager.Dates()
+            val publisher = FakePublisher(pager)
+            publisher.respond = {
+                ListResult.Failed(
+                    FailureKind.HTTP,
+                    detail = "status_$status",
+                    status = status
+                )
+            }
+            val result = step(publisher, coverage(boundary), rules(pager))
+            assertEquals(
+                StepStatus.SetAside(StepProblem.FAILED, FailureKind.HTTP, "status_$status"),
+                result.status
+            )
+            assertEquals(1, publisher.requests)
+            assertEquals(boundary, top(result).oldestAt)
+        }
+    }
+
+    @Test
+    fun `a run of missing days does not end a list above a lower range`() {
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        publisher.missing = { cursor -> cursor is Cursor.Date }
+        val lower = CoverageRange(
+            listId,
+            Instant.parse("2026-12-01T12:00:00Z"),
+            Instant.parse("2026-11-01T00:00:00Z")
+        )
+        val covered = coverage(Instant.parse("2026-12-24T00:00:00Z"), lower = lower)
+        val result = step(publisher, covered, rules(pager))
+        assertEquals(
+            StepStatus.SetAside(StepProblem.EMPTY_PAGE, FailureKind.NO_ITEMS, "date_missing"),
+            result.status
+        )
+        assertEquals(5, publisher.requests)
+        assertEquals(2, result.coverage.ranges.size)
+        assertFalse(top(result).ended)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-19"), 4), top(result).cursor)
+    }
+
+    @Test
+    fun `a date walk that crosses a gap joins the lower range`() {
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        publisher.add(story("a", Instant.parse("2026-12-17T10:00:00Z")))
+        publisher.add(story("b", Instant.parse("2026-12-12T10:00:00Z")))
+        publisher.add(story("c", Instant.parse("2026-12-10T12:30:00Z")))
+        val lower = CoverageRange(
+            listId,
+            Instant.parse("2026-12-10T12:00:00Z"),
+            Instant.parse("2026-12-01T00:00:00Z")
+        )
+        val covered = coverage(Instant.parse("2026-12-22T00:00:00Z"), lower = lower)
+
+        val first = step(publisher, covered, rules(pager))
+        assertEquals(StepStatus.More, first.status)
+        assertEquals(Instant.parse("2026-12-17T00:00:00Z"), top(first).oldestAt)
+        assertEquals(5, publisher.requests)
+
+        val second = step(
+            publisher,
+            first.coverage,
+            rules(pager),
+            startedAt = now.plus(Duration.ofMinutes(1))
+        )
+        assertEquals(StepStatus.More, second.status)
+        assertEquals(Instant.parse("2026-12-12T00:00:00Z"), top(second).oldestAt)
+        assertEquals(5, publisher.requests - 5)
+
+        val third = step(
+            publisher,
+            second.coverage,
+            rules(pager),
+            startedAt = now.plus(Duration.ofMinutes(2))
+        )
+        assertEquals(StepStatus.More, third.status)
+        assertEquals(1, third.coverage.ranges.size)
+        assertEquals(Instant.parse("2026-12-01T00:00:00Z"), top(third).oldestAt)
+        assertNull(top(third).cursor)
+        assertFalse(top(third).ended)
+        assertTrue(keys(third).contains("c"))
     }
 
     @Test
@@ -725,9 +870,9 @@ class HistoryWalkTest {
         publisher.add(story("d1", Instant.parse("2026-12-25T10:00:00Z")))
         val saved = Cursor.Date(LocalDate.parse("2026-12-25"), emptyRun = 13)
         val covered = coverage(Instant.parse("2026-12-20T00:00:00Z"), cursor = saved)
-        val result = step(publisher, covered, rules(pager))
+        val result = step(publisher, covered, rules(pager), requestLimit = 2)
         assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), result.status)
-        assertEquals(9, (top(result).cursor as Cursor.Date).emptyRun)
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-23"), 1), top(result).cursor)
     }
 
     // Segments and single.
@@ -932,14 +1077,17 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `an explicit empty day is not the end`() {
+    fun `an explicit empty day counts as a missing issue`() {
         val boundary = Instant.parse("2026-12-22T00:00:00Z")
         val publisher = FakePublisher(HistoryPager.Dates())
         publisher.endEmptyDays = true
         val result = step(publisher, coverage(boundary), rules(HistoryPager.Dates()))
-        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), result.status)
-        assertEquals(Cursor.Date(LocalDate.parse("2026-12-11"), 10), top(result).cursor)
-        assertEquals(10, publisher.requests)
+        assertEquals(
+            StepStatus.SetAside(StepProblem.EMPTY_PAGE, FailureKind.NO_ITEMS, "date_missing"),
+            result.status
+        )
+        assertEquals(Cursor.Date(LocalDate.parse("2026-12-17"), 4), top(result).cursor)
+        assertEquals(5, publisher.requests)
     }
 
     @Test

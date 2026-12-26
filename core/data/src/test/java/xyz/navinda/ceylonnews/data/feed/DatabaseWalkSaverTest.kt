@@ -12,6 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.store.CoverageStore
+import xyz.navinda.ceylonnews.ingest.engine.RawArticle
 import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
 import xyz.navinda.ceylonnews.ingest.timeline.SaveAnswer
 
@@ -187,5 +188,48 @@ internal class DatabaseWalkSaverTest : FeedTestBase() {
 
         assertEquals(null, walker.coverage(TEST_PIPELINE, "main"))
         assertFalse(database.coverageDao().rangeCount(TEST_PIPELINE, "main") > 0)
+    }
+
+    @Test
+    fun `a stale walk save discards raw files prepared before the transaction`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val store = rawStore()
+        val walker = DatabaseWalkSaver(database, catalog, clock, store)
+        val firstItem = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
+        val first = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(firstItem)),
+            slack = Duration.ZERO
+        )
+        walker.save(TEST_PIPELINE, "main", ListCoverage("main"), first, listOf(firstItem))
+        val from = checkNotNull(walker.coverage(TEST_PIPELINE, "main"))
+        catalog.install(
+            signedBundle(
+                2,
+                ownRecipe(covers = listOf("main")),
+                hashes = catalogHashes(latest = "latest-2")
+            )
+        )
+        val url = "https://ada.example/two"
+        val raw = RawArticle(
+            url = url,
+            finalUrl = url,
+            content = "<p>filled page</p>",
+            fetchedAt = TEST_NOW,
+            answerNow = TEST_NOW
+        )
+        val item = storyItem(url, at = TEST_NOW.minusSeconds(30))
+            .copy(rawArticle = raw)
+        val answer = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = from,
+            coverage = from,
+            items = listOf(item)
+        )
+
+        assertTrue(answer is SaveAnswer.Changed)
+        assertEquals(0, rawDirectory.listFiles().orEmpty().count { it.isFile })
+        assertFalse(database.storedStories().containsKey(url))
     }
 }

@@ -15,6 +15,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
+import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 
 /**
  * Hand-written answers in each shared template's shape. They carry invented stories, so
@@ -64,6 +65,166 @@ class TemplateSamplesTest {
                 "First paragraph of the invented harbour report."
             )
         )
+    }
+
+    @Test
+    fun `wordpress feed sample lists stories and reads inline or page`() = runBlocking {
+        val (pipeline, engine) = sampleEngine(
+            "mawrata",
+            Samples { path ->
+                when (path) {
+                    "/feed/" -> Answer(sample("wordpress-feed.xml"), XML)
+
+                    "/news/harbour-report/" ->
+                        Answer(sample("wordpress-feed-harbour.html"), HTML)
+
+                    "/news/terminal-report/" ->
+                        Answer(sample("wordpress-feed-page.html"), HTML)
+
+                    else -> null
+                }
+            }
+        )
+
+        val page = readable(engine.list.latest(pipeline.recipe, "mawrata"))
+        assertEquals(2, page.items.size)
+        assertEquals("Harbour report", page.items[0].title)
+        assertEquals(
+            "https://mawratanews.lk/news/harbour-report/",
+            page.items[0].url
+        )
+        assertEquals("2026-12-25T13:30:27Z", page.items[0].time?.at.toString())
+        assertEquals(
+            "https://mawratanews.lk/wp-content/uploads/2026/12/harbour.jpg",
+            page.items[0].image?.url
+        )
+        assertEquals(
+            "https://mawratanews.lk/wp-content/uploads/2026/12/terminal-report.jpg",
+            page.items[1].image?.url
+        )
+        assertTrue(page.items[0].inlineBody.orEmpty().contains("First paragraph"))
+        assertTrue(page.items[0].rawArticle != null)
+        assertTrue(page.items[1].rawArticle != null)
+
+        val history = readable(engine.list.history(pipeline.recipe, "mawrata"))
+        assertEquals(2, history.items.size)
+        assertTrue(history.items.all { it.image == null })
+
+        val inline = engine.article.fetch(
+            pipeline.recipe,
+            "mawrata",
+            ArticleRef(
+                url = page.items[0].url,
+                title = page.items[0].title,
+                time = page.items[0].time,
+                image = page.items[0].image,
+                inlineBody = page.items[0].inlineBody,
+                excerpt = page.items[0].excerpt
+            ),
+            Lane.BACKGROUND
+        )
+        val inlineResult = engine.article.process(pipeline.recipe, inline)
+        assertTrue(inlineResult is ArticleResult.Success)
+        inlineResult as ArticleResult.Success
+        assertEquals(ArticleAs.INLINE, inlineResult.source)
+        assertEquals(
+            "https://mawratanews.lk/wp-content/uploads/2026/12/harbour.jpg",
+            inlineResult.image?.url
+        )
+        assertTrue(
+            inlineResult.text.contains(
+                "First paragraph of the invented harbour report."
+            )
+        )
+        assertTrue(
+            inlineResult.text.contains(
+                "Third paragraph of the invented harbour report."
+            )
+        )
+        assertTrue(!inlineResult.text.contains("Sri Lanka Latest News"))
+
+        val fromPage = engine.article.fetch(
+            pipeline.recipe,
+            "mawrata",
+            ArticleRef(
+                url = page.items[1].url,
+                title = page.items[1].title,
+                time = page.items[1].time,
+                image = page.items[1].image,
+                excerpt = page.items[1].excerpt
+            ),
+            Lane.BACKGROUND
+        )
+        val pageResult = engine.article.process(pipeline.recipe, fromPage)
+        assertTrue(pageResult is ArticleResult.Success)
+        pageResult as ArticleResult.Success
+        assertEquals(ArticleAs.PAGE, pageResult.source)
+        assertEquals(
+            "https://mawratanews.lk/wp-content/uploads/2026/12/terminal-report.jpg",
+            pageResult.image?.url
+        )
+        assertTrue(
+            pageResult.text.contains(
+                "First paragraph of the invented terminal report."
+            )
+        )
+        assertTrue(
+            pageResult.text.contains(
+                "Third paragraph of the invented terminal report."
+            )
+        )
+        assertTrue(!pageResult.text.contains("Sri Lanka Latest News"))
+    }
+
+    @Test
+    fun `wordpress feed fill rejects publisher images and keeps failed stories`() = runBlocking {
+        val (pipeline, engine) = sampleEngine(
+            "mawrata",
+            Samples { path ->
+                when (path) {
+                    "/feed/" -> Answer(sample("wordpress-feed-unusable.xml"), XML)
+
+                    "/news/logo-report/" -> Answer(
+                        """
+                        <html><head>
+                          <meta property="og:image"
+                            content="https://mawratanews.lk/wp-content/uploads/2022/07/mawrata-english-logo.png">
+                        </head><body></body></html>
+                        """.trimIndent(),
+                        HTML
+                    )
+
+                    "/news/default-share-report/" -> Answer(
+                        """
+                        <html><head>
+                          <meta property="og:image"
+                            content="https://mawratanews.lk/wp-content/uploads/2019/06/mawurata_logo.jpg">
+                        </head><body></body></html>
+                        """.trimIndent(),
+                        HTML
+                    )
+
+                    "/news/failed-fill-report/" ->
+                        Answer("upstream unavailable\n", "text/plain", status = 503)
+
+                    else -> null
+                }
+            }
+        )
+
+        val page = readable(engine.list.latest(pipeline.recipe, "mawrata"))
+        assertEquals(3, page.items.size)
+        assertEquals(
+            listOf("Logo report", "Default share report", "Failed fill report"),
+            page.items.map {
+                it.title
+            }
+        )
+        assertTrue(page.items.all { it.rejected == null && it.filled })
+        assertTrue(page.items.all { it.image == null })
+        assertEquals(null, page.items[0].rawArticle?.image)
+        assertEquals(null, page.items[1].rawArticle?.image)
+        assertEquals(null, page.items[2].rawArticle)
     }
 
     @Test
@@ -231,7 +392,7 @@ class TemplateSamplesTest {
         javaClass.getResource("/samples/$name")?.readText()
             ?: error("sample missing: $name")
 
-    private data class Answer(val text: String, val type: String)
+    private data class Answer(val text: String, val type: String, val status: Int = 200)
 
     private class Samples(private val route: (String) -> Answer?) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
@@ -243,7 +404,7 @@ class TemplateSamplesTest {
                 route(path)
             }
             if (answer == null) return notFound(request)
-            return response(request, answer)
+            return response(request, answer, answer.status)
         }
 
         private fun notFound(request: Request): Response = response(
@@ -257,7 +418,13 @@ class TemplateSamplesTest {
                 .request(request)
                 .protocol(Protocol.HTTP_1_1)
                 .code(status)
-                .message(if (status == 200) "OK" else "Not Found")
+                .message(
+                    when (status) {
+                        200 -> "OK"
+                        404 -> "Not Found"
+                        else -> "Error $status"
+                    }
+                )
                 .header("Content-Type", answer.type)
                 .body(answer.text.toResponseBody(answer.type.toMediaTypeOrNull()))
                 .build()
@@ -266,5 +433,6 @@ class TemplateSamplesTest {
     private companion object {
         const val JSON = "application/json; charset=utf-8"
         const val HTML = "text/html; charset=utf-8"
+        const val XML = "application/rss+xml; charset=utf-8"
     }
 }

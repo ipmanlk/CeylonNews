@@ -7,6 +7,15 @@
       "virakesari.lk"
     ]
   },
+  "card": {
+    "title": {
+      "$add": [
+        {
+          "cut_end": "\\s*\\|\\s*Virakesari\\.lk\\s*$"
+        }
+      ]
+    }
+  },
   "pipelines": {
     "ta": {
       "site": {

@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Instant
 import java.time.LocalDate
+import xyz.navinda.ceylonnews.ingest.engine.fetch.Placeholders
 import xyz.navinda.ceylonnews.ingest.engine.list.ListPageReader
 import xyz.navinda.ceylonnews.ingest.recipe.DateStep
 import xyz.navinda.ceylonnews.ingest.recipe.Pager
@@ -35,7 +36,15 @@ internal class HistoryRunner(
         cursor: Cursor?
     ): ListResult = when (val result = reader.read(request)) {
         is ListResult.NotModified -> result
-        is ListResult.Failed -> AnswerResults.wordpressEnd(request, result, now())
+
+        is ListResult.Missing -> result
+
+        is ListResult.Failed -> if (pager is Pager.Date && result.status in DATE_MISSING_STATUSES) {
+            ListResult.Missing(result.status, result.detail)
+        } else {
+            AnswerResults.wordpressEnd(request, result, now())
+        }
+
         is ListResult.Page -> pageResult(request, pager, cursor, result)
     }
 
@@ -134,12 +143,8 @@ internal class HistoryRunner(
     private fun singleTime(pager: Pager, page: ListResult.Page): Instant? =
         (pager as? Pager.Time)?.takeIf { it.ties == null }?.let { page.singleTime }
 
-    private fun requestedDay(request: ListPageRequest): LocalDate? {
-        val year = request.values["yyyy"]?.toIntOrNull() ?: return null
-        val month = request.values["MM"]?.toIntOrNull() ?: return null
-        val day = request.values["dd"]?.toIntOrNull() ?: return null
-        return runCatching { LocalDate.of(year, month, day) }.getOrNull()
-    }
+    private fun requestedDay(request: ListPageRequest): LocalDate? =
+        Placeholders.requestedDate(request.values)
 
     /** The story ids a later place may use to recognise this page again. */
     private fun marks(items: List<Item>): List<String> = items.mapNotNull { item ->

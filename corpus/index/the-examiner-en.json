@@ -1,0 +1,826 @@
+{
+    "version": 1,
+    "pipeline": "the-examiner/en",
+    "captured_at": "2026-12-26T06:17:18.592672002Z",
+    "clock": "2026-12-26T06:17:18.592672002Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.examiner.media/robots.txt",
+            "file": "the-examiner-en/0001.txt",
+            "sha256": "1c4851547dbdccfe8c464cb839e1fcabb33980ab9c91818f80350c5bb324caad",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 217,
+            "headers": {
+                "age": "170941",
+                "content-type": "text/plain",
+                "date": "Sat, 26 Dec 2026 06:17:19 GMT",
+                "etag": "\"b9eef95f09d4312f6c6837ad1f3db675\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.examiner.media/feed/",
+            "file": "the-examiner-en/0002.html",
+            "sha256": "b3aac05581f114ae21560b681457c6c453c8e8a7eeb1e506ce19993d3f5fca9d",
+            "status": 301,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 46,
+            "headers": {
+                "age": "0",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:20 GMT",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\"",
+                "location": "/rss/"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.examiner.media/rss/",
+            "file": "the-examiner-en/0003.xml",
+            "sha256": "d4e467f650f00d5c1636c8737ca073c6e003dabb0e5dfe6ff09bf9656c46d85b",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 97672,
+            "headers": {
+                "age": "411336",
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:20 GMT",
+                "etag": "W/\"17d88-yx6lJC7diXvJP1dU2k4Ck8sIyWA\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/sitemap-posts.xml",
+            "file": "the-examiner-en/0004.xml",
+            "sha256": "b3e5a6b258133c10655022a368f09df459a0875a2e13268e60cf9616154b3e56",
+            "status": 200,
+            "content_type": "text/xml; charset=utf-8",
+            "bytes": 96516,
+            "headers": {
+                "age": "88847",
+                "content-type": "text/xml; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:21 GMT",
+                "etag": "W/\"17904-SvD1kCl0YXY34WF5iP2fa7jTNpk\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-61/",
+            "file": "the-examiner-en/0005.html",
+            "sha256": "8e0855b5b507af7a7565ffd3550d08a6b0ce0cf5a7835920bd5626cad9d05752",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 79655,
+            "headers": {
+                "age": "174427",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:22 GMT",
+                "etag": "W/\"13727-pzf+J3yV925QoaCNELp30Wg3wfk\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/new-indian-envoy-as-fta-talks-resume-in-delhi/",
+            "file": "the-examiner-en/0006.html",
+            "sha256": "6ac659f15276fc0df65ac6247e4b07c7b38395c24d9f1c29093e753125ddee34",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 81426,
+            "headers": {
+                "age": "182908",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:23 GMT",
+                "etag": "W/\"13e12-HXPivBhYfbqAEVQ/cmIHCEhpEx8\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/moratuwa-vs-negombo-whos-got-the-cracker-christmas/",
+            "file": "the-examiner-en/0007.html",
+            "sha256": "57cb4397be6bd381e4ff220f9c86dd48bd7a3d5180f4ba7e22d058a97e46d9f9",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 86208,
+            "headers": {
+                "age": "159776",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:24 GMT",
+                "etag": "W/\"150c0-F72JMWBqjic4YOWBGkmAczkql7I\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/south-asian-countries-have-similar-doctor-to-population-ratios/",
+            "file": "the-examiner-en/0008.html",
+            "sha256": "24ae6d14adc70b1f6d9da9a2e8a92083cdebd4e443dc0d0ee342f6e997499f12",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 79898,
+            "headers": {
+                "age": "127142",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:25 GMT",
+                "etag": "W/\"1381a-l2cbu8/ZNTBs4M6gn4iG0HasjX4\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/archchuna-proud-to-become-youngest-mp-kowshalyas-driver-and-private-secretary/",
+            "file": "the-examiner-en/0009.html",
+            "sha256": "bc06c517af30848ad9621022f89950ef6e9fa91a306d21acd34d34c240667465",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 86395,
+            "headers": {
+                "age": "161486",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:26 GMT",
+                "etag": "W/\"1517b-2LCTJWeiwqlC75ExKwLIQNlM+X4\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/post-tsunami-housing-architecture-is-failing-the-test-of-time/",
+            "file": "the-examiner-en/0010.html",
+            "sha256": "d3428f368a53b06a314adbbbc8750d107d66c52ea214bdf14c92985b6c99cf82",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 86775,
+            "headers": {
+                "age": "137053",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:27 GMT",
+                "etag": "W/\"152f7-HxVJU/F00S/PwKPy0J8+tI9vmaQ\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/chathuranga-jumps-the-gun-on-imf-programme-psta-committee-dissenters/",
+            "file": "the-examiner-en/0011.html",
+            "sha256": "b40a014fd589587e67bc45de8459f793723bfae692a8fe9366607f4794a54625",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83106,
+            "headers": {
+                "age": "143387",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:28 GMT",
+                "etag": "W/\"144a2-oBf4TA1nmUF2eVBkIt8299FNUi0\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/sri-lankas-active-police-to-population-ratio-per-100-000-citizens/",
+            "file": "the-examiner-en/0012.html",
+            "sha256": "08e657bf12eeedadeb0254cfdf6be76ba47d1dc8459ec3cec18fedd3e212caca",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 79691,
+            "headers": {
+                "age": "161788",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:30 GMT",
+                "etag": "W/\"1374b-v9JhV+DU3AompYDrjHILXrf1Kzw\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-60/",
+            "file": "the-examiner-en/0013.html",
+            "sha256": "3d9158a6a0cbc9ad80ebbd1f9321a339193c1afae58b7df1a11e873274f3042c",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 82176,
+            "headers": {
+                "age": "163744",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:31 GMT",
+                "etag": "W/\"14100-/S2jVwzCKltQWWSQVx6r3pKYdKE\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.examiner.media/storm-brews-over-ceylexs-mannar-wind-project-as-residents-block-lorries/",
+            "file": "the-examiner-en/0014.html",
+            "sha256": "213788d76196611384ebdb225147d3a1841ca4bf377aabc75c7390afaabdbb97",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 86163,
+            "headers": {
+                "age": "157290",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:32 GMT",
+                "etag": "W/\"15093-ceQFxIYaJvF4osc2EXIHoi7PQHE\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/will-the-government-pass-the-education-reform-test-this-time/",
+            "file": "the-examiner-en/0015.html",
+            "sha256": "4e7e5a7bc34a461883628065bbe8f873a7e8e9640a413ef5bf118f2aafaeb62e",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 85504,
+            "headers": {
+                "age": "163064",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:32 GMT",
+                "etag": "W/\"14e00-gEPztNyRhNSTRuTX0KAAVVrZC9I\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/minister-denies-bench-fixing-in-courts-b-grade-on-imf-report-card/",
+            "file": "the-examiner-en/0016.html",
+            "sha256": "4d64bdc7b6fb2600d0abbc8a4dcd517a08c945863c64e4b7673dc5ddced820ac",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83812,
+            "headers": {
+                "age": "138386",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:33 GMT",
+                "etag": "W/\"14764-//K8sdwxMe4J5r2NY9oaNc6Otc4\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/critical-government-systems-down-govtech-audits-on-the-way/",
+            "file": "the-examiner-en/0017.html",
+            "sha256": "faddaca9988787b75cf86075a4a73f83e4ab2fd76e964b4e4cf9be3898ff46be",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 85478,
+            "headers": {
+                "age": "169123",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:34 GMT",
+                "etag": "W/\"14de6-W9cJqvCpCRT32mWh58lPdGIcQ88\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/individuals-sent-to-court-mandated-rehab-more-than-halved-in-2024/",
+            "file": "the-examiner-en/0018.html",
+            "sha256": "2d383dffe00ed94786d7e29cef8b611cf242a298da1b42b4d060130d08db40c8",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 78234,
+            "headers": {
+                "age": "140356",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:36 GMT",
+                "etag": "W/\"1319a-HPNfn/ZAfyoNkxx4axi2MQ92+uE\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-59/",
+            "file": "the-examiner-en/0019.html",
+            "sha256": "b01875292e02fa59f16b78507a892c1d598cf48aa1fe0caf33c1c5b7b9bcafd8",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 80016,
+            "headers": {
+                "age": "134175",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:36 GMT",
+                "etag": "W/\"13890-pnCctUiW/fBS569QpeDQJrWrRa4\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/polices-inquiry-into-brandix-workers-death-delayed/",
+            "file": "the-examiner-en/0020.html",
+            "sha256": "4a6051e906562ae1906c9d62113f13d5ff1d04ee7e690d3fbe4e25dcf7320f71",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83220,
+            "headers": {
+                "age": "79452",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:38 GMT",
+                "etag": "W/\"14514-0neJrF6bZBJBNzd0TTE0K1oHV9A\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/industry-veterans-call-for-selling-plantation-land-government-plans-for-renewing-leases/",
+            "file": "the-examiner-en/0021.html",
+            "sha256": "e46943d2d7dff269e6fb716e07c8897d50878da1190694fc8eced14d8bee1e14",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 90681,
+            "headers": {
+                "age": "138081",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:38 GMT",
+                "etag": "W/\"16239-r3Q32hhHF26TAufuBKzffJorUDk\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/is-the-government-really-backtracking-on-the-organised-crimes-and-anti-terror-bills/",
+            "file": "the-examiner-en/0022.html",
+            "sha256": "625674281e2b99c60ef35005ccce2839e36686b33774206fa5c42f56c1e31549",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 87903,
+            "headers": {
+                "age": "119859",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:39 GMT",
+                "etag": "W/\"1575f-kwsl05MYgIrqMDU/riPw0ycLrG0\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/these-mothers-think-sex-ed-will-make-children-gay/",
+            "file": "the-examiner-en/0023.html",
+            "sha256": "0cc9fe97410073eea4eb3d0a6ea12bbe0d72bf4c0cf529509952a293bd71f6c0",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 87399,
+            "headers": {
+                "age": "175374",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:40 GMT",
+                "etag": "W/\"15567-U45U1sPu4GOsGsfG0isanOz/XSQ\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.examiner.media/government-fixing-beleaguered-foreign-ministry-akds-birthday-treat/",
+            "file": "the-examiner-en/0024.html",
+            "sha256": "72474b7c26884d32563c7b12d056df9f37724f7622b4164064644b3ff3391ccb",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83245,
+            "headers": {
+                "age": "193058",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:41 GMT",
+                "etag": "W/\"1452d-8m8PM+UYnjtntNW/c+CcEt5BVtI\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/anuradhapura-had-the-highest-tree-cover-loss-between-2001-and-2025/",
+            "file": "the-examiner-en/0025.html",
+            "sha256": "f58ad179b50f8d69b8c441e004862b70aa104d0699ee37cc52d74fd00eb72163",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 79547,
+            "headers": {
+                "age": "150562",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:43 GMT",
+                "etag": "W/\"136bb-SvpiF+1YWnuMxEhJE48BKPNIFUo\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-58/",
+            "file": "the-examiner-en/0026.html",
+            "sha256": "4461ba7a258871811fb85d7a640ffa0922539020c8f90b37f983a78239daca75",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 80989,
+            "headers": {
+                "age": "110208",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:44 GMT",
+                "etag": "W/\"13c5d-XiLEKENcLmkvtnWUcygS6c0OyWA\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/jvp-moderates-advocacy-prompts-pause-on-anti-terror-and-organised-crimes-bills/",
+            "file": "the-examiner-en/0027.html",
+            "sha256": "1c249a8dd9f80246eb42bb65844bd35f9b4644ceb6375bb7219d534354cdf66d",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 84310,
+            "headers": {
+                "age": "160428",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:44 GMT",
+                "etag": "W/\"14956-aVa/nDqvqTCAmu6uc3T7MlGCHt8\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/why-sri-lankas-overstaffed-civil-service-struggles-to-issue-passports-or-buy-drugs/",
+            "file": "the-examiner-en/0028.html",
+            "sha256": "f5d99e9471786c7f6030ce6e90ef70d1d3a5f3b79eabb2bd36da1b95020f7171",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 89426,
+            "headers": {
+                "age": "155765",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:46 GMT",
+                "etag": "W/\"15d52-lclXd0Fd0CT5XvVsrOIQFCcVDL8\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/laugfs-violates-tax-break-agreement-shortage-linked-to-hambantota-terminal/",
+            "file": "the-examiner-en/0029.html",
+            "sha256": "083eaf9cefbf671195092b67d3eb2658f4359e917807ae4c89ce92d2c6f6bae3",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 82803,
+            "headers": {
+                "age": "138099",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:46 GMT",
+                "etag": "W/\"14373-aRTwhRNbQBrMly75PcX0xrH/s5s\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/carbon-dating-alone-would-throw-off-chemmani-mass-grave-investigations/",
+            "file": "the-examiner-en/0030.html",
+            "sha256": "5b826c9ff2e03ad268060183f528fce0a328d4f365904f17be8006b2f8a8b3cb",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83844,
+            "headers": {
+                "age": "158576",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:47 GMT",
+                "etag": "W/\"14784-VMYjMdgefPeNWqeqiyMtZrXhP9k\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/chemmani-court-records-missing-skeletons-cant-be-found-either/",
+            "file": "the-examiner-en/0031.html",
+            "sha256": "71d056a4d420be635840f4bc637b34c2299a721e0658c8889ef1e211677f9edc",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 90139,
+            "headers": {
+                "age": "143059",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:48 GMT",
+                "etag": "W/\"1601b-KDjt15UhA0QtAZPb4va8zuNvmCg\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-57/",
+            "file": "the-examiner-en/0032.html",
+            "sha256": "83c390e13ad709ab75942e6563b5452094d26525ef2c1ee8938dedcf2ea64758",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 82130,
+            "headers": {
+                "age": "146728",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:50 GMT",
+                "etag": "W/\"140d2-QVqHp6na2m8ex5DaawTfNoajIQE\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/anomalously-high-surface-temperature-in-sri-lanka-has-become-more-frequent/",
+            "file": "the-examiner-en/0033.html",
+            "sha256": "0b476836cb502c059cc07d55875e2b16dad3c9ab227751cfce4f9eb6b36177d0",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 79993,
+            "headers": {
+                "age": "177705",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:51 GMT",
+                "etag": "W/\"13879-Nw/1OlaeSQiWMi4qVuRXKyfJtJk\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.examiner.media/new-imf-programme-next-year-budgets-fine-print-suggests/",
+            "file": "the-examiner-en/0034.html",
+            "sha256": "78873aa6e5d096dbdb3a381bc0958df6edc7dd4aa4205bbd8928706dfe29446b",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83836,
+            "headers": {
+                "age": "84436",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:52 GMT",
+                "etag": "W/\"1477c-PUah3R4X6v3waOkzQEI4K8gKGqA\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/retired-mps-struggle-to-buy-meds-after-pension-cut-best-and-brightest-arent-joining-parliament-2/",
+            "file": "the-examiner-en/0035.html",
+            "sha256": "5f393d2c30fe13b646409d60d54aa3a6839527b2def293a912c4869a5a8129af",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 87695,
+            "headers": {
+                "age": "170669",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:52 GMT",
+                "etag": "W/\"1568f-j8n30GN9XOlL3csStEml/5HWVX4\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/president-rushes-from-treasury-to-tailor-in-the-middle-of-budget-week/",
+            "file": "the-examiner-en/0036.html",
+            "sha256": "5dee126f0e8164ceff9fd6bf82d734e5c794dfed174565d082932420c31f0fa5",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83903,
+            "headers": {
+                "age": "111687",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:54 GMT",
+                "etag": "W/\"147bf-1wOm4qaAhaqYda3je6ku89GyTMQ\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/budget-2027-not-bold-enough-for-a-beautiful-life/",
+            "file": "the-examiner-en/0037.html",
+            "sha256": "395f01b7baf256b5cb8157ef3615f7bc7dfc9d725169f17571f8a9ef09fa3e30",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 89327,
+            "headers": {
+                "age": "166071",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:54 GMT",
+                "etag": "W/\"15cef-Ye+eXXnyXVMM1UwsNWkpRO+HCqo\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/budget-fulfillment-returning-to-pre-crisis-levels/",
+            "file": "the-examiner-en/0038.html",
+            "sha256": "6d02cbc11374002f5e16d582aab72ed06be6b5adf58b90fab622aad716ccf634",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 78490,
+            "headers": {
+                "age": "157900",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:56 GMT",
+                "etag": "W/\"1329a-+sN8+ujVm7c9uFD8xpD+LvjunZQ\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-56/",
+            "file": "the-examiner-en/0039.html",
+            "sha256": "c71e3609645060e6bd3bd3997afdc827b76c350a3129c5c35ea226f0507bb884",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 81825,
+            "headers": {
+                "age": "67676",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:57 GMT",
+                "etag": "W/\"13fa1-Ksw7sV/pBJ2CXcihnGvTibbO2og\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/tourism-promotion-bureau-event-sponsorship-usually-less-than-10-million-mtv-got-100-million/",
+            "file": "the-examiner-en/0040.html",
+            "sha256": "ab3ad1ac6e1614de17b0c00fb98ff08907419a64f2f5649e3c616a0d683ff336",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 85028,
+            "headers": {
+                "age": "110544",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:57 GMT",
+                "etag": "W/\"14c24-DNK0Ueyuk9WuiXiqYts87Q9Z/Hw\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/negotiating-committee-wants-sinopec-refinery-deal-worth-3-7-billion-scrapped/",
+            "file": "the-examiner-en/0041.html",
+            "sha256": "37f3a8d40f24555bfebe2b70085b1923738b4297e37330173c851d0b2b56efd1",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 83645,
+            "headers": {
+                "age": "172466",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:17:58 GMT",
+                "etag": "W/\"146bd-qm/uZbEmitzdLe5hJ3viEchtWR0\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/tourist-arrivals-dont-have-a-major-effect-on-hotel-occupancy/",
+            "file": "the-examiner-en/0042.html",
+            "sha256": "eeb5d61aea7c726da2ea37e9eea0da7f5b3ac881c89715833ea77bdc2aac8bfb",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 75428,
+            "headers": {
+                "age": "114068",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:18:00 GMT",
+                "etag": "W/\"126a4-W6RfTJOZQLQxkpjJZ+kMrCZDXr0\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/where-to-go-and-what-to-read-55/",
+            "file": "the-examiner-en/0043.html",
+            "sha256": "b50562eee1c43ac87394ba42ed83b42907138dfdc4169c70728354bb040e7f20",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 82116,
+            "headers": {
+                "age": "124368",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:18:01 GMT",
+                "etag": "W/\"140c4-Xr+hR/+xjGtqq1ipXGXrlDbCDGM\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.examiner.media/asset-declarations-out-ministers-solo-india-house-visit-breaks-govt-s-own-rules/",
+            "file": "the-examiner-en/0044.html",
+            "sha256": "0e1795925225f499a1d932ff645f4cafffdb085d445f31220286822d342f4017",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 84301,
+            "headers": {
+                "age": "138087",
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:18:01 GMT",
+                "etag": "W/\"1494d-j/HfsXVinG2aDWk5Fzj/HElyKiU\"",
+                "link": "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 15,
+                "items": 15,
+                "rejected": 0,
+                "sha256": "e6d8d05c256b1a9091bfebafa7d8f2960fb7a4cc75dead71ce1ed17ff410f274"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 0,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6a112c081cb206ec678d52d015f4cee4bbdf3a22ace7ad2f0eb3844aece77043"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 0,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "0da7b14ee73f1e6522ba8ffddb7096531fa042418e326e147d4fbd03653419c3"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 0,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b68824230c9bd8e798a2cc1b11cf25b84a460f876354702eb704a6415858acaa"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 0,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "c2349dc2d8dffa0ff89eba39272235474d68bea39ddaf389ed3bb3470d22bf9e"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.examiner.media/moratuwa-vs-negombo-whos-got-the-cracker-christmas/",
+                "text_length": 5961,
+                "sha256": "6e66b27b1abe601a08f6021c7900ea76e551393b854e21cc889227a79822b3b8"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.examiner.media/new-indian-envoy-as-fta-talks-resume-in-delhi/",
+                "text_length": 1878,
+                "sha256": "240ef4d29decfe95234444a527e59fe3f53fcb3ae992d966405f2a0d930a876e"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.examiner.media/where-to-go-and-what-to-read-61/",
+                "text_length": 1887,
+                "sha256": "f4ad932260d59fa49fba78ca5b18f83b3568df14119fab88bb40fd08d41e3e8b"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.examiner.media/south-asian-countries-have-similar-doctor-to-population-ratios/",
+                "text_length": 491,
+                "sha256": "4be86377f4a6b122f0c5c924305ea1999931884cc7f621fefed44b800e32e528"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.examiner.media/post-tsunami-housing-architecture-is-failing-the-test-of-time/",
+                "text_length": 3031,
+                "sha256": "8def3a88baefaa8ca6c4834dd8111422d797e629d08c17ec09b574276049749b"
+            }
+        ]
+    }
+}

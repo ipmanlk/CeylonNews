@@ -17,6 +17,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.FetchBody
 import xyz.navinda.ceylonnews.ingest.recipe.HeaderValues
 import xyz.navinda.ceylonnews.ingest.recipe.Pager
 import xyz.navinda.ceylonnews.ingest.recipe.PagerTimeFormat
+import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 
 /**
@@ -99,12 +100,7 @@ internal object Placeholders {
         pager is Pager.Next && cursor is Cursor.Next ->
             mapOf("next" to (cursor.token ?: pager.first).orEmpty())
 
-        pager is Pager.Date && cursor is Cursor.Date -> {
-            val day = cursor.day
-            mapOf("yyyy" to day.year.toString(), "yy" to twoDigits(day.year % 100))
-                .plus("MM" to twoDigits(day.monthValue))
-                .plus("dd" to twoDigits(day.dayOfMonth))
-        }
+        pager is Pager.Date && cursor is Cursor.Date -> dateValues(cursor.day)
 
         else -> firstPage(pager, now, zone)
     }
@@ -122,15 +118,33 @@ internal object Placeholders {
         }
     }
 
-    private fun dateValues(pager: Pager.Date, now: Instant, zone: ZoneId): Map<String, String> {
-        val day = firstDate(pager, now, zone)
-        return mapOf(
-            "yyyy" to day.year.toString(),
-            "yy" to twoDigits(day.year % 100),
-            "MM" to twoDigits(day.monthValue),
-            "dd" to twoDigits(day.dayOfMonth)
-        )
+    /** The named values of one dated address. */
+    fun dateValues(day: LocalDate): Map<String, String> = mapOf(
+        "yyyy" to day.year.toString(),
+        "yy" to twoDigits(day.year % 100),
+        "MM" to twoDigits(day.monthValue),
+        "dd" to twoDigits(day.dayOfMonth)
+    )
+
+    /** The issue day a dated request was built for, or null when its values are no date. */
+    fun requestedDate(values: Map<String, String>): LocalDate? {
+        val year = values["yyyy"]?.toIntOrNull() ?: return null
+        val month = values["MM"]?.toIntOrNull() ?: return null
+        val day = values["dd"]?.toIntOrNull() ?: return null
+        return runCatching { LocalDate.of(year, month, day) }.getOrNull()
     }
+
+    /** The issue one step older than [day]. */
+    fun previousDate(pager: Pager.Date, day: LocalDate): LocalDate =
+        day.minusDays(if (pager.step == DateStep.WEEK) 7L else 1L)
+
+    /** The zone a recipe reads its dates and address days in. */
+    fun recipeZone(recipe: Recipe): ZoneId =
+        runCatching { ZoneId.of(recipe.site.timezone) }
+            .getOrDefault(ZoneId.of("Asia/Colombo"))
+
+    private fun dateValues(pager: Pager.Date, now: Instant, zone: ZoneId): Map<String, String> =
+        dateValues(firstDate(pager, now, zone))
 
     private fun latestWeekday(today: LocalDate, weekday: String?): LocalDate {
         val wanted = weekday ?: return today

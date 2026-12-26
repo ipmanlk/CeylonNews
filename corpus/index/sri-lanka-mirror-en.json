@@ -1,0 +1,235 @@
+{
+    "version": 1,
+    "pipeline": "sri-lanka-mirror/en",
+    "captured_at": "2026-12-26T05:25:39.583305817Z",
+    "clock": "2026-12-26T05:25:39.583305817Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://srilankamirror.com/robots.txt",
+            "file": "sri-lanka-mirror-en/0001.txt",
+            "sha256": "6670f9e96d67d75f727c808283c65685552ce1c1e7105a78565d433fddc254d0",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 2781,
+            "headers": {
+                "age": "2940",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:25:40 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=1",
+            "file": "sri-lanka-mirror-en/0002.html",
+            "sha256": "59f73516839087ff6b6d87dfcc6bc22c37a0b94b280037df38a5c664e5468254",
+            "status": 301,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 50,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:25:41 GMT",
+                "location": "/archives"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives",
+            "file": "sri-lanka-mirror-en/0003.html",
+            "sha256": "706aaf4f5ebcea1ca8589af663a11a7d19b1045a53fba29d32f81e30e510d133",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89220,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:42 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=2",
+            "file": "sri-lanka-mirror-en/0004.html",
+            "sha256": "b6af960eccc0d01f3dfb908435da4bc51964af7c648b2a06385b95d6587fb6d0",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89694,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:45 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=3",
+            "file": "sri-lanka-mirror-en/0005.html",
+            "sha256": "f8acb71501ed602e756874bfe71e16cc667b1eb63ecba4d5404052a4a920de62",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89738,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:46 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=4",
+            "file": "sri-lanka-mirror-en/0006.html",
+            "sha256": "3a79193a2657223ce28962c0a36de64234028c15966f3c24e31ba934afe3b1ae",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89306,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:47 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/26/news/showers-expected-in-several-provinces-today",
+            "file": "sri-lanka-mirror-en/0007.html",
+            "sha256": "b67fac654704c6152e35b1b2fed55163543d2f3dd891fbc81e00f988954a81f7",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72106,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:47 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/26/news/22-years-since-devastating-tsunami-disaster",
+            "file": "sri-lanka-mirror-en/0008.html",
+            "sha256": "e2bf70029b44a6b9b82682d136f20fdbf29b7013f198dbad2c769536ca445905",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72217,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:48 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/25/news/heavy-rains-forecast-for-tonight",
+            "file": "sri-lanka-mirror-en/0009.html",
+            "sha256": "757bf0bf32c46ed9ac970770431cf3aa0ab484807c7d8fd73c4e1cbd4cc11ef2",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 74247,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:48 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/25/news/probe-launched-over-fake-fb-posts-on-minister-ananda-wijepala",
+            "file": "sri-lanka-mirror-en/0010.html",
+            "sha256": "d0fc30a5f44b1dbded792581550e2f9afd1745789ae56da58aee108c58d8348e",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72803,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:49 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/25/news/2-women-remanded-over-israel-job-scam",
+            "file": "sri-lanka-mirror-en/0011.html",
+            "sha256": "5a588e6d4880db8e57de3607dddb9f02a473fc0b1f55c512b0d0d1f51773af7d",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72192,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:25:49 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "8dc410cb1caa1b635e49f3294e5048867c64a5430825830db9636cf5c9c932d6"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "dd6b9fc2b852066e13d1dc55b9e6b81d33a79539ba891834526a74214c9fadca"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "80424224e1c6c25220d00d6865fdcce3196b275692c7c65a26a8a6a859cf72b8"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "ffa83a52373d0dda502c1cb855baae30e7fc7db0701c78e49cfa2d4581addf28"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "b3bac98c0cb3b4b48d3a5bae5c58bae9511d6a8b0e68acf11551173b5bb7bc78"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://srilankamirror.com/2026/12/26/news/showers-expected-in-several-provinces-today",
+                "text_length": 835,
+                "sha256": "ef072cf39ba33731b42d5c0b388bb9be0ee8fb247ffb02f8ee61bef6cf73dd26"
+            },
+            {
+                "section": "article:2",
+                "url": "https://srilankamirror.com/2026/12/26/news/22-years-since-devastating-tsunami-disaster",
+                "text_length": 1093,
+                "sha256": "a4a82328ebe7896394b3c80da1926cf1933b45ee2708a57ce45d92fd93fec2a1"
+            },
+            {
+                "section": "article:3",
+                "url": "https://srilankamirror.com/2026/12/25/news/heavy-rains-forecast-for-tonight",
+                "text_length": 1978,
+                "sha256": "3557bd2c1564305d70eee78e5576885418e950b752349f6902e82b0a985b29e5"
+            },
+            {
+                "section": "article:4",
+                "url": "https://srilankamirror.com/2026/12/25/news/probe-launched-over-fake-fb-posts-on-minister-ananda-wijepala",
+                "text_length": 1462,
+                "sha256": "6a4370c3aaa7abcba255f3619e6400fd1cc667d5bb42cc4b054c9002c8224c64"
+            },
+            {
+                "section": "article:5",
+                "url": "https://srilankamirror.com/2026/12/25/news/2-women-remanded-over-israel-job-scam",
+                "text_length": 1032,
+                "sha256": "c73485c7fefe4d067b914144318804b9be5311b3cd8cb413eb3f549044ee6925"
+            }
+        ]
+    }
+}

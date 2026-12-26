@@ -77,6 +77,39 @@
           "weekday": "sunday"
         },
         "time": "day"
+      },
+      "article": {
+        "clean": {
+          "remove": {
+            "$add": [
+              "h1",
+              ".subnav",
+              ".single-default",
+              ".hitAddBlock",
+              "#gab_share_widget-4",
+              ".gab_share_widget",
+              ".clear",
+              ".related",
+              ".comments",
+              ".advertisement"
+            ]
+          },
+          "leading": {
+            "$add": [
+              {
+                "drop_if": "(?i)^By [A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+){0,5}$"
+              }
+            ]
+          }
+        },
+        "body": {
+          "$first": [
+            {
+              "css": "#content",
+              "text": "html"
+            }
+          ]
+        }
       }
     }
   }

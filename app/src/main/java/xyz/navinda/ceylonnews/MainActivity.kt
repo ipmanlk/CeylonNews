@@ -24,7 +24,15 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateTrigger
+import xyz.navinda.ceylonnews.data.catalog.CatalogUpdater
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.settings.ThemeLaunchStore
 import xyz.navinda.ceylonnews.nav.DeepLink
@@ -33,6 +41,8 @@ import xyz.navinda.ceylonnews.nav.pendingDeepLinkOnCreate
 import xyz.navinda.ceylonnews.nav.tabForShortcut
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.browser.BrowserRendererHost
+import xyz.navinda.ceylonnews.platform.work.CatalogUpdateCutover
+import xyz.navinda.ceylonnews.platform.work.CatalogUpdateScheduler
 import xyz.navinda.ceylonnews.ui.AppViewModel
 import xyz.navinda.ceylonnews.ui.CeylonNewsRoot
 
@@ -58,6 +68,13 @@ class MainActivity : ComponentActivity() {
             SplashSettingsEntryPoint::class.java
         ).browserRenderSession()
     }
+    private val catalogUpdater: CatalogUpdater by lazy {
+        EntryPointAccessors.fromApplication(
+            applicationContext,
+            SplashSettingsEntryPoint::class.java
+        ).catalogUpdater()
+    }
+    private val catalogUpdateScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(launchTheme())
@@ -131,6 +148,25 @@ class MainActivity : ComponentActivity() {
         outState.putBoolean(STATE_PENDING_DEEP_LINK, pendingLink != null)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (CatalogUpdateCutover.ENABLED) {
+            catalogUpdateScope.launch {
+                val due = withContext(Dispatchers.IO) {
+                    catalogUpdater.isDue(CatalogUpdateTrigger.APP_OPEN)
+                }
+                if (due) {
+                    CatalogUpdateScheduler.checkOnAppOpen(applicationContext, due = true)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        catalogUpdateScope.cancel()
+        super.onDestroy()
+    }
+
     override fun onStop() {
         browserRenderSession.cancelForBackground()
         super.onStop()
@@ -165,4 +201,5 @@ class MainActivity : ComponentActivity() {
 interface SplashSettingsEntryPoint {
     fun themeLaunchStore(): ThemeLaunchStore
     fun browserRenderSession(): BrowserRenderSession
+    fun catalogUpdater(): CatalogUpdater
 }

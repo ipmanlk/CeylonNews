@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.concurrent.ConcurrentHashMap
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.generation
@@ -26,10 +27,11 @@ import xyz.navinda.ceylonnews.ingest.timeline.WalkSaver
 class DatabaseWalkSaver(
     private val database: NewsDatabase,
     private val catalog: CatalogStore,
-    private val clock: Clock
+    private val clock: Clock,
+    rawCopies: RawCopyStore? = null
 ) : WalkSaver {
     private val coverage = CoverageStore(database)
-    private val saver = ListSaver(database, clock::nowMillis)
+    private val saver = ListSaver(database, clock::nowMillis, rawCopies)
     private val capturedGenerations = ConcurrentHashMap<String, Long>()
 
     override suspend fun coverage(pipelineId: String, listId: String): ListCoverage? {
@@ -61,24 +63,31 @@ class DatabaseWalkSaver(
         } else {
             StoryOrigin.HISTORY
         }
-        val answer = catalog.saveIfCurrent(pipelineId, generation) {
-            saver.save(
-                ListSavePlan(
-                    info = info,
-                    pages = listOf(PageItems(items, now)),
-                    origin = origin,
-                    now = now,
-                    recipe = catalog.state.value?.pipeline(pipelineId)?.recipe,
-                    coverage = listOf(CoverageWrite.Replace(listId, coverage)),
-                    from = mapOf(listId to from),
-                    announceBefore = null,
-                    announceCutoff = null
-                )
-            )
+        val plan = ListSavePlan(
+            info = info,
+            pages = listOf(PageItems(items, now)),
+            origin = origin,
+            now = now,
+            recipe = catalog.state.value?.pipeline(pipelineId)?.recipe,
+            coverage = listOf(CoverageWrite.Replace(listId, coverage)),
+            from = mapOf(listId to from),
+            announceBefore = null,
+            announceCutoff = null
+        )
+        val prepared = saver.prepare(plan)
+        val answer = try {
+            catalog.saveIfCurrent(pipelineId, generation) {
+                saver.save(plan, prepared)
+            }
+        } catch (error: Throwable) {
+            prepared.discardAll()
+            throw error
         }
         if (answer == null) {
+            prepared.discardAll()
             return SaveAnswer.Changed(currentCoverage(pipelineId, listId))
         }
+        prepared.commitCleanup()
         return if (listId in answer.changed) {
             SaveAnswer.Changed(currentCoverage(pipelineId, listId))
         } else {

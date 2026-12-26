@@ -209,8 +209,27 @@
   },
   "words": "ta",
   "latest": {
-    "same_as": "history",
-    "every_minutes": 60
+    "fetch": {
+      "url": "https://tamil.news.lk/news?format=feed",
+      "via": [
+        "http"
+      ],
+      "method": "GET"
+    },
+    "parse": {
+      "as": "rss"
+    },
+    "covers": [
+      "main"
+    ],
+    "checks": [
+      {
+        "field": "url",
+        "not_matches": "(?i)-test-\\d+$"
+      }
+    ],
+    "every_minutes": 60,
+    "limit": 50
   },
   "history": {
     "fetch": {
@@ -220,9 +239,7 @@
       ],
       "method": "GET"
     },
-    "parse": {
-      "as": "rss"
-    },
+    "parse": "latest",
     "lists": [
       {
         "id": "main"
@@ -237,7 +254,13 @@
     "order_slack_minutes": 0,
     "joins_home": true,
     "max_age_days": 365,
-    "recheck_days": 3
+    "recheck_days": 3,
+    "checks": [
+      {
+        "field": "url",
+        "not_matches": "(?i)-test-\\d+$"
+      }
+    ]
   },
   "browser": {
     "quiet_ms": 1500,

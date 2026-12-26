@@ -37,6 +37,7 @@ internal class RecipeActivation(
     private val catalog = database.catalogDao()
     private val pipelines = database.pipelineDao()
     private val recipeState = database.recipeStateDao()
+    private val fillAttempts = database.fillAttemptDao()
     private val keyMover = StoredKeyMover(database)
 
     override suspend fun apply(change: RecipeChange) {
@@ -53,6 +54,9 @@ internal class RecipeActivation(
                 pipelines.scheduleNext(change.pipelineId, clock.nowMillis())
             }
             if (change.articleChanged) content.markForReprocessing(change.pipelineId)
+            if (change.latestChanged || change.historyChanged || change.articleChanged) {
+                fillAttempts.deletePipeline(change.pipelineId)
+            }
         }
     }
 

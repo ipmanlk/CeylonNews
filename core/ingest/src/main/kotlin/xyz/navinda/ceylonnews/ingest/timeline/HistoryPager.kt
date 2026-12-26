@@ -1,9 +1,12 @@
 package xyz.navinda.ceylonnews.ingest.timeline
 
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.temporal.TemporalAdjusters
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.recipe.Weekday
@@ -32,6 +35,31 @@ sealed interface HistoryPager {
     /** A sitemap index and its segments, newest first. */
     data object Segments : HistoryPager
 }
+
+/**
+ * The issue day whose period contains [at]: its local date, moved back to the named
+ * weekday when the recipe gives one.
+ */
+fun HistoryPager.Dates.issueDay(at: Instant, zone: ZoneId): LocalDate {
+    val date = at.atZone(zone).toLocalDate()
+    val wanted = weekday?.dayOfWeek ?: return date
+    return date.with(TemporalAdjusters.previousOrSame(wanted))
+}
+
+/** The first instant covered by the issue whose period contains [at]. */
+fun HistoryPager.Dates.periodStart(at: Instant, zone: ZoneId): Instant =
+    issueDay(at, zone).minusDays(maxOf(days, 1) - 1L).atStartOfDay(zone).toInstant()
+
+internal val Weekday.dayOfWeek: DayOfWeek
+    get() = when (this) {
+        Weekday.MONDAY -> DayOfWeek.MONDAY
+        Weekday.TUESDAY -> DayOfWeek.TUESDAY
+        Weekday.WEDNESDAY -> DayOfWeek.WEDNESDAY
+        Weekday.THURSDAY -> DayOfWeek.THURSDAY
+        Weekday.FRIDAY -> DayOfWeek.FRIDAY
+        Weekday.SATURDAY -> DayOfWeek.SATURDAY
+        Weekday.SUNDAY -> DayOfWeek.SUNDAY
+    }
 
 /**
  * What a history walk needs to know about one list. The zone converts the instants a

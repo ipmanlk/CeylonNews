@@ -1,0 +1,15 @@
+[Unit]
+Description=Ceylon News nightly source check
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/CeylonNews
+EnvironmentFile=-%h/.config/ceylonnews-nightly.env
+ExecStart=/usr/bin/make sources-nightly
+Nice=15
+CPUWeight=20
+IOWeight=20
+MemoryMax=1G
+TimeoutStartSec=1h

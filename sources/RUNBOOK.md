@@ -1,12 +1,13 @@
 # Publishing sources by hand
 
-You fix a publisher by editing files under `sources/`, build a signed bundle, copy two
-files to a web address, and check what phones will see. No upload is built in: hosting
-is done by hand. Run every command from the repository root.
+The nightly check names the pipeline and the failing part, then alerts after two bad
+runs in a row. You fix a publisher by editing files under `sources/`, build a signed
+bundle, copy two files to a web address, and check what phones will see. No upload is
+built in: hosting is done by hand. Run every command from the repository root.
 
 ## A source is broken: what do I do
 
-The nightly check names the pipeline. A pipeline is one publisher in one language, such
+The nightly check names the pipeline and the failing part. A pipeline is one publisher in one language, such
 as `some-publisher/en`. Work through these six steps in order. Do not skip the upload
 check at the end.
 
@@ -195,6 +196,119 @@ make sources-release REASON="Pause <publisher> while the fix is prepared"
 Upload and verify as in step 5. If the release refuses, it names the gate that failed and
 the pause has not reached phones. Fix the source, then remove `state` and `reason` and
 release again.
+
+## Nightly check
+
+`make sources-nightly` runs the same engine as `make sources-check` for every pipeline
+that needs no browser and is not paused. It compares the result with that pipeline's
+recent clean runs and writes a short report for the day. It exits with an error when a
+pipeline has a problem.
+
+A pipeline is reported when it has a hard failure, returns no items, has fewer dated
+stories than usual, fewer images, shorter articles, more rejections, a newest story
+older than its own usual rhythm, or an older-story list out of order. The first clean
+runs set that pipeline's usual rhythm, so a weekly or quiet source is judged against
+its own gaps rather than another source's pace. A failed article stays in the report;
+the nightly check calls it a problem only when every article tried failed, or the share
+of failed articles is noticeably higher than in recent samples. `sources-check` itself
+stays strict about every article.
+
+A single bad night records the problem but sends no alert. Each problem is remembered;
+an alert is sent once when a problem has been present for two bad nights in a row
+(four nights in a row for `some articles failed`), naming the pipeline, the failing
+part, and the command to run:
+
+```
+make sources-try ID=<publisher>/<language>
+```
+
+If a new problem appears while an earlier alert is active, the new problem alerts after
+its own consecutive bad nights, naming the new failing part; the same problem is not
+alerted again during that episode. When the next clean run passes, one recovery
+message is sent. A run that is interrupted before every pipeline has a result does not
+count as a bad night for any source. A source that cannot be reached while other
+sources still pass counts as a bad night for that source and alerts after two in a row
+with `no connection`. If every source fails, the nightly check sends one global
+connection alert instead of one alert per source, leaves each source's own streak
+unchanged, and sends one recovery message when sources are reachable again.
+
+A lasting harmless quality change becomes the new usual values after it has persisted:
+when only quality comparisons fail, the same problems for seven nights in a row after
+their alert are accepted, the old baseline is replaced by samples from those nights,
+and one line of output says so. This never happens for hard failures, no items, all
+dates missing, or a newest story too old. The check does not fix anything itself; use
+the routine above when an alert arrives.
+
+### Alert command
+
+Set `SOURCES_ALERT_CMD` in the environment to choose how alerts are delivered. The
+value is split into fixed command words without a shell, quoted words allowed, and the
+one-line message is passed as the last argument. Page content never enters the message
+or the command line, and shell operators are not interpreted. For example:
+
+```bash
+SOURCES_ALERT_CMD="notify-send -a CeylonNews"
+make sources-nightly
+```
+
+The command receives one short line such as
+`Ceylon News nightly check: newswire/en - latest (main): no items. Run: make sources-try ID=newswire/en`.
+If the command exits non-zero, times out after 60 seconds, or cannot start, the alert
+is not marked sent and is tried again on the next nightly run. When `SOURCES_ALERT_CMD`
+is unset, the message is printed and still counts as sent.
+
+### Reports and state
+
+Daily reports are written to `corpus/check/nightly/YYYY-MM-DD.jsonl`, one short line
+per pipeline, with its measurements and `nightly_problems`. The remembered streaks,
+alert state and clean baseline samples live in `corpus/check/nightly-state.json`.
+Neither file stores article text. Only the last 60 daily reports are kept; older ones
+are deleted as the check runs. Set `SOURCES_NIGHTLY_DIR` or
+`SOURCES_NIGHTLY_STATE` to use other paths. Both are local state, not part of the
+repository.
+
+### Home computer timer
+
+Prefer a home computer or a Sri Lankan connection. Cloud addresses are blocked more
+often, which causes false connection alarms. The files under `tools/sources/systemd/`
+provide a user service and timer; they are not installed by the repository.
+
+1. Build the source tools once in the checkout by running the check or the nightly
+   check by hand; the timer only needs to run the built tool.
+2. Copy the two unit files to your user systemd directory:
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp tools/sources/systemd/ceylonnews-sources-nightly.service ~/.config/systemd/user/
+cp tools/sources/systemd/ceylonnews-sources-nightly.timer ~/.config/systemd/user/
+```
+
+3. Edit `~/.config/systemd/user/ceylonnews-sources-nightly.service` so
+   `WorkingDirectory=` names your checkout instead of `%h/CeylonNews`.
+   Optionally create `~/.config/ceylonnews-nightly.env` containing
+   `SOURCES_ALERT_CMD=...`; the unit reads it when present. Keep the low priority
+   settings so the nightly run stays polite to the machine and publishers.
+4. Reload and enable the timer:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now ceylonnews-sources-nightly.timer
+systemctl --user list-timers ceylonnews-sources-nightly.timer
+```
+
+To run it by hand as the service would, use
+`systemctl --user start ceylonnews-sources-nightly.service`. The timer runs once a
+night between 01:00 and 05:00 local time, with a random delay, and catches up after the
+computer was off. If the machine is not logged in overnight, enable lingering for your
+user with `loginctl enable-linger "$USER"`.
+
+### Browser sources once a week
+
+Pipelines that need a browser are left out of the nightly check and named in its
+output. Once a week, check them by hand on a phone (or emulator): open each one in the
+app, use **Check now** or refresh its newest stories, and confirm the list and an
+article read normally. If one fails, run the broken-source routine from step 2. Do not
+add browser recipes to the nightly run: the server has no phone browser.
 
 ## The upload, exactly
 
@@ -508,6 +622,7 @@ make sources-engine-level VERSION=<major.minor.patch>
 | `sources/published.json` | The publish log; the only source of version numbers |
 | `sources/dist/` | The released bundle and signature; commit it after a release and upload it to the host |
 | `sources/SPEC.md` | The full recipe format |
+| `tools/sources/systemd/` | Example user service and timer files for the nightly check |
 | `corpus/index/` | Committed index and expected digests for each saved pipeline |
 | `corpus/` (other files) | Saved pages and expected results; never committed, back them up privately |
 
@@ -517,6 +632,7 @@ make sources-engine-level VERSION=<major.minor.patch>
 | --- | --- |
 | `make sources-check ID=` | Live check of one pipeline, or every pipeline without an id |
 | `make sources-check FRESH=1` | Start the check report again |
+| `make sources-nightly` | Run the nightly check, keep today's short report, alert after two bad runs and prune reports older than 60 days |
 | `make sources-try ID=` | Run one recipe live and print every phase |
 | `make sources-walk ID= PAGES=` | Walk older pages and check order, dates and covers |
 | `make sources-capture ID=` | Save the pages a pipeline reads |

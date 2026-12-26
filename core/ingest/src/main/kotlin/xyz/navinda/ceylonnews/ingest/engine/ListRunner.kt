@@ -11,6 +11,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.Parse
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.Value
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
+import xyz.navinda.ceylonnews.ingest.timeline.DatePeriod
 import xyz.navinda.ceylonnews.ingest.timeline.EndEvidence
 
 /** Turns a `latest` or `history` request into clean, identified items. */
@@ -25,7 +26,8 @@ interface ListRunner {
         validators: Validators? = null,
         lane: Lane = Lane.BACKGROUND,
         listId: String? = null,
-        budget: RunBudget = RunBudget.unlimited()
+        budget: RunBudget = RunBudget.unlimited(),
+        pipelineId: String? = null
     ): ListResult
 
     /** One named page of the older-story list, starting at its first page without a cursor. */
@@ -35,7 +37,8 @@ interface ListRunner {
         cursor: Cursor? = null,
         lane: Lane = Lane.SCROLL,
         listId: String? = null,
-        budget: RunBudget = RunBudget.unlimited()
+        budget: RunBudget = RunBudget.unlimited(),
+        pipelineId: String? = null
     ): ListResult
 
     /**
@@ -68,7 +71,9 @@ data class ListPageRequest(
     /** Query parameters a pager adds, such as the page used for ties. */
     val extraQuery: Map<String, String> = emptyMap(),
     /** For a `next` pager: where in the answer the following token sits. */
-    val nextTake: Value? = null
+    val nextTake: Value? = null,
+    /** The pipeline whose stored stories and page-fill attempts this page belongs to. */
+    val pipelineId: String? = null
 ) {
     companion object {
         const val DEFAULT_LIST_ID = "main"
@@ -98,8 +103,19 @@ sealed interface ListResult {
          */
         val singleTime: Instant? = null,
         /** The entries the answer itself carried, before link rules, checks or fill. */
-        val answerItems: Int = 0
+        val answerItems: Int = 0,
+        /**
+         * The calendar window of a dated page. A page read for the previous period, while
+         * the current one had not been published yet, carries [DatePeriod.previous].
+         */
+        val period: DatePeriod? = null
     ) : ListResult
+
+    /**
+     * A dated address answered that its issue is not published. A missing issue is not a
+     * failure: the caller decides whether to read the previous period or to skip it.
+     */
+    data class Missing(val status: Int? = null, val detail: String? = null) : ListResult
 
     /** The list answered `304`, so its validators still stand. */
     data object NotModified : ListResult
@@ -114,6 +130,12 @@ sealed interface ListResult {
         val bodyText: String? = null
     ) : ListResult
 }
+
+/** The HTTP statuses a dated address uses for an issue that is not published. */
+internal val DATE_MISSING_STATUSES: Set<Int> = setOf(404, 410)
+
+/** The detail a dated answer reports when its page carried no entries. */
+internal const val DATE_EMPTY_DETAIL = "empty_page"
 
 /**
  * One story as a list carries it, after the link rules, the checks, deduplication and
