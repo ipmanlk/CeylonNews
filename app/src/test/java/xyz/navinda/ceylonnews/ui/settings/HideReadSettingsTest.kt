@@ -99,16 +99,16 @@ class HideReadSettingsTest {
     }
 
     @Test
-    fun `settings can share diagnostics`() {
+    fun `source settings can share diagnostics`() {
         var shared = false
         composeRule.setContent {
             CnTheme(darkTheme = false) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalFeedback provides FeedbackController()
                 ) {
-                    SettingsScreen(
-                        state = SettingsUiState(),
-                        actions = settingsActions(onShareDiagnostics = { shared = true })
+                    SourceSettingsScreen(
+                        state = SourceSettingsUiState(),
+                        actions = SourceSettingsActions(onShareDiagnostics = { shared = true })
                     )
                 }
             }
@@ -131,7 +131,7 @@ class HideReadSettingsTest {
         onOpenSource = { _, _ -> }
     )
 
-    private fun settingsActions(onShareDiagnostics: () -> Unit = {}) = SettingsActions(
+    private fun settingsActions() = SettingsActions(
         onThemeChange = {},
         onLanguageChange = {},
         onCustomFontChange = {},
@@ -141,9 +141,6 @@ class HideReadSettingsTest {
         onClearCache = {},
         onRefreshIntervalChange = {},
         onMobileDataChange = {},
-        onCheckSourceUpdates = {},
-        onResetSourceList = {},
-        onShareDiagnostics = onShareDiagnostics,
         onReset = {},
         onOpenSaved = {},
         onOpenHistory = {},

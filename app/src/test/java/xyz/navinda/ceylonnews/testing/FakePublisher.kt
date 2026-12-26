@@ -46,6 +46,9 @@ class FakePublisher(private val now: Instant) : ListRunner {
         pipelineId: String?
     ): ListResult = page(listId, stories, EndEvidence(EndReason.EMPTY_PAGE, now))
 
+    override suspend fun page(request: ListPageRequest): ListResult =
+        page(request.listId, stories, EndEvidence(EndReason.EMPTY_PAGE, now))
+
     private val stories: List<Item> = (NEWEST + OLDER).mapIndexed { index, title ->
         val url = "https://publisher.example/story-$index"
         val at = now.minusSeconds(3_600L * (index + 1))
