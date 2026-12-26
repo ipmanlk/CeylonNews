@@ -14,9 +14,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.library.CardMenuController
 import xyz.navinda.ceylonnews.data.library.MenuArticle
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 
 /**

@@ -92,7 +92,9 @@ private class StoredSearchPagingSource(
             )
             val nextKey = if (hits.size < params.loadSize) null else offset + hits.size
             LoadResult.Page(
-                data = hits.map { hit -> SearchResultItem(hit.article.toArticleEntity(), hit.snippet) },
+                data = hits.map { hit ->
+                    SearchResultItem(hit.article.toArticleEntity(), hit.snippet)
+                },
                 prevKey = if (offset > 0) maxOf(0, offset - params.loadSize) else null,
                 nextKey = nextKey
             )

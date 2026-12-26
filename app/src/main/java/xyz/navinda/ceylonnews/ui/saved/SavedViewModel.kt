@@ -23,13 +23,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import xyz.navinda.ceylonnews.data.library.MenuArticle
 import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.repository.ArticleRepository
 import xyz.navinda.ceylonnews.data.repository.CardMenuState
 import xyz.navinda.ceylonnews.data.repository.LibraryRepository
-import xyz.navinda.ceylonnews.data.library.MenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.time.Clock
 

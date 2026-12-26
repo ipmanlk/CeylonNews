@@ -199,7 +199,6 @@ interface ReadHistoryDao {
     )
     suspend fun allHistory(): List<HistoryEntry>
 
-
     @Query(
         """
         SELECT a.title AS title, a.language AS language FROM articles a

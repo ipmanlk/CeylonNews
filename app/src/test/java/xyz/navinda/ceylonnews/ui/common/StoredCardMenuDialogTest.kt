@@ -26,10 +26,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.article.ArticleHandle
 import xyz.navinda.ceylonnews.data.article.ArticleReader
-import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.library.MenuArticle
 import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
 import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
+import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity

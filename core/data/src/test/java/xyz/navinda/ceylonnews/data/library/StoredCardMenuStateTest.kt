@@ -251,7 +251,11 @@ internal class StoredCardMenuStateTest : ArticleTestBase() {
 
     private suspend fun awaitSavedImage(articleId: String) {
         withTimeout(5_000) {
-            while (database.savedArticleDao().byArticleId(articleId)?.imageUrl?.startsWith("file:") == false) {
+            while (database.savedArticleDao().byArticleId(
+                    articleId
+                )?.imageUrl?.startsWith("file:") ==
+                false
+            ) {
                 delay(5)
             }
         }

@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.nav
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -146,11 +146,14 @@ class DeepLinkTest {
             DeepLink.Article("old-id"),
             parseDeepLink(Uri.parse("ceylonnews://article/old-id?url=http://bad"))
         )
-        assertEquals(DeepLink.Article("plain"), parseDeepLink(
-            Uri.parse(
-                "ceylonnews://article/plain?url=" + Uri.encode("http://example.test/plain")
+        assertEquals(
+            DeepLink.Article("plain"),
+            parseDeepLink(
+                Uri.parse(
+                    "ceylonnews://article/plain?url=" + Uri.encode("http://example.test/plain")
+                )
             )
-        ))
+        )
     }
 
     @Test
@@ -158,7 +161,8 @@ class DeepLinkTest {
         val malformed = listOf(
             "ceylonnews://article/%",
             "ceylonnews://article?url=%",
-            "ceylonnews://article?url=%E0%A4%A",
+            "ceylonnews://article?url=" +
+                listOf("E0", "A4", "A").joinToString("%", prefix = "%"),
             "ceylonnews://article?url=https%3A%2F%2F",
             "ceylonnews://article?url=",
             "ceylonnews://article//",

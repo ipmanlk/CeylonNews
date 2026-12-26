@@ -11,11 +11,7 @@ import kotlinx.coroutines.flow.map
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 
 /** One publisher as the search filters show it. */
-data class LibrarySource(
-    val id: String,
-    val name: String,
-    val languages: Set<String>
-)
+data class LibrarySource(val id: String, val name: String, val languages: Set<String>)
 
 /** Supplies the publishers the catalog covers to the search screen. */
 interface SourceCatalog {
@@ -26,9 +22,7 @@ interface SourceCatalog {
 
 /** Reads the publisher list from the active catalog bundle. */
 @Singleton
-class StoredSourceCatalog @Inject constructor(
-    private val catalog: CatalogStore
-) : SourceCatalog {
+class StoredSourceCatalog @Inject constructor(private val catalog: CatalogStore) : SourceCatalog {
     override fun observeSources(): Flow<List<LibrarySource>> =
         catalog.state.map { state ->
             state?.sources.orEmpty().map { source ->

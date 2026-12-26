@@ -123,7 +123,10 @@ class StoredSearchRepositoryTest {
             assertTrue(paged.size <= 1)
             assertTrue(direct.size <= 1)
         }
-        assertEquals("one", repository.search("cricket", Language.En, emptySet()).single().article.id)
+        assertEquals(
+            "one",
+            repository.search("cricket", Language.En, emptySet()).single().article.id
+        )
     }
 
     private suspend fun store(id: String, sourceId: String, language: String, title: String) {

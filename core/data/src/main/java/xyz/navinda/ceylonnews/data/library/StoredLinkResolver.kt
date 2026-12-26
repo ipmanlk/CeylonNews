@@ -34,9 +34,7 @@ fun canonicalPublisherUrl(rawUrl: String?): String? {
  * malformed or unsupported addresses resolve to nothing.
  */
 @Singleton
-class StoredLinkResolver @Inject constructor(
-    private val reader: ArticleReader
-) {
+class StoredLinkResolver @Inject constructor(private val reader: ArticleReader) {
     suspend fun resolveWebLink(rawUrl: String): StoredLinkTarget? {
         val url = canonicalPublisherUrl(rawUrl) ?: return null
         val articleId = try {

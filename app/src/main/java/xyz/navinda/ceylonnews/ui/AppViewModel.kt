@@ -73,9 +73,7 @@ class DataPolicyViewModel @Inject constructor(
 
 /** Resolves an incoming publisher web link against the stored stories. */
 @HiltViewModel
-class LinkViewModel @Inject constructor(
-    private val resolver: StoredLinkResolver
-) : ViewModel() {
+class LinkViewModel @Inject constructor(private val resolver: StoredLinkResolver) : ViewModel() {
     suspend fun resolveWebLink(rawUrl: String): StoredLinkTarget? =
         resolver.resolveWebLink(rawUrl)
 }

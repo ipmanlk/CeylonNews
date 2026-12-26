@@ -50,10 +50,8 @@ interface CardMenuController {
  * and the last change can be undone to the exact state before it, even after
  * another menu opens. The menu is reusable by every stored-story screen.
  */
-class StoredCardMenuState(
-    private val library: StoredLibraryRepository,
-    scope: CoroutineScope
-) : CardMenuController {
+class StoredCardMenuState(private val library: StoredLibraryRepository, scope: CoroutineScope) :
+    CardMenuController {
     private val target = MutableStateFlow<MenuArticle?>(null)
     private val actions = Mutex()
     private var undoable: Undo? = null
