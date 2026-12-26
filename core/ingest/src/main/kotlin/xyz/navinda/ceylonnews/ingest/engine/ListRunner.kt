@@ -26,7 +26,8 @@ interface ListRunner {
         validators: Validators? = null,
         lane: Lane = Lane.BACKGROUND,
         listId: String? = null,
-        budget: RunBudget = RunBudget.unlimited()
+        budget: RunBudget = RunBudget.unlimited(),
+        pipelineId: String? = null
     ): ListResult
 
     /** One named page of the older-story list, starting at its first page without a cursor. */
@@ -36,7 +37,8 @@ interface ListRunner {
         cursor: Cursor? = null,
         lane: Lane = Lane.SCROLL,
         listId: String? = null,
-        budget: RunBudget = RunBudget.unlimited()
+        budget: RunBudget = RunBudget.unlimited(),
+        pipelineId: String? = null
     ): ListResult
 
     /**
@@ -69,7 +71,9 @@ data class ListPageRequest(
     /** Query parameters a pager adds, such as the page used for ties. */
     val extraQuery: Map<String, String> = emptyMap(),
     /** For a `next` pager: where in the answer the following token sits. */
-    val nextTake: Value? = null
+    val nextTake: Value? = null,
+    /** The pipeline whose stored stories and page-fill attempts this page belongs to. */
+    val pipelineId: String? = null
 ) {
     companion object {
         const val DEFAULT_LIST_ID = "main"

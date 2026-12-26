@@ -20,6 +20,7 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.log.NoopLogger
 import xyz.navinda.ceylonnews.data.store.ArticleKeyEntity
 import xyz.navinda.ceylonnews.data.store.CoverageEntity
+import xyz.navinda.ceylonnews.data.store.FillAttemptEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.RejectedEntity
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
@@ -362,6 +363,50 @@ class CatalogStoreTest {
     }
 
     @Test
+    fun `a renamed pipeline moves its fill attempts and publisher keys`() = runTest {
+        val packaged = CatalogSigning.signed(
+            catalogBundle(1, listOf(catalogPipeline("ada/en"), catalogPipeline("live/en")))
+        )
+        val store = store(packaged)
+        store.load()
+
+        val publisher = ArticleKey("1-702595", ArticleKeyKind.PUBLISHER)
+        val oldPublisherKey = StoredKeys.of(publisher, "ada/en")
+        val newPublisherKey = StoredKeys.of(publisher, "ada-en/en")
+        val address = "https://ada.example/news/7"
+        val attempts = database.fillAttemptDao()
+        attempts.save(FillAttemptEntity("ada/en", oldPublisherKey, 2, 1000))
+        attempts.save(FillAttemptEntity("ada/en", address, 1, 2000))
+        attempts.save(FillAttemptEntity("ada-en/en", newPublisherKey, 1, 1500))
+        attempts.save(FillAttemptEntity("live/en", address, 3, 3000))
+
+        store.install(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(
+                        catalogPipeline("ada-en/en", "Ada New"),
+                        catalogPipeline("live/en")
+                    ),
+                    retired = listOf(RetiredSource("ada/en", "ada-en/en"))
+                )
+            )
+        )
+
+        val movedPublisher = checkNotNull(attempts.byKey("ada-en/en", newPublisherKey))
+        assertEquals(2, movedPublisher.attempts)
+        assertEquals(1500L, movedPublisher.lastAttemptAt)
+        val movedAddress = checkNotNull(attempts.byKey("ada-en/en", address))
+        assertEquals(1, movedAddress.attempts)
+        assertEquals(2000L, movedAddress.lastAttemptAt)
+        assertNull(attempts.byKey("ada/en", oldPublisherKey))
+        assertNull(attempts.byKey("ada/en", address))
+        val live = checkNotNull(attempts.byKey("live/en", address))
+        assertEquals(3, live.attempts)
+        assertEquals(3000L, live.lastAttemptAt)
+    }
+
+    @Test
     fun `a rename into a source that holds the same publisher story keeps one row`() = runTest {
         val packaged = CatalogSigning.signed(
             catalogBundle(1, listOf(catalogPipeline("old/en"), catalogPipeline("new/en")))
@@ -446,6 +491,26 @@ class CatalogStoreTest {
         assertNull(database.rejectedDao().byKey("rejected"))
         assertEquals(listOf("ada/en"), selection.removed)
         assertEquals(listOf("live/en"), store.load().pipelines.map { it.id })
+    }
+
+    @Test
+    fun `a removed source drops its fill attempts`() = runTest {
+        val packaged = CatalogSigning.signed(
+            catalogBundle(1, listOf(catalogPipeline("ada/en"), catalogPipeline("live/en")))
+        )
+        val store = store(packaged)
+        store.load()
+        val attempts = database.fillAttemptDao()
+        attempts.save(FillAttemptEntity("ada/en", "https://ada.example/1", 2, 1000))
+        attempts.save(FillAttemptEntity("live/en", "https://live.example/1", 1, 2000))
+
+        store.install(
+            CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("live/en"))))
+        )
+
+        assertTrue(attempts.rowsForPipeline("ada/en").isEmpty())
+        assertNull(attempts.byKey("ada/en", "https://ada.example/1"))
+        assertEquals(1, attempts.rowsForPipeline("live/en").size)
     }
 
     @Test

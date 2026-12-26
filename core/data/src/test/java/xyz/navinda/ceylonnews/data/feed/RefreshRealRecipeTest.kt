@@ -38,6 +38,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.catalog.CatalogInstall
+import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.fetch.DatabaseDailyHistoryStore
 import xyz.navinda.ceylonnews.data.fetch.DatabaseHostPauseStore
 import xyz.navinda.ceylonnews.data.fetch.DatabaseRobotsStore
@@ -55,6 +57,8 @@ import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.net.RequestScheduler
 import xyz.navinda.ceylonnews.ingest.net.RobotsPolicy
+import xyz.navinda.ceylonnews.ingest.recipe.Extractor
+import xyz.navinda.ceylonnews.ingest.recipe.ImageSource
 import xyz.navinda.ceylonnews.ingest.recipe.Listing
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
@@ -125,6 +129,180 @@ internal class RefreshRealRecipeTest : FeedTestBase() {
         assertEquals(1, requests.count { it.contains("/wp-json/wp/v2/posts") })
         server.close()
     }
+
+    @Test
+    fun `a stored lead image fills the next refresh without opening the story page`() =
+        runBlocking {
+            val server = recipeServer()
+            val recipe = loadedRecipe("mawrata-en", server)
+            val origin = recipeOrigin(recipe, server)
+            val pagePath = "/news/mawrata-one"
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    requests += request.url.toString()
+                    return when (request.url.encodedPath) {
+                        "/robots.txt" -> textAnswer("User-agent: *\nAllow: /\n")
+                        "/feed/" -> xmlAnswer(mawrataFeed(origin))
+                        pagePath -> htmlAnswer(mawrataPage(origin))
+                        else -> MockResponse.Builder().code(404).build()
+                    }
+                }
+            }
+            val catalog = loadCatalog(
+                recipe,
+                tables = mapOf("en" to wordTableJson("en"))
+            )
+            val lists = listRunner()
+
+            val first = service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+            val url = "$origin$pagePath"
+            val openedFirst = requests.count { it.contains(pagePath) }
+            assertTrue(first.stories >= 1)
+            assertTrue(openedFirst > 0)
+            val storedFirst = checkNotNull(database.storedStories()[url])
+            assertEquals("$origin/img/mawrata-one.jpg", storedFirst.imageUrl)
+
+            service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+            assertEquals(openedFirst, requests.count { it.contains(pagePath) })
+            val storedSecond = checkNotNull(database.storedStories()[url])
+            assertEquals("$origin/img/mawrata-one.jpg", storedSecond.imageUrl)
+            server.close()
+        }
+
+    @Test
+    fun `a fixed article recipe clears page misses and the next refresh opens them`() =
+        runBlocking {
+            val server = recipeServer()
+            val fixed = loadedRecipe("mawrata-en", server)
+            val origin = recipeOrigin(fixed, server)
+            val broken = fixed.copy(
+                article = fixed.article.copy(
+                    image = fixed.article.image.copy(
+                        from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+                    )
+                )
+            )
+            val pagePaths = (1..3).map { "/news/mawrata-$it" }
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    requests += request.url.toString()
+                    val path = request.url.encodedPath
+                    return when (path) {
+                        "/robots.txt" -> textAnswer("User-agent: *\nAllow: /\n")
+
+                        "/feed/" -> xmlAnswer(mawrataRepairFeed(origin))
+
+                        in pagePaths -> {
+                            val number = path.substringAfterLast('-').toInt()
+                            htmlAnswer(mawrataRepairPage(origin, number))
+                        }
+
+                        else -> MockResponse.Builder().code(404).build()
+                    }
+                }
+            }
+            val tables = mapOf("en" to wordTableJson("en"))
+            val catalog = loadCatalog(broken, tables = tables)
+            val lists = listRunner()
+            val pageOpens = { requests.count { url -> pagePaths.any { url.endsWith(it) } } }
+
+            service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+            assertEquals(3, pageOpens())
+            val attempted = database.fillAttemptDao().rowsForPipeline(TEST_PIPELINE)
+            assertEquals(
+                3,
+                pagePaths.count { path -> attempted.any { it.key.endsWith(path) } }
+            )
+            assertTrue(attempted.all { it.attempts == 1 })
+            assertTrue(attempted.all { it.lastAttemptAt == TEST_NOW.toEpochMilli() })
+            val storedFirst = database.storedStories()
+            assertEquals(3, storedFirst.size)
+            assertTrue(storedFirst.values.all { it.imageUrl == null })
+
+            service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+            assertEquals(3, pageOpens())
+            assertEquals(
+                CatalogInstall.Activated(2),
+                catalog.install(
+                    signedBundle(
+                        2,
+                        fixed,
+                        hashes = catalogHashes(article = "article-2"),
+                        tables = tables
+                    )
+                )
+            )
+            assertTrue(database.fillAttemptDao().rowsForPipeline(TEST_PIPELINE).isEmpty())
+
+            service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+            assertEquals(6, pageOpens())
+            val storedSecond = database.storedStories()
+            assertEquals(3, storedSecond.size)
+            for (number in 1..3) {
+                val stored = checkNotNull(storedSecond["$origin/news/mawrata-$number"])
+                assertEquals("$origin/img/mawrata-$number.jpg", stored.imageUrl)
+            }
+            server.close()
+        }
+
+    private fun mawrataRepairFeed(origin: String): String = """
+        <rss><channel>
+          <item>
+            <title>Mawrata one</title>
+            <link>$origin/news/mawrata-1</link>
+            <description>First mawrata excerpt</description>
+            <pubDate>Sat, 26 Dec 2026 05:30:00 GMT</pubDate>
+          </item>
+          <item>
+            <title>Mawrata two</title>
+            <link>$origin/news/mawrata-2</link>
+            <description>Second mawrata excerpt</description>
+            <pubDate>Sat, 26 Dec 2026 05:20:00 GMT</pubDate>
+          </item>
+          <item>
+            <title>Mawrata three</title>
+            <link>$origin/news/mawrata-3</link>
+            <description>Third mawrata excerpt</description>
+            <pubDate>Sat, 26 Dec 2026 05:10:00 GMT</pubDate>
+          </item>
+        </channel></rss>
+    """.trimIndent()
+
+    private fun mawrataRepairPage(origin: String, number: Int): String = """
+        <html><head>
+          <meta property="og:title" content="Mawrata $number">
+          <meta name="twitter:image" content="$origin/img/mawrata-$number.jpg">
+          <script type="application/ld+json">
+            {"@type":"NewsArticle","datePublished":"2026-12-26T05:30:00Z"}
+          </script>
+        </head><body></body></html>
+    """.trimIndent()
+
+    private fun mawrataFeed(origin: String): String = """
+        <rss><channel>
+          <item>
+            <title>Mawrata one</title>
+            <link>$origin/news/mawrata-one</link>
+            <description>First mawrata excerpt</description>
+            <pubDate>Sat, 26 Dec 2026 05:30:00 GMT</pubDate>
+          </item>
+        </channel></rss>
+    """.trimIndent()
+
+    private fun mawrataPage(origin: String): String = """
+        <html><head>
+          <meta property="og:title" content="Mawrata one">
+          <meta property="og:image" content="$origin/img/mawrata-one.jpg">
+          <script type="application/ld+json">
+            {"@type":"NewsArticle","datePublished":"2026-12-26T05:30:00Z"}
+          </script>
+        </head><body></body></html>
+    """.trimIndent()
 
     private fun recipeServer(): MockWebServer {
         requests.clear()
@@ -206,11 +384,18 @@ internal class RefreshRealRecipeTest : FeedTestBase() {
         .body(body)
         .build()
 
+    private fun htmlAnswer(body: String): MockResponse = MockResponse.Builder()
+        .code(200)
+        .addHeader("Content-Type", "text/html; charset=utf-8")
+        .body(body)
+        .build()
+
     private fun listRunner(): ListRunnerImpl = ListRunnerImpl(
         http = fetcher(),
         renderer = FailingRenderer,
         dates = listDates(),
-        clock = JavaClock.fixed(TEST_NOW, ZoneOffset.UTC)
+        clock = JavaClock.fixed(TEST_NOW, ZoneOffset.UTC),
+        lookup = DatabaseFillLookup(database)
     )
 
     private fun fetcher(): HttpFetcher {

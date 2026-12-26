@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.store.ArticleBodyEntity
 import xyz.navinda.ceylonnews.data.store.ArticleKeyEntity
 import xyz.navinda.ceylonnews.data.store.CoverageStore
+import xyz.navinda.ceylonnews.data.store.FillAttemptEntity
 import xyz.navinda.ceylonnews.data.store.FolderEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
@@ -201,6 +202,30 @@ class RecipeActivationTest {
             checkNotNull(database.articleContentDao().bodyFor(other)).articleHash
         )
     }
+
+    @Test
+    fun `a latest history or article change drops fill attempts only for its pipeline`() =
+        runTest {
+            val key = "https://ada.example/story"
+            val changes = listOf(
+                change("ada/en", catalogRecipe(), catalogRecipe(), latest = "latest-2"),
+                change("ada/en", catalogRecipe(), catalogRecipe(), history = "history-2"),
+                change("ada/en", catalogRecipe(), catalogRecipe(), article = "article-2")
+            )
+            changes.forEach { change ->
+                database.fillAttemptDao().save(
+                    FillAttemptEntity("ada/en", key, attempts = 2, lastAttemptAt = nowMillis)
+                )
+                database.fillAttemptDao().save(
+                    FillAttemptEntity("beta/en", key, attempts = 1, lastAttemptAt = nowMillis)
+                )
+
+                apply(change)
+
+                assertNull(database.fillAttemptDao().byKey("ada/en", key))
+                assertNotNull(database.fillAttemptDao().byKey("beta/en", key))
+            }
+        }
 
     @Test
     fun `a wrong filter rechecks back to the oldest hidden story and stops at 30 days`() = runTest {

@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
@@ -938,5 +939,481 @@ class ListRunnerTest {
             page.sitemap
         )
         assertEquals("sitemaps", page.listId)
+    }
+
+    @Test
+    fun `page fill opens five missing stories each refresh and stops after they are remembered`() =
+        runBlocking {
+            val listAnswer = (1..20).joinToString(",", "[", "]") { number ->
+                """{"link":"/story/$number","title":"Story $number"}"""
+            }
+            val pagesSeen = mutableListOf<String>()
+            val server = start(object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.url.encodedPath
+                    if (path == "/list") return jsonAnswer(listAnswer)
+                    pagesSeen += path
+                    return htmlAnswer("<html><head></head><body>No picture</body></html>")
+                }
+            })
+            val article = Article(
+                from = listOf(
+                    ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+                ),
+                image = ArticleImage(
+                    from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+                )
+            )
+            val latest = jsonList(server).copy(
+                fill = listOf(
+                    Fill.FromPage(fields = listOf(FillField.IMAGE), max = 5)
+                )
+            )
+            val recipe = recipe(latest = latest, article = article)
+            val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+            val lookup = FakeFillLookup()
+            val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+            val opened = mutableListOf<Int>()
+
+            repeat(5) {
+                pagesSeen.clear()
+                val page = runner.latest(
+                    recipe,
+                    "source",
+                    lane = Lane.BACKGROUND,
+                    pipelineId = "pipe/en"
+                ) as ListResult.Page
+                assertEquals(20, page.items.size)
+                opened += pagesSeen.size
+            }
+
+            assertEquals(listOf(5, 5, 5, 5, 0), opened)
+            assertEquals(20, lookup.recorded.size)
+        }
+
+    @Test
+    fun `stored fields fill missing values without opening a page and listed text wins`() =
+        runBlocking {
+            val listAnswer = """
+                [ {"link":"/story/one"},
+                  {"link":"/story/two","title":"New listed title"} ]
+            """.trimIndent()
+            val pagesSeen = mutableListOf<String>()
+            val server = start(object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.url.encodedPath
+                    if (path == "/list") return jsonAnswer(listAnswer)
+                    pagesSeen += path
+                    return htmlAnswer("<html><body>page</body></html>")
+                }
+            })
+            val base = origin(server)
+            val article = Article(
+                from = listOf(
+                    ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+                ),
+                title = Value.One(Extractor(meta = "og:title")),
+                published = Value.One(Extractor(ld = "datePublished")),
+                image = ArticleImage(
+                    from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+                )
+            )
+            val latest = jsonList(server).copy(
+                fill = listOf(
+                    Fill.FromPage(
+                        fields = listOf(FillField.TITLE, FillField.TIME, FillField.IMAGE),
+                        max = 5
+                    )
+                )
+            )
+            val recipe = recipe(latest = latest, article = article)
+            val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+            val lookup = FakeFillLookup(
+                mapOf(
+                    "pipe/en" to listOf(
+                        StoredFill(
+                            keys = listOf(ArticleKey("$base/story/one")),
+                            title = "Stored one",
+                            titleRaw = "Stored one raw",
+                            time = ParsedTime(
+                                at = Instant.parse("2026-12-04T04:00:00Z"),
+                                precision = TimePrecision.HOUR,
+                                source = TimeSource.PAGE,
+                                confidence = 80
+                            ),
+                            image = ImageRef("$base/img/one.jpg", width = 640, height = 480)
+                        ),
+                        StoredFill(
+                            keys = listOf(ArticleKey("$base/story/two")),
+                            title = "Old stored title",
+                            time = ParsedTime(
+                                at = Instant.parse("2026-12-04T03:00:00Z"),
+                                precision = TimePrecision.DAY,
+                                source = TimeSource.META,
+                                confidence = 70
+                            ),
+                            image = ImageRef("$base/img/two.jpg")
+                        )
+                    )
+                )
+            )
+            val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+
+            val page = runner.latest(
+                recipe,
+                "source",
+                lane = Lane.BACKGROUND,
+                pipelineId = "pipe/en"
+            ) as ListResult.Page
+
+            assertTrue(pagesSeen.isEmpty())
+            assertEquals(2, page.items.size)
+            val first = page.items[0]
+            assertEquals("Stored one", first.title)
+            assertEquals("Stored one raw", first.titleRaw)
+            assertEquals(Instant.parse("2026-12-04T04:00:00Z"), first.time?.at)
+            assertEquals(TimePrecision.HOUR, first.time?.precision)
+            assertEquals("$base/img/one.jpg", first.image?.url)
+            assertEquals(640, first.image?.width)
+            assertTrue(first.filled)
+            assertNull(first.rawArticle)
+            val second = page.items[1]
+            assertEquals("New listed title", second.title)
+            assertEquals("$base/story/two", second.url)
+            assertEquals(Instant.parse("2026-12-04T03:00:00Z"), second.time?.at)
+            assertEquals(TimePrecision.DAY, second.time?.precision)
+            assertEquals("$base/img/two.jpg", second.image?.url)
+        }
+
+    @Test
+    fun `a story whose page gave no picture is not opened again the next time`() =
+        runBlocking {
+            val pagesSeen = mutableListOf<String>()
+            val server = start(object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.url.encodedPath
+                    if (path == "/list") {
+                        return jsonAnswer("""[{"link":"/story/1","title":"One"}]""")
+                    }
+                    pagesSeen += path
+                    return htmlAnswer("<html><head></head><body>No picture</body></html>")
+                }
+            })
+            val article = Article(
+                from = listOf(
+                    ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+                ),
+                image = ArticleImage(
+                    from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+                )
+            )
+            val latest = jsonList(server).copy(
+                fill = listOf(Fill.FromPage(fields = listOf(FillField.IMAGE), max = 5))
+            )
+            val recipe = recipe(latest = latest, article = article)
+            val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+            val lookup = FakeFillLookup()
+            val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+
+            val first = runner.latest(
+                recipe,
+                "source",
+                lane = Lane.BACKGROUND,
+                pipelineId = "pipe/en"
+            ) as ListResult.Page
+            assertEquals(1, pagesSeen.size)
+            assertNull(first.items.single().image)
+            assertNull(first.items.single().rejected)
+            assertTrue(first.items.single().filled)
+
+            pagesSeen.clear()
+            runner.latest(recipe, "source", lane = Lane.BACKGROUND, pipelineId = "pipe/en")
+
+            assertTrue(pagesSeen.isEmpty())
+            assertEquals(
+                1,
+                lookup.attemptCount("pipe/en", ArticleKey("${origin(server)}/story/1"))
+            )
+        }
+
+    @Test
+    fun `a page without a value is retried after a week and at most three times`() =
+        runBlocking {
+            val pagesSeen = mutableListOf<String>()
+            val server = start(object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.url.encodedPath
+                    if (path == "/list") {
+                        return jsonAnswer("""[{"link":"/story/1","title":"One"}]""")
+                    }
+                    pagesSeen += path
+                    return htmlAnswer("<html><head></head><body>No picture</body></html>")
+                }
+            })
+            val article = Article(
+                from = listOf(
+                    ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+                ),
+                image = ArticleImage(
+                    from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+                )
+            )
+            val latest = jsonList(server).copy(
+                fill = listOf(Fill.FromPage(fields = listOf(FillField.IMAGE), max = 5))
+            )
+            val recipe = recipe(latest = latest, article = article)
+            val clock = MutableJavaClock(Instant.parse("2026-12-04T12:00:00Z"))
+            val lookup = FakeFillLookup()
+            val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+
+            suspend fun refresh() {
+                runner.latest(recipe, "source", lane = Lane.BACKGROUND, pipelineId = "pipe/en")
+            }
+
+            refresh()
+            assertEquals(1, pagesSeen.size)
+            clock.advanceMillis(Duration.ofDays(1).toMillis())
+            refresh()
+            assertEquals(1, pagesSeen.size)
+            clock.advanceMillis(Duration.ofDays(6).toMillis())
+            refresh()
+            assertEquals(2, pagesSeen.size)
+            clock.advanceMillis(Duration.ofDays(7).toMillis())
+            refresh()
+            assertEquals(3, pagesSeen.size)
+            clock.advanceMillis(Duration.ofDays(7).toMillis())
+            refresh()
+            assertEquals(3, pagesSeen.size)
+            assertEquals(
+                3,
+                lookup.attemptCount("pipe/en", ArticleKey("${origin(server)}/story/1"))
+            )
+        }
+
+    @Test
+    fun `a failed page is tried again on the next refresh`() = runBlocking {
+        val pagesSeen = mutableListOf<String>()
+        var failPage = true
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.encodedPath
+                if (path == "/list") {
+                    return jsonAnswer("""[{"link":"/story/1","title":"One"}]""")
+                }
+                pagesSeen += path
+                if (failPage) return MockResponse.Builder().code(500).build()
+                return htmlAnswer(
+                    """
+                    <html><head>
+                      <meta property="og:image" content="https://example.test/img/1.jpg">
+                    </head><body></body></html>
+                    """.trimIndent()
+                )
+            }
+        })
+        val article = Article(
+            from = listOf(
+                ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+            ),
+            image = ArticleImage(
+                from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+            )
+        )
+        val latest = jsonList(server).copy(
+            fill = listOf(Fill.FromPage(fields = listOf(FillField.IMAGE), max = 5))
+        )
+        val recipe = recipe(latest = latest, article = article)
+        val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+        val lookup = FakeFillLookup()
+        val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+
+        val first = runner.latest(
+            recipe,
+            "source",
+            lane = Lane.BACKGROUND,
+            pipelineId = "pipe/en"
+        ) as ListResult.Page
+        assertNull(first.items.single().image)
+        assertTrue(lookup.recorded.isEmpty())
+        val before = pagesSeen.size
+
+        failPage = false
+        val second = runner.latest(
+            recipe,
+            "source",
+            lane = Lane.BACKGROUND,
+            pipelineId = "pipe/en"
+        ) as ListResult.Page
+        assertTrue(pagesSeen.size > before)
+        assertEquals("https://example.test/img/1.jpg", second.items.single().image?.url)
+        assertTrue(lookup.recorded.isEmpty())
+    }
+
+    @Test
+    fun `a future last attempt is due now and still stops at three attempts`() = runBlocking {
+        val pagesSeen = mutableListOf<String>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.encodedPath
+                if (path == "/list") {
+                    return jsonAnswer("""[{"link":"/story/1","title":"One"}]""")
+                }
+                pagesSeen += path
+                return htmlAnswer("<html><head></head><body>No picture</body></html>")
+            }
+        })
+        val article = Article(
+            from = listOf(
+                ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+            ),
+            image = ArticleImage(
+                from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+            )
+        )
+        val latest = jsonList(server).copy(
+            fill = listOf(Fill.FromPage(fields = listOf(FillField.IMAGE), max = 5))
+        )
+        val recipe = recipe(latest = latest, article = article)
+        val now = Instant.parse("2026-12-04T12:00:00Z")
+        val clock = Clock.fixed(now, ZoneOffset.UTC)
+        val key = ArticleKey("${origin(server)}/story/1")
+        val lookup = FakeFillLookup(
+            mapOf(
+                "pipe/en" to listOf(
+                    StoredFill(
+                        keys = listOf(key),
+                        attempts = 1,
+                        lastAttemptAt = now.plus(Duration.ofDays(30))
+                    )
+                )
+            )
+        )
+        val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+        lookup.recordAttempt("pipe/en", listOf(key), now.plus(Duration.ofDays(30)))
+
+        val opened = mutableListOf<Int>()
+        repeat(4) {
+            pagesSeen.clear()
+            runner.latest(recipe, "source", lane = Lane.BACKGROUND, pipelineId = "pipe/en")
+            opened += pagesSeen.size
+        }
+
+        assertEquals(listOf(1, 1, 0, 0), opened)
+        assertEquals(3, lookup.attemptCount("pipe/en", key))
+    }
+
+    @Test
+    fun `the newest missing story is filled before an older one when max is one`() =
+        runBlocking {
+            val pagesSeen = mutableListOf<String>()
+            val server = start(object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.url.encodedPath
+                    if (path == "/list") {
+                        return jsonAnswer(
+                            """
+                            [ {"link":"/story/1","title":"One"},
+                              {"link":"/story/2","title":"Two"} ]
+                            """.trimIndent()
+                        )
+                    }
+                    pagesSeen += path
+                    val number = path.substringAfterLast('/')
+                    return htmlAnswer(
+                        """
+                        <html><head>
+                          <meta property="og:image" content="https://example.test/img/$number.jpg">
+                        </head><body></body></html>
+                        """.trimIndent()
+                    )
+                }
+            })
+            val article = Article(
+                from = listOf(
+                    ArticleSource(kind = ArticleAs.PAGE, fetch = Fetch(url = "{url}"))
+                ),
+                image = ArticleImage(
+                    from = listOf(ImageSource.Given(Extractor(meta = "og:image")))
+                )
+            )
+            val latest = jsonList(server).copy(
+                fill = listOf(Fill.FromPage(fields = listOf(FillField.IMAGE), max = 1))
+            )
+            val recipe = recipe(latest = latest, article = article)
+            val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+            val runner = listRunner(fetcher(clock), clock = clock, lookup = FakeFillLookup())
+
+            val page = runner.latest(
+                recipe,
+                "source",
+                lane = Lane.BACKGROUND,
+                pipelineId = "pipe/en"
+            ) as ListResult.Page
+
+            assertEquals(listOf("/story/1"), pagesSeen)
+            assertEquals("https://example.test/img/1.jpg", page.items[0].image?.url)
+            assertNull(page.items[1].image)
+            assertEquals(2, page.items.size)
+        }
+
+    @Test
+    fun `the previous dated issue fills from stored fields of its pipeline`() = runBlocking {
+        val paths = mutableListOf<String>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.encodedPath
+                paths += path
+                return when (path) {
+                    "/261129/news" -> MockResponse.Builder().code(404).build()
+
+                    "/261122/news" -> htmlAnswer(
+                        """
+                        <html><body>
+                          <div class="post">
+                            <h2 class="entry_title">
+                              <a href="/261122/news/story-12345.html">Sunday story</a>
+                            </h2>
+                            <p>Teaser</p>
+                          </div>
+                        </body></html>
+                        """.trimIndent()
+                    )
+
+                    else -> MockResponse.Builder().code(404).build()
+                }
+            }
+        })
+        val origin = origin(server)
+        val base = loadedRecipe("sunday-times-en", origin)
+        val pages = base.history as History.Pages
+        val recipe = base.copy(
+            history = pages.copy(
+                fill = listOf(Fill.FromPage(fields = listOf(FillField.IMAGE), max = 5))
+            )
+        )
+        val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+        val storyUrl = "$origin/261122/news/story-12345.html"
+        val lookup = FakeFillLookup(
+            mapOf(
+                "pipe/en" to listOf(
+                    StoredFill(
+                        keys = listOf(ArticleKey(storyUrl)),
+                        image = ImageRef("https://img.example/stored.jpg")
+                    )
+                )
+            )
+        )
+        val runner = listRunner(fetcher(clock), clock = clock, lookup = lookup)
+
+        val page = runner.latest(
+            recipe,
+            "sunday-times",
+            lane = Lane.BACKGROUND,
+            pipelineId = "pipe/en"
+        ) as ListResult.Page
+
+        assertEquals(listOf("/261129/news", "/261122/news"), paths)
+        assertEquals(1, page.items.size)
+        assertEquals("https://img.example/stored.jpg", page.items.single().image?.url)
     }
 }

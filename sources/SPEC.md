@@ -398,12 +398,16 @@ A missing value counts as empty text.
 
 ### `fill`
 
-Gets fields the list does not have. At most three steps, run in order, each only for stories
-still missing one of its fields.
+Gets fields the list does not have. Before the steps run, missing title, time and image are
+reused from stories already stored for the same pipeline and story key. A stored time is reused
+only when it was read from a page, a meta tag or a listing; an estimated or generated time is
+not. The list's own title and address win when they are present.
+
+At most three steps, run in order, each only for stories still missing one of its fields.
 
 | `from` | Works like this |
 | --- | --- |
-| `page` | Opens the story and uses the values in `article` (`title`, `published`, `image`). At most `max` stories each time: default 6, never above 10. The page is kept, so opening the article later needs no second download |
+| `page` | Opens the story and uses the values in `article` (`title`, `published`, `image`). At most `max` stories each time: default 6, never above 10. Only stories still missing one of its fields open a page and count towards `max`; a story already stored or one skipped as tried uses no budget. A page that answered but still left a requested field empty is remembered: it is not opened again for 7 days, and is left alone after 3 such tries. A failed download is not remembered and is tried again on the next refresh. Rejected, gone and read stories keep their state. The page is kept, so opening the article later needs no second download |
 | `listing` | Reads one other list with its own `fetch` and `parse`, and matches by story key |
 
 `fields` is any of `title`, `time`, `image`, and with `listing` also `excerpt`.

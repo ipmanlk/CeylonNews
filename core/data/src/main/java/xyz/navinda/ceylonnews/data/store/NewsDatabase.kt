@@ -25,9 +25,10 @@ import xyz.navinda.ceylonnews.data.catalog.CatalogDao
         SavedArticleEntity::class,
         FolderEntity::class,
         ReadHistoryEntity::class,
-        ArticlesFtsEntity::class
+        ArticlesFtsEntity::class,
+        FillAttemptEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class NewsDatabase : RoomDatabase() {
@@ -60,6 +61,8 @@ abstract class NewsDatabase : RoomDatabase() {
     abstract fun savedArticleDao(): SavedArticleDao
 
     abstract fun readHistoryDao(): ReadHistoryDao
+
+    abstract fun fillAttemptDao(): FillAttemptDao
 
     abstract fun catalogDao(): CatalogDao
 }

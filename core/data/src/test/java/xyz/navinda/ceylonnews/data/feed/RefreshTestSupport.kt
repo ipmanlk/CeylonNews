@@ -108,7 +108,8 @@ internal class StubLists(
         validators: Validators?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListResult {
         val id = listId ?: ListPageRequest.DEFAULT_LIST_ID
         val call = LatestCall(
@@ -128,7 +129,8 @@ internal class StubLists(
         cursor: Cursor?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListResult {
         val id = listId ?: ListPageRequest.DEFAULT_LIST_ID
         val call = HistoryCall(

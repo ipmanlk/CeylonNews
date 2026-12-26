@@ -30,10 +30,11 @@ class ListRunnerImpl(
     private val dates: ListDateFactory,
     clock: Clock = Clock.systemUTC(),
     networkClock: NetworkClock = NetworkClock(),
-    remainders: SitemapRemainderStore = MemorySitemapRemainderStore()
+    remainders: SitemapRemainderStore = MemorySitemapRemainderStore(),
+    lookup: FillLookup = FillLookup.NONE
 ) : ListRunner {
     private val network = ListFetcher(http, renderer, clock, networkClock)
-    private val reader = ListPageReader(network, dates)
+    private val reader = ListPageReader(network, dates, lookup)
     private val requests = ListRequests { network.now() }
     private val historyRunner = HistoryRunner(reader, remainders) { network.now() }
 
@@ -43,10 +44,18 @@ class ListRunnerImpl(
         validators: Validators?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListResult {
-        val request = requests.latest(recipe, sourceId, validators, lane, listId, budget)
-            ?: return ListResult.Failed(FailureKind.NO_ITEMS, detail = "history_missing")
+        val request = requests.latest(
+            recipe,
+            sourceId,
+            validators,
+            lane,
+            listId,
+            budget,
+            pipelineId
+        ) ?: return ListResult.Failed(FailureKind.NO_ITEMS, detail = "history_missing")
         val dated = datedRequest(recipe, request)
         val first = page(request)
         if (dated == null) return finished(first, null)
@@ -131,12 +140,20 @@ class ListRunnerImpl(
         cursor: Cursor?,
         lane: Lane,
         listId: String?,
-        budget: RunBudget
+        budget: RunBudget,
+        pipelineId: String?
     ): ListResult {
         val pages = recipe.history as? History.Pages
             ?: return ListResult.Failed(FailureKind.NO_ITEMS, detail = "history_missing")
-        val request = requests.history(recipe, sourceId, cursor, lane, listId, budget)
-            ?: return ListResult.Failed(FailureKind.NO_ITEMS, detail = "history_missing")
+        val request = requests.history(
+            recipe,
+            sourceId,
+            cursor,
+            lane,
+            listId,
+            budget,
+            pipelineId
+        ) ?: return ListResult.Failed(FailureKind.NO_ITEMS, detail = "history_missing")
         return historyRunner.run(request, pages.pager, cursor)
     }
 

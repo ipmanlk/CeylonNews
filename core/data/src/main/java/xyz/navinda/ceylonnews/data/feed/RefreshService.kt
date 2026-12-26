@@ -229,7 +229,8 @@ class RefreshService(
                     validators = sent,
                     lane = Lane.REFRESH,
                     listId = target.listId,
-                    budget = budget
+                    budget = budget,
+                    pipelineId = pipeline.id
                 )
                 if (result is ListResult.Page && result.period != null &&
                     result.items.isEmpty()

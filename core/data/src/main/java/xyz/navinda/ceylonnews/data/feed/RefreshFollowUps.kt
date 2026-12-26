@@ -107,7 +107,8 @@ internal class RefreshFollowUps(
                         cursor = cursor,
                         lane = Lane.BACKGROUND,
                         listId = list.id,
-                        budget = budget
+                        budget = budget,
+                        pipelineId = pipeline.id
                     ).also { answer ->
                         if (answer is ListResult.Page) fetchedPages++
                     }
@@ -173,7 +174,8 @@ internal class RefreshFollowUps(
                 cursor = cursor,
                 lane = Lane.BACKGROUND,
                 listId = gap.listId,
-                budget = budget
+                budget = budget,
+                pipelineId = pipeline.id
             ).also { answer ->
                 if (answer is ListResult.Page) fetchedPages++
             }
