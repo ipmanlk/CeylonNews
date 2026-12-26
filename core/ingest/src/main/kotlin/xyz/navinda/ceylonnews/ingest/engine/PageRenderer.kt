@@ -11,7 +11,12 @@ interface PageRenderer {
     suspend fun render(request: RenderRequest): RenderResult
 }
 
-data class RenderRequest(val url: String, val browser: Browser, val lane: Lane = Lane.TAP)
+data class RenderRequest(
+    val url: String,
+    val browser: Browser,
+    val lane: Lane = Lane.TAP,
+    val sourceId: String = ""
+)
 
 sealed interface RenderResult {
     data class Data(val text: String, val finalUrl: String? = null) : RenderResult

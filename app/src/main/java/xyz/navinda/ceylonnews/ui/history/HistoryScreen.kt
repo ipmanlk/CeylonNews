@@ -45,6 +45,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.CnUndoBar
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
@@ -60,6 +61,51 @@ data class HistoryActions(
 
 @Composable
 fun HistoryRoute(
+    onOpenArticle: (String) -> Unit,
+    onBrowseArticles: () -> Unit,
+    onBack: () -> Unit = {}
+) {
+    if (LibraryCutover.ENABLED) {
+        StoredHistoryRoute(
+            onOpenArticle = onOpenArticle,
+            onBrowseArticles = onBrowseArticles,
+            onBack = onBack
+        )
+    } else {
+        LegacyHistoryRoute(
+            onOpenArticle = onOpenArticle,
+            onBrowseArticles = onBrowseArticles,
+            onBack = onBack
+        )
+    }
+}
+
+@Composable
+private fun LegacyHistoryRoute(
+    onOpenArticle: (String) -> Unit,
+    onBrowseArticles: () -> Unit,
+    onBack: () -> Unit = {},
+    viewModel: StoredHistoryViewModel = hiltViewModel()
+) {
+    val items = viewModel.history.collectAsLazyPagingItems()
+    val pendingUndo by viewModel.pendingUndo.collectAsStateWithLifecycle()
+    HistoryScreen(
+        items = items,
+        actions = HistoryActions(
+            onOpenArticle = onOpenArticle,
+            onRemoveEntry = viewModel::removeEntry,
+            onClearHistory = viewModel::clearHistory,
+            onBrowseArticles = onBrowseArticles,
+            onMarkUnread = viewModel::markUnread
+        ),
+        onBack = onBack,
+        pendingUndo = pendingUndo,
+        onUndo = viewModel::undo
+    )
+}
+
+@Composable
+private fun StoredHistoryRoute(
     onOpenArticle: (String) -> Unit,
     onBrowseArticles: () -> Unit,
     onBack: () -> Unit = {},

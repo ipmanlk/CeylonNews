@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.diagnostics.BrowserRequestCounts
 import xyz.navinda.ceylonnews.data.diagnostics.SourceDiagnostics
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.deleteTestDatabase
@@ -45,7 +46,7 @@ class SourceSettingsRefreshTest {
     fun `check now installs a newer bundle and the report follows without a reload`() = runTest {
         val store = store()
         store.load()
-        val diagnostics = SourceDiagnostics(database, store, clock)
+        val diagnostics = SourceDiagnostics(database, store, clock, BrowserRequestCounts.None)
         val before = diagnostics.snapshot(
             appOpen = true,
             userIntervalMinutes = 60,

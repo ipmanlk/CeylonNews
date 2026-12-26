@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
+import xyz.navinda.ceylonnews.data.diagnostics.BrowserRequestCount
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.engine.RenderRequest
@@ -38,6 +39,8 @@ import xyz.navinda.ceylonnews.ingest.engine.RenderResult
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
 import xyz.navinda.ceylonnews.ingest.policy.AdHostList
 import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
+import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnostics
+import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
 import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
 import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
 
@@ -47,6 +50,22 @@ internal fun interface PageLoader {
 
 private val defaultPageLoader = PageLoader { view, url -> view.loadUrl(url) }
 
+/** The support report rows for the resource counts a renderer has kept. */
+internal fun ResourceDiagnosticsSnapshot.browserRequestCounts(): List<BrowserRequestCount> =
+    resources.map { count ->
+        BrowserRequestCount(
+            sourceId = count.sourceId,
+            language = count.language,
+            kind = count.type.name,
+            allowed = count.allowed.toInt(),
+            blocked = count.blocked.toInt(),
+            placeholders = count.placeholders.toInt()
+        )
+    }
+
+private fun installedWebViewVersion(): String? =
+    WebView.getCurrentWebViewPackage()?.versionName
+
 /**
  * Renders one recipe page at a time in an offscreen view attached to the visible
  * Activity. Waiting requests are ordered by lane and the active page runs to its
@@ -55,9 +74,10 @@ private val defaultPageLoader = PageLoader { view, url -> view.loadUrl(url) }
 class WebViewPageRenderer internal constructor(
     initialBotChecks: BotChecks,
     initialAdHosts: Set<String>,
-    private val pageLoader: PageLoader
+    private val pageLoader: PageLoader,
+    private val webViewVersion: () -> String?
 ) : PageRenderer {
-    constructor() : this(BotChecks(), emptySet(), defaultPageLoader)
+    constructor() : this(BotChecks(), emptySet(), defaultPageLoader, ::installedWebViewVersion)
 
     private val handler = Handler(Looper.getMainLooper())
     private val queue = RenderQueue<RenderOperation>()
@@ -71,6 +91,8 @@ class WebViewPageRenderer internal constructor(
 
     @Volatile private var interceptState: InterceptState? = null
 
+    @Volatile private var resourceCounts = ResourceDiagnostics()
+
     private var context: Context? = null
     private var lifecycle: Lifecycle? = null
     private var container: FrameLayout? = null
@@ -82,6 +104,14 @@ class WebViewPageRenderer internal constructor(
     fun updateTables(tables: Map<String, JsonElement>) {
         botChecks = BotChecks.fromTables(tables)
         extraAdHosts = AdHostList.fromTables(tables)
+    }
+
+    /** Request counts by resource type since the last [clearCounts]; no addresses are kept. */
+    fun browserCounts(): List<BrowserRequestCount> =
+        resourceCounts.snapshot().browserRequestCounts()
+
+    fun clearCounts() {
+        resourceCounts = ResourceDiagnostics()
     }
 
     fun attach(activity: Activity, container: FrameLayout) {
@@ -191,11 +221,14 @@ class WebViewPageRenderer internal constructor(
             )
             return
         }
+        val counts = resourceCounts
         val policy = renderResourcePolicy(
             operation.request.url,
             operation.request.browser,
             extraAdHosts
-        )
+        ) { type, decision ->
+            counts.recordResource(operation.request.sourceId, "", type, decision)
+        }
         if (policy == null) {
             complete(
                 operation,
@@ -241,8 +274,7 @@ class WebViewPageRenderer internal constructor(
             )
             return
         }
-        val packageInfo = WebView.getCurrentWebViewPackage()
-        val majorVersion = packageInfo?.versionName?.substringBefore('.')?.toIntOrNull()
+        val majorVersion = webViewVersion()?.substringBefore('.')?.toIntOrNull()
         if (majorVersion == null || majorVersion < MIN_WEBVIEW_MAJOR) {
             complete(
                 operation,
@@ -327,7 +359,7 @@ class WebViewPageRenderer internal constructor(
             WebViewCompat.addDocumentStartJavaScript(
                 view,
                 PageScripts.NETWORK_HOOK,
-                BrowserJavascript.originRules(policy.siteHost)
+                originRules(policy.siteHost)
             )
         }.getOrNull()
     }
@@ -618,7 +650,7 @@ class WebViewPageRenderer internal constructor(
         return operation
     }
 
-    private fun foreground(): Boolean {
+    internal fun foreground(): Boolean {
         if (context == null || container == null) return false
         val state = lifecycle?.currentState ?: return true
         return state.isAtLeast(Lifecycle.State.RESUMED)
