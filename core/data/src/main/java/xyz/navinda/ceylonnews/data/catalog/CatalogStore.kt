@@ -152,8 +152,18 @@ class CatalogStore internal constructor(
             bundles.deleteAll()
             stored.clear()
             val packagedVersion = packaged()?.version ?: 0
+            val bumped = database.recipeStateDao().all().map { state ->
+                state.copy(
+                    activeBundle = null,
+                    goodBundle = null,
+                    recipeFailures = 0,
+                    undoneIn = null,
+                    generation = state.generation + 1,
+                    recheckPages = 0
+                )
+            }
             database.withWriteTransaction {
-                database.catalogDao().clearRecipeState()
+                database.recipeStateDao().saveAll(bumped)
                 database.catalogStateDao().save(
                     CatalogStateEntity(highestSeen = packagedVersion)
                 )

@@ -33,6 +33,11 @@ interface CoverageDao {
     )
     suspend fun newestAt(pipelineId: String, listId: String): Long?
 
+    @Query(
+        "SELECT MAX(updated_at) FROM coverage WHERE pipeline_id = :pipelineId AND list_id = :listId"
+    )
+    suspend fun updatedAt(pipelineId: String, listId: String): Long?
+
     @Insert
     suspend fun insert(range: CoverageEntity): Long
 

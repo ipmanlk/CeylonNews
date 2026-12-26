@@ -29,6 +29,9 @@ interface RecipeStateDao {
     @Upsert
     suspend fun save(state: RecipeStateEntity)
 
+    @Upsert
+    suspend fun saveAll(states: List<RecipeStateEntity>)
+
     @Query(
         "UPDATE recipe_state SET active_bundle = :bundle WHERE pipeline_id = :pipelineId"
     )

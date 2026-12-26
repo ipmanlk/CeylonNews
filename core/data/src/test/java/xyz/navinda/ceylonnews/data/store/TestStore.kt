@@ -60,17 +60,38 @@ internal fun literalFeed(
     pipelines: List<String> = emptyList(),
     held: List<Long> = emptyList(),
     hideRead: Int = 0,
-    articleId: String = "story"
+    articleId: String = "story",
+    pipelineId: String = "pipe-0/en",
+    pageSize: Int = 30,
+    offset: Int = 0,
+    lastSortAt: Long = 0L,
+    lastRowId: Long = 0L,
+    anchorSortAt: Long = 0L,
+    anchorRowId: Long? = null,
+    maxSortAt: Long? = null,
+    readBefore: Long = 0L,
+    afterRow: Long = 0L,
+    upToRow: Long = Long.MAX_VALUE
 ): String = sql
     .replace(":language", "'en'")
     .replace(":allPipelines", allPipelines.toString())
     .replace(":pipelines", pipelines.joinToString(",") { "'$it'" })
+    .replace(":pipelineId", "'$pipelineId'")
     .replace(":snapshotRow", Long.MAX_VALUE.toString())
-    .replace(":held", held.joinToString(","))
+    .replace(":held", "'${FeedSql.heldText(held)}'")
     .replace(":horizon", "0")
     .replace(":hideRead", hideRead.toString())
-    .replace(":readBefore", "0")
+    .replace(":readBefore", readBefore.toString())
+    .replace(":maxSortAt", maxSortAt?.toString() ?: "NULL")
     .replace(":articleId", "'$articleId'")
+    .replace(":pageSize", pageSize.toString())
+    .replace(":offset", offset.toString())
+    .replace(":lastSortAt", lastSortAt.toString())
+    .replace(":lastRowId", lastRowId.toString())
+    .replace(":anchorSortAt", anchorSortAt.toString())
+    .replace(":anchorRowId", anchorRowId?.toString() ?: "NULL")
+    .replace(":afterRow", afterRow.toString())
+    .replace(":upToRow", upToRow.toString())
 
 internal fun literalFeedSql(allPipelines: Int, pipelines: List<String> = emptyList()): String =
     literalFeed(FeedSql.FEED, allPipelines, pipelines)
