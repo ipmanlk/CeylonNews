@@ -127,7 +127,11 @@
         "[data-testid=\"promo-button\"]",
         "[data-testid=\"frosted-promo-0\"]",
         "[data-testid=\"read-time\"]",
-        "p:has(> time), div:has(> time)"
+        "p:has(> time), div:has(> time)",
+        "[data-component=headline-block]",
+        "[data-component=byline-block]",
+        "[data-component=links-block]",
+        "[data-component=tag-list-block]"
       ],
       "remove_words": [
         "advert",
@@ -218,6 +222,10 @@
       }
     },
     "body": [
+      {
+        "css": "article",
+        "text": "html"
+      },
       {
         "readable": true
       }

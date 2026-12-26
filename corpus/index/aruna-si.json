@@ -1,0 +1,153 @@
+{
+    "version": 1,
+    "pipeline": "aruna/si",
+    "captured_at": "2026-12-26T06:16:35.370005252Z",
+    "clock": "2026-12-26T06:16:35.370005252Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://firestore.googleapis.com/robots.txt",
+            "file": "aruna-si/0001.html",
+            "sha256": "6adee83a3eba87d30fdca3997d27097697f2767805f222a0f78c3f04392004d2",
+            "status": 404,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 1571,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:36 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/aruna-81457/databases/(default)/documents:runQuery",
+            "request_sha256": "d2202dd41d16da7d00d07ce429216fcf8720e2fdf68fe97621de5446a981f679",
+            "file": "aruna-si/0002.json",
+            "sha256": "4626c83419a71ef69441d5be15dcd5384c1d30a819c70bb374904190e1b558eb",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 69220,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:37 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/aruna-81457/databases/(default)/documents:runQuery",
+            "request_sha256": "93bf539e27a8be9644c78835e70e6d56dd2bba3e67f1fa5744d720f6c54e7099",
+            "file": "aruna-si/0003.json",
+            "sha256": "2738fb228d0b12c90041ed8256a55354063de54ad39a41e9f33984b8f666d181",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 82304,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:38 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/aruna-81457/databases/(default)/documents:runQuery",
+            "request_sha256": "3627b1d40298bd8f7dee40b2a045e139d4dbbeea741509390538a5d6eb9dca03",
+            "file": "aruna-si/0004.json",
+            "sha256": "da03e628c8f383b80d7b3bc0fa699e16e5b48c34d9e0e91b5ad9df1778624b3b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 72481,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:39 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "POST",
+            "url": "https://firestore.googleapis.com/v1/projects/aruna-81457/databases/(default)/documents:runQuery",
+            "request_sha256": "e1b82a2fbdbfd672f72626940981ab80d932b6375893fec52b8aeb574259595f",
+            "file": "aruna-si/0005.json",
+            "sha256": "2b4e9bd9797b5982bc748d8fd8522784d379428036917918f69b64e6f5e334b0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 90759,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:16:40 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "25153ec178be7c05ccfabb4996623bdc91185b0c410596e9c963274c1717673f"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "54b09093c2f7e442baf2e8e3979c2bf57e758b938a80d6c8bbe653ef7496b302"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "630a60d7f52b38d1fa9f636e9c27543dc61696d35dd83392444ac374e6d9e2a9"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "881e9f81e0a1e7c0c3f22903c1e61e9949549c8c37909fd61e29f88983d497a9"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "69190f476064a184b9494647bb52572a29b0c0a727f37ba7901f15a3d28323da"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.aruna.lk/articles/O9jPyg1I0GsH2UiQT6xN",
+                "text_length": 1313,
+                "sha256": "41ce3b50cff33f4baac280faac95ead59af9fe29cdb15b7d2f7ac9a2f77168fe"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.aruna.lk/articles/g0XTEIYDhkLJNVoFlBKZ",
+                "text_length": 472,
+                "sha256": "2690252391ad26685c769e028f24251f6d4e98fcef777e0705e7d32ef2c066cd"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.aruna.lk/articles/I8TPVsbeeHsuwYowo4hr",
+                "text_length": 1413,
+                "sha256": "fd2d31d43fa5df623e96de7cec2b5ca1c5834b7feaa7f4b2fc7d3853d9c7985e"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.aruna.lk/articles/b2kITvzCYB93cHAsWPAD",
+                "text_length": 816,
+                "sha256": "b35faf6220bf7dffcf561dcf2de1d4717085490b60b0cf610dbe7bb26f43042c"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.aruna.lk/articles/PTto14WuVT3K50YWWGEC",
+                "text_length": 942,
+                "sha256": "aee48c0d105c3ce0a2499e7d3494212c8c64016918cf5930c5f11f5e28a141c3"
+            }
+        ]
+    }
+}

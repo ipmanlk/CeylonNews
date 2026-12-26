@@ -155,6 +155,26 @@
       }
     },
     "en": {
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": "article",
+              "text": "html"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              "[data-component=headline-block]",
+              "[data-component=byline-block]",
+              "[data-component=links-block]",
+              "[data-component=tag-list-block]"
+            ]
+          }
+        }
+      },
       "latest": {
         "fetch": {
           "url": "{{site}}/news"

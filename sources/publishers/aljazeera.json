@@ -9,6 +9,29 @@
   },
   "pipelines": {
     "en": {
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".wysiwyg--all-content",
+              "text": "html"
+            },
+            {
+              "css": "p.article__subhead",
+              "text": "html"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".more-on",
+              ".in-article-ads",
+              ".container--ads"
+            ]
+          }
+        }
+      },
       "latest": {
         "fetch": {
           "url": "{{site}}/xml/rss/all.xml"
@@ -111,6 +134,13 @@
             "vars": {
               "cat": "opinion",
               "type": "post_type"
+            }
+          },
+          {
+            "id": "newsfeed",
+            "vars": {
+              "cat": "newsfeed",
+              "type": "categories"
             }
           }
         ],
