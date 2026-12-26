@@ -7,6 +7,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -30,7 +31,10 @@ import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.ArticleWriter
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
+import xyz.navinda.ceylonnews.data.store.OpenScreens
+import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
+import xyz.navinda.ceylonnews.data.store.StoreCleanup
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 
@@ -74,6 +78,63 @@ class StoredLibraryRepositoryTest {
         assertEquals(
             "Title saved-1",
             repository.savedPaging(SavedSort.NewestSaved).firstPage().single().title
+        )
+    }
+
+    @Test
+    fun `a saved story survives cleanup of stories below the cut`() = runTest {
+        database.pipelineDao().insert(
+            PipelineEntity(id = "source/en", sourceId = "source", language = "en")
+        )
+        val writer = ArticleWriter(database)
+        for (index in 0 until 405) {
+            writer.insertOrUpdate(
+                article("story-$index").copy(sortAt = now - index * 1_000L, firstSeenAt = now)
+            )
+        }
+        repository.toggleSaved("story-404")
+        assertNotNull(database.savedArticleDao().byArticleId("story-404"))
+
+        val report = cleanup(listed = setOf("source/en"))
+
+        assertEquals(4, report.storiesDeleted)
+        assertNotNull(database.articleDao().rowIdById("story-404"))
+        assertNull(database.articleDao().rowIdById("story-403"))
+        assertEquals(
+            listOf("story-404"),
+            firstPage(SavedSort.NewestSaved, null).map { it.articleId }
+        )
+        assertEquals("Title story-404", repository.saved("story-404")?.title)
+    }
+
+    @Test
+    fun `a saved story survives its source being removed`() = runTest {
+        database.pipelineDao().insert(
+            PipelineEntity(id = "kept/en", sourceId = "kept", language = "en")
+        )
+        database.pipelineDao().insert(
+            PipelineEntity(id = "removed/en", sourceId = "removed", language = "en")
+        )
+        val writer = ArticleWriter(database)
+        writer.insertOrUpdate(article("kept-story").copy(pipelineId = "kept/en"))
+        writer.insertOrUpdate(article("removed-saved").copy(pipelineId = "removed/en"))
+        writer.insertOrUpdate(article("removed-unsaved").copy(pipelineId = "removed/en"))
+        repository.toggleSaved("removed-saved")
+
+        val report = cleanup(listed = setOf("kept/en"))
+
+        assertEquals(1, report.removedPipelines)
+        assertEquals(1, report.storiesDeleted)
+        assertNull(database.pipelineDao().byId("removed/en"))
+        assertNull(database.articleDao().rowIdById("removed-unsaved"))
+        assertNotNull(database.articleDao().rowIdById("removed-saved"))
+        assertEquals(
+            "Title removed-saved",
+            database.savedArticleDao().byArticleId("removed-saved")?.title
+        )
+        assertEquals(
+            listOf("removed-saved"),
+            firstPage(SavedSort.NewestSaved, null).map { it.articleId }
         )
     }
 
@@ -290,6 +351,14 @@ class StoredLibraryRepositoryTest {
             settingsFile.delete()
         }
     }
+
+    private suspend fun cleanup(listed: Set<String>) = StoreCleanup(
+        database = database,
+        screens = OpenScreens.None,
+        listedPipelines = { listed },
+        orderSlack = { Duration.ZERO },
+        clock = Clock { now }
+    ).run()
 
     private suspend fun saveRow(row: SavedArticleEntity) {
         database.savedArticleDao().save(row)
