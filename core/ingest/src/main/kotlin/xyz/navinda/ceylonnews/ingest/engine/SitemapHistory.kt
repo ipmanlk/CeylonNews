@@ -30,17 +30,90 @@ internal class SitemapHistory(
         val segmentsCursor = cursor as? Cursor.Segments
         val segment = segmentsCursor?.segment
         if (segmentsCursor != null && segment != null) {
+            val state = when {
+                stored == null ->
+                    return recover(request, pager, segment, segmentsCursor.consumed, key)
+
+                stored.segment == segment -> stored
+
+                else -> resume(stored, segment)
+            }
             return segments.read(
                 request,
                 pager,
                 segment,
                 segmentsCursor.consumed,
-                resume(stored, segment),
+                state,
                 key,
                 0
             )
         }
         return start(request, pager, key)
+    }
+
+    /**
+     * A saved segment without its remainder can be placed again by reading the index.
+     * The segment is followed by its later children, or the newest child when the index
+     * no longer lists it. A sitemap that is not an index is read on its own.
+     */
+    private suspend fun recover(
+        request: ListPageRequest,
+        pager: Pager.Segments,
+        segment: String,
+        consumed: Int,
+        key: String
+    ): ListResult {
+        val fresh = SitemapRemainder(answerNow = now(), storedAt = now())
+        if (request.fetch.url == segment) {
+            return segments.read(request, pager, segment, consumed, fresh, key, 0)
+        }
+        return when (val outcome = reader.fetch(request)) {
+            is FetchOutcome.Failed ->
+                AnswerResults.wordpressEnd(request, AnswerResults.failed(outcome), now())
+
+            FetchOutcome.NotModified -> ListResult.NotModified
+
+            is FetchOutcome.Success -> {
+                val answer = outcome.answer
+                val parsed = parse(request, answer.text, answer.finalUrl, answer.answerNow)
+                    ?: return AnswerResults.wrongType(SEGMENT_PARSE)
+                if (!parsed.sitemapIndex) {
+                    return segments.read(
+                        request,
+                        pager,
+                        segment,
+                        consumed,
+                        fresh.copy(answerNow = answer.answerNow, storedAt = now()),
+                        key,
+                        0
+                    )
+                }
+                val ordered = planSitemap(reader, request, pager, parsed, answer.finalUrl)
+                    ?: return AnswerResults.wrongType(SITEMAP_ORDER)
+                val index = ordered.addresses.indexOf(segment)
+                if (index < 0) {
+                    return segments.open(
+                        request,
+                        pager,
+                        answer.finalUrl,
+                        parsed,
+                        answer.answerNow,
+                        answer.finalUrl,
+                        fresh,
+                        key,
+                        0
+                    )
+                }
+                val state = fresh.copy(
+                    answerNow = answer.answerNow,
+                    storedAt = now(),
+                    segments = ordered.addresses.drop(index + 1),
+                    segment = segment,
+                    consumed = consumed
+                )
+                segments.read(request, pager, segment, consumed, state, key, 0)
+            }
+        }
     }
 
     private suspend fun start(
@@ -118,5 +191,6 @@ internal class SitemapHistory(
 
     private companion object {
         const val SEGMENT_PARSE = "segment_parse"
+        const val SITEMAP_ORDER = "sitemap_order"
     }
 }

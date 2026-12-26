@@ -17,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.net.MutableClock
 import xyz.navinda.ceylonnews.ingest.net.TestTls
 import xyz.navinda.ceylonnews.ingest.recipe.Extractor
 import xyz.navinda.ceylonnews.ingest.recipe.Fetch
@@ -33,6 +34,7 @@ import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 import xyz.navinda.ceylonnews.ingest.timeline.EndReason
 import xyz.navinda.ceylonnews.ingest.timeline.HistoryPager
 import xyz.navinda.ceylonnews.ingest.timeline.HistoryRules
+import xyz.navinda.ceylonnews.ingest.timeline.HistoryStep
 import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
 import xyz.navinda.ceylonnews.ingest.timeline.StepStatus
 import xyz.navinda.ceylonnews.ingest.timeline.recordHistory
@@ -342,6 +344,205 @@ class HistoryRunnerTest {
             assertEquals(10, fourth.items.size)
             assertNull(fourth.next)
         }
+
+    @Test
+    fun `probing finds every higher number and reads them highest first`() = runBlocking {
+        val recorded = mutableListOf<RecordedRequest>()
+        val server = server { request, origin ->
+            recorded += request
+            when (request.url.encodedPath) {
+                "/sitemap-index.xml" -> xmlAnswer(indexSitemap(origin))
+
+                "/sitemap-5.xml" -> xmlAnswer(
+                    storySitemap(origin, "e", 2, Instant.parse("2026-12-02T00:00:00Z"))
+                )
+
+                "/sitemap-4.xml" -> xmlAnswer(
+                    storySitemap(origin, "d", 2, Instant.parse("2026-12-01T00:00:00Z"))
+                )
+
+                "/sitemap-3.xml" -> xmlAnswer(daySitemap(origin))
+
+                "/sitemap-1.xml" -> xmlAnswer(
+                    storySitemap(origin, "a", 60, Instant.parse("2026-11-30T00:00:00Z"))
+                )
+
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val recipe = sitemapRecipe(origin(server), "/sitemap-index.xml")
+
+        val first = page(runner.history(recipe, "examiner"))
+        assertEquals(2, first.items.size)
+        assertEquals(origin(server) + "/articles/e1", first.items.first().url)
+        assertEquals(
+            origin(server) + "/sitemap-4.xml",
+            (first.next as Cursor.Segments).segment
+        )
+
+        val second = page(runner.history(recipe, "examiner", first.next))
+        assertEquals(2, second.items.size)
+        assertEquals(origin(server) + "/articles/d1", second.items.first().url)
+        assertEquals(
+            origin(server) + "/sitemap-3.xml",
+            (second.next as Cursor.Segments).segment
+        )
+
+        val paths = recorded.map { it.url.encodedPath }
+        assertTrue(paths.indexOf("/sitemap-4.xml") < paths.indexOf("/sitemap-5.xml"))
+        assertEquals(1, paths.count { it == "/sitemap-4.xml" })
+        assertEquals(1, paths.count { it == "/sitemap-5.xml" })
+    }
+
+    @Test
+    fun `a sitemap walk recovers the index when its remainder is lost`() = runBlocking {
+        val recorded = mutableListOf<RecordedRequest>()
+        val server = server { request, origin ->
+            recorded += request
+            when (request.url.encodedPath) {
+                "/sitemap-index.xml" ->
+                    xmlAnswer(segmentIndexSitemap(origin, listOf(4, 3, 2, 1)))
+
+                "/sitemap-4.xml" -> xmlAnswer(
+                    storySitemap(origin, "d", 10, Instant.parse("2026-12-05T00:00:00Z"))
+                )
+
+                "/sitemap-3.xml" -> xmlAnswer(
+                    storySitemap(origin, "c", 60, Instant.parse("2026-12-03T00:00:00Z"))
+                )
+
+                "/sitemap-2.xml" -> xmlAnswer(
+                    storySitemap(origin, "b", 10, Instant.parse("2026-12-02T00:00:00Z"))
+                )
+
+                "/sitemap-1.xml" -> xmlAnswer(
+                    storySitemap(origin, "a", 10, Instant.parse("2026-12-01T00:00:00Z"))
+                )
+
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val store = MemorySitemapRemainderStore()
+        val runner = ListRunnerImpl(
+            http = fetcher(clock),
+            renderer = RecordingRenderer(),
+            dates = ListRunnerTestDates.factory,
+            clock = clock,
+            remainders = store
+        )
+        val recipe = sitemapRecipe(origin(server), "/sitemap-index.xml")
+        var coverage = ListCoverage(
+            "main",
+            listOf(
+                CoverageRange(
+                    listId = "main",
+                    newestAt = now(),
+                    oldestAt = Instant.parse("2026-12-04T12:00:00Z")
+                )
+            )
+        )
+        val rules = HistoryRules(
+            pager = HistoryPager.Segments,
+            pageSize = 50,
+            zone = ZoneId.of("UTC")
+        )
+        val collected = mutableListOf<Item>()
+        val steps = mutableListOf<HistoryStep>()
+        while (true) {
+            val step = recordHistory(coverage, rules, now(), storedAhead = 0) { cursor ->
+                runner.history(recipe, "examiner", cursor, listId = "main")
+            }
+            steps += step
+            collected += step.items
+            coverage = step.coverage
+            if (steps.size == 1) {
+                val firstCursor = step.coverage.top?.cursor as Cursor.Segments
+                assertEquals(origin(server) + "/sitemap-3.xml", firstCursor.segment)
+                assertEquals(50, firstCursor.consumed)
+                store.remove("examiner::main")
+            }
+            if (step.status is StepStatus.Ended) break
+            if (steps.size > 10) assertTrue("the walk did not end", false)
+        }
+
+        assertEquals(90, collected.size)
+        assertEquals(90, collected.map { it.url }.toSet().size)
+        val expected = (1..10).map { origin(server) + "/articles/d$it" } +
+            (1..60).map { origin(server) + "/articles/c$it" } +
+            (1..10).map { origin(server) + "/articles/b$it" } +
+            (1..10).map { origin(server) + "/articles/a$it" }
+        assertEquals(expected.toSet(), collected.map { it.url }.toSet())
+        val paths = recorded.map { it.url.encodedPath }
+        assertTrue(paths.count { it == "/sitemap-index.xml" } >= 2)
+        assertTrue("/sitemap-1.xml" in paths)
+    }
+
+    @Test
+    fun `a stale probed sitemap is downloaded again after its cache window`() = runBlocking {
+        val live = MutableClock(Instant.parse("2026-12-26T00:00:00Z").toEpochMilli())
+        var updated = false
+        val server = server { request, origin ->
+            when (request.url.encodedPath) {
+                "/sitemap-index.xml" -> xmlAnswer(
+                    if (updated) {
+                        segmentIndexSitemap(origin, listOf(4, 3, 1))
+                    } else {
+                        indexSitemap(origin)
+                    }
+                )
+
+                "/sitemap-5.xml" -> if (updated) {
+                    MockResponse.Builder().code(404).build()
+                } else {
+                    xmlAnswer(
+                        storySitemap(origin, "e", 2, Instant.parse("2026-12-02T00:00:00Z"))
+                    )
+                }
+
+                "/sitemap-4.xml" -> {
+                    val four = storySitemap(
+                        origin,
+                        "d",
+                        2,
+                        Instant.parse("2026-12-01T00:00:00Z")
+                    )
+                    val extra = if (updated) {
+                        "<url><loc>$origin/articles/dnew</loc>" +
+                            "<lastmod>2026-12-20T00:00:00Z</lastmod></url>"
+                    } else {
+                        ""
+                    }
+                    xmlAnswer(four.replace("</urlset>", "$extra</urlset>"))
+                }
+
+                "/sitemap-3.xml" -> xmlAnswer(daySitemap(origin))
+
+                "/sitemap-1.xml" -> xmlAnswer(
+                    storySitemap(origin, "a", 60, Instant.parse("2026-11-30T00:00:00Z"))
+                )
+
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val runner = ListRunnerImpl(
+            http = fetcher(live),
+            renderer = RecordingRenderer(),
+            dates = ListRunnerTestDates.factory,
+            clock = live,
+            remainders = MemorySitemapRemainderStore()
+        )
+        val recipe = sitemapRecipe(origin(server), "/sitemap-index.xml")
+
+        val first = page(runner.history(recipe, "examiner"))
+        assertEquals(origin(server) + "/articles/e1", first.items.first().url)
+
+        updated = true
+        live.advance(Duration.ofMinutes(11).toMillis())
+        val later = page(runner.history(recipe, "examiner"))
+        assertEquals(3, later.items.size)
+        assertTrue(later.items.any { it.url == origin(server) + "/articles/dnew" })
+    }
 
     @Test
     fun `an index whose children cannot be ordered is a failure`() = runBlocking {
@@ -759,6 +960,12 @@ class HistoryRunnerTest {
           <sitemap><loc>$origin/sitemap-1.xml</loc></sitemap>
         </sitemapindex>
     """.trimIndent()
+
+    private fun segmentIndexSitemap(origin: String, numbers: List<Int>): String = buildString {
+        append("<sitemapindex>")
+        for (number in numbers) append("<sitemap><loc>$origin/sitemap-$number.xml</loc></sitemap>")
+        append("</sitemapindex>")
+    }
 
     private fun unorderedIndexSitemap(origin: String): String = """
         <sitemapindex>

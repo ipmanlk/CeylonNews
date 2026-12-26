@@ -30,6 +30,8 @@ internal class SitemapReader(
     private val remainders: SitemapRemainderStore,
     private val now: () -> Instant
 ) {
+    private val cache = SitemapSegmentCache()
+
     /** Opens a child that the cursor names, or chooses the next one when it names none. */
     suspend fun read(
         request: ListPageRequest,
@@ -55,6 +57,17 @@ internal class SitemapReader(
         if (address == null) return choose(request, pager, current, key, depth)
         val stories = current.stories
         if (stories != null) return slice(request, pager, address, stories, current, key)
+        val cached = cache.take(sitemapCacheKey(key, address), now())
+        if (cached != null) {
+            val opened = current.copy(
+                answerNow = cached.answerNow,
+                stories = cached.stories,
+                offset = 0,
+                consumed = consumed.coerceIn(0, cached.stories.size),
+                finalUrl = cached.finalUrl
+            )
+            return slice(request, pager, address, cached.stories, opened, key)
+        }
         return when (val outcome = reader.fetch(childSitemapRequest(request, address))) {
             is FetchOutcome.Failed -> AnswerResults.failed(outcome)
 
@@ -153,17 +166,9 @@ internal class SitemapReader(
     ): ListResult {
         var current = state
         if (current.probeBase != null && current.probeStart != null) {
-            when (val step = probe(request, pager, current)) {
+            when (val step = probeHigher(reader, request, current, cache, key, now)) {
                 is SitemapNext.Failed -> return step.result
-
-                is SitemapNext.Ready -> {
-                    val segment = step.remainder.segment
-                    if (step.next != null && segment != null) {
-                        remainders.write(key, step.remainder)
-                        return read(request, pager, segment, 0, step.remainder, key, depth)
-                    }
-                    current = cleared(current)
-                }
+                is SitemapNext.Ready -> current = step.remainder
             }
         }
         val next = current.segments.firstOrNull() ?: return emptyRemainder(request, current)
@@ -204,7 +209,7 @@ internal class SitemapReader(
             offset = nextConsumed,
             consumed = nextConsumed
         )
-        return when (val step = nextStep(request, pager, address, current, total)) {
+        return when (val step = nextStep(address, current, total)) {
             is SitemapNext.Failed -> {
                 if (items.isEmpty()) {
                     step.result
@@ -235,21 +240,13 @@ internal class SitemapReader(
         }
     }
 
-    private suspend fun nextStep(
-        request: ListPageRequest,
-        pager: Pager.Segments,
+    private fun nextStep(
         address: String,
         current: SitemapRemainder,
         total: Int
     ): SitemapNext {
         if (current.offset < total) {
             return SitemapNext.Ready(Cursor.Segments(address, current.offset), current)
-        }
-        if (current.probeBase != null && current.probeStart != null) {
-            when (val step = probe(request, pager, current)) {
-                is SitemapNext.Failed -> return step
-                is SitemapNext.Ready -> if (step.next != null) return step
-            }
         }
         return listed(current)
     }
@@ -270,71 +267,6 @@ internal class SitemapReader(
             )
         )
     }
-
-    /**
-     * An index can lag behind its files. The next numbers above its highest child are
-     * tried with growing gaps, never past the pager's span. A missing number is a miss;
-     * any other failure is a real failure and not an end.
-     */
-    private suspend fun probe(
-        request: ListPageRequest,
-        pager: Pager.Segments,
-        state: SitemapRemainder
-    ): SitemapNext {
-        val base = state.probeBase ?: return SitemapNext.Ready(null, cleared(state))
-        val start = state.probeStart ?: return SitemapNext.Ready(null, cleared(state))
-        var from = state.probeFrom ?: start
-        var step = state.probeStep.coerceIn(1, PROBE_MAX_STEP)
-        while (SitemapSegments.withinSpan(start, from)) {
-            val address = SitemapSegments.withNumber(base, from)
-                ?: return SitemapNext.Ready(null, cleared(state))
-            when (val outcome = reader.fetch(childSitemapRequest(request, address))) {
-                is FetchOutcome.Failed -> {
-                    if (outcome.status != 404) {
-                        return SitemapNext.Failed(AnswerResults.failed(outcome))
-                    }
-                    from += step
-                    step = (step * 2).coerceAtMost(PROBE_MAX_STEP)
-                }
-
-                FetchOutcome.NotModified -> return SitemapNext.Failed(ListResult.NotModified)
-
-                is FetchOutcome.Success -> {
-                    val answer = outcome.answer
-                    val parsed =
-                        parseSitemap(
-                            reader,
-                            request,
-                            answer.text,
-                            answer.finalUrl,
-                            answer.answerNow
-                        )
-                            ?: return SitemapNext.Failed(AnswerResults.wrongType(SEGMENT_PARSE))
-                    val nested = parsed.sitemapIndex
-                    return SitemapNext.Ready(
-                        Cursor.Segments(address, 0),
-                        state.copy(
-                            answerNow = answer.answerNow,
-                            storedAt = now(),
-                            segment = address,
-                            stories = if (nested) null else sortSitemapStories(parsed.items),
-                            offset = 0,
-                            consumed = 0,
-                            finalUrl = if (nested) "" else answer.finalUrl,
-                            probeBase = if (nested) null else base,
-                            probeStart = if (nested) null else start,
-                            probeFrom = if (nested) null else from + 1,
-                            probeStep = 1
-                        )
-                    )
-                }
-            }
-        }
-        return SitemapNext.Ready(null, cleared(state))
-    }
-
-    private fun cleared(state: SitemapRemainder): SitemapRemainder =
-        state.copy(probeBase = null, probeStart = null, probeFrom = null, probeStep = 1)
 
     private fun emptyRemainder(
         request: ListPageRequest,
@@ -369,6 +301,5 @@ internal class SitemapReader(
         const val SITEMAP_ORDER = "sitemap_order"
         const val NESTED_INDEX = "nested_sitemap_index"
         const val NESTED_SEGMENT_DEPTH = 1
-        const val PROBE_MAX_STEP = 32
     }
 }
