@@ -6,6 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.ResetHooks
+import xyz.navinda.ceylonnews.platform.browser.WebViewPageRenderer
 import xyz.navinda.ceylonnews.platform.work.BackgroundWorkStartup
 import xyz.navinda.ceylonnews.widget.HeadlinesWidget
 
@@ -13,10 +14,12 @@ import xyz.navinda.ceylonnews.widget.HeadlinesWidget
 @Singleton
 class AppResetHooks @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val browser: WebViewPageRenderer
 ) : ResetHooks {
     override suspend fun clearBrowserStorage() {
         xyz.navinda.ceylonnews.platform.browser.clearBrowserStorage()
+        browser.clearCounts()
     }
 
     override suspend fun cancelBackgroundWork() {

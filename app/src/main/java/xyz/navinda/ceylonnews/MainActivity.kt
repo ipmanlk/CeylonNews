@@ -39,8 +39,11 @@ import xyz.navinda.ceylonnews.nav.DeepLink
 import xyz.navinda.ceylonnews.nav.parseDeepLink
 import xyz.navinda.ceylonnews.nav.pendingDeepLinkOnCreate
 import xyz.navinda.ceylonnews.nav.tabForShortcut
+import xyz.navinda.ceylonnews.platform.browser.BrowserCutover
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.browser.BrowserRendererHost
+import xyz.navinda.ceylonnews.platform.browser.WebViewPageRenderer
+import xyz.navinda.ceylonnews.platform.browser.WebViewRendererHost
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateCutover
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateScheduler
 import xyz.navinda.ceylonnews.ui.AppViewModel
@@ -67,6 +70,12 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             SplashSettingsEntryPoint::class.java
         ).browserRenderSession()
+    }
+    private val webViewPageRenderer: WebViewPageRenderer by lazy {
+        EntryPointAccessors.fromApplication(
+            applicationContext,
+            SplashSettingsEntryPoint::class.java
+        ).webViewPageRenderer()
     }
     private val catalogUpdater: CatalogUpdater by lazy {
         EntryPointAccessors.fromApplication(
@@ -105,7 +114,11 @@ class MainActivity : ComponentActivity() {
                 applyBarIconStyle(dark)
             }
             Box(Modifier.fillMaxSize()) {
-                BrowserRendererHost(browserRenderSession)
+                if (BrowserCutover.ENABLED) {
+                    WebViewRendererHost(webViewPageRenderer)
+                } else {
+                    BrowserRendererHost(browserRenderSession)
+                }
                 CeylonNewsRoot(
                     state = state,
                     darkTheme = dark,
@@ -168,13 +181,13 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        browserRenderSession.cancelForBackground()
+        if (!BrowserCutover.ENABLED) browserRenderSession.cancelForBackground()
         super.onStop()
     }
 
     override fun onResume() {
         super.onResume()
-        browserRenderSession.resumeForForeground()
+        if (!BrowserCutover.ENABLED) browserRenderSession.resumeForForeground()
     }
 
     private fun applyBarIconStyle(dark: Boolean) {
@@ -201,5 +214,6 @@ class MainActivity : ComponentActivity() {
 interface SplashSettingsEntryPoint {
     fun themeLaunchStore(): ThemeLaunchStore
     fun browserRenderSession(): BrowserRenderSession
+    fun webViewPageRenderer(): WebViewPageRenderer
     fun catalogUpdater(): CatalogUpdater
 }

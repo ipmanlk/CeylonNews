@@ -21,6 +21,29 @@ import androidx.compose.ui.viewinterop.AndroidView
 /** Keeps the one pixel browser attached to the visible Activity lifecycle. */
 @Composable
 fun BrowserRendererHost(session: BrowserRenderSession) {
+    HiddenBrowserSlot(
+        key = session,
+        attach = session::attach,
+        detach = session::detach
+    )
+}
+
+/** Keeps the recipe browser renderer attached the same way the source session is. */
+@Composable
+fun WebViewRendererHost(renderer: WebViewPageRenderer) {
+    HiddenBrowserSlot(
+        key = renderer,
+        attach = renderer::attach,
+        detach = renderer::detach
+    )
+}
+
+@Composable
+private fun HiddenBrowserSlot(
+    key: Any,
+    attach: (Activity, FrameLayout) -> Unit,
+    detach: (FrameLayout) -> Unit
+) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     var container by remember { mutableStateOf<FrameLayout?>(null) }
@@ -33,11 +56,11 @@ fun BrowserRendererHost(session: BrowserRenderSession) {
             .alpha(0f)
             .clearAndSetSemantics {}
     )
-    DisposableEffect(activity, container, session) {
+    DisposableEffect(activity, container, key) {
         val host = container
-        if (activity != null && host != null) session.attach(activity, host)
+        if (activity != null && host != null) attach(activity, host)
         onDispose {
-            if (host != null) session.detach(host)
+            if (host != null) detach(host)
         }
     }
 }

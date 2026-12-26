@@ -9,6 +9,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
+import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
 import xyz.navinda.ceylonnews.ingest.engine.RecipeArticleRunner
@@ -23,7 +24,8 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 internal class CatalogArticleRunner(
     private val fetcher: HttpFetcher,
     private val catalog: CatalogStore,
-    private val clock: Clock
+    private val clock: Clock,
+    private val renderer: PageRenderer
 ) : ArticleRunner {
     private val lock = Any()
     private var cachedTables: CatalogWordTables? = null
@@ -39,7 +41,7 @@ internal class CatalogArticleRunner(
                 fetcher = fetcher,
                 tables = tables.tables,
                 english = english,
-                renderer = null,
+                renderer = renderer,
                 clock = clock
             )
             cachedTables = tables

@@ -35,14 +35,11 @@ import xyz.navinda.ceylonnews.data.store.StoreCleanup
 import xyz.navinda.ceylonnews.data.store.StoreReset
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
-import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.ListDateFactory
 import xyz.navinda.ceylonnews.ingest.engine.ListRunner
 import xyz.navinda.ceylonnews.ingest.engine.ListRunnerImpl
 import xyz.navinda.ceylonnews.ingest.engine.MemorySitemapRemainderStore
 import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
-import xyz.navinda.ceylonnews.ingest.engine.RenderRequest
-import xyz.navinda.ceylonnews.ingest.engine.RenderResult
 import xyz.navinda.ceylonnews.ingest.engine.SitemapRemainderStore
 import xyz.navinda.ceylonnews.ingest.engine.list.ListDates
 import xyz.navinda.ceylonnews.ingest.engine.time.DateReadContext
@@ -58,18 +55,6 @@ import xyz.navinda.ceylonnews.platform.PlatformNetworkState
 @InstallIn(SingletonComponent::class)
 internal object BackgroundWorkModule {
     private const val RAW_DIRECTORY = "raw"
-
-    /**
-     * Background runs have no Activity, so a browser recipe stops before rendering and
-     * waits for the app to open. The lane check in the list fetcher already refuses it;
-     * this renderer only makes the refusal explicit.
-     */
-    @Provides
-    @Singleton
-    fun provideBackgroundRenderer(): PageRenderer = object : PageRenderer {
-        override suspend fun render(request: RenderRequest): RenderResult =
-            RenderResult.Failed(FailureKind.NEEDS_FOREGROUND, detail = "browser_foreground")
-    }
 
     @Provides
     @Singleton

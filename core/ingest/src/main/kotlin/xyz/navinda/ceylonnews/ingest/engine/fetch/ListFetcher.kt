@@ -186,7 +186,7 @@ internal class ListFetcher(
                     val settings = browser.mergeOverride(fetch.browser)
                     when (
                         val rendered = pageRenderer.render(
-                            RenderRequest(address.toString(), settings, lane)
+                            RenderRequest(address.toString(), settings, lane, sourceId)
                         )
                     ) {
                         is RenderResult.Data -> {

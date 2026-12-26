@@ -19,6 +19,7 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
+import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
 import xyz.navinda.ceylonnews.platform.CatalogArticleRunner
 import xyz.navinda.ceylonnews.platform.PlatformNetworkState
@@ -39,8 +40,9 @@ internal object ArticleModule {
     fun provideArticleRunner(
         fetcher: HttpFetcher,
         catalog: CatalogStore,
-        clock: Clock
-    ): ArticleRunner = CatalogArticleRunner(fetcher, catalog, dataClock(clock))
+        clock: Clock,
+        renderer: PageRenderer
+    ): ArticleRunner = CatalogArticleRunner(fetcher, catalog, dataClock(clock), renderer)
 
     @Provides
     @Singleton
