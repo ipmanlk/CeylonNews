@@ -14,6 +14,8 @@ import xyz.navinda.ceylonnews.ingest.recipe.TextOp
 /** Tidies card text, judges a card's checks and keeps one item for each story key. */
 internal object CardRules {
     private const val NO_TITLE = "no_title"
+    const val LINK_RULE = "link_rule"
+    const val GONE = "gone"
 
     fun title(raw: String?, card: Card): String =
         clean(card.title, raw).trim()

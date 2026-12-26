@@ -114,7 +114,18 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
             expected = ExpectedContent.HTML,
             resource = FetchResource.PAGE
         )
-        if (outcome !is FetchOutcome.Success) return null
+        if (outcome !is FetchOutcome.Success) {
+            val gone = outcome is FetchOutcome.Failed &&
+                (outcome.status == 404 || outcome.status == 410)
+            return if (gone) {
+                item.copy(
+                    filled = false,
+                    rejected = CardRules.GONE
+                )
+            } else {
+                null
+            }
+        }
         val answer = outcome.answer
         val pageDates = dates.datesFor(recipe, answer.answerNow)
         val source = ExtractionSource.ofPage(answer.text, answer.finalUrl)

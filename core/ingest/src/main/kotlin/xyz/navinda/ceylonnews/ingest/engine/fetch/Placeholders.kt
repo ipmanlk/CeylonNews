@@ -113,12 +113,17 @@ internal object Placeholders {
     fun tiesPage(cursor: Cursor?): String? =
         (cursor as? Cursor.Time)?.tiesPage?.toString()
 
-    private fun dateValues(pager: Pager.Date, now: Instant, zone: ZoneId): Map<String, String> {
+    /** The day or week a first dated page asks for, from the recipe's weekday. */
+    fun firstDate(pager: Pager.Date, now: Instant, zone: ZoneId): LocalDate {
         val today = now.atZone(zone).toLocalDate()
-        val day = when (pager.step) {
+        return when (pager.step) {
             DateStep.DAY -> today
             DateStep.WEEK -> latestWeekday(today, pager.weekday?.name)
         }
+    }
+
+    private fun dateValues(pager: Pager.Date, now: Instant, zone: ZoneId): Map<String, String> {
+        val day = firstDate(pager, now, zone)
         return mapOf(
             "yyyy" to day.year.toString(),
             "yy" to twoDigits(day.year % 100),

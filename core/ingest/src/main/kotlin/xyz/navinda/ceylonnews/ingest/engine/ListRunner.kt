@@ -9,6 +9,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.Fill
 import xyz.navinda.ceylonnews.ingest.recipe.LinkOp
 import xyz.navinda.ceylonnews.ingest.recipe.Parse
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
+import xyz.navinda.ceylonnews.ingest.recipe.Value
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 import xyz.navinda.ceylonnews.ingest.timeline.EndEvidence
 
@@ -65,7 +66,9 @@ data class ListPageRequest(
     /** List variables and pager placeholders, already known for this request. */
     val values: Map<String, String> = emptyMap(),
     /** Query parameters a pager adds, such as the page used for ties. */
-    val extraQuery: Map<String, String> = emptyMap()
+    val extraQuery: Map<String, String> = emptyMap(),
+    /** For a `next` pager: where in the answer the following token sits. */
+    val nextTake: Value? = null
 ) {
     companion object {
         const val DEFAULT_LIST_ID = "main"
@@ -88,7 +91,14 @@ sealed interface ListResult {
         /** The list this answer belongs to. */
         val listId: String = ListPageRequest.DEFAULT_LIST_ID,
         /** Child sitemap addresses when the answer was a sitemap index. */
-        val sitemap: List<String> = emptyList()
+        val sitemap: List<String> = emptyList(),
+        /**
+         * The one instant every dated story on the page shared, when the pager cannot
+         * move past it on its own. The walker decides whether another page is needed.
+         */
+        val singleTime: Instant? = null,
+        /** The entries the answer itself carried, before link rules, checks or fill. */
+        val answerItems: Int = 0
     ) : ListResult
 
     /** The list answered `304`, so its validators still stand. */
@@ -97,7 +107,11 @@ sealed interface ListResult {
     data class Failed(
         val kind: FailureKind,
         val retryAt: Instant? = null,
-        val detail: String? = null
+        val detail: String? = null,
+        /** The HTTP status of a failed answer, so an explicit end can be told apart. */
+        val status: Int? = null,
+        /** The start of a failed answer's body, when the server sent one. */
+        val bodyText: String? = null
     ) : ListResult
 }
 

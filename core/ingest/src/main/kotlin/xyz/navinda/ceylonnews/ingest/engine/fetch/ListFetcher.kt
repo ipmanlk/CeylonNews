@@ -150,7 +150,9 @@ internal class ListFetcher(
                             val failed = FetchOutcome.Failed(
                                 result.kind,
                                 result.retryAt,
-                                result.detail ?: result.status?.toString()
+                                result.detail ?: result.status?.toString(),
+                                result.status,
+                                result.bodyText
                             )
                             if (result.kind == FailureKind.BOT_CHECK) {
                                 botCheck = failed

@@ -315,7 +315,7 @@ class ListRunnerTest {
             Instant.parse("2026-12-04T10:00:00Z"),
             page.items[0].rawArticle?.answerNow
         )
-        assertNull(page.items[2].rejected)
+        assertEquals("gone", page.items[2].rejected)
         assertTrue(page.items[2].title.isEmpty())
         assertFalse(page.items[2].filled)
         assertNull(page.items[2].rawArticle)

@@ -5,31 +5,46 @@ import xyz.navinda.ceylonnews.ingest.engine.ImageRef
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.ListPageRequest
 
-/** Turns one parsed card into a story, or drops it when its address or a link rule fails. */
+/**
+ * Turns one parsed card into a story. A card whose address or a link rule drops it
+ * stays in the list as a rejected item, so scrolling knows the card was seen; a card
+ * without a usable address keeps whatever keys and time its raw address can make.
+ */
 internal object ListItems {
-    fun build(story: RawStory, base: HttpUrl, request: ListPageRequest): Item? {
+    fun build(story: RawStory, base: HttpUrl, request: ListPageRequest): Item {
         val recipe = request.recipe
-        val resolved = LinkRules.absolute(story.url, base, recipe.site) ?: return null
-        val linked = LinkRules.apply(resolved, recipe.site, request.links) ?: return null
-        val keys = LinkRules.keys(linked, recipe.site)
+        val resolved = webUrl(story.url, base)
+        val linked = LinkRules.absolute(story.url, base, recipe.site)
+        val accepted = linked?.let { LinkRules.apply(it, recipe.site, request.links) }
+        val kept = accepted ?: linked ?: resolved
+        val keys = kept?.let { LinkRules.keys(it, recipe.site) }.orEmpty()
+        val url = (kept ?: story.url).toString()
         val rawTitle = story.title.orEmpty()
         val title = CardRules.title(
-            CardRules.fillTitleFromUrl(rawTitle, linked, request.parse.titleFromUrl),
+            CardRules.fillTitleFromUrl(
+                rawTitle,
+                kept ?: base,
+                request.parse.titleFromUrl.takeIf { accepted != null }
+            ),
             recipe.card
         )
         val excerpt = CardRules.excerpt(story.excerpt, recipe.card)
         val image = image(story.image, base)
-        val rejection = CardRules.rejection(
-            request.checks,
-            title,
-            excerpt,
-            story.body,
-            linked.toString(),
-            story.source
-        )
+        val rejection = when {
+            accepted == null -> CardRules.LINK_RULE
+
+            else -> CardRules.rejection(
+                request.checks,
+                title,
+                excerpt,
+                story.body,
+                accepted.toString(),
+                story.source
+            )
+        }
         return Item(
             keys = keys,
-            url = linked.toString(),
+            url = url,
             ref = story.ref,
             titleRaw = rawTitle,
             excerptRaw = story.excerpt,
@@ -41,6 +56,12 @@ internal object ListItems {
             inlineBody = story.body?.takeIf { it.isNotBlank() },
             rejected = rejection
         )
+    }
+
+    private fun webUrl(raw: String, base: HttpUrl): HttpUrl? {
+        val value = raw.trim().takeIf { it.isNotEmpty() } ?: return null
+        val resolved = runCatching { base.resolve(value) }.getOrNull() ?: return null
+        return resolved.takeIf { it.scheme == "http" || it.scheme == "https" }
     }
 
     private fun image(raw: String?, base: HttpUrl): ImageRef? {

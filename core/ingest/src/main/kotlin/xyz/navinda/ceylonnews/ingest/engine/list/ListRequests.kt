@@ -117,7 +117,8 @@ internal class ListRequests(private val now: () -> Instant) {
             validators = null,
             budget = budget,
             values = values,
-            extraQuery = extra
+            extraQuery = extra,
+            nextTake = (pages.pager as? Pager.Next)?.take
         )
     }
 
