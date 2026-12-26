@@ -6,21 +6,7 @@ import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
-
-/** What the app keeps on the phone, split into what clearing the cache can free. */
-data class CacheUsage(
-    val articleBytes: Long,
-    val httpBytes: Long,
-    val imageBytes: Long,
-    val savedImageBytes: Long
-) {
-    val totalBytes: Long
-        get() = articleBytes + httpBytes + imageBytes + savedImageBytes
-
-    /** The bytes the clear action can actually reclaim. */
-    val reclaimableBytes: Long
-        get() = articleBytes + httpBytes + imageBytes
-}
+import xyz.navinda.ceylonnews.data.model.CacheUsage
 
 /** Measures the storage row in Settings. Saved stories are not counted as cache. */
 class StoreUsage(

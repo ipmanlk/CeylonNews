@@ -30,7 +30,6 @@ import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
-import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ui.common.feed.FeedController
 import xyz.navinda.ceylonnews.ui.common.feed.FeedGateway
 import xyz.navinda.ceylonnews.ui.common.feed.FeedNetwork
@@ -285,10 +284,6 @@ class StoredSourceFeedViewModel @Inject constructor(
 
     fun onResume() {
         controller.onResume()
-    }
-
-    fun onNetworkChanged(status: NetworkState) {
-        controller.onNetworkChanged(status)
     }
 
     private fun configure() {

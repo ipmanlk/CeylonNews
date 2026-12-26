@@ -418,7 +418,7 @@ class FeedControllerTest {
         runCurrent()
         assertEquals(setOf("derana"), rig.refresh.requests.last().sourceIds)
         assertEquals("si", rig.refresh.requests.last().language)
-        assertTrue(sourceHandle.actions.isEmpty())
+        assertEquals(1, sourceHandle.pullRefreshCount)
         assertTrue(handle.closed)
     }
 
@@ -470,10 +470,11 @@ class FeedControllerTest {
         assertFalse(ready.blocked)
         assertEquals(FooterState.None, ready.footer)
         assertFalse(ready.canShowSaved)
+        assertEquals("an empty feed fills itself", 1, rig.refresh.requests.size)
 
         rig.controller.pullRefresh()
         runCurrent()
-        assertEquals(1, rig.refresh.requests.size)
+        assertEquals(2, rig.refresh.requests.size)
         assertEquals(1, handle.pullRefreshCount)
     }
 

@@ -268,7 +268,6 @@ class StoredSourceFeedViewModelTest {
         viewModel.syncArrivals()
         viewModel.onPause()
         viewModel.onResume()
-        viewModel.onNetworkChanged(NetworkState.DATA_SAVER)
         val scroll = FeedScroll(
             firstVisibleId = "story-5",
             lastVisibleId = "story-6",
@@ -292,7 +291,6 @@ class StoredSourceFeedViewModelTest {
                 "syncArrivals",
                 "onPause",
                 "onResume",
-                "network:DATA_SAVER",
                 "onScroll"
             ),
             handle.actions
@@ -418,6 +416,7 @@ class StoredSourceFeedViewModelTest {
 
         viewModel.onScroll(FeedScroll(atTop = true))
         assertNull(savedState.get<String>(FeedSavedKeys.SOURCE_LAST_STORY_ID))
+        runCurrent()
         assertTrue(second.actions.contains("onScroll"))
         assertNotNull(secondOpen)
     }

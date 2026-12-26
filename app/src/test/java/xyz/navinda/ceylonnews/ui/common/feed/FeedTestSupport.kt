@@ -1,5 +1,7 @@
 package xyz.navinda.ceylonnews.ui.common.feed
 
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -87,6 +89,12 @@ internal class FakeFeedReadLookup : FeedReadLookup {
     }
 }
 
+/** A page whose loading is over, the way a real source reports it. */
+private fun loadedPage(rows: List<StoredArticleEntity>): PagingData<StoredArticleEntity> {
+    val done = LoadState.NotLoading(endOfPaginationReached = true)
+    return PagingData.from(rows, LoadStates(refresh = done, prepend = done, append = done))
+}
+
 internal class FakeFeedHandle(
     request: FeedRequest,
     initialNetwork: NetworkState = NetworkState.READY,
@@ -123,7 +131,7 @@ internal class FakeFeedHandle(
     )
 
     private val pagingData =
-        MutableStateFlow<PagingData<StoredArticleEntity>>(PagingData.from(rows))
+        MutableStateFlow<PagingData<StoredArticleEntity>>(loadedPage(rows))
 
     override val paging: Flow<PagingData<StoredArticleEntity>> = pagingData
 
@@ -141,7 +149,7 @@ internal class FakeFeedHandle(
     var publishOnReconfigure: Boolean = true
 
     fun setRows(newRows: List<StoredArticleEntity>) {
-        pagingData.value = PagingData.from(newRows)
+        pagingData.value = loadedPage(newRows)
         state.update { it.copy(totalVisible = newRows.size, loadedCount = newRows.size) }
     }
 

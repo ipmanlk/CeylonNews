@@ -23,10 +23,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
+import xyz.navinda.ceylonnews.data.model.CacheUsage
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.VideoLoading
-import xyz.navinda.ceylonnews.data.store.CacheUsage
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant

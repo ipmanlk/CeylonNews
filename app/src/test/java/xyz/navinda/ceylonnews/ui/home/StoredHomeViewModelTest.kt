@@ -260,11 +260,11 @@ class StoredHomeViewModelTest {
         assertFalse(viewModel.state.value.refreshFailed)
         refresh.result = Result.success(RefreshReport(stories = 1))
 
-        viewModel.onNetworkChanged(NetworkState.MOBILE_DATA_OFF)
+        network.set(NetworkState.MOBILE_DATA_OFF)
         runCurrent()
         assertEquals(NetworkState.MOBILE_DATA_OFF, viewModel.feedState.value.network)
         assertTrue(viewModel.feedState.value.blocked)
-        viewModel.onNetworkChanged(NetworkState.READY)
+        network.set(NetworkState.READY)
         runCurrent()
         assertEquals(NetworkState.READY, viewModel.feedState.value.network)
 
@@ -509,10 +509,11 @@ class StoredHomeViewModelTest {
         assertFalse(ready.blocked)
         assertEquals(FooterState.None, ready.footer)
         assertFalse(ready.canShowSaved)
+        assertEquals(1, refresh.requests.size)
 
         viewModel.refreshFeed()
         runCurrent()
-        assertEquals(1, refresh.requests.size)
+        assertEquals(2, refresh.requests.size)
         assertEquals(1, handle.pullRefreshCount)
     }
 

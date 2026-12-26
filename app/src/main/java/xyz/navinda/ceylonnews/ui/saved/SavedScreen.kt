@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +38,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
+import xyz.navinda.ceylonnews.ui.common.OnScrollRequest
 import xyz.navinda.ceylonnews.ui.common.at
 
 @Composable
@@ -84,9 +84,7 @@ fun SavedScreen(
             items.loadState.refresh is LoadState.NotLoading && items.itemCount > 0
         }
     )
-    LaunchedEffect(scrollTick) {
-        if (scrollTick > 0) listState.animateScrollToItem(0)
-    }
+    OnScrollRequest(scrollTick) { listState.animateScrollToItem(0) }
     Box(
         modifier = modifier
             .fillMaxSize()
