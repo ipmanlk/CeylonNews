@@ -21,6 +21,9 @@ internal object SourceTools {
   tools/sources/run.sh check [ID]       run latest, one history page and two articles
                                         for every pipeline that needs no browser
                                         pass --fresh to start the report again
+  tools/sources/run.sh check --nightly  run today's check, compare with recent clean
+                                        runs, alert after two bad nights and keep
+                                        sixty daily reports
   tools/sources/run.sh robots [ID]      check every recipe address against robots.txt
   tools/sources/run.sh release          run the gates, sign a new version and write
                                         sources/dist/; pass --force, --dry-run,
@@ -97,13 +100,25 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
 
             "check" -> {
                 val rest = args.drop(index + 1)
-                val fresh = rest.any { it == "--fresh" || it == "FRESH=1" }
-                val id = rest.firstOrNull { !it.startsWith("-") && it != "FRESH=1" }
-                CheckCommand(catalog, checkReport(root), out).run(
-                    ids = id?.let(::listOf) ?: catalog.ids(),
-                    fresh = fresh,
-                    client = ::liveClient
-                )
+                val nightly = rest.any { it == "--nightly" || it == "NIGHTLY=1" }
+                if (nightly) {
+                    val id = rest.firstOrNull { !it.startsWith("-") && it != "NIGHTLY=1" }
+                    if (id != null) usage("nightly check covers every live pipeline; no id")
+                    NightlyCommand(
+                        catalog,
+                        nightlyReports(root),
+                        nightlyState(root),
+                        out
+                    ).run(client = ::liveClient)
+                } else {
+                    val fresh = rest.any { it == "--fresh" || it == "FRESH=1" }
+                    val id = rest.firstOrNull { !it.startsWith("-") && it != "FRESH=1" }
+                    CheckCommand(catalog, checkReport(root), out).run(
+                        ids = id?.let(::listOf) ?: catalog.ids(),
+                        fresh = fresh,
+                        client = ::liveClient
+                    )
+                }
             }
 
             "robots" -> {
@@ -172,6 +187,24 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
             root.resolve("corpus").resolve("check").resolve("report.jsonl")
         } else {
             File(shared).absoluteFile
+        }
+    }
+
+    private fun nightlyReports(root: File): File {
+        val configured = System.getenv("SOURCES_NIGHTLY_DIR")?.trim().orEmpty()
+        return if (configured.isEmpty()) {
+            root.resolve("corpus").resolve("check").resolve("nightly")
+        } else {
+            File(configured).absoluteFile
+        }
+    }
+
+    private fun nightlyState(root: File): File {
+        val configured = System.getenv("SOURCES_NIGHTLY_STATE")?.trim().orEmpty()
+        return if (configured.isEmpty()) {
+            root.resolve("corpus").resolve("check").resolve("nightly-state.json")
+        } else {
+            File(configured).absoluteFile
         }
     }
 

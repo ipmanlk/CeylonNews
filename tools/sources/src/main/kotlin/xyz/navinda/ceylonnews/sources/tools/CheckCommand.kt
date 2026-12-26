@@ -87,7 +87,8 @@ internal class CheckCommand(
                                 target.pipeline,
                                 clock,
                                 "the check stopped: " +
-                                    (error.message ?: error.javaClass.simpleName)
+                                    (error.message ?: error.javaClass.simpleName),
+                                isConnectionException(error)
                             )
                         }
                         write(line)
@@ -129,6 +130,11 @@ internal class CheckCommand(
         val recorder = TraceRecorder()
         val engine = ToolEngine(pipeline, client(recorder), clock)
         val failures = mutableListOf<String>()
+        val failureKinds = mutableListOf<String?>()
+        fun failed(message: String, kind: String?) {
+            failures += message
+            failureKinds += kind
+        }
         val latestResults = mutableListOf<CheckList>()
         var firstItems: List<Item> = emptyList()
         val listing = pipeline.recipe.latest
@@ -144,7 +150,10 @@ internal class CheckCommand(
                 )
                 latestResults += checkList(listId, result)
                 if (result !is ListResult.Page) {
-                    failures += "latest ($listId): ${phaseFailure(result, recorder)}"
+                    failed(
+                        "latest ($listId): ${phaseFailure(result, recorder)}",
+                        failureKind(result)
+                    )
                 } else if (firstItems.isEmpty()) {
                     firstItems = result.items.filter { it.rejected == null }
                 }
@@ -161,7 +170,7 @@ internal class CheckCommand(
                 )
                 latestResults += checkList(listId, result)
                 if (result !is ListResult.Page) {
-                    failures += "$phase: ${phaseFailure(result, recorder)}"
+                    failed("$phase: ${phaseFailure(result, recorder)}", failureKind(result))
                 } else if (firstItems.isEmpty()) {
                     firstItems = result.items.filter { it.rejected == null }
                 }
@@ -183,14 +192,17 @@ internal class CheckCommand(
                 )
                 historyResults += checkList(listId, result)
                 if (result !is ListResult.Page) {
-                    failures += "history ($listId): ${phaseFailure(result, recorder)}"
+                    failed(
+                        "history ($listId): ${phaseFailure(result, recorder)}",
+                        failureKind(result)
+                    )
                 }
             }
         }
         val articleResults = mutableListOf<CheckArticle>()
         val chosen = firstItems.take(2)
         if (chosen.isEmpty()) {
-            failures += "articles: the newest list had no accepted stories"
+            failed("articles: the newest list had no accepted stories", null)
         }
         for ((index, item) in chosen.withIndex()) {
             val raw = engine.article.fetch(
@@ -214,18 +226,29 @@ internal class CheckCommand(
                     url = item.url,
                     ok = true,
                     textLength = result.text.length,
-                    blocks = result.blocks.size
+                    blocks = result.blocks.size,
+                    hasImage = result.image != null
                 )
 
                 is ArticleResult.Failed -> CheckArticle(
                     url = item.url,
                     ok = false,
-                    failure = describe(result.kind.name.lowercase(), result.detail, null)
+                    failure = describe(result.kind.name.lowercase(), result.detail, null),
+                    failureKind = result.kind.name.lowercase()
                 )
             }
             articleResults += checked
-            if (!checked.ok) failures += "article ${index + 1}: ${checked.failure}"
+            if (!checked.ok) {
+                failed("article ${index + 1}: ${checked.failure}", checked.failureKind)
+            }
         }
+        val anyContent = latestResults.any { it.ok && it.items > 0 } ||
+            historyResults.any { it.ok && it.items > 0 } ||
+            articleResults.any { it.ok }
+        val connection = failures.isNotEmpty() &&
+            !anyContent &&
+            failureKinds.size == failures.size &&
+            failureKinds.all { it in CONNECTION_FAILURE_KINDS }
         return CheckLine(
             pipeline = pipeline.id,
             name = pipeline.name,
@@ -237,28 +260,46 @@ internal class CheckCommand(
             history = historyResults,
             articles = articleResults,
             failures = failures,
-            durationMs = (System.nanoTime() - started) / 1_000_000
+            durationMs = (System.nanoTime() - started) / 1_000_000,
+            connection = connection,
+            orderSlackMinutes = (pipeline.recipe.history as? History.Pages)
+                ?.orderSlackMinutes
+                ?.toLong()
+                ?: 0L
         )
     }
 
     private fun checkList(listId: String, result: ListResult): CheckList = when (result) {
-        is ListResult.Page -> CheckList(
-            list = listId,
-            ok = true,
-            answerItems = result.answerItems,
-            items = result.items.count { it.rejected == null },
-            rejected = result.items.count { it.rejected != null },
-            end = result.end?.reason?.name?.lowercase()
-        )
+        is ListResult.Page -> {
+            val accepted = result.items.filter { it.rejected == null }
+            val order = measureOrder(walkStories(listId, accepted))
+            CheckList(
+                list = listId,
+                ok = true,
+                answerItems = result.answerItems,
+                items = accepted.size,
+                rejected = result.items.count { it.rejected != null },
+                end = result.end?.reason?.name?.lowercase(),
+                dates = datedItems(accepted).size,
+                images = accepted.count { it.image != null },
+                newestAt = newestTime(accepted)?.toString(),
+                storyGapMinutes = storyGapMinutes(accepted),
+                orderMinutes = order.suggestedMinutes
+            )
+        }
 
         ListResult.NotModified -> CheckList(list = listId, ok = true, end = "not_modified")
 
         is ListResult.Failed -> CheckList(
             list = listId,
             ok = false,
-            failure = describe(result.kind.name.lowercase(), result.detail, result.status)
+            failure = describe(result.kind.name.lowercase(), result.detail, result.status),
+            failureKind = result.kind.name.lowercase()
         )
     }
+
+    private fun failureKind(result: ListResult): String? =
+        (result as? ListResult.Failed)?.kind?.name?.lowercase()
 
     private fun phaseFailure(result: ListResult, recorder: TraceRecorder): String {
         val base = when (result) {
@@ -303,14 +344,24 @@ internal class CheckCommand(
         }
     }
 
-    private fun failureLine(pipeline: ToolPipeline, clock: Clock, reason: String) = CheckLine(
+    private fun failureLine(
+        pipeline: ToolPipeline,
+        clock: Clock,
+        reason: String,
+        connection: Boolean = false
+    ) = CheckLine(
         pipeline = pipeline.id,
         name = pipeline.name,
         language = pipeline.language,
         host = hostOf(pipeline),
         checkedAt = clock.instant().toString(),
         ok = false,
-        failures = listOf(reason)
+        failures = listOf(reason),
+        connection = connection,
+        orderSlackMinutes = (pipeline.recipe.history as? History.Pages)
+            ?.orderSlackMinutes
+            ?.toLong()
+            ?: 0L
     )
 
     private fun writeFailure(id: String, reason: String) {
