@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.nav
 
 import android.net.Uri
-import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
 
 /** The intent data URI scheme shortcuts and deep links share. */
 const val SHORTCUT_SCHEME = "ceylonnews"
@@ -26,9 +25,12 @@ fun parseDeepLink(data: Uri?): DeepLink? {
     if (data?.scheme != SHORTCUT_SCHEME) return null
     if (data.host == "article") {
         data.getQueryParameter("url")?.let { rawUrl ->
-            val canonical = UrlRules.canonicalize(rawUrl)
-                ?.takeIf { it.startsWith("https://") }
-            if (canonical != null) return DeepLink.ArticleUrl(canonical)
+            val parsed = runCatching { Uri.parse(rawUrl) }.getOrNull()
+            val scheme = parsed?.scheme?.lowercase()
+            if (scheme == "http" || scheme == "https") {
+                val canonical = parsed.toString()
+                if (canonical.isNotBlank()) return DeepLink.ArticleUrl(canonical)
+            }
         }
         return data.pathSegments.firstOrNull()
             ?.takeIf { it.isNotBlank() }
