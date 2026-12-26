@@ -10,7 +10,8 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 internal class RefreshPlansTest {
     @Test
     fun `a count named in the request address becomes the page size`() {
-        val rules = checkNotNull(historyRules(recipeWith("https://ada.example/h?page={page}&limit=12")))
+        val rules =
+            checkNotNull(historyRules(recipeWith("https://ada.example/h?page={page}&limit=12")))
 
         assertEquals(12, rules.pageSize)
     }

@@ -1,6 +1,5 @@
 package xyz.navinda.ceylonnews.data.feed
 
-import java.net.URI
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -126,15 +125,14 @@ private fun declaredPageSize(fetch: Fetch): Int? {
         val text = (value as? JsonPrimitive)?.contentOrNull?.trim('"') ?: return@mapNotNull null
         text.toPageCount()
     }
-    val fromUrl = runCatching {
-        URI(fetch.url).rawQuery.orEmpty()
-            .split('&')
-            .mapNotNull { part ->
-                val name = part.substringBefore('=').lowercase()
-                if (name !in PAGE_SIZE_KEYS) return@mapNotNull null
-                part.substringAfter('=', "").toPageCount()
-            }
-    }.getOrDefault(emptyList())
+    val rawQuery = fetch.url.substringAfter('?', "").substringBefore('#')
+    val fromUrl = rawQuery
+        .split('&')
+        .mapNotNull { part ->
+            val name = part.substringBefore('=').lowercase()
+            if (name !in PAGE_SIZE_KEYS) return@mapNotNull null
+            part.substringAfter('=', "").toPageCount()
+        }
     return (fromQuery + fromUrl).maxOrNull()
 }
 
