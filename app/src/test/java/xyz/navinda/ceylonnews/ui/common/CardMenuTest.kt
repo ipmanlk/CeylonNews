@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.data.repository.MenuArticle
+import xyz.navinda.ceylonnews.data.library.MenuArticle
 
 /**
  * The long-press menu contract: an unread, unsaved article offers saving,

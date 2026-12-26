@@ -146,12 +146,12 @@
     <string name="search_language_si">சிங்களம்</string>
     <string name="search_language_ta">தமிழ்</string>
     <string name="search_browse_sources">மூலங்களைப் பார்க்கவும்</string>
-    <string name="search_no_results_body">குறைவான வடிகட்டிகளை அல்லது வேறு தேடலை முயற்சிக்கவும்.</string>
+    <string name="search_no_results_body">தேடல் இந்த சாதனத்தில் சேமிக்கப்பட்ட செய்திகளை உள்ளடக்கும். குறைவான வடிகட்டிகளை அல்லது வேறு சொல்லை முயற்சிக்கவும்.</string>
     <string name="search_recent_title">சமீபத்திய தேடல்கள்</string>
     <string name="search_clear">அழி</string>
     <string name="search_hint">தேட குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்க</string>
     <string name="search_loading">தேடுகிறது…</string>
-    <string name="search_empty">முடிவுகள் இல்லை</string>
+    <string name="search_empty">சேமிக்கப்பட்ட செய்திகள் எதுவும் பொருந்தவில்லை</string>
     <string name="search_error">பதிவிறக்கிய கட்டுரைகளைத் தேட முடியவில்லை</string>
     <string name="search_retry">மீண்டும் முயல்க</string>
     <string name="search_remove_recent">%s-ஐ நீக்கு</string>
@@ -190,6 +190,8 @@
     <string name="saved_folder_show_all">அனைத்து சேமித்தவற்றையும் காட்டு</string>
     <string name="saved_delete_folder">கோப்புறையை நீக்கு</string>
     <string name="saved_delete_folder_body">கட்டுரைகள் கோப்புறைக்கு வெளியே சேமிக்கப்பட்டிருக்கும்.</string>
+    <string name="saved_rename_folder">கோப்புறையின் பெயரை மாற்று</string>
+    <string name="saved_rename">பெயரை மாற்று</string>
     <string name="saved_delete">நீக்கு</string>
     <string name="saved_select_all">அனைத்தையும் தேர்</string>
     <string name="saved_remove">நீக்கு</string>
@@ -228,6 +230,10 @@
     <string name="history_clear_message">நீங்கள் படித்த கட்டுரைகளின் பட்டியல் நீக்கப்படும். சேமித்த கட்டுரைகள் இருக்கும்.</string>
     <string name="history_clear">அழி</string>
     <string name="history_remove_entry">வரலாற்றிலிருந்து நீக்கு</string>
+    <string name="history_marked_unread">படிக்காததாகக் குறிக்கப்பட்டது</string>
+    <string name="history_removed_entry">வரலாற்றிலிருந்து நீக்கப்பட்டது</string>
+    <string name="history_cleared">வரலாறு அழிக்கப்பட்டது</string>
+    <string name="history_undo">செயல்தவிர்</string>
 
     <!-- Settings -->
     <string name="settings_title">அமைப்புகள்</string>
