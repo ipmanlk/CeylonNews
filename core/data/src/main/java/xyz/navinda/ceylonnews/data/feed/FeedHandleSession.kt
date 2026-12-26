@@ -1,5 +1,9 @@
 package xyz.navinda.ceylonnews.data.feed
 
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.update
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -133,4 +137,15 @@ internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
             canShowSaved = false
         )
     }
+}
+
+internal suspend fun FeedHandle.work(block: suspend () -> Unit) {
+    if (isClosed) return
+    try {
+        worker.async { block() }.await()
+    } catch (cancelled: CancellationException) {
+        coroutineContext.ensureActive()
+        return
+    }
+    coroutineContext.ensureActive()
 }

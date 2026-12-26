@@ -133,6 +133,11 @@ internal class FeedPagingTest : FeedTestBase() {
         assertFalse(handle.shouldAskOlder(at(83)))
 
         handle.onScroll(at(84))
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) {
+                while (lists.historyCalls.isEmpty() || handle.walking) delay(10)
+            }
+        }
 
         assertEquals(1, lists.historyCalls.size)
         val after = handle.visibleIds()

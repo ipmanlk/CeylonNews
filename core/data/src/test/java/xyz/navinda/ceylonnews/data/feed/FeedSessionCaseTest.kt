@@ -117,6 +117,7 @@ internal class FeedSessionCaseTest : FeedTestBase() {
         val fresh = database.storedStories("ada/en").getValue("https://ada.example/new")
         assertEquals(fresh.articleId, handle.visibleIds().first())
         assertEquals(0, handle.state.value.heldCount)
+        handle.close()
     }
 
     @Test
@@ -152,6 +153,7 @@ internal class FeedSessionCaseTest : FeedTestBase() {
         handle.releaseHeld()
         assertEquals(listOf("a", "late", "b"), handle.visibleIds())
         assertEquals(0, handle.state.value.heldCount)
+        handle.close()
     }
 
     @Test

@@ -7,8 +7,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -471,6 +473,118 @@ internal class FeedSessionReviewTest : FeedTestBase() {
         handle.close()
         assertEquals(4L, handle.deepestWriteCount)
         assertEquals(fourthDeepest, database.pipelineDao().byId(TEST_PIPELINE)?.deepestAt)
+    }
+
+    @Test
+    fun `a scroll collect loop keeps delivering during walks that never answer`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        saveActiveCoverage()
+        database.insertStories(
+            prefix = "s",
+            count = 40,
+            newestAt = TEST_NOW.minusSeconds(60),
+            stepSeconds = 60
+        )
+        var started = CompletableDeferred<Unit>()
+        val lists = StubLists(
+            latestAnswer = { pageAnswer(emptyList()) },
+            historyAnswer = {
+                started.complete(Unit)
+                awaitCancellation()
+            }
+        )
+        val rig = SessionRig(
+            database,
+            clock,
+            catalog,
+            lists,
+            limits = WalkLimits(want = 1, rounds = 1, requests = 4)
+        )
+        val handle = rig.sessions(backgroundScope, limits = rig.limits).open(feedRequest())
+        val scroll = scrollAt(handle.visibleIds(), firstIndex = 24, lastIndex = 24)
+        suspend fun collectHundred() {
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) {
+                    flow {
+                        repeat(100) { emit(scroll) }
+                    }.collect { handle.onScroll(it) }
+                }
+            }
+        }
+        suspend fun awaitWalk() {
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) { started.await() }
+            }
+        }
+
+        collectHundred()
+        awaitWalk()
+        assertTrue(handle.walking)
+        immediate { handle.pullRefresh() }
+        assertFalse(handle.walking)
+
+        started = CompletableDeferred()
+        collectHundred()
+        awaitWalk()
+        assertTrue(handle.walking)
+        immediate { handle.onNetworkChanged(NetworkState.OFFLINE) }
+        assertFalse(handle.walking)
+        immediate { handle.onNetworkChanged(NetworkState.READY) }
+
+        started = CompletableDeferred()
+        collectHundred()
+        awaitWalk()
+        assertTrue(handle.walking)
+        immediate { handle.reconfigure(feedRequest(hideRead = true)) }
+        assertFalse(handle.walking)
+
+        started = CompletableDeferred()
+        collectHundred()
+        awaitWalk()
+        assertTrue(handle.walking)
+        handle.close()
+    }
+
+    @Test
+    fun `loadOlder returns normally when its walk is detached`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        saveActiveCoverage()
+        database.insertStories(
+            prefix = "s",
+            count = 40,
+            newestAt = TEST_NOW.minusSeconds(60),
+            stepSeconds = 60
+        )
+        val started = CompletableDeferred<Unit>()
+        val lists = StubLists(
+            latestAnswer = { pageAnswer(emptyList()) },
+            historyAnswer = {
+                started.complete(Unit)
+                awaitCancellation()
+            }
+        )
+        val rig = SessionRig(
+            database,
+            clock,
+            catalog,
+            lists,
+            limits = WalkLimits(want = 1, rounds = 1, requests = 4)
+        )
+        val handle = rig.sessions(backgroundScope, limits = rig.limits).open(feedRequest())
+        var returnedNormally = false
+        val loading = launch {
+            handle.loadOlder()
+            returnedNormally = true
+        }
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) { started.await() }
+        }
+        immediate { handle.pullRefresh() }
+        joinSoon(loading)
+
+        assertTrue(returnedNormally)
+        assertFalse(handle.walking)
+        handle.close()
     }
 
     @Test

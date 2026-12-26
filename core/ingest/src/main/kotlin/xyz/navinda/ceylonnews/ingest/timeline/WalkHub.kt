@@ -38,6 +38,7 @@ class WalkHub(private val scope: CoroutineScope, private val walker: LoadOlderWa
                     shared.waiters--
                     if (shared.waiters <= 0) {
                         if (shared.job.isActive) shared.job.cancel()
+                        shared.job.join()
                         if (running[key] === shared) running.remove(key)
                     }
                 }

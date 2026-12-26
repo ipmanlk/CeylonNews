@@ -4,18 +4,17 @@ import androidx.paging.Pager
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import java.time.Instant
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -213,7 +212,7 @@ class FeedHandle internal constructor(
             action.withLock {
                 ask = recordScrollLocked(scroll)
             }
-            if (ask) loadOlder()
+            if (ask) worker.launch { runWalk(force = false) }
         }
     }
 
@@ -286,7 +285,7 @@ class FeedHandle internal constructor(
                 flushDeepestLocked()
                 detachWalkLocked()
             }
-            job.cancel()
+            job.cancelAndJoin()
             sessions.removeHandle(slot, this@FeedHandle)
         }
     }
@@ -383,11 +382,6 @@ class FeedHandle internal constructor(
     internal fun blockedByFooter(footer: FooterState): Boolean = when (footer) {
         FooterState.None, FooterState.Loading -> false
         else -> true
-    }
-
-    private suspend fun <T> work(block: suspend () -> T): T {
-        if (isClosed) throw CancellationException("The feed screen is closed")
-        return worker.async { block() }.await()
     }
 
     private companion object {

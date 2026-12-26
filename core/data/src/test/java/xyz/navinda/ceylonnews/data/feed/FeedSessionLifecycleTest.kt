@@ -436,6 +436,11 @@ internal class FeedSessionLifecycleTest : FeedTestBase() {
         automatic.onNetworkChanged(NetworkState.DATA_SAVER)
         assertFalse(automatic.state.value.savedMode)
         automatic.onScroll(scrollFor(before, atTop = false, firstIndex = 4, lastIndex = 4))
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) {
+                while (!automatic.state.value.savedMode) delay(10)
+            }
+        }
         assertTrue(automatic.state.value.savedMode)
         assertEquals(FooterState.Blocked(NetworkState.DATA_SAVER), automatic.state.value.footer)
         assertEquals(5, automatic.state.value.dividerPosition)
