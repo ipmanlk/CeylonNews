@@ -85,18 +85,22 @@ private fun LegacyHistoryRoute(
     onOpenArticle: (String) -> Unit,
     onBrowseArticles: () -> Unit,
     onBack: () -> Unit = {},
-    viewModel: HistoryViewModel = hiltViewModel()
+    viewModel: StoredHistoryViewModel = hiltViewModel()
 ) {
     val items = viewModel.history.collectAsLazyPagingItems()
+    val pendingUndo by viewModel.pendingUndo.collectAsStateWithLifecycle()
     HistoryScreen(
         items = items,
         actions = HistoryActions(
             onOpenArticle = onOpenArticle,
             onRemoveEntry = viewModel::removeEntry,
             onClearHistory = viewModel::clearHistory,
-            onBrowseArticles = onBrowseArticles
+            onBrowseArticles = onBrowseArticles,
+            onMarkUnread = viewModel::markUnread
         ),
-        onBack = onBack
+        onBack = onBack,
+        pendingUndo = pendingUndo,
+        onUndo = viewModel::undo
     )
 }
 

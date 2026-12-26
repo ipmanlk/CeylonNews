@@ -2,24 +2,8 @@ package xyz.navinda.ceylonnews.platform.browser
 
 import android.webkit.WebResourceRequest
 import java.util.Locale
-import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
 import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
-import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnostics
-import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
 import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
-
-internal fun BrowserRenderRequest.resourcePolicy(
-    diagnostics: ResourceDiagnostics? = null
-): ResourcePolicy = ResourcePolicy(
-    blockedHosts = BLOCKED_HOSTS,
-    allowedScriptHosts = allowScripts.map { it.lowercase(Locale.ROOT) }.toSet(),
-    allowedXhrHosts = allowXhr.map { it.lowercase(Locale.ROOT) }.toSet(),
-    siteHost = siteHost,
-    allowImages = allowImages,
-    onDecision = { type, decision ->
-        diagnostics?.recordResource(sourceId, language, type, decision)
-    }
-)
 
 internal fun WebResourceRequest.resourceType(): ResourceType =
     resourceType(method, url?.encodedPath.orEmpty(), requestHeaders)

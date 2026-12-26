@@ -30,15 +30,6 @@ class NetworkStateMappingTest {
                 allowMobileData = false
             )
         )
-        assertEquals(
-            NetworkState.DATA_SAVER,
-            networkState(
-                online = true,
-                dataSaver = true,
-                metered = false,
-                allowMobileData = true
-            )
-        )
     }
 
     @Test
@@ -76,6 +67,19 @@ class NetworkStateMappingTest {
                 dataSaver = false,
                 metered = true,
                 allowMobileData = true
+            )
+        )
+    }
+
+    @Test
+    fun `Data Saver leaves an unmetered connection alone`() {
+        assertEquals(
+            NetworkState.READY,
+            networkState(
+                online = true,
+                dataSaver = true,
+                metered = false,
+                allowMobileData = false
             )
         )
     }

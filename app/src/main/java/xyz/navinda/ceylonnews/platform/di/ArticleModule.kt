@@ -13,14 +13,13 @@ import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
-import xyz.navinda.ceylonnews.data.fetch.dataClock
+import xyz.navinda.ceylonnews.data.feed.FeedSessions
 import xyz.navinda.ceylonnews.data.fetch.databaseHttpFetcher
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
-import xyz.navinda.ceylonnews.platform.CatalogArticleRunner
 import xyz.navinda.ceylonnews.platform.PlatformNetworkState
 
 /** Wires the stored article reader and its recipe runner. */
@@ -36,14 +35,6 @@ internal object ArticleModule {
 
     @Provides
     @Singleton
-    fun provideArticleRunner(
-        fetcher: HttpFetcher,
-        catalog: CatalogStore,
-        clock: Clock
-    ): ArticleRunner = CatalogArticleRunner(fetcher, catalog, dataClock(clock))
-
-    @Provides
-    @Singleton
     fun provideArticleService(
         database: NewsDatabase,
         catalog: CatalogStore,
@@ -53,6 +44,7 @@ internal object ArticleModule {
         networkState: PlatformNetworkState,
         savedImages: SavedImageStore,
         storage: StorageSpace,
+        feedOrders: FeedSessions,
         @ApplicationContext context: Context
     ): ArticleService = ArticleService(
         database = database,
@@ -63,7 +55,8 @@ internal object ArticleModule {
         settings = { settings.current() },
         storage = storage,
         network = { networkState.read() },
-        savedImages = savedImages
+        savedImages = savedImages,
+        feedOrders = feedOrders
     )
 
     @Provides

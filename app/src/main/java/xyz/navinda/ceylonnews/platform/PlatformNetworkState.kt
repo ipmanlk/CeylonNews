@@ -29,7 +29,10 @@ class PlatformNetworkState @Inject constructor(
     )
 }
 
-/** The state, in the order that decides which restriction the reader meets first. */
+/**
+ * The state, in the order that decides which restriction the reader meets first. Data
+ * Saver only limits metered connections, so Wi-Fi keeps loading while it is on.
+ */
 internal fun networkState(
     online: Boolean,
     dataSaver: Boolean,
@@ -37,7 +40,7 @@ internal fun networkState(
     allowMobileData: Boolean
 ): NetworkState = when {
     !online -> NetworkState.OFFLINE
-    dataSaver -> NetworkState.DATA_SAVER
+    metered && dataSaver -> NetworkState.DATA_SAVER
     metered && !allowMobileData -> NetworkState.MOBILE_DATA_OFF
     else -> NetworkState.READY
 }

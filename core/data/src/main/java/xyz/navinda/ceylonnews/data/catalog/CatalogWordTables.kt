@@ -2,12 +2,18 @@ package xyz.navinda.ceylonnews.data.catalog
 
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
 import xyz.navinda.ceylonnews.ingest.recipe.BundleTables
 
 /** The language word tables that travel in the bundle in use. */
-class CatalogWordTables(val tables: Map<String, WordTable>, val english: WordTable?) {
+class CatalogWordTables(
+    val tables: Map<String, WordTable>,
+    val english: WordTable?,
+    /** The bot-check and ad-host tables, as the bundle stores them. */
+    val browserTables: Map<String, JsonElement> = emptyMap()
+) {
     companion object {
         /** No bundle tables are available yet. */
         val Empty = CatalogWordTables(emptyMap(), null)
@@ -24,7 +30,8 @@ class CatalogWordTables(val tables: Map<String, WordTable>, val english: WordTab
                 .sortedBy { it.key }
                 .firstOrNull { (_, table) -> table.language == "en" }
                 ?.value
-            return CatalogWordTables(parsed, english)
+            val browser = raw.filterKeys { it in BundleTables.SPECIAL }
+            return CatalogWordTables(parsed, english, browser)
         }
     }
 }

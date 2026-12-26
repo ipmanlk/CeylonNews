@@ -19,9 +19,13 @@ import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
+import xyz.navinda.ceylonnews.ui.common.feed.FeedFirstLoad
+import xyz.navinda.ceylonnews.ui.common.feed.FeedFooter
+import xyz.navinda.ceylonnews.ui.common.feed.FeedGapDivider
+import xyz.navinda.ceylonnews.ui.common.feed.FeedLoadProblem
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
+import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
 import xyz.navinda.ceylonnews.ui.common.feed.HomeError
-import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSectionHeading
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
 import xyz.navinda.ceylonnews.ui.common.feed.HomeTopStories
@@ -29,6 +33,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.LatestStory
 import xyz.navinda.ceylonnews.ui.common.feed.LatestStoryPlaceholder
 import xyz.navinda.ceylonnews.ui.common.feed.NoStoriesFromSources
 import xyz.navinda.ceylonnews.ui.common.feed.SourceTabsRow
+import xyz.navinda.ceylonnews.ui.common.feed.hasLoadProblem
 
 @Composable
 internal fun HomeContent(
@@ -42,15 +47,18 @@ internal fun HomeContent(
     hasLoaded: Boolean,
     headerHeight: Int,
     resume: ResumeEntry? = null,
+    session: FeedSessionUi? = null,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val refresh = items.loadState.refresh
     val waitingForFirstPage = items.itemCount == 0 && !hasLoaded &&
-        (
+        if (session != null) {
+            session.state.firstLoad != FeedFirstLoad.EMPTY && refresh !is LoadState.Error
+        } else {
             refresh is LoadState.Loading ||
                 (refresh is LoadState.NotLoading && !refresh.endOfPaginationReached) ||
                 state.syncing
-            )
+        }
     when {
         waitingForFirstPage ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
@@ -70,6 +78,7 @@ internal fun HomeContent(
             pillListState = pillListState,
             headerHeight = headerHeight,
             resume = resume,
+            session = session,
             onOpenMenu = onOpenMenu
         )
     }
@@ -86,6 +95,7 @@ private fun HomeList(
     pillListState: LazyListState,
     headerHeight: Int,
     resume: ResumeEntry?,
+    session: FeedSessionUi?,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val insets = LocalCnInsets.current
@@ -134,6 +144,7 @@ private fun HomeList(
                 )
 
                 is FeedRow.Story -> items.at(row.snapshotIndex)?.let { item ->
+                    if (row.snapshotIndex == session?.state?.dividerPosition) FeedGapDivider()
                     LatestStory(
                         item = item,
                         now = now,
@@ -165,17 +176,17 @@ private fun HomeList(
                     HomeSectionHeading(text = stringResource(R.string.home_latest))
                 }
 
-                FeedRow.Footer -> HomeFooter(
-                    loadState = items.loadState,
-                    itemCount = items.itemCount,
-                    onRetry = items::retry,
+                FeedRow.Footer -> FeedFooter(
+                    items = items,
+                    session = session,
                     onLoadOlder = actions.onLoadOlder,
                     archiveLoading = state.archiveLoading,
-                    archiveExhausted = state.archiveExhausted,
-                    autoLoadOlder = true
+                    archiveExhausted = state.archiveExhausted
                 )
 
-                FeedRow.Empty -> if (state.selectedIds.isNotEmpty() &&
+                FeedRow.Empty -> if (session != null && session.state.hasLoadProblem()) {
+                    FeedLoadProblem(session.state, onRetry = actions.onRefreshFeed)
+                } else if (state.selectedIds.isNotEmpty() &&
                     items.loadState.refresh is LoadState.NotLoading
                 ) {
                     NoStoriesFromSources(onShowAll = actions.onClearSources)

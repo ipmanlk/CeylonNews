@@ -17,29 +17,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
-import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
+import xyz.navinda.ceylonnews.ui.common.feed.FeedScrollReporter
+import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
 import xyz.navinda.ceylonnews.ui.common.feed.homeFeedRows
+import xyz.navinda.ceylonnews.ui.common.feed.rememberReleaseHeld
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 
@@ -56,52 +53,12 @@ data class HomeActions(
 )
 
 @Composable
-fun HomeRoute(
-    onOpenArticle: (String) -> Unit,
-    onOpenSource: (String, String) -> Unit,
-    onNewStories: (Int) -> Unit = {},
-    scrollTick: Int = 0,
-    viewModel: HomeViewModel = hiltViewModel()
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val items = viewModel.feed.collectAsLazyPagingItems()
-    val resume by viewModel.resume.collectAsStateWithLifecycle()
-    val feedback = LocalFeedback.current
-    val refreshFailedMessage = stringResource(R.string.feed_refresh_failed)
-    LaunchedEffect(state.refreshFailed) {
-        if (state.refreshFailed) {
-            feedback.showToast(refreshFailedMessage)
-            viewModel.consumeRefreshFailure()
-        }
-    }
-    HomeScreen(
-        state = state,
-        items = items,
-        refreshProgress = viewModel.progress,
-        resume = resume,
-        actions = HomeActions(
-            onToggleSource = viewModel::toggleSource,
-            onClearSources = viewModel::clearSources,
-            onRefreshFeed = viewModel::refreshFeed,
-            onLoadOlder = viewModel::loadOlder,
-            onOpenArticle = onOpenArticle,
-            onSetHideRead = viewModel::setHideRead,
-            onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource
-        ),
-        scrollTick = scrollTick,
-        onNewStories = onNewStories,
-        resolvePosition = viewModel::positionOf
-    )
-    CardMenuDialog(menu = viewModel.menu)
-}
-
-@Composable
 fun HomeScreen(
     state: HomeUiState,
     items: LazyPagingItems<FeedItem>,
     actions: HomeActions,
     modifier: Modifier = Modifier,
+    session: FeedSessionUi? = null,
     refreshProgress: StateFlow<Float>? = null,
     scrollTick: Int = 0,
     onNewStories: (Int) -> Unit = {},
@@ -172,9 +129,12 @@ fun HomeScreen(
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 10
         }
     }
+    session?.let { FeedScrollReporter(it, listState, rows, items) }
     val tracker = remember { NewStoriesTracker() }
-    var newCount by remember { mutableIntStateOf(0) }
-    LaunchedEffect(items, listState) {
+    var insertedCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(items, listState, session == null) {
+        // A session holds new stories back and counts them itself.
+        if (session != null) return@LaunchedEffect
         snapshotFlow {
             items.itemSnapshotList.items.firstOrNull()?.article?.id to
                 listState.firstVisibleItemIndex
@@ -190,10 +150,14 @@ fun HomeScreen(
                         ?.article?.discoveredVia == "feed"
                 }
             )
-            newCount = tracker.count
+            insertedCount = tracker.count
         }
     }
+    val newCount = session?.state?.newStoriesCount ?: insertedCount
     LaunchedEffect(newCount) { onNewStories(newCount) }
+    val releaseHeld = session?.let {
+        rememberReleaseHeld(it, listState, feedItems.firstOrNull()?.article?.id)
+    }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -203,7 +167,7 @@ fun HomeScreen(
             onRefresh = {
                 platform.haptics.tick()
                 actions.onRefreshFeed()
-                items.refresh()
+                if (session == null) items.refresh()
             },
             topOffset = headerHeight.dp
         ) {
@@ -213,6 +177,7 @@ fun HomeScreen(
                     items = items,
                     rows = rows,
                     actions = actions,
+                    session = session,
                     now = now,
                     listState = listState,
                     pillListState = pillListState,
@@ -237,7 +202,8 @@ fun HomeScreen(
                 onClick = {
                     platform.haptics.tick()
                     tracker.clear()
-                    newCount = 0
+                    insertedCount = 0
+                    releaseHeld?.invoke()
                     scope.launch { listState.animateScrollToItem(0) }
                 },
                 modifier = Modifier

@@ -229,6 +229,47 @@ class FeedHandle internal constructor(
         }
     }
 
+    /** The row position of a story in this session's feed, or null when it is not shown. */
+    suspend fun positionOf(articleId: String): Int? {
+        if (isClosed) return null
+        val query = currentQuery ?: return null
+        val total = sessions.feedDao.countVisible(
+            language = query.language,
+            pipelines = query.sqlPipelines,
+            allPipelines = query.all,
+            snapshotRow = query.snapshotRow,
+            held = query.heldText,
+            horizon = query.horizonMs,
+            hideRead = if (query.hideRead) 1 else 0,
+            readBefore = query.readBeforeMs
+        )
+        if (total <= 0) return null
+        val position = sessions.feedDao.positionOf(
+            articleId = articleId,
+            language = query.language,
+            pipelines = query.sqlPipelines,
+            allPipelines = query.all,
+            snapshotRow = query.snapshotRow,
+            held = query.heldText,
+            horizon = query.horizonMs,
+            hideRead = if (query.hideRead) 1 else 0,
+            readBefore = query.readBeforeMs
+        )
+        if (position !in 0 until total) return null
+        val row = sessions.feedDao.storyAtOffset(
+            language = query.language,
+            pipelines = query.sqlPipelines,
+            allPipelines = query.all,
+            snapshotRow = query.snapshotRow,
+            held = query.heldText,
+            horizon = query.horizonMs,
+            hideRead = if (query.hideRead) 1 else 0,
+            readBefore = query.readBeforeMs,
+            offset = position
+        )
+        return position.takeIf { row?.articleId == articleId }
+    }
+
     /** Records leaving the screen; returning after thirty minutes starts a new session. */
     suspend fun onPause() {
         if (isClosed) return

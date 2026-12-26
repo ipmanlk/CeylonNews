@@ -1,16 +1,12 @@
 package xyz.navinda.ceylonnews.ui.source
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,42 +16,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedItem
-import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
-import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
-import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
-import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
-import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedEmptyState
+import xyz.navinda.ceylonnews.ui.common.feed.FeedFirstLoad
+import xyz.navinda.ceylonnews.ui.common.feed.FeedFooter
+import xyz.navinda.ceylonnews.ui.common.feed.FeedGapDivider
+import xyz.navinda.ceylonnews.ui.common.feed.FeedLoadProblem
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
+import xyz.navinda.ceylonnews.ui.common.feed.FeedScrollReporter
+import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
 import xyz.navinda.ceylonnews.ui.common.feed.HomeError
-import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
 import xyz.navinda.ceylonnews.ui.common.feed.HomeTopStories
 import xyz.navinda.ceylonnews.ui.common.feed.LatestStory
 import xyz.navinda.ceylonnews.ui.common.feed.LatestStoryPlaceholder
+import xyz.navinda.ceylonnews.ui.common.feed.hasLoadProblem
+import xyz.navinda.ceylonnews.ui.common.feed.rememberReleaseHeld
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
 import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
+import xyz.navinda.ceylonnews.ui.home.NewStoriesPill
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
 data class SourceFeedUiState(
@@ -77,48 +67,12 @@ data class SourceFeedActions(
 )
 
 @Composable
-fun SourceFeedRoute(
-    sourceId: String,
-    sourceName: String,
-    onBack: () -> Unit,
-    onOpenArticle: (String) -> Unit,
-    onOpenSource: (String, String) -> Unit,
-    language: String? = null,
-    viewModel: SourceFeedViewModel = hiltViewModel()
-) {
-    LaunchedEffect(sourceId, language) {
-        viewModel.openSource(sourceId, Language.fromCode(language))
-    }
-    val items = viewModel.feed.collectAsLazyPagingItems()
-    val refreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
-    SourceFeedScreen(
-        state = SourceFeedUiState(
-            sourceId = sourceId,
-            sourceName = sourceName,
-            refreshing = refreshing,
-            archiveLoading = viewModel.archiveLoading.collectAsStateWithLifecycle().value,
-            archiveExhausted = viewModel.archiveExhausted.collectAsStateWithLifecycle().value
-        ),
-        items = items,
-        actions = SourceFeedActions(
-            onBack = onBack,
-            onOpenArticle = onOpenArticle,
-            onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource,
-            onRefresh = viewModel::refreshSource,
-            onLoadOlder = viewModel::loadOlder
-        ),
-        resolvePosition = viewModel::positionOf
-    )
-    CardMenuDialog(menu = viewModel.menu)
-}
-
-@Composable
 fun SourceFeedScreen(
     state: SourceFeedUiState,
     items: LazyPagingItems<FeedItem>,
     actions: SourceFeedActions,
     modifier: Modifier = Modifier,
+    session: FeedSessionUi? = null,
     resolvePosition: suspend (String) -> Int? = { null }
 ) {
     val now = rememberRelativeNow()
@@ -165,13 +119,18 @@ fun SourceFeedScreen(
         }
     }
 
+    session?.let { FeedScrollReporter(it, listState, rows, items) }
+    val releaseHeld = session?.let {
+        rememberReleaseHeld(it, listState, feedItems.firstOrNull()?.article?.id)
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         CnPullToRefresh(
             refreshing = state.refreshing,
             onRefresh = {
                 platform.haptics.tick()
                 actions.onRefresh()
-                items.refresh()
+                if (session == null) items.refresh()
             },
             modifier = Modifier.fillMaxSize(),
             topOffset = headerHeight.dp
@@ -182,6 +141,7 @@ fun SourceFeedScreen(
                     items = items,
                     rows = rows,
                     actions = actions,
+                    session = session,
                     now = now,
                     listState = listState,
                     headerHeight = headerHeight,
@@ -198,38 +158,17 @@ fun SourceFeedScreen(
             onBack = actions.onBack,
             onHeight = { headerHeight = it }
         )
-    }
-}
-
-@Composable
-private fun SourceFeedHeader(
-    sourceName: String,
-    scrolled: Boolean,
-    onBack: () -> Unit,
-    onHeight: (Int) -> Unit
-) {
-    val palette = LocalCnColors.current
-    GlassHeader(scrolled = scrolled, onHeight = onHeight) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(CnSpacing.sm)
-        ) {
-            CnIconButton(
-                icon = PhosphorIcons.arrowLeft,
-                contentDescription = stringResource(R.string.article_back),
-                onClick = onBack,
-                tint = palette.textMain,
-                autoMirror = true
-            )
-            CnText(
-                text = sourceName,
-                style = CnType.h1.copy(fontWeight = FontWeight.ExtraBold),
-                color = palette.textMain,
-                heading = true,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+        val heldCount = session?.state?.newStoriesCount ?: 0
+        if (heldCount > 0) {
+            NewStoriesPill(
+                count = heldCount,
+                onClick = {
+                    platform.haptics.tick()
+                    releaseHeld?.invoke()
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = headerHeight.dp + 12.dp)
             )
         }
     }
@@ -241,6 +180,7 @@ private fun SourceFeedContent(
     items: LazyPagingItems<FeedItem>,
     rows: List<FeedRow>,
     actions: SourceFeedActions,
+    session: FeedSessionUi?,
     now: Long,
     listState: LazyListState,
     headerHeight: Int,
@@ -248,7 +188,11 @@ private fun SourceFeedContent(
 ) {
     val refresh = items.loadState.refresh
     when {
-        refresh is LoadState.Loading && items.itemCount == 0 ->
+        items.itemCount == 0 && refresh !is LoadState.Error &&
+            (
+                refresh is LoadState.Loading ||
+                    (session != null && session.state.firstLoad != FeedFirstLoad.EMPTY)
+                ) ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
 
         refresh is LoadState.Error && items.itemCount == 0 ->
@@ -261,6 +205,7 @@ private fun SourceFeedContent(
             items = items,
             rows = rows,
             actions = actions,
+            session = session,
             now = now,
             listState = listState,
             headerHeight = headerHeight,
@@ -275,6 +220,7 @@ private fun SourceFeedList(
     items: LazyPagingItems<FeedItem>,
     rows: List<FeedRow>,
     actions: SourceFeedActions,
+    session: FeedSessionUi?,
     now: Long,
     listState: LazyListState,
     headerHeight: Int,
@@ -298,10 +244,11 @@ private fun SourceFeedList(
             contentType = { index -> sourceRowContentType(rows[index]) }
         ) { index ->
             when (val row = rows[index]) {
-                FeedRow.Empty -> FeedEmptyState(
-                    isSourceFeed = true,
-                    onRefresh = actions.onRefresh
-                )
+                FeedRow.Empty -> if (session != null && session.state.hasLoadProblem()) {
+                    FeedLoadProblem(session.state, onRetry = actions.onRefresh)
+                } else {
+                    FeedEmptyState(isSourceFeed = true, onRefresh = actions.onRefresh)
+                }
 
                 is FeedRow.Carousel -> HomeTopStories(
                     items = row.stories,
@@ -315,6 +262,7 @@ private fun SourceFeedList(
                 )
 
                 is FeedRow.Story -> items.at(row.snapshotIndex)?.let { item ->
+                    if (row.snapshotIndex == session?.state?.dividerPosition) FeedGapDivider()
                     LatestStory(
                         item = item,
                         now = now,
@@ -342,14 +290,12 @@ private fun SourceFeedList(
                     )
                 } ?: LatestStoryPlaceholder(dense = false)
 
-                FeedRow.Footer -> HomeFooter(
-                    loadState = items.loadState,
-                    itemCount = items.itemCount,
-                    onRetry = items::retry,
+                FeedRow.Footer -> FeedFooter(
+                    items = items,
+                    session = session,
                     onLoadOlder = actions.onLoadOlder,
                     archiveLoading = state.archiveLoading,
-                    archiveExhausted = state.archiveExhausted,
-                    autoLoadOlder = true
+                    archiveExhausted = state.archiveExhausted
                 )
 
                 FeedRow.Pills, FeedRow.AllRead, is FeedRow.Resume, is FeedRow.MoreStories -> Unit

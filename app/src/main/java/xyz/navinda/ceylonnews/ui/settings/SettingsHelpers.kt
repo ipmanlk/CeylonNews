@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.repository.CacheUsage
+import xyz.navinda.ceylonnews.data.store.CacheUsage
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.Languages
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback

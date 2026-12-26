@@ -21,7 +21,6 @@ class BackgroundCleanupWorker @AssistedInject constructor(
     private val cleanup: StoreCleanup
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        if (!BackgroundWorkCutover.ENABLED) return Result.success()
         if (!BackgroundJobRules.mayRun(BackgroundJob.CLEANUP, BackgroundConditions())) {
             return Result.success()
         }

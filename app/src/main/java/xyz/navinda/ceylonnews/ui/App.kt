@@ -54,19 +54,18 @@ import xyz.navinda.ceylonnews.nav.rememberNavigationState
 import xyz.navinda.ceylonnews.ui.article.ArticleRoute
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.FeedbackHost
-import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.rememberPlatformActions
 import xyz.navinda.ceylonnews.ui.history.HistoryRoute
-import xyz.navinda.ceylonnews.ui.home.HomeRoute
+import xyz.navinda.ceylonnews.ui.home.StoredHomeRoute
 import xyz.navinda.ceylonnews.ui.language.LanguageRoute
 import xyz.navinda.ceylonnews.ui.licenses.LicensesRoute
 import xyz.navinda.ceylonnews.ui.saved.SavedRoute
 import xyz.navinda.ceylonnews.ui.search.SearchRoute
 import xyz.navinda.ceylonnews.ui.settings.SettingsRoute
-import xyz.navinda.ceylonnews.ui.source.SourceFeedRoute
+import xyz.navinda.ceylonnews.ui.source.StoredSourceFeedRoute
 
 /**
  * The app root. It applies the stored theme and content text rules, sends a
@@ -115,7 +114,7 @@ private fun MainScaffold(
     // from pushing the article again.
     LaunchedEffect(deepLink) {
         if (deepLink != null) {
-            if (deepLink is DeepLink.ArticleUrl && LibraryCutover.ENABLED) {
+            if (deepLink is DeepLink.ArticleUrl) {
                 when (val target = linkViewModel.resolveWebLink(deepLink.url)) {
                     is StoredLinkTarget.Story ->
                         navigation.openDeepLink(DeepLink.Article(target.articleId))
@@ -219,6 +218,9 @@ private fun NavigationHost(
         modifier = modifier,
         screen = { key ->
             val openArticle: (String) -> Unit = { id -> navigation.push(Article(id)) }
+            val openFeedArticle: (String, String) -> Unit = { id, feedId ->
+                navigation.push(Article(id, feedId = feedId))
+            }
             val openSource: (String, String) -> Unit = { id, name ->
                 navigation.pushDistinct(SourceFeed(id, name))
             }
@@ -230,8 +232,8 @@ private fun NavigationHost(
             }
             val scrollTicks by navigation.scrollRequests.collectAsStateWithLifecycle()
             when (key) {
-                Home -> HomeRoute(
-                    onOpenArticle = openArticle,
+                Home -> StoredHomeRoute(
+                    onOpenArticle = openFeedArticle,
                     onOpenSource = openSource,
                     onNewStories = onNewStories,
                     scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
@@ -273,12 +275,12 @@ private fun NavigationHost(
                     onBack = { navigation.popOrExit(onExit) }
                 )
 
-                is SourceFeed -> SourceFeedRoute(
+                is SourceFeed -> StoredSourceFeedRoute(
                     sourceId = key.sourceId,
                     sourceName = key.sourceName,
                     language = key.language,
                     onBack = { navigation.popOrExit(onExit) },
-                    onOpenArticle = openArticle,
+                    onOpenArticle = openFeedArticle,
                     onOpenSource = openSource
                 )
             }

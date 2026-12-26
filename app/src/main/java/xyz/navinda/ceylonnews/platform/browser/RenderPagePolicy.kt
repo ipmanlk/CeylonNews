@@ -3,7 +3,9 @@ package xyz.navinda.ceylonnews.platform.browser
 import java.util.Locale
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDecision
 import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 import xyz.navinda.ceylonnews.ingest.recipe.Browser
 
 /** Only HTTP and HTTPS addresses reach the page loader. */
@@ -25,7 +27,8 @@ internal fun renderPublisherHost(url: String): String? =
 internal fun renderResourcePolicy(
     url: String,
     browser: Browser,
-    extraAdHosts: Set<String>
+    extraAdHosts: Set<String>,
+    onDecision: (ResourceType, ResourceDecision) -> Unit = { _, _ -> }
 ): ResourcePolicy? {
     val parsed = renderAddress(url) ?: return null
     val policy = try {
@@ -34,7 +37,8 @@ internal fun renderResourcePolicy(
             allowedScriptHosts = normalizeHosts(browser.allowScripts),
             allowedXhrHosts = normalizeHosts(browser.allowXhr),
             siteHost = parsed.host,
-            allowImages = browser.images
+            allowImages = browser.images,
+            onDecision = onDecision
         )
     } catch (_: IllegalArgumentException) {
         return null
@@ -46,3 +50,7 @@ private fun normalizeHosts(hosts: Collection<String>): Set<String> =
     hosts.map { it.lowercase(Locale.ROOT).trimEnd('.') }
         .filter { it.isNotEmpty() }
         .toSet()
+
+/** The origins the page scripts may run on: the publisher's host and everything under it. */
+internal fun originRules(host: String): Set<String> =
+    setOf("https://$host", "https://*.$host")
