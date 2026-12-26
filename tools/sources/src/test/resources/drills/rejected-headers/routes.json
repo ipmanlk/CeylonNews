@@ -1,0 +1,5 @@
+[
+  { "path": "/api/stories", "requires": { "Accept": "application/vnd.drill-news.v2+json" }, "type": "application/json; charset=utf-8", "file": "stories.json" },
+  { "path": "/api/stories", "status": 406, "text": "Not Acceptable: this API answers only its own media type" },
+  { "path": "/stories/", "prefix": true, "file": "article.html" }
+]

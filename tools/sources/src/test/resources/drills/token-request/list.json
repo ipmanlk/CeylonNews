@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "url": "https://token-api.example/stories/401-harbour-road", "title": "Harbour road reopens after repairs", "published": "2026-12-24T08:30:00" },
+    { "url": "https://token-api.example/stories/402-bus-lanes", "title": "City council approves new bus lanes", "published": "2026-12-24T07:10:00" },
+    { "url": "https://token-api.example/stories/403-port-week", "title": "Port reports record week for containers", "published": "2026-12-23T18:05:00" }
+  ]
+}

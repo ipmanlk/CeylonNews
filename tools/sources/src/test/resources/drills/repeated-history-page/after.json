@@ -1,0 +1,24 @@
+{
+  "id": "drill-repeated-history-page",
+  "name": "Drill repeated history page",
+  "homepage": "https://archive-news.example",
+  "site": { "domains": ["archive-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": { "same_as": "history" },
+      "history": {
+        "fetch": { "url": "{{site}}/news/archive?offset={offset}" },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": { "css": "a", "attr": "href" },
+          "title": { "css": "h2" },
+          "time": { "css": "time", "attr": "datetime" }
+        },
+        "lists": [ { "id": "main" } ],
+        "pager": { "by": "offset", "step": 20 },
+        "time": "exact"
+      }
+    }
+  }
+}

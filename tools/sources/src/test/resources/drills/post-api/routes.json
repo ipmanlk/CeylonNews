@@ -1,0 +1,5 @@
+[
+  { "method": "GET", "path": "/api/stories", "status": 405, "text": "Method Not Allowed" },
+  { "method": "POST", "path": "/api/stories", "type": "application/json; charset=utf-8", "file": "stories.json" },
+  { "path": "/stories/", "prefix": true, "file": "article.html" }
+]

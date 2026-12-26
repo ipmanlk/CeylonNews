@@ -1,0 +1,9 @@
+{
+  "id": "drill-complete-rebuild",
+  "name": "Drill complete rebuild",
+  "homepage": "https://rebuilt-news.example",
+  "site": { "domains": ["rebuilt-news.example"] },
+  "pipelines": {
+    "en": { "use": ["wordpress"] }
+  }
+}

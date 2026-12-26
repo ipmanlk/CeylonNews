@@ -1,0 +1,25 @@
+{
+  "id": "drill-complete-rebuild",
+  "name": "Drill complete rebuild",
+  "homepage": "https://rebuilt-news.example",
+  "site": { "domains": ["rebuilt-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/api/v2/articles?limit=20" },
+        "parse": {
+          "as": "json",
+          "items": "data.articles[*]",
+          "url": { "json": "canonical_url" },
+          "title": { "json": "headline" },
+          "time": { "json": "published_at", "zone": "Asia/Colombo" },
+          "excerpt": { "json": "lead" }
+        }
+      },
+      "history": { "none": "The rebuilt site has no older-story list yet" },
+      "article": {
+        "body": { "$first": [ { "css": ".article-body", "text": "html" } ] }
+      }
+    }
+  }
+}
