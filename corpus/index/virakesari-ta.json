@@ -1,0 +1,227 @@
+{
+    "version": 1,
+    "pipeline": "virakesari/ta",
+    "captured_at": "2026-12-26T05:22:23.306395419Z",
+    "clock": "2026-12-26T05:22:23.306395419Z",
+    "pages": [
+        {
+            "phase": "latest:local",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/robots.txt",
+            "file": "virakesari-ta/0001.txt",
+            "sha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 24,
+            "headers": {
+                "age": "66257",
+                "content-type": "text/plain",
+                "date": "Fri, 25 Dec 2026 10:58:07 GMT",
+                "etag": "\"6afedc89-18\"",
+                "last-modified": "Thu, 19 Nov 2026 11:24:57 GMT"
+            }
+        },
+        {
+            "phase": "latest:local",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/category/local?page=1",
+            "file": "virakesari-ta/0002.html",
+            "sha256": "1aee82be6cfce95fd7c3dcbafadc5e6c24983caaa2d6afb8c843eea9e13888a0",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 86213,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:24 GMT"
+            }
+        },
+        {
+            "phase": "history:local:2",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/category/local?page=2",
+            "file": "virakesari-ta/0003.html",
+            "sha256": "2989ab397021c9ad16dc59c3c69be84479f3b05a03d672a497e3f73581a47ea9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 87886,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:27 GMT"
+            }
+        },
+        {
+            "phase": "history:local:3",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/category/local?page=3",
+            "file": "virakesari-ta/0004.html",
+            "sha256": "4fc3cc17923d22fefc01fea6c7f665ad740598651c0d434837d53602e2fd173e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 86599,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:28 GMT"
+            }
+        },
+        {
+            "phase": "history:local:4",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/category/local?page=4",
+            "file": "virakesari-ta/0005.html",
+            "sha256": "86bba3314f80fba6f1da1caa44be170e3b8f2cd9ca6c68a2a0c705c034626aa8",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 86020,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:28 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/article/271394",
+            "file": "virakesari-ta/0006.html",
+            "sha256": "853f3d7a03ade6780e5f007276084a5e54220cd8abd6eca67543a1624700a09f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 72425,
+            "headers": {
+                "age": "6",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:23 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/article/271392",
+            "file": "virakesari-ta/0007.html",
+            "sha256": "2e0c599e6265347078a0dae0f33377c90cef6f78b19a0c7bd2b6855b29db3dcd",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 78337,
+            "headers": {
+                "age": "6",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:23 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/article/271382",
+            "file": "virakesari-ta/0008.html",
+            "sha256": "b1c650de534899c2f363a24645e4899aa8cd49735ace543214e63032e6c203c0",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 74121,
+            "headers": {
+                "age": "1567",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 04:56:23 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/article/271385",
+            "file": "virakesari-ta/0009.html",
+            "sha256": "9747893f64b290b8e570f2c5c25ae2f0106472de5c1cc432056d33cad74a3a1d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 75474,
+            "headers": {
+                "age": "1066",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:04:44 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.virakesari.lk/article/271383",
+            "file": "virakesari-ta/0010.html",
+            "sha256": "ef0ed4533e216002cf6c440f87eac8096ff9925e528d9180b9f23068f5f45f46",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 75828,
+            "headers": {
+                "age": "291",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:17:40 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:local",
+                "answer_items": 15,
+                "items": 15,
+                "rejected": 0,
+                "sha256": "b2967bc5d8f3e8766b2cf22863006e880cf7a65b38cc5d841115270292b418ff"
+            },
+            {
+                "section": "history:local:1",
+                "answer_items": 15,
+                "items": 15,
+                "rejected": 0,
+                "sha256": "a46e0d70af3a151758f3a775e89ca6ce92c43d730511c9f2a1535d36a50e3c94"
+            },
+            {
+                "section": "history:local:2",
+                "answer_items": 15,
+                "items": 15,
+                "rejected": 0,
+                "sha256": "995c82045adefff66670b9605f34d7ff79b820ead36a5d2cbfc989198e845d73"
+            },
+            {
+                "section": "history:local:3",
+                "answer_items": 15,
+                "items": 15,
+                "rejected": 0,
+                "sha256": "3da203dcc86fde8f012c5e5b4c63b3da1e39ffb0ae4ca5be2866954012ccc5ce"
+            },
+            {
+                "section": "history:local:4",
+                "answer_items": 15,
+                "items": 15,
+                "rejected": 0,
+                "sha256": "4d936a9a49765c7c156a219b9b0274b564bec9f35e7f0b523804538c37ee00e6"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.virakesari.lk/article/271394",
+                "text_length": 839,
+                "sha256": "246f54543ba5d473315e6340834b96faad64fe089ab60fe280fc1256f22b69e7"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.virakesari.lk/article/271392",
+                "text_length": 2951,
+                "sha256": "449361f8f8747d62584fa6a748c4b7640d32847ba72b0fbab9a1557bf3fa5184"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.virakesari.lk/article/271382",
+                "text_length": 1599,
+                "sha256": "fb049461f9c631593817f41f725cb36e34c041278fa128f24d15b21e0c94790c"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.virakesari.lk/article/271385",
+                "text_length": 1470,
+                "sha256": "38ca2930a20e50d1a666889be322282405b1b66de84671ca19d107746ee14839"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.virakesari.lk/article/271383",
+                "text_length": 1841,
+                "sha256": "d13bc8bcfc4e4ed9134dfc91cf059c056e80a6005c7a96bf58a83097e99a97ca"
+            }
+        ]
+    }
+}

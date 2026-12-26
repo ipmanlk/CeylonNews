@@ -36,6 +36,19 @@ internal fun anchorCursor(history: History.Pages): Cursor? =
         else -> null
     }
 
+/**
+ * The place page one holds: a paged list starts at its first page or offset. A date
+ * list's answer points at the period before the one it read, so stepping forward again
+ * gives the day or week page one requested.
+ */
+internal fun pageOneCursor(history: History.Pages, next: Cursor?): Cursor? {
+    anchorCursor(history)?.let { return it }
+    val pager = history.pager as? Pager.Date ?: return null
+    val nextDay = (next as? Cursor.Date)?.day ?: return null
+    val days = if (pager.step == DateStep.WEEK) 7L else 1L
+    return Cursor.Date(nextDay.plusDays(days))
+}
+
 internal fun historyRules(
     history: History.Pages,
     recipe: Recipe,

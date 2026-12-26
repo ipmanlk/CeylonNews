@@ -187,8 +187,6 @@ internal class WalkCommand(
     ): ListWalk {
         val listId = list.id
         val latest = latestAnswers.firstOrNull { listId in it.covers }
-        val anchor = anchorCursor(history)
-        val pageOneLabel = anchor?.let(::cursorLabel) ?: "newest page"
         val pageOneResult = engine.list.history(
             recipe,
             pipeline.sourceId,
@@ -197,6 +195,9 @@ internal class WalkCommand(
             listId = listId,
             budget = RunBudget(4, 8L * 1024 * 1024)
         )
+        val pageOneLabel =
+            pageOneCursor(history, (pageOneResult as? ListResult.Page)?.next)
+                ?.let(::cursorLabel) ?: "newest page"
         if (pageOneResult !is ListResult.Page) {
             failures += "history $listId: ${listFailure(pageOneResult)}"
             return ListWalk(

@@ -107,7 +107,13 @@
         ".sharedaddy",
         ".jp-relatedposts",
         ".addtoany_share_save_container",
-        "ins.adsbygoogle"
+        "ins.adsbygoogle",
+        ".story-share",
+        ".related",
+        ".comments",
+        ".newsletter",
+        ".advert",
+        ".advertisement"
       ],
       "remove_words": [
         "advert",

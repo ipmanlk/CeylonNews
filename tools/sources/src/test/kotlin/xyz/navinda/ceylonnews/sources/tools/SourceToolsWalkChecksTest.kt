@@ -57,6 +57,22 @@ class SourceToolsWalkChecksTest {
     }
 
     @Test
+    fun boundaryRepeatsAreMeasuredOnceInOrder() {
+        val stories = listOf(
+            story("a", "2026-12-25T10:00:00Z"),
+            story("b", "2026-12-25T09:00:00Z"),
+            story("c", "2026-12-25T08:00:00Z"),
+            story("b", "2026-12-25T09:00:00Z"),
+            story("c", "2026-12-25T08:00:00Z"),
+            story("d", "2026-12-25T07:00:00Z"),
+            story("e", "2026-12-25T06:00:00Z")
+        )
+        val order = measureOrder(stories)
+        assertNull(order.pair)
+        assertTrue(order.outliers.isEmpty())
+    }
+
+    @Test
     fun lateStorySuggestsFourteenHours() {
         val stories = listOf(
             story("a", "2026-12-25T00:00:00Z"),

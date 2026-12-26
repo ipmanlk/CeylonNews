@@ -17,6 +17,9 @@
       },
       {
         "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      },
+      {
+        "cut_end": "\\s*\\|\\s*புதிய குரல்\\s*$"
       }
     ],
     "excerpt": [
@@ -107,7 +110,14 @@
         ".sharedaddy",
         ".jp-relatedposts",
         ".addtoany_share_save_container",
-        "ins.adsbygoogle"
+        "ins.adsbygoogle",
+        ".share",
+        ".social",
+        ".related",
+        ".comments",
+        ".advert",
+        ".advertisement",
+        ".newsletter"
       ],
       "remove_words": [
         "advert",
@@ -199,7 +209,7 @@
     },
     "body": [
       {
-        "css": ".ds-content",
+        "css": ".ds-content article",
         "text": "html"
       },
       {
@@ -214,7 +224,7 @@
   },
   "history": {
     "fetch": {
-      "url": "https://puthiyakural.lk/segment/news/page/{page}",
+      "url": "https://puthiyakural.lk/segment/{{seg}}/page/{page}",
       "via": [
         "http"
       ],
@@ -241,7 +251,40 @@
     },
     "lists": [
       {
-        "id": "news"
+        "id": "news",
+        "vars": {
+          "seg": "news"
+        }
+      },
+      {
+        "id": "international",
+        "vars": {
+          "seg": "news/international"
+        }
+      },
+      {
+        "id": "sports",
+        "vars": {
+          "seg": "news/sports"
+        }
+      },
+      {
+        "id": "articles",
+        "vars": {
+          "seg": "articles"
+        }
+      },
+      {
+        "id": "crime",
+        "vars": {
+          "seg": "crime"
+        }
+      },
+      {
+        "id": "regionals",
+        "vars": {
+          "seg": "regionals"
+        }
       }
     ],
     "pager": {

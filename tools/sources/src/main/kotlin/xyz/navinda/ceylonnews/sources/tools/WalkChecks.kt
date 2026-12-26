@@ -68,12 +68,13 @@ internal fun identityOf(item: Item): String =
 
 /**
  * Measures the list's order. A story that appears below an older one is the
- * disagreement. A story that conflicts with at least half of the list (and two
+ * disagreement. Stories repeated from an earlier page are judged once, as the app
+ * stores them once. A story that conflicts with at least half of the list (and two
  * others) is left out, which drops pinned and re-dated stories. When more than a
  * few such stories are found, the page order itself is wrong and nothing is left out.
  */
 internal fun measureOrder(stories: List<WalkStory>): OrderMeasurement {
-    val dated = stories.filter { it.at != null }
+    val dated = stories.distinctBy { it.identity }.filter { it.at != null }
     if (dated.size < 2) return OrderMeasurement(null, null, emptyList())
     val pairs = mutableListOf<OrderConflict>()
     val degree = IntArray(dated.size)

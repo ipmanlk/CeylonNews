@@ -13,15 +13,27 @@
         "site": "https://sinhala.news.lk"
       },
       "latest": {
-        "same_as": "history"
+        "fetch": {
+          "url": "{{site}}/news?format=feed"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "covers": [
+          "main"
+        ],
+        "checks": [
+          {
+            "field": "url",
+            "not_matches": "(?i)-test-\\d+$"
+          }
+        ]
       },
       "history": {
         "fetch": {
           "url": "{{site}}/news?format=feed&start={offset}"
         },
-        "parse": {
-          "as": "rss"
-        },
+        "parse": "latest",
         "lists": [
           {
             "id": "main"
@@ -49,15 +61,27 @@
         "site": "https://tamil.news.lk"
       },
       "latest": {
-        "same_as": "history"
+        "fetch": {
+          "url": "{{site}}/news?format=feed"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "covers": [
+          "main"
+        ],
+        "checks": [
+          {
+            "field": "url",
+            "not_matches": "(?i)-test-\\d+$"
+          }
+        ]
       },
       "history": {
         "fetch": {
           "url": "{{site}}/news?format=feed&start={offset}"
         },
-        "parse": {
-          "as": "rss"
-        },
+        "parse": "latest",
         "lists": [
           {
             "id": "main"

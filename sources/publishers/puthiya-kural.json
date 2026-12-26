@@ -7,6 +7,15 @@
       "puthiyakural.lk"
     ]
   },
+  "card": {
+    "title": {
+      "$add": [
+        {
+          "cut_end": "\\s*\\|\\s*புதிய குரல்\\s*$"
+        }
+      ]
+    }
+  },
   "pipelines": {
     "ta": {
       "latest": {
@@ -14,7 +23,7 @@
       },
       "history": {
         "fetch": {
-          "url": "{{site}}/segment/news/page/{page}"
+          "url": "{{site}}/segment/{{seg}}/page/{page}"
         },
         "parse": {
           "as": "html",
@@ -37,7 +46,40 @@
         },
         "lists": [
           {
-            "id": "news"
+            "id": "news",
+            "vars": {
+              "seg": "news"
+            }
+          },
+          {
+            "id": "international",
+            "vars": {
+              "seg": "news/international"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "seg": "news/sports"
+            }
+          },
+          {
+            "id": "articles",
+            "vars": {
+              "seg": "articles"
+            }
+          },
+          {
+            "id": "crime",
+            "vars": {
+              "seg": "crime"
+            }
+          },
+          {
+            "id": "regionals",
+            "vars": {
+              "seg": "regionals"
+            }
           }
         ],
         "pager": {
@@ -49,10 +91,23 @@
         "body": {
           "$first": [
             {
-              "css": ".ds-content",
+              "css": ".ds-content article",
               "text": "html"
             }
           ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".share",
+              ".social",
+              ".related",
+              ".comments",
+              ".advert",
+              ".advertisement",
+              ".newsletter"
+            ]
+          }
         }
       }
     }
