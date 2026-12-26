@@ -1,0 +1,281 @@
+package xyz.navinda.ceylonnews.data.library
+
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
+import androidx.room3.withWriteTransaction
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import xyz.navinda.ceylonnews.data.article.ArticleReader
+import xyz.navinda.ceylonnews.data.cache.NoopSavedImageStore
+import xyz.navinda.ceylonnews.data.cache.SavedImageStore
+import xyz.navinda.ceylonnews.data.model.ArticleEntity
+import xyz.navinda.ceylonnews.data.model.FolderEntity
+import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.model.SavedEntity
+import xyz.navinda.ceylonnews.data.model.SavedSort
+import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.store.FolderEntity as StoredFolderEntity
+import xyz.navinda.ceylonnews.data.store.NewsDatabase
+import xyz.navinda.ceylonnews.data.time.Clock
+
+/** The language and source selection the resume card must stay inside. */
+data class ResumeFilter(val language: String?, val sourceIds: List<String>?)
+
+/** Supplies the reader's current resume scope. */
+fun interface StoredResumeFilterSource {
+    fun observe(): Flow<ResumeFilter>
+}
+
+/** Reads the resume scope from stored settings. */
+@Singleton
+internal class SettingsStoredResumeFilterSource @Inject constructor(
+    private val settings: SettingsRepository
+) : StoredResumeFilterSource {
+    override fun observe(): Flow<ResumeFilter> = settings.settings.map { stored ->
+        val language = stored.language
+        ResumeFilter(language = language, sourceIds = language?.let(stored::sourcesFor))
+    }
+}
+
+/** Binds the stored resume scope to the library. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class StoredResumeFilterModule {
+    @Binds
+    @Singleton
+    abstract fun bindResumeFilterSource(
+        source: SettingsStoredResumeFilterSource
+    ): StoredResumeFilterSource
+}
+
+private object EveryStoredResumeScope : StoredResumeFilterSource {
+    override fun observe(): Flow<ResumeFilter> = flowOf(ResumeFilter(null, null))
+}
+
+/**
+ * Saved stories, folders, read history and resume over the new store. Saving and
+ * unsaving go through the stored article service so there is one bookmark path;
+ * the rows keep their own copy of the card and image.
+ */
+@Singleton
+class StoredLibraryRepository @Inject internal constructor(
+    private val database: NewsDatabase,
+    private val clock: Clock,
+    @Suppress("unused") private val savedImages: SavedImageStore,
+    private val reader: ArticleReader,
+    private val resumeFilters: StoredResumeFilterSource
+) {
+    constructor(
+        database: NewsDatabase,
+        clock: Clock,
+        reader: ArticleReader
+    ) : this(database, clock, NoopSavedImageStore, reader, EveryStoredResumeScope)
+
+    constructor(
+        database: NewsDatabase,
+        clock: Clock,
+        reader: ArticleReader,
+        settings: SettingsRepository
+    ) : this(
+        database,
+        clock,
+        NoopSavedImageStore,
+        reader,
+        SettingsStoredResumeFilterSource(settings)
+    )
+
+    fun isSaved(articleId: String): Flow<Boolean> =
+        database.savedArticleDao().observeIsSaved(articleId)
+
+    /** Saved rows in the reader's chosen order, optionally inside one folder. */
+    fun savedPaging(sort: SavedSort, folderId: String? = null): PagingSource<Int, SavedEntity> {
+        val dao = database.savedArticleDao()
+        val source = when (sort) {
+            SavedSort.NewestSaved -> dao.savedPaging(folderId)
+            SavedSort.OldestSaved -> dao.savedPagingOldest(folderId)
+            SavedSort.NewestPublished -> dao.savedPagingPublished(folderId)
+        }
+        return MappedPagingSource(source) { it.toSavedEntity() }
+    }
+
+    /** Every saved row, optionally narrowed to one folder, for bulk actions. */
+    suspend fun savedInFolder(folderId: String?): List<SavedEntity> =
+        database.savedArticleDao().savedForFolder(folderId).map { it.toSavedEntity() }
+
+    suspend fun saved(articleId: String): SavedEntity? =
+        database.savedArticleDao().byArticleId(articleId)?.toSavedEntity()
+
+    /** Saves or unsaves one story through the article reader. */
+    suspend fun toggleSaved(articleId: String) {
+        reader.toggleSaved(articleId)
+    }
+
+    /** Removes one saved row and its pinned image. */
+    suspend fun unsave(articleId: String) = unsave(listOf(articleId))
+
+    /** Removes saved rows and their image copies through the article reader. */
+    suspend fun unsave(articleIds: Collection<String>) {
+        if (articleIds.isEmpty()) return
+        articleIds.distinct().forEach { id ->
+            if (database.savedArticleDao().byArticleId(id) != null) {
+                reader.toggleSaved(id)
+            }
+        }
+    }
+
+    /** Files new folders; ids come from the caller. */
+    suspend fun createFolder(folder: FolderEntity) {
+        database.savedArticleDao().saveFolder(
+            StoredFolderEntity(folder.folderId, folder.name, folder.createdAt)
+        )
+    }
+
+    /** Renames a folder without touching its saved stories. */
+    suspend fun renameFolder(folderId: String, name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        database.savedArticleDao().renameFolder(folderId, trimmed)
+    }
+
+    /** All folders oldest first. */
+    fun observeFolders(): Flow<List<FolderEntity>> =
+        database.savedArticleDao().observeFolders().map { rows ->
+            rows.map { it.toFolderEntity() }
+        }
+
+    /** Files rows into a folder, or unfiles them with null. Empty id lists do nothing. */
+    suspend fun moveToFolder(ids: List<String>, folderId: String?) {
+        if (ids.isEmpty()) return
+        database.withWriteTransaction {
+            ids.distinct().chunked(MOVE_CHUNK_SIZE).forEach { chunk ->
+                database.savedArticleDao().moveManyToFolder(chunk, folderId)
+            }
+        }
+    }
+
+    /** Deletes a folder and unfiles its rows; the stories stay saved. */
+    suspend fun deleteFolder(folderId: String) {
+        database.withWriteTransaction {
+            database.savedArticleDao().unfileFolder(folderId)
+            database.savedArticleDao().deleteFolder(folderId)
+        }
+    }
+
+    fun historyPaging(): PagingSource<Int, ArticleEntity> =
+        MappedPagingSource(database.readHistoryDao().historyPaging()) {
+            it.toArticleEntity()
+        }
+
+    fun observeHistory(): Flow<List<HistoryEntry>> = database.readHistoryDao().observeHistory()
+
+    /** Saved titles for local suggestions, newest first. */
+    fun observeSavedTitles(): Flow<List<String>> =
+        database.savedArticleDao().observeSavedTitles()
+
+    /** Read titles for local suggestions, newest read first. */
+    fun observeHistoryTitles(): Flow<List<HistoryTitle>> =
+        database.readHistoryDao().observeHistoryTitles()
+
+    /** Whether the stored story has a read-history entry. */
+    suspend fun isRead(articleId: String): Boolean =
+        database.readHistoryDao().isRead(articleId)
+
+    /** Records an open without discarding progress the story already has. */
+    suspend fun recordRead(articleId: String) {
+        val row = database.articleDao().rowIdById(articleId) ?: return
+        database.readHistoryDao().markRead(row, clock.nowMillis(), null)
+    }
+
+    /**
+     * Marks one story unread and returns the entry it removed so the action can
+     * be undone while the story still exists.
+     */
+    suspend fun forgetRead(articleId: String): HistoryEntry? {
+        val entry = database.readHistoryDao().historyEntry(articleId)
+        database.readHistoryDao().deleteByArticleId(articleId)
+        return entry
+    }
+
+    /** Removes one history entry; the story row and any saved copy stay. */
+    suspend fun removeFromHistory(articleId: String): HistoryEntry? = forgetRead(articleId)
+
+    /** Restores entries captured before a remove or mark-unread action. */
+    suspend fun restoreHistory(entries: Collection<HistoryEntry>) {
+        if (entries.isEmpty()) return
+        database.withWriteTransaction {
+            entries.forEach { entry ->
+                val row = database.articleDao().rowIdById(entry.articleId) ?: return@forEach
+                database.readHistoryDao().restore(entry.toReadHistoryEntity(row))
+            }
+        }
+    }
+
+    /** Clears all history, returning the removed entries for undo. */
+    suspend fun clearHistory(): List<HistoryEntry> {
+        val entries = database.readHistoryDao().allHistory()
+        database.readHistoryDao().clear()
+        return entries
+    }
+
+    /** Restores a cleared history, skipping stories that have since been deleted. */
+    suspend fun restoreClearedHistory(entries: Collection<HistoryEntry>) =
+        restoreHistory(entries)
+
+    /** Stores the scroll fraction through the stored article reader. */
+    suspend fun saveProgress(articleId: String, scroll: Float?) =
+        reader.saveScroll(articleId, scroll)
+
+    /** The saved fraction for one article, while it is unfinished. */
+    fun observeScroll(articleId: String): Flow<Float?> = reader.scroll(articleId)
+
+    /**
+     * The newest unfinished article for the resume card. Progress, language and
+     * source selection are filtered before the single-row pick.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeResume(): Flow<ResumeEntry?> = resumeFilters.observe().flatMapLatest { filter ->
+        val allSources = if (filter.sourceIds == null) 1 else 0
+        val sources = filter.sourceIds.orEmpty().ifEmpty { listOf("") }
+        database.readHistoryDao().observeResume(
+            minimumProgress = MINIMUM_RESUME_PROGRESS,
+            language = filter.language,
+            sourceIds = sources,
+            allSources = allSources
+        ).map { row -> row?.toResumeEntry() }
+    }
+
+    private companion object {
+        const val MINIMUM_RESUME_PROGRESS = 0.01f
+        const val MOVE_CHUNK_SIZE = 500
+    }
+}
+
+/** Applies a pure transform to each page of another paging source. */
+private class MappedPagingSource<K : Any, V : Any, T : Any>(
+    private val source: PagingSource<K, V>,
+    private val transform: (V) -> T
+) : PagingSource<K, T>() {
+    override suspend fun load(params: LoadParams<K>): LoadResult<K, T> =
+        when (val result = source.load(params)) {
+            is LoadResult.Page -> LoadResult.Page(
+                data = result.data.map(transform),
+                prevKey = result.prevKey,
+                nextKey = result.nextKey,
+                itemsBefore = result.itemsBefore,
+                itemsAfter = result.itemsAfter
+            )
+            is LoadResult.Error -> LoadResult.Error(result.throwable)
+            is LoadResult.Invalid -> LoadResult.Invalid()
+        }
+
+    override fun getRefreshKey(state: PagingState<K, T>): K? = null
+}
