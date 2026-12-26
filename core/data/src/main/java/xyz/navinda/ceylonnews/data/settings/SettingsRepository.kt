@@ -156,6 +156,12 @@ class SettingsRepository @Inject internal constructor(
             preferences[Keys.lastAlertAt] = alertedAt
         }
 
+    /** Records when an alert was posted, without moving the old feed cursor. */
+    suspend fun recordAlert(alertedAt: Long) =
+        dataStore.edit { preferences ->
+            preferences[Keys.lastAlertAt] = alertedAt
+        }
+
     suspend fun advanceNotificationCursor(cursorAt: Long) =
         dataStore.edit { it[Keys.notificationCursorAt] = cursorAt }
 

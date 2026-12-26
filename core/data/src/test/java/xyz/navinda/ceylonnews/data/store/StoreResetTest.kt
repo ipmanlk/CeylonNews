@@ -137,6 +137,10 @@ class StoreResetTest {
             override suspend fun refreshWidget() {
                 order += "widget"
             }
+
+            override suspend fun restartBackgroundWork() {
+                order += "restart"
+            }
         }
         val settings = SettingsReset { order += "settings" }
         val catalog = CatalogReset { order += "catalog" }
@@ -182,9 +186,12 @@ class StoreResetTest {
         assertFalse(File(rawDirectory, "open.gz").exists())
         assertFalse(File(rawDirectory, "young-orphan.gz").exists())
         assertEquals("raise", order.first())
+        assertEquals("cancel", order[1])
+        assertTrue(order.indexOf("cancel") < order.indexOf("browser"))
         assertTrue(order.indexOf("catalog") < order.indexOf("set"))
         assertTrue(order.indexOf("set") > order.indexOf("settings"))
-        assertEquals("widget", order.last())
+        assertEquals("widget", order[order.lastIndexOf("restart") - 1])
+        assertEquals("restart", order.last())
     }
 
     @Test

@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.store.ArticleWriter
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
+import xyz.navinda.ceylonnews.data.store.ScreenPresence
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 import xyz.navinda.ceylonnews.ingest.recipe.History
@@ -57,6 +58,28 @@ internal class FeedSessionLifecycleTest : FeedTestBase() {
             newestAt = newestAt,
             oldestAt = oldestAt
         )
+    }
+
+    @Test
+    fun `an open feed keeps cleanup away until its handle closes`() = runTest {
+        ScreenPresence.clear()
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        saveActiveCoverage()
+        database.insertStory("base", at = TEST_NOW.minusSeconds(600))
+        val rig = SessionRig(
+            database,
+            clock,
+            catalog,
+            StubLists(latestAnswer = { pageAnswer(emptyList()) })
+        )
+        val sessions = rig.sessions(backgroundScope)
+        val handle = sessions.open(feedRequest())
+
+        assertTrue(ScreenPresence.anyOpen())
+
+        handle.close()
+
+        assertFalse(ScreenPresence.anyOpen())
     }
 
     @Test

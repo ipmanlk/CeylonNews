@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.feed
 
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -99,17 +100,23 @@ class RefreshService(
         publisher.publish(RefreshProgress(RefreshPhase.STARTING, 0, eligible.size))
         val pass = RefreshPass(publisher, now, deadline, eligible.size, request)
         val results = pass.run(eligible, rows) { pipeline, row, done ->
-            refreshPipeline(
-                pipeline = pipeline,
-                row = row,
-                policy = state.policy,
-                user = user,
-                request = request,
-                budget = budget,
-                now = now,
-                done = done,
-                total = eligible.size
-            )
+            try {
+                refreshPipeline(
+                    pipeline = pipeline,
+                    row = row,
+                    policy = state.policy,
+                    user = user,
+                    request = request,
+                    budget = budget,
+                    now = now,
+                    done = done,
+                    total = eligible.size
+                )
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                followUps.unexpected(pipeline, row, error.message, now)
+            }
         }
 
         var skipped = 0

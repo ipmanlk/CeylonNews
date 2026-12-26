@@ -64,6 +64,10 @@ abstract class NewsDatabase : RoomDatabase() {
 
     abstract fun fillAttemptDao(): FillAttemptDao
 
+    abstract fun alertDao(): AlertDao
+
+    abstract fun widgetDao(): WidgetDao
+
     abstract fun catalogDao(): CatalogDao
 
     abstract fun diagnosticsDao(): DiagnosticsDao

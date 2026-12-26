@@ -31,6 +31,7 @@ object RefreshWorkScheduler {
         allowMobileData: Boolean = true,
         update: Boolean = false
     ) {
+        if (BackgroundWorkCutover.ENABLED) return
         val request = PeriodicWorkRequestBuilder<FeedRefreshWorker>(
             intervalMinutes.toLong(),
             TimeUnit.MINUTES
@@ -51,6 +52,10 @@ object RefreshWorkScheduler {
     }
 
     fun enqueueImmediate(context: Context) {
+        if (BackgroundWorkCutover.ENABLED) {
+            BackgroundWorkScheduler.enqueueRefreshNow(context)
+            return
+        }
         val request = OneTimeWorkRequestBuilder<FeedRefreshWorker>()
             .setBackoffCriteria(
                 BackoffPolicy.EXPONENTIAL,
@@ -67,6 +72,7 @@ object RefreshWorkScheduler {
     }
 
     fun enqueueArchive(context: Context) {
+        if (BackgroundWorkCutover.ENABLED) return
         val request = OneTimeWorkRequestBuilder<ArchiveWorker>()
             .setConstraints(
                 Constraints.Builder()
@@ -84,6 +90,7 @@ object RefreshWorkScheduler {
     }
 
     fun enqueueBodyPrefetch(context: Context) {
+        if (BackgroundWorkCutover.ENABLED) return
         val request = OneTimeWorkRequestBuilder<BodyPrefetchWorker>()
             .setConstraints(bodyPrefetchConstraints())
             .build()
@@ -98,7 +105,20 @@ object RefreshWorkScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(SOURCE_BUNDLE_UPDATE)
     }
 
+    /** Cancels every feed, prefetch, bundle and archive job the old path owns. */
+    fun cancelAll(context: Context) {
+        val manager = WorkManager.getInstance(context)
+        listOf(
+            FEED_REFRESH,
+            FEED_REFRESH_NOW,
+            BODY_PREFETCH,
+            SOURCE_BUNDLE_UPDATE,
+            ARCHIVE_BACKFILL
+        ).forEach { name -> manager.cancelUniqueWork(name) }
+    }
+
     fun scheduleSourceBundleUpdates(context: Context) {
+        if (BackgroundWorkCutover.ENABLED) return
         val request = PeriodicWorkRequestBuilder<SourceBundleUpdateWorker>(
             24,
             TimeUnit.HOURS

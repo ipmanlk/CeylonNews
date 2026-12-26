@@ -38,6 +38,9 @@ private const val BACKOFF_BASE_MINUTES = 15L
 
 private const val BACKOFF_MAX_MINUTES = 360L
 
+/** The health kind for a pipeline that stopped on an exception rather than an answer. */
+private const val UNEXPECTED_KIND = "other"
+
 /** One newest answer, with the list the request named rather than the one it reported. */
 internal data class LatestAnswer(val target: LatestTarget, val result: ListResult)
 
@@ -319,6 +322,31 @@ internal class RefreshFollowUps(
         )
         catalog.recordRecipeFailure(pipeline.id, failure.kind)
         return PipelineResult.Failed(failure.kind, failure.detail, failure.retryAt)
+    }
+
+    /**
+     * Records a pipeline that stopped on an unexpected exception. The failure is kept
+     * apart from a recipe problem, so the recipe is not blamed for a broken disk.
+     */
+    suspend fun unexpected(
+        pipeline: CatalogPipeline,
+        row: PipelineEntity,
+        detail: String?,
+        now: Instant
+    ): PipelineResult {
+        val delay = backoffMillis(row.failures)
+        withContext(NonCancellable) {
+            runCatching {
+                pipelines.recordFailure(
+                    pipelineId = pipeline.id,
+                    at = now.toEpochMilli(),
+                    kind = UNEXPECTED_KIND,
+                    pausedUntil = null,
+                    nextDueAt = now.toEpochMilli() + delay
+                )
+            }
+        }
+        return PipelineResult.Failed(FailureKind.REFETCH, detail, retryAt = null)
     }
 
     /** Whether a step stopped because today's older-story allowance is used up. */

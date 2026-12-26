@@ -343,6 +343,9 @@ internal class RefreshServiceTest : FeedTestBase() {
         assertEquals(1, second.historyCalls.size)
         assertEquals(Lane.BACKGROUND, second.historyCalls.single().lane)
         assertTrue(database.storedStories().containsKey("https://ada.example/gap-story"))
+        assertFalse(
+            checkNotNull(database.storedStories()["https://ada.example/gap-story"]).announce
+        )
     }
 
     @Test

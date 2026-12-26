@@ -56,9 +56,11 @@ class StoreReset(
     suspend fun run(): ResetReport {
         val raised = generation.raise()
         return withContext(dispatcher) {
+            // Stop the jobs first: a worker that already holds the store finishes quickly
+            // once cancelled, and no new shared work starts behind the reset.
+            hooks.cancelBackgroundWork()
             StoreWork.exclusive {
                 val before = space.stats().bytes
-                hooks.cancelBackgroundWork()
                 hooks.clearBrowserStorage()
                 val stories = database.articleDao().count()
                 database.clearAllTables()
@@ -70,6 +72,7 @@ class StoreReset(
                 catalog.reset()
                 val floor = generation.set(raised + 1)
                 hooks.refreshWidget()
+                hooks.restartBackgroundWork()
                 val vacuumed = space.reclaim()
                 val after = space.stats().bytes
                 ResetReport(
