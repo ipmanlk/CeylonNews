@@ -7,6 +7,13 @@ import xyz.navinda.ceylonnews.ingest.recipe.Bundle
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 import xyz.navinda.ceylonnews.sources.BundleBuild
 
+/** The current bundle, the baseline it was compared with, and the outputs that moved. */
+internal data class DiffAnalysis(
+    val current: Bundle,
+    val baseline: Bundle,
+    val changes: List<OutputChange>
+)
+
 /** Compares every pipeline's recipe hashes with the last published bundle. */
 internal class DiffCommand(
     private val sourcesDirectory: File,
@@ -31,11 +38,17 @@ internal class DiffCommand(
     }
 
     fun run(): Boolean {
+        val analysis = analyze() ?: return false
+        report(analysis)
+        return true
+    }
+
+    fun analyze(): DiffAnalysis? {
         val current = try {
             build(sourcesDirectory)
         } catch (error: Exception) {
             out.println("Cannot build the current sources: ${error.message}")
-            return false
+            return null
         }
         val published = sourcesDirectory.resolve("dist/bundle.json")
         val baseline = if (published.isFile) {
@@ -44,25 +57,11 @@ internal class DiffCommand(
         } else {
             out.println("No published bundle; baseline: the sources directory in git HEAD")
             buildAtHead()
-        }
-        if (baseline == null) return false
-
-        val changes = outputChanges(current, baseline)
-        changes.forEach { change ->
-            when {
-                change.added -> out.println("${change.id}  new pipeline")
-                change.removed -> out.println("${change.id}  removed pipeline")
-                else -> out.println("${change.id}  changed: ${change.fields.joinToString(", ")}")
-            }
-        }
-        val count = (outputsOf(current).keys + outputsOf(baseline).keys).size
-        out.println()
-        out.println(
-            "$count pipelines; ${changes.size} changed, " +
-                "${count - changes.size} unchanged"
-        )
-        return true
+        } ?: return null
+        return DiffAnalysis(current, baseline, outputChanges(current, baseline))
     }
+
+    fun report(analysis: DiffAnalysis) = printDiff(analysis, out)
 
     private fun build(directory: File): Bundle =
         BundleBuild(directory).build(1, KEY_ID, "1970-01-01T00:00:00Z").bundle
@@ -152,3 +151,21 @@ private fun outputsOf(bundle: Bundle): Map<String, DiffCommand.Output> =
         pipeline.id to
             DiffCommand.Output(hashes.card, hashes.latest, hashes.history, hashes.article)
     }
+
+/** Prints the changes in a diff analysis the same way for every command. */
+internal fun printDiff(analysis: DiffAnalysis, out: PrintStream) {
+    analysis.changes.forEach { change ->
+        when {
+            change.added -> out.println("${change.id}  new pipeline")
+            change.removed -> out.println("${change.id}  removed pipeline")
+            else -> out.println("${change.id}  changed: ${change.fields.joinToString(", ")}")
+        }
+    }
+    val count =
+        (outputsOf(analysis.current).keys + outputsOf(analysis.baseline).keys).size
+    out.println()
+    out.println(
+        "$count pipelines; ${analysis.changes.size} changed, " +
+            "${count - analysis.changes.size} unchanged"
+    )
+}

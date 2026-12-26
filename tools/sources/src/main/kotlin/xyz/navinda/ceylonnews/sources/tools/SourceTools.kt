@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.sources.tools
 
 import java.io.File
 import kotlin.system.exitProcess
+import xyz.navinda.ceylonnews.ingest.recipe.EngineLevel
 
 /**
  * The source fixing commands. Run through `tools/sources/run.sh`, which keeps the
@@ -19,6 +20,12 @@ internal object SourceTools {
   tools/sources/run.sh check [ID]       run latest, one history page and two articles
                                         for every pipeline that needs no browser
                                         pass --fresh to start the report again
+  tools/sources/run.sh robots [ID]      check every recipe address against robots.txt
+  tools/sources/run.sh release          run the gates, sign a new version and write
+                                        sources/dist/; pass --force, --dry-run,
+                                        --reason="...", --url=https://...
+  tools/sources/run.sh engine-level VERSION [LEVEL]
+                                        record an app version's engine level (default 1)
 
 Saved pages live in SOURCES_CORPUS (default <checkout>/corpus); only the
 address, checksum and digest files under corpus/index/ are committed.
@@ -87,6 +94,37 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
                 )
             }
 
+            "robots" -> {
+                val id = args.getOrNull(index + 1)
+                RobotsCommand(catalog, corpus, out).run(id?.let(::listOf))
+            }
+
+            "release" -> {
+                val rest = args.drop(index + 1)
+                val reason = inlineOption(rest, "--reason")
+                    ?: System.getenv("REASON")?.trim()?.takeIf { it.isNotEmpty() }
+                ReleaseCommand(root, sources, catalog, corpus, out).run(
+                    force = rest.any { it == "--force" },
+                    reasonArgument = reason,
+                    address = inlineOption(rest, "--url"),
+                    dryRun = rest.any { it == "--dry-run" }
+                )
+            }
+
+            "engine-level" -> {
+                val version = args.getOrNull(index + 1)
+                    ?: usage("engine-level needs an app version, for example 11.0.1")
+                val levelText = args.getOrNull(index + 2)
+                val level = if (levelText == null) {
+                    EngineLevel.CURRENT
+                } else {
+                    levelText.toIntOrNull() ?: usage("LEVEL must be a whole number")
+                }
+                EngineLevels(sources.resolve("engine-levels.json")).record(version, level)
+                out.println("App version ${version.trim()} uses engine level $level.")
+                true
+            }
+
             else -> usage("unknown command $command")
         }
     }
@@ -104,6 +142,11 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
             File(shared).absoluteFile
         }
     }
+
+    private fun inlineOption(args: List<String>, name: String): String? =
+        args.firstOrNull { it.startsWith("$name=") }
+            ?.substringAfter("$name=")
+            ?.takeIf { it.isNotBlank() }
 
     private fun usage(message: String? = null): Nothing {
         if (message != null) System.err.println(message)

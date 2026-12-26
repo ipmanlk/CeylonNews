@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-build sources-release sources-live sources-show sources-try sources-capture sources-test sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -10,8 +10,10 @@ help:
 	@echo "Ceylon News - Available Commands"
 	@echo "  make sources-validate     - Validate the bundled source catalog"
 	@echo "  make sources-bundle       - Sign the local source bundle without a version bump"
-	@echo "  make sources-build        - Build and sign the new recipe bundle into sources/dist/"
-	@echo "  make sources-release     - Increment the catalog version and prepare a signed local release bundle"
+	@echo "  make sources-build        - Build and sign a recipe bundle preview under build/sources-preview/"
+	@echo "  make sources-release      - Run robots and tests, sign the next version and write sources/dist/ (FORCE=1, DRY_RUN=1, REASON=, URL=)"
+	@echo "  make sources-robots       - Check every recipe address against robots.txt (optional ID=)"
+	@echo "  make sources-engine-level - Record an app version's engine level (VERSION=, optional LEVEL=)"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
 	@echo "  make sources-show        - Print one merged recipe with the file each value came from (ID=publisher/language)"
 	@echo "  make sources-try         - Run one recipe live and print every phase (ID=publisher/language, optional URL=)"
@@ -39,10 +41,17 @@ sources-bundle:
 	./gradlew :tools:sources:publishBundle $(GRADLE_ARGS)
 
 sources-build:
-	./gradlew :tools:sources:publishRecipeBundle $(GRADLE_ARGS)
+	./gradlew :tools:sources:publishRecipeBundle -PsourceDistDirectory=build/sources-preview $(GRADLE_ARGS)
 
 sources-release:
-	./gradlew :tools:sources:publishBundle -PsourceBundleRelease=true $(GRADLE_ARGS)
+	@tools/sources/run.sh release $(if $(filter 1,$(FORCE)),--force) $(if $(filter 1,$(DRY_RUN)),--dry-run) $(if $(REASON),--reason="$(REASON)") $(if $(URL),--url=$(URL))
+
+sources-robots:
+	@tools/sources/run.sh robots $(ID)
+
+sources-engine-level:
+	@test -n "$(VERSION)" || { echo "VERSION is required, for example VERSION=11.0.1"; exit 1; }
+	@tools/sources/run.sh engine-level "$(VERSION)" $(LEVEL)
 
 sources-live:
 	./gradlew :tools:sources:live --args="$(SOURCES_LIVE_ARGS)" $(GRADLE_ARGS)
