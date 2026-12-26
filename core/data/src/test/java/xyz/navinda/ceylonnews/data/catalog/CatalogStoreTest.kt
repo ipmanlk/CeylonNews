@@ -18,14 +18,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.log.NoopLogger
+import xyz.navinda.ceylonnews.data.store.ArticleKeyEntity
 import xyz.navinda.ceylonnews.data.store.CoverageEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.RejectedEntity
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
+import xyz.navinda.ceylonnews.data.store.StoredKeys
 import xyz.navinda.ceylonnews.data.store.deleteTestDatabase
 import xyz.navinda.ceylonnews.data.store.openTestDatabase
 import xyz.navinda.ceylonnews.data.store.testArticle
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
 import xyz.navinda.ceylonnews.ingest.recipe.PipelineState
 import xyz.navinda.ceylonnews.ingest.recipe.RetiredSource
 
@@ -323,6 +327,81 @@ class CatalogStoreTest {
             assertNull(database.pipelineDao().byId("old/en"))
             assertEquals(listOf("old/en" to "new/en"), selection.renamed)
         }
+
+    @Test
+    fun `a renamed pipeline carries its publisher keys and rejections`() = runTest {
+        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+        val store = store(packaged)
+        store.load()
+
+        val id = "1-702595"
+        val oldKey = StoredKeys.of(ArticleKey(id, ArticleKeyKind.PUBLISHER), "ada/en")
+        val newKey = StoredKeys.of(ArticleKey(id, ArticleKeyKind.PUBLISHER), "ada-en/en")
+        val rowId = database.articleDao().insert(testArticle("story", pipelineId = "ada/en"))
+        database.articleDao().insertKey(ArticleKeyEntity(oldKey, rowId))
+        database.rejectedDao().save(
+            RejectedEntity(key = oldKey, pipelineId = "ada/en", reason = "paywall")
+        )
+
+        store.install(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(catalogPipeline("ada-en/en", "Ada New")),
+                    retired = listOf(RetiredSource("ada/en", "ada-en/en"))
+                )
+            )
+        )
+
+        assertEquals(rowId, database.articleDao().rowIdForKey(newKey))
+        assertNull(database.articleDao().rowIdForKey(oldKey))
+        val moved = checkNotNull(database.rejectedDao().byKey(newKey))
+        assertEquals("ada-en/en", moved.pipelineId)
+        assertEquals("paywall", moved.reason)
+        assertNull(database.rejectedDao().byKey(oldKey))
+    }
+
+    @Test
+    fun `a rename into a source that holds the same publisher story keeps one row`() = runTest {
+        val packaged = CatalogSigning.signed(
+            catalogBundle(1, listOf(catalogPipeline("old/en"), catalogPipeline("new/en")))
+        )
+        val store = store(packaged)
+        store.load()
+
+        val oldRow = database.articleDao().insert(
+            testArticle("old-story", pipelineId = "old/en", firstSeenAt = 100)
+                .copy(url = "https://old.example/news/7")
+        )
+        val newRow = database.articleDao().insert(
+            testArticle("new-story", pipelineId = "new/en", firstSeenAt = 200)
+                .copy(url = "https://new.example/news/7")
+        )
+        val oldKey = StoredKeys.of(ArticleKey("7", ArticleKeyKind.PUBLISHER), "old/en")
+        val newKey = StoredKeys.of(ArticleKey("7", ArticleKeyKind.PUBLISHER), "new/en")
+        database.articleDao().insertKey(ArticleKeyEntity("old.example/news/7", oldRow))
+        database.articleDao().insertKey(ArticleKeyEntity(oldKey, oldRow))
+        database.articleDao().insertKey(ArticleKeyEntity("new.example/news/7", newRow))
+        database.articleDao().insertKey(ArticleKeyEntity(newKey, newRow))
+
+        store.install(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(catalogPipeline("new/en")),
+                    retired = listOf(RetiredSource("old/en", "new/en"))
+                )
+            )
+        )
+
+        assertEquals(1, database.articleDao().count())
+        assertNotNull(database.articleDao().byId("old-story"))
+        assertNull(database.articleDao().byId("new-story"))
+        assertEquals(oldRow, database.articleDao().rowIdForKey(newKey))
+        assertNull(database.articleDao().rowIdForKey(oldKey))
+        assertEquals(oldRow, database.articleDao().rowIdForKey("old.example/news/7"))
+        assertEquals(oldRow, database.articleDao().rowIdForKey("new.example/news/7"))
+    }
 
     @Test
     fun `a removed source keeps its saved and read stories but drops its selection`() = runTest {

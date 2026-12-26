@@ -3,10 +3,10 @@ package xyz.navinda.ceylonnews.data.catalog
 import androidx.room3.withWriteTransaction
 import java.time.Duration
 import java.time.Instant
-import xyz.navinda.ceylonnews.data.store.ArticleKeyEntity
 import xyz.navinda.ceylonnews.data.store.CoverageStore
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
+import xyz.navinda.ceylonnews.data.store.StoredKeys
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.list.CardText
 import xyz.navinda.ceylonnews.ingest.engine.list.StoredUrlKeys
@@ -16,9 +16,6 @@ import xyz.navinda.ceylonnews.ingest.recipe.History
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeDefaults
 import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
-
-/** One stored URL key and the key it becomes after a host move. */
-private data class KeyRewrite(val from: String, val to: String)
 
 /**
  * Repairs what is already stored when a recipe part changes. The caller runs it inside the
@@ -40,7 +37,7 @@ internal class RecipeActivation(
     private val catalog = database.catalogDao()
     private val pipelines = database.pipelineDao()
     private val recipeState = database.recipeStateDao()
-    private val merger = StoryMerger(database)
+    private val keyMover = StoredKeyMover(database)
 
     override suspend fun apply(change: RecipeChange) {
         val recipe = change.current.recipe
@@ -112,43 +109,18 @@ internal class RecipeActivation(
         moveArticleUrls(pipelineId, aliases)
     }
 
-    /** Rewrites the stored keys of a pipeline and merges the rows that end up sharing one. */
+    /**
+     * Rewrites the stored URL keys of a pipeline and merges the rows that end up sharing
+     * one. A publisher key names the pipeline it came from, so a host move leaves it alone.
+     */
     private suspend fun moveKeys(pipelineId: String, aliases: Map<String, String>) {
-        val entries = catalog.keysForPipeline(pipelineId)
-        if (entries.isEmpty()) return
-        val owners = entries.associate { it.key to it.articleRow }.toMutableMap()
-        val rewrites = entries.mapNotNull { entry ->
-            StoredUrlKeys.rewrite(entry.key, aliases)?.let { KeyRewrite(entry.key, it) }
-        }
-        if (rewrites.isEmpty()) return
-        val unknown = rewrites.map { it.to }.distinct().filterNot(owners::containsKey)
-        for (chunk in unknown.chunked(KEY_BATCH)) {
-            catalog.keyOwners(chunk).forEach { owners.putIfAbsent(it.key, it.articleRow) }
-        }
-        val dropped = mutableMapOf<Long, Long>()
-        fun ownerOf(key: String): Long? = owners[key]?.let { resolve(it, dropped) }
-        val byTarget = rewrites.groupBy({ it.to }, { it.from })
-        for ((target, fromKeys) in byTarget) {
-            val candidates = (fromKeys.mapNotNull(::ownerOf) + listOfNotNull(ownerOf(target)))
-                .toSet()
-            val keep = oldestOf(candidates) ?: continue
-            for (drop in candidates) {
-                if (drop != keep) {
-                    merger.merge(keep, drop)
-                    dropped[drop] = keep
-                }
+        val rewrites = catalog.keysForPipeline(pipelineId).mapNotNull { entry ->
+            if (StoredKeys.isPublisher(entry.key)) return@mapNotNull null
+            StoredUrlKeys.rewrite(entry.key, aliases)?.let { rewritten ->
+                if (rewritten == entry.key) null else entry.key to rewritten
             }
-            owners[target] = keep
         }
-        for (chunk in rewrites.map { it.from }.chunked(KEY_BATCH)) {
-            catalog.deleteKeys(chunk)
-        }
-        val puts = byTarget.mapNotNull { (target, _) ->
-            ownerOf(target)?.let { ArticleKeyEntity(target, it) }
-        }
-        for (chunk in puts.chunked(KEY_BATCH)) {
-            catalog.putKeys(chunk)
-        }
+        keyMover.move(rewrites)
     }
 
     /**
@@ -169,36 +141,6 @@ internal class RecipeActivation(
                 move.old.length + 1
             )
         }
-    }
-
-    /** Follows a row that was merged into another while keys are rewritten. */
-    private fun resolve(row: Long, dropped: Map<Long, Long>): Long {
-        var current = row
-        var steps = 0
-        while (steps < MAX_MERGE_STEPS) {
-            current = dropped[current] ?: return current
-            steps++
-        }
-        return current
-    }
-
-    /** The oldest of the rows now sharing a key; later rows lose and are merged away. */
-    private suspend fun oldestOf(rows: Set<Long>): Long? {
-        if (rows.isEmpty()) return null
-        if (rows.size == 1) return rows.first()
-        var keep: Long? = null
-        var seen = 0L
-        for (row in rows) {
-            val article = articles.byRowId(row) ?: continue
-            val current = keep
-            if (current == null || article.firstSeenAt < seen ||
-                (article.firstSeenAt == seen && row < current)
-            ) {
-                keep = row
-                seen = article.firstSeenAt
-            }
-        }
-        return keep
     }
 
     /** Deletes the coverage of lists the changed recipe no longer reads. */
@@ -265,8 +207,6 @@ internal class RecipeActivation(
     private companion object {
         const val CARD_BATCH = 200
         const val CARD_BUDGET_MILLIS = 1_000L
-        const val KEY_BATCH = 500
-        const val MAX_MERGE_STEPS = 16
         const val RECHECK_PAGES = 3
         const val MAX_RECHECK_DAYS = 30
     }

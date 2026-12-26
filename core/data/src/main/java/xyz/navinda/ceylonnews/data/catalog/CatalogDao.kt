@@ -33,6 +33,10 @@ interface CatalogDao {
     @Query("UPDATE coverage SET pipeline_id = :to WHERE pipeline_id = :from")
     suspend fun moveCoverage(from: String, to: String): Int
 
+    /** Follows a rename in the rejections that carry URL keys. */
+    @Query("UPDATE rejected SET pipeline_id = :to WHERE pipeline_id = :from")
+    suspend fun moveRejectedPipeline(from: String, to: String): Int
+
     @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId")
     suspend fun deleteCoverage(pipelineId: String): Int
 

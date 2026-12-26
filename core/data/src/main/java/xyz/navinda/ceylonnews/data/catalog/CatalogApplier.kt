@@ -7,6 +7,7 @@ import xyz.navinda.ceylonnews.data.store.CatalogStateEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.store.RecipeStateEntity
+import xyz.navinda.ceylonnews.data.store.StoredKeys
 import xyz.navinda.ceylonnews.data.time.Clock
 
 /**
@@ -21,6 +22,8 @@ internal class CatalogApplier(
     private val clock: Clock,
     private val logger: CnLogger
 ) {
+    private val keyMover = StoredKeyMover(database)
+
     /** Moves stories for renames, drops removed sources and saves the recipe state. */
     suspend fun apply(plan: CatalogPlan, row: CatalogStateEntity) {
         val carriedHealth = mutableMapOf<String, PipelineEntity>()
@@ -28,6 +31,8 @@ internal class CatalogApplier(
             val target = plan.pipelines.firstOrNull { it.id == rename.to } ?: continue
             val old = database.pipelineDao().byId(rename.from)
             if (old != null) {
+                movePublisherKeys(rename.from, rename.to)
+                moveRejections(rename.from, rename.to)
                 database.catalogDao().moveArticles(
                     from = rename.from,
                     to = rename.to,
@@ -89,6 +94,44 @@ internal class CatalogApplier(
         )
     }
 
+    /**
+     * A renamed pipeline's stored publisher keys take the new pipeline, because that id is
+     * part of the key. Rows that end up sharing a key are merged like a host move.
+     */
+    private suspend fun movePublisherKeys(from: String, to: String) {
+        val fromPrefix = StoredKeys.publisherPrefix(from)
+        val toPrefix = StoredKeys.publisherPrefix(to)
+        val rewrites = database.catalogDao().keysForPipeline(from).mapNotNull { entry ->
+            if (!entry.key.startsWith(fromPrefix)) return@mapNotNull null
+            entry.key to toPrefix + entry.key.removePrefix(fromPrefix)
+        }
+        keyMover.move(rewrites)
+    }
+
+    /**
+     * A renamed pipeline's rejected publisher ids take the new prefix, so they still hide
+     * the stories that pipeline turned away. A rejection that already names the same story
+     * under the new id gives way to the moved one.
+     */
+    private suspend fun moveRejections(from: String, to: String) {
+        val fromPrefix = StoredKeys.publisherPrefix(from)
+        val toPrefix = StoredKeys.publisherPrefix(to)
+        val rows = database.rejectedDao().rowsFor(from)
+            .filter { it.key.startsWith(fromPrefix) }
+        if (rows.isEmpty()) {
+            database.catalogDao().moveRejectedPipeline(from, to)
+            return
+        }
+        val moved = rows.map { row ->
+            row.copy(key = toPrefix + row.key.removePrefix(fromPrefix), pipelineId = to)
+        }
+        for (chunk in (rows.map { it.key } + moved.map { it.key }).chunked(KEY_BATCH)) {
+            database.rejectedDao().deleteKeys(chunk)
+        }
+        database.rejectedDao().saveAll(moved)
+        database.catalogDao().moveRejectedPipeline(from, to)
+    }
+
     /** Records the bundle version whose files are on disk, before any activation. */
     suspend fun recordDownloaded(version: Int) {
         database.withWriteTransaction {
@@ -131,5 +174,9 @@ internal class CatalogApplier(
         } catch (error: Exception) {
             logger.warn(message, error)
         }
+    }
+
+    private companion object {
+        const val KEY_BATCH = 500
     }
 }

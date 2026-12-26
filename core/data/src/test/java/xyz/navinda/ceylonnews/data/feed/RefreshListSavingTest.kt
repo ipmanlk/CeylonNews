@@ -5,12 +5,17 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.store.testArticle
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
 import xyz.navinda.ceylonnews.ingest.engine.ImageRef
+import xyz.navinda.ceylonnews.ingest.engine.time.StoryOrigin
 import xyz.navinda.ceylonnews.ingest.recipe.ImageReferer
 
 /** What a refresh writes for one list answer, against a real store. */
@@ -105,6 +110,126 @@ internal class RefreshListSavingTest : FeedTestBase() {
             checkNotNull(stored.expiresAt)
         )
     }
+
+    @Test
+    fun `two publishers that reuse a story id keep their own stories`() = runTest {
+        val id = "1-702595"
+        val recipes = mapOf(
+            "lankadeepa/si" to ownRecipe(covers = listOf("main")),
+            "dailymirror/en" to ownRecipe(covers = listOf("main"))
+        )
+        val catalog = loadCatalogPipelines(recipes)
+        val lists = StubLists(
+            latestAnswer = { call ->
+                val url = "https://${call.sourceId}.example/news/$id"
+                pageAnswer(listOf(publisherStory(url, id)))
+            }
+        )
+
+        val service = service(lists, catalog = catalog)
+        service.refresh(RefreshRequest(force = true))
+        assertEquals(1, database.articleDao().countInPipeline("lankadeepa/si"))
+        assertEquals(1, database.articleDao().countInPipeline("dailymirror/en"))
+        assertEquals(2, database.articleDao().count())
+        val lankadeepaRow = database.articleDao().rowIdForKey("p:lankadeepa/si:$id")
+        val mirrorRow = database.articleDao().rowIdForKey("p:dailymirror/en:$id")
+        assertNotNull(lankadeepaRow)
+        assertNotNull(mirrorRow)
+        assertNotEquals(lankadeepaRow, mirrorRow)
+
+        service.refresh(RefreshRequest(force = true))
+        assertEquals(2, database.articleDao().count())
+        assertEquals(1, database.articleDao().countInPipeline("lankadeepa/si"))
+        assertEquals(1, database.articleDao().countInPipeline("dailymirror/en"))
+    }
+
+    @Test
+    fun `two addresses for one publisher id in a pipeline keep one story`() = runTest {
+        val id = "1-702595"
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val first = "https://ada.example/news/first"
+        val second = "https://ada.example/news/second"
+        val lists = StubLists(
+            latestAnswer = {
+                pageAnswer(listOf(publisherStory(first, id), publisherStory(second, id)))
+            }
+        )
+
+        val report = service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+        assertEquals(2, report.stories)
+        assertEquals(1, database.articleDao().count())
+        val row = database.articleDao().rowIdForKey("p:$TEST_PIPELINE:$id")
+        assertNotNull(row)
+        assertEquals(row, database.articleDao().rowIdForKey(first))
+        assertEquals(row, database.articleDao().rowIdForKey(second))
+    }
+
+    @Test
+    fun `a rejection in one publisher leaves the same id in another`() = runTest {
+        val id = "1-702595"
+        val recipes = mapOf(
+            "lankadeepa/si" to ownRecipe(covers = listOf("main")),
+            "dailymirror/en" to ownRecipe(covers = listOf("main"))
+        )
+        val catalog = loadCatalogPipelines(recipes)
+        val rejectedUrl = "https://lankadeepa.example/news/$id"
+        val keptUrl = "https://dailymirror.example/news/$id"
+        val lists = StubLists(
+            latestAnswer = { call ->
+                val url = if (call.sourceId == "lankadeepa") rejectedUrl else keptUrl
+                pageAnswer(
+                    listOf(
+                        publisherStory(
+                            url,
+                            id,
+                            reason = if (url ==
+                                rejectedUrl
+                            ) {
+                                "paywall"
+                            } else {
+                                null
+                            }
+                        )
+                    )
+                )
+            }
+        )
+
+        service(lists, catalog = catalog).refresh(RefreshRequest(force = true))
+
+        assertEquals(0, database.articleDao().countInPipeline("lankadeepa/si"))
+        assertEquals(1, database.articleDao().countInPipeline("dailymirror/en"))
+        assertNotNull(database.rejectedDao().byKey(rejectedUrl))
+        assertNull(database.rejectedDao().byKey(keptUrl))
+    }
+
+    @Test
+    fun `a rejection that carries only a publisher id is scoped to its pipeline`() = runTest {
+        val id = "1-702595"
+        val rejected = storyItem(
+            url = "",
+            keys = listOf(ArticleKey(id, ArticleKeyKind.PUBLISHER)),
+            rejected = "paywall"
+        )
+
+        StorySaver(database, clock::nowMillis).save(
+            fallbackInfo("lankadeepa/si"),
+            listOf(PageItems(listOf(rejected), TEST_NOW)),
+            StoryOrigin.LATEST,
+            TEST_NOW
+        )
+
+        assertNotNull(database.rejectedDao().byKey("p:lankadeepa/si:$id"))
+        assertNull(database.rejectedDao().byKey("p:dailymirror/en:$id"))
+    }
+
+    /** A story named by its address and by the publisher's id. */
+    private fun publisherStory(url: String, id: String, reason: String? = null) = storyItem(
+        url = url,
+        keys = listOf(ArticleKey(url), ArticleKey(id, ArticleKeyKind.PUBLISHER)),
+        rejected = reason
+    )
 
     private fun sha256(text: String): String =
         MessageDigest.getInstance("SHA-256")

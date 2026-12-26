@@ -8,6 +8,7 @@ import xyz.navinda.ceylonnews.data.store.ArticleWriter
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.RejectedEntity
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
+import xyz.navinda.ceylonnews.data.store.StoredKeys
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
@@ -142,7 +143,7 @@ internal class StorySaver(private val database: NewsDatabase, private val nowMil
             val position = placed[index]
             val sortAt = position.sortAt ?: return@forEachIndexed
             val placement = position.placement ?: return@forEachIndexed
-            val keys = keysOf(item)
+            val keys = keysOf(item, info.pipelineId)
             if (keys.isEmpty()) return@forEachIndexed
             val plainId = sha256(item.url)
             val scopedId = sha256("${info.pipelineId}\u0000${item.url}")
@@ -200,7 +201,7 @@ internal class StorySaver(private val database: NewsDatabase, private val nowMil
         reason: String,
         nowMillis: Long
     ) {
-        val key = itemKey(item) ?: return
+        val key = itemKey(item, info.pipelineId) ?: return
         rejected.save(
             RejectedEntity(
                 key = key,
@@ -327,14 +328,15 @@ internal class StorySaver(private val database: NewsDatabase, private val nowMil
         return sortAt.toEpochMilli() > before && !sortAt.isBefore(cutoff)
     }
 
-    private fun keysOf(item: Item): List<String> {
-        val values = item.keys.map { it.value }.toMutableList()
+    private fun keysOf(item: Item, pipelineId: String): List<String> {
+        val values = item.keys.map { StoredKeys.of(it, pipelineId) }.toMutableList()
         if (item.url.isNotBlank()) values += item.url
         return values.distinct()
     }
 
-    private fun itemKey(item: Item): String? =
-        (item.keys.firstOrNull { it.kind == ArticleKeyKind.URL } ?: item.keys.firstOrNull())?.value
+    private fun itemKey(item: Item, pipelineId: String): String? =
+        (item.keys.firstOrNull { it.kind == ArticleKeyKind.URL } ?: item.keys.firstOrNull())
+            ?.let { StoredKeys.of(it, pipelineId) }
             ?: item.url.takeIf { it.isNotBlank() }
 
     /**

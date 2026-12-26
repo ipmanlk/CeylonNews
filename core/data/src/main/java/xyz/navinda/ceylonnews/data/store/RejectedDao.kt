@@ -12,17 +12,26 @@ interface RejectedDao {
     @Query("SELECT * FROM rejected WHERE key = :key")
     suspend fun byKey(key: String): RejectedEntity?
 
+    @Query("SELECT * FROM rejected WHERE pipeline_id = :pipelineId ORDER BY key")
+    suspend fun rowsFor(pipelineId: String): List<RejectedEntity>
+
     @Query("SELECT key FROM rejected WHERE key IN (:keys)")
     suspend fun presentKeys(keys: List<String>): List<String>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnoring(rejected: RejectedEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveAll(rows: List<RejectedEntity>)
+
     @Upsert
     suspend fun save(rejected: RejectedEntity)
 
     @Query("DELETE FROM rejected WHERE key = :key")
     suspend fun delete(key: String): Int
+
+    @Query("DELETE FROM rejected WHERE key IN (:keys)")
+    suspend fun deleteKeys(keys: List<String>): Int
 
     @Query("DELETE FROM rejected WHERE pipeline_id = :pipelineId")
     suspend fun deletePipeline(pipelineId: String): Int

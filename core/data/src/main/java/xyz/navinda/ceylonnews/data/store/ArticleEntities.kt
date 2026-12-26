@@ -101,7 +101,7 @@ data class ArticleUrlRow(
     val url: String
 )
 
-/** One way of naming a story: its URL key or the publisher's own id. */
+/** One way of naming a story: its URL key or the publisher's id, scoped to its pipeline. */
 @Entity(
     tableName = "article_keys",
     foreignKeys = [

@@ -331,7 +331,7 @@ class RecipeActivationTest {
                 ).copy(url = "https://new.example/news/story")
             )
             database.articleDao().insertKey(ArticleKeyEntity("old.example/news/story", older))
-            database.articleDao().insertKey(ArticleKeyEntity("publisher-1", older))
+            database.articleDao().insertKey(ArticleKeyEntity("p:ada/en:publisher-1", older))
             database.articleDao().insertKey(ArticleKeyEntity("new.example/news/story", newer))
             database.articleContentDao().saveBody(
                 ArticleBodyEntity(articleRow = newer, text = "the long article text")
@@ -358,6 +358,7 @@ class RecipeActivationTest {
                 database.articleDao().rowIdForKey("new.example/news/story")
             )
             assertNull(database.articleDao().rowIdForKey("old.example/news/story"))
+            assertEquals(older, database.articleDao().rowIdForKey("p:ada/en:publisher-1"))
             assertEquals("f1", database.savedArticleDao().byArticleId("older")?.folderId)
             assertNotNull(database.readHistoryDao().byRow(older))
             assertEquals(

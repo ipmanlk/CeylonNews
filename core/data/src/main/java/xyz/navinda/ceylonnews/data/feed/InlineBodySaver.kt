@@ -6,6 +6,7 @@ import xyz.navinda.ceylonnews.data.reading.countWords
 import xyz.navinda.ceylonnews.data.store.ArticleBodyEntity
 import xyz.navinda.ceylonnews.data.store.ArticleWriter
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
+import xyz.navinda.ceylonnews.data.store.StoredKeys
 import xyz.navinda.ceylonnews.ingest.clean.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
@@ -76,7 +77,7 @@ internal class InlineBodyPreparer(database: NewsDatabase, private val inline: Ar
     }
 
     private suspend fun hasBody(pipelineId: String, item: Item): Boolean {
-        val keys = item.keys.map { it.value }.toMutableList()
+        val keys = item.keys.map { StoredKeys.of(it, pipelineId) }.toMutableList()
         if (item.url.isNotBlank()) keys += item.url
         return keys.distinct()
             .mapNotNull { articles.rowIdForKey(it) }
