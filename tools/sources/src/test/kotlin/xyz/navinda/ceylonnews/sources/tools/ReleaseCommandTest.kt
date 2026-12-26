@@ -14,6 +14,7 @@ import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.recipe.Bundle
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
+import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 import xyz.navinda.ceylonnews.sources.BundleBuild
 
 class ReleaseCommandTest {
@@ -262,6 +263,138 @@ class ReleaseCommandTest {
         assertFalse(sources.resolve("dist").exists())
     }
 
+    @Test
+    fun `earlier published content can be released as a new version`() {
+        val sources = TestSources.withPublishers("newswire")
+        val corpus = corpus(sources, listOf("newswire/en"))
+        val analysis = analysis(sources, emptyList())
+        val signer = TestBundleSigner(sources, key)
+        val oldFile = olderPublishedContent(sources, signer)
+        val old = bundleAt(oldFile)
+
+        val result = run(sources, corpus, analysis, signer = signer, from = oldFile.path)
+
+        assertTrue(result.out.text(), result.ok)
+        assertTrue(result.out.text(), "Republishing the content of version 1" in result.out.text())
+        val log = PublishLog(sources.resolve("published.json")).read()
+        assertEquals(listOf(1, 2, 3), log.map { it.version })
+        val published = bundleAt(sources.resolve("dist/bundle.json"))
+        assertEquals(
+            old.copy(version = 3, publishedAt = publishedAt),
+            published
+        )
+        val read = BundleReader(key.trustedKeys).read(
+            sources.resolve("dist/bundle.json").readBytes(),
+            sources.resolve("dist/bundle.sig").readBytes()
+        )
+        assertTrue(read is BundleRead.Accepted)
+    }
+
+    @Test
+    fun `republishing still runs robots and the saved page tests`() {
+        val sources = TestSources.withPublishers("newswire")
+        val corpus = corpus(sources, listOf("newswire/en"))
+        val analysis = analysis(sources, emptyList())
+        val signer = TestBundleSigner(sources, key)
+        val oldFile = olderPublishedContent(sources, signer)
+
+        val denied =
+            run(sources, corpus, analysis, robots = false, signer = signer, from = oldFile.path)
+        assertFalse(denied.out.text(), denied.ok)
+        assertTrue(denied.out.text(), "robots.txt" in denied.out.text())
+        assertEquals(2, bundleVersionOf(sources.resolve("dist/bundle.json")))
+
+        val failed =
+            run(sources, corpus, analysis, tests = false, signer = signer, from = oldFile.path)
+        assertFalse(failed.out.text(), failed.ok)
+        assertTrue(failed.out.text(), "saved pages" in failed.out.text())
+    }
+
+    @Test
+    fun `a file outside the publish log cannot be republished`() {
+        val sources = TestSources.withPublishers("newswire")
+        val corpus = corpus(sources, listOf("newswire/en"))
+        val analysis = analysis(sources, emptyList())
+        val signer = TestBundleSigner(sources, key)
+        val stranger = sources.resolve("stranger.json")
+        assertTrue(signer.sign(9, publishedAt, sources.resolve("a")))
+        stranger.writeBytes(sources.resolve("a/bundle.json").readBytes())
+
+        val result = run(sources, corpus, analysis, signer = signer, from = stranger.path)
+
+        assertFalse(result.out.text(), result.ok)
+        assertTrue(result.out.text(), "not in the publish log" in result.out.text())
+        assertTrue(PublishLog(sources.resolve("published.json")).read().isEmpty())
+    }
+
+    @Test
+    fun `an edited earlier file cannot be republished`() {
+        val sources = TestSources.withPublishers("newswire")
+        val corpus = corpus(sources, listOf("newswire/en"))
+        val analysis = analysis(sources, emptyList())
+        val signer = TestBundleSigner(sources, key)
+        val oldFile = olderPublishedContent(sources, signer)
+        val bytes = oldFile.readBytes()
+        bytes[bytes.lastIndex - 2] = '0'.code.toByte()
+        oldFile.writeBytes(bytes)
+
+        val result = run(sources, corpus, analysis, signer = signer, from = oldFile.path)
+
+        assertFalse(result.out.text(), result.ok)
+        assertTrue(result.out.text(), "does not match any published checksum" in result.out.text())
+    }
+
+    @Test
+    fun `the current content is published again with force not from`() {
+        val sources = TestSources.withPublishers("newswire")
+        val corpus = corpus(sources, listOf("newswire/en"))
+        val analysis = analysis(sources, emptyList())
+        val signer = TestBundleSigner(sources, key)
+        publishBaseline(sources, signer, 1)
+
+        val result = run(
+            sources,
+            corpus,
+            analysis,
+            signer = signer,
+            from = sources.resolve("dist/bundle.json").path
+        )
+
+        assertFalse(result.out.text(), result.ok)
+        assertTrue(result.out.text(), "use --force" in result.out.text())
+    }
+
+    private fun olderPublishedContent(sources: File, signer: BundleSigner): File {
+        val dist = sources.resolve("dist")
+        assertTrue(signer.sign(1, publishedAt, dist))
+        val oldFile = sources.resolve("old-bundle.json")
+        oldFile.writeBytes(dist.resolve("bundle.json").readBytes())
+        assertTrue(signer.sign(2, publishedAt, dist))
+        PublishLog(sources.resolve("published.json")).write(
+            listOf(
+                PublishEntry(
+                    1,
+                    CorpusFiles.sha256(oldFile.readBytes()),
+                    publishedAt,
+                    "old content"
+                ),
+                PublishEntry(
+                    2,
+                    CorpusFiles.sha256(dist.resolve("bundle.json").readBytes()),
+                    publishedAt,
+                    "later content"
+                )
+            )
+        )
+        return oldFile
+    }
+
+    private fun bundleAt(file: File): Bundle =
+        RecipeJson.format.decodeFromString(
+            Bundle.serializer(),
+            file.readText(Charsets.UTF_8)
+        )
+
     private fun run(
         sources: File,
         corpus: Corpus,
@@ -270,7 +403,8 @@ class ReleaseCommandTest {
         tests: Boolean = true,
         force: Boolean = false,
         reason: String = "release test",
-        signer: BundleSigner = TestBundleSigner(sources, key)
+        signer: BundleSigner = TestBundleSigner(sources, key),
+        from: String? = null
     ): Result {
         val out = CapturedOutput()
         val ok = runBlocking {
@@ -288,7 +422,7 @@ class ReleaseCommandTest {
                 runTests = { tests },
                 askReason = { null },
                 versionAtAddress = { null }
-            ).run(force, reason, null, false)
+            ).run(force, reason, null, false, from)
         }
         return Result(ok, out)
     }

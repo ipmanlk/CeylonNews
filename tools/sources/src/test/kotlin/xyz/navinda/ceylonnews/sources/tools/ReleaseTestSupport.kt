@@ -60,9 +60,12 @@ internal class TestBundleSigner(
             out.println("test signer: ${error.message}")
             return false
         }
+        return signBytes(built.text.toByteArray(Charsets.UTF_8), directory)
+    }
+
+    override fun signBytes(bytes: ByteArray, directory: File): Boolean {
         directory.mkdirs()
         val bundleFile = directory.resolve("bundle.json")
-        val bytes = built.text.toByteArray(Charsets.UTF_8)
         bundleFile.writeBytes(bytes)
         val signature = key.sign(bytes)
         directory.resolve("bundle.sig").writeBytes(signature)

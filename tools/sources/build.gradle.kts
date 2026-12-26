@@ -258,6 +258,29 @@ tasks.register("publishRecipeBundle") {
     dependsOn(signRecipeBundle)
 }
 
+val signRecipeBundleFile = tasks.register<JavaExec>("signRecipeBundleFile") {
+    group = "source configuration"
+    description = "Signs bundle content already on disk, so earlier content can get a new version."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    val input = providers.gradleProperty("sourceSignFile").orNull?.trim().orEmpty()
+    inputs.property("sourceSignFile", input)
+    inputs.property("sourceKeyId", recipeBuildKeyId)
+    outputs.file(builtRecipeSignature)
+    outputs.dir(recipeSignaturesDirectory)
+    notCompatibleWithConfigurationCache("The bundle to sign is chosen by the release command")
+    args("sign", input, builtRecipeSignature.absolutePath, sourceSigningKey, recipeBuildKeyId)
+    doFirst {
+        if (input.isEmpty()) {
+            throw GradleException("sourceSignFile must name the bundle to sign")
+        }
+        if (!file(input).isFile) {
+            throw GradleException("sourceSignFile does not exist: $input")
+        }
+    }
+}
+
 val verifyGeneratedBundle = tasks.register<JavaExec>("verifyGeneratedBundle") {
     group = "verification"
     description = "Verifies the generated bundle and signature before a catalog release."

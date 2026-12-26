@@ -54,7 +54,8 @@ internal class ReleaseCommand(
         force: Boolean,
         reasonArgument: String?,
         address: String?,
-        dryRun: Boolean
+        dryRun: Boolean,
+        fromArgument: String? = null
     ): Boolean {
         if (!recoverInterruptedRelease(root, sources, out)) return false
         val log = try {
@@ -74,9 +75,23 @@ internal class ReleaseCommand(
             published.version ?: 0,
             remote
         ) + 1
+        val publishedAt = clock.instant().truncatedTo(ChronoUnit.SECONDS).toString()
+        val republish = if (fromArgument == null) {
+            null
+        } else {
+            prepareRepublish(
+                sources,
+                out,
+                fromArgument,
+                log,
+                next,
+                publishedAt,
+                published.version
+            ) ?: return false
+        }
 
-        val analysis = analyzeChanges() ?: return false
-        if (!unchangedAllowed(analysis, published.bundle, force)) return false
+        val analysis = if (republish == null) analyzeChanges() ?: return false else null
+        if (analysis != null && !unchangedAllowed(analysis, published.bundle, force)) return false
 
         val reason = releaseReason(reasonArgument) ?: return false
 
@@ -87,7 +102,10 @@ internal class ReleaseCommand(
             return false
         }
 
-        val changed = analysis.changes.map { it.id }.filter { it in catalog.ids().toSet() }
+        val changed = analysis?.changes
+            ?.map { it.id }
+            ?.filter { it in catalog.ids().toSet() }
+            .orEmpty()
         val saved = corpus.ids()
         val missing = changed.filter { id ->
             id !in saved && !needsBrowser(id)
@@ -115,17 +133,26 @@ internal class ReleaseCommand(
             return false
         }
 
-        val publishedAt = clock.instant().truncatedTo(ChronoUnit.SECONDS).toString()
         val stagedDist = releaseStageDirectory(root, next).resolve("dist")
         stagedDist.deleteRecursively()
         stagedDist.parentFile.mkdirs()
         out.println()
         out.println("Signing version $next published at $publishedAt...")
-        if (!signer.sign(next, publishedAt, stagedDist)) {
+        val signed = if (republish == null) {
+            signer.sign(next, publishedAt, stagedDist)
+        } else {
+            signer.signBytes(republish.bytes, stagedDist)
+        }
+        if (!signed) {
             out.println("FAIL release: the signed bundle was not written")
             return false
         }
-        val digest = verifySignedBundle(stagedDist, next, publishedAt) ?: return false
+        val digest = verifySignedBundle(
+            stagedDist,
+            next,
+            publishedAt,
+            republish?.pipelineIds
+        ) ?: return false
         if (dryRun) {
             out.println()
             out.println(
@@ -269,7 +296,12 @@ internal class ReleaseCommand(
     }
 
     /** Reads the staged bundle back with the app reader and checks every file it needs. */
-    private fun verifySignedBundle(dist: File, version: Int, publishedAt: String): String? {
+    private fun verifySignedBundle(
+        dist: File,
+        version: Int,
+        publishedAt: String,
+        expectedIds: Set<String>? = null
+    ): String? {
         val bundleFile = dist.resolve("bundle.json")
         val signatureFile = dist.resolve("bundle.sig")
         if (!bundleFile.isFile || !signatureFile.isFile) {
@@ -293,7 +325,8 @@ internal class ReleaseCommand(
                     return null
                 }
                 val ids = read.pipelines.map { it.id }.toSet()
-                val missing = catalog.ids().filter { it !in ids }
+                val wanted = expectedIds ?: catalog.ids().toSet()
+                val missing = wanted.filter { it !in ids }
                 if (missing.isNotEmpty()) {
                     out.println("FAIL release: the bundle is missing ${missing.size} pipeline(s):")
                     missing.take(10).forEach { out.println("  $it") }

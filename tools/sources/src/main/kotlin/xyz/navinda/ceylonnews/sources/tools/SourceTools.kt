@@ -24,7 +24,13 @@ internal object SourceTools {
   tools/sources/run.sh robots [ID]      check every recipe address against robots.txt
   tools/sources/run.sh release          run the gates, sign a new version and write
                                         sources/dist/; pass --force, --dry-run,
-                                        --reason="...", --url=https://...
+                                        --reason="...", --url=https://...,
+                                        --from=<earlier bundle.json>
+  tools/sources/run.sh verify URL       download and check what a host offers, exactly
+                                        as the app would; pass --local for a loopback
+                                        test server over HTTP
+  tools/sources/run.sh keygen PATH ID   make an ML-DSA-65 key pair; prints only the
+                                        public key and writes the private key alone
   tools/sources/run.sh engine-level VERSION [LEVEL]
                                         record an app version's engine level (default 1)
 
@@ -113,8 +119,28 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
                     force = rest.any { it == "--force" },
                     reasonArgument = reason,
                     address = inlineOption(rest, "--url"),
-                    dryRun = rest.any { it == "--dry-run" }
+                    dryRun = rest.any { it == "--dry-run" },
+                    fromArgument = inlineOption(rest, "--from")
                 )
+            }
+
+            "verify" -> {
+                val address = args.getOrNull(index + 1) ?: usage("verify needs an address")
+                val local = args.drop(index + 1).any { it == "--local" }
+                VerifyCommand(
+                    sources = sources,
+                    out = out,
+                    client = verifyClient(local),
+                    allowLocal = local
+                ).run(address)
+            }
+
+            "keygen" -> {
+                val privatePath = args.getOrNull(index + 1)
+                    ?: usage("keygen needs a path for the private key")
+                val keyId = args.getOrNull(index + 2)
+                    ?: usage("keygen needs a key id")
+                KeygenCommand(out).run(privatePath, keyId)
             }
 
             "engine-level" -> {

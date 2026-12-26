@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-build sources-release sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-verify sources-keygen sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -11,7 +11,9 @@ help:
 	@echo "  make sources-validate     - Validate the bundled source catalog"
 	@echo "  make sources-bundle       - Sign the local source bundle without a version bump"
 	@echo "  make sources-build        - Build and sign a recipe bundle preview under build/sources-preview/"
-	@echo "  make sources-release      - Run robots and tests, sign the next version and write sources/dist/ (FORCE=1, DRY_RUN=1, REASON=, URL=)"
+	@echo "  make sources-release      - Run robots and tests, sign the next version and write sources/dist/ (FORCE=1, DRY_RUN=1, REASON=, URL=, FROM=)"
+	@echo "  make sources-verify       - Download and check a published bundle exactly as the app would (URL=, LOCAL=1 for a loopback test)"
+	@echo "  make sources-keygen       - Make an ML-DSA-65 key pair and print only the public half (KEY_FILE=, KEY_ID=)"
 	@echo "  make sources-robots       - Check every recipe address against robots.txt (optional ID=)"
 	@echo "  make sources-engine-level - Record an app version's engine level (VERSION=, optional LEVEL=)"
 	@echo "  make sources-live        - Audit configured sources against live publisher pages"
@@ -45,7 +47,16 @@ sources-build:
 	./gradlew :tools:sources:publishRecipeBundle -PsourceDistDirectory=build/sources-preview $(GRADLE_ARGS)
 
 sources-release:
-	@tools/sources/run.sh release $(if $(filter 1,$(FORCE)),--force) $(if $(filter 1,$(DRY_RUN)),--dry-run) $(if $(REASON),--reason="$(REASON)") $(if $(URL),--url=$(URL))
+	@tools/sources/run.sh release $(if $(filter 1,$(FORCE)),--force) $(if $(filter 1,$(DRY_RUN)),--dry-run) $(if $(REASON),--reason="$(REASON)") $(if $(URL),--url=$(URL)) $(if $(FROM),--from="$(FROM)")
+
+sources-verify:
+	@test -n "$(URL)" || { echo "URL is required, for example URL=https://your-host.example/recipes"; exit 1; }
+	@tools/sources/run.sh verify "$(URL)" $(if $(filter 1,$(LOCAL)),--local)
+
+sources-keygen:
+	@test -n "$(KEY_FILE)" || { echo "KEY_FILE is required, for example KEY_FILE=$$HOME/offline/spare-key.pem"; exit 1; }
+	@test -n "$(KEY_ID)" || { echo "KEY_ID is required, for example KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1"; exit 1; }
+	@tools/sources/run.sh keygen "$(KEY_FILE)" "$(KEY_ID)"
 
 sources-robots:
 	@tools/sources/run.sh robots $(ID)

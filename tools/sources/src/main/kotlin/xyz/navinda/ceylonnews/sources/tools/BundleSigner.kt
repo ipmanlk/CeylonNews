@@ -4,14 +4,18 @@ import java.io.File
 import java.io.PrintStream
 
 /**
- * Signs the bundle written in a staging directory. A release never reads the private
+ * Signs bundle content into a staging directory. A release never reads the private
  * key itself: the existing Gradle signing task does that.
  */
-internal fun interface BundleSigner {
+internal interface BundleSigner {
+    /** Builds and signs the current authoring files as a new version. */
     fun sign(version: Int, publishedAt: String, directory: File): Boolean
+
+    /** Signs exact bundle bytes, for publishing earlier content under a new version. */
+    fun signBytes(bytes: ByteArray, directory: File): Boolean
 }
 
-/** Runs the Gradle task that builds and signs the staged bundle. */
+/** Runs the Gradle tasks that build and sign a staged bundle. */
 internal class GradleBundleSigner(
     private val root: File,
     private val out: PrintStream = System.out,
@@ -27,6 +31,22 @@ internal class GradleBundleSigner(
             "-PsourcePublishedAt=$publishedAt",
             "-PsourceDistDirectory=${directory.absolutePath}"
         )
+        return runSigning(command, "build and sign version $version", directory)
+    }
+
+    override fun signBytes(bytes: ByteArray, directory: File): Boolean {
+        directory.mkdirs()
+        val bundleFile = directory.resolve("bundle.json")
+        bundleFile.writeBytes(bytes)
+        val command = gradle.split(Regex("\\s+")) + listOf(
+            ":tools:sources:signRecipeBundleFile",
+            "-PsourceSignFile=${bundleFile.absolutePath}",
+            "-PsourceDistDirectory=${directory.absolutePath}"
+        )
+        return runSigning(command, "sign the given bundle content", directory)
+    }
+
+    private fun runSigning(command: List<String>, what: String, directory: File): Boolean {
         val process = ProcessBuilder(command)
             .directory(root)
             .redirectErrorStream(true)
@@ -42,7 +62,7 @@ internal class GradleBundleSigner(
             out.println("The Gradle signing task did not write bundle.sig.")
             return false
         }
-        out.println("Signed version $version with the Gradle signing task.")
+        out.println("Signed $what with the Gradle signing task.")
         return true
     }
 }
