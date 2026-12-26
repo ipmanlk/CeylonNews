@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -265,6 +266,23 @@ class CatalogUpdaterTest {
                 updater.check(CatalogUpdateTrigger.APP_OPEN)
             )
         }
+
+    @Test
+    fun `an app address counts even when the bundle lists none`() = runTest {
+        val store = store(v1())
+        store.load()
+        val server = server()
+
+        assertTrue(updater(store, listOf(server.address)).hasAnyAddress())
+    }
+
+    @Test
+    fun `no address in the app or the bundle means no check can run`() = runTest {
+        val store = store(v1())
+        store.load()
+
+        assertFalse(updater(store, emptyList()).hasAnyAddress())
+    }
 
     private fun v1(): SignedBundle = CatalogSigning.signed(
         catalogBundle(

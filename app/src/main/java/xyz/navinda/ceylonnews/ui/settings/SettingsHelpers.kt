@@ -40,6 +40,11 @@ internal fun cacheBucket(
     CacheSizeState.Unavailable -> stringResource(R.string.settings_not_available)
 }
 
+/** A stored instant, or the "never" label when the app has none. */
+@Composable
+internal fun settingsTime(value: Long?): String =
+    if (value == null) stringResource(R.string.settings_never) else Formatters.dateTime(value)
+
 @Composable
 internal fun languageName(code: String): String {
     val language = Language.fromCode(code).takeIf { it != Language.Unknown } ?: Language.En

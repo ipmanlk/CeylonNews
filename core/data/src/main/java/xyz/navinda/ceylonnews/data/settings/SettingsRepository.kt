@@ -175,6 +175,41 @@ class SettingsRepository @Inject internal constructor(
 
     suspend fun clearRecentSearches() = dataStore.edit { it.remove(Keys.recentSearches) }
 
+    /**
+     * Moves a renamed publisher in the chosen sources of one language. A language that
+     * has never stored a selection still means all sources and is left alone.
+     */
+    suspend fun renameSelectedSource(language: String, from: String, to: String) {
+        if (from == to) return
+        dataStore.edit { preferences ->
+            val key = Keys.sourceIds(language)
+            if (!preferences.contains(key)) return@edit
+            val current = decodeList(preferences[key])
+            val moved = current.map { if (it == from) to else it }.distinct()
+            if (moved.isEmpty()) {
+                preferences.remove(key)
+            } else {
+                preferences[key] =
+                    CnJson.encodeToString(moved)
+            }
+        }
+    }
+
+    /** Drops a removed publisher from one language's chosen sources. */
+    suspend fun removeSelectedSource(language: String, sourceId: String) {
+        dataStore.edit { preferences ->
+            val key = Keys.sourceIds(language)
+            if (!preferences.contains(key)) return@edit
+            val kept = decodeList(preferences[key]).filterNot { it == sourceId }
+            if (kept.isEmpty()) {
+                preferences.remove(key)
+            } else {
+                preferences[key] =
+                    CnJson.encodeToString(kept)
+            }
+        }
+    }
+
     /** Removes one recent search, ignoring case, and keeps the rest in order. */
     suspend fun removeRecentSearch(query: String) {
         val trimmed = query.trim()

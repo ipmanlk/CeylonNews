@@ -8,9 +8,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.File
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogUpdater
 import xyz.navinda.ceylonnews.data.catalog.PackagedBundle
+import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SettingsSourceSelectionMover
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
@@ -49,14 +54,20 @@ internal object CatalogUpdateModule {
         @ApplicationContext context: Context,
         packaged: PackagedBundle,
         reader: BundleReader,
+        settings: SettingsRepository,
         clock: Clock
     ): CatalogStore = CatalogStore(
         database = database,
         directory = File(context.filesDir, CATALOG_DIRECTORY),
         packaged = packaged,
         reader = reader,
+        selection = SettingsSourceSelectionMover(settings),
         clock = clock
     )
+
+    @Provides
+    @Singleton
+    fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Provides
     @Singleton
