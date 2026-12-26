@@ -1,0 +1,21 @@
+{
+  "id": "drill-bot-check",
+  "name": "Drill bot check",
+  "homepage": "https://shielded-news.example",
+  "site": { "domains": ["shielded-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/news/" },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": { "css": "a", "attr": "href" },
+          "title": { "css": "h2" },
+          "time": { "css": "time", "attr": "datetime" }
+        }
+      },
+      "history": { "none": "The news page has no older stories" }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+[
+  { "path": "/news/", "status": 503, "headers": { "Retry-After": "86400" }, "text": "The site is closed for maintenance." }
+]

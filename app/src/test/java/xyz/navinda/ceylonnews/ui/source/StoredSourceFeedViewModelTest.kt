@@ -535,10 +535,12 @@ class StoredSourceFeedViewModelTest {
         assertFalse(ready.blocked)
         assertEquals(FooterState.None, ready.footer)
 
+        assertEquals(1, refresh.requests.size)
+
         viewModel.refreshSource()
         runCurrent()
-        assertEquals(1, refresh.requests.size)
-        assertEquals(setOf("derana"), refresh.requests.single().sourceIds)
+        assertEquals(2, refresh.requests.size)
+        assertTrue(refresh.requests.all { it.sourceIds == setOf("derana") })
         assertEquals(1, handle.pullRefreshCount)
     }
 

@@ -1,0 +1,7 @@
+{
+  "stories": [
+    { "id": 301, "link": "https://post-api.example/stories/301-harbour-road", "title": "Harbour road reopens after repairs", "published": "2026-12-24T08:30:00" },
+    { "id": 302, "link": "https://post-api.example/stories/302-bus-lanes", "title": "City council approves new bus lanes", "published": "2026-12-24T07:10:00" },
+    { "id": 303, "link": "https://post-api.example/stories/303-port-week", "title": "Port reports record week for containers", "published": "2026-12-23T18:05:00" }
+  ]
+}

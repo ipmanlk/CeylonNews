@@ -128,7 +128,7 @@ class FeedControllerTest {
         rig.controller.onScroll(scroll)
         rig.controller.onPause()
         rig.controller.onResume()
-        rig.controller.onNetworkChanged(NetworkState.DATA_SAVER)
+        rig.network.set(NetworkState.DATA_SAVER)
         runCurrent()
 
         assertEquals(

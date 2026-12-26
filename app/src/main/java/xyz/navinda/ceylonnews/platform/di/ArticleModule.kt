@@ -13,6 +13,7 @@ import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
+import xyz.navinda.ceylonnews.data.catalog.activeWordTables
 import xyz.navinda.ceylonnews.data.feed.FeedSessions
 import xyz.navinda.ceylonnews.data.fetch.databaseHttpFetcher
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
@@ -30,8 +31,15 @@ internal object ArticleModule {
 
     @Provides
     @Singleton
-    fun provideArticleHttpFetcher(database: NewsDatabase, clock: Clock): HttpFetcher =
-        databaseHttpFetcher(database, clock)
+    fun provideArticleHttpFetcher(
+        database: NewsDatabase,
+        clock: Clock,
+        catalog: CatalogStore
+    ): HttpFetcher = databaseHttpFetcher(
+        database = database,
+        clock = clock,
+        botChecks = { catalog.activeWordTables().botChecks }
+    )
 
     @Provides
     @Singleton

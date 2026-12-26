@@ -604,6 +604,41 @@ make sources-engine-level VERSION=<major.minor.patch>
    Neither private key is in the repository. If a key changed, pin the new public half
    and record the change.
 
+## Fetching break drills
+
+`make sources-drill` runs fourteen drills on the same engine the tools and the app use. Each drill
+has an invented publisher with a pair of recipe files: the old one breaks, and the edited one passes
+with no change to the engine. Read a pair when a real site breaks in the same way. The tests live in
+`tools/sources/src/test/`, and the pairs, routes and pages in `tools/sources/src/test/resources/drills/`.
+Each drill folder holds `before.json` and `after.json` (the edited publisher file, or only a retired
+list), `routes.json` for the invented answers, and the pages it serves.
+
+| Drill | What broke | The edit (compare the pair) |
+| --- | --- | --- |
+| `feed-removed` | The feed answers 404 | Read the news page as HTML: `latest.parse.as` `html` with the card selectors |
+| `wordpress-blocked` | The JSON API answers 403 | `use` `wordpress-feed` in place of `wordpress` |
+| `new-domain` | The old domain redirects to the new one | `homepage` on the new domain, `site.domains` with both, and `site.host_aliases` |
+| `complete-rebuild` | The old API address now serves a web page | A new `latest` for the new API and `article.body` for the new page |
+| `embedded-json` | Cards are gone; the stories sit in a script tag | `latest.parse` reads the JSON in the page with `embedded` |
+| `post-api` | The API answers 405 to GET | `latest.fetch` with `method` `POST` and a `body` |
+| `token-request` | The API needs a key from the home page | `latest.fetch.prepare` takes the key and puts `{token}` in the address |
+| `rejected-headers` | The API answers 406 to our `Accept` header | `site.headers` with the media type the API asks for |
+| `bot-check` | A security check answers the list | `latest.fetch.via` `["http", "browser"]`; the browser is asked only after the check |
+| `repeated-history-page` | Page 2 repeats page 1 | Another pager, `offset` with `step`; `sources-walk` reports the repeat before the fix |
+| `less-traffic` | The publisher answers 429 to quick requests | `site.robots.delay_ms` and a longer `every_minutes` |
+| `source-paused` | Maintenance answers 503 | `state` `paused` with a `reason`; the bundle then tells phones to stop |
+| `source-removed` | The site answers 410 | Delete the publisher file and list the id in `retired.json` |
+| `new-source-added` | No publisher file yet | A new publisher file with a template |
+
+Each drill runs through the same tools as a live source: `try` for the list and article phases,
+`walk` for older pages, and the bundle build for pause and removal. A failing drill is reported as the
+first phase that fails, with the answer the publisher gave. For a new drill, add a folder with the same
+files and a test in `SourceDrillsTest`; the test checks that the folder is listed.
+
+The phone's HTTP path does not yet pass the bot-check table to its fetcher, so on a phone a security
+check is not yet recognised and the browser is not asked. The tools do recognise it. This must be
+fixed before the `bot-check` pair can be relied on in the app.
+
 ## Reference
 
 ### Files

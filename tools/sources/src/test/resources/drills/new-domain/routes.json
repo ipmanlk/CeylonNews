@@ -1,0 +1,5 @@
+[
+  { "host": "old-paper.example", "path": "/", "prefix": true, "status": 301, "headers": { "Location": "https://new-paper.example/" }, "text": "Moved" },
+  { "host": "new-paper.example", "path": "/news/", "file": "news.html" },
+  { "host": "new-paper.example", "path": "/news/", "prefix": true, "file": "article.html" }
+]

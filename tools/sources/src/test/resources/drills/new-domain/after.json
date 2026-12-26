@@ -1,0 +1,24 @@
+{
+  "id": "drill-new-domain",
+  "name": "Drill moved paper",
+  "homepage": "https://new-paper.example",
+  "site": {
+    "domains": ["new-paper.example", "old-paper.example"],
+    "host_aliases": { "old-paper.example": "new-paper.example" }
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/news/" },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": { "css": "a", "attr": "href" },
+          "title": { "css": "h2" },
+          "time": { "css": "time", "attr": "datetime" }
+        }
+      },
+      "history": { "none": "The news page has no older stories" }
+    }
+  }
+}
