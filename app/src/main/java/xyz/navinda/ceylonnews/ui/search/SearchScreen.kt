@@ -46,6 +46,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 
 /** Everything the search screen can ask the app to do. */
@@ -66,6 +67,27 @@ data class SearchActions(
 
 @Composable
 fun SearchRoute(
+    onOpenArticle: (String) -> Unit,
+    onOpenSource: (String, String, String?) -> Unit,
+    scrollTick: Int = 0
+) {
+    if (LibraryCutover.ENABLED) {
+        StoredSearchRoute(
+            onOpenArticle = onOpenArticle,
+            onOpenSource = onOpenSource,
+            scrollTick = scrollTick
+        )
+    } else {
+        LegacySearchRoute(
+            onOpenArticle = onOpenArticle,
+            onOpenSource = onOpenSource,
+            scrollTick = scrollTick
+        )
+    }
+}
+
+@Composable
+private fun LegacySearchRoute(
     onOpenArticle: (String) -> Unit,
     onOpenSource: (String, String, String?) -> Unit,
     scrollTick: Int = 0,
@@ -115,6 +137,58 @@ fun SearchRoute(
         filters = filters
     )
     CardMenuDialog(menu = viewModel.menu)
+}
+
+@Composable
+private fun StoredSearchRoute(
+    onOpenArticle: (String) -> Unit,
+    onOpenSource: (String, String, String?) -> Unit,
+    scrollTick: Int = 0,
+    viewModel: StoredSearchViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val filters by viewModel.filterState.collectAsStateWithLifecycle()
+    val items = viewModel.results.collectAsLazyPagingItems()
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(items.itemCount, items.loadState.refresh) {
+        if (items.itemCount > 0 && items.loadState.refresh !is LoadState.Loading) {
+            viewModel.recordResults()
+        }
+    }
+
+    SearchScreen(
+        state = state,
+        items = items,
+        focusRequester = focusRequester,
+        actions = SearchActions(
+            onQueryChange = viewModel::setQuery,
+            onClearQuery = {
+                viewModel.clearQuery()
+                focusRequester.requestFocus()
+            },
+            onUseRecent = viewModel::useRecent,
+            onRemoveRecent = viewModel::removeRecent,
+            onClearRecent = viewModel::clearRecent,
+            onOpenArticle = onOpenArticle,
+            onOpenMenu = viewModel::openMenu,
+            onOpenSource = onOpenSource,
+            onToggleSource = viewModel::toggleSourceFilter,
+            onClearSources = viewModel::clearSourceFilters,
+            onSelectLanguage = viewModel::setLanguageFilter,
+            onSearch = {
+                viewModel.submitQuery()
+                keyboard?.hide()
+                focusManager.clearFocus()
+            }
+        ),
+        scrollTick = scrollTick,
+        suggestions = suggestions,
+        filters = filters
+    )
 }
 
 @Composable

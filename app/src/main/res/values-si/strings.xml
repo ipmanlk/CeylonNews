@@ -146,12 +146,12 @@
     <string name="search_language_si">සිංහල</string>
     <string name="search_language_ta">දෙමළ</string>
     <string name="search_browse_sources">මූලාශ්‍ර බලන්න</string>
-    <string name="search_no_results_body">පෙරහන් අඩු කර හෝ වෙනත් සෙවුමක් උත්සාහ කරන්න.</string>
+    <string name="search_no_results_body">සෙවුම මෙම උපාංගයේ ගබඩා කළ පුවත් ආවරණය කරයි. පෙරහන් අඩු කර හෝ වෙනත් වචනයක් උත්සාහ කරන්න.</string>
     <string name="search_recent_title">මෑත සෙවුම්</string>
     <string name="search_clear">මකන්න</string>
     <string name="search_hint">සෙවීමට අක්ෂර 3 ක් වත් ටයිප් කරන්න</string>
     <string name="search_loading">සොයමින්…</string>
-    <string name="search_empty">ප්‍රතිඵල හමු නොවීය</string>
+    <string name="search_empty">ගබඩා කළ පුවත් ගැලපෙන්නේ නැත</string>
     <string name="search_error">බාගත කළ ලිපි සෙවීමට නොහැකි විය</string>
     <string name="search_retry">යළි උත්සාහ</string>
     <string name="search_remove_recent">%s ඉවත් කරන්න</string>

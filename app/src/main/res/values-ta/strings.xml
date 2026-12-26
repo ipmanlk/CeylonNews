@@ -146,12 +146,12 @@
     <string name="search_language_si">சிங்களம்</string>
     <string name="search_language_ta">தமிழ்</string>
     <string name="search_browse_sources">மூலங்களைப் பார்க்கவும்</string>
-    <string name="search_no_results_body">குறைவான வடிகட்டிகளை அல்லது வேறு தேடலை முயற்சிக்கவும்.</string>
+    <string name="search_no_results_body">தேடல் இந்த சாதனத்தில் சேமிக்கப்பட்ட செய்திகளை உள்ளடக்கும். குறைவான வடிகட்டிகளை அல்லது வேறு சொல்லை முயற்சிக்கவும்.</string>
     <string name="search_recent_title">சமீபத்திய தேடல்கள்</string>
     <string name="search_clear">அழி</string>
     <string name="search_hint">தேட குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்க</string>
     <string name="search_loading">தேடுகிறது…</string>
-    <string name="search_empty">முடிவுகள் இல்லை</string>
+    <string name="search_empty">சேமிக்கப்பட்ட செய்திகள் எதுவும் பொருந்தவில்லை</string>
     <string name="search_error">பதிவிறக்கிய கட்டுரைகளைத் தேட முடியவில்லை</string>
     <string name="search_retry">மீண்டும் முயல்க</string>
     <string name="search_remove_recent">%s-ஐ நீக்கு</string>

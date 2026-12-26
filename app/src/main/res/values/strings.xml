@@ -146,12 +146,12 @@
     <string name="search_language_si">Sinhala</string>
     <string name="search_language_ta">Tamil</string>
     <string name="search_browse_sources">Browse sources</string>
-    <string name="search_no_results_body">Try fewer filters or a different search.</string>
+    <string name="search_no_results_body">Search covers stories stored on this device. Try fewer filters or another word.</string>
     <string name="search_recent_title">Recent searches</string>
     <string name="search_clear">Clear</string>
     <string name="search_hint">Type at least 3 characters to search</string>
     <string name="search_loading">Searching\u2026</string>
-    <string name="search_empty">No results found</string>
+    <string name="search_empty">No stored stories match</string>
     <string name="search_error">Couldn\'t search downloaded articles</string>
     <string name="search_retry">Retry</string>
     <string name="search_remove_recent">Remove %s</string>
