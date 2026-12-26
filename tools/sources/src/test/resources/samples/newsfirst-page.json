@@ -1,0 +1,32 @@
+{
+  "postResponseDto": [
+    {
+      "id": 501,
+      "post_url": "https://english.newsfirst.lk/2026/12/04/harbour-report",
+      "title": {"rendered": "Harbour report"},
+      "excerpt": {"rendered": "<p>A short summary of the harbour report.</p>"},
+      "date_gmt": "2026-12-04T09:00:00.000Z",
+      "images": {
+        "news_detail_image": "https://cdn.newsfirst.lk/english-uploads/harbour.jpg",
+        "post_thumb": "https://cdn.newsfirst.lk/english-uploads/harbour_200x120.jpg"
+      },
+      "content": {
+        "rendered": "<p>First paragraph of the invented harbour report.</p><p>Second paragraph of the invented harbour report.</p>"
+      }
+    },
+    {
+      "id": 502,
+      "post_url": "https://english.newsfirst.lk/2026/12/04/terminal-report",
+      "title": {"rendered": "Terminal report"},
+      "excerpt": {"rendered": "<p>A short summary of the terminal report.</p>"},
+      "date_gmt": "2026-12-04T08:00:00.000Z",
+      "images": {
+        "news_detail_image": "https://cdn.newsfirst.lk/english-uploads/terminal.jpg",
+        "post_thumb": "https://cdn.newsfirst.lk/english-uploads/terminal_200x120.jpg"
+      },
+      "content": {
+        "rendered": "<p>First paragraph of the invented terminal report.</p>"
+      }
+    }
+  ]
+}

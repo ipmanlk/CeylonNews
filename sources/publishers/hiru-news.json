@@ -20,6 +20,9 @@
         "f": "sinhala",
         "img": "sin_image",
         "home": "{{site}}"
+      },
+      "history": {
+        "order_slack_minutes": 1
       }
     },
     "en": {

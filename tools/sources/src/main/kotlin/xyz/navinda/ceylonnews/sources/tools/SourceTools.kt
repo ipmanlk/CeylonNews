@@ -14,6 +14,7 @@ internal object SourceTools {
   tools/sources/run.sh capture ID       save the pages a pipeline reads in corpus/
   tools/sources/run.sh test [ID]        compare saved pages with expected results
                                         pass ACCEPT=1 to replace the expected results
+  tools/sources/run.sh read ID          print the saved articles' text, dates and images
   tools/sources/run.sh diff             list pipelines whose output changed
   tools/sources/run.sh walk ID [PAGES]  walk older pages and check order, dates,
                                         repeats, the end and every covers claim
@@ -68,6 +69,11 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
                     ids = id?.let(::listOf),
                     accept = accept
                 )
+            }
+
+            "read" -> {
+                val id = args.getOrNull(index + 1) ?: usage("read needs a pipeline id")
+                ReadCommand(catalog, corpus, out).run(id)
             }
 
             "diff" -> DiffCommand(sources, root, out).run()

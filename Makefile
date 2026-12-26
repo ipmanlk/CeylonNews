@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-build sources-release sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -19,6 +19,7 @@ help:
 	@echo "  make sources-try         - Run one recipe live and print every phase (ID=publisher/language, optional URL=)"
 	@echo "  make sources-capture     - Save the pages a pipeline reads in SOURCES_CORPUS or this checkout's corpus/ (ID=publisher/language)"
 	@echo "  make sources-test        - Compare saved pages with expected results (optional ID=, ACCEPT=1)"
+	@echo "  make sources-read        - Print the saved articles' text, dates and images (ID=publisher/language)"
 	@echo "  make sources-diff        - List pipelines whose output changed since the last bundle or commit"
 	@echo "  make sources-walk        - Walk older pages and check order, dates, repeats, the end and covers (ID=publisher/language, PAGES=)"
 	@echo "  make sources-check       - Run latest, one history page and two articles for every pipeline that needs no browser (optional ID=, FRESH=1)"
@@ -70,6 +71,10 @@ sources-capture:
 
 sources-test:
 	@tools/sources/run.sh test $(ID) $(if $(filter 1,$(ACCEPT)),--accept)
+
+sources-read:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	@tools/sources/run.sh read "$(ID)"
 
 sources-diff:
 	@tools/sources/run.sh diff

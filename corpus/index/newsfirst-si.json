@@ -1,0 +1,154 @@
+{
+    "version": 1,
+    "pipeline": "newsfirst/si",
+    "captured_at": "2026-12-26T03:47:58.804160294Z",
+    "clock": "2026-12-26T03:47:58.804160294Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apisinhala.newsfirst.lk/robots.txt",
+            "file": "newsfirst-si/0001.json",
+            "sha256": "bef2e5fa5376f6162bccb1cca0ad09afb3482d02ea3fa601f74da369743eaf7e",
+            "status": 404,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 73,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:59 GMT",
+                "etag": "W/\"49-LQ6jrkKbXNUnJjwH5Y0OOd1c53M\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apisinhala.newsfirst.lk/post/PostPagination/0/50/",
+            "file": "newsfirst-si/0002.json",
+            "sha256": "8b7b1442f295c3bed15fc1aee054e0de602b1976f62904293d13e5fd220220be",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 459756,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:01 GMT",
+                "etag": "W/\"703ec-Er5WpCgy7i2Fzb34XYE9eR8oPis\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://apisinhala.newsfirst.lk/post/PostPagination/1/50/",
+            "file": "newsfirst-si/0003.json",
+            "sha256": "2209f3de3de444da792a54962d8d41a218024afe4b56df01b61c22937962b7f6",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 439191,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:04 GMT",
+                "etag": "W/\"6b397-ws7W4aJjPe8q2LRbVyD5zEdZn8g\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://apisinhala.newsfirst.lk/post/PostPagination/2/50/",
+            "file": "newsfirst-si/0004.json",
+            "sha256": "205bc56fdcc73b7d794c9cd65c5e3d67007901d4c74a5efd84db5102c0dd1097",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 373368,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:06 GMT",
+                "etag": "W/\"5b278-xomUakBrR5hByqK6CD2+CjLQmsY\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://apisinhala.newsfirst.lk/post/PostPagination/3/50/",
+            "file": "newsfirst-si/0005.json",
+            "sha256": "05b35f8e6f31e1d687dc9dfa5d23caea40a0fc11cdb4a818037222687bdd5c47",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 500637,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:08 GMT",
+                "etag": "W/\"7a39d-jow0gQ7fHuOQjM9LrqBpLCZZcD0\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3f6da881d36c6e029b6d3df42bc4777d05361f9921c69d75cdfc28701679d198"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "1eb3849a8308d4c57827a2b7ffad7b092395c9dd2c2b93728de9056362e9b859"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "60a70f3e3c0506c7371b4eac0596dec39d51656c92e85dbb53717c964cdd5210"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 49,
+                "rejected": 0,
+                "sha256": "81207854066a948cb68a1221dd4d0c4ef512afb4eceb2fc6da15bd8820320f87"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "78c778f03f95b44d0d9192f9980eb01e96af5b4da69cf85913059f39a922aaf5"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://sinhala.newsfirst.lk/2026/12/26/2026-%e0%b7%80%e0%b7%83%e0%b6%bb%e0%b7%9a-%e0%b6%b8%e0%b7%9a-%e0%b6%af%e0%b6%9a%e0%b7%8a%e0%b7%80%e0%b7%8f-%e0%b7%81",
+                "text_length": 658,
+                "sha256": "60bd52fbd56cc2788d0a89116927f62b526717b9dae6898b26c9635ec6e15fc4"
+            },
+            {
+                "section": "article:2",
+                "url": "https://sinhala.newsfirst.lk/2026/12/26/%e0%b6%9c%e0%b7%9c%e0%b6%a9-%e0%b6%9c%e0%b7%90%e0%b7%83%e0%b7%93-%e0%b6%87%e0%b6%ad%e0%b7%92-%e0%b7%80%e0%b7%8f%e0%b7%84%e0%b6%b1-%e0%b6%85%e0%b6%82",
+                "text_length": 789,
+                "sha256": "5a79e2ffa865d4b483a9f93b64b3b079be2bc735786d9e880623fb640370e0fb"
+            },
+            {
+                "section": "article:3",
+                "url": "https://sinhala.newsfirst.lk/2026/12/25/%e0%b6%85%e0%b6%af-%e0%b7%83%e0%b7%92%e0%b6%a7-%e0%b7%80%e0%b7%90%e0%b7%83%e0%b7%92-%e0%b7%80%e0%b7%90%e0%b6%a9%e0%b7%92-%e0%b7%80%e0%b7%99%e0%b6%ba",
+                "text_length": 536,
+                "sha256": "90c22b29220cb457543aac3adbf4f1faece9ebf68ad6805216d4d0e50fb85644"
+            },
+            {
+                "section": "article:4",
+                "url": "https://sinhala.newsfirst.lk/2026/12/26/%e0%b7%83%e0%b7%94%e0%b6%b1%e0%b7%8f%e0%b6%b8%e0%b7%92-%e0%b7%80%e0%b7%8a%e2%80%8d%e0%b6%ba%e0%b7%83%e0%b6%b1%e0%b6%ba%e0%b6%a7-%e0%b6%85%e0%b6%af%e0%b6%a7",
+                "text_length": 511,
+                "sha256": "c20e393e45ab50bebc187b594aed6a539f6e5ee5d4704bbfec2a3cefca179416"
+            },
+            {
+                "section": "article:5",
+                "url": "https://sinhala.newsfirst.lk/2026/12/25/%e0%b6%b4%e0%b7%8a%e2%80%8d%e0%b6%bb%e0%b6%af%e0%b7%9a%e0%b7%81-%e0%b6%bb%e0%b7%90%e0%b7%83%e0%b6%9a%e0%b6%a7-%e0%b6%85%e0%b6%af-%e0%b6%bb%e0%b7%8f%e0%b6%ad",
+                "text_length": 950,
+                "sha256": "90970608cb8493a538839ae03624a53ef3c7177e90ae55dc000ec9fe73244429"
+            }
+        ]
+    }
+}

@@ -1,0 +1,154 @@
+{
+    "version": 1,
+    "pipeline": "newsfirst/en",
+    "captured_at": "2026-12-26T03:47:15.233363082Z",
+    "clock": "2026-12-26T03:47:15.233363082Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/robots.txt",
+            "file": "newsfirst-en/0001.json",
+            "sha256": "bef2e5fa5376f6162bccb1cca0ad09afb3482d02ea3fa601f74da369743eaf7e",
+            "status": 404,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 73,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:16 GMT",
+                "etag": "W/\"49-LQ6jrkKbXNUnJjwH5Y0OOd1c53M\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/0/50/",
+            "file": "newsfirst-en/0002.json",
+            "sha256": "59b65371d41d9e2aae678bb7cd95541ea112eab169623ecb9bb2af67c8ae4342",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 250318,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:18 GMT",
+                "etag": "W/\"3d1ce-ClyepPSYG4S/MFELUqs5+UnpPOI\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/1/50/",
+            "file": "newsfirst-en/0003.json",
+            "sha256": "5c918d2fd6a14daa8f27a2720285607743f865946a78a6f979a3384bccb7f80d",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 243720,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:22 GMT",
+                "etag": "W/\"3b808-v098bdKZcW/4HC7H0QGucMFdAQc\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/2/50/",
+            "file": "newsfirst-en/0004.json",
+            "sha256": "97f44ffe9cfee01e30df0f77f33bffcd22334b88dcc9d6c36bfeec579e49069e",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 204536,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:24 GMT",
+                "etag": "W/\"31ef8-LWQhWMf5j7PQ0gQqgxTPPaXGQ78\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/3/50/",
+            "file": "newsfirst-en/0005.json",
+            "sha256": "21237c03bfb0e66356470e4a8dd8f5ed4329a226bde2e98bb6531216d672f1a4",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 192885,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:26 GMT",
+                "etag": "W/\"2f175-meHkP9OtGUPPVAZ9FKPTtcZ5rfs\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9040e8efdc97fbfe1d2b4f1b777a778553dd04e56233824c09bfbf3730a12f2f"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "eec33a39dcb8f17642f65d20fc3da6af95e8e2b92979c81c237a12d6081f214a"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6a75ec1824b57282d1909c3e3809ed952d74380b345de711154e4662eeb3eb97"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "21d7bb70ff89c27b9af9ee593780cdad841fbc899505f8c7b93e1f70c80cdd18"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 49,
+                "rejected": 0,
+                "sha256": "0b388d115aa2b1b85727721096dfff40ccfd082e8b1e136b28ac82e03a29efcd"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://english.newsfirst.lk/2026/12/26/rough-seas-and-strong-winds-expected-around-sri-lanka",
+                "text_length": 1043,
+                "sha256": "802cb229f9e339c048e5f16860df9402ddef28d1e5c1a3f1c30ad145795a70dd"
+            },
+            {
+                "section": "article:2",
+                "url": "https://english.newsfirst.lk/2026/12/26/legal-action-against-5-012-shops-over-food-safety-violations",
+                "text_length": 624,
+                "sha256": "ed004af339b008fc5d40684c0302f4de494f70832ac52bbb9f6a66613054a821"
+            },
+            {
+                "section": "article:3",
+                "url": "https://english.newsfirst.lk/2026/12/25/two-women-arrested-over-israel-job-scam",
+                "text_length": 566,
+                "sha256": "fd56af66d86ca4b4908d465c6570ed588dada86bcd882405667cfa43a60503de"
+            },
+            {
+                "section": "article:4",
+                "url": "https://english.newsfirst.lk/2026/12/26/special-transport-services-for-those-travelling-back-to-colombo-after-christmas",
+                "text_length": 1634,
+                "sha256": "cf01a47bad105a7141d608a7d907815e87d89766f4ecc09b4b3ff66ea9415dd0"
+            },
+            {
+                "section": "article:5",
+                "url": "https://english.newsfirst.lk/2026/12/25/sheikh-hasina-to-return-to-bangladesh-on-december-28",
+                "text_length": 2337,
+                "sha256": "011f1551dc5d36587405853e21d04ae804a9ab602d805c3984d7329aed4d5261"
+            }
+        ]
+    }
+}

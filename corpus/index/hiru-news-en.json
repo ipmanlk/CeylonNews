@@ -1,0 +1,150 @@
+{
+    "version": 1,
+    "pipeline": "hiru-news/en",
+    "captured_at": "2026-12-26T03:47:33.468931968Z",
+    "clock": "2026-12-26T03:47:33.468931968Z",
+    "pages": [
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/robots.txt",
+            "file": "hiru-news-en/0001.txt",
+            "sha256": "e7871237c5d2a41dad7390e67737d422f017b6b4530d9d1858d3686f904107de",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 223,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:35 GMT",
+                "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=1&category=General",
+            "file": "hiru-news-en/0002.json",
+            "sha256": "bbe64bd57c4236aa22b9c9ed01e73c7d60df14333df483347345b62b647013a0",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 13420,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:35 GMT"
+            }
+        },
+        {
+            "phase": "history:general:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=2&category=General",
+            "file": "hiru-news-en/0003.json",
+            "sha256": "b283e2d5d913a5f1e9496ad5fa90b937931970fc9f519485536cf9764365d1e2",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 19334,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:37 GMT"
+            }
+        },
+        {
+            "phase": "history:general:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=3&category=General",
+            "file": "hiru-news-en/0004.json",
+            "sha256": "014db4beda660db30e006a040ea88bcf92e334a35f444005c3cbc996ec06949b",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 16721,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:38 GMT"
+            }
+        },
+        {
+            "phase": "history:general:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=4&category=General",
+            "file": "hiru-news-en/0005.json",
+            "sha256": "0210d9aaf4864b368124cbb9aec5303a39dc6752c5d95c41d5ced4dc3ff66428",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 13444,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:39 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:general",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "7b8ac517840041fbbee9e16be9d47be0ed9b613cca0b8e5c380a5802821439f2"
+            },
+            {
+                "section": "history:general:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "b5549a35bb5d4cebccdbbb487ef3fcf876770d80bc40a8f74b5a4be4f37f161d"
+            },
+            {
+                "section": "history:general:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "c273d2b7b75f2171cc931c0ccdfaa50841130b5ab920312a15f28ceb1dacf9f0"
+            },
+            {
+                "section": "history:general:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "be49713f4f75a217ae83371fe557f8560e9a8755c484b7303a9fbff66c0b1c8b"
+            },
+            {
+                "section": "history:general:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "f1abb0dec84bd1c106ede084a3d5131f1cca04efdd251fa521aec20d68fb4ebc"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.hirunews.lk/en/english/509558/special-bus-services-deployed-from-today-to-bring-holidaymakers-back-to-colombo",
+                "text_length": 428,
+                "sha256": "915232f5b429efc400097ea52447f22abea6017029c80d17e2468649d8c574cc"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.hirunews.lk/en/english/509554/special-train-marks-peraliya-tsunami-disaster-anniversary",
+                "text_length": 645,
+                "sha256": "21e7654f8703bbc8a521063b3ccbdeddb9711cfa9ed672e98e5d0c5f0de0774f"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.hirunews.lk/en/english/509502/peace-march-reaches-arisimale-monastery",
+                "text_length": 455,
+                "sha256": "bda468034cd9053f3933c1f744fc6ae6eafdf39d1bd9b8cbac626e383da9380c"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.hirunews.lk/en/english/509551/more-than-156000-vehicles-use-expressways-in-a-single-day",
+                "text_length": 451,
+                "sha256": "e602d6ab5432867a47ed932d55bb5a6c85968eee2aaf2f2d269fa93d428abb65"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.hirunews.lk/en/english/509523/minister-sunil-senevi-visits-sri-lanka-japan-joint-art-exhibition",
+                "text_length": 979,
+                "sha256": "7f704b962ea33f199c81c16fa2a03fbb95f659f0f7efbb85676eb5e163610d0a"
+            }
+        ]
+    }
+}

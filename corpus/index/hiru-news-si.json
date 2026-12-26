@@ -1,0 +1,151 @@
+{
+    "version": 1,
+    "pipeline": "hiru-news/si",
+    "captured_at": "2026-12-26T03:47:40.514403981Z",
+    "clock": "2026-12-26T03:47:40.514403981Z",
+    "pages": [
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/robots.txt",
+            "file": "hiru-news-si/0001.txt",
+            "sha256": "e7871237c5d2a41dad7390e67737d422f017b6b4530d9d1858d3686f904107de",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 223,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:42 GMT",
+                "etag": "",
+                "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=1&category=General",
+            "file": "hiru-news-si/0002.json",
+            "sha256": "aec064854c6be5e5f2f395293580cde67534276444631a82ab97b31caa457bde",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 65473,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:42 GMT"
+            }
+        },
+        {
+            "phase": "history:general:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=2&category=General",
+            "file": "hiru-news-si/0003.json",
+            "sha256": "531fb9343be6f1ae0adae4c0558b94b07322c51b78d55ab8c61ac7c07da34810",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 57909,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:44 GMT"
+            }
+        },
+        {
+            "phase": "history:general:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=3&category=General",
+            "file": "hiru-news-si/0004.json",
+            "sha256": "1a14a3ebb9ca313d11bbb199f9b70bc363691f6226979b2a56b164e3cd680fff",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 50014,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:45 GMT"
+            }
+        },
+        {
+            "phase": "history:general:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=4&category=General",
+            "file": "hiru-news-si/0005.json",
+            "sha256": "e0b26402a6eb83dce1c9c81cbe32a9e9d9facd3aa362c447de0f444c576e72c0",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 64587,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:46 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:general",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "adb09ac6256757a095c4061f5b72e672e49b201d20cf29253804c0e9c6759172"
+            },
+            {
+                "section": "history:general:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "ef3cee5c1be40a4ba856dfec9371dc541e85a7d98cd487f0eaf6355c20cc7dfc"
+            },
+            {
+                "section": "history:general:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "3664e29360f705d50078b2c01cefe59e6b3b43df26020a2c73d11a274aeaee5d"
+            },
+            {
+                "section": "history:general:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "d78f5a68ce36d346412d435caf6c77592b0bcf06b5ab5dba0906f29b916ed39b"
+            },
+            {
+                "section": "history:general:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "260667bff4a191a22338330bd03c054a4d90d1be4113f9cae39c1d4e1cdc5df2"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.hirunews.lk/509567/5-5-magnitude-earthquake-hits-indonesia",
+                "text_length": 385,
+                "sha256": "2be874184a2ecc34aa53b5d3cc7b7c65780345b9fac52608cb10b897783f88a1"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.hirunews.lk/509562/rare-white-whale-spotted-off-hawaii-on-christmas-eve",
+                "text_length": 1134,
+                "sha256": "985f021227a49b90a47bf51c8af526bafbe3b451ca1353594b2c50c38fe21460"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.hirunews.lk/509551/highway-revenue-approaches-60-million-on-the-day-before-christmas",
+                "text_length": 465,
+                "sha256": "5de791ad95b462ec307388703c286a8d5ac8bff3c02b52a7aaf826b7fb5ef53d"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.hirunews.lk/entertainment/509560/health-experts-reveal-14-habits-to-give-up-after-the-age-of-55",
+                "text_length": 3680,
+                "sha256": "988cbe5d379fa6f68820988f47f46c84bcb9f75a7b0d7b8566351430ab9981ee"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.hirunews.lk/509559/several-countries-including-the-european-union-oppose-the-decision-to-reintroduce-the-death-penalty-in-the-maldives",
+                "text_length": 552,
+                "sha256": "192e59a44ec5d4e2f825ae551de91e3c6c5c3edbb3e73e3c2cfb6607cc9a4160"
+            }
+        ]
+    }
+}

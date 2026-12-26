@@ -1,0 +1,151 @@
+{
+    "version": 1,
+    "pipeline": "hiru-news/ta",
+    "captured_at": "2026-12-26T03:47:47.596341411Z",
+    "clock": "2026-12-26T03:47:47.596341411Z",
+    "pages": [
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/robots.txt",
+            "file": "hiru-news-ta/0001.txt",
+            "sha256": "e7871237c5d2a41dad7390e67737d422f017b6b4530d9d1858d3686f904107de",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 223,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:48 GMT",
+                "etag": "",
+                "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=1&category=General",
+            "file": "hiru-news-ta/0002.json",
+            "sha256": "a1a692267fe039bce9bfd87b94cab472a17a8dfc3c86dd68c97cf411ee3f51df",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 77656,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:49 GMT"
+            }
+        },
+        {
+            "phase": "history:general:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=2&category=General",
+            "file": "hiru-news-ta/0003.json",
+            "sha256": "8e1f05f75aa08f76ebc02d23a394d5d4040697b12c34ecf32db92ab7b9eed946",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 88316,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:51 GMT"
+            }
+        },
+        {
+            "phase": "history:general:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=3&category=General",
+            "file": "hiru-news-ta/0004.json",
+            "sha256": "518b3ed3e0e2192f575109a990b0b62811e79c8ac46395b54d48eb4ef40b0b1c",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 84457,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:52 GMT"
+            }
+        },
+        {
+            "phase": "history:general:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=4&category=General",
+            "file": "hiru-news-ta/0005.json",
+            "sha256": "d38395a42fff6b1facc0190de9926754a405132cd8c4614eb8ff7f7c02e70237",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 107511,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:47:53 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:general",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "9bacc260ce995166ebd1fc36327e06b854ff5590fc82b8a001416a5fd5f07afe"
+            },
+            {
+                "section": "history:general:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "0b5ff5163f5fd05362e514825e23b3f69a3ebacf574e4da6bc8cc0c0dfa4841d"
+            },
+            {
+                "section": "history:general:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "ee64d82451954cfb319ed9fecf5426fec362311123c93043e83d15509e9d82ab"
+            },
+            {
+                "section": "history:general:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "915736533eb74e04521ee8c91f8dc39ef20b84117492a3c5157053affcd18ab7"
+            },
+            {
+                "section": "history:general:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "1079c286547296387294baff08b1672c8e0277cc861b87e78aba02cf2cdf529b"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.hirunews.lk/tm/tamil/509552/today-marks-the-22nd-anniversary-of-the-2004-tsunami-disaster",
+                "text_length": 1697,
+                "sha256": "8a2fc33ee56473e74fc2db6799c90e8a7a420c4596613bd43aa6fc1d9708126f"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.hirunews.lk/tm/tamil/509548/tsunami-water-preserved-for-22-years",
+                "text_length": 1322,
+                "sha256": "7642e453c02aa669bebf13e0ce6aee9c70d491ac5a39d67cc8958cfffc4cad14"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.hirunews.lk/tm/tamil/509546/more-than-50-mm-of-rain-expected-in-many-parts-of-sri-lanka-today",
+                "text_length": 1028,
+                "sha256": "7957248903d38e0c4eed16ec7308c8a567b7b3cb9f8a2c7e4cdcce0c06a3cb2a"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.hirunews.lk/tm/tamil/509540/ministry-of-commerce-instructs-importers-to-alleviate-chilli-shortage",
+                "text_length": 1617,
+                "sha256": "6db01c77d593ff05659d674e2d1280cad213af530fac638f142da451a1dbbdf4"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.hirunews.lk/tm/tamil/509533/flood-warning-issued-for-low-lying-areas-near-the-mahaweli-river",
+                "text_length": 1403,
+                "sha256": "39b5cb1b3a7a8b703d2d100791815a8de41fa9b177d4718751ea2d6a2279370a"
+            }
+        ]
+    }
+}

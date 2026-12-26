@@ -263,7 +263,7 @@
       "first": 1
     },
     "time": "exact",
-    "order_slack_minutes": 0,
+    "order_slack_minutes": 1,
     "joins_home": true,
     "max_age_days": 365,
     "recheck_days": 3

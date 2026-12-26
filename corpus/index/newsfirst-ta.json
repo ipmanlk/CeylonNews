@@ -1,0 +1,154 @@
+{
+    "version": 1,
+    "pipeline": "newsfirst/ta",
+    "captured_at": "2026-12-26T03:48:09.685223036Z",
+    "clock": "2026-12-26T03:48:09.685223036Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apitamil.newsfirst.lk/robots.txt",
+            "file": "newsfirst-ta/0001.json",
+            "sha256": "bef2e5fa5376f6162bccb1cca0ad09afb3482d02ea3fa601f74da369743eaf7e",
+            "status": 404,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 73,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:10 GMT",
+                "etag": "W/\"49-LQ6jrkKbXNUnJjwH5Y0OOd1c53M\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apitamil.newsfirst.lk/post/PostPagination/0/50/",
+            "file": "newsfirst-ta/0002.json",
+            "sha256": "9acc74976222d9335ef227c79499507b161c02b4d4dd5a402ba48f8ce54d3ee3",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 407033,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:12 GMT",
+                "etag": "W/\"635f9-XAofVTQq69pwa8g/osRcXmqs2WI\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://apitamil.newsfirst.lk/post/PostPagination/1/50/",
+            "file": "newsfirst-ta/0003.json",
+            "sha256": "5ac65d314c4e023559a30d38a1feeea884095d5411bad0858c3e37bd2971fd83",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 371764,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:15 GMT",
+                "etag": "W/\"5ac34-wPorJRjcmI6cAqzKJHr9L46DrEE\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://apitamil.newsfirst.lk/post/PostPagination/2/50/",
+            "file": "newsfirst-ta/0004.json",
+            "sha256": "9cfeda14e1692a29e8017566b02fbd5ff0186d2dc246918626c234c6826f80d7",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 423675,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:17 GMT",
+                "etag": "W/\"676fb-lATM2kMcBJSrYiGuV9vQ1dlL/VU\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://apitamil.newsfirst.lk/post/PostPagination/3/50/",
+            "file": "newsfirst-ta/0005.json",
+            "sha256": "6dc9d218523cbb28f8314dc773e41d7906d9fcfe06ede6dad24339e440aa1c5a",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 528711,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 03:48:19 GMT",
+                "etag": "W/\"81147-VkDb4asx56ETJXyf8lpNXwhaJnQ\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9ba1dfb0afb1995c4dbb29f006f8eb6544dd097fef931d88234dc0ee5d87333e"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "253db87fadabeddb70bde981baeee3c40e12d93ec99ed1b37497b5c3f18f87fa"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "a290ddb30a692b1fd0224331ffe1d66065c50c0d6d84c87b586d7512e30f19f5"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "fa8fb66c71db41dab90ddd4811ad83457826f418d29637b5b17c9b8d5eecf0ee"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "15e39e89afd30463b99bb14764b773055d3618dd7db2645a2ebb8bb199d30303"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://tamil.newsfirst.lk/2026/12/25/%e0%ae%9a%e0%ae%b0%e0%af%8d%e0%ae%9a%e0%af%8d%e0%ae%9a%e0%af%88%e0%ae%95%e0%af%8d%e0%ae%95%e0%af%81%e0%ae%b0%e0%ae%bf%e0%ae%af-%e0%ae%85%e0%ae%b0%e0%ae%bf%e0%ae%9a%e0%ae%bf",
+                "text_length": 1329,
+                "sha256": "c4af77953818e7e831a0246eaf01c3e76680dedd171e8a89302db2976c978ddb"
+            },
+            {
+                "section": "article:2",
+                "url": "https://tamil.newsfirst.lk/2026/12/25/%e0%ae%95%e0%ae%9f%e0%ae%a8%e0%af%8d%e0%ae%a4-4-%e0%ae%a8%e0%ae%be%e0%ae%9f%e0%af%8d%e0%ae%95%e0%ae%b3%e0%ae%bf%e0%ae%b2%e0%af%8d-23",
+                "text_length": 553,
+                "sha256": "35d35eead7e08bced9839b215009fbdbfeb64eb1dc8b37cf72fa6de4c4d3d024"
+            },
+            {
+                "section": "article:3",
+                "url": "https://tamil.newsfirst.lk/2026/12/21/%e0%ae%95%e0%af%81%e0%ae%ae%e0%ae%a3-%e0%ae%a4%e0%af%87%e0%ae%9a%e0%ae%bf%e0%ae%af-%e0%ae%aa%e0%af%82%e0%ae%99%e0%af%8d%e0%ae%95%e0%ae%be-%e0%ae%ae%e0%af%80",
+                "text_length": 591,
+                "sha256": "73365030c35039d3e290908fbfad855122a0c6dfefd02ada8ac9328cd2a2d649"
+            },
+            {
+                "section": "article:4",
+                "url": "https://tamil.newsfirst.lk/2026/12/25/%e0%ae%9c%e0%ae%a9%e0%ae%be%e0%ae%a4%e0%ae%bf%e0%ae%aa%e0%ae%a4%e0%ae%bf-%e0%ae%ae%e0%ae%b1%e0%af%8d%e0%ae%b1%e0%af%81%e0%ae%ae%e0%af%8d-%e0%ae%aa%e0%ae%bf%e0%ae%b0",
+                "text_length": 1565,
+                "sha256": "8ec315d236b49c38883bd997ce94a9c94bcdf305295c2dc8942b5ddcc636d3a5"
+            },
+            {
+                "section": "article:5",
+                "url": "https://tamil.newsfirst.lk/2026/12/23/%e0%ae%aa%e0%af%81%e0%ae%a4%e0%ae%bf%e0%ae%af-%e0%ae%aa%e0%ae%be%e0%ae%9f%e0%ae%9a%e0%ae%be%e0%ae%b2%e0%af%88-%e0%ae%a4%e0%ae%b5%e0%ae%a3%e0%af%88%e0%ae%95%e0%af%8d",
+                "text_length": 759,
+                "sha256": "f88f8ad76fd9f25afefd5da2a1662113ae9a24e9a2579177aeb44579270868d7"
+            }
+        ]
+    }
+}
