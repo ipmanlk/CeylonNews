@@ -17,11 +17,11 @@ import kotlinx.serialization.json.contentOrNull
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.config.SourceBundle
 import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleTrustedKeys
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceValidator
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
+import xyz.navinda.ceylonnews.ingest.recipe.BundleTrustedKeys
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
 
 /** Validates and bundles the curated source configurations. */
@@ -78,7 +78,7 @@ object SourcesTool {
                     File(args[1]),
                     File(args[2]),
                     File(args[3]),
-                    SourceBundleTrustedKeys.keys(spareKeyId, sparePublicKey)
+                    BundleTrustedKeys.keys(spareKeyId, sparePublicKey)
                 )
             }
 
@@ -89,7 +89,7 @@ object SourcesTool {
                 verifyBundleSignature(
                     File(args[1]),
                     File(args[2]),
-                    SourceBundleTrustedKeys.keys(spareKeyId, sparePublicKey)
+                    BundleTrustedKeys.keys(spareKeyId, sparePublicKey)
                 )
             }
 
