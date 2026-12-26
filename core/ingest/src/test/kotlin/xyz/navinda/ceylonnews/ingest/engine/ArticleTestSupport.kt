@@ -118,10 +118,8 @@ internal object ArticleTestSupport {
         limiter: ArticleWorkLimiter = ArticleWorkLimiter(2),
         processingLimit: java.time.Duration = java.time.Duration.ofSeconds(2),
         nanoTime: () -> Long = System::nanoTime,
-        sourceId: String = "test-source",
         clock: java.time.Clock = java.time.Clock.systemUTC()
     ): RecipeArticleRunner = RecipeArticleRunner(
-        sourceId = sourceId,
         fetcher = fetcher,
         tables = tables,
         english = english,

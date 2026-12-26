@@ -50,7 +50,7 @@ class ArticleReducedCopyTest {
         val recipe = support.recipe()
         val runner = support.runner(renderer = renderer)
 
-        val fetched = runner.fetch(recipe, ArticleRef(url = url), Lane.TAP)
+        val fetched = runner.fetch(recipe, "test-source", ArticleRef(url = url), Lane.TAP)
 
         assertEquals(ArticleAs.PAGE, fetched.kind)
         val copy = fetched.content.orEmpty()
@@ -97,7 +97,7 @@ class ArticleReducedCopyTest {
         val recipe = support.recipe(from = listOf(entry))
         val runner = support.runner(renderer = renderer)
 
-        val fetched = runner.fetch(recipe, ArticleRef(url = url), Lane.TAP)
+        val fetched = runner.fetch(recipe, "test-source", ArticleRef(url = url), Lane.TAP)
 
         assertEquals(ArticleAs.JSON, fetched.kind)
         val copy = fetched.content.orEmpty()
@@ -142,7 +142,7 @@ class ArticleReducedCopyTest {
         val recipe = support.recipe(from = listOf(entry))
         val runner = support.runner(renderer = renderer)
 
-        val fetched = runner.fetch(recipe, ArticleRef(url = url), Lane.TAP)
+        val fetched = runner.fetch(recipe, "test-source", ArticleRef(url = url), Lane.TAP)
 
         assertEquals(ArticleAs.JSON, fetched.kind)
         val copy = fetched.content.orEmpty()
@@ -173,6 +173,7 @@ class ArticleReducedCopyTest {
 
         val inlineFetched = runner.fetch(
             inlineRecipe,
+            "test-source",
             ArticleRef(
                 url = url,
                 title = "Inline headline",
@@ -185,6 +186,7 @@ class ArticleReducedCopyTest {
         )
         val excerptFetched = runner.fetch(
             excerptRecipe,
+            "test-source",
             ArticleRef(
                 url = url,
                 title = "Excerpt headline",
@@ -217,7 +219,7 @@ class ArticleReducedCopyTest {
         val pageRecipe = support.recipe()
         val pageRunner = support.runner(renderer = pageRenderer)
 
-        val pageRaw = pageRunner.fetch(pageRecipe, ArticleRef(url = url), Lane.TAP)
+        val pageRaw = pageRunner.fetch(pageRecipe, "test-source", ArticleRef(url = url), Lane.TAP)
 
         assertEquals(FailureKind.TOO_LARGE, pageRaw.failure)
         assertEquals("page_too_large", pageRaw.detail)
@@ -232,7 +234,7 @@ class ArticleReducedCopyTest {
         val jsonRecipe = support.recipe(from = listOf(jsonEntry))
         val jsonRunner = support.runner(renderer = jsonRenderer)
 
-        val jsonRaw = jsonRunner.fetch(jsonRecipe, ArticleRef(url = url), Lane.TAP)
+        val jsonRaw = jsonRunner.fetch(jsonRecipe, "test-source", ArticleRef(url = url), Lane.TAP)
 
         assertEquals(FailureKind.TOO_LARGE, jsonRaw.failure)
         assertEquals("json_too_large", jsonRaw.detail)

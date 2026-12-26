@@ -2,15 +2,25 @@ package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Instant
 import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 
 /** Fetches one article and turns it into a result. */
 interface ArticleRunner {
-    suspend fun fetch(recipe: Recipe, ref: ArticleRef, lane: Lane): RawArticle
+    suspend fun fetch(
+        recipe: Recipe,
+        sourceId: String,
+        ref: ArticleRef,
+        lane: Lane = Lane.TAP,
+        budget: RunBudget = RunBudget.unlimited()
+    ): RawArticle
 
     /** Pure and network-free, so a new article, a stored one and a test share it. */
     fun process(recipe: Recipe, raw: RawArticle): ArticleResult
+
+    /** Runs [process] under the shared article work limit. */
+    suspend fun processLimited(recipe: Recipe, raw: RawArticle): ArticleResult
 }
 
 /**
@@ -49,7 +59,8 @@ data class RawArticle(
     val retryAt: Instant? = null,
     val detail: String? = null,
     val tried: List<String> = emptyList(),
-    val entryIndex: Int? = null
+    val entryIndex: Int? = null,
+    val answerNow: Instant? = null
 )
 
 sealed interface ArticleResult {
@@ -63,7 +74,10 @@ sealed interface ArticleResult {
         val source: ArticleAs,
         val blocks: List<ArticleContentBlock> = emptyList(),
         val textLanguage: String? = null,
-        val imageReferer: String? = null
+        val imageReferer: String? = null,
+        val failure: FailureKind? = null,
+        val retryAt: Instant? = null,
+        val tried: List<String> = emptyList()
     ) : ArticleResult
 
     /** No entry passed: the reader sees the excerpt and a link to the publisher. */

@@ -13,6 +13,9 @@ import xyz.navinda.ceylonnews.ingest.engine.RawArticle
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractionSource
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractorReader
 import xyz.navinda.ceylonnews.ingest.engine.extract.Patterns
+import xyz.navinda.ceylonnews.ingest.engine.fetch.FetchOutcome
+import xyz.navinda.ceylonnews.ingest.engine.fetch.ListFetcher
+import xyz.navinda.ceylonnews.ingest.engine.fetch.Placeholders
 import xyz.navinda.ceylonnews.ingest.net.ExpectedContent
 import xyz.navinda.ceylonnews.ingest.net.FetchResource
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
@@ -143,6 +146,7 @@ internal class ListFill(private val network: ListFetcher, private val dates: Lis
                 contentType = answer.headers?.get("Content-Type"),
                 fetchedAt = answer.fetchedAt,
                 content = answer.text,
+                answerNow = answer.answerNow,
                 title = title.takeIf { it.isNotBlank() },
                 time = time,
                 image = image,

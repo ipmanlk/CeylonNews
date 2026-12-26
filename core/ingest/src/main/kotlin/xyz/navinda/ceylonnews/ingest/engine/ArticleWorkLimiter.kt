@@ -1,7 +1,9 @@
 package xyz.navinda.ceylonnews.ingest.engine
 
-import java.util.concurrent.Semaphore
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 /** Limits how many articles are cleaned and converted at once. */
 class ArticleWorkLimiter(permits: Int = 2) {
@@ -11,25 +13,10 @@ class ArticleWorkLimiter(permits: Int = 2) {
         require(permits > 0) { "permits must be positive" }
     }
 
-    fun <T> withPermit(block: () -> T): T {
-        semaphore.acquire()
-        try {
-            return block()
-        } finally {
-            semaphore.release()
+    suspend fun <T> withPermit(block: suspend () -> T): T =
+        semaphore.withPermit {
+            withContext(Dispatchers.Default) { block() }
         }
-    }
-
-    suspend fun <T> withPermitSuspend(block: () -> T): T {
-        while (!semaphore.tryAcquire()) {
-            delay(1)
-        }
-        try {
-            return block()
-        } finally {
-            semaphore.release()
-        }
-    }
 
     companion object {
         val shared = ArticleWorkLimiter(2)

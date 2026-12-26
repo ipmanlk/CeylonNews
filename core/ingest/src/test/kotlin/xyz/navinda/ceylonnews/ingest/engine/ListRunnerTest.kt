@@ -274,7 +274,10 @@ class ListRunnerTest {
                         {"@type":"NewsArticle","datePublished":"2026-12-04T05:00:00Z"}
                       </script>
                     </head><body></body></html>
-                    """.trimIndent()
+                    """.trimIndent(),
+                    headers = mapOf(
+                        "Date" to httpDate(Instant.parse("2026-12-04T10:00:00Z"))
+                    )
                 )
             }
         })
@@ -308,6 +311,10 @@ class ListRunnerTest {
         assertEquals(9, page.items.count { it.title.startsWith("Page ") })
         assertNotNull(page.items[0].time)
         assertNotNull(page.items[0].image)
+        assertEquals(
+            Instant.parse("2026-12-04T10:00:00Z"),
+            page.items[0].rawArticle?.answerNow
+        )
         assertNull(page.items[2].rejected)
         assertTrue(page.items[2].title.isEmpty())
         assertFalse(page.items[2].filled)

@@ -5,6 +5,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.Validators
+import xyz.navinda.ceylonnews.ingest.engine.fetch.FetchAnswer
 import xyz.navinda.ceylonnews.ingest.net.ExpectedContent
 import xyz.navinda.ceylonnews.ingest.recipe.Fetch
 import xyz.navinda.ceylonnews.ingest.recipe.Parse

@@ -1,10 +1,13 @@
 package xyz.navinda.ceylonnews.ingest.engine
 
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractionSource
+import xyz.navinda.ceylonnews.ingest.engine.fetch.CheckRules
+import xyz.navinda.ceylonnews.ingest.engine.list.CardRules
 import xyz.navinda.ceylonnews.ingest.recipe.Check
 import xyz.navinda.ceylonnews.ingest.recipe.CheckField
 import xyz.navinda.ceylonnews.ingest.recipe.Extractor
@@ -20,7 +23,7 @@ class ArticleChecksTest {
         excerpt: String = "A short excerpt",
         body: String = "The harbour reopened after repairs.",
         source: ExtractionSource? = null
-    ): Boolean = ArticleChecks.passes(
+    ): Boolean = CheckRules.rejection(
         checks = listOf(check),
         title = title,
         url = url,
@@ -28,7 +31,7 @@ class ArticleChecksTest {
         body = body,
         source = source,
         tick = {}
-    )
+    ) == null
 
     @Test
     fun `contains and not_contains ignore capitals while equals is exact`() {
@@ -110,6 +113,56 @@ class ArticleChecksTest {
                     equals = "short"
                 ),
                 source = source
+            )
+        )
+    }
+
+    @Test
+    fun `shared checks report the first failed reason and count card code points`() {
+        val checks = listOf(
+            Check(field = CheckField.TITLE, minChars = 6),
+            Check(field = CheckField.BODY, notContains = "bad")
+        )
+        assertEquals(
+            "check:title:min_chars",
+            CheckRules.rejection(checks, "short", url, null, "good body", null)
+        )
+        assertEquals(
+            "check:body:not_contains",
+            CheckRules.rejection(checks, "long title", url, null, "bad body", null)
+        )
+        val emoji = "\uD83D\uDE00\uD83D\uDE00"
+        assertEquals(
+            "check:title:min_chars",
+            CardRules.rejection(
+                listOf(Check(field = CheckField.TITLE, minChars = 3)),
+                emoji,
+                null,
+                null,
+                url,
+                null
+            )
+        )
+        assertEquals(
+            null,
+            CardRules.rejection(
+                listOf(Check(field = CheckField.TITLE, minChars = 2)),
+                emoji,
+                null,
+                null,
+                url,
+                null
+            )
+        )
+        assertEquals(
+            "check:title:not_contains",
+            CardRules.rejection(
+                listOf(Check(field = CheckField.TITLE, notContains = "harbour")),
+                "Harbour",
+                null,
+                null,
+                url,
+                null
             )
         )
     }

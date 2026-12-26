@@ -43,7 +43,7 @@ internal fun readEntryTime(
         val parsed = plan.dateReader.read(
             text,
             DateReadContext(
-                now = raw.fetchedAt ?: clock.instant(),
+                now = raw.answerNow ?: raw.fetchedAt ?: clock.instant(),
                 zone = zone,
                 dates = recipe.dates,
                 source = origin,
@@ -56,9 +56,9 @@ internal fun readEntryTime(
     return null
 }
 
-internal fun imageRefererFor(mode: ImageReferer, raw: RawArticle): String? = when (mode) {
-    ImageReferer.ARTICLE -> raw.finalUrl ?: raw.url
-    ImageReferer.SITE -> originOf(raw.finalUrl ?: raw.url)
+internal fun imageRefererFor(mode: ImageReferer, baseUrl: String): String? = when (mode) {
+    ImageReferer.ARTICLE -> baseUrl
+    ImageReferer.SITE -> originOf(baseUrl)
     ImageReferer.NONE -> null
 }
 

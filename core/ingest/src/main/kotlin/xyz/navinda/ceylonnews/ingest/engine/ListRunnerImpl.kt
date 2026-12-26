@@ -4,12 +4,12 @@ import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import xyz.navinda.ceylonnews.ingest.engine.fetch.FetchAnswer
+import xyz.navinda.ceylonnews.ingest.engine.fetch.FetchOutcome
+import xyz.navinda.ceylonnews.ingest.engine.fetch.ListFetcher
 import xyz.navinda.ceylonnews.ingest.engine.list.CardRules
-import xyz.navinda.ceylonnews.ingest.engine.list.FetchAnswer
-import xyz.navinda.ceylonnews.ingest.engine.list.FetchOutcome
 import xyz.navinda.ceylonnews.ingest.engine.list.LinkRules
 import xyz.navinda.ceylonnews.ingest.engine.list.ListAnswerRules
-import xyz.navinda.ceylonnews.ingest.engine.list.ListFetcher
 import xyz.navinda.ceylonnews.ingest.engine.list.ListFill
 import xyz.navinda.ceylonnews.ingest.engine.list.ListItems
 import xyz.navinda.ceylonnews.ingest.engine.list.ListParser

@@ -2,12 +2,19 @@ package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
@@ -64,7 +71,7 @@ class ArticleGuardTest {
         )
         val recipe = support.recipe(image = ArticleImage(from = emptyList()))
 
-        val fetched = runner.fetch(recipe, ArticleRef(url = url), Lane.TAP)
+        val fetched = runner.fetch(recipe, "test-source", ArticleRef(url = url), Lane.TAP)
 
         assertEquals(FailureKind.TIMEOUT, fetched.failure)
         assertEquals("processing_timeout", fetched.detail)
@@ -75,40 +82,75 @@ class ArticleGuardTest {
     }
 
     @Test
-    fun `two articles run at once and a third waits for a permit`() {
+    fun `two articles run at once and a third waits for a permit`() = runBlocking {
         val limiter = ArticleWorkLimiter(2)
-        val firstTwo = CountDownLatch(2)
-        val release = CountDownLatch(1)
+        val started = CountDownLatch(2)
+        val release = CompletableDeferred<Unit>()
         val thirdStarted = CountDownLatch(1)
-        val thirdDone = CountDownLatch(1)
+        val thirdDone = CompletableDeferred<Unit>()
         val thirdEntered = AtomicBoolean(false)
-        val executor = Executors.newFixedThreadPool(3)
-        try {
-            repeat(2) {
-                executor.submit {
-                    limiter.withPermit {
-                        firstTwo.countDown()
-                        release.await(5, TimeUnit.SECONDS)
-                    }
-                }
-            }
-            assertTrue(firstTwo.await(5, TimeUnit.SECONDS))
-            executor.submit {
-                thirdStarted.countDown()
+        val holding = List(2) {
+            launch(Dispatchers.Default) {
                 limiter.withPermit {
-                    thirdEntered.set(true)
-                    thirdDone.countDown()
+                    started.countDown()
+                    release.await()
                 }
             }
-            assertTrue(thirdStarted.await(5, TimeUnit.SECONDS))
-            assertFalse(thirdDone.await(100, TimeUnit.MILLISECONDS))
-            assertFalse(thirdEntered.get())
-            release.countDown()
-            assertTrue(thirdDone.await(5, TimeUnit.SECONDS))
-            assertTrue(thirdEntered.get())
-        } finally {
-            release.countDown()
-            executor.shutdownNow()
         }
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        val third = launch(Dispatchers.Default) {
+            thirdStarted.countDown()
+            limiter.withPermit {
+                thirdEntered.set(true)
+                thirdDone.complete(Unit)
+            }
+        }
+        assertTrue(thirdStarted.await(5, TimeUnit.SECONDS))
+        assertNull(withTimeoutOrNull(100) { thirdDone.await() })
+        assertFalse(thirdEntered.get())
+        release.complete(Unit)
+        withTimeout(5_000) { thirdDone.await() }
+        assertTrue(thirdEntered.get())
+        holding.forEach { it.join() }
+        third.join()
+    }
+
+    @Test
+    fun `article work runs on the default dispatcher`() = runBlocking {
+        val name = ArticleWorkLimiter(1).withPermit { Thread.currentThread().name }
+
+        assertTrue(name.startsWith("DefaultDispatcher-worker"))
+    }
+
+    @Test
+    fun `processLimited waits for a permit while process stays pure`() = runBlocking {
+        val limiter = ArticleWorkLimiter(1)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val holder = launch {
+            limiter.withPermit {
+                entered.complete(Unit)
+                release.await()
+            }
+        }
+        entered.await()
+        val recipe = support.recipe(image = ArticleImage(from = emptyList()))
+        val raw = RawArticle(
+            url = url,
+            content = support.pageHtml(
+                "<p>Residents inspected the new harbour gate before the evening ferry.</p>"
+            ),
+            kind = ArticleAs.PAGE
+        )
+        val runner = support.runner(limiter = limiter)
+
+        val pure = runner.process(recipe, raw)
+        assertTrue(pure is ArticleResult.Success)
+        val limited = async { runner.processLimited(recipe, raw) }
+        assertNull(withTimeoutOrNull(150) { limited.await() })
+        release.complete(Unit)
+        val done = withTimeout(5_000) { limited.await() }
+        assertTrue(done is ArticleResult.Success)
+        holder.join()
     }
 }

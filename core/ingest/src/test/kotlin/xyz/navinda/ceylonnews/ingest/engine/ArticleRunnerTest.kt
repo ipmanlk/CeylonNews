@@ -458,4 +458,160 @@ class ArticleRunnerTest {
         assertFalse(success.text.contains("drop-me"))
         assertTrue(success.text.contains("ferry will leave"))
     }
+
+    @Test
+    fun `stored kind ignores a stale entry index`() {
+        val html = support.pageHtml(
+            body = "<p>Residents inspected the new harbour gate before the evening ferry.</p>"
+        )
+        val recipe = support.recipe(
+            from = listOf(support.page(), support.json(), support.excerpt()),
+            image = ArticleImage(from = emptyList())
+        )
+
+        val result = support.runner().process(
+            recipe,
+            RawArticle(
+                url = url,
+                content = html,
+                kind = ArticleAs.PAGE,
+                entryIndex = 1
+            )
+        )
+
+        assertTrue(result is ArticleResult.Success)
+        assertEquals(ArticleAs.PAGE, (result as ArticleResult.Success).source)
+    }
+
+    @Test
+    fun `stored kind walks other matching entries and inline fallback`() {
+        val html = support.pageHtml(
+            body = "<p>Residents inspected the new harbour gate before the evening ferry.</p>"
+        )
+        val missingPage = ArticleSource(
+            kind = ArticleAs.PAGE,
+            fetch = Fetch(url = "{url}", via = listOf(Via.BROWSER)),
+            body = Value.One(Extractor(css = ".missing"))
+        )
+        val twoPages = support.recipe(
+            from = listOf(missingPage, support.page(), support.inline()),
+            image = ArticleImage(from = emptyList())
+        )
+        val runner = support.runner()
+
+        val secondPage = runner.process(
+            twoPages,
+            RawArticle(url = url, content = html, kind = ArticleAs.PAGE, entryIndex = 0)
+        )
+        assertTrue(secondPage is ArticleResult.Success)
+        assertEquals(ArticleAs.PAGE, (secondPage as ArticleResult.Success).source)
+
+        val inlineFallback = support.recipe(
+            from = listOf(missingPage, support.inline()),
+            image = ArticleImage(from = emptyList())
+        )
+        val inline = runner.process(
+            inlineFallback,
+            RawArticle(
+                url = url,
+                title = "Harbour update",
+                content = html,
+                inlineBody = "Residents inspected the new harbour gate before the evening ferry.",
+                kind = ArticleAs.PAGE,
+                entryIndex = 0
+            )
+        )
+        assertTrue(inline is ArticleResult.Success)
+        assertEquals(ArticleAs.INLINE, (inline as ArticleResult.Success).source)
+    }
+
+    @Test
+    fun `missing stored kind asks for a refetch and keeps tried`() {
+        val html = support.pageHtml(
+            body = "<p>Residents inspected the new harbour gate before the evening ferry.</p>"
+        )
+        val tried = listOf("page:network", "json:no_ref")
+        val recipe = support.recipe(
+            from = listOf(support.page()),
+            image = ArticleImage(from = emptyList())
+        )
+
+        val result = support.runner().process(
+            recipe,
+            RawArticle(
+                url = url,
+                content = html,
+                kind = ArticleAs.JSON,
+                tried = tried
+            )
+        )
+
+        assertTrue(result is ArticleResult.Failed)
+        val failure = result as ArticleResult.Failed
+        assertEquals(FailureKind.REFETCH, failure.kind)
+        assertEquals("recipe_changed", failure.detail)
+        assertEquals(tried, failure.tried)
+    }
+
+    @Test
+    fun `process fallback success keeps the first failure and tried order`() {
+        val recipe = support.recipe(
+            from = listOf(support.page(), support.excerpt()),
+            image = ArticleImage(from = emptyList())
+        )
+
+        val result = support.runner().process(
+            recipe,
+            RawArticle(
+                url = url,
+                title = "Harbour update",
+                excerpt = "Clean excerpt about the harbour reopening after repairs.",
+                tried = listOf("old:keep")
+            )
+        )
+
+        assertTrue(result is ArticleResult.Success)
+        val success = result as ArticleResult.Success
+        assertEquals(ArticleAs.EXCERPT, success.source)
+        assertEquals(FailureKind.NO_BODY, success.failure)
+        assertEquals(listOf("old:keep", "page:no_body"), success.tried)
+    }
+
+    @Test
+    fun `clean failure rejects only that body candidate`() {
+        val removed = "removed words ".repeat(80)
+        val body = """
+            <div class="noisy">
+              <p>Short kept line.</p>
+              <div class="drop">$removed</div>
+            </div>
+            <div class="good">
+              <p>The harbour report survives the noisy first candidate and continues.</p>
+            </div>
+        """.trimIndent()
+        val entry = ArticleSource(
+            kind = ArticleAs.PAGE,
+            fetch = Fetch(url = "{url}", via = listOf(Via.BROWSER)),
+            body = Value.Many(
+                listOf(
+                    Extractor(css = ".noisy"),
+                    Extractor(css = ".good")
+                )
+            )
+        )
+        val recipe = support.recipe(
+            from = listOf(entry),
+            image = ArticleImage(from = emptyList()),
+            clean = support.PLAIN.copy(remove = listOf(".drop"))
+        )
+
+        val result = support.runner().process(
+            recipe,
+            RawArticle(url = url, content = support.pageHtml(body), kind = ArticleAs.PAGE)
+        )
+
+        assertTrue(result is ArticleResult.Success)
+        val success = result as ArticleResult.Success
+        assertTrue(success.text.contains("survives the noisy first candidate"))
+    }
 }

@@ -9,6 +9,7 @@ import xyz.navinda.ceylonnews.ingest.engine.block.BodyPrep
 import xyz.navinda.ceylonnews.ingest.engine.extract.EmbeddedJson
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractionSource
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractorReader
+import xyz.navinda.ceylonnews.ingest.engine.fetch.CheckRules
 import xyz.navinda.ceylonnews.ingest.engine.image.ArticleImagePicker
 import xyz.navinda.ceylonnews.ingest.engine.text.BodyCleaner
 import xyz.navinda.ceylonnews.ingest.engine.text.TextOps
@@ -262,9 +263,6 @@ internal object ArticleEntryEvaluator {
                 is CandidateResult.Pass ->
                     return EntryEvaluation.Passed(result.success, payload)
 
-                is CandidateResult.Abort ->
-                    return EntryEvaluation.Failed(result.reason, result.kind, result.detail)
-
                 is CandidateResult.Reject -> {
                     lastReason = result.reason
                     if (result.checksFailed) checksFailed = true
@@ -288,13 +286,8 @@ internal object ArticleEntryEvaluator {
         data class Reject(val reason: String, val checksFailed: Boolean = false) :
             CandidateResult
 
-        data class Abort(val reason: String, val kind: FailureKind?, val detail: String? = null) :
-            CandidateResult
-
         fun toEntry(reducedContent: String?): EntryEvaluation = when (this) {
             is Pass -> EntryEvaluation.Passed(success, reducedContent)
-
-            is Abort -> EntryEvaluation.Failed(reason, kind, detail)
 
             is Reject -> if (checksFailed) {
                 EntryEvaluation.Failed(
@@ -329,7 +322,7 @@ internal object ArticleEntryEvaluator {
         val clean = recipe.article.clean.mergeOverride(entry.clean)
         val cleaned = BodyCleaner.clean(prepped, clean, plan.table, title, baseUrl)
         tick()
-        if (cleaned.failed) return CandidateResult.Abort("clean_failed", FailureKind.NO_BODY)
+        if (cleaned.failed) return CandidateResult.Reject("clean_failed")
         val rules = recipe.article.image
         val picked = ArticleImagePicker.pick(rules, source, baseUrl, raw.image, cleaned.html, tick)
         val bodyHtml = if (picked != null) {
@@ -354,7 +347,7 @@ internal object ArticleEntryEvaluator {
         )
         if (failed != null) return CandidateResult.Reject(failed)
         tick()
-        if (!ArticleChecks.passes(
+        if (CheckRules.rejection(
                 recipe.article.checks,
                 title,
                 raw.url,
@@ -362,7 +355,7 @@ internal object ArticleEntryEvaluator {
                 text,
                 source,
                 tick
-            )
+            ) != null
         ) {
             return CandidateResult.Reject("checks_failed", checksFailed = true)
         }
@@ -378,7 +371,7 @@ internal object ArticleEntryEvaluator {
                 source = entry.kind,
                 blocks = blocks,
                 textLanguage = detected.detected.ifEmpty { detected.language },
-                imageReferer = imageRefererFor(rules.referer, raw)
+                imageReferer = imageRefererFor(rules.referer, baseUrl)
             )
         )
     }

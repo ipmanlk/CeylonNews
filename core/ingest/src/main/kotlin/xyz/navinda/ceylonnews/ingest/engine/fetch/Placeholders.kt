@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.engine.list
+package xyz.navinda.ceylonnews.ingest.engine.fetch
 
 import java.time.Instant
 import java.time.LocalDate

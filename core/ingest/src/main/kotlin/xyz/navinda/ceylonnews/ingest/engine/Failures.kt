@@ -20,7 +20,8 @@ enum class FailureKind(val isRecipeProblem: Boolean) {
     WRONG_TYPE(true),
     NO_ITEMS(true),
     NO_BODY(true),
-    CHECKS_FAILED(true)
+    CHECKS_FAILED(true),
+    REFETCH(false)
 }
 
 /** The scheduler's four priorities. A lower lane never delays a waiting higher one. */
