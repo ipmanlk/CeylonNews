@@ -138,6 +138,16 @@ internal class RecordingChanges : RecipeChangeApplier {
     }
 }
 
+/** Records the change and then throws, so a test can make an activation fail. */
+internal class FailingChanges : RecipeChangeApplier {
+    val applied = mutableListOf<RecipeChange>()
+
+    override suspend fun apply(change: RecipeChange) {
+        applied += change
+        throw IllegalStateException("the recipe change failed")
+    }
+}
+
 /** Throws when an install reaches [target], so a test can stop it there. */
 internal class KillAt(private val target: CatalogStep) : CatalogStepListener {
     override fun reached(step: CatalogStep) {
@@ -145,7 +155,7 @@ internal class KillAt(private val target: CatalogStep) : CatalogStepListener {
     }
 }
 
-internal class CatalogStop : RuntimeException()
+internal class CatalogStop : Error("a fatal stop")
 
 private val RECIPE_JSON = """
     {

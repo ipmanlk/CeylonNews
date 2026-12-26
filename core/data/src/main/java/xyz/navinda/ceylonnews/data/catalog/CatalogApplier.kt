@@ -1,5 +1,7 @@
 package xyz.navinda.ceylonnews.data.catalog
 
+import androidx.room3.withWriteTransaction
+import kotlinx.coroutines.CancellationException
 import xyz.navinda.ceylonnews.data.log.CnLogger
 import xyz.navinda.ceylonnews.data.store.CatalogStateEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
@@ -49,14 +51,17 @@ internal class CatalogApplier(
         }
         for (planned in plan.pipelines) {
             val existing = carriedHealth[planned.id] ?: database.pipelineDao().byId(planned.id)
+            val applied = planned.revision?.hashes?.takeIf {
+                planned.status == CatalogStatus.ACTIVE
+            }
             val entity = (existing ?: PipelineEntity(id = planned.id)).copy(
                 id = planned.id,
                 sourceId = planned.sourceId,
                 language = planned.language,
-                latestHash = planned.revision?.hashes?.latest,
-                historyHash = planned.revision?.hashes?.history,
-                articleHash = planned.revision?.hashes?.article,
-                cardHash = planned.revision?.hashes?.card
+                latestHash = applied?.latest ?: existing?.latestHash,
+                historyHash = applied?.history ?: existing?.historyHash,
+                articleHash = applied?.article ?: existing?.articleHash,
+                cardHash = applied?.card ?: existing?.cardHash
             )
             database.pipelineDao().save(entity)
             database.recipeStateDao().save(
@@ -82,6 +87,28 @@ internal class CatalogApplier(
                 }
             )
         )
+    }
+
+    /** Records the bundle version whose files are on disk, before any activation. */
+    suspend fun recordDownloaded(version: Int) {
+        database.withWriteTransaction {
+            val row = database.catalogStateDao().read() ?: CatalogStateEntity()
+            database.catalogStateDao().save(row.copy(downloaded = version))
+        }
+    }
+
+    /** Puts the downloaded row back after an activation failed, so no start retries it. */
+    suspend fun restoreDownloaded(version: Int?) {
+        try {
+            database.withWriteTransaction {
+                val row = database.catalogStateDao().read() ?: CatalogStateEntity()
+                database.catalogStateDao().save(row.copy(downloaded = version))
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logger.warn("the downloaded bundle version could not be restored", error)
+        }
     }
 
     /** Follows the renames and removals in the user's source selection. */

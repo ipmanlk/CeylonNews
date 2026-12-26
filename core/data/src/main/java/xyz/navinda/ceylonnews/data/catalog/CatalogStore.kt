@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.data.catalog
 import androidx.room3.withWriteTransaction
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,20 +20,6 @@ import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeProblem
-
-/** A point an interrupted install reaches, used by tests to stop between the steps. */
-internal enum class CatalogStep {
-    BUNDLE_WRITTEN,
-    DOWNLOAD_RECORDED,
-    ACTIVATION_STARTED,
-    ACTIVATION_COMMITTED
-}
-
-internal fun interface CatalogStepListener {
-    fun reached(step: CatalogStep)
-}
-
-internal val NoCatalogStep = CatalogStepListener { }
 
 /**
  * Keeps the recipe bundle on the device and decides the recipe every pipeline runs.
@@ -126,12 +113,24 @@ class CatalogStore internal constructor(
                     "the bundle could not be stored: ${error.message}"
                 )
             }
+            val previousDownloaded = current.downloadedVersion
             val verified = VerifiedBundle(bundle.bytes, accepted)
             stored[version] = verified
             step.reached(CatalogStep.BUNDLE_WRITTEN)
-            recordDownloaded(version)
+            applier.recordDownloaded(version)
             step.reached(CatalogStep.DOWNLOAD_RECORDED)
-            val next = activate(verified, packagedValue, version, announceStart = true)
+            val next = try {
+                activate(verified, packagedValue, version, announceStart = true)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                logger.warn("the bundle $version could not be activated", error)
+                stored.remove(version)
+                applier.restoreDownloaded(previousDownloaded)
+                return@withLock CatalogInstall.Refused(
+                    "the bundle could not be activated: ${error.message}"
+                )
+            }
             step.reached(CatalogStep.ACTIVATION_COMMITTED)
             published.value = next
             CatalogInstall.Activated(version)
@@ -201,9 +200,83 @@ class CatalogStore internal constructor(
             packagedBundle.version >= storedBase.version -> packagedBundle
             else -> storedBase
         }
-        val state = activate(base, packagedBundle, downloaded)
+        var state = activateSafely(base, packagedBundle, downloaded)
+        if (state == null) {
+            val alternative = alternativeBase(base, packagedBundle)
+            if (alternative != null) {
+                logger.warn(
+                    "the bundle ${base?.version} could not be activated; " +
+                        "using ${alternative.bundle.version}",
+                    null
+                )
+                state = activateSafely(
+                    alternative.bundle,
+                    packagedBundle,
+                    alternative.downloaded
+                )
+            }
+        }
+        if (state == null) {
+            logger.warn("the catalog could not be applied; publishing its state", null)
+            state = plannedState(base, packagedBundle, downloaded)
+        }
         published.value = state
         return state
+    }
+
+    /** The bundle to activate when [base] failed: the packaged one or a stored one. */
+    private suspend fun alternativeBase(
+        base: VerifiedBundle?,
+        packaged: VerifiedBundle?
+    ): BundleChoice? {
+        if (base == null) return null
+        if (packaged != null && packaged.version != base.version) {
+            return BundleChoice(packaged, null)
+        }
+        val versions = database.recipeStateDao().all()
+            .flatMap { listOfNotNull(it.activeBundle, it.goodBundle) }
+            .filter { it != base.version }
+            .sortedDescending()
+        for (version in versions) {
+            val verified = storedBundle(version) ?: continue
+            if (verified.version == version) return BundleChoice(verified, version)
+        }
+        return null
+    }
+
+    private suspend fun activateSafely(
+        base: VerifiedBundle?,
+        packaged: VerifiedBundle?,
+        downloadedVersion: Int?
+    ): CatalogState? = try {
+        activate(base, packaged, downloadedVersion)
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        logger.warn("the bundle ${base?.version} could not be activated", error)
+        null
+    }
+
+    /** Reads the catalog a bundle would give without writing any of it. */
+    private suspend fun plannedState(
+        base: VerifiedBundle?,
+        packaged: VerifiedBundle?,
+        downloadedVersion: Int?
+    ): CatalogState {
+        if (base == null) return emptyState()
+        val row = database.catalogStateDao().read() ?: CatalogStateEntity()
+        val built = planCatalog(
+            CatalogPlanInput(
+                base = base,
+                packaged = packaged,
+                bundle = ::bundleFor,
+                pipelines = database.pipelineDao().all(),
+                recipeStates = database.recipeStateDao().all(),
+                highestSeen = row.highestSeen,
+                downloadedVersion = downloadedVersion
+            )
+        )
+        return built.toState()
     }
 
     private suspend fun packaged(): VerifiedBundle? {
@@ -223,7 +296,7 @@ class CatalogStore internal constructor(
         stored[version]?.let { return it }
         val payload = try {
             bundles.read(version)
-        } catch (error: IOException) {
+        } catch (error: Exception) {
             logger.warn("the stored bundle $version could not be read", error)
             null
         } ?: return null
@@ -267,13 +340,6 @@ class CatalogStore internal constructor(
         )
     }
 
-    private suspend fun recordDownloaded(version: Int) {
-        database.withWriteTransaction {
-            val row = database.catalogStateDao().read() ?: CatalogStateEntity()
-            database.catalogStateDao().save(row.copy(downloaded = version))
-        }
-    }
-
     private suspend fun activate(
         base: VerifiedBundle?,
         packaged: VerifiedBundle?,
@@ -314,30 +380,9 @@ class CatalogStore internal constructor(
         return state
     }
 
-    private suspend fun emptyState(): CatalogState {
-        val catalog = database.catalogStateDao().read()
-        val pipelines = database.pipelineDao().all().map { row ->
-            CatalogPipeline(
-                id = row.id,
-                sourceId = row.sourceId ?: row.id.substringBefore('/'),
-                sourceName = row.sourceId ?: row.id.substringBefore('/'),
-                homepage = null,
-                language = row.language ?: row.id.substringAfter('/'),
-                status = CatalogStatus.NEEDS_UPDATE,
-                revision = null,
-                supplyVersion = null,
-                goodVersion = null,
-                detail = "no bundle is available"
-            )
-        }
-        return CatalogState(
-            version = 0,
-            packagedVersion = packagedValue?.version,
-            downloadedVersion = null,
-            highestSeen = catalog?.highestSeen ?: 0,
-            policy = NoBundlePolicy,
-            updateUrls = emptyList(),
-            pipelines = pipelines
-        )
-    }
+    private suspend fun emptyState(): CatalogState = emptyCatalog(
+        packagedVersion = packagedValue?.version,
+        pipelines = database.pipelineDao().all(),
+        highestSeen = database.catalogStateDao().read()?.highestSeen ?: 0
+    )
 }

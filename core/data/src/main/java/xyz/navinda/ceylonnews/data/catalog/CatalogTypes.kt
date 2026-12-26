@@ -111,24 +111,46 @@ sealed interface CatalogInstall {
 }
 
 /**
- * The recipe parts that changed for one pipeline when a newer bundle activated. The
- * applier runs inside the activation transaction, so its work commits or rolls back
- * together with the new bundle.
+ * The recipe part hashes stored after the last activation that applied a recipe. A null
+ * part was never applied on this device, so it says nothing about a change.
+ */
+data class AppliedHashes(
+    val card: String?,
+    val latest: String?,
+    val history: String?,
+    val article: String?
+) {
+    /** Whether any known part differs from [hashes]. */
+    fun differsFrom(hashes: RecipeHashes): Boolean =
+        (card != null && card != hashes.card) ||
+            (latest != null && latest != hashes.latest) ||
+            (history != null && history != hashes.history) ||
+            (article != null && article != hashes.article)
+}
+
+/**
+ * The recipe change for one pipeline when a newer bundle activated. The previous hashes
+ * are what this device last applied, so a change is still noticed after an app update
+ * removes the bundle that supplied them. The applier runs inside the activation
+ * transaction, so its work commits or rolls back together with the new bundle.
  */
 data class RecipeChange(
     val pipelineId: String,
-    val previous: RecipeRevision,
+    val previous: AppliedHashes,
     val current: RecipeRevision,
     val previousBundle: Int,
     val bundleVersion: Int
 ) {
-    val cardChanged: Boolean get() = previous.hashes.card != current.hashes.card
+    val cardChanged: Boolean get() = previous.card != null && previous.card != current.hashes.card
 
-    val latestChanged: Boolean get() = previous.hashes.latest != current.hashes.latest
+    val latestChanged: Boolean
+        get() = previous.latest != null && previous.latest != current.hashes.latest
 
-    val historyChanged: Boolean get() = previous.hashes.history != current.hashes.history
+    val historyChanged: Boolean
+        get() = previous.history != null && previous.history != current.hashes.history
 
-    val articleChanged: Boolean get() = previous.hashes.article != current.hashes.article
+    val articleChanged: Boolean
+        get() = previous.article != null && previous.article != current.hashes.article
 }
 
 /** Reacts to a changed recipe while the bundle activation transaction is open. */

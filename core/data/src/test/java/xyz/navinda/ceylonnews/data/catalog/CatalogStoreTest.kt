@@ -602,6 +602,179 @@ class CatalogStoreTest {
         assertNotNull(state.pipeline("beta/en"))
     }
 
+    @Test
+    fun `an app update reports the stored hash change`() = runTest {
+        store(CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))).load()
+
+        val changes = RecordingChanges()
+        val updated = store(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-2")))
+                )
+            ),
+            changes = changes
+        )
+        val state = updated.load()
+
+        assertEquals(2, state.version)
+        val change = changes.applied.single()
+        assertEquals("ada/en", change.pipelineId)
+        assertEquals("card-1", change.previous.card)
+        assertEquals("card-2", change.current.hashes.card)
+        assertEquals(1, change.previousBundle)
+        assertEquals(2, change.bundleVersion)
+    }
+
+    @Test
+    fun `a paused pipeline keeps the hashes of the recipe it last applied`() = runTest {
+        val store =
+            store(CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en")))))
+        store.load()
+        store.install(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(
+                        catalogPipeline(
+                            "ada/en",
+                            state = PipelineState.PAUSED,
+                            hashes = catalogHashes(card = "card-2")
+                        )
+                    )
+                )
+            )
+        )
+
+        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+
+        val changes = RecordingChanges()
+        store(
+            CatalogSigning.signed(
+                catalogBundle(
+                    3,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-3")))
+                )
+            ),
+            changes = changes
+        ).load()
+
+        assertEquals("card-1", changes.applied.single().previous.card)
+        assertEquals("card-3", checkNotNull(database.pipelineDao().byId("ada/en")).cardHash)
+    }
+
+    @Test
+    fun `a pipeline waiting for an update keeps what it last applied`() = runTest {
+        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+        store(packaged).load()
+
+        val waiting = CatalogSigning.signed(
+            catalogBundle(2, listOf(catalogPipeline("ada/en", minEngine = 2)))
+        )
+        assertEquals(2, store(waiting).load().version)
+        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+
+        val changes = RecordingChanges()
+        store(
+            CatalogSigning.signed(
+                catalogBundle(
+                    3,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-3")))
+                )
+            ),
+            changes = changes
+        ).load()
+
+        assertEquals("card-1", changes.applied.single().previous.card)
+        assertEquals("card-3", database.pipelineDao().byId("ada/en")?.cardHash)
+    }
+
+    @Test
+    fun `an undone recipe without a good bundle still runs the bundle recipe`() = runTest {
+        store(CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))).load()
+        val row = checkNotNull(database.recipeStateDao().byPipeline("ada/en"))
+        database.recipeStateDao().save(row.copy(goodBundle = null, undoneIn = 1))
+
+        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+        val state = store(packaged).load()
+
+        val ada = checkNotNull(state.pipeline("ada/en"))
+        assertEquals(CatalogStatus.ACTIVE, ada.status)
+        assertEquals(1, ada.supplyVersion)
+        assertNotNull(ada.revision)
+    }
+
+    @Test
+    fun `an activation failure refuses the install and keeps the old catalog`() = runTest {
+        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+        val store = store(packaged, changes = FailingChanges())
+        store.load()
+
+        val result = store.install(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-2")))
+                )
+            )
+        )
+
+        assertTrue(result is CatalogInstall.Refused)
+        assertNull(database.catalogStateDao().read()?.downloaded)
+        assertEquals(1, checkNotNull(store.state.value).version)
+        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+        assertEquals(1, store(packaged, changes = FailingChanges()).load().version)
+    }
+
+    @Test
+    fun `a stored bundle that fails to activate falls back to the previous one`() = runTest {
+        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+        val first = store(packaged)
+        first.load()
+        first.install(
+            CatalogSigning.signed(
+                catalogBundle(
+                    2,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-2")))
+                )
+            )
+        )
+
+        val state = store(
+            CatalogSigning.signed(
+                catalogBundle(
+                    3,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-3")))
+                )
+            ),
+            changes = FailingChanges()
+        ).load()
+
+        assertEquals(2, state.version)
+        assertEquals(2, state.downloadedVersion)
+        assertEquals(2, database.catalogStateDao().read()?.downloaded)
+    }
+
+    @Test
+    fun `a bundle that cannot be applied publishes its state without changes`() = runTest {
+        store(CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))).load()
+
+        val state = store(
+            CatalogSigning.signed(
+                catalogBundle(
+                    3,
+                    listOf(catalogPipeline("ada/en", hashes = catalogHashes(card = "card-3")))
+                )
+            ),
+            changes = FailingChanges()
+        ).load()
+
+        assertEquals(3, state.version)
+        assertEquals("card-3", checkNotNull(state.pipeline("ada/en")).revision?.hashes?.card)
+        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+    }
+
     private suspend fun restartAfterKill(step: CatalogStep): CatalogState {
         val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
         val stopping = store(packaged, step = KillAt(step))

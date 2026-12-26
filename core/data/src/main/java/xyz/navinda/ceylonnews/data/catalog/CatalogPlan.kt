@@ -35,6 +35,37 @@ internal class VerifiedBundle(val bytes: ByteArray, val read: BundleRead.Accepte
 /** One pipeline that a rename moves this activation. */
 internal data class PipelineRename(val from: String, val to: String)
 
+/** One bundle and the downloaded version its activation should record. */
+internal data class BundleChoice(val bundle: VerifiedBundle, val downloaded: Int?)
+
+/** The state to publish when no bundle can be used, with every pipeline waiting for one. */
+internal fun emptyCatalog(
+    packagedVersion: Int?,
+    pipelines: List<PipelineEntity>,
+    highestSeen: Int
+): CatalogState = CatalogState(
+    version = 0,
+    packagedVersion = packagedVersion,
+    downloadedVersion = null,
+    highestSeen = highestSeen,
+    policy = NoBundlePolicy,
+    updateUrls = emptyList(),
+    pipelines = pipelines.map { row ->
+        CatalogPipeline(
+            id = row.id,
+            sourceId = row.sourceId ?: row.id.substringBefore('/'),
+            sourceName = row.sourceId ?: row.id.substringBefore('/'),
+            homepage = null,
+            language = row.language ?: row.id.substringAfter('/'),
+            status = CatalogStatus.NEEDS_UPDATE,
+            revision = null,
+            supplyVersion = null,
+            goodVersion = null,
+            detail = "no bundle is available"
+        )
+    }
+)
+
 /** One pipeline as it should look after the bundle is activated. */
 internal data class PlannedPipeline(
     val id: String,
@@ -163,17 +194,18 @@ internal fun planCatalog(input: CatalogPlanInput): CatalogPlan {
             is LoadedPipeline.Unsupported -> entry.language
         }
         val goodRevision = state?.goodBundle?.let { input.revision(it, stateId) }
-        val previousRevision = state?.activeBundle?.let { input.revision(it, stateId) }
+        val previousHashes = row?.hashes()
         val undone = state?.undoneIn?.let { it >= base.version } == true
         val choice = choose(entry, goodRevision, undone, state, input, id)
         val revision = choice.revision
         val previousBundle = state?.activeBundle ?: base.version
-        val changed = revision != null && previousRevision != null &&
-            previousRevision.hashes != revision.hashes
-        if (changed && choice.status == CatalogStatus.ACTIVE) {
+        val changed = revision != null && previousHashes != null &&
+            choice.status == CatalogStatus.ACTIVE &&
+            previousHashes.differsFrom(revision.hashes)
+        if (changed) {
             changes += RecipeChange(
                 pipelineId = id,
-                previous = previousRevision,
+                previous = previousHashes,
                 current = revision,
                 previousBundle = previousBundle,
                 bundleVersion = choice.supplyVersion ?: base.version
@@ -234,12 +266,7 @@ private fun choose(
         goodRevision != null ->
             PipelineChoice(CatalogStatus.ACTIVE, goodRevision, state?.goodBundle, null)
 
-        else -> PipelineChoice(
-            CatalogStatus.NEEDS_UPDATE,
-            null,
-            null,
-            "the last working bundle for this pipeline is missing"
-        )
+        else -> PipelineChoice(CatalogStatus.ACTIVE, entry.revision, input.base.version, null)
     }
 
     is LoadedPipeline.Paused -> PipelineChoice(
@@ -284,6 +311,14 @@ private fun renameTarget(id: String, replacements: Map<String, String>): String?
         current = next
     }
     return null
+}
+
+/** The hashes stored for a pipeline, or null when no recipe was ever applied here. */
+private fun PipelineEntity.hashes(): AppliedHashes? {
+    if (cardHash == null && latestHash == null && historyHash == null && articleHash == null) {
+        return null
+    }
+    return AppliedHashes(cardHash, latestHash, historyHash, articleHash)
 }
 
 private const val MAX_RENAME_STEPS = 16

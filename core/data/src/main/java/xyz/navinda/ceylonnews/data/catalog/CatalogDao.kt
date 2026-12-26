@@ -42,6 +42,9 @@ interface CatalogDao {
     @Query("UPDATE saved_articles SET article_id = :to WHERE article_id = :from")
     suspend fun moveSavedArticle(from: String, to: String): Int
 
+    @Query("UPDATE article_keys SET article_row = :to WHERE article_row = :from")
+    suspend fun moveKeys(from: Long, to: Long): Int
+
     @Query(
         """
         INSERT OR REPLACE INTO read_history(article_row, first_read_at, read_at, scroll)

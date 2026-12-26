@@ -27,16 +27,23 @@ class StoryMerger(private val database: NewsDatabase) {
         return database.withWriteTransaction {
             val keep = articles.byRowId(keepRowId) ?: return@withWriteTransaction false
             val drop = articles.byRowId(dropRowId) ?: return@withWriteTransaction false
-            moveLongerText(keepRowId, dropRowId)
+            val longer = moveLongerText(keepRowId, dropRowId)
+            val dropText = if (longer) search.searchTextFor(dropRowId) else null
+            catalog.moveKeys(dropRowId, keepRowId)
             moveSaved(keep.articleId, drop.articleId)
             moveReadState(keepRowId, dropRowId)
             search.deleteRow(dropRowId)
+            if (dropText != null) {
+                search.deleteRow(keepRowId)
+                search.insertRow(keepRowId, keep.title, keep.excerpt.orEmpty(), dropText)
+            }
             articles.deleteRow(dropRowId)
             true
         }
     }
 
-    private suspend fun moveLongerText(keepRowId: Long, dropRowId: Long) {
+    /** Moves the dropped row's longer text and raw copy over; returns whether it was longer. */
+    private suspend fun moveLongerText(keepRowId: Long, dropRowId: Long): Boolean {
         val keepBody = content.bodyFor(keepRowId)
         val dropBody = content.bodyFor(dropRowId)
         val keepLength = keepBody?.text.orEmpty().length
@@ -50,6 +57,7 @@ class StoryMerger(private val database: NewsDatabase) {
         if (dropRaw != null && (keepRaw == null || longer)) {
             content.saveRaw(dropRaw.copy(articleRow = keepRowId))
         }
+        return longer
     }
 
     private suspend fun moveSaved(keepArticleId: String, dropArticleId: String) {
