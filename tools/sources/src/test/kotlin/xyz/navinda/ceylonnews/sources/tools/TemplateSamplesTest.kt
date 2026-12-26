@@ -91,14 +91,18 @@ class TemplateSamplesTest {
     }
 
     @Test
-    fun `hiru sample lists stories from the json array`() = runBlocking {
+    fun `hiru sample lists stories from the json array and reads one article`() = runBlocking {
         val (pipeline, engine) = sampleEngine(
             "hiru-news",
             Samples { path ->
-                if (path.endsWith("/api/fetch_en_news.php")) {
-                    Answer(sample("hiru-page.json"), JSON)
-                } else {
-                    null
+                when {
+                    path.endsWith("/api/fetch_en_news.php") ->
+                        Answer(sample("hiru-page.json"), JSON)
+
+                    path == "/en/601/harbour-report" ->
+                        Answer(sample("hiru-article.html"), HTML)
+
+                    else -> null
                 }
             }
         )
@@ -107,7 +111,7 @@ class TemplateSamplesTest {
         assertEquals(2, page.items.size)
         assertEquals("Harbour report", page.items[0].title)
         assertEquals(
-            "https://www.hirunews.lk/en/english/601/harbour-report",
+            "https://www.hirunews.lk/en/601/harbour-report",
             page.items[0].url
         )
         assertEquals(
@@ -115,6 +119,28 @@ class TemplateSamplesTest {
             page.items[0].image?.url
         )
         assertTrue(page.items[0].inlineBody.orEmpty().contains("First paragraph"))
+
+        val article = engine.article.fetch(
+            pipeline.recipe,
+            "hiru-news",
+            ArticleRef(
+                url = "https://www.hirunews.lk/en/601/harbour-report",
+                ref = "601"
+            ),
+            Lane.BACKGROUND
+        )
+        val result = engine.article.process(pipeline.recipe, article)
+        assertTrue(result is ArticleResult.Success)
+        result as ArticleResult.Success
+        assertEquals(3, result.blocks.size)
+        assertTrue(result.text.contains("First paragraph of the invented harbour report."))
+        assertTrue(result.text.contains("Third paragraph of the invented harbour report."))
+        assertTrue(!result.text.contains("Share Post"))
+        assertTrue(!result.text.contains("Trending elsewhere"))
+        assertEquals(
+            "https://cdn.hirunews.lk/Data/News_Images/202612/harbour.jpg",
+            result.image?.url
+        )
     }
 
     @Test

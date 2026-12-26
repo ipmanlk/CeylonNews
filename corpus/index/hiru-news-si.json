@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "hiru-news/si",
-    "captured_at": "2026-12-26T03:47:40.514403981Z",
-    "clock": "2026-12-26T03:47:40.514403981Z",
+    "captured_at": "2026-12-26T05:04:36.077690528Z",
+    "clock": "2026-12-26T05:04:36.077690528Z",
     "pages": [
         {
             "phase": "latest:general",
@@ -15,7 +15,7 @@
             "bytes": 223,
             "headers": {
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:42 GMT",
+                "date": "Sat, 26 Dec 2026 05:04:37 GMT",
                 "etag": "",
                 "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
             }
@@ -25,13 +25,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_news.php?page=1&category=General",
             "file": "hiru-news-si/0002.json",
-            "sha256": "aec064854c6be5e5f2f395293580cde67534276444631a82ab97b31caa457bde",
+            "sha256": "4c1b9eeee2418fb7db752f34026266fb4ef0c3292ecaa8bc59563e63066f2ca6",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 65473,
+            "bytes": 65247,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:42 GMT"
+                "date": "Sat, 26 Dec 2026 05:04:38 GMT"
             }
         },
         {
@@ -39,13 +39,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_news.php?page=2&category=General",
             "file": "hiru-news-si/0003.json",
-            "sha256": "531fb9343be6f1ae0adae4c0558b94b07322c51b78d55ab8c61ac7c07da34810",
+            "sha256": "6243edcf6edeace9c3e0005f919d8be54573cf52921a0a8cc6633938cd1dc50e",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 57909,
+            "bytes": 58817,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:44 GMT"
+                "date": "Sat, 26 Dec 2026 05:04:40 GMT"
             }
         },
         {
@@ -53,13 +53,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_news.php?page=3&category=General",
             "file": "hiru-news-si/0004.json",
-            "sha256": "1a14a3ebb9ca313d11bbb199f9b70bc363691f6226979b2a56b164e3cd680fff",
+            "sha256": "72846666cb87a23676aa88fc14adfb42eaba13c6bb4113a0cc585ab8940ea180",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 50014,
+            "bytes": 54484,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:45 GMT"
+                "date": "Sat, 26 Dec 2026 05:04:41 GMT"
             }
         },
         {
@@ -67,13 +67,83 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_news.php?page=4&category=General",
             "file": "hiru-news-si/0005.json",
-            "sha256": "e0b26402a6eb83dce1c9c81cbe32a9e9d9facd3aa362c447de0f444c576e72c0",
+            "sha256": "c38b03b8d93ab73c440db3766ffcb80647cb785f866725de6ef584b4042b3d80",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 64587,
+            "bytes": 59115,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:46 GMT"
+                "date": "Sat, 26 Dec 2026 05:04:42 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/509578/a-popular-social-media-star-in-south-africa-is-murdered-on-christmas-eve",
+            "file": "hiru-news-si/0006.html",
+            "sha256": "5c29489615828907038847d4818460e76e8f0d6af174a1cc11542294b57dd48d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 92149,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:04:43 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/509576/two-suspects-arrested-with-8-illegally-imported-and-assembled-motorcycles",
+            "file": "hiru-news-si/0007.html",
+            "sha256": "67fc8114e00331b384be34173a6c3810bf26292040b40b883f771f01e918daef",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 87785,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:04:43 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/509551/highway-revenue-approaches-60-million-on-the-day-before-christmas",
+            "file": "hiru-news-si/0008.html",
+            "sha256": "11abf8ce0898eebf21247810be23a0dfc9626d8db476e3469ec7bf7e3695e0c1",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 85918,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:04:44 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/509569/two-minutes-of-silence-to-be-observed-from-9-25-to-9-27-am-today-in-memory-of-the-lives-lost-in-the-tsunami",
+            "file": "hiru-news-si/0009.html",
+            "sha256": "d73a2452092bad38bcf8f64d664cd4cd1993bddac9becc34737700a6d36cd6ec",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 91278,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:04:45 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/509567/5-5-magnitude-earthquake-hits-indonesia",
+            "file": "hiru-news-si/0010.html",
+            "sha256": "2c26de72f9ecf2bb594826447fa667920b692e14464153b6f7cc828e1703d2de",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 85422,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:04:45 GMT"
             }
         }
     ],
@@ -84,67 +154,67 @@
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "adb09ac6256757a095c4061f5b72e672e49b201d20cf29253804c0e9c6759172"
+                "sha256": "6dbaa069bb4f34c9725c6e63a7b4a3d847b3f1881c3a49351542ae3d34768cfe"
             },
             {
                 "section": "history:general:1",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "ef3cee5c1be40a4ba856dfec9371dc541e85a7d98cd487f0eaf6355c20cc7dfc"
+                "sha256": "c9d5658c3a2ea7734cdfcf0f134921bd64124e8fd2535fde08bb4ce2ba50231e"
             },
             {
                 "section": "history:general:2",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "3664e29360f705d50078b2c01cefe59e6b3b43df26020a2c73d11a274aeaee5d"
+                "sha256": "8ce0e242537e4c38b87eb9accf674714e62468f4d6e4c373a5b288099119a85f"
             },
             {
                 "section": "history:general:3",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "d78f5a68ce36d346412d435caf6c77592b0bcf06b5ab5dba0906f29b916ed39b"
+                "sha256": "371b3c07b67801b7eafe63be16de109719379644cab042ce3cb21b8dae0b074c"
             },
             {
                 "section": "history:general:4",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "260667bff4a191a22338330bd03c054a4d90d1be4113f9cae39c1d4e1cdc5df2"
+                "sha256": "a307c27a1089075ef73d0b57409db4fb0d0ad3623d6c87f6064eee2d633e5c68"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.hirunews.lk/509567/5-5-magnitude-earthquake-hits-indonesia",
-                "text_length": 385,
-                "sha256": "2be874184a2ecc34aa53b5d3cc7b7c65780345b9fac52608cb10b897783f88a1"
+                "url": "https://www.hirunews.lk/509578/a-popular-social-media-star-in-south-africa-is-murdered-on-christmas-eve",
+                "text_length": 1179,
+                "sha256": "c6eadf8c6d177a58c221c29a3a43cab53861518f3ff81289cee9aaea993689f7"
             },
             {
                 "section": "article:2",
-                "url": "https://www.hirunews.lk/509562/rare-white-whale-spotted-off-hawaii-on-christmas-eve",
-                "text_length": 1134,
-                "sha256": "985f021227a49b90a47bf51c8af526bafbe3b451ca1353594b2c50c38fe21460"
+                "url": "https://www.hirunews.lk/509576/two-suspects-arrested-with-8-illegally-imported-and-assembled-motorcycles",
+                "text_length": 573,
+                "sha256": "01e22e8c96e2c7c44c84860c88670a53dffd0a19507a292749bbcee7e548f7ca"
             },
             {
                 "section": "article:3",
                 "url": "https://www.hirunews.lk/509551/highway-revenue-approaches-60-million-on-the-day-before-christmas",
-                "text_length": 465,
-                "sha256": "5de791ad95b462ec307388703c286a8d5ac8bff3c02b52a7aaf826b7fb5ef53d"
+                "text_length": 467,
+                "sha256": "38b111b3fcda8e21c0640b67e05ab086202a792261c690a4214fe110b14a4cda"
             },
             {
                 "section": "article:4",
-                "url": "https://www.hirunews.lk/entertainment/509560/health-experts-reveal-14-habits-to-give-up-after-the-age-of-55",
-                "text_length": 3680,
-                "sha256": "988cbe5d379fa6f68820988f47f46c84bcb9f75a7b0d7b8566351430ab9981ee"
+                "url": "https://www.hirunews.lk/509569/two-minutes-of-silence-to-be-observed-from-9-25-to-9-27-am-today-in-memory-of-the-lives-lost-in-the-tsunami",
+                "text_length": 1001,
+                "sha256": "7882c9b840bcf358e3f6d0ccb088c74ecb4b6c5885d18e8934451f3f9cd8e258"
             },
             {
                 "section": "article:5",
-                "url": "https://www.hirunews.lk/509559/several-countries-including-the-european-union-oppose-the-decision-to-reintroduce-the-death-penalty-in-the-maldives",
-                "text_length": 552,
-                "sha256": "192e59a44ec5d4e2f825ae551de91e3c6c5c3edbb3e73e3c2cfb6607cc9a4160"
+                "url": "https://www.hirunews.lk/509567/5-5-magnitude-earthquake-hits-indonesia",
+                "text_length": 389,
+                "sha256": "6c76d4fa710e230ffd24cfce51de56076a4d5fe0d553e95baf81dcb05779f40b"
             }
         ]
     }

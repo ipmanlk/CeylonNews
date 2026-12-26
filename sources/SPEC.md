@@ -907,7 +907,9 @@ are asked for.
 }
 ```
 
-**Its own JSON, full text in the list, three languages.** The template, then the publisher.
+**Its own JSON with text in the list and paragraphs on the page, three languages.** The list repeats
+the language segment (`english/` or `tamil/`) that the page base already carries, so `replace` drops
+it. The template, then the publisher.
 
 ```json
 {
@@ -918,7 +920,7 @@ are asked for.
       "as": "json",
       "items": "[*]",
       "ref": { "json": "{{f}}_art_id" },
-      "url": { "json": "seourltitle" },
+      "url": { "json": "seourltitle", "replace": [["^(english|tamil)/", ""]] },
       "base": "{{home}}/",
       "title": { "json": "{{f}}_title" },
       "time": { "json": "{{f}}_added_date" },
@@ -939,11 +941,11 @@ are asked for.
   },
   "article": {
     "from": [
-      { "as": "inline" },
       { "as": "page", "fetch": { "url": "{url}" } },
+      { "as": "inline" },
       { "as": "excerpt" }
     ],
-    "body": { "$first": [{"css": "div.article-content.col-lg-8", "text": "html"}] }
+    "body": { "$first": [{"css": "div#this-article", "text": "html"}] }
   }
 }
 ```

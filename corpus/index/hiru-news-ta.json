@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "hiru-news/ta",
-    "captured_at": "2026-12-26T03:47:47.596341411Z",
-    "clock": "2026-12-26T03:47:47.596341411Z",
+    "captured_at": "2026-12-26T05:06:27.004222061Z",
+    "clock": "2026-12-26T05:06:27.004222061Z",
     "pages": [
         {
             "phase": "latest:general",
@@ -14,8 +14,9 @@
             "content_type": "text/plain; charset=utf-8",
             "bytes": 223,
             "headers": {
+                "age": "4",
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:48 GMT",
+                "date": "Sat, 26 Dec 2026 05:06:27 GMT",
                 "etag": "",
                 "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
             }
@@ -25,13 +26,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=1&category=General",
             "file": "hiru-news-ta/0002.json",
-            "sha256": "a1a692267fe039bce9bfd87b94cab472a17a8dfc3c86dd68c97cf411ee3f51df",
+            "sha256": "599c700d34dab4f6461bba28f7ec550a13c0f8f121831f577be47f0a3a07a9dc",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 77656,
+            "bytes": 102942,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:49 GMT"
+                "date": "Sat, 26 Dec 2026 05:06:28 GMT"
             }
         },
         {
@@ -39,13 +40,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=2&category=General",
             "file": "hiru-news-ta/0003.json",
-            "sha256": "8e1f05f75aa08f76ebc02d23a394d5d4040697b12c34ecf32db92ab7b9eed946",
+            "sha256": "2a14d52a1f807f2fd23b0559e00dc06a757178c59bbd9365ba81e221a28c93f3",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 88316,
+            "bytes": 89142,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:51 GMT"
+                "date": "Sat, 26 Dec 2026 05:06:30 GMT"
             }
         },
         {
@@ -53,13 +54,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=3&category=General",
             "file": "hiru-news-ta/0004.json",
-            "sha256": "518b3ed3e0e2192f575109a990b0b62811e79c8ac46395b54d48eb4ef40b0b1c",
+            "sha256": "48c82b3adf9c2126a47e47037436ca0a789984b52718fada38651723a5a6b481",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 84457,
+            "bytes": 79440,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:52 GMT"
+                "date": "Sat, 26 Dec 2026 05:06:31 GMT"
             }
         },
         {
@@ -67,13 +68,83 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=4&category=General",
             "file": "hiru-news-ta/0005.json",
-            "sha256": "d38395a42fff6b1facc0190de9926754a405132cd8c4614eb8ff7f7c02e70237",
+            "sha256": "3ec0916164e22529dba40450904acc00b14e68f23bdb49bc8dced0d960cbecb4",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 107511,
+            "bytes": 99886,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:53 GMT"
+                "date": "Sat, 26 Dec 2026 05:06:32 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/509587/22nd-anniversary-of-the-tsunami-the-tsunami-train-travels-again-after-a-year",
+            "file": "hiru-news-ta/0006.html",
+            "sha256": "5b018dea3c4a473cb7164aa3a4d296239160d228eebca5ff7dda7c25870099b9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 94814,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:33 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/509575/china-manufactures-christmas-decorations-a-trade-that-goes-beyond-religious-beliefs",
+            "file": "hiru-news-ta/0007.html",
+            "sha256": "7b4bed451e755124097982006dc7bd5b72b88c12c5fc79a8da48b3987f216ef5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 120205,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:33 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/509548/tsunami-water-preserved-for-22-years",
+            "file": "hiru-news-ta/0008.html",
+            "sha256": "ff3f6d1775c120d1bf3cf08b9416dd8cf99b83ee8ed63decb0723c8a6cc69b0e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 93688,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:34 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/509552/today-marks-the-22nd-anniversary-of-the-2004-tsunami-disaster",
+            "file": "hiru-news-ta/0009.html",
+            "sha256": "dca981de8584adaf16df9ec4061deab06eb8612026f44bfd5893f71b39858f5b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 96837,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:34 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/509546/more-than-50-mm-of-rain-expected-in-many-parts-of-sri-lanka-today",
+            "file": "hiru-news-ta/0010.html",
+            "sha256": "26ede8cc9310804c824fbc0a9c2ae67a9f46911e2c918e2a4404a5dcaed3eaed",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 92270,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:35 GMT"
             }
         }
     ],
@@ -84,67 +155,67 @@
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "9bacc260ce995166ebd1fc36327e06b854ff5590fc82b8a001416a5fd5f07afe"
+                "sha256": "c5e2cd352203eda1cdbe47863188545919a6b9c129cf70d97b1b4e5439ce2203"
             },
             {
                 "section": "history:general:1",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "0b5ff5163f5fd05362e514825e23b3f69a3ebacf574e4da6bc8cc0c0dfa4841d"
+                "sha256": "060d6fd864584d2ccb5e9c3860126ac56e38e4841ff154c536faccdaf267adfc"
             },
             {
                 "section": "history:general:2",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "ee64d82451954cfb319ed9fecf5426fec362311123c93043e83d15509e9d82ab"
+                "sha256": "fc75370cad7fc51e3cdc6986795aa3a853f5a7da993358e2071173634506a0ce"
             },
             {
                 "section": "history:general:3",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "915736533eb74e04521ee8c91f8dc39ef20b84117492a3c5157053affcd18ab7"
+                "sha256": "f9d9031b23fddfe400a11d0177a66340a4f73a2c66f36836a4af47dc6aa6b35b"
             },
             {
                 "section": "history:general:4",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "1079c286547296387294baff08b1672c8e0277cc861b87e78aba02cf2cdf529b"
+                "sha256": "c5adca04ee8f4c61b89fc892d6c6a3ed4324702a6f0735ea40aa659ddce3bc6d"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.hirunews.lk/tm/tamil/509552/today-marks-the-22nd-anniversary-of-the-2004-tsunami-disaster",
-                "text_length": 1697,
-                "sha256": "8a2fc33ee56473e74fc2db6799c90e8a7a420c4596613bd43aa6fc1d9708126f"
+                "url": "https://www.hirunews.lk/tm/509587/22nd-anniversary-of-the-tsunami-the-tsunami-train-travels-again-after-a-year",
+                "text_length": 1258,
+                "sha256": "25774f93f565a3dea22c623cb43bfde81e070de852cfdb29729d30bd0d3b9ca7"
             },
             {
                 "section": "article:2",
-                "url": "https://www.hirunews.lk/tm/tamil/509548/tsunami-water-preserved-for-22-years",
-                "text_length": 1322,
-                "sha256": "7642e453c02aa669bebf13e0ce6aee9c70d491ac5a39d67cc8958cfffc4cad14"
+                "url": "https://www.hirunews.lk/tm/509575/china-manufactures-christmas-decorations-a-trade-that-goes-beyond-religious-beliefs",
+                "text_length": 4340,
+                "sha256": "62ca894d83e07518e8552d05e9e79c8db95d00a9cb663fa9dd4cbefb32464584"
             },
             {
                 "section": "article:3",
-                "url": "https://www.hirunews.lk/tm/tamil/509546/more-than-50-mm-of-rain-expected-in-many-parts-of-sri-lanka-today",
-                "text_length": 1028,
-                "sha256": "7957248903d38e0c4eed16ec7308c8a567b7b3cb9f8a2c7e4cdcce0c06a3cb2a"
+                "url": "https://www.hirunews.lk/tm/509548/tsunami-water-preserved-for-22-years",
+                "text_length": 1330,
+                "sha256": "8832271b87e5975d4a15d3310834435726a32c3b09fc164251530b2811a4f72e"
             },
             {
                 "section": "article:4",
-                "url": "https://www.hirunews.lk/tm/tamil/509540/ministry-of-commerce-instructs-importers-to-alleviate-chilli-shortage",
-                "text_length": 1617,
-                "sha256": "6db01c77d593ff05659d674e2d1280cad213af530fac638f142da451a1dbbdf4"
+                "url": "https://www.hirunews.lk/tm/509552/today-marks-the-22nd-anniversary-of-the-2004-tsunami-disaster",
+                "text_length": 1708,
+                "sha256": "5d340fd3320788e1cfc3ba60ef9377ccdee3f74fd9e27b7774dd7502aa9d8f82"
             },
             {
                 "section": "article:5",
-                "url": "https://www.hirunews.lk/tm/tamil/509533/flood-warning-issued-for-low-lying-areas-near-the-mahaweli-river",
-                "text_length": 1403,
-                "sha256": "39b5cb1b3a7a8b703d2d100791815a8de41fa9b177d4718751ea2d6a2279370a"
+                "url": "https://www.hirunews.lk/tm/509546/more-than-50-mm-of-rain-expected-in-many-parts-of-sri-lanka-today",
+                "text_length": 1028,
+                "sha256": "d538e8b59e4819d44264e1ce65cc15d2e1a5584fefc910a40178fa4a230f29c7"
             }
         ]
     }

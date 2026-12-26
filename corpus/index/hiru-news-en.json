@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "hiru-news/en",
-    "captured_at": "2026-12-26T03:47:33.468931968Z",
-    "clock": "2026-12-26T03:47:33.468931968Z",
+    "captured_at": "2026-12-26T05:05:11.292810056Z",
+    "clock": "2026-12-26T05:05:11.292810056Z",
     "pages": [
         {
             "phase": "latest:general",
@@ -15,7 +15,8 @@
             "bytes": 223,
             "headers": {
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:35 GMT",
+                "date": "Sat, 26 Dec 2026 05:05:12 GMT",
+                "etag": "",
                 "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
             }
         },
@@ -24,13 +25,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=1&category=General",
             "file": "hiru-news-en/0002.json",
-            "sha256": "bbe64bd57c4236aa22b9c9ed01e73c7d60df14333df483347345b62b647013a0",
+            "sha256": "d16f09a9d513874868d1d25ab8c2842de017c6ea81325cf2d0821d2cfdff9158",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 13420,
+            "bytes": 16461,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:35 GMT"
+                "date": "Sat, 26 Dec 2026 05:05:13 GMT"
             }
         },
         {
@@ -38,13 +39,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=2&category=General",
             "file": "hiru-news-en/0003.json",
-            "sha256": "b283e2d5d913a5f1e9496ad5fa90b937931970fc9f519485536cf9764365d1e2",
+            "sha256": "f72f6cc3b0e55509dcf8b5660631d93641f2606a440a292c09586052cc02b247",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 19334,
+            "bytes": 15564,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:37 GMT"
+                "date": "Sat, 26 Dec 2026 05:05:15 GMT"
             }
         },
         {
@@ -52,13 +53,13 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=3&category=General",
             "file": "hiru-news-en/0004.json",
-            "sha256": "014db4beda660db30e006a040ea88bcf92e334a35f444005c3cbc996ec06949b",
+            "sha256": "010704f6c9c77a574707d55b7709469503bc4c4b31d998127994ae367981db79",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 16721,
+            "bytes": 18012,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:38 GMT"
+                "date": "Sat, 26 Dec 2026 05:05:16 GMT"
             }
         },
         {
@@ -66,13 +67,83 @@
             "method": "GET",
             "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=4&category=General",
             "file": "hiru-news-en/0005.json",
-            "sha256": "0210d9aaf4864b368124cbb9aec5303a39dc6752c5d95c41d5ced4dc3ff66428",
+            "sha256": "eed5a22c5651253137a7da41fa66988b281793fa2934a6dd583ae76fc5c615c0",
             "status": 200,
             "content_type": "application/json; charset=utf-8",
-            "bytes": 13444,
+            "bytes": 14841,
             "headers": {
                 "content-type": "application/json; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:47:39 GMT"
+                "date": "Sat, 26 Dec 2026 05:05:17 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/509586/strong-winds-and-rough-seas-expected-around-sri-lanka-met-department-warns",
+            "file": "hiru-news-en/0006.html",
+            "sha256": "44fb8a0fc0bec0f705ea4443fdedbfb7a13e767189add74f10cfa22ec7752d11",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 79300,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:05:17 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/509577/sri-lankan-tamil-refugees-in-india-have-no-current-provision-for-indian-citizenship-says-foreign-secretary",
+            "file": "hiru-news-en/0007.html",
+            "sha256": "c395abd0bdae91ba7cd40eaebf0e46af2fd961f0ba15a7fa4c785a6482eddb5f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 85061,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:05:18 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/509514/kurinchathivu-saltern-restoration-begins-tomorrow",
+            "file": "hiru-news-en/0008.html",
+            "sha256": "c4b85210d1f3b45ff9561c076ff2167d49fe2d17f43d0bf649dcfff65013b5f8",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 78159,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:05:19 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/509576/police-arrest-two-in-ja-ela-with-eight-high-capacity-motorcycles",
+            "file": "hiru-news-en/0009.html",
+            "sha256": "b3a921afac457753d61b067b183cfd9a4feb339d98e22ce17afad73ebece78df",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 78211,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:05:19 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/509572/three-and-a-half-year-old-girl-killed-in-christmas-day-collision-in-thalathuoya",
+            "file": "hiru-news-en/0010.html",
+            "sha256": "29787435a6bb8d29813471046729106b7303cd925f100f44109d70ac3bc1e0b3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 78542,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:05:20 GMT"
             }
         }
     ],
@@ -83,67 +154,67 @@
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "7b8ac517840041fbbee9e16be9d47be0ed9b613cca0b8e5c380a5802821439f2"
+                "sha256": "e72b3a18f9b4ad1a8b5b03a8477f8ada36771adf18c68baec6fe8fe2e4512bf8"
             },
             {
                 "section": "history:general:1",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "b5549a35bb5d4cebccdbbb487ef3fcf876770d80bc40a8f74b5a4be4f37f161d"
+                "sha256": "3b769b5acca1971d00db918f6e4ae5cfdc425c49bcb1e39dbf82ea1b1ccba688"
             },
             {
                 "section": "history:general:2",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "c273d2b7b75f2171cc931c0ccdfaa50841130b5ab920312a15f28ceb1dacf9f0"
+                "sha256": "2b7c4d07b4719fd279f2b2b7f33d5a94995da8efbc5d4f700a8aead8ad7bd4df"
             },
             {
                 "section": "history:general:3",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "be49713f4f75a217ae83371fe557f8560e9a8755c484b7303a9fbff66c0b1c8b"
+                "sha256": "4fa2ab99c294f18f8105bc8cbc23c8924ea9341612c973953b95237c46d40813"
             },
             {
                 "section": "history:general:4",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "f1abb0dec84bd1c106ede084a3d5131f1cca04efdd251fa521aec20d68fb4ebc"
+                "sha256": "8364424f16ee8761233349127cf56b7bc21a865fe1c512ee281a79a887edec04"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.hirunews.lk/en/english/509558/special-bus-services-deployed-from-today-to-bring-holidaymakers-back-to-colombo",
-                "text_length": 428,
-                "sha256": "915232f5b429efc400097ea52447f22abea6017029c80d17e2468649d8c574cc"
+                "url": "https://www.hirunews.lk/en/509586/strong-winds-and-rough-seas-expected-around-sri-lanka-met-department-warns",
+                "text_length": 918,
+                "sha256": "bbd30e51629c1ad20b25806d5d5a3ce68d062be8cd7a82c16b544a9c5f1ad40f"
             },
             {
                 "section": "article:2",
-                "url": "https://www.hirunews.lk/en/english/509554/special-train-marks-peraliya-tsunami-disaster-anniversary",
-                "text_length": 645,
-                "sha256": "21e7654f8703bbc8a521063b3ccbdeddb9711cfa9ed672e98e5d0c5f0de0774f"
+                "url": "https://www.hirunews.lk/en/509577/sri-lankan-tamil-refugees-in-india-have-no-current-provision-for-indian-citizenship-says-foreign-secretary",
+                "text_length": 3020,
+                "sha256": "e01798965cfb8b0bdcfc96bdff12a89e27a8c2d9be77b6217ee16e7709ecaa79"
             },
             {
                 "section": "article:3",
-                "url": "https://www.hirunews.lk/en/english/509502/peace-march-reaches-arisimale-monastery",
-                "text_length": 455,
-                "sha256": "bda468034cd9053f3933c1f744fc6ae6eafdf39d1bd9b8cbac626e383da9380c"
+                "url": "https://www.hirunews.lk/en/509514/kurinchathivu-saltern-restoration-begins-tomorrow",
+                "text_length": 560,
+                "sha256": "641627d8b9fb19847ad1de2a74195e71930c7d1bd6bd0af05edb575e5d1ca83e"
             },
             {
                 "section": "article:4",
-                "url": "https://www.hirunews.lk/en/english/509551/more-than-156000-vehicles-use-expressways-in-a-single-day",
-                "text_length": 451,
-                "sha256": "e602d6ab5432867a47ed932d55bb5a6c85968eee2aaf2f2d269fa93d428abb65"
+                "url": "https://www.hirunews.lk/en/509576/police-arrest-two-in-ja-ela-with-eight-high-capacity-motorcycles",
+                "text_length": 467,
+                "sha256": "f60862b7760fd7f05a09cecb33f7b8d59cec32e8d116aecb1f48788b15852ccb"
             },
             {
                 "section": "article:5",
-                "url": "https://www.hirunews.lk/en/english/509523/minister-sunil-senevi-visits-sri-lanka-japan-joint-art-exhibition",
-                "text_length": 979,
-                "sha256": "7f704b962ea33f199c81c16fa2a03fbb95f659f0f7efbb85676eb5e163610d0a"
+                "url": "https://www.hirunews.lk/en/509572/three-and-a-half-year-old-girl-killed-in-christmas-day-collision-in-thalathuoya",
+                "text_length": 605,
+                "sha256": "5a17057cd889146b5408192951ff0b6d86d8d6c304684cac151789633cd03cfc"
             }
         ]
     }
