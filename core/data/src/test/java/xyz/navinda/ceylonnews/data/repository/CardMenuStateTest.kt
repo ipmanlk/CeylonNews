@@ -44,7 +44,7 @@ class CardMenuStateTest {
 
     @Test
     fun `opening remembers the article and starts unsaved`() = runTest {
-        val menu = CardMenuState(library, backgroundScope)
+        val menu: CardMenuController = CardMenuState(library, backgroundScope)
 
         menu.open(item("1", read = false))
 

@@ -7,7 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.repository.CardMenuController
 import xyz.navinda.ceylonnews.data.repository.MenuArticle
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
@@ -21,6 +23,29 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
  * Sharing hides itself when the article has no link, and the save and read
  * rows name the state they leave behind.
  */
+@Composable
+fun CardMenu(
+    menu: CardMenuController,
+    onDismiss: () -> Unit,
+    onToggleSave: () -> Unit,
+    onShare: (() -> Unit)?,
+    onToggleRead: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val article = menu.article.collectAsStateWithLifecycle().value ?: return
+    val saved = menu.saved.collectAsStateWithLifecycle().value
+    CardMenu(
+        article = article,
+        saved = saved,
+        onDismiss = onDismiss,
+        onToggleSave = onToggleSave,
+        onShare = onShare,
+        onToggleRead = onToggleRead,
+        modifier = modifier
+    )
+}
+
+/** The long-press menu drawn from explicit article and saved state. */
 @Composable
 fun CardMenu(
     article: MenuArticle,

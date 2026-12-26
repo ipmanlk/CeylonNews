@@ -98,6 +98,9 @@ interface ReadHistoryDao {
     )
     fun observeScroll(articleId: String): Flow<Float?>
 
+    @Upsert
+    suspend fun restore(history: ReadHistoryEntity)
+
     @Query("DELETE FROM read_history WHERE article_row = :articleRow")
     suspend fun delete(articleRow: Long): Int
 
