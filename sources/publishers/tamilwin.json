@@ -19,7 +19,16 @@
         "parse": {
           "items": "div.article-item"
         },
-        "order_slack_minutes": 480
+        "order_slack_minutes": 568
+      },
+      "card": {
+        "title": {
+          "$add": [
+            {
+              "cut_end": "\\s*-\\s*தமிழ்வின்\\s*$"
+            }
+          ]
+        }
       },
       "article": {
         "body": {

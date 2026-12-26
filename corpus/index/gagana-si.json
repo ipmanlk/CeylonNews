@@ -1,0 +1,221 @@
+{
+    "version": 1,
+    "pipeline": "gagana/si",
+    "captured_at": "2026-12-26T07:10:24.746281451Z",
+    "clock": "2026-12-26T07:10:24.746281451Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://gagana.lk/robots.txt",
+            "file": "gagana-si/0001.txt",
+            "sha256": "a04d0b8f486f538e5757beccebb4e19d478bf536049bbec265421b1f18472a56",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 132,
+            "headers": {
+                "age": "29",
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:09:56 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=1",
+            "file": "gagana-si/0002.html",
+            "sha256": "83b168e28a98f6e72abdf6564f4d13cd653d59eef3e59f0d12ade98557e69ef5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 41543,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:26 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=2",
+            "file": "gagana-si/0003.html",
+            "sha256": "7c5c51b054a18e5ba8794a34bce7e275658de6efd6aae95610f466206e5cccc1",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 41396,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:28 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=3",
+            "file": "gagana-si/0004.html",
+            "sha256": "a2521db85786ae8be49c28413dedd119328df4bbde5c787144df6423a0925a76",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 42222,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:29 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=4",
+            "file": "gagana-si/0005.html",
+            "sha256": "4623ca8cb646fe6d03af5cf57282724c1bd5da19b2d1412eed7a8f89d115a9d1",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 41656,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:30 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://gagana.lk/article/navy-rescues-elephant-from-drowning-at-kirinda-1798268133",
+            "file": "gagana-si/0006.html",
+            "sha256": "af7a7c43db7aff8088f0b6121427d5b9c9c5b2d12953c33f12bde81cf271802c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 194396,
+            "headers": {
+                "age": "16",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:14 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://gagana.lk/article/heavy-rain-and-lightning-alert-for-today-1798266937",
+            "file": "gagana-si/0007.html",
+            "sha256": "50dbc7a7e6f306571a783eca06c7a6dcd8d1419dfc8ec71499078d3acb036af6",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 198449,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:31 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://gagana.lk/article/hatton-depot-earns-rs-38m-on-unduwap-poya-1798207021",
+            "file": "gagana-si/0008.html",
+            "sha256": "9a84f6daafccb0c8efe9289df2fdca8bd2cbcd3bee88bdf404c68a8efce03380",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 192278,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:32 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://gagana.lk/article/peraliya-holds-tsunami-remembrance-ceremony-1798264785",
+            "file": "gagana-si/0009.html",
+            "sha256": "7542451a1e854e5e71145838939d3d66c89387088f9d202049c058abd943eada",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 196876,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:33 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://gagana.lk/article/kurinchativu-salt-pan-revived-after-decades-1798265008",
+            "file": "gagana-si/0010.html",
+            "sha256": "08007ef62569c10aa87e3f3d263cf5adbb7a6be1daec7e30190eaea5098cb162",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 192510,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 07:10:34 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "8af2cb8e8f2e2a9056fb2883d7e6441e7c0af7f5eed93c41fdcc9ee3d7c9002d"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "8a7c06df30d807a043ddfcedd55e6718558dac8e4a5b2e5a292deac4079963f7"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "8b1a43ace290a119e147a1c76725fbd7d8073a98be3ec0b8e2c001613deb767f"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "4e92ee63fa06000078a11f2c3ba1e2ffb796da694337e91979fcc524d6da2a8a"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "4f3d85ce6d72ecc227459643654922b9f1577000bad83763fee9e8d2662d51af"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://gagana.lk/article/navy-rescues-elephant-from-drowning-at-kirinda-1798268133",
+                "text_length": 1118,
+                "sha256": "caefbe66abcf073464331f4804192c4e6929c443f03ec5a165f71c8e5004bc0c"
+            },
+            {
+                "section": "article:2",
+                "url": "https://gagana.lk/article/heavy-rain-and-lightning-alert-for-today-1798266937",
+                "text_length": 1745,
+                "sha256": "03f7716841cf99685c09a2b9769c747b6ecde08a29470c692096dd185e1332a0"
+            },
+            {
+                "section": "article:3",
+                "url": "https://gagana.lk/article/hatton-depot-earns-rs-38m-on-unduwap-poya-1798207021",
+                "text_length": 797,
+                "sha256": "90adf193478aa4cb74ba27bd3ce1fd13f2026abf9016d5fe11f9a724ef866f1b"
+            },
+            {
+                "section": "article:4",
+                "url": "https://gagana.lk/article/peraliya-holds-tsunami-remembrance-ceremony-1798264785",
+                "text_length": 940,
+                "sha256": "addd5c295457a1fcacfde54f9f51553126ed72afeee76b7a3b32e3fc1357edf9"
+            },
+            {
+                "section": "article:5",
+                "url": "https://gagana.lk/article/kurinchativu-salt-pan-revived-after-decades-1798265008",
+                "text_length": 526,
+                "sha256": "670f1f023d9b7d2d441ad14a100a568f5af0ea8034b4268d88644e4a75afe8a2"
+            }
+        ]
+    }
+}

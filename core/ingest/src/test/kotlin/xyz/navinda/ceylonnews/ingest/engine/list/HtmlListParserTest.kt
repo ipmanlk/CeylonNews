@@ -10,6 +10,7 @@ import xyz.navinda.ceylonnews.ingest.engine.TimeSource
 import xyz.navinda.ceylonnews.ingest.recipe.Extractor
 import xyz.navinda.ceylonnews.ingest.recipe.Parse
 import xyz.navinda.ceylonnews.ingest.recipe.ParseAs
+import xyz.navinda.ceylonnews.ingest.recipe.RecipePattern
 import xyz.navinda.ceylonnews.ingest.recipe.Value
 
 class HtmlListParserTest {
@@ -66,6 +67,24 @@ class HtmlListParserTest {
 
         assertEquals(listOf("/broken", "/kept"), items.map { it.url })
         assertEquals("Kept card", items[1].title)
+    }
+
+    @Test
+    fun `a time read from the story address sees the card's link`() {
+        val rules = Parse(
+            kind = ParseAs.HTML,
+            items = "div.story",
+            url = Value.One(Extractor(css = "h2 a", attr = "href")),
+            title = Value.One(Extractor(css = "h2")),
+            time = Value.One(Extractor(url = RecipePattern("-(\\d{10})$"), format = "epoch_s"))
+        )
+        val items = parse(ADDRESS_TIMES, rules).items
+
+        assertEquals(2, items.size)
+        assertNotNull(items[0].time)
+        assertEquals("2026-12-26T05:15:16Z", items[0].time?.at?.toString())
+        assertEquals(TimePrecision.EXACT, items[0].time?.precision)
+        assertEquals(TimeSource.LIST, items[0].time?.source)
     }
 
     @Test
@@ -135,6 +154,13 @@ class HtmlListParserTest {
         val FRAGMENT = """
             <article class="card"><a href="/a">A</a></article>
             <article class="card"><a href="/b">B</a></article>
+        """.trimIndent()
+
+        val ADDRESS_TIMES = """
+            <html><body>
+              <div class="story"><h2><a href="/article/one-1798262116">One</a></h2></div>
+              <div class="story"><h2><a href="/article/two-1798250869">Two</a></h2></div>
+            </body></html>
         """.trimIndent()
 
         val DAMAGED = """

@@ -15,8 +15,10 @@
       "history": {
         "fetch": {
           "url": "{{site}}/news/srilanka/feed?page={page}",
+          "note": "The feed answers 404 unless the request looks like the site's AJAX call.",
           "headers": {
-            "X-Requested-With": "XMLHttpRequest"
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "*/*"
           }
         },
         "parse": {

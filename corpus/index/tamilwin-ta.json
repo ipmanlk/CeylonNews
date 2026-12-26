@@ -1,0 +1,220 @@
+{
+    "version": 1,
+    "pipeline": "tamilwin/ta",
+    "captured_at": "2026-12-26T05:45:09.478468077Z",
+    "clock": "2026-12-26T05:45:09.478468077Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://tamilwin.com/robots.txt",
+            "file": "tamilwin-ta/0001.txt",
+            "sha256": "1cb61a6ea2f5c1760a91f2e8695770f5e76109dba8976f95d76341ebc4ab5e0a",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 138,
+            "headers": {
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:11 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://tamilwin.com/srilanka?page=1",
+            "file": "tamilwin-ta/0002.html",
+            "sha256": "6087554bccddb1b6cc5ce97ac1988b3b2a3bd6c0be82c858f87eadadc62eb337",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 313705,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:11 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://tamilwin.com/srilanka?page=2",
+            "file": "tamilwin-ta/0003.html",
+            "sha256": "738668bba63ea1def9d56a969e3dc56815ca682a2c0bf580e25439aa9a6641dc",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 287110,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:14 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://tamilwin.com/srilanka?page=3",
+            "file": "tamilwin-ta/0004.html",
+            "sha256": "25fa72abdbfd74b4a87f2e8424cd39df6d716093c627f3a6a7578cdc0cf34a43",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 286718,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:16 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://tamilwin.com/srilanka?page=4",
+            "file": "tamilwin-ta/0005.html",
+            "sha256": "81e8715f416e27ca35243116b1a10fc2885652a65dba06ff0fa32b6886761887",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 285775,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:18 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://tamilwin.com/article/earthquake-in-indonesia-no-risk-to-sri-lanka-1798262116",
+            "file": "tamilwin-ta/0006.html",
+            "sha256": "f6eb84e211c42780e3c2eec737f2b236b0a91f5fdd1859a07c0d58ad1d824a11",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 271522,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:18 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://tamilwin.com/article/india-sri-lanka-health-pact-threat-to-citizens-1798262168",
+            "file": "tamilwin-ta/0007.html",
+            "sha256": "f6b6f01ac19a09c617940aca75a94bfb751abb68aff151a10f0b6cb219e42d28",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 271546,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:20 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://tamilwin.com/article/horrific-accident-3-years-baby-death-1798250869",
+            "file": "tamilwin-ta/0008.html",
+            "sha256": "b251c5fe4592cef84f64b69b7551087136c29c7543e5eb637be95a2166173671",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 270494,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:21 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://tamilwin.com/article/anura-kumara-dissanayake-invited-to-pakistan-1798261463",
+            "file": "tamilwin-ta/0009.html",
+            "sha256": "b0ec87fb7c8694d5e40c9ac914c6bf7ed63ac351d0d164e1d2e5ad1d6a789c13",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 271669,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:45:22 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://tamilwin.com/article/five-senanayake-samudraya-spill-gates-open-today-1798254984",
+            "file": "tamilwin-ta/0010.html",
+            "sha256": "689fdf8074fcae2b42eb434d1f377c6764a224530109f2958b568866f28dead2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 272368,
+            "headers": {
+                "age": "24",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:44:58 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 34,
+                "items": 34,
+                "rejected": 0,
+                "sha256": "81d7739865b28a25b0ab7665f83f9a1f5ee7fe1e56eac7c7306d856b8c3c10ff"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 34,
+                "items": 34,
+                "rejected": 0,
+                "sha256": "def920b72490700945286ffe3fdaf9f03163300e204570d5a4a2d02184b0af5d"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "b682f441543aecca3f46a89c0cca95a31f2943763b1b6c443c8c7ebbc8ee57cd"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "9b0001b981351daf00ecaaf335048a10896f20ade91ff287486a15a19021c3fc"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "7733f387812a95390637ff99e138312f8be141dceccd33cbd8884db4a54dc851"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://tamilwin.com/article/earthquake-in-indonesia-no-risk-to-sri-lanka-1798262116",
+                "text_length": 781,
+                "sha256": "a23d51ef67e246b440e892ded50a914e07fa83e4604dea39518034f24a2226be"
+            },
+            {
+                "section": "article:2",
+                "url": "https://tamilwin.com/article/india-sri-lanka-health-pact-threat-to-citizens-1798262168",
+                "text_length": 1407,
+                "sha256": "718b10a7bdcb3bf1b40bc9bb8aa89afebad9a167068c8015970563bb06b1b4e0"
+            },
+            {
+                "section": "article:3",
+                "url": "https://tamilwin.com/article/horrific-accident-3-years-baby-death-1798250869",
+                "text_length": 736,
+                "sha256": "4d3362e6dd18b54fb4c67734d2e89ae5b052f5b823fa0b6067c9995cf6b9761f"
+            },
+            {
+                "section": "article:4",
+                "url": "https://tamilwin.com/article/anura-kumara-dissanayake-invited-to-pakistan-1798261463",
+                "text_length": 902,
+                "sha256": "92786a0f1ed099d35ebc73d20c972a769250fc01367d1a39d1b96f4d97c858cc"
+            },
+            {
+                "section": "article:5",
+                "url": "https://tamilwin.com/article/five-senanayake-samudraya-spill-gates-open-today-1798254984",
+                "text_length": 1090,
+                "sha256": "13f4a09a5ba4024db84888821c9c5226c446d58f0922e18e22750a447e68731e"
+            }
+        ]
+    }
+}

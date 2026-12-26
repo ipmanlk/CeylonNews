@@ -242,10 +242,29 @@
           "css": "p"
         }
       ],
-      "time": {
-        "css": "time",
-        "attr": "datetime"
-      },
+      "time": [
+        {
+          "css": "img",
+          "attr": "srcset",
+          "match": "MediaFile_([0-9]{8}_[0-9]{6})",
+          "format": "yyyyMMdd_HHmmss",
+          "zone": "UTC"
+        },
+        {
+          "css": "div.font-heading",
+          "match": "[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}\\s+[0-9]{1,2}:[0-9]{2} [AP]M",
+          "format": "MMM d, yyyy h:mm a"
+        },
+        {
+          "css": "div.font-heading",
+          "match": "[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}",
+          "format": "MMM d, yyyy"
+        },
+        {
+          "css": "div.font-heading",
+          "match": "[0-9]+[mh] ago"
+        }
+      ],
       "image": {
         "css": "img",
         "attr": "src"
@@ -258,7 +277,7 @@
     },
     "time": "hour",
     "fetch": {
-      "url": "https://adaderanatamil.lk/categories/{{cat}}?page={page}&pageSize=15",
+      "url": "https://adaderanatamil.lk/categories/{{cat}}?page={page}&pageSize=25",
       "via": [
         "http"
       ],
@@ -272,9 +291,9 @@
         }
       },
       {
-        "id": "biz",
+        "id": "sports",
         "vars": {
-          "cat": "biz"
+          "cat": "sports"
         }
       },
       {
@@ -284,9 +303,15 @@
         }
       },
       {
-        "id": "gossips",
+        "id": "north",
         "vars": {
-          "cat": "gossips"
+          "cat": "north"
+        }
+      },
+      {
+        "id": "other",
+        "vars": {
+          "cat": "other"
         }
       },
       {
@@ -294,15 +319,9 @@
         "vars": {
           "cat": "world"
         }
-      },
-      {
-        "id": "east",
-        "vars": {
-          "cat": "east"
-        }
       }
     ],
-    "order_slack_minutes": 0,
+    "order_slack_minutes": 1541,
     "joins_home": true,
     "max_age_days": 365,
     "recheck_days": 3

@@ -244,7 +244,8 @@
     "fetch": {
       "url": "https://gagana.lk/news/srilanka/feed?page={page}",
       "headers": {
-        "X-Requested-With": "XMLHttpRequest"
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "*/*"
       },
       "via": [
         "http"

@@ -20,6 +20,9 @@
       },
       {
         "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      },
+      {
+        "cut_end": "\\s*-\\s*தமிழ்வின்\\s*$"
       }
     ],
     "excerpt": [
@@ -252,7 +255,7 @@
       ],
       "method": "GET"
     },
-    "order_slack_minutes": 480,
+    "order_slack_minutes": 568,
     "joins_home": true,
     "max_age_days": 365,
     "recheck_days": 3
