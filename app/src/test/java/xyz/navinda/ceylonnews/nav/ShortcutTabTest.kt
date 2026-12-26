@@ -3,7 +3,9 @@ package xyz.navinda.ceylonnews.nav
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import android.net.Uri
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -58,6 +60,52 @@ class ShortcutTabTest {
         }
 
         assertEquals(listOf("search", "saved", "new_stories"), ids)
+    }
+
+    @Test
+    fun `every launcher shortcut intent opens its deep link tab`() {
+        val parser = ApplicationProvider.getApplicationContext<Context>()
+            .resources
+            .getXml(R.xml.shortcuts)
+        val shortcuts = mutableMapOf<String, String>()
+        var currentId: String? = null
+        while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG &&
+                parser.name == "shortcut"
+            ) {
+                currentId = parser.getAttributeValue(ANDROID_NS, "shortcutId")
+            }
+            if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG &&
+                parser.name == "intent"
+            ) {
+                val data = parser.getAttributeValue(ANDROID_NS, "data")
+                val id = currentId
+                if (id != null && data != null) shortcuts[id] = data
+            }
+        }
+
+        assertEquals(
+            listOf("ceylonnews://search", "ceylonnews://saved", "ceylonnews://new-stories"),
+            listOf(shortcuts["search"], shortcuts["saved"], shortcuts["new_stories"])
+        )
+        assertEquals(
+            mapOf(
+                "search" to TopLevelRoute.Search,
+                "saved" to TopLevelRoute.Saved,
+                "new_stories" to TopLevelRoute.Home
+            ),
+            shortcuts.mapValues { (_, data) ->
+                val uri = Uri.parse(data)
+                assertEquals(DeepLink.Tab(tabForShortcut(uri)), parseDeepLink(uri))
+                tabForShortcut(uri)
+            }
+        )
+    }
+
+    @Test
+    fun `unknown shortcut hosts land on home`() {
+        assertEquals(TopLevelRoute.Home, tabForShortcut(Uri.parse("ceylonnews://unknown")))
+        assertNull(parseDeepLink(Uri.parse("ceylonnews://unknown")))
     }
 
     private companion object {

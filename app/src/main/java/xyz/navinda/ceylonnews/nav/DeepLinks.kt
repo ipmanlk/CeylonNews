@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.nav
 
 import android.net.Uri
+import xyz.navinda.ceylonnews.data.library.canonicalPublisherUrl
 
 /** The intent data URI scheme shortcuts and deep links share. */
 const val SHORTCUT_SCHEME = "ceylonnews"
@@ -22,24 +23,25 @@ sealed interface DeepLink {
  * so the app opens as normal.
  */
 fun parseDeepLink(data: Uri?): DeepLink? {
-    if (data?.scheme != SHORTCUT_SCHEME) return null
-    if (data.host == "article") {
-        data.getQueryParameter("url")?.let { rawUrl ->
-            val parsed = runCatching { Uri.parse(rawUrl) }.getOrNull()
-            val scheme = parsed?.scheme?.lowercase()
-            if (scheme == "http" || scheme == "https") {
-                val canonical = parsed.toString()
-                if (canonical.isNotBlank()) return DeepLink.ArticleUrl(canonical)
-            }
-        }
-        return data.pathSegments.firstOrNull()
-            ?.takeIf { it.isNotBlank() }
-            ?.let(DeepLink::Article)
-    }
-    return when (data.host) {
+    val uri = data ?: return null
+    return runCatching { parse(uri) }.getOrNull()
+}
+
+private fun parse(uri: Uri): DeepLink? {
+    if (!uri.scheme.equals(SHORTCUT_SCHEME, ignoreCase = true)) return null
+    return when (uri.host?.lowercase()) {
+        "article" -> parseArticleLink(uri)
         "home", "new-stories" -> DeepLink.Tab(TopLevelRoute.Home)
         "search" -> DeepLink.Tab(TopLevelRoute.Search)
         "saved" -> DeepLink.Tab(TopLevelRoute.Saved)
         else -> null
     }
+}
+
+private fun parseArticleLink(uri: Uri): DeepLink? {
+    val rawUrl = runCatching { uri.getQueryParameter("url") }.getOrNull()
+    val secure = canonicalPublisherUrl(rawUrl)?.takeIf { it.startsWith("https://") }
+    if (secure != null) return DeepLink.ArticleUrl(secure)
+    val segment = runCatching { uri.pathSegments.firstOrNull() }.getOrNull()
+    return segment?.takeIf { it.isNotBlank() }?.let(DeepLink::Article)
 }

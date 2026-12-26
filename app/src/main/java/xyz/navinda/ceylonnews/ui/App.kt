@@ -25,6 +25,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.rememberHazeState
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.library.StoredLinkTarget
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 import xyz.navinda.ceylonnews.designsystem.LocalCnHazeState
@@ -53,6 +54,7 @@ import xyz.navinda.ceylonnews.nav.rememberNavigationState
 import xyz.navinda.ceylonnews.ui.article.ArticleRoute
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.FeedbackHost
+import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
@@ -105,20 +107,37 @@ private fun MainScaffold(
     dataPolicyViewModel: DataPolicyViewModel = hiltViewModel()
 ) {
     val navigation = rememberNavigationState(startTab)
+    val feedback = remember { FeedbackController() }
+    val platformActions = rememberPlatformActions()
+    val linkViewModel: LinkViewModel = hiltViewModel()
+    val noBrowser = stringResource(R.string.toast_no_browser)
     // Routes each link once, cold or warm; consuming stops a recomposition
     // from pushing the article again.
     LaunchedEffect(deepLink) {
         if (deepLink != null) {
-            navigation.openDeepLink(deepLink)
+            if (deepLink is DeepLink.ArticleUrl && LibraryCutover.ENABLED) {
+                when (val target = linkViewModel.resolveWebLink(deepLink.url)) {
+                    is StoredLinkTarget.Story ->
+                        navigation.openDeepLink(DeepLink.Article(target.articleId))
+
+                    is StoredLinkTarget.Browser -> {
+                        if (!platformActions.links.open(target.url)) {
+                            feedback.showToast(noBrowser)
+                        }
+                    }
+
+                    null -> Unit
+                }
+            } else {
+                navigation.openDeepLink(deepLink)
+            }
             onConsumeDeepLink()
         }
     }
-    val feedback = remember { FeedbackController() }
     val isOnline by connectivityViewModel.isOnline.collectAsStateWithLifecycle()
     val dataPolicy by dataPolicyViewModel.policy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val systemInsets = cnSystemInsets()
-    val platformActions = rememberPlatformActions()
     val hazeState = rememberHazeState()
     val exit: () -> Unit = { (context as? Activity)?.finish() }
     // Back from a tab root belongs to the shell: the NavDisplay only handles
