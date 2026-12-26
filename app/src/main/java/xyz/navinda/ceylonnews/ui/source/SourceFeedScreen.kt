@@ -73,7 +73,8 @@ data class SourceFeedActions(
     val onOpenMenu: (FeedItem) -> Unit,
     val onOpenSource: (String, String) -> Unit,
     val onRefresh: () -> Unit,
-    val onLoadOlder: () -> Unit
+    val onLoadOlder: () -> Unit,
+    val onOpenFeedArticle: ((String, String) -> Unit)? = null
 )
 
 @Composable
@@ -82,6 +83,7 @@ fun SourceFeedRoute(
     sourceName: String,
     onBack: () -> Unit,
     onOpenArticle: (String) -> Unit,
+    onOpenFeedArticle: ((String, String) -> Unit)? = null,
     onOpenSource: (String, String) -> Unit,
     language: String? = null,
     viewModel: SourceFeedViewModel = hiltViewModel()
@@ -106,7 +108,8 @@ fun SourceFeedRoute(
             onOpenMenu = viewModel::openMenu,
             onOpenSource = onOpenSource,
             onRefresh = viewModel::refreshSource,
-            onLoadOlder = viewModel::loadOlder
+            onLoadOlder = viewModel::loadOlder,
+            onOpenFeedArticle = onOpenFeedArticle
         ),
         resolvePosition = viewModel::positionOf
     )

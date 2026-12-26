@@ -42,6 +42,17 @@
     <string name="home_loading_more">Loading more…</string>
     <string name="home_load_older">Load older stories</string>
     <string name="home_loading_older">Loading older stories…</string>
+    <string name="feed_session_loading">Loading older stories…</string>
+    <string name="feed_session_set_aside">%1$s isn’t loading right now</string>
+    <string name="feed_session_offline">You’re offline. Saved stories are still available.</string>
+    <string name="feed_session_mobile_off">Mobile data is off. Saved stories are still available.</string>
+    <string name="feed_session_data_saver">Data Saver is on. Saved stories are still available.</string>
+    <string name="feed_session_back_online">You’re back online</string>
+    <string name="feed_session_failed">Couldn’t load older stories</string>
+    <string name="feed_session_daily_limit">Limit reached for today</string>
+    <string name="feed_session_nothing_unread">No unread stories in this stretch</string>
+    <string name="feed_session_end">You’ve reached the end</string>
+    <string name="feed_session_end_without_history">Older stories aren’t available from %1$s</string>
     <string name="home_no_older">No older stories from this source</string>
     <string name="home_error_title">Couldn\'t load the news feed</string>
     <string name="home_error_body">Check your connection and try again</string>

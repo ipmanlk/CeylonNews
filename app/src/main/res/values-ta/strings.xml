@@ -42,6 +42,17 @@
     <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
     <string name="home_load_older">பழைய செய்திகளை ஏற்று</string>
     <string name="home_loading_older">பழைய செய்திகள் ஏற்றப்படுகின்றன…</string>
+    <string name="feed_session_loading">பழைய செய்திகள் ஏற்றப்படுகின்றன…</string>
+    <string name="feed_session_set_aside">%1$s செய்திகளை இப்போது ஏற்ற முடியவில்லை</string>
+    <string name="feed_session_offline">இணைய இணைப்பு இல்லை. சேமித்த செய்திகள் கிடைக்கும்.</string>
+    <string name="feed_session_mobile_off">மொபைல் தரவு முடக்கப்பட்டுள்ளது. சேமித்த செய்திகள் கிடைக்கும்.</string>
+    <string name="feed_session_data_saver">தரவு சேமிப்பு இயக்கத்தில் உள்ளது. சேமித்த செய்திகள் கிடைக்கும்.</string>
+    <string name="feed_session_back_online">மீண்டும் இணையத்தில் உள்ளீர்கள்</string>
+    <string name="feed_session_failed">பழைய செய்திகளை ஏற்ற முடியவில்லை</string>
+    <string name="feed_session_daily_limit">இன்றைய வரம்பு முடிந்தது</string>
+    <string name="feed_session_nothing_unread">இந்தப் பகுதியில் படிக்காத செய்திகள் இல்லை</string>
+    <string name="feed_session_end">நீங்கள் முடிவை அடைந்துவிட்டீர்கள்</string>
+    <string name="feed_session_end_without_history">%1$s-இலிருந்து பழைய செய்திகள் கிடைக்கவில்லை</string>
     <string name="home_no_older">இந்த மூலத்தில் பழைய செய்திகள் இல்லை</string>
     <string name="home_error_title">செய்தி ஓடையை ஏற்ற முடியவில்லை</string>
     <string name="home_error_body">உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்</string>

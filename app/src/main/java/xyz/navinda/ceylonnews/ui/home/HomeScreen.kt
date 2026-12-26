@@ -52,13 +52,15 @@ data class HomeActions(
     val onOpenArticle: (String) -> Unit,
     val onSetHideRead: (Boolean) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
-    val onOpenSource: (String, String) -> Unit
+    val onOpenSource: (String, String) -> Unit,
+    val onOpenFeedArticle: ((String, String) -> Unit)? = null
 )
 
 @Composable
 fun HomeRoute(
     onOpenArticle: (String) -> Unit,
     onOpenSource: (String, String) -> Unit,
+    onOpenFeedArticle: ((String, String) -> Unit)? = null,
     onNewStories: (Int) -> Unit = {},
     scrollTick: Int = 0,
     viewModel: HomeViewModel = hiltViewModel()
@@ -87,7 +89,8 @@ fun HomeRoute(
             onOpenArticle = onOpenArticle,
             onSetHideRead = viewModel::setHideRead,
             onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource
+            onOpenSource = onOpenSource,
+            onOpenFeedArticle = onOpenFeedArticle
         ),
         scrollTick = scrollTick,
         onNewStories = onNewStories,
