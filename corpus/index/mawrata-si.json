@@ -1,0 +1,256 @@
+{
+    "version": 1,
+    "pipeline": "mawrata/si",
+    "captured_at": "2026-12-26T06:57:19.305300702Z",
+    "clock": "2026-12-26T06:57:19.305300702Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/robots.txt",
+            "file": "mawrata-si/0001.txt",
+            "sha256": "06c8d70dd5fbed24c893fa68711f01abc119087b2f6dbdcb99747c8101ab40dd",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 178,
+            "headers": {
+                "age": "3049",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:57:19 GMT",
+                "last-modified": "Sat, 26 Dec 2026 06:15:24 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/feed/",
+            "file": "mawrata-si/0002.xml",
+            "sha256": "e31fd12afab34304016dc1d9b8b5bfc9b84283b33f16fda21c85de7ef307bf51",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 94821,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:22 GMT",
+                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
+                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/5000-government-vehicles-that-had-gone-missing-in-the-past-remain-missing-even-two-years-into-the-malima-governments-tenure/",
+            "file": "mawrata-si/0003.html",
+            "sha256": "ea66238abc1ffc5663285cf61a98b2e18726c761ca2023f4d2c879bbb3a2f2bf",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 175863,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:24 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243138>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243138>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/what-is-this-arisimale-where-80-muslim-families-engaged-in-cultivation/",
+            "file": "mawrata-si/0004.html",
+            "sha256": "4111068c8bdb8b05c2065d5b69d3e35cf1d3ffa0812d3d84e88ba9c401e1299c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 226457,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:25 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/242907>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=242907>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/news/%e0%b6%b4%e0%b7%8f%e0%b7%83%e0%b7%8a%e0%b6%9a%e0%b7%94-%e0%b6%b4%e0%b6%bb%e0%b7%93%e0%b6%9a%e0%b7%8a%e0%b7%82%e0%b6%ab%e0%b6%ba-%e0%b6%b8%e0%b7%8f%e0%b6%bd%e0%b7%92%e0%b6%b8%e0%b7%8f%e0%b7%80/",
+            "file": "mawrata-si/0005.html",
+            "sha256": "f65b0726da65374730b1535189062eddeab1c7c8b8fde2c7dae74a62fd0215a3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 180356,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:26 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243031>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243031>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/news/patients-face-severe-hardship-due-to-the-removal-of-the-joint-clinic-at-the-national-hospital/",
+            "file": "mawrata-si/0006.html",
+            "sha256": "00d8b01c85be72946b3b057eef6a78d102fb01ccaf68fb001edaff8c9ab31cbd",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 162113,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:27 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243033>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243033>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/the-ground-shakes-again-as-the-tsunami-marks-its-22nd-anniversary/",
+            "file": "mawrata-si/0007.html",
+            "sha256": "b428bd4e2808dbc56fc5d6a81ddb834082c2ef815bf0648cdee2bace81ca6167",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 152593,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:28 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243130>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243130>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/feed/?paged=1",
+            "file": "mawrata-si/0008.xml",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 301,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 0,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:29 GMT",
+                "etag": "\"acd7e7595f84a06b21ed97b658ff6ed2\"",
+                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "location": "https://sinhala.mawratanews.lk/feed/"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/feed/?paged=2",
+            "file": "mawrata-si/0009.xml",
+            "sha256": "49300d6d4080a3cab22718a224821501777fb3e613f0e86fc9eed5eb5a50b574",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 76742,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:31 GMT",
+                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
+                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/feed/?paged=3",
+            "file": "mawrata-si/0010.xml",
+            "sha256": "88f0ab7df9649853aafba974f05ef99e050dbb4cb93a4b77012e05c6f5526235",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 81885,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:33 GMT",
+                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
+                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/feed/?paged=4",
+            "file": "mawrata-si/0011.xml",
+            "sha256": "fbdf48035ce8d958056fbe75ab7219ee76d697b9169bbc6683380cb329dccea7",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 62974,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:33 GMT",
+                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
+                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "9fab2faeffade5cdb6c9c270a9a210691ab60d4383093d2f339b776a71967703"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "763402998966f1a131c7ffb4f81ad2c3b3ffef7cbf155ab607c5b290ebbe79fb"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "2d3b2b3b2be542d46d94bad214fc4f31d05448c8e2af665ca1f43c2a8be81cb5"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "ec60862091261f8946ca417c02a4b46b3b36ca7089830831d8d18c7c5956dc26"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "57fb00f53fea7b412244e426e0311e1831bfb4af74ac22dbb11bf49a48a20ec9"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://sinhala.mawratanews.lk/exclusive/5000-government-vehicles-that-had-gone-missing-in-the-past-remain-missing-even-two-years-into-the-malima-governments-tenure/",
+                "text_length": 2106,
+                "sha256": "5c6e49298051cc9edeefa607087710176c6c80b4bc5f89934caf2d2d35152723"
+            },
+            {
+                "section": "article:2",
+                "url": "https://sinhala.mawratanews.lk/exclusive/dr-dayan-addresses-a-youth-convention-at-the-sjb-party-office/",
+                "text_length": 1710,
+                "sha256": "cdded2c8084b1d28151041c08821edbcdbf7e1724abe2bb30c16ac81686313c8"
+            },
+            {
+                "section": "article:3",
+                "url": "https://sinhala.mawratanews.lk/exclusive/it-has-been-22-years-today-since-925-am-when-40000-people-died/",
+                "text_length": 941,
+                "sha256": "2157ab8c437598c6fdcfb5c4a0d8d2e4cf8c8386f8a5156de788e0e06feda475"
+            },
+            {
+                "section": "article:4",
+                "url": "https://sinhala.mawratanews.lk/exclusive/what-is-this-arisimale-where-80-muslim-families-engaged-in-cultivation/",
+                "text_length": 7484,
+                "sha256": "d3664bf1bd93f8cec088e120929ec3f2f63e8d9ce27990189090b5ab660af30b"
+            },
+            {
+                "section": "article:5",
+                "url": "https://sinhala.mawratanews.lk/news/%e0%b6%b4%e0%b7%8f%e0%b7%83%e0%b7%8a%e0%b6%9a%e0%b7%94-%e0%b6%b4%e0%b6%bb%e0%b7%93%e0%b6%9a%e0%b7%8a%e0%b7%82%e0%b6%ab%e0%b6%ba-%e0%b6%b8%e0%b7%8f%e0%b6%bd%e0%b7%92%e0%b6%b8%e0%b7%8f%e0%b7%80/",
+                "text_length": 2597,
+                "sha256": "40f551b4c592791c7e098eab735db2bc036dbfc003fbe828c7ff17046315c914"
+            }
+        ]
+    }
+}

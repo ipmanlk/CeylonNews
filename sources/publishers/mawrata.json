@@ -15,6 +15,22 @@
           "text": "html"
         }
       ]
+    },
+    "image": {
+      "reject": {
+        "$add": [
+          "(?i)/(?:mawrata-[^/]*logo[^/]*|mawurata_logo|epaper-[^/]*)\\.\\w+"
+        ]
+      }
+    },
+    "clean": {
+      "anywhere": {
+        "$add": [
+          {
+            "cut": "(?i)\\s*(?:I\\s+)?Sri Lanka Latest News\\s*$"
+          }
+        ]
+      }
     }
   },
   "card": {
@@ -25,6 +41,17 @@
         }
       ]
     }
+  },
+  "latest": {
+    "fill": [
+      {
+        "from": "page",
+        "fields": [
+          "image"
+        ],
+        "max": 5
+      }
+    ]
   },
   "pipelines": {
     "en": {

@@ -1,0 +1,256 @@
+{
+    "version": 1,
+    "pipeline": "mawrata/en",
+    "captured_at": "2026-12-26T06:56:57.218954761Z",
+    "clock": "2026-12-26T06:56:57.218954761Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/robots.txt",
+            "file": "mawrata-en/0001.txt",
+            "sha256": "c91e9c6e6113a5e37b4cf53615706366c417db98fe272c8ee18b43be1f2f32a8",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 262,
+            "headers": {
+                "age": "5180",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 06:56:58 GMT",
+                "last-modified": "Sat, 26 Dec 2026 06:15:10 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/feed/",
+            "file": "mawrata-en/0002.xml",
+            "sha256": "e28f3281fb7ff55239e8dff072252a7ceca3ad37fde97eacb17da23e26d9e7b8",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 51604,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:56:59 GMT",
+                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
+                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/tsunami-threat-looms-over-mediterranean-sea-get-ready-unesco-issues-warning/",
+            "file": "mawrata-en/0003.html",
+            "sha256": "f65625602946fe2b40bec44ae9389d8155ba433d44c1205382f15ae392f27523",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 121048,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:00 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91879>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91879>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/business/peoples-bank-holds-48th-annual-christmas-carols/",
+            "file": "mawrata-en/0004.html",
+            "sha256": "73f7d189008a72bfdc8f5d4aecd19e0c4c818556865e2d6e033f2a4443950c7a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 115645,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:02 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91874>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91874>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/business/union-assurance-recognises-exceptional-talent-at-centre-functions-annual-awards-2025/",
+            "file": "mawrata-en/0005.html",
+            "sha256": "c151657a16f4dd17fb3ba41d1b67e9b50851777f53e51dd23262c62379699d54",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 122740,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:04 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91870>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91870>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/india-sri-lanka-economic-dialogue-partnership-progress-prosperity/",
+            "file": "mawrata-en/0006.html",
+            "sha256": "5522dea88094413a49d85745635e8a30c5e82bacfe8225b4b04f73bca6bb438a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 120547,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:06 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91866>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91866>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/itak-urges-uk-to-support-international-efforts-for-accountability-and-a-federal-political-solution-in-sri-lanka/",
+            "file": "mawrata-en/0007.html",
+            "sha256": "c293f78fe86ae97bbd112801be746c53eefee7f01bc3b5ac70b5d0e853216d50",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 129760,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:08 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91857>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91857>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/feed/?paged=1",
+            "file": "mawrata-en/0008.xml",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 301,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 0,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:08 GMT",
+                "etag": "\"65e4edac1c4593ab2bae0982772ea9af\"",
+                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "location": "https://mawratanews.lk/feed/"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/feed/?paged=2",
+            "file": "mawrata-en/0009.xml",
+            "sha256": "0000c817d25d9810c828063be62d1884f8cf04e1a880a788b8725d2e3db08197",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 56186,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:11 GMT",
+                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
+                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/feed/?paged=3",
+            "file": "mawrata-en/0010.xml",
+            "sha256": "ba7941373ba03da8674171b13c06a7e4bc142cc7b33c305bab8c075e56c6311b",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 61987,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:12 GMT",
+                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
+                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/feed/?paged=4",
+            "file": "mawrata-en/0011.xml",
+            "sha256": "d1967c010b8af29b630bba5294a3ac30b6e150d6cb420860ea74c3f73647929c",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=UTF-8",
+            "bytes": 50875,
+            "headers": {
+                "content-type": "application/rss+xml; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 06:57:13 GMT",
+                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
+                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "3fda2e94e737f924aa0072d93b0b051dff3dcd29bb876922bf04b8c78203203c"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "c86d807af892a7d8d6abe1aed19806dcdd24b1bb37bd291ca5ccc682d8ddccea"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "188efb0496e7ad15e3b45802270d3c026767f4fc985f46601e22ed251e3d5e3f"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "a58541257e515cfb70df0196ff14e3cdb3a6b5d7af9b792312eb2cf173ff81e6"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "fae772265c11fc80b27f4b6692c502a95f57aa11e606979ad63b1b59cf773960"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://mawratanews.lk/news/tsunami-threat-looms-over-mediterranean-sea-get-ready-unesco-issues-warning/",
+                "text_length": 2345,
+                "sha256": "4b945a74ca9fb1506e8677ae4d9c90a459ea4740a41dd51d028bd15742a49db9"
+            },
+            {
+                "section": "article:2",
+                "url": "https://mawratanews.lk/business/peoples-bank-holds-48th-annual-christmas-carols/",
+                "text_length": 1046,
+                "sha256": "c2339de1538b60f6c534059c5cf3725881a81fe32923755461d95cf372c63c9b"
+            },
+            {
+                "section": "article:3",
+                "url": "https://mawratanews.lk/news/they-promised-queues-would-only-be-outside-cinemas-after-coming-to-power-now-people-are-queuing-for-gas-during-the-festive-season-opposition-leader-makes-special-statement-video/",
+                "text_length": 3716,
+                "sha256": "923d444c0799c61a0dd48f2170315d98d01531bba8495ac9fe4da7bcfc9cb90c"
+            },
+            {
+                "section": "article:4",
+                "url": "https://mawratanews.lk/news/another-section-of-digavapi-stupa-collapses/",
+                "text_length": 751,
+                "sha256": "c411e8567289ae5a0dc00c07aa555dea9af63163045d66379ca8b520293c0159"
+            },
+            {
+                "section": "article:5",
+                "url": "https://mawratanews.lk/business/union-assurance-recognises-exceptional-talent-at-centre-functions-annual-awards-2025/",
+                "text_length": 3533,
+                "sha256": "437ce58d457eb0126165d155fd1e28cd7c00c23b72672e301e2950c989794a96"
+            }
+        ]
+    }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Mawrata News</title>
+    <link>https://mawratanews.lk/</link>
+    <description>Invented stories for the feed template test.</description>
+    <item>
+      <title>Harbour report I Sri Lanka Latest News</title>
+      <link>https://mawratanews.lk/news/harbour-report/</link>
+      <pubDate>Fri, 25 Dec 2026 13:30:27 +0000</pubDate>
+      <guid isPermaLink="false">https://mawratanews.lk/?p=1101</guid>
+      <description><![CDATA[<p>A short summary of the harbour report.</p>]]></description>
+      <content:encoded><![CDATA[
+        <p>First paragraph of the invented harbour report. The harbour authority said the new pier would open next month after the final checks.</p>
+        <p>Second paragraph of the invented harbour report. Fishing boats returned to the water on Friday morning and unloaded the first catch at the market.</p>
+        <p>Third paragraph of the invented harbour report. Sri Lanka Latest News</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Terminal report</title>
+      <link>https://mawratanews.lk/news/terminal-report/</link>
+      <pubDate>Fri, 25 Dec 2026 12:36:51 +0000</pubDate>
+      <guid isPermaLink="false">https://mawratanews.lk/?p=1102</guid>
+      <description><![CDATA[<p>A short summary of the terminal report.</p>]]></description>
+    </item>
+  </channel>
+</rss>
