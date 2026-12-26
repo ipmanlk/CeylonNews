@@ -172,6 +172,12 @@ class FeedHandle internal constructor(
         work {
             action.withLock {
                 if (mutableState.value.savedMode) return@withLock
+                if (mutableState.value.totalVisible == 0) {
+                    // An empty feed has nothing to keep in place, and its horizon was set
+                    // before any story existed, so it starts again from what is stored.
+                    pullRefreshLocked()
+                    return@withLock
+                }
                 var next = session.holdArrivals(sessions.stories)
                 if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
                     next = next.release(sessions.stories)

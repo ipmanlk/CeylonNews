@@ -1,8 +1,6 @@
 package xyz.navinda.ceylonnews.testing
 
 import java.time.Instant
-import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
-import xyz.navinda.ceylonnews.ingest.engine.block.ArticleSpan
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
@@ -17,6 +15,8 @@ import xyz.navinda.ceylonnews.ingest.engine.RawArticle
 import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
 import xyz.navinda.ceylonnews.ingest.engine.TimeSource
 import xyz.navinda.ceylonnews.ingest.engine.Validators
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleSpan
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe

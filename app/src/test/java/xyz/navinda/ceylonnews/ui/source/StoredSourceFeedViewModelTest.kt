@@ -144,7 +144,10 @@ class StoredSourceFeedViewModelTest {
         runCurrent()
 
         val request = gateway.opens.single()
-        assertEquals("source:derana:${savedState.get<String>(FeedSavedKeys.SOURCE_SLOT_TOKEN)}", request.slot)
+        assertEquals(
+            "source:derana:${savedState.get<String>(FeedSavedKeys.SOURCE_SLOT_TOKEN)}",
+            request.slot
+        )
         assertEquals(FeedScreen.SOURCE, request.screen)
         assertEquals("derana", request.sourceId)
         assertEquals("en", request.language)
@@ -304,6 +307,7 @@ class StoredSourceFeedViewModelTest {
         handle.positionResult = 8
         assertEquals(8, viewModel.positionOf("story-5"))
         assertEquals(listOf("story-5"), handle.positionCalls)
+        handle.positionResult = null
         assertNull(viewModel.positionOf("missing"))
 
         handle.actions.clear()
