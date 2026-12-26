@@ -50,7 +50,7 @@ interface ArticleSearchDao {
     @Query("SELECT search_text FROM articles_fts WHERE rowid = :rowId")
     suspend fun searchTextFor(rowId: Long): String?
 
-    /** Search over stored stories, using the Sinhala and Tamil tokenizer settings. */
+    /** Search over stored stories narrowed by pipeline ids, as the store tests use. */
     @Query(
         """
         SELECT a.*, matched.snippet AS snippet
@@ -74,5 +74,35 @@ interface ArticleSearchDao {
         pipelines: List<String>,
         allPipelines: Int,
         limit: Int
+    ): List<SearchHit>
+
+    /**
+     * Search over stored stories, using the Sinhala and Tamil tokenizer settings.
+     * The result rows come in rank order and pages continue by offset.
+     */
+    @Query(
+        """
+        SELECT a.*, matched.snippet AS snippet
+        FROM articles a
+        INNER JOIN (
+          SELECT rowid,
+            snippet(articles_fts, 2, '', '', '…', 10) AS snippet,
+            bm25(articles_fts) AS score
+          FROM articles_fts
+          WHERE articles_fts MATCH :matchQuery
+        ) matched ON matched.rowid = a.row_id
+        WHERE (:language IS NULL OR a.language = :language)
+          AND (:allSources = 1 OR a.source_id IN (:sourceIds))
+        ORDER BY matched.score, a.sort_at DESC, a.row_id DESC
+        LIMIT :limit OFFSET :offset
+        """
+    )
+    suspend fun searchPage(
+        matchQuery: String,
+        language: String?,
+        sourceIds: List<String>,
+        allSources: Int,
+        limit: Int,
+        offset: Int
     ): List<SearchHit>
 }
