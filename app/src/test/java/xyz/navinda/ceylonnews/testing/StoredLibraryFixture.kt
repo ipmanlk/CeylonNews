@@ -111,7 +111,8 @@ suspend fun storeTestStory(
     sourceId: String = "source",
     pipelineId: String = "$sourceId/$language",
     url: String = "https://example.test/$id",
-    summary: String = "Summary for $id"
+    summary: String = "Summary for $id",
+    imageUrl: String? = null
 ): StoredArticleEntity {
     val article = StoredArticleEntity(
         articleId = id,
@@ -122,6 +123,7 @@ suspend fun storeTestStory(
         url = url,
         title = title,
         excerpt = summary,
+        imageUrl = imageUrl,
         sortAt = 1,
         firstSeenAt = 1
     )

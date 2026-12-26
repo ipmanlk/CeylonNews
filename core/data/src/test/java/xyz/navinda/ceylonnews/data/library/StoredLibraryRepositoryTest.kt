@@ -52,7 +52,7 @@ class StoredLibraryRepositoryTest {
         ).setDriver(BundledSQLiteDriver()).build()
         imageStore = RecordingImageStore()
         reader = DatabaseArticleReader(database, imageStore, Clock { now })
-        repository = StoredLibraryRepository(database, Clock { now }, reader)
+        repository = StoredLibraryRepository(database, Clock { now }, reader, imageStore)
     }
 
     @After
@@ -140,19 +140,36 @@ class StoredLibraryRepositoryTest {
     }
 
     @Test
-    fun `unsaving keeps a story whose stored row is gone restorable by undo`() = runTest {
-        saveRow(SavedArticleEntity("orphan", 2_000, "Orphan", "Source", null, 2_000, "tech"))
-        val snapshot = database.savedArticleDao().byArticleId("orphan")
-        assertNotNull(snapshot)
+    fun `undo restores a saved orphan with its folder, position and picture`() = runTest {
+        saveRow(
+            SavedArticleEntity(
+                articleId = "orphan",
+                savedAt = 2_000,
+                title = "Orphan",
+                sourceName = "Source",
+                imageUrl = "https://example.test/orphan.jpg",
+                ingestedAt = 2_000,
+                folderId = "tech",
+                imageReferer = "https://example.test/orphan"
+            )
+        )
+        val snapshots = repository.savedSnapshots(listOf("orphan"))
+        assertEquals(1, snapshots.size)
 
         repository.unsave(listOf("orphan"))
         assertNull(database.savedArticleDao().byArticleId("orphan"))
+        assertTrue("orphan" in imageStore.unpinned)
 
-        database.savedArticleDao().save(snapshot!!)
+        repository.restoreSaved(snapshots)
         val restored = database.savedArticleDao().byArticleId("orphan")
         assertEquals("tech", restored?.folderId)
         assertEquals(2_000L, restored?.savedAt)
         assertEquals("Orphan", restored?.title)
+        assertEquals("file:///saved/orphan/image", restored?.imageUrl)
+        assertEquals(
+            Triple("orphan", "https://example.test/orphan.jpg", "https://example.test/orphan"),
+            imageStore.pinned
+        )
     }
 
     @Test
@@ -312,12 +329,21 @@ class StoredLibraryRepositoryTest {
 
 private class RecordingImageStore : SavedImageStore {
     val unpinned = mutableSetOf<String>()
-    override suspend fun pin(articleId: String, imageUrl: String, referer: String?): String? = null
+    var pinned: Triple<String, String, String?>? = null
+
+    override suspend fun pin(articleId: String, imageUrl: String, referer: String?): String? {
+        pinned = Triple(articleId, imageUrl, referer)
+        return "file:///saved/$articleId/image"
+    }
+
     override suspend fun unpin(articleId: String) {
         unpinned += articleId
     }
+
     override suspend fun pruneOrphans(savedArticleIds: Set<String>) = Unit
+
     override suspend fun sizeBytes(): Long = 0L
+
     override suspend fun clearAll() = Unit
 }
 

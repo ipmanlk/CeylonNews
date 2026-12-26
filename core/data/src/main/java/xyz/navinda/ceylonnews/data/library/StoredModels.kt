@@ -61,6 +61,27 @@ internal fun SavedArticleEntity.toSavedEntity(): SavedEntity = SavedEntity(
     updatedAt = updatedAt
 )
 
+/** Turns a saved card back into the stored row for an undo restore. */
+internal fun SavedEntity.toStoredEntity(): SavedArticleEntity = SavedArticleEntity(
+    articleId = articleId,
+    savedAt = savedAt,
+    title = title,
+    sourceName = sourceName,
+    imageUrl = imageUrl,
+    ingestedAt = ingestedAt,
+    folderId = folderId,
+    imageReferer = imageReferer,
+    publishedAt = publishedAt,
+    timePrecision = timePrecision,
+    timeConfidence = timeConfidence,
+    timeSource = timeSource,
+    timeKind = timeKind,
+    timeStatus = timeStatus,
+    publishedRaw = publishedRaw,
+    publishedZone = publishedZone,
+    updatedAt = updatedAt
+)
+
 /** Turns a folder row into the model the Saved screen reads. */
 internal fun StoredFolderEntity.toFolderEntity(): FolderEntity = FolderEntity(
     folderId = folderId,

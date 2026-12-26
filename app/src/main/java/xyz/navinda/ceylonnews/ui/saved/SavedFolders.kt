@@ -65,7 +65,8 @@ fun FolderRow(
     onSelect: (String?) -> Unit,
     onNewFolder: () -> Unit,
     onDeleteFolder: (FolderEntity) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRenameFolder: ((FolderEntity, String) -> Unit)? = null
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
@@ -87,7 +88,10 @@ fun FolderRow(
                 folder = folder,
                 selected = activeFolderId == folder.folderId,
                 onSelect = { onSelect(folder.folderId) },
-                onDelete = { onDeleteFolder(folder) }
+                onDelete = { onDeleteFolder(folder) },
+                onRename = onRenameFolder?.let { callback ->
+                    { name: String -> callback(folder, name) }
+                }
             )
         }
         item(key = "folder-new") {
@@ -105,17 +109,48 @@ private fun FolderPill(
     folder: FolderEntity,
     selected: Boolean,
     onSelect: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onRename: ((String) -> Unit)?
 ) {
     var confirming by remember { mutableStateOf(false) }
+    var actionsOpen by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
     CnPill(
         text = folder.name,
         selected = selected,
         onClick = onSelect,
-        onLongClick = { confirming = true },
-        onLongClickLabel = stringResource(R.string.saved_delete_folder),
+        onLongClick = {
+            if (onRename == null) confirming = true else actionsOpen = true
+        },
+        onLongClickLabel = stringResource(
+            if (onRename == null) R.string.saved_delete_folder else R.string.menu_actions_label
+        ),
         modifier = Modifier
     )
+    if (actionsOpen) {
+        FolderActionsDialog(
+            folder = folder,
+            onRename = {
+                actionsOpen = false
+                renaming = true
+            },
+            onDelete = {
+                actionsOpen = false
+                confirming = true
+            },
+            onDismiss = { actionsOpen = false }
+        )
+    }
+    if (renaming && onRename != null) {
+        RenameFolderDialog(
+            folder = folder,
+            onRename = { name ->
+                onRename(name)
+                renaming = false
+            },
+            onDismiss = { renaming = false }
+        )
+    }
     if (confirming) {
         CnConfirmDialog(
             title = stringResource(R.string.saved_delete_folder),
@@ -130,29 +165,89 @@ private fun FolderPill(
     }
 }
 
+/** The folder actions sheet: rename or delete the chosen folder. */
+@Composable
+private fun FolderActionsDialog(
+    folder: FolderEntity,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    CnDialog(
+        onDismiss = onDismiss,
+        title = folder.name
+    ) {
+        CnSettingRow(
+            label = stringResource(R.string.saved_rename_folder),
+            onClick = onRename
+        )
+        CnSettingRow(
+            label = stringResource(R.string.saved_delete_folder),
+            onClick = onDelete,
+            showDivider = false
+        )
+        Spacer(modifier = Modifier.height(CnSpacing.sm))
+    }
+}
+
+/** The dialog that renames one folder with the same name limit as a new one. */
+@Composable
+fun RenameFolderDialog(
+    folder: FolderEntity,
+    onRename: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    FolderNameDialog(
+        title = stringResource(R.string.saved_rename_folder),
+        fieldLabel = stringResource(R.string.saved_rename_folder),
+        initialName = folder.name,
+        confirmLabel = stringResource(R.string.saved_rename),
+        onConfirm = onRename,
+        onDismiss = onDismiss
+    )
+}
+
 /**
  * The dialog that names a new folder. It focuses the field on open, keeps the
  * name within [FOLDER_NAME_MAX_LENGTH] and never leaves with a blank name.
  */
 @Composable
 fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf("") }
+    FolderNameDialog(
+        title = stringResource(R.string.saved_new_folder),
+        fieldLabel = stringResource(R.string.saved_new_folder),
+        initialName = "",
+        confirmLabel = stringResource(R.string.saved_create),
+        onConfirm = onCreate,
+        onDismiss = onDismiss
+    )
+}
+
+@Composable
+private fun FolderNameDialog(
+    title: String,
+    fieldLabel: String,
+    initialName: String,
+    confirmLabel: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var name by remember { mutableStateOf(initialName) }
     val palette = LocalCnColors.current
     val focusRequester = remember { FocusRequester() }
-    val label = stringResource(R.string.saved_new_folder)
-    val create = {
+    val confirm = {
         if (name.isNotBlank()) {
-            onCreate(name.trim())
+            onConfirm(name.trim())
             onDismiss()
         }
     }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     CnDialog(
         onDismiss = onDismiss,
-        title = label
+        title = title
     ) {
         CnText(
-            text = label,
+            text = title,
             style = CnType.textSm,
             color = palette.textSecondary
         )
@@ -164,11 +259,11 @@ fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
             singleLine = true,
             cursorBrush = SolidColor(palette.accent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { create() }),
+            keyboardActions = KeyboardActions(onDone = { confirm() }),
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
-                .semantics { contentDescription = label }
+                .semantics { contentDescription = fieldLabel }
                 .clip(CnShape.md)
                 .background(palette.cardHover)
                 .border(1.dp, palette.border, CnShape.md)
@@ -185,8 +280,8 @@ fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(CnSpacing.md))
         CnSettingRow(
-            label = stringResource(R.string.saved_create),
-            onClick = create,
+            label = confirmLabel,
+            onClick = confirm,
             enabled = name.isNotBlank(),
             showDivider = false
         )

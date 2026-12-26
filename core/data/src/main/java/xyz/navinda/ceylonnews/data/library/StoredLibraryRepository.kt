@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -25,6 +26,7 @@ import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.FolderEntity as StoredFolderEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
+import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 
 /** The language and source selection the resume card must stay inside. */
@@ -70,7 +72,7 @@ private object EveryStoredResumeScope : StoredResumeFilterSource {
 class StoredLibraryRepository @Inject internal constructor(
     private val database: NewsDatabase,
     private val clock: Clock,
-    @Suppress("unused") private val savedImages: SavedImageStore,
+    private val savedImages: SavedImageStore,
     private val reader: ArticleReader,
     private val resumeFilters: StoredResumeFilterSource
 ) {
@@ -79,6 +81,13 @@ class StoredLibraryRepository @Inject internal constructor(
         clock: Clock,
         reader: ArticleReader
     ) : this(database, clock, NoopSavedImageStore, reader, EveryStoredResumeScope)
+
+    constructor(
+        database: NewsDatabase,
+        clock: Clock,
+        reader: ArticleReader,
+        savedImages: SavedImageStore
+    ) : this(database, clock, savedImages, reader, EveryStoredResumeScope)
 
     constructor(
         database: NewsDatabase,
@@ -117,6 +126,47 @@ class StoredLibraryRepository @Inject internal constructor(
     /** Saves or unsaves one story through the article reader. */
     suspend fun toggleSaved(articleId: String) {
         reader.toggleSaved(articleId)
+    }
+
+    /** Copies the saved card state before a removal so undo can restore it exactly. */
+    suspend fun savedSnapshots(articleIds: Collection<String>): List<SavedEntity> =
+        articleIds.distinct().mapNotNull { id ->
+            database.savedArticleDao().byArticleId(id)?.toSavedEntity()
+        }
+
+    /**
+     * Restores saved cards captured before a removal, keeping their save time,
+     * folder and card copy. A stored picture is kept when its file survives;
+     * otherwise its download starts again from the stored story or card URL.
+     */
+    suspend fun restoreSaved(snapshots: Collection<SavedEntity>) {
+        if (snapshots.isEmpty()) return
+        val rows = snapshots.map { it.toStoredEntity() }
+        database.withWriteTransaction {
+            rows.forEach { row -> database.savedArticleDao().save(row) }
+        }
+        rows.forEach { row -> ensureSavedImage(row) }
+    }
+
+    private suspend fun ensureSavedImage(row: SavedArticleEntity) {
+        val article = database.articleDao().byId(row.articleId)
+        val cardImage = row.imageUrl?.takeIf { it.startsWith(HTTP_SCHEME) || it.startsWith(HTTPS_SCHEME) }
+        val storyImage = article?.imageUrl?.takeIf {
+            it.startsWith(HTTP_SCHEME) || it.startsWith(HTTPS_SCHEME)
+        }
+        val imageUrl = cardImage ?: storyImage ?: return
+        val referer = row.imageReferer ?: article?.imageReferer
+        val stored = try {
+            savedImages.pin(row.articleId, imageUrl, referer)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        } ?: return
+        val current = database.savedArticleDao().byArticleId(row.articleId) ?: return
+        if (current.savedAt == row.savedAt) {
+            database.savedArticleDao().updateSavedImage(row.articleId, stored)
+        }
     }
 
     /** Removes one saved row and its pinned image. */
@@ -184,6 +234,10 @@ class StoredLibraryRepository @Inject internal constructor(
     /** Read titles for local suggestions, newest read first. */
     fun observeHistoryTitles(): Flow<List<HistoryTitle>> =
         database.readHistoryDao().observeHistoryTitles()
+
+    /** The publisher address of a stored story, when it is still stored. */
+    suspend fun articleUrl(articleId: String): String? =
+        database.articleDao().byId(articleId)?.url
 
     /** Whether the stored story has a read-history entry. */
     suspend fun isRead(articleId: String): Boolean =
@@ -255,6 +309,8 @@ class StoredLibraryRepository @Inject internal constructor(
 
     private companion object {
         const val MINIMUM_RESUME_PROGRESS = 0.01f
+        const val HTTP_SCHEME = "http://"
+        const val HTTPS_SCHEME = "https://"
         const val MOVE_CHUNK_SIZE = 500
     }
 }

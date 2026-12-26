@@ -190,6 +190,8 @@
     <string name="saved_folder_show_all">සියලු සුරකින ලද දේ පෙන්වන්න</string>
     <string name="saved_delete_folder">ෆෝල්ඩරය මකන්න</string>
     <string name="saved_delete_folder_body">ලිපි ෆෝල්ඩරයෙන් පිටත සුරැකී පවතී.</string>
+    <string name="saved_rename_folder">ෆෝල්ඩරය නම වෙනස් කරන්න</string>
+    <string name="saved_rename">නම වෙනස් කරන්න</string>
     <string name="saved_delete">මකන්න</string>
     <string name="saved_select_all">සියල්ල තෝරන්න</string>
     <string name="saved_remove">ඉවත් කරන්න</string>

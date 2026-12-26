@@ -190,6 +190,8 @@
     <string name="saved_folder_show_all">Show all saved</string>
     <string name="saved_delete_folder">Delete folder</string>
     <string name="saved_delete_folder_body">Articles stay saved outside any folder.</string>
+    <string name="saved_rename_folder">Rename folder</string>
+    <string name="saved_rename">Rename</string>
     <string name="saved_delete">Delete</string>
     <string name="saved_select_all">Select all</string>
     <string name="saved_remove">Remove</string>
