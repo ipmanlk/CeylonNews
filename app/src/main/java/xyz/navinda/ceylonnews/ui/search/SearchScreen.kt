@@ -189,6 +189,7 @@ private fun StoredSearchRoute(
         suggestions = suggestions,
         filters = filters
     )
+    CardMenuDialog(menu = viewModel.menu)
 }
 
 @Composable

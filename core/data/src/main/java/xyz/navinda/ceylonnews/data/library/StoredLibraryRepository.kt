@@ -26,8 +26,19 @@ import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.FolderEntity as StoredFolderEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
+import xyz.navinda.ceylonnews.data.store.ReadHistoryEntity
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
+
+/** What a stored read-state change looked like before it ran, so an undo can restore it. */
+data class ReadUndo(
+    val articleId: String,
+    val rowId: Long,
+    val historyBefore: ReadHistoryEntity?
+) {
+    /** Whether the story was read before the change. */
+    val wasRead: Boolean get() = historyBefore != null
+}
 
 /** The language and source selection the resume card must stay inside. */
 data class ResumeFilter(val language: String?, val sourceIds: List<String>?)
@@ -250,6 +261,42 @@ class StoredLibraryRepository @Inject internal constructor(
     }
 
     /**
+     * Marks the story read and returns the history state it had before. Reading
+     * the story again keeps its saved scroll share. A story without a stored row
+     * has no history to change, so the result is null.
+     */
+    suspend fun markRead(articleId: String): ReadUndo? {
+        val rowId = database.articleDao().rowIdById(articleId) ?: return null
+        val before = database.readHistoryDao().byRow(rowId)
+        database.readHistoryDao().markRead(rowId, clock.nowMillis(), null)
+        return ReadUndo(articleId, rowId, before)
+    }
+
+    /**
+     * Marks the story unread by dropping its history entry and returns that entry
+     * before the change, including its reading position, for undo.
+     */
+    suspend fun markUnread(articleId: String): ReadUndo? {
+        val rowId = database.articleDao().rowIdById(articleId) ?: return null
+        val before = database.readHistoryDao().byRow(rowId)
+        if (before != null) database.readHistoryDao().delete(rowId)
+        return ReadUndo(articleId, rowId, before)
+    }
+
+    /** Restores the history row exactly as it was before the change. */
+    suspend fun restoreRead(undo: ReadUndo) {
+        val before = undo.historyBefore
+        if (before == null) {
+            database.readHistoryDao().delete(undo.rowId)
+            return
+        }
+        val currentRow = database.articleDao().rowIdById(undo.articleId)
+        if (currentRow == undo.rowId) {
+            database.readHistoryDao().restore(before)
+        }
+    }
+
+    /**
      * Marks one story unread and returns the entry it removed so the action can
      * be undone while the story still exists.
      */
@@ -297,7 +344,7 @@ class StoredLibraryRepository @Inject internal constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeResume(): Flow<ResumeEntry?> = resumeFilters.observe().flatMapLatest { filter ->
-        val allSources = if (filter.sourceIds == null) 1 else 0
+        val allSources = if (filter.sourceIds.isNullOrEmpty()) 1 else 0
         val sources = filter.sourceIds.orEmpty().ifEmpty { listOf("") }
         database.readHistoryDao().observeResume(
             minimumProgress = MINIMUM_RESUME_PROGRESS,
@@ -315,12 +362,26 @@ class StoredLibraryRepository @Inject internal constructor(
     }
 }
 
-/** Applies a pure transform to each page of another paging source. */
-private class MappedPagingSource<K : Any, V : Any, T : Any>(
-    private val source: PagingSource<K, V>,
+/**
+ * Applies a pure transform to each page of another offset-keyed paging source.
+ * Invalidation travels both ways, and the refresh key clips the anchor position
+ * the same way the room limit-offset source does so a refresh keeps the reader's
+ * place instead of jumping to the top.
+ */
+private class MappedPagingSource<V : Any, T : Any>(
+    private val source: PagingSource<Int, V>,
     private val transform: (V) -> T
-) : PagingSource<K, T>() {
-    override suspend fun load(params: LoadParams<K>): LoadResult<K, T> =
+) : PagingSource<Int, T>() {
+    init {
+        registerInvalidatedCallback { source.invalidate() }
+        source.registerInvalidatedCallback { invalidate() }
+    }
+
+    override val jumpingSupported: Boolean get() = source.jumpingSupported
+
+    override val keyReuseSupported: Boolean get() = source.keyReuseSupported
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> =
         when (val result = source.load(params)) {
             is LoadResult.Page -> LoadResult.Page(
                 data = result.data.map(transform),
@@ -333,5 +394,8 @@ private class MappedPagingSource<K : Any, V : Any, T : Any>(
             is LoadResult.Invalid -> LoadResult.Invalid()
         }
 
-    override fun getRefreshKey(state: PagingState<K, T>): K? = null
+    override fun getRefreshKey(state: PagingState<Int, T>): Int? =
+        state.anchorPosition?.let { anchor ->
+            (anchor - state.config.initialLoadSize / 2).coerceAtLeast(0)
+        }
 }

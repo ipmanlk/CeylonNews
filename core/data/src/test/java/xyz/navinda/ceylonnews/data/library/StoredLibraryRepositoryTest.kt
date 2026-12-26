@@ -1,16 +1,22 @@
 package xyz.navinda.ceylonnews.data.library
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import java.time.Duration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,6 +142,81 @@ class StoredLibraryRepositoryTest {
             listOf("removed-saved"),
             firstPage(SavedSort.NewestSaved, null).map { it.articleId }
         )
+    }
+
+    @Test
+    fun `a change on page three refreshes the list without jumping to the top`() = runTest {
+        for (index in 0 until 60) {
+            saveRow(
+                SavedArticleEntity(
+                    articleId = "item-%02d".format(index),
+                    savedAt = 1_000L + index,
+                    title = "Item $index",
+                    sourceName = "Source",
+                    imageUrl = null,
+                    ingestedAt = 1_000L
+                )
+            )
+        }
+        val source = repository.savedPaging(SavedSort.OldestSaved)
+        var invalidated = false
+        source.registerInvalidatedCallback { invalidated = true }
+        assertTrue(source.jumpingSupported)
+
+        val first = source.load(
+            PagingSource.LoadParams.Refresh(key = null, loadSize = 10, placeholdersEnabled = false)
+        ) as PagingSource.LoadResult.Page
+        val second = source.load(
+            PagingSource.LoadParams.Append(
+                key = first.nextKey ?: error("first page has no next key"),
+                loadSize = 10,
+                placeholdersEnabled = false
+            )
+        ) as PagingSource.LoadResult.Page
+        val third = source.load(
+            PagingSource.LoadParams.Append(
+                key = second.nextKey ?: error("second page has no next key"),
+                loadSize = 10,
+                placeholdersEnabled = false
+            )
+        ) as PagingSource.LoadResult.Page
+        assertEquals("item-25", third.data[5].articleId)
+
+        saveRow(
+            SavedArticleEntity(
+                articleId = "item-25",
+                savedAt = 1_025L,
+                title = "Updated 25",
+                sourceName = "Source",
+                imageUrl = null,
+                ingestedAt = 1_000L
+            )
+        )
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) {
+                while (!invalidated) delay(5)
+            }
+        }
+
+        val config = PagingConfig(pageSize = 10, initialLoadSize = 30, enablePlaceholders = false)
+        val state = PagingState(
+            pages = listOf(first, second, third),
+            anchorPosition = 25,
+            config = config,
+            leadingPlaceholderCount = 0
+        )
+        val refreshKey = source.getRefreshKey(state)
+        assertEquals(10, refreshKey)
+        val refreshedSource = repository.savedPaging(SavedSort.OldestSaved)
+        val refreshed = refreshedSource.load(
+            PagingSource.LoadParams.Refresh(
+                key = refreshKey,
+                loadSize = config.initialLoadSize,
+                placeholdersEnabled = false
+            )
+        ) as PagingSource.LoadResult.Page
+        assertEquals("item-10", refreshed.data.first().articleId)
+        assertEquals("Updated 25", refreshed.data.first { it.articleId == "item-25" }.title)
     }
 
     @Test
@@ -341,6 +422,9 @@ class StoredLibraryRepositoryTest {
             settings.setLanguage("en")
             settings.setSelectedSourceIds("en", listOf("other-source"))
             assertNull(resumeRepository.observeResume().first())
+
+            settings.setSelectedSourceIds("en", emptyList())
+            assertEquals("english", resumeRepository.observeResume().first()?.article?.id)
 
             settings.setSelectedSourceIds("en", listOf("en-source"))
             assertEquals("english", resumeRepository.observeResume().first()?.article?.id)

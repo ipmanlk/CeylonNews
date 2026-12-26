@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.data.library.LibraryMenuArticle
-import xyz.navinda.ceylonnews.data.library.StoredCardMenu
+import xyz.navinda.ceylonnews.data.library.MenuArticle
+import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
 import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.data.model.SavedEntity
@@ -54,7 +54,7 @@ class StoredSavedViewModel @Inject constructor(
     private var nextRemovalGeneration = 0L
 
     /** The long-press menu, ready for the shared menu in ticket 45. */
-    val menu = StoredCardMenu(libraryRepository, viewModelScope)
+    val menu = StoredCardMenuState(libraryRepository, viewModelScope)
 
     /** Ids that are animating out and have not been deleted yet. */
     val removing: StateFlow<Set<String>> = removingIds.asStateFlow()
@@ -338,7 +338,7 @@ class StoredSavedViewModel @Inject constructor(
             val isRead = runCatching { libraryRepository.isRead(saved.articleId) }
                 .getOrDefault(false)
             menu.open(
-                LibraryMenuArticle(
+                MenuArticle(
                     id = saved.articleId,
                     title = saved.title,
                     url = url,

@@ -202,6 +202,7 @@ private fun StoredSavedRoute(
         activeFolderId = activeFolder,
         selection = selection
     )
+    CardMenuDialog(menu = viewModel.menu)
 }
 
 @Composable

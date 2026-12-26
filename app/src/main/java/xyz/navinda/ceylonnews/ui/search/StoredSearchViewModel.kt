@@ -20,9 +20,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.data.library.LibraryMenuArticle
+import xyz.navinda.ceylonnews.data.library.MenuArticle
 import xyz.navinda.ceylonnews.data.library.SourceCatalog
-import xyz.navinda.ceylonnews.data.library.StoredCardMenu
+import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
 import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.library.StoredSearchRepository
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
@@ -150,7 +150,7 @@ class StoredSearchViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The long-press menu's actions and live state, ready for the shared menu. */
-    val menu = StoredCardMenu(libraryRepository, viewModelScope)
+    val menu = StoredCardMenuState(libraryRepository, viewModelScope)
 
     val state: StateFlow<SearchUiState> = combine(
         query,
@@ -270,7 +270,7 @@ class StoredSearchViewModel @Inject constructor(
         viewModelScope.launch {
             val isRead = runCatching { libraryRepository.isRead(article.id) }.getOrDefault(false)
             menu.open(
-                LibraryMenuArticle(
+                MenuArticle(
                     id = article.id,
                     title = article.title,
                     url = article.url,
