@@ -11,17 +11,7 @@
     "si": {
       "use": [
         "wordpress"
-      ],
-      "article": {
-        "body": {
-          "$first": [
-            {
-              "css": ".td-post-content",
-              "text": "html"
-            }
-          ]
-        }
-      }
+      ]
     }
   }
 }

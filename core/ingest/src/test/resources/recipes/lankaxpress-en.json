@@ -212,10 +212,6 @@
     },
     "body": [
       {
-        "css": ".cm-post-content",
-        "text": "html"
-      },
-      {
         "readable": true
       }
     ]
@@ -223,7 +219,7 @@
   "words": "en",
   "latest": {
     "fetch": {
-      "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+      "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
       "via": [
         "http"
       ],
@@ -260,7 +256,7 @@
   },
   "history": {
     "fetch": {
-      "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before={before}&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+      "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before={before}&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
       "via": [
         "http"
       ],

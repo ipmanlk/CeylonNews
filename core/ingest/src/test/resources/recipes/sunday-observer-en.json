@@ -212,10 +212,6 @@
     },
     "body": [
       {
-        "css": ".inner-post-entry",
-        "text": "html"
-      },
-      {
         "readable": true
       }
     ]

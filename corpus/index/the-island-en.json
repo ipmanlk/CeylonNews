@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "the-island/en",
+    "captured_at": "2026-12-26T05:42:15.758591925Z",
+    "clock": "2026-12-26T05:42:15.758591925Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://island.lk/robots.txt",
+            "file": "the-island-en/0001.txt",
+            "sha256": "a54ddd995845d3d93843a9609f9aa5bbd0c34a0822517a45309c0238cb871f4f",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 3446,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:42:18 GMT",
+                "link": "<http://island.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "the-island-en/0002.json",
+            "sha256": "712666fe3674630ae51494c1fdc0a9f4db04812836f7906a83d6e41f313d21b1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 70566,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:20 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:42:16.758Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "the-island-en/0003.json",
+            "sha256": "5eeaa5d92d0792dbbeefd5731b387d054cda913d2d898d4e55a0c25450742091",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 217403,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:23 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A42%3A16.758Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T23:40:24Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "the-island-en/0004.json",
+            "sha256": "fdfa5be0724310912075699078f12563aaeb030b10fa366524ca00c7f1433b1a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 246533,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:25 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T23%3A40%3A24Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T23:00:41Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "the-island-en/0005.json",
+            "sha256": "b891e1801c06954ef3ec3f71436a278b6cf1845858ca9c336cb11ca26ee5f02f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 247225,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:28 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T23%3A00%3A41Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-21T22:59:46Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "the-island-en/0006.json",
+            "sha256": "ca102de54df274762eb8eb86ba68b51e2e8edbf0bbfdb1d27d12d2849a61e8b2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 243219,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:30 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-21T22%3A59%3A46Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/302874?_fields=id,link,title,content",
+            "file": "the-island-en/0007.json",
+            "sha256": "a354fd0a7c119e5d55cf10d78d6ab814ba23ed7f703b815dd672e926bd4eb6d5",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1768,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:32 GMT",
+                "link": "<http://island.lk/showers-will-occur-at-times-in-the-northern-north-central-eastern-uva-and-central-provinces-and-in-hambantota-district/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/302810?_fields=id,link,title,content",
+            "file": "the-island-en/0008.json",
+            "sha256": "88d9ab9ae47205b3cdd22923bb47e6bc7f29761187acd244120b3f921126c99d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2969,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:33 GMT",
+                "link": "<http://island.lk/fsp-warns-india-lanka-bridge-could-deepen-indian-footprint/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/302819?_fields=id,link,title,content",
+            "file": "the-island-en/0009.json",
+            "sha256": "99879c842ea33330513b50e6ea7c0b66309ea9a6ee73579d459f330cff3237dc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1590,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:34 GMT",
+                "link": "<http://island.lk/china-firm-to-supply-425-mn-coins-to-lanka/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/302806?_fields=id,link,title,content",
+            "file": "the-island-en/0010.json",
+            "sha256": "e14d636f4f7c60f6ecb909f710abb112bcec9b0898162a51bf76af8b74c03aba",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2037,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:35 GMT",
+                "link": "<http://island.lk/cardinal-urges-sri-lankans-to-cherish-every-child-this-christmas/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/302805?_fields=id,link,title,content",
+            "file": "the-island-en/0011.json",
+            "sha256": "572e378b22ba26673c6047d2ae2fbbc91b30ca0252a40f41bb66de94a31f0a68",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1669,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:42:37 GMT",
+                "link": "<http://island.lk/caution-urged-for-festive-season-travel-to-central-highlands/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "0bd18669f576de5473914f0cec3a0b4beaec1cb9927b12c1b38e4cd19f8ca90f"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b35717bfbb53266ce0ba8010812ddaf39d9b4a06626a84c261489c435c15146f"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2ae069b661113c2ebd6ad6244bb578d818e240380833de8dec5e9c4f84d41c24"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "70cc63aa79687efb4f9445afbd9eba3132eee5721c0dc75c0a9d60d8aac3075b"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "0d95002ac0bb88d8fc665f35cedb3a21643339bf1f42062416772b387b99087a"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "http://island.lk/showers-will-occur-at-times-in-the-northern-north-central-eastern-uva-and-central-provinces-and-in-hambantota-district/",
+                "text_length": 896,
+                "sha256": "163ec33fb8bb4b620a14cef10e3715b4303236b031972d36364ac80f934b1058"
+            },
+            {
+                "section": "article:2",
+                "url": "http://island.lk/fsp-warns-india-lanka-bridge-could-deepen-indian-footprint/",
+                "text_length": 2399,
+                "sha256": "e8302580ddcf3b5f2ecaccc019126a7955ac4cc4c2b18b2e65ff480aa3f8b459"
+            },
+            {
+                "section": "article:3",
+                "url": "http://island.lk/china-firm-to-supply-425-mn-coins-to-lanka/",
+                "text_length": 1197,
+                "sha256": "664199c142222ad26caabe1ff5d6888cb15fca8956fd9664302881871af2f153"
+            },
+            {
+                "section": "article:4",
+                "url": "http://island.lk/cardinal-urges-sri-lankans-to-cherish-every-child-this-christmas/",
+                "text_length": 1557,
+                "sha256": "849d56b551c071b8e3f78195ef94fd42509bfe7180093380dda9c7cd37ea918d"
+            },
+            {
+                "section": "article:5",
+                "url": "http://island.lk/caution-urged-for-festive-season-travel-to-central-highlands/",
+                "text_length": 1243,
+                "sha256": "bfa09afe215d6127d7493117770b054c00665ae6b83b2e7aa3bad41accea1e00"
+            }
+        ]
+    }
+}

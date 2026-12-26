@@ -12,15 +12,8 @@
       "use": [
         "wordpress"
       ],
-      "article": {
-        "body": {
-          "$first": [
-            {
-              "css": ".entry-content",
-              "text": "html"
-            }
-          ]
-        }
+      "vars": {
+        "list": "&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded"
       }
     }
   }

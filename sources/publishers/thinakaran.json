@@ -13,12 +13,9 @@
         "wordpress"
       ],
       "article": {
-        "body": {
-          "$first": [
-            {
-              "css": ".inner-post-entry",
-              "text": "html"
-            }
+        "clean": {
+          "remove": [
+            "p:has(a[href*='whatsapp.com/channel/0029Va9s0WK6buMRz0Iu8V1N'])"
           ]
         }
       }

@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "anidda/si",
+    "captured_at": "2026-12-26T05:06:44.314985428Z",
+    "clock": "2026-12-26T05:06:44.314985428Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.anidda.lk/robots.txt",
+            "file": "anidda-si/0001.txt",
+            "sha256": "8a84a5661541ec10a625ca130a9ba2b44b72e5ce1b2c6da4d00753281fe3c4c0",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 114,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:06:45 GMT",
+                "link": "<https://www.anidda.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "anidda-si/0002.json",
+            "sha256": "748faca14c7d8abfd2091c31b20cf7ece9cbfd1936288a20ae34df93e8c6b530",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 51242,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:46 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:06:45.314Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "anidda-si/0003.json",
+            "sha256": "3ea8fcdbe984b67b0537942ab4dbbb4fd98ee5a821b2ee8e3d11b57e274ee69e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 125180,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:47 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A06%3A45.314Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-11T05:10:48Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "anidda-si/0004.json",
+            "sha256": "6cf8845be7e665b579fb64dd0cd6b7f7ea363a2275c9773633cc15e16178b66f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 120220,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:48 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-11T05%3A10%3A48Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-03T06:03:55Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "anidda-si/0005.json",
+            "sha256": "888e8f961d111545c0b284ae063be56bd7bafbf529a108795bcb0420e5a7452f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 116185,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:49 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-03T06%3A03%3A55Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-23T04:12:27Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "anidda-si/0006.json",
+            "sha256": "1c9db642ee42fb4ab488494f392e911a18278d8798245d27ce36ab5da7814ecb",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 124321,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:50 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-23T04%3A12%3A27Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34723?_fields=id,link,title,content",
+            "file": "anidda-si/0007.json",
+            "sha256": "eccd3e9a4be97d9e42ca7454a444c9c5cd233a5e8aeb53983eaa335c1744cec2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6964,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:51 GMT",
+                "link": "<https://www.anidda.lk/2026/12/24/easter-sunday-attack-3/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34718?_fields=id,link,title,content",
+            "file": "anidda-si/0008.json",
+            "sha256": "4bbce8e5898cd5a90f661c53895505da266c9331301dc370766d4be0699a6c80",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 8638,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:51 GMT",
+                "link": "<https://www.anidda.lk/2026/12/24/itak-holds-discussions-in-the-uk-on-coordinated-international-support-for-accountability/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34650?_fields=id,link,title,content",
+            "file": "anidda-si/0009.json",
+            "sha256": "bb4e52e79e1775dfd60466c604f05f2cb7eddfdaf322e691473ba03d20b7099a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4063,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:52 GMT",
+                "link": "<https://www.anidda.lk/2026/12/18/former-state-minister-diana-gamage-sentenced-to-one-year-rigorous-imprisonment/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34715?_fields=id,link,title,content",
+            "file": "anidda-si/0010.json",
+            "sha256": "5ff78ca8f410dc61fbce5e4b20412591d4bd3311b120c6fe9f3380204298718b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 56895,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:52 GMT",
+                "link": "<https://www.anidda.lk/2026/12/23/envoys-or-courtiers/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34665?_fields=id,link,title,content",
+            "file": "anidda-si/0011.json",
+            "sha256": "1832f9a4b87c94a78a624212eba73092218adc1437f3a28f1ac527a172561ca2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 14816,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:06:53 GMT",
+                "link": "<https://www.anidda.lk/2026/12/22/rti-2/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "3a586299cd402229f91423e71f3b0b5e683c62c5fc7c92fbb59c30b55830d5f4"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2d73373b77a5cc447c25e2108289db65866047323b762b2d9bea68bb4103f141"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "19e859c35de5200f894885e9603fb6e569dbbb79a4c418685ae3a047669b2b8a"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e0b62d62c24b15d7225e30afdec20e77d89e6fb0cf8ae1cb0ee64bfb69f30584"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "948df39169916507b6da74a75bd5e5305bd8d46e4291fb66aa114364898cb706"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.anidda.lk/2026/12/24/easter-sunday-attack-3/",
+                "text_length": 1205,
+                "sha256": "f7fe81d0fd47fd836a312e6fcdf16d11186fcc84dbbb5aff18a78056fda2367d"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.anidda.lk/2026/12/24/itak-holds-discussions-in-the-uk-on-coordinated-international-support-for-accountability/",
+                "text_length": 1458,
+                "sha256": "c70d938ee645d249214e28ced42150dc38277f1792c84b4b46a180ae5a30ddab"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.anidda.lk/2026/12/18/former-state-minister-diana-gamage-sentenced-to-one-year-rigorous-imprisonment/",
+                "text_length": 730,
+                "sha256": "0c66db00f93067f4c6b59feb2857300940dd7eb326335582479d4d23bf5a0cab"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.anidda.lk/2026/12/23/envoys-or-courtiers/",
+                "text_length": 10921,
+                "sha256": "53ed394d9c76438af82ecf2338888d71c52c9c38ae1ad5bf25b196cbc60501e6"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.anidda.lk/2026/12/22/rti-2/",
+                "text_length": 2709,
+                "sha256": "158d605210d5d2b7026ea20b136ce7c82929b7a17aef74e8fa4b6d0b111b8cb2"
+            }
+        ]
+    }
+}

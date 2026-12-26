@@ -1,0 +1,243 @@
+{
+    "version": 1,
+    "pipeline": "silumina/si",
+    "captured_at": "2026-12-26T05:36:24.876821768Z",
+    "clock": "2026-12-26T05:36:24.876821768Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.silumina.lk/robots.txt",
+            "file": "silumina-si/0001.html",
+            "sha256": "340c8464c2007ce3f80682e15dfafa4180b641d53c14201b929906b7b0284d87",
+            "status": 404,
+            "content_type": "text/html",
+            "bytes": 162,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:36:26 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "silumina-si/0002.json",
+            "sha256": "50e6ca5a8bf37674d82559c84f002706bda091beb01f02ac02b7434e349993d0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 134143,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:27 GMT",
+                "link": "<https://www.silumina.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:36:25.876Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "silumina-si/0003.json",
+            "sha256": "1b79c269cb524091057aa4660f2da4d1ba7fb0c8fe43bbab2c5ab2ca9c8c1743",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 339603,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:28 GMT",
+                "link": "<https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A36%3A25.876Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-20T08:45:01Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "silumina-si/0004.json",
+            "sha256": "9c42dd79651a4f8041a51d460d725c407f4f65bb4897f954de15979d165f83e4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 310894,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:29 GMT",
+                "link": "<https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-20T08%3A45%3A01Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T20:40:51Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "silumina-si/0005.json",
+            "sha256": "2bfc779bbb81653f9487c162fa33a3785a212c0070a0eb3e18504fd064d99b25",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 338251,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:30 GMT",
+                "link": "<https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T20%3A40%3A51Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-13T09:00:13Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "silumina-si/0006.json",
+            "sha256": "e3478ed593cf3314e34200532d533360fb95a14fea1c812572da451161904985",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 293874,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:31 GMT",
+                "link": "<https://www.silumina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-13T09%3A00%3A13Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts/72049?_fields=id,link,title,content",
+            "file": "silumina-si/0007.json",
+            "sha256": "db443a48c94e645c68928284880847b63c6900bad8da98eeea74273d6e024b4d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1886,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:31 GMT",
+                "link": "<https://www.silumina.lk/2026/12/26/classifieds/72049/%e0%b7%80%e0%b7%8a%e0%b6%ba%e0%b7%8f%e0%b6%b4%e0%b7%8f%e0%b6%bb%e0%b7%92%e0%b6%9a-167/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts/72038?_fields=id,link,title,content",
+            "file": "silumina-si/0008.json",
+            "sha256": "66d786e3915ecc55a82db216730f11a099bdeda34da128948f175a7e61bb18f7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 32378,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:32 GMT",
+                "link": "<https://www.silumina.lk/2026/12/26/marriage-proposals/72038/%e0%b6%b8%e0%b6%b1%e0%b7%8f%e0%b6%bd%e0%b7%92%e0%b6%ba%e0%b7%9d-168/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts/72039?_fields=id,link,title,content",
+            "file": "silumina-si/0009.json",
+            "sha256": "97d20c715973ada9a5f61d9058bc89024e600f1f74692aa08d3afc008aed8871",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 39727,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:32 GMT",
+                "link": "<https://www.silumina.lk/2026/12/26/marriage-proposals/72039/%e0%b6%b8%e0%b6%b1%e0%b7%8f%e0%b6%bd%e0%b6%ba%e0%b7%9d-161/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts/72043?_fields=id,link,title,content",
+            "file": "silumina-si/0010.json",
+            "sha256": "507acffd9cf21e1b067575045e43a4121d45d0867ca55abdc33d3a031829f76f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5511,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:33 GMT",
+                "link": "<https://www.silumina.lk/2026/12/26/classifieds/72043/%e0%b6%bb%e0%b7%90%e0%b6%9a%e0%b7%93-%e0%b6%bb%e0%b6%9a%e0%b7%8a%e0%b7%82%e0%b7%8f-144/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.silumina.lk/wp-json/wp/v2/posts/72048?_fields=id,link,title,content",
+            "file": "silumina-si/0011.json",
+            "sha256": "eb373c2c68794e43ca57aea2536ff57fc08714db198a371793af4b47058fc848",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1950,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:36:33 GMT",
+                "link": "<https://www.silumina.lk/2026/12/26/classifieds/72048/%e0%b7%83%e0%b7%8f%e0%b6%b8%e0%b7%8f%e0%b6%b1%e0%b7%8a%e0%b6%ba-%e0%b7%83%e0%b7%9a%e0%b7%80%e0%b7%8f-165/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "841ca6e465304b2f4adfc273ec47589b64b1387b3fcfdcd99a1210beb363e985"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "95327a915a795fddd4417fbc7959f3cdae68fa0368ffbd0e0da748cb68142199"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "98245d7d741526584ce918d4e92d6883a673abe146d567b6ad49c437b14a3349"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b1fd726ae40a6091fd4410ab3ea3012434684fb8d9a26e8917524235b2302c9a"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6a5bbb9e49a217065669fdbfd3af327fbaa2c6c212fd8b9a0a544fba74251661"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.silumina.lk/2026/12/26/classifieds/72049/%e0%b7%80%e0%b7%8a%e0%b6%ba%e0%b7%8f%e0%b6%b4%e0%b7%8f%e0%b6%bb%e0%b7%92%e0%b6%9a-167/",
+                "text_length": 308,
+                "sha256": "3c4be5a2b57dd7fcd65af54eda32978aeddd0fb310858b5961fda325afc8985a"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.silumina.lk/2026/12/26/marriage-proposals/72038/%e0%b6%b8%e0%b6%b1%e0%b7%8f%e0%b6%bd%e0%b7%92%e0%b6%ba%e0%b7%9d-168/",
+                "text_length": 6307,
+                "sha256": "479ce78892d9b0169073da2d083843b809b09311e0ebd3f25a3d1fbcea2424d6"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.silumina.lk/2026/12/26/marriage-proposals/72039/%e0%b6%b8%e0%b6%b1%e0%b7%8f%e0%b6%bd%e0%b6%ba%e0%b7%9d-161/",
+                "text_length": 7716,
+                "sha256": "3b1be879e35f3167719ef2e22e3e4f942e5b7f4d81d944cb68555295da53f260"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.silumina.lk/2026/12/26/classifieds/72043/%e0%b6%bb%e0%b7%90%e0%b6%9a%e0%b7%93-%e0%b6%bb%e0%b6%9a%e0%b7%8a%e0%b7%82%e0%b7%8f-144/",
+                "text_length": 1107,
+                "sha256": "e28f0b5f25949b1141227b6b560c32b6f2444a7221eabcb4f68614d5117b139f"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.silumina.lk/2026/12/26/classifieds/72048/%e0%b7%83%e0%b7%8f%e0%b6%b8%e0%b7%8f%e0%b6%b1%e0%b7%8a%e0%b6%ba-%e0%b7%83%e0%b7%9a%e0%b7%80%e0%b7%8f-165/",
+                "text_length": 377,
+                "sha256": "8eb062d84ad602e55dec55f19014b12ca0bedeb866aa82cc96c447fd61a56154"
+            }
+        ]
+    }
+}

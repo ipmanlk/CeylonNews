@@ -1,0 +1,246 @@
+{
+    "version": 1,
+    "pipeline": "siyatha-news/si",
+    "captured_at": "2026-12-26T05:40:20.819555904Z",
+    "clock": "2026-12-26T05:40:20.819555904Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://siyathanews.lk/robots.txt",
+            "file": "siyatha-news-si/0001.txt",
+            "sha256": "8c896c478a7b1faf9f832fd5dfad2f825540a2cd0c5755c5fd70ee43d318d175",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 230,
+            "headers": {
+                "age": "3823",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:40:22 GMT",
+                "last-modified": "Sat, 26 Dec 2026 04:36:38 GMT",
+                "link": "<https://siyathanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "siyatha-news-si/0002.json",
+            "sha256": "951afc53b2356a2afaec7a4111a4ae0ce55160f825710a6d796d8af2e36da0ed",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 137790,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:23 GMT",
+                "link": "<https://siyathanews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:40:21.819Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "siyatha-news-si/0003.json",
+            "sha256": "18d6b92811d791d28261ca4ded59f21da12a605c96fd58df7dd939d5ff7960d8",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 340038,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:24 GMT",
+                "link": "<https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A40%3A21.819Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-17T09:53:49Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "siyatha-news-si/0004.json",
+            "sha256": "bbea57333d8e41098b40d9e4b1351da23da74a59466856a187de4538dc1d6dec",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 343086,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:26 GMT",
+                "link": "<https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-17T09%3A53%3A49Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-14T04:29:54Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "siyatha-news-si/0005.json",
+            "sha256": "3a724472e9777f1d621b1a3a8ad552c51d11988f6443c4a9b9a41b97537935fe",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 344331,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:27 GMT",
+                "link": "<https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-14T04%3A29%3A54Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-08T04:30:09Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "siyatha-news-si/0006.json",
+            "sha256": "38afad792afec208cd960a2a6ecfab13bc7483854edd571c1f4ec6132b5bda17",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 347870,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:28 GMT",
+                "link": "<https://siyathanews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-08T04%3A30%3A09Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts/175649?_fields=id,link,title,content",
+            "file": "siyatha-news-si/0007.json",
+            "sha256": "a7da9d69249f5667e7a72e26fa75e880ca3ea45f7dd4b504f7bb0b9c4023d61f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5339,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:29 GMT",
+                "link": "<https://siyathanews.lk/archives/175649>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts/175646?_fields=id,link,title,content",
+            "file": "siyatha-news-si/0008.json",
+            "sha256": "f64cecb9871805628cc3b6eb67bd9cb66ba6d2c32fe92081e24f4033feb31bf4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4421,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:30 GMT",
+                "link": "<https://siyathanews.lk/archives/175646>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts/175590?_fields=id,link,title,content",
+            "file": "siyatha-news-si/0009.json",
+            "sha256": "a4e50ac03f2dce78b5fe08ab3617d2c48e7477d2719ca5dd1ffa533f3d5af002",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3829,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:31 GMT",
+                "link": "<https://siyathanews.lk/archives/175590>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts/175643?_fields=id,link,title,content",
+            "file": "siyatha-news-si/0010.json",
+            "sha256": "ecc7146180de105d2cace5ca144e29e2e6e5efe8db45c20ce4d785cf20e920ad",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 7392,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:31 GMT",
+                "link": "<https://siyathanews.lk/archives/175643>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://siyathanews.lk/wp-json/wp/v2/posts/175640?_fields=id,link,title,content",
+            "file": "siyatha-news-si/0011.json",
+            "sha256": "5a9611cd46af9566056ae11490802914951a319e960b1a9cabf6de15f5b28479",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 8503,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:40:31 GMT",
+                "link": "<https://siyathanews.lk/archives/175640>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "543918418604d7e401dd06011d4e979c783781b1ad1123fce0279a7094cf7830"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3aa69e5d14ef5090b12dcc76931b098f7c479ca5dbdfaa5f88b77439eaf8253d"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "818dfc200f8b5699737b691f50fa0cb8be4312662e22559f6593dff3bb19d68c"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e640ab19fdfae725b55cd01a7efc202ac467d733dde28ce4fcc14e9f82bf37a5"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "8b61faa00f52ae26531a6895b40966e75d1e68f1b3079adb9bd2c580ea213dfe"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://siyathanews.lk/archives/175649",
+                "text_length": 1073,
+                "sha256": "a88c81b272baa73ed446147b8955449b19bf8cf3a1603ed6d55c6db8d389b4cd"
+            },
+            {
+                "section": "article:2",
+                "url": "https://siyathanews.lk/archives/175646",
+                "text_length": 754,
+                "sha256": "32a2daa47b57ccdf50fbbfab96deebc44356e9e65ff4711be64c621179962061"
+            },
+            {
+                "section": "article:3",
+                "url": "https://siyathanews.lk/archives/175590",
+                "text_length": 657,
+                "sha256": "5b6b82315b25d88bee0c566a2ec9d14d4ef62a9e7fb30db5bd90bba907f0c41e"
+            },
+            {
+                "section": "article:4",
+                "url": "https://siyathanews.lk/archives/175643",
+                "text_length": 1410,
+                "sha256": "2ff069bd3825e08fac0fbae23cadef3b80ffd549db644776ff832e7fe7f81026"
+            },
+            {
+                "section": "article:5",
+                "url": "https://siyathanews.lk/archives/175640",
+                "text_length": 1591,
+                "sha256": "360e8a6d466704e927ea6b8c88cf1275edf743fb533e74fdfe0c7aa3e80bd58b"
+            }
+        ]
+    }
+}

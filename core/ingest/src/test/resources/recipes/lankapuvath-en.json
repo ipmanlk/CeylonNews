@@ -172,7 +172,7 @@
       ],
       "leading": [
         {
-          "cut": "^\\(LANKAPUVATH\\s*\\|\\s*COLOMBO\\)\\s*[–—-]\\s*"
+          "cut": "(?i)^\\(LANKAPUVATH\\s*\\|\\s*COLOMBO\\)\\s*[–—-]\\s*"
         }
       ],
       "trailing": [

@@ -1,0 +1,243 @@
+{
+    "version": 1,
+    "pipeline": "sunday-observer/en",
+    "captured_at": "2026-12-26T05:41:17.645787510Z",
+    "clock": "2026-12-26T05:41:17.645787510Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/robots.txt",
+            "file": "sunday-observer-en/0001.html",
+            "sha256": "340c8464c2007ce3f80682e15dfafa4180b641d53c14201b929906b7b0284d87",
+            "status": 404,
+            "content_type": "text/html",
+            "bytes": 162,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Sat, 26 Dec 2026 05:41:19 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "sunday-observer-en/0002.json",
+            "sha256": "8a0bd3338a036324e80549650cc8311f1e5da4e86595db31cc349b50332f8fba",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 117894,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:19 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:41:18.645Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "sunday-observer-en/0003.json",
+            "sha256": "4535706d24f470279cba5853e62bf0ea50a4a6f9a4fb1e1b1c21eb569dff97af",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 288937,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:21 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A41%3A18.645Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19:47:04Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "sunday-observer-en/0004.json",
+            "sha256": "19facf07fee9e9236cb27105c24075198dff49fb1b077accbafa4d59c98330bc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 278942,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:22 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19%3A47%3A04Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19:33:59Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "sunday-observer-en/0005.json",
+            "sha256": "f8548b00d44026f30460a8edd509630423c85ebd37a04318ec5f042a656e6a1a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 271014,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:23 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19%3A33%3A59Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-12T19:39:14Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "sunday-observer-en/0006.json",
+            "sha256": "349637f6775c63b9c7983eab2282898f80f0c746469e0888b2f10a687236f836",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 261866,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:25 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-12T19%3A39%3A14Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/90144?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0007.json",
+            "sha256": "64c0a266e6ec79976aaab176e3cdefd4329552f03300d07bff81c7ae8920dd8a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6959,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:25 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/20/education/90144/nsbm-green-university-pioneers-sri-lankas-first-co-designed-air-quality-citizen-observatory/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/89917?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0008.json",
+            "sha256": "bd6ea9c4b23fb3f26803f929121603eafd8757d029b6e9b7bdb73c5f03908fa1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2707,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:26 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/20/education/89917/mibm-ceo-wins-global-brand-excellence-award/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/89765?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0009.json",
+            "sha256": "688b82323df741a5a5dc2acb80e2bb4d3d9aa6ffac68b591d90adf9c7bda1ba1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 420,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:27 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/20/classifieds/89765/general-158/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/89943?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0010.json",
+            "sha256": "981e5a519dffcc2702162b5b3cb6b4ba8176396cc2f8b08e728ca74d37c5523d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 9077,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:27 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/20/education/89943/what-are-the-challenges-of-an-ageing-population/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/89981?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0011.json",
+            "sha256": "b7bbe0d701b8750275d241ecde22dec62a22a8abdcc91013161669e12591bd45",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2804,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:41:28 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/20/junior-observer/89981/goodbye-little-punch/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "1ec4c64adbae36f4da6e12a45f0cebd8f6e2569b2817fe7f57102d2ec97954b2"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "fae635fe922eccbdda845d28c676963084fcf7951c2e2bab0e75ab94bcf219cb"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "1a8491ef99e5e510f9a21314559aa9032ccbab697c2a9c6f19fb64ee1853c1cf"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3b8a93b3a35e8e54149a728902a2678a0fb97add7dd080f7c165868fe960772f"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "102e0c28070de038b5a3a2ca4a188e86b66f580da952d9a20c5847c07764fd58"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.sundayobserver.lk/2026/12/20/education/90144/nsbm-green-university-pioneers-sri-lankas-first-co-designed-air-quality-citizen-observatory/",
+                "text_length": 5057,
+                "sha256": "d23908875a0cddaf6819e42d7e8715e0d8406bfb44b3290d1ab2ead9b6820371"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.sundayobserver.lk/2026/12/20/education/89917/mibm-ceo-wins-global-brand-excellence-award/",
+                "text_length": 1366,
+                "sha256": "632de9fa2affd197856ca9ba47fe86c3f2f9239da681a77ad799a8b3c636c03a"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.sundayobserver.lk/2026/12/20/classifieds/89765/general-158/",
+                "text_length": 161,
+                "sha256": "d37732030bf41710dca2cf5eba5f5097e580061667167d78dd672f13a23f7f94"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.sundayobserver.lk/2026/12/20/education/89943/what-are-the-challenges-of-an-ageing-population/",
+                "text_length": 7918,
+                "sha256": "ca774dc883a0b8fe622c888ff4f12610874dd9ac4dbb8ac18f91014478217522"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.sundayobserver.lk/2026/12/20/junior-observer/89981/goodbye-little-punch/",
+                "text_length": 2378,
+                "sha256": "db7f3cbf125525509833661836715890582f8797b5e8e26a7934b045d67cb17f"
+            }
+        ]
+    }
+}

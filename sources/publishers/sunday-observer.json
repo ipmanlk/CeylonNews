@@ -11,17 +11,7 @@
     "en": {
       "use": [
         "wordpress"
-      ],
-      "article": {
-        "body": {
-          "$first": [
-            {
-              "css": ".inner-post-entry",
-              "text": "html"
-            }
-          ]
-        }
-      }
+      ]
     }
   }
 }

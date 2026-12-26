@@ -1,0 +1,246 @@
+{
+    "version": 1,
+    "pipeline": "daily-news/en",
+    "captured_at": "2026-12-26T05:11:58.844485186Z",
+    "clock": "2026-12-26T05:11:58.844485186Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/robots.txt",
+            "file": "daily-news-en/0001.txt",
+            "sha256": "52ebf8b83b26dd77e5b9967b3247b987ed1920476b2d1797f6a6fc63d3bcc290",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 183,
+            "headers": {
+                "age": "74",
+                "content-type": "text/plain",
+                "date": "Sat, 26 Dec 2026 05:11:59 GMT",
+                "etag": "W/\"6b09189e-b7\"",
+                "last-modified": "Fri, 27 Nov 2026 05:43:58 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "daily-news-en/0002.json",
+            "sha256": "5aa305c57f3f73e063dd6ea18e2cbdcce3d9ae6650b5cc6b4b48953fd2b640b1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 108632,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:01 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:11:59.844Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "daily-news-en/0003.json",
+            "sha256": "d404d03c80b6094d25eaefb1baa1c25413b3dfcc9f707c788b33e907f65265ef",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 229252,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:02 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A11%3A59.844Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T19:30:12Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "daily-news-en/0004.json",
+            "sha256": "15d9e56f319bee6725836c44b4a2413737e979416af3e86059e012c538b3635b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 242768,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:04 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T19%3A30%3A12Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T19:30:57Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "daily-news-en/0005.json",
+            "sha256": "f84d5539974cecc1234eecea1f901d2b3ee45bc45ec83bba7d714448299dc1f4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 202694,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:05 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T19%3A30%3A57Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T19:33:56Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "daily-news-en/0006.json",
+            "sha256": "03dcec9cf0defa617e6e83b5ced261f077d6564e779c353b3a5772ec8df19c15",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 191581,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:07 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T19%3A33%3A56Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1059336?_fields=id,link,title,content",
+            "file": "daily-news-en/0007.json",
+            "sha256": "b38d1b59249c634edb7b209dd2cc1e713ea34833c9f4324be3d0d11606eeff75",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1821,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:07 GMT",
+                "link": "<https://dailynews.lk/2026/12/26/local/1059336/india-remains-top-source-market-as-sri-lanka-surpasses-2-3-million-tourist-arrivals/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1059334?_fields=id,link,title,content",
+            "file": "daily-news-en/0008.json",
+            "sha256": "4c318a796d1f54befd1808c652dba5fe3317c1e7650f5f09b855eccf92eeaefa",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1177,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:08 GMT",
+                "link": "<https://dailynews.lk/2026/12/26/local/1059334/fairly-heavy-showers-above-50-mm-expected-in-several-areas-today/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1059204?_fields=id,link,title,content",
+            "file": "daily-news-en/0009.json",
+            "sha256": "2dd9481b2397e62fda95f8ff50d2ac5813f6a18f825a8c2f0043d74e8bac61e7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 8533,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:08 GMT",
+                "link": "<https://dailynews.lk/2026/12/25/features/1059204/from-words-to-deeds/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1059331?_fields=id,link,title,content",
+            "file": "daily-news-en/0010.json",
+            "sha256": "7e45aaa5172f4a110441218e389dea9a9b94e28649ee7a5249246317ffe4668f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2713,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:09 GMT",
+                "link": "<https://dailynews.lk/2026/12/25/breaking-news/1059331/fitch-upgrades-sri-lanka-insurance-life-to-aa-lka-national-ifs-rating-with-a-stable-outlook/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1059223?_fields=id,link,title,content",
+            "file": "daily-news-en/0011.json",
+            "sha256": "0eb3ccd6345f9b2445cb2352b866a1ae6b4de538d4857347929031553e358ffe",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 13008,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:12:09 GMT",
+                "link": "<https://dailynews.lk/2026/12/25/features/1059223/beyond-traditional-partners/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "140a95cff33017c02398b545c7d0fc7c7e291e2df6009f4ca011790eae3cebc8"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "8eb947ec24e956cf92e0d8e3911342c3d86b01fb6578b755e42a6a39e27903ef"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "ae8de24a5a806fe75258368487a6280b915c1a717779a5dffbd703e6950ade23"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "739a58af43872eaf8ea5768cc4a9d486fc0994368b46ac8a8074c5200039cb92"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "8208e06ba7f200bf78fd3b30d87a589b321d4b5c99ffc34079af9596b6e44a21"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://dailynews.lk/2026/12/26/local/1059336/india-remains-top-source-market-as-sri-lanka-surpasses-2-3-million-tourist-arrivals/",
+                "text_length": 1461,
+                "sha256": "bdc172993465e2622c548610c68a74bdc58a845e765179f681f99ed292775cf3"
+            },
+            {
+                "section": "article:2",
+                "url": "https://dailynews.lk/2026/12/26/local/1059334/fairly-heavy-showers-above-50-mm-expected-in-several-areas-today/",
+                "text_length": 855,
+                "sha256": "830626500811e354481becdd16aac373c86c8a78d99b78ec3e425e1300071ea6"
+            },
+            {
+                "section": "article:3",
+                "url": "https://dailynews.lk/2026/12/25/features/1059204/from-words-to-deeds/",
+                "text_length": 7768,
+                "sha256": "ff594aa9a29695136b3e98082c8570cb8df0d8d6d7fcfea19a8604ffdb444f09"
+            },
+            {
+                "section": "article:4",
+                "url": "https://dailynews.lk/2026/12/25/breaking-news/1059331/fitch-upgrades-sri-lanka-insurance-life-to-aa-lka-national-ifs-rating-with-a-stable-outlook/",
+                "text_length": 2194,
+                "sha256": "466ec91fe0f080b5097609576f9707b9bdedd80bbb2a346b510ca1b30601f904"
+            },
+            {
+                "section": "article:5",
+                "url": "https://dailynews.lk/2026/12/25/features/1059223/beyond-traditional-partners/",
+                "text_length": 11952,
+                "sha256": "29b3a55cdf75518ff49329fa161d1d9106c100dc33ff849b721b2b9e50149acc"
+            }
+        ]
+    }
+}

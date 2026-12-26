@@ -1,0 +1,246 @@
+{
+    "version": 1,
+    "pipeline": "lanka-news-web/en",
+    "captured_at": "2026-12-26T05:27:31.448311261Z",
+    "clock": "2026-12-26T05:27:31.448311261Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/robots.txt",
+            "file": "lanka-news-web-en/0001.txt",
+            "sha256": "6243a28db754067fb5c07b62081fbf1cdec43261e222d30253817b6601c94ead",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 174,
+            "headers": {
+                "age": "3121",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:27:32 GMT",
+                "last-modified": "Sat, 26 Dec 2026 04:35:31 GMT",
+                "link": "<https://lankanewsweb.net/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lanka-news-web-en/0002.json",
+            "sha256": "9d8cc65d49e2b80eb2d7ff4bcd4b66b4fd005468a916000ae2c70d8f058225f2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 123387,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:33 GMT",
+                "link": "<https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:27:32.448Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lanka-news-web-en/0003.json",
+            "sha256": "d428b46573f0c63d9826a6616a4533cb258c6554110f429b6b171f5739d5b01f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 315235,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:35 GMT",
+                "link": "<https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A27%3A32.448Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T01:57:43Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lanka-news-web-en/0004.json",
+            "sha256": "94bee6db6b0b113873e28ec4c31ecbd1df29bed0d608610e856073c9229fe2e6",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 319403,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:37 GMT",
+                "link": "<https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-22T01%3A57%3A43Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T02:05:52Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lanka-news-web-en/0005.json",
+            "sha256": "435248a64c95e6968d76c80222c3ff8c002edf4d3662460531cd7b5be8269148",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 314494,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:38 GMT",
+                "link": "<https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T02%3A05%3A52Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T06:10:36Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lanka-news-web-en/0006.json",
+            "sha256": "acee515bae819ee0754a1b8757a88ff8dad0a1e87bcce26c43a60fdc8de2e590",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 308450,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:40 GMT",
+                "link": "<https://lankanewsweb.net/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T06%3A10%3A36Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts/322283?_fields=id,link,title,content",
+            "file": "lanka-news-web-en/0007.json",
+            "sha256": "45a1b755de19f7a0eaaf28f71330089702a09a4b038e6a129038282073d52e68",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1350,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:42 GMT",
+                "link": "<https://lankanewsweb.net/archives/322283/legal-action-against-5012-establishments-over-unsafe-food-during-festive-season/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts/322281?_fields=id,link,title,content",
+            "file": "lanka-news-web-en/0008.json",
+            "sha256": "a2141cc788eae2834db39a011c45897787fa18a42f6e8f424f124d275cf5df06",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1791,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:42 GMT",
+                "link": "<https://lankanewsweb.net/archives/322281/al-jazeera-condemns-pakistans-closure-of-its-islamabad-bureau-as-an-attack-on-press-freedom/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts/321562?_fields=id,link,title,content",
+            "file": "lanka-news-web-en/0009.json",
+            "sha256": "8930efef6855bb9a4104c44767a588928654aa6fbe8e053381cdbb4970636a0f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 867,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:43 GMT",
+                "link": "<https://lankanewsweb.net/archives/321562/sri-lankas-2026-tourist-arrivals-pass-2-3-million/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts/322274?_fields=id,link,title,content",
+            "file": "lanka-news-web-en/0010.json",
+            "sha256": "03820d17bf22df2dbe91c500d401fd9f008ab0a096c1209f70850db13a2b6fd6",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1530,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:43 GMT",
+                "link": "<https://lankanewsweb.net/archives/322274/sri-lanka-marks-national-safety-day-on-22nd-anniversary-of-the-2004-tsunami/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://lankanewsweb.net/wp-json/wp/v2/posts/322271?_fields=id,link,title,content",
+            "file": "lanka-news-web-en/0011.json",
+            "sha256": "098c2cfb323cea63d7cfcf4171a5085407f45536d0d985a87a60f5196307227b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1224,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:27:44 GMT",
+                "link": "<https://lankanewsweb.net/archives/322271/fairly-heavy-showers-above-50-mm-likely-in-east-and-hill-country/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "abe20554f6cd54330b89cc4e8e121f687fb91a3f1a0ab84ed039b5dafa2bf4a8"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "75b801b91cefdff897b494fa3b43dbefeee4b6c48d870511c7de1c70868f90dc"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "5e27f493682fe475c43d32710e0d5f267c8971af22b4b0483c66f8c8a478d3db"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3949295295609c6bece41f60b40e89617c8671a7ff5b2c4487c8734e19719026"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "ecc0df35f6de62ae2161ff88dacbb3c441b91e6171617ae707ab444348be3697"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://lankanewsweb.net/archives/322283/legal-action-against-5012-establishments-over-unsafe-food-during-festive-season/",
+                "text_length": 715,
+                "sha256": "18224f67bbacf2b7f3ec02c1151afb35e441c6c09927e627afd0d5d8885b58d2"
+            },
+            {
+                "section": "article:2",
+                "url": "https://lankanewsweb.net/archives/322281/al-jazeera-condemns-pakistans-closure-of-its-islamabad-bureau-as-an-attack-on-press-freedom/",
+                "text_length": 1040,
+                "sha256": "a80c9875cda967047be07e7b3423805b529f2c5c5195700044decfbcbe327e63"
+            },
+            {
+                "section": "article:3",
+                "url": "https://lankanewsweb.net/archives/321562/sri-lankas-2026-tourist-arrivals-pass-2-3-million/",
+                "text_length": 336,
+                "sha256": "c45c14c475a02da5ad4632dc46fd89e41cb9b629d2cdc5da0ea094e2d9a40102"
+            },
+            {
+                "section": "article:4",
+                "url": "https://lankanewsweb.net/archives/322274/sri-lanka-marks-national-safety-day-on-22nd-anniversary-of-the-2004-tsunami/",
+                "text_length": 860,
+                "sha256": "abfdbbea5d708ba38470bd4337227cf4e28064bf07ec07a18737c0f8acef0f5f"
+            },
+            {
+                "section": "article:5",
+                "url": "https://lankanewsweb.net/archives/322271/fairly-heavy-showers-above-50-mm-likely-in-east-and-hill-country/",
+                "text_length": 626,
+                "sha256": "6e26046192ed3a060cef52420af5b2cccd747993f67be58ee20e681b8b276461"
+            }
+        ]
+    }
+}

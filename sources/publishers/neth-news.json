@@ -11,7 +11,28 @@
     "si": {
       "use": [
         "wordpress"
-      ]
+      ],
+      "card": {
+        "title": {
+          "$add": [
+            {
+              "cut_end": "(?i)\\s*-\\s*Neth News\\s*"
+            },
+            {
+              "cut_end": "(?i)\\s+Local News\\s*"
+            }
+          ]
+        }
+      },
+      "article": {
+        "clean": {
+          "leading": [
+            {
+              "cut": "(?i)^Published\\s+"
+            }
+          ]
+        }
+      }
     }
   }
 }

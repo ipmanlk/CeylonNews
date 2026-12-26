@@ -12,14 +12,9 @@
       "use": [
         "wordpress"
       ],
-      "article": {
-        "body": {
-          "$first": [
-            {
-              "css": ".inner-post-entry",
-              "text": "html"
-            }
-          ]
+      "latest": {
+        "covers": {
+          "$unset": true
         }
       }
     }

@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "economynext/en",
+    "captured_at": "2026-12-26T05:21:36.164640937Z",
+    "clock": "2026-12-26T05:21:36.164640937Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://economynext.com/robots.txt",
+            "file": "economynext-en/0001.txt",
+            "sha256": "9d30f65f76dddba7fe9d748aed58fffba93004352c834d4a9c78d7803c632f15",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 84,
+            "headers": {
+                "age": "3846",
+                "content-type": "text/plain",
+                "date": "Sat, 26 Dec 2026 05:21:36 GMT",
+                "last-modified": "Sat, 26 Dec 2026 04:17:30 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "economynext-en/0002.json",
+            "sha256": "b01e29739e78e0bd87366afbd1a3f59b6a56c7e11f08606269da2c355aeabc4c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 107720,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:21:46 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:21:37.164Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "economynext-en/0003.json",
+            "sha256": "ec0628bc6dc8fb961ef3b43ad88590b828701e7c9dd6ec7303af97036fa3b41f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 283716,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:21:56 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A21%3A37.164Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T13:40:10Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "economynext-en/0004.json",
+            "sha256": "e139cb81e6f87754f4dab55a35e08dd1bb5002392bf47a3738c00ba91f0ecfef",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 276428,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:06 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T13%3A40%3A10Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-09T09:34:07Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "economynext-en/0005.json",
+            "sha256": "274ba91addb1e383e26c6bc39a6e7d3f718ee9a2503c968ae6e4b776de22bed0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 272241,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:16 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-09T09%3A34%3A07Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-04T13:07:40Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "economynext-en/0006.json",
+            "sha256": "81d8e1c5f61de918c4ef01a6cee8b12a954453b175584759491f729cdfb86e65",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 271468,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:27 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-04T13%3A07%3A40Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/293683?_fields=id,link,title,content",
+            "file": "economynext-en/0007.json",
+            "sha256": "ff621d19d7d9004567d6cf614297b11a41acdfbe51a566cf7e00ee7571a7c1f7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1841,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:27 GMT",
+                "link": "<https://economynext.com/vietjet-to-add-14-aircraft-in-two-weeks-expand-asian-routes-293683/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/293728?_fields=id,link,title,content",
+            "file": "economynext-en/0008.json",
+            "sha256": "35afd9c1bbf2c8eb252607e235884a393c632d1b5d55807b26f04eb2a9f8d9c4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1373,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:37 GMT",
+                "link": "<https://economynext.com/sri-lanka-trains-exporters-to-comply-with-new-eu-packaging-rules-293728/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/293733?_fields=id,link,title,content",
+            "file": "economynext-en/0009.json",
+            "sha256": "1de429d5aad3a146c9781f8721d8fd31e959fd7ce1476b727c3cf3d60c6b6bff",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1214,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:38 GMT",
+                "link": "<https://economynext.com/sri-lanka-stocks-close-down-turnover-at-rs1-33bn-293733/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/293791?_fields=id,link,title,content",
+            "file": "economynext-en/0010.json",
+            "sha256": "ba841c7ad4a711218e10881b7271ea9f11fd42c8b5133f48b7f757739b9b4820",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 842,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:48 GMT",
+                "link": "<https://economynext.com/sri-lanka-rupee-weaker-at-335-60-90-to-us-dollar-spot-bond-yields-steady-293791/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/293497?_fields=id,link,title,content",
+            "file": "economynext-en/0011.json",
+            "sha256": "1229f7e462eb6c6f63eff3b8a8950a24ab8ed2c58cb24f6d5a8a58d8cfb22c48",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2199,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:22:48 GMT",
+                "link": "<https://economynext.com/sri-lanka-minister-flags-local-resistance-to-commercial-grass-cultivation-293497/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "78398035cff32c7e37645be51b19a0259570df6dd60c2aac87ec134c738f24a1"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "1f088c16f9fa2122de2f6b1a6b5cdd738bd4a2c653cd3a225fe87c6f94ba5ed4"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "bd7de0a7e5cbbdd9723866a06b7e390179a2633481a408e5e5c62f79ff94dbe8"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9eabf0a6fee3a6cd179fd51305920c32c15e1a88d9dee4f496fd7d9fbf309a9d"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "4e4cbeb931716c668c60e1cda2c13034ced7815ec932d9142e74fc1de5eafb54"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://economynext.com/vietjet-to-add-14-aircraft-in-two-weeks-expand-asian-routes-293683/",
+                "text_length": 1453,
+                "sha256": "7ef0492ca705ddcfc9f1dca68b8fc53c5191906b4601b7877a9961421ec92db6"
+            },
+            {
+                "section": "article:2",
+                "url": "https://economynext.com/sri-lanka-trains-exporters-to-comply-with-new-eu-packaging-rules-293728/",
+                "text_length": 1032,
+                "sha256": "28c8efd8d58ff5e8953ece1e40a87f2d45263b8cecddfe706e53f4e572053cc7"
+            },
+            {
+                "section": "article:3",
+                "url": "https://economynext.com/sri-lanka-stocks-close-down-turnover-at-rs1-33bn-293733/",
+                "text_length": 898,
+                "sha256": "880db591d576c007a1d2a27256acb9c94e9df56f398956b6f98cd5802fd3d1a5"
+            },
+            {
+                "section": "article:4",
+                "url": "https://economynext.com/sri-lanka-rupee-weaker-at-335-60-90-to-us-dollar-spot-bond-yields-steady-293791/",
+                "text_length": 481,
+                "sha256": "7267d5216a1f7b4c7e9bc59de314c9cc459861dea4555f1fb1a8206f608dba8f"
+            },
+            {
+                "section": "article:5",
+                "url": "https://economynext.com/sri-lanka-minister-flags-local-resistance-to-commercial-grass-cultivation-293497/",
+                "text_length": 1797,
+                "sha256": "e19710d626c13870ec99f461c6d9b9f2c447292a7c1337a2e29162eb1652e303"
+            }
+        ]
+    }
+}

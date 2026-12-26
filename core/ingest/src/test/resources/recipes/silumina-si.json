@@ -212,10 +212,6 @@
     },
     "body": [
       {
-        "css": ".inner-post-entry",
-        "text": "html"
-      },
-      {
         "readable": true
       }
     ]
@@ -252,10 +248,8 @@
         "json": "_embedded['wp:featuredmedia'][0].source_url"
       }
     },
-    "covers": [
-      "main"
-    ],
     "every_minutes": 60,
+    "covers": [],
     "limit": 50
   },
   "history": {

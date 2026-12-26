@@ -11,7 +11,21 @@
     "si": {
       "use": [
         "wordpress"
-      ]
+      ],
+      "latest": {
+        "covers": {
+          "$unset": true
+        }
+      },
+      "article": {
+        "clean": {
+          "leading": [
+            {
+              "cut": "(?i)^\\([^)]+\\)\\s+"
+            }
+          ]
+        }
+      }
     }
   }
 }

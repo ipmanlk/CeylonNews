@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "ceylon-today/en",
+    "captured_at": "2026-12-26T05:09:51.556791189Z",
+    "clock": "2026-12-26T05:09:51.556791189Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/robots.txt",
+            "file": "ceylon-today-en/0001.txt",
+            "sha256": "8ddacc16b7065082cc35f3cb8117d1dcea695983d4425daf76c8e927d944d225",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 172,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:09:52 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:09:52 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "ceylon-today-en/0002.json",
+            "sha256": "04e622e0310deb10daa629b398b6e7553550a0c55eec5645b2d15716340fa8c1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 121643,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:53 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:09:52.556Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "ceylon-today-en/0003.json",
+            "sha256": "11e8f826febcfa516c9dca6a5bab53311aaa401df027c9be6a5596a28effc0dc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 301117,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:55 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A09%3A52.556Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-10T09:37:47Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "ceylon-today-en/0004.json",
+            "sha256": "eda1b3a36d9cf3168b858e06aca8ef031ff47ad626b45910eec962ceb5c01799",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 308500,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:56 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-10T09%3A37%3A47Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-19T08:22:03Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "ceylon-today-en/0005.json",
+            "sha256": "ccfe904f919307fe73905e334ac487b0626c1711da79ae0eefd88d7571ce1e7f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 301197,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:57 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-19T08%3A22%3A03Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-10T05:26:28Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "ceylon-today-en/0006.json",
+            "sha256": "03dac48aaecc7e91fcb95250e2f0292f6fa3f690f77a257e1a3d01e9dac7daa5",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 302895,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:58 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-10T05%3A26%3A28Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222777?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0007.json",
+            "sha256": "1dbc24d07f3452c7410ea68db8aa70b7b81e90b2a3af7cfe7de70b82072dd938",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3125,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:59 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/24/new-gas-shipment-arrives-today-weather-storage-limits-caused-delays-says-litro-chairman/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222774?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0008.json",
+            "sha256": "7f7cebf5b2e4a24e85488f903128699807b40dde8f9c304f714d0bb6390128b9",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1789,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:09:59 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/24/over-100000-unclaimed-number-plates-at-rmv-to-be-destroyed-after-january-31/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222736?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0009.json",
+            "sha256": "dd9c475d18b25b4791f0b26ef36fc911b6a09548a4abd9a4f5b5aaac9bf38553",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 892,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:10:00 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/22/ind-vs-sl-1st-t20i-action-begins-today-in-rajkot/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222771?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0010.json",
+            "sha256": "42dffa854d6fe81e60e1bb2cec4582547ae540f6537b6b7ef0527eac5e45e169",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1255,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:10:01 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/24/historic-deeghawapi-stupa-another-section-collapses-president-orders-urgent-restoration/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222765?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0011.json",
+            "sha256": "bad7cae959c1e1da7f8883f108256de4ef506e491e1367d579c5b52609a95d32",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1414,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:10:01 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/24/daily-egg-demand-surges-to-10-million-amid-soaring-vegetable-prices/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "a54c98453eb7b4cbfe16573c1ef22a7e5479bfb53b268f075120597dd14a93e1"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "06056425b6d24e17ab7e4d002bcd2a93e6d64a8e42676de339683dd2aeb38f7c"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9d2d6fe29c5116c9d46daeeec3eb3c200e8daddb4e177e2a09dbfa70b531ffe5"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "d3b42882673b001414f3592747ccab0d1464df35e5af439230efffb02dfdc8c4"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2d52440b68c9f3c8c0d04628ef0d91ab5dcf8c9adbb0287b70007bc52e192717"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://ceylontoday.lk/2026/12/24/new-gas-shipment-arrives-today-weather-storage-limits-caused-delays-says-litro-chairman/",
+                "text_length": 2426,
+                "sha256": "a8bdac031c599d78c33a616f41599eb8eda0135464c1d26ae5ef23d75d94b278"
+            },
+            {
+                "section": "article:2",
+                "url": "https://ceylontoday.lk/2026/12/24/over-100000-unclaimed-number-plates-at-rmv-to-be-destroyed-after-january-31/",
+                "text_length": 1196,
+                "sha256": "24ebcbc80de95d63a38d5edcfcd98cf73dfcc8a01d31ba1ce388743e77b37a92"
+            },
+            {
+                "section": "article:3",
+                "url": "https://ceylontoday.lk/2026/12/22/ind-vs-sl-1st-t20i-action-begins-today-in-rajkot/",
+                "text_length": 505,
+                "sha256": "c438ac33fadb9e80980ddc06a1cea479a7909d6b7caa6eef8a006417e837df54"
+            },
+            {
+                "section": "article:4",
+                "url": "https://ceylontoday.lk/2026/12/24/historic-deeghawapi-stupa-another-section-collapses-president-orders-urgent-restoration/",
+                "text_length": 732,
+                "sha256": "5acc0fb12349251ca4ebd1412078997b0ebecd779a0cdd9d80a8b76c05dbfafd"
+            },
+            {
+                "section": "article:5",
+                "url": "https://ceylontoday.lk/2026/12/24/daily-egg-demand-surges-to-10-million-amid-soaring-vegetable-prices/",
+                "text_length": 878,
+                "sha256": "e3b91d1002f2d81b33fb80ba7616fa39a3de1930cd653e526615143aec5b5262"
+            }
+        ]
+    }
+}

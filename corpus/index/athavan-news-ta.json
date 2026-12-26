@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "athavan-news/ta",
+    "captured_at": "2026-12-26T05:07:57.316262318Z",
+    "clock": "2026-12-26T05:07:57.316262318Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://athavannews.com/robots.txt",
+            "file": "athavan-news-ta/0001.txt",
+            "sha256": "45028e174b24039233e64804a91cefbf3200aa5f57f80c3a08082da07650978d",
+            "status": 200,
+            "content_type": "text/plain; charset=utf8mb4",
+            "bytes": 208,
+            "headers": {
+                "content-type": "text/plain; charset=utf8mb4",
+                "date": "Sat, 26 Dec 2026 05:07:58 GMT",
+                "last-modified": "Thu, 20 Feb 2025 07:20:38 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "athavan-news-ta/0002.json",
+            "sha256": "2af515d6019261541b1007a95d95edfdc93980fdb100963a57913852c432fc33",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 196632,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:07:59 GMT",
+                "link": "<https://athavannews.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:07:58.316Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "athavan-news-ta/0003.json",
+            "sha256": "9946e0571153465b2d76e0746662cf4e2b07b2295422db93cff76545b0e06e1c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 488362,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:08 GMT",
+                "link": "<https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A07%3A58.316Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T04:11:55Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "athavan-news-ta/0004.json",
+            "sha256": "59662adcdbcb54be915574b5fe9bfe0b624201846e172219e7ae55db86a7aef7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 500470,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:13 GMT",
+                "link": "<https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T04%3A11%3A55Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-20T10:22:37Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "athavan-news-ta/0005.json",
+            "sha256": "6466611186b5bff5ebeb02b181fdab50577787af0a01d69c34e87c5755fb75c2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 486826,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:28 GMT",
+                "link": "<https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-20T10%3A22%3A37Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-17T10:02:27Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "athavan-news-ta/0006.json",
+            "sha256": "7eed18f2e3ebacab32aa6839927ecd5e214048da4f6d31aad52e5302cdb927a7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 446451,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:35 GMT",
+                "link": "<https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-17T10%3A02%3A27Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts/1498712?_fields=id,link,title,content",
+            "file": "athavan-news-ta/0007.json",
+            "sha256": "1debdc763ec1b0f828478c6da71ffc0370196be00b2b37578fc2af7b81e534cf",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 11774,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:39 GMT",
+                "link": "<https://athavannews.com/2026/1498712>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts/1498709?_fields=id,link,title,content",
+            "file": "athavan-news-ta/0008.json",
+            "sha256": "8d941b39b843e6fd979be5c497549dc3501ff387be4c8dbb84410cea81a9fef4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 7390,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:41 GMT",
+                "link": "<https://athavannews.com/2026/1498709>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts/1498688?_fields=id,link,title,content",
+            "file": "athavan-news-ta/0009.json",
+            "sha256": "84ea608bf309fbd71ef02befaeab123601949c82304a507a7798a297f3bfd574",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2597,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:43 GMT",
+                "link": "<https://athavannews.com/2026/1498688>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts/1498706?_fields=id,link,title,content",
+            "file": "athavan-news-ta/0010.json",
+            "sha256": "7ed9d6a8b2d10911532a190f645b26a892f8b04ed655ae3cd8266c7c3ea621b7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5796,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:45 GMT",
+                "link": "<https://athavannews.com/2026/1498706>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://athavannews.com/wp-json/wp/v2/posts/1498703?_fields=id,link,title,content",
+            "file": "athavan-news-ta/0011.json",
+            "sha256": "d73fe0c5b72a74fbcf7b7c8baa49c626fb98475eedd7e91584b9c1b4b99649ac",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5288,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:08:47 GMT",
+                "link": "<https://athavannews.com/2026/1498703>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "b3d01604361be2edfb112c8a84bde3b181d7890482bc2451b65a7500258dd9ec"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6620a2b4657da1d7765addd012d38c97cc4554a360ed71cda7d6077ed35688db"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9a5a9a8936e63f80b0581423ed4a897418d639fd6678d435ba806f688cc8cf1f"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "86b478226965bce66a066d40d25d73604a4827889388625f34960f01bca0cd68"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9b9e51a1627a26268f9e37e5d796db8259c428ac482427c5f599c28484fe74a7"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://athavannews.com/2026/1498712",
+                "text_length": 1352,
+                "sha256": "761e9ca3b79094e40ad38b7336c5ae4b8a24610f55fbf8f2c575b205dcc2f6ae"
+            },
+            {
+                "section": "article:2",
+                "url": "https://athavannews.com/2026/1498709",
+                "text_length": 1360,
+                "sha256": "6e4b7ac78ea04f707db992926c7f257cff9427743a96aaa691a9126253b2d212"
+            },
+            {
+                "section": "article:3",
+                "url": "https://athavannews.com/2026/1498688",
+                "text_length": 412,
+                "sha256": "ae8357c635e5d16a3890acb0e15992de4d65809cc324f9d3ed0de3e8a59bccf1"
+            },
+            {
+                "section": "article:4",
+                "url": "https://athavannews.com/2026/1498706",
+                "text_length": 973,
+                "sha256": "b729234d20f838644dc5489783a54b93ced5b60ce667b903701495ecf1e4cc74"
+            },
+            {
+                "section": "article:5",
+                "url": "https://athavannews.com/2026/1498703",
+                "text_length": 849,
+                "sha256": "61738ab411439e8cdb989bb76d0066365c29ae6e80ca6a3cdae09f0853ae5c5c"
+            }
+        ]
+    }
+}

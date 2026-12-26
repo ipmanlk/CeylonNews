@@ -170,7 +170,11 @@
         "whatsapp",
         "widget-area"
       ],
-      "leading": [],
+      "leading": [
+        {
+          "cut": "(?i)^ECONOMYNEXT\\s*[-–—]\\s*"
+        }
+      ],
       "trailing": [
         {
           "drop_if": "(?i)^the post .{1,300}? appeared first on"
@@ -211,10 +215,6 @@
       }
     },
     "body": [
-      {
-        "css": ".story-page-text-content",
-        "text": "html"
-      },
       {
         "readable": true
       }

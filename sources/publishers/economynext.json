@@ -13,11 +13,10 @@
         "wordpress"
       ],
       "article": {
-        "body": {
-          "$first": [
+        "clean": {
+          "leading": [
             {
-              "css": ".story-page-text-content",
-              "text": "html"
+              "cut": "(?i)^ECONOMYNEXT\\s*[-–—]\\s*"
             }
           ]
         }

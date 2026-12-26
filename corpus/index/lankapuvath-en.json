@@ -1,0 +1,243 @@
+{
+    "version": 1,
+    "pipeline": "lankapuvath/en",
+    "captured_at": "2026-12-26T05:31:13.467323689Z",
+    "clock": "2026-12-26T05:31:13.467323689Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/robots.txt",
+            "file": "lankapuvath-en/0001.txt",
+            "sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 1248,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:31:14 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lankapuvath-en/0002.json",
+            "sha256": "71d44ca46874dbc664311e884ce52d2a70a604fc210352f5409a433c3b093d0f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 98732,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:15 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:31:14.467Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lankapuvath-en/0003.json",
+            "sha256": "23af055860d39a3d273fd5083c3b248865ec545c8539a1453a4179d0c1d5980c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 249277,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:17 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A31%3A14.467Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-08T05:30:42Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lankapuvath-en/0004.json",
+            "sha256": "e890efefffa5830b57b45e6bb5424308948eb64094221a728bf05d917f0f01a6",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 262682,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:18 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-08T05%3A30%3A42Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-08-18T07:30:34Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lankapuvath-en/0005.json",
+            "sha256": "c71c8b78297a39651b31cd9d81794e1791d1e8a97e7285e40c3ea29aa72bd1f9",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 262169,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:19 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-08-18T07%3A30%3A34Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-03T02:51:28Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "lankapuvath-en/0006.json",
+            "sha256": "36b94c801f03a3b63ca1bd78d51d9097cabbed97089d4cd8beb795f2bcf22bda",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 259506,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:20 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-03T02%3A51%3A28Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46747?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0007.json",
+            "sha256": "293c8e383891fc54308ee136b27471e5298a244b9b2f658d28bdd8ae6d4db7f8",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 693,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:21 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/18/former-state-minister-diana-gamage-sentenced-to-12-months-in-prison/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46744?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0008.json",
+            "sha256": "655ba65841a2822822a3bc75aa90f36bbade3e46d2202d942b8dbd40f0003fe7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2667,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:22 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/18/iihs-foundation-in-biological-sciences/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46683?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0009.json",
+            "sha256": "6bed1450e371597c0592328c8f33df8f3fcbf48676416d97f2ab0743052cb3fc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1542,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:23 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/11/13/central-bank-warns-public-against-fake-ai-generated-videos-impersonating-governor/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46741?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0010.json",
+            "sha256": "c7af179a64f0ac910443a0a832a0c02ce9dccd753c9610db14693f7c3f55e147",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3274,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:24 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/18/ute-hands-over-75-sem-915f-motor-graders-to-government-supporting-sri-lankas-infrastructure-development/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46738?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0011.json",
+            "sha256": "97abcf997b4cf5a43a3c873b4518124d1a0f11a26f2f37842f5362f2a0174135",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2732,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:31:25 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/18/minister-of-foreign-affairs-of-sri-lanka-holds-bilateral-discussions-with-foreign-minister-of-the-russian-federation/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "b46cefc87d1d9557d981ecc18d9e4a4a4c9fc4a8f5c1ed522efa888fdb1348f6"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b86d2624ffff6a604c07c6f509b0b561a439a68d48007ed2b42e7fad4c643644"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "f6a59d8460f205cdeb5b4f199ddd0e7a95e9078229e6a0c87ed2439df14ee3af"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "786778b8e1cf83e44eb246c6235b2087f8bd37f5521bf26eb3641eb3f9ed3665"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "197c51a7e9be5399662f98fbe494f72ce7e57bb331dbfc73ff90b2fea957f46c"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://english.lankapuvath.lk/2026/12/18/former-state-minister-diana-gamage-sentenced-to-12-months-in-prison/",
+                "text_length": 358,
+                "sha256": "df35c5c5b2dd56b0c8b119e3b0c12a1ea0eb5efbdd1eb5500e0e798f0e0ca268"
+            },
+            {
+                "section": "article:2",
+                "url": "https://english.lankapuvath.lk/2026/12/18/iihs-foundation-in-biological-sciences/",
+                "text_length": 2363,
+                "sha256": "05de5ff0de005634b87d340839e3ffa47cb4d158ea679a2c1717ad7caa6256d0"
+            },
+            {
+                "section": "article:3",
+                "url": "https://english.lankapuvath.lk/2026/11/13/central-bank-warns-public-against-fake-ai-generated-videos-impersonating-governor/",
+                "text_length": 1137,
+                "sha256": "3115c4ec5325ecf02472a83362998cb39f3eac809724c4a6e4a6e122d11c75a8"
+            },
+            {
+                "section": "article:4",
+                "url": "https://english.lankapuvath.lk/2026/12/18/ute-hands-over-75-sem-915f-motor-graders-to-government-supporting-sri-lankas-infrastructure-development/",
+                "text_length": 2787,
+                "sha256": "43887057b78d85a15192abb6ac8dbf4bdd4948d7d73eec5bff005393dbc50c01"
+            },
+            {
+                "section": "article:5",
+                "url": "https://english.lankapuvath.lk/2026/12/18/minister-of-foreign-affairs-of-sri-lanka-holds-bilateral-discussions-with-foreign-minister-of-the-russian-federation/",
+                "text_length": 2222,
+                "sha256": "81cb253dd4bb7355422026a0d702f59203a9fab4da023a58c32dbb17a7d5bef0"
+            }
+        ]
+    }
+}

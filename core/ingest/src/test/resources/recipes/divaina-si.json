@@ -170,7 +170,11 @@
         "whatsapp",
         "widget-area"
       ],
-      "leading": [],
+      "leading": [
+        {
+          "cut": "(?i)^\\([^)]+\\)\\s+"
+        }
+      ],
       "trailing": [
         {
           "drop_if": "(?i)^the post .{1,300}? appeared first on"
@@ -248,10 +252,8 @@
         "json": "_embedded['wp:featuredmedia'][0].source_url"
       }
     },
-    "covers": [
-      "main"
-    ],
     "every_minutes": 60,
+    "covers": [],
     "limit": 50
   },
   "history": {

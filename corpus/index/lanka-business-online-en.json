@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "lanka-business-online/en",
+    "captured_at": "2026-12-26T05:26:31.306220685Z",
+    "clock": "2026-12-26T05:26:31.306220685Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/robots.txt",
+            "file": "lanka-business-online-en/0001.txt",
+            "sha256": "7a5c651360f944d78aac6598ea1c784cf8691b4683bcbac1dfcc5d8745f292b7",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 128,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:26:32 GMT",
+                "link": "<https://www.lankabusinessonline.com/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "lanka-business-online-en/0002.json",
+            "sha256": "b814da7a6c13104795486c2130f32db9c83a3b30e64f9d8ce4f147a1253d74f3",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 14749,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:33 GMT",
+                "link": "<https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:26:32.306Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "lanka-business-online-en/0003.json",
+            "sha256": "1ad0725f0726943e68a2962a649e97205f91691c13dc8e96add86bfa2e1c64f8",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 36842,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:34 GMT",
+                "link": "<https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A26%3A32.306Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-01T11:29:11Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "lanka-business-online-en/0004.json",
+            "sha256": "8e7fedb57e35f3eb59322681cf843812bad53d6fb5e3fe21f8d745a2beda6b07",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 36208,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:35 GMT",
+                "link": "<https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-01T11%3A29%3A11Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-11-11T10:50:01Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "lanka-business-online-en/0005.json",
+            "sha256": "4f42e1f868812f7a81dcdbc3df54e428fef8d5df63c4eed92a8b13c1f9c03339",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 37509,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:36 GMT",
+                "link": "<https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-11-11T10%3A50%3A01Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-10-23T09:52:42Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
+            "file": "lanka-business-online-en/0006.json",
+            "sha256": "d0d31aae665443b2c2f7fefcf1185f7134e4db3c19d361f26ca09b68542f8aab",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 36675,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:37 GMT",
+                "link": "<https://www.lankabusinessonline.com/wp-json/wp/v2/posts?per_page=50&before=2026-10-23T09%3A52%3A42Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts/255500?_fields=id,link,title,content",
+            "file": "lanka-business-online-en/0007.json",
+            "sha256": "7636f58580211bb13016450f7c0135179ad8d50c6852216c34644009187ef3b2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 21358,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:37 GMT",
+                "link": "<https://www.lankabusinessonline.com/2026/12/26/forget-the-imf-after-march-2027-but-never-forget-the-lessons-learned/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts/255498?_fields=id,link,title,content",
+            "file": "lanka-business-online-en/0008.json",
+            "sha256": "ef938749f31bf988353ef9888fcf8d6d81b3c4cffb83603da9ffeb2e0980b86d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 7772,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:38 GMT",
+                "link": "<https://www.lankabusinessonline.com/2026/12/22/two-nations-one-leaf-shared-wisdom-in-the-tea-gardens-of-sri-lanka-and-india/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts/255475?_fields=id,link,title,content",
+            "file": "lanka-business-online-en/0009.json",
+            "sha256": "9217d64cd41719ae5b9d06a501fda1bf555dbe07e4b674fdc6a62bc35b8353e5",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 22640,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:38 GMT",
+                "link": "<https://www.lankabusinessonline.com/2026/12/18/opinion-people-the-country-must-be-happy/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts/255494?_fields=id,link,title,content",
+            "file": "lanka-business-online-en/0010.json",
+            "sha256": "3bf7a23b061af0c1b9ed6d84e9b8d6fbff9cac34f45d1848ce9a2ad632b20d24",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4107,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:39 GMT",
+                "link": "<https://www.lankabusinessonline.com/2026/12/22/connecting-russia-sri-lanka-royal-spence-aviation-welcomes-siberia-airlines-s7-inaugural-flight/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.lankabusinessonline.com/wp-json/wp/v2/posts/255492?_fields=id,link,title,content",
+            "file": "lanka-business-online-en/0011.json",
+            "sha256": "89075d66167333feda873893d56e91ca399d2ba15e0b9be58959c5c334440e3c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6327,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:26:39 GMT",
+                "link": "<https://www.lankabusinessonline.com/2026/12/21/transparency-international-sri-lanka-challenges-the-public-private-partnership-bill-2026/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "b53d956cff3b76c4fc3ca9abdc345a40cf14c17c556659a48e4b1575e85251af"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9729ce0c5df6bfceec9e6f90d4ce66238759b1f568fa309ba2204e25b29deea1"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "07614286817d4a8a3d472f54b4c915255c5db310f2d7a82745565a64af18a67b"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2145ade7dcd03aa236e2bd8664004420be9a643b18ce136208d9bbbbcd76264e"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "145c2a185180cf567b756623aa4c08a81bf198d2a38dd779e84f6090fcbc40cf"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.lankabusinessonline.com/2026/12/26/forget-the-imf-after-march-2027-but-never-forget-the-lessons-learned/",
+                "text_length": 18043,
+                "sha256": "6a4908bf8f9b1cd18c3ad80d55bda9a0b305454127ec552d4fa5211e293f47e2"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.lankabusinessonline.com/2026/12/22/two-nations-one-leaf-shared-wisdom-in-the-tea-gardens-of-sri-lanka-and-india/",
+                "text_length": 6984,
+                "sha256": "f23701bcde41bc51096aea7da744e57f1f20ebbe3da0d67a35d6ec9af2ba09d4"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.lankabusinessonline.com/2026/12/18/opinion-people-the-country-must-be-happy/",
+                "text_length": 20328,
+                "sha256": "453dbd41b14aa69ff486be3a5218736986a6c8e867c96a89cc7d413130abaa46"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.lankabusinessonline.com/2026/12/22/connecting-russia-sri-lanka-royal-spence-aviation-welcomes-siberia-airlines-s7-inaugural-flight/",
+                "text_length": 2048,
+                "sha256": "e8aa6c5cb74388e3b07d57561484baf3523888876b2c5b1d9b6666e9b2e40b58"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.lankabusinessonline.com/2026/12/21/transparency-international-sri-lanka-challenges-the-public-private-partnership-bill-2026/",
+                "text_length": 5450,
+                "sha256": "d57c083161dab62529a2f48169da4f2b66c906c3ba0036a30d1f9ea8fad16a60"
+            }
+        ]
+    }
+}

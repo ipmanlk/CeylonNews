@@ -212,10 +212,6 @@
     },
     "body": [
       {
-        "css": ".td-post-content",
-        "text": "html"
-      },
-      {
         "readable": true
       }
     ]

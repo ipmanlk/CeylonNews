@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "mawbima/si",
+    "captured_at": "2026-12-26T05:34:19.597561731Z",
+    "clock": "2026-12-26T05:34:19.597561731Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawbima.lk/robots.txt",
+            "file": "mawbima-si/0001.txt",
+            "sha256": "672b397176d5177bbec2a7fd7c4b1258f14a613dd582df2a0a29945642fc8743",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 168,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Sat, 26 Dec 2026 05:34:21 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:34:21 GMT",
+                "link": "<https://mawbima.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "mawbima-si/0002.json",
+            "sha256": "e82ad8595ef70a3585f74f53fb2c7cbc9e877bec708d03df6669010b72f26f65",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 145361,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:22 GMT",
+                "link": "<https://mawbima.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:34:20.597Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "mawbima-si/0003.json",
+            "sha256": "aa71c6a39333c1faa2954330910c168c904f60ac507c1d950ba90e3b3e0174e7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 380246,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:24 GMT",
+                "link": "<https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A34%3A20.597Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-16T05:46:15Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "mawbima-si/0004.json",
+            "sha256": "cb7bebe72ddc593ebafc5c405da29599f015f2b918ef90b9084d1924c4693d08",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 388734,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:26 GMT",
+                "link": "<https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-16T05%3A46%3A15Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-10T06:02:42Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "mawbima-si/0005.json",
+            "sha256": "e652f3c1761f77f34fd7b3b0f7be760a8672c7dff9d04c332153ee0bda09904a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 395647,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:27 GMT",
+                "link": "<https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-10T06%3A02%3A42Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-06T10:46:47Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "mawbima-si/0006.json",
+            "sha256": "ad1cdf3b7364c4c29ea1cea4285e346f74bdd039a86dc98d07b421ca698d2f9d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 379402,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:28 GMT",
+                "link": "<https://mawbima.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-06T10%3A46%3A47Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts/383750?_fields=id,link,title,content",
+            "file": "mawbima-si/0007.json",
+            "sha256": "eb27eea6b4a8ef7a2575e6c61b3bf90875080c31c068857848ad48928c487e05",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5679,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:29 GMT",
+                "link": "<https://mawbima.lk/2026/12/25/%e0%b6%b8%e0%b7%84%e0%b7%80%e0%b7%90%e0%b6%bd%e0%b7%92-%e0%b6%9c%e0%b6%9f-%e0%b6%86%e0%b7%81%e0%b7%8a%e0%b6%bb%e0%b7%92%e0%b6%ad-%e0%b6%b4%e0%b7%8a%e0%b6%bb%e0%b6%af%e0%b7%9a/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts/383747?_fields=id,link,title,content",
+            "file": "mawbima-si/0008.json",
+            "sha256": "3c982f027f7ce743162e98d5d36a15f9aac149eef13eee1b78651fb77b00eb5b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5323,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:29 GMT",
+                "link": "<https://mawbima.lk/2026/12/25/%e0%b6%bb%e0%b6%a2%e0%b6%ba%e0%b7%9a-%e0%b7%80%e0%b7%8f%e0%b7%84%e0%b6%b1-5000%e0%b6%9a%e0%b6%a7-%e0%b6%85%e0%b6%b0%e0%b7%92%e0%b6%9a-%e0%b7%83%e0%b6%82%e0%b6%9b%e0%b7%8a%e0%b6%ba%e0%b7%8f/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts/383695?_fields=id,link,title,content",
+            "file": "mawbima-si/0009.json",
+            "sha256": "4c65800c12371465f71e7c5fa12a6a9efee7156ce30e2afed56c2d5709b0f8d4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4366,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:30 GMT",
+                "link": "<https://mawbima.lk/2026/12/22/%e0%b6%af%e0%b7%9a%e0%b7%81%e0%b7%93%e0%b6%ba-%e0%b6%86%e0%b6%af%e0%b7%8f%e0%b6%ba%e0%b6%b8%e0%b7%8a-%e0%b6%af%e0%b7%99%e0%b6%b4%e0%b7%8f%e0%b6%bb%e0%b7%8a%e0%b6%ad%e0%b6%b8%e0%b7%9a%e0%b6%b1-4/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts/383743?_fields=id,link,title,content",
+            "file": "mawbima-si/0010.json",
+            "sha256": "d30bb79679191a822142b27666427c06054a09965661d10d1656eaa20ed5224c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4095,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:30 GMT",
+                "link": "<https://mawbima.lk/2026/12/25/%e0%b6%b8%e0%b7%8f%e0%b6%bd%e0%b6%af%e0%b7%92%e0%b7%80%e0%b6%ba%e0%b7%92%e0%b6%b1%e0%b7%9a-%e0%b6%b1%e0%b6%ad%e0%b7%8a%e0%b6%ad%e0%b6%bd%e0%b7%8a-%e0%b7%83%e0%b7%90%e0%b6%b8%e0%b6%bb%e0%b7%94%e0%b6%b8/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://mawbima.lk/wp-json/wp/v2/posts/383740?_fields=id,link,title,content",
+            "file": "mawbima-si/0011.json",
+            "sha256": "d801c5fd2b541afba38f14bea4b65b0463e2c83bb7f1eb7b5f3d7ac22f4d1246",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 9259,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:34:31 GMT",
+                "link": "<https://mawbima.lk/2026/12/25/%e0%b6%85%e0%b6%bb%e0%b7%92%e0%b7%83%e0%b7%92%e0%b6%b8%e0%b6%bd%e0%b7%9a-%e0%b6%86%e0%b6%b1%e0%b7%8a%e0%b6%af%e0%b7%9d%e0%b6%bd%e0%b6%b1%e0%b7%8f%e0%b6%ad%e0%b7%8a%e0%b6%b8%e0%b6%9a-%e0%b6%85%e0%b6%b1/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "333fb7a4673d8cdbfcf69cdafddefa6cc5997655a86e6cd747380248fe2a1920"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "18872a0172e4fa836591a79264fb597f0136d18e54c11e31dd4d290079f452cf"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "d8c41597fdade37e5d8a4febab40f739f986e8a167f5ad9c3b705dcb863b8b36"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "1f89fa6bbc52d15e3276ac8d30e0ef06c6388c00c00653fec358602281551ddb"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "5b9c075d9bd924175378fa732e975219044532a96067f05be5ea2ba2d41bd693"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://mawbima.lk/2026/12/25/%e0%b6%b8%e0%b7%84%e0%b7%80%e0%b7%90%e0%b6%bd%e0%b7%92-%e0%b6%9c%e0%b6%9f-%e0%b6%86%e0%b7%81%e0%b7%8a%e0%b6%bb%e0%b7%92%e0%b6%ad-%e0%b6%b4%e0%b7%8a%e0%b6%bb%e0%b6%af%e0%b7%9a/",
+                "text_length": 948,
+                "sha256": "21cd96c1275243ee1d98ee045a92883b7a00e5a90f2444de6be42c27fd531e91"
+            },
+            {
+                "section": "article:2",
+                "url": "https://mawbima.lk/2026/12/25/%e0%b6%bb%e0%b6%a2%e0%b6%ba%e0%b7%9a-%e0%b7%80%e0%b7%8f%e0%b7%84%e0%b6%b1-5000%e0%b6%9a%e0%b6%a7-%e0%b6%85%e0%b6%b0%e0%b7%92%e0%b6%9a-%e0%b7%83%e0%b6%82%e0%b6%9b%e0%b7%8a%e0%b6%ba%e0%b7%8f/",
+                "text_length": 885,
+                "sha256": "9daccc13f39ccf67f7f42856ae9afa4a1534afd16ec9c72d3fbbaf688f620170"
+            },
+            {
+                "section": "article:3",
+                "url": "https://mawbima.lk/2026/12/22/%e0%b6%af%e0%b7%9a%e0%b7%81%e0%b7%93%e0%b6%ba-%e0%b6%86%e0%b6%af%e0%b7%8f%e0%b6%ba%e0%b6%b8%e0%b7%8a-%e0%b6%af%e0%b7%99%e0%b6%b4%e0%b7%8f%e0%b6%bb%e0%b7%8a%e0%b6%ad%e0%b6%b8%e0%b7%9a%e0%b6%b1-4/",
+                "text_length": 742,
+                "sha256": "402701ce5d91c5afcda887a11e7c8c45e27583b8bd90fca698aa5af5f22650d2"
+            },
+            {
+                "section": "article:4",
+                "url": "https://mawbima.lk/2026/12/25/%e0%b6%b8%e0%b7%8f%e0%b6%bd%e0%b6%af%e0%b7%92%e0%b7%80%e0%b6%ba%e0%b7%92%e0%b6%b1%e0%b7%9a-%e0%b6%b1%e0%b6%ad%e0%b7%8a%e0%b6%ad%e0%b6%bd%e0%b7%8a-%e0%b7%83%e0%b7%90%e0%b6%b8%e0%b6%bb%e0%b7%94%e0%b6%b8/",
+                "text_length": 632,
+                "sha256": "714687d55e22a8a23cc6591b8c2760ad179d9299039e00b4d247d6977ca5add6"
+            },
+            {
+                "section": "article:5",
+                "url": "https://mawbima.lk/2026/12/25/%e0%b6%85%e0%b6%bb%e0%b7%92%e0%b7%83%e0%b7%92%e0%b6%b8%e0%b6%bd%e0%b7%9a-%e0%b6%86%e0%b6%b1%e0%b7%8a%e0%b6%af%e0%b7%9d%e0%b6%bd%e0%b6%b1%e0%b7%8f%e0%b6%ad%e0%b7%8a%e0%b6%b8%e0%b6%9a-%e0%b6%85%e0%b6%b1/",
+                "text_length": 1594,
+                "sha256": "a79ac8b049c5f3a372f3f478cfe9bd6520d93588836ff94d35ea3e2adcc80001"
+            }
+        ]
+    }
+}

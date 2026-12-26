@@ -1,0 +1,246 @@
+{
+    "version": 1,
+    "pipeline": "divaina/si",
+    "captured_at": "2026-12-26T05:15:59.425039127Z",
+    "clock": "2026-12-26T05:15:59.425039127Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.divaina.lk/robots.txt",
+            "file": "divaina-si/0001.txt",
+            "sha256": "9af58dbf66c608be953cb51a5456de9181bdfa0ce0570ef9a170b1e4f1e27e33",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 478,
+            "headers": {
+                "age": "1792",
+                "content-type": "text/plain",
+                "date": "Sat, 26 Dec 2026 05:16:00 GMT",
+                "etag": "",
+                "last-modified": "Fri, 04 Jul 2025 04:09:33 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "divaina-si/0002.json",
+            "sha256": "0beb10e1c76e698c3978cc2ff0d6e88f5a72c9426672cf276a2a58a7990b0774",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 153217,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:02 GMT",
+                "link": "<https://www.divaina.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:16:00.425Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "divaina-si/0003.json",
+            "sha256": "b482a69c62c4da5ffad12012b28c4fb9ebca4381b9397669cfb0e8cccd6e3f96",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 375497,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:04 GMT",
+                "link": "<https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A16%3A00.425Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T22:39:00Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "divaina-si/0004.json",
+            "sha256": "aa650e969ee3dd56898f3fa26d70625fb7f599f771e7e7e1ffa9f0ecd5b736fe",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 376353,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:05 GMT",
+                "link": "<https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T22%3A39%3A00Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T22:25:00Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "divaina-si/0005.json",
+            "sha256": "162247d2045b5da63f82c74e2a8fe45660ea00962adcc12f9a4d7792c71f0d04",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 370375,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:07 GMT",
+                "link": "<https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T22%3A25%3A00Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T23:40:00Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "file": "divaina-si/0006.json",
+            "sha256": "faeb410afe08804722321fc85da41f183bcaa2dbc4df8a9de9a0d1f6473021ad",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 361954,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:08 GMT",
+                "link": "<https://www.divaina.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T23%3A40%3A00Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts/122926?_fields=id,link,title,content",
+            "file": "divaina-si/0007.json",
+            "sha256": "0cf79ab330e15f4025b9c4222def1bcd3ad9fb5c2f31f38a82a75c019a0107f9",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 9638,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:09 GMT",
+                "link": "<https://www.divaina.lk/main-news/122926>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts/123251?_fields=id,link,title,content",
+            "file": "divaina-si/0008.json",
+            "sha256": "e867d52afa2a94309114bd0eb64a732598662033e3d80fcb27343f2d8aa57fdc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 8345,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:10 GMT",
+                "link": "<https://www.divaina.lk/main-news/123251>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts/123352?_fields=id,link,title,content",
+            "file": "divaina-si/0009.json",
+            "sha256": "f32116580993f2591323bcf164327e005f8fad9703384e1e62d3497c8e3a4948",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 14152,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:11 GMT",
+                "link": "<https://www.divaina.lk/horascope/123352>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts/123250?_fields=id,link,title,content",
+            "file": "divaina-si/0010.json",
+            "sha256": "d3dc3795a1a917cdee2b1e502815e86881d3607969f3326570504c3399120055",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 12587,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:12 GMT",
+                "link": "<https://www.divaina.lk/main-news/123250>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.divaina.lk/wp-json/wp/v2/posts/123249?_fields=id,link,title,content",
+            "file": "divaina-si/0011.json",
+            "sha256": "ef5c1c419edd6bd3e05d93fed3820b5fe3439e54488ad7ab46720fa72d139baf",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3829,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:16:12 GMT",
+                "link": "<https://www.divaina.lk/main-news/123249>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "c57d16f5714e930155bdb2d8626121c69ebf6dffb324365320673fae71e59e7c"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "f735c6513fe78749e57b905c877b3918cb602d70258e648d6bb67f74eb5e4bb2"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "f7c39bbb34675ec73a81a2275531d89ba99e4253953fbaab3f1684137bc39ee4"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "ad9c6efc006d8e4419902f2aafd22bdc8135c1592cf626f5d2d54b327b5a2629"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "555d931aa9c4a2ccb38798fa14ccc1654b59822cea28f2ecd9646e23173cd1b4"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.divaina.lk/main-news/122926",
+                "text_length": 1642,
+                "sha256": "5ea0eb037f4bcdabcfc2a653ce4a093c372e85f95371afc69d525ab30613c661"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.divaina.lk/main-news/123251",
+                "text_length": 1428,
+                "sha256": "8e684f0019ef70bcc7ed98ccccc3aab6c40058396036849fcdcc0faea3e9bc9a"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.divaina.lk/horascope/123352",
+                "text_length": 2587,
+                "sha256": "7262bcde21297722fc27525d8971e858bcf39c69c4ecbbd57838b820a1e9bb5c"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.divaina.lk/main-news/123250",
+                "text_length": 2080,
+                "sha256": "c15852dc193ebb84dc3c482ba02a31def4c0796ef80993f33df5bd8341b20be6"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.divaina.lk/main-news/123249",
+                "text_length": 577,
+                "sha256": "73a24e2d9e7205621ba7bb4bbcafa5738bece8f9c1028193e426ebec6a4e32aa"
+            }
+        ]
+    }
+}

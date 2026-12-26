@@ -11,7 +11,16 @@
     "en": {
       "use": [
         "wordpress"
-      ]
+      ],
+      "card": {
+        "title": {
+          "$add": [
+            {
+              "cut_end": "(?i)\\s*(?:(?:VIDEO|PHOTOS)(?:\\s*&\\s*(?:VIDEO|PHOTOS))?\\s*)?(?:\\|\\||\\||I|[-–—:])\\s*the\\s+island\\s*"
+            }
+          ]
+        }
+      }
     }
   }
 }
