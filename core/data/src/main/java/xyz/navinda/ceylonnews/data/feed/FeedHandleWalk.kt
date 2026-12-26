@@ -4,73 +4,132 @@ import java.time.Instant
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
+import xyz.navinda.ceylonnews.ingest.timeline.WalkOutcome
 import xyz.navinda.ceylonnews.ingest.timeline.WalkRequest
 import xyz.navinda.ceylonnews.ingest.timeline.WalkStop
 
 private const val PREFETCH_REMAINING = 15
+private const val DEEPEST_WRITE_INTERVAL_MILLIS = 2_000L
 
-internal suspend fun FeedHandle.loadOlderLocked(force: Boolean) {
-    if (mutableState.value.savedMode) return
-    val network = mutableState.value.network
-    if (network != NetworkState.READY) {
-        enterSavedLocked(network)
-        return
-    }
-    if (blockedByFooter(mutableState.value.footer) && !force) return
-    if (walking) return
-    val held = session.view.held
-    if (held.size >= sessions.limits.maxHeld) {
-        mutableState.update { it.copy(heldLimitReached = true) }
-        return
-    }
-    walking = true
+/** Identifies one running walk so a replaced session can discard its result. */
+internal class WalkToken(val footerBefore: FooterState)
+
+/** The deepest position waiting for the next database write. */
+internal data class PendingDeepest(
+    val pipelineIds: List<String>,
+    val sortAt: Long,
+    val seenAt: Long
+)
+
+internal suspend fun FeedHandle.runWalk(force: Boolean) {
     val job = coroutineContext[Job]
-    walkingJob = job
+    val token = action.withLock { startWalkLocked(force, job) } ?: return
     try {
-        setFooter(FooterState.Loading)
         while (true) {
+            val request = action.withLock {
+                if (activeWalk !== token || isClosed) return
+                walkRequestLocked()
+            }
             val outcome = try {
-                sessions.hub.load(
-                    WalkRequest(
-                        session = session.view,
-                        sources = session.sources,
-                        screen = resolved.identity.screen,
-                        hideRead = resolved.identity.hideRead,
-                        network = mutableState.value.network,
-                        key = walkKey()
-                    )
-                )
+                sessions.hub.load(request)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
-                val failed = FooterState.Failed(session.sources.map { it.name })
-                applySessionChange(session, footer = failed)
+                action.withLock {
+                    if (activeWalk !== token || isClosed) return
+                    val failed = FooterState.Failed(session.sources.map { it.name })
+                    applySessionChange(session, footer = failed)
+                    finishWalkLocked(token)
+                }
                 return
             }
-            var next = session.afterWalk(outcome, sessions.stories)
-            val nextFooter = outcome.footer
-            if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
-                next = next.release(sessions.stories)
+            val again = action.withLock {
+                if (activeWalk !== token || isClosed) return
+                applyWalkOutcomeLocked(outcome, token)
             }
-            applySessionChange(next, footer = nextFooter)
-            if (outcome.stop == WalkStop.HELD_LIMIT) {
-                mutableState.update { it.copy(heldLimitReached = true) }
-            }
-            if (nextFooter is FooterState.Failed && autoRetryAvailable) {
-                autoRetryAvailable = false
-                setFooter(FooterState.Loading)
-                continue
-            }
-            if (nextFooter !is FooterState.Failed) autoRetryAvailable = true
-            break
+            if (!again) return
         }
     } finally {
-        walking = false
-        if (walkingJob === job) walkingJob = null
+        withContext(NonCancellable) {
+            action.withLock { finishWalkLocked(token) }
+        }
     }
+}
+
+internal suspend fun FeedHandle.startWalkLocked(force: Boolean, job: Job?): WalkToken? {
+    if (mutableState.value.savedMode) return null
+    val network = mutableState.value.network
+    if (network != NetworkState.READY) {
+        detachWalkLocked()
+        enterSavedLocked(network)
+        return null
+    }
+    if (blockedByFooter(mutableState.value.footer) && !force) return null
+    if (activeWalk != null) return null
+    val held = session.view.held
+    if (held.size >= sessions.limits.maxHeld) {
+        mutableState.update { it.copy(heldLimitReached = true) }
+        return null
+    }
+    val token = WalkToken(mutableState.value.footer)
+    activeWalk = token
+    walkingJob = job
+    setFooter(FooterState.Loading)
+    return token
+}
+
+internal fun FeedHandle.walkRequestLocked(): WalkRequest = WalkRequest(
+    session = session.view,
+    sources = session.sources,
+    screen = resolved.identity.screen,
+    hideRead = resolved.identity.hideRead,
+    network = mutableState.value.network,
+    key = walkKey()
+)
+
+internal suspend fun FeedHandle.applyWalkOutcomeLocked(
+    outcome: WalkOutcome,
+    token: WalkToken
+): Boolean {
+    var next = session.afterWalk(outcome, sessions.stories)
+    val nextFooter = outcome.footer
+    if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
+        next = next.release(sessions.stories)
+    }
+    applySessionChange(next, footer = nextFooter)
+    if (outcome.stop == WalkStop.HELD_LIMIT) {
+        mutableState.update { it.copy(heldLimitReached = true) }
+    }
+    if (nextFooter is FooterState.Failed && autoRetryAvailable) {
+        autoRetryAvailable = false
+        setFooter(FooterState.Loading)
+        return true
+    }
+    if (nextFooter !is FooterState.Failed) autoRetryAvailable = true
+    finishWalkLocked(token)
+    return false
+}
+
+internal fun FeedHandle.finishWalkLocked(token: WalkToken) {
+    if (activeWalk !== token) return
+    activeWalk = null
+    walkingJob = null
+}
+
+internal fun FeedHandle.detachWalkLocked(): WalkToken? {
+    val token = activeWalk ?: return null
+    activeWalk = null
+    val job = walkingJob
+    walkingJob = null
+    job?.cancel()
+    return token
 }
 
 internal suspend fun FeedHandle.releaseHeldLocked() {
@@ -88,23 +147,40 @@ internal suspend fun FeedHandle.releaseHeldLocked() {
 internal suspend fun FeedHandle.recordScrollLocked(scroll: FeedScroll): Boolean {
     val st = mutableState.value
     var anchor = st.anchor
-    val firstRow = scroll.firstVisibleId?.let { sessions.articleDao.byId(it) }
+    val firstId = scroll.firstVisibleId
+    var firstRow: StoredArticleEntity? = null
+    val needFirstRow = firstId != null &&
+        (scroll.firstVisibleSortAt == null || scroll.firstVisibleRowId == null)
+    if (needFirstRow) {
+        storyLookupCount++
+        firstRow = sessions.articleDao.byId(firstId)
+    }
     val firstSort = scroll.firstVisibleSortAt
         ?: firstRow?.let { Instant.ofEpochMilli(it.sortAt) }
-    if (scroll.firstVisibleId != null && firstSort != null) {
+    if (firstId != null && firstSort != null) {
         anchor = FeedAnchor(
-            articleId = scroll.firstVisibleId,
+            articleId = firstId,
             sortAt = firstSort,
             rowId = scroll.firstVisibleRowId ?: firstRow?.rowId
         )
         sessions.recordAnchor(slot, anchor)
     }
-    val lastRow = scroll.lastVisibleId?.let { sessions.articleDao.byId(it) }
-    val lastSort = scroll.lastVisibleSortAt
-        ?: lastRow?.let { Instant.ofEpochMilli(it.sortAt) }
+    var lastSort = scroll.lastVisibleSortAt
+    if (lastSort == null) {
+        val lastId = scroll.lastVisibleId
+        if (lastId != null) {
+            storyLookupCount++
+            val lastRow = sessions.articleDao.byId(lastId)
+            lastSort = lastRow?.let { Instant.ofEpochMilli(it.sortAt) }
+        }
+    }
     var deepest = st.deepestSeenAt
-    if (lastSort != null && (deepest == null || lastSort.isBefore(deepest))) {
-        deepest = lastSort
+    var deeper: Instant? = null
+    if (lastSort != null && (deepest == null || !lastSort.isAfter(deepest))) {
+        if (deepest == null || lastSort.isBefore(deepest)) {
+            deepest = lastSort
+        }
+        deeper = lastSort
     }
     mutableState.update {
         it.copy(
@@ -113,11 +189,20 @@ internal suspend fun FeedHandle.recordScrollLocked(scroll: FeedScroll): Boolean 
             deepestSeenAt = deepest
         )
     }
-    if (lastSort != null) {
+    if (deeper != null) {
         val seenAt = sessions.clock.nowMillis()
-        val sortAt = lastSort.toSqlBound()
-        for (pipelineId in session.displayIds) {
-            sessions.pipelineDao.recordDeepest(pipelineId, sortAt, seenAt)
+        val pending = PendingDeepest(
+            pipelineIds = session.displayIds.toList(),
+            sortAt = deeper.toSqlBound(),
+            seenAt = seenAt
+        )
+        val lastWrite = lastDeepestWriteAt
+        if (lastWrite == Long.MIN_VALUE ||
+            seenAt - lastWrite >= DEEPEST_WRITE_INTERVAL_MILLIS
+        ) {
+            writeDeepestLocked(pending)
+        } else {
+            pendingDeepest = pending
         }
     }
     if (scroll.atTop && session.view.held.isNotEmpty() && !st.savedMode) {
@@ -126,20 +211,35 @@ internal suspend fun FeedHandle.recordScrollLocked(scroll: FeedScroll): Boolean 
     return shouldAskOlder(scroll)
 }
 
+internal suspend fun FeedHandle.writeDeepestLocked(record: PendingDeepest) {
+    if (record.pipelineIds.isEmpty()) {
+        pendingDeepest = null
+        return
+    }
+    deepestWriteCount++
+    sessions.pipelineDao.recordDeepestAll(record.pipelineIds, record.sortAt, record.seenAt)
+    lastDeepestWriteAt = sessions.clock.nowMillis()
+    pendingDeepest = null
+}
+
+internal suspend fun FeedHandle.flushDeepestLocked() {
+    val pending = pendingDeepest ?: return
+    writeDeepestLocked(pending)
+}
+
+internal fun FeedHandle.walkKey(): String {
+    val pipelines = session.sources
+        .filter { it.takesPart(session.screen) }
+        .map { it.id }
+        .sorted()
+        .joinToString(",")
+    return "feed;pipelines=$pipelines;hide=${resolved.identity.hideRead}"
+}
+
 internal fun FeedHandle.shouldAskOlder(scroll: FeedScroll): Boolean {
     val st = mutableState.value
     if (walking || st.savedMode || st.heldLimitReached) return false
     if (blockedByFooter(st.footer) && st.footer !is FooterState.Blocked) return false
-    val loaded = maxOf(st.loadedCount, scroll.totalCount)
-    val lastIndex = maxOf(
-        scroll.lastVisibleIndex,
-        scroll.visibleArticleIds.lastIndex
-    )
-    if (loaded == 0 && scroll.totalCount == 0) return true
-    val remainingLoaded = loaded - lastIndex - 1
-    if (remainingLoaded <= PREFETCH_REMAINING) return true
-    if (st.totalVisible > 0 && st.totalVisible - lastIndex - 1 <= PREFETCH_REMAINING) {
-        return true
-    }
-    return false
+    val remaining = st.totalVisible - scroll.lastVisibleIndex - 1
+    return remaining <= PREFETCH_REMAINING
 }

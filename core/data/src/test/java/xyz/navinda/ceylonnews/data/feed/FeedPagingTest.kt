@@ -1,10 +1,13 @@
 package xyz.navinda.ceylonnews.data.feed
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,6 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
+import xyz.navinda.ceylonnews.ingest.timeline.FooterState
+import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ingest.timeline.WalkLimits
 
 @RunWith(AndroidJUnit4::class)
@@ -176,6 +181,8 @@ internal class FeedPagingTest : FeedTestBase() {
                 at = TEST_NOW.minusSeconds(60 + index.toLong())
             )
         }
+        var walkGate: CompletableDeferred<Unit>? = null
+        var walkStarted = CompletableDeferred<Unit>()
         val lists = StubLists(
             latestAnswer = { call ->
                 if (call.attempt == 0) {
@@ -192,6 +199,12 @@ internal class FeedPagingTest : FeedTestBase() {
                 }
             },
             historyAnswer = { call ->
+                val gate = walkGate
+                if (gate != null) {
+                    walkGate = null
+                    walkStarted.complete(Unit)
+                    gate.await()
+                }
                 val start = TEST_NOW.minusSeconds(7_200 + call.attempt * 4 * 3_600L)
                 pageAnswer(
                     (0 until 5).map { index ->
@@ -229,6 +242,29 @@ internal class FeedPagingTest : FeedTestBase() {
                 withContext(Dispatchers.Default) { delay(150) }
                 assertEquals(beforeRefresh, handle.visibleIds())
                 assertTrue(handle.state.value.heldCount >= round + 1)
+
+                val footerBeforeWalk = handle.state.value.footer
+                val gate = CompletableDeferred<Unit>()
+                walkGate = gate
+                walkStarted = CompletableDeferred()
+                val running = launch { handle.loadOlder() }
+                withContext(Dispatchers.Default) {
+                    withTimeout(5_000) { walkStarted.await() }
+                }
+                handle.onScroll(
+                    scrollAt(beforeRefresh, firstIndex = 1, lastIndex = 2, atTop = false)
+                )
+                rig.refresh.refresh(RefreshRequest(force = true))
+                handle.syncArrivals()
+                handle.onNetworkChanged(NetworkState.OFFLINE)
+                assertEquals(
+                    FooterState.Blocked(NetworkState.OFFLINE),
+                    handle.state.value.footer
+                )
+                handle.onNetworkChanged(NetworkState.READY)
+                assertEquals(footerBeforeWalk, handle.state.value.footer)
+                gate.complete(Unit)
+                running.join()
 
                 handle.loadOlder()
                 val expected = handle.visibleIds()

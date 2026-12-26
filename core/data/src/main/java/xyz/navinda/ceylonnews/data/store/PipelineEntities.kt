@@ -7,8 +7,8 @@ import androidx.room3.PrimaryKey
 
 /**
  * One pipeline: a source and language pair with its recipe hashes, validators and
- * refresh health. `deepest_at` is the oldest story the reader scrolled to, so cleanup
- * never removes anything the reader is still reading through.
+ * refresh health. `deepest_at` is the oldest story the reader scrolled to in the last
+ * 48 hours, so cleanup never removes anything the reader is still reading through.
  */
 @Entity(tableName = "pipelines")
 data class PipelineEntity(

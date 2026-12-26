@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.CoverageStore
@@ -41,7 +42,8 @@ internal class SessionRig(
     val articles: ArticleRunner = StubArticles(),
     var settings: UserSettings = testSettings(),
     var network: NetworkState = NetworkState.READY,
-    var limits: WalkLimits = WalkLimits()
+    var limits: WalkLimits = WalkLimits(),
+    var rawCopies: RawCopyStore? = null
 ) {
     val refresh: RefreshService
         get() = RefreshService(
@@ -68,7 +70,8 @@ internal class SessionRig(
         network = { network },
         scope = CoroutineScope(scope.coroutineContext + Dispatchers.Default),
         limits = limits,
-        gate = gate
+        gate = gate,
+        rawCopies = rawCopies
     )
 
     suspend fun refreshPass(force: Boolean = true): RefreshReport =

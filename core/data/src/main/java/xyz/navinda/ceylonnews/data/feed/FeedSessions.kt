@@ -1,11 +1,13 @@
 package xyz.navinda.ceylonnews.data.feed
 
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
@@ -13,7 +15,6 @@ import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ListRunner
 import xyz.navinda.ceylonnews.ingest.timeline.FeedSession
-import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.LoadOlderWalker
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ingest.timeline.PipelineGate
@@ -46,7 +47,8 @@ class FeedSessions(
     val network: suspend () -> NetworkState = { NetworkState.READY },
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     val limits: WalkLimits = WalkLimits(),
-    val gate: PipelineGate = PipelineGate.shared
+    val gate: PipelineGate = PipelineGate.shared,
+    rawCopies: RawCopyStore? = null
 ) {
     internal val feedDao = database.feedDao()
     internal val articleDao = database.articleDao()
@@ -55,13 +57,13 @@ class FeedSessions(
     internal val walkClock = WalkClock { Instant.ofEpochMilli(clock.nowMillis()) }
     private val sourceResolver = FeedSources(database, catalog, clock)
     private val pages = DatabaseWalkPages(lists, catalog, database, clock)
-    private val saver = DatabaseWalkSaver(database, catalog, clock)
+    private val saver = DatabaseWalkSaver(database, catalog, clock, rawCopies)
     private val walker = LoadOlderWalker(pages, saver, stories, walkClock, limits, gate)
     internal val hub = WalkHub(scope, walker)
 
     private val mutex = Mutex()
     private val slots = mutableMapOf<String, FeedHandle>()
-    private val anchors = mutableMapOf<String, FeedAnchor>()
+    private val anchors = ConcurrentHashMap<String, FeedAnchor>()
 
     /** Opens a screen's handle, reusing the slot when it is already open. */
     suspend fun open(request: FeedRequest): FeedHandle {
@@ -296,12 +298,4 @@ class FeedSessions(
             view = session.view,
             hideRead = resolved.identity.hideRead
         )
-
-    internal fun savedFooter(network: NetworkState): FooterState =
-        if (network == NetworkState.READY) FooterState.None else FooterState.Blocked(network)
-
-    internal companion object {
-        @Suppress("unused")
-        val defaultFooter: FooterState = FooterState.None
-    }
 }

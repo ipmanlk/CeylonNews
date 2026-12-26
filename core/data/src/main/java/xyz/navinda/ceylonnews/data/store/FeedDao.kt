@@ -1,11 +1,8 @@
 package xyz.navinda.ceylonnews.data.store
 
-import androidx.paging.PagingSource
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
-import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Query
-import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 
 /**
  * The one feed condition. The paged read, the single page used by tests and decisions,
@@ -154,7 +151,6 @@ data class StoredStoryRow(
  * [horizon], held stories and stories read before the session began are left out.
  */
 @Dao
-@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface FeedDao {
     @Query(
         """
@@ -229,18 +225,6 @@ interface FeedDao {
         upToRow: Long,
         horizon: Long
     ): List<StoredStoryRow>
-
-    @Query(FeedSql.FEED)
-    fun paging(
-        language: String,
-        pipelines: List<String>,
-        allPipelines: Int,
-        snapshotRow: Long,
-        held: String,
-        horizon: Long,
-        hideRead: Int,
-        readBefore: Long
-    ): PagingSource<Int, StoredArticleEntity>
 
     @Query(FeedSql.PAGE)
     suspend fun page(

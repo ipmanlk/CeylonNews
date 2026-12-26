@@ -105,21 +105,27 @@ interface PipelineDao {
     suspend fun latestAnnouncedTo(): Long?
 
     /**
-     * Keeps the oldest point the reader reached, so cleanup knows how far back a
-     * session went. A newer report moves the seen time but never the point forward.
+     * Keeps the oldest point the reader reached in the last 48 hours for every pipeline.
+     * Both columns change when no point is stored, the stored seen time is older than
+     * 48 hours or in the future, or the new point is as deep or deeper. Otherwise neither
+     * column changes.
      */
     @Query(
         """
         UPDATE pipelines SET
-          deepest_at = CASE
-            WHEN deepest_at IS NULL OR deepest_at > :sortAt THEN :sortAt
-            ELSE deepest_at
-          END,
+          deepest_at = :sortAt,
           deepest_seen_at = :seenAt
-        WHERE id = :pipelineId
+        WHERE id IN (:pipelineIds)
+          AND (
+            deepest_at IS NULL
+            OR deepest_seen_at IS NULL
+            OR deepest_seen_at < :seenAt - 172800000
+            OR deepest_seen_at > :seenAt
+            OR :sortAt <= deepest_at
+          )
         """
     )
-    suspend fun recordDeepest(pipelineId: String, sortAt: Long, seenAt: Long): Int
+    suspend fun recordDeepestAll(pipelineIds: List<String>, sortAt: Long, seenAt: Long): Int
 }
 
 /** Publisher host pauses and the daily history-request count. */

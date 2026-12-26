@@ -292,7 +292,7 @@ internal class FeedSessionLifecycleTest : FeedTestBase() {
         assertEquals(deepest, handle.state.value.deepestSeenAt)
         assertEquals(deepest.toEpochMilli(), database.pipelineDao().byId(TEST_PIPELINE)?.deepestAt)
         assertEquals(
-            clock.nowMillis(),
+            TEST_NOW.toEpochMilli(),
             database.pipelineDao().byId(TEST_PIPELINE)?.deepestSeenAt
         )
 

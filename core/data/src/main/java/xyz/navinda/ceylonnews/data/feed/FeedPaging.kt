@@ -259,14 +259,6 @@ internal suspend fun savedDividerPosition(
     readBefore = query.readBeforeMs
 )
 
-/** A query with the given network view and no held stories, for the saved list. */
-internal fun FeedQuery.savedView(view: SessionView): FeedQuery = copy(
-    snapshotRow = view.snapshotRow,
-    held = view.held,
-    horizon = view.horizon,
-    readBefore = view.readBefore
-)
-
 /** The source list state a screen starts with before any scroll. */
 internal fun initialFeedState(
     slot: String,

@@ -7,6 +7,7 @@ import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
@@ -41,8 +43,15 @@ class FeedHandle internal constructor(
     internal var footerBeforeBlock: FooterState? = null
     internal var autoRetryAvailable = true
     internal var pausedAtMillis: Long? = null
-    internal var walking = false
+
+    @Volatile
+    internal var activeWalk: WalkToken? = null
     internal var walkingJob: Job? = null
+    internal var pendingDeepest: PendingDeepest? = null
+    internal var lastDeepestWriteAt: Long = Long.MIN_VALUE
+    internal var deepestWriteCount: Long = 0
+    internal var storyLookupCount: Long = 0
+    internal val walking: Boolean get() = activeWalk != null
 
     @Volatile
     internal var isClosed: Boolean = false
@@ -100,29 +109,35 @@ class FeedHandle internal constructor(
     /** Asks for older stories; ignored while already walking or blocked by the footer. */
     suspend fun loadOlder() {
         if (isClosed) return
-        work {
-            action.withLock { loadOlderLocked(force = false) }
-        }
+        work { runWalk(force = false) }
     }
 
     /** Retries the action the footer offers. */
     suspend fun retry() {
         if (isClosed) return
         work {
-            action.withLock {
+            val walk = action.withLock {
                 val footer = mutableState.value.footer
                 when (footer) {
-                    FooterState.BackOnline -> restartAtTopLocked()
+                    FooterState.BackOnline -> {
+                        restartAtTopLocked()
+                        false
+                    }
 
-                    is FooterState.Blocked -> resumeBlockedLocked()
+                    is FooterState.Blocked -> {
+                        resumeBlockedLocked()
+                        false
+                    }
+
+                    is FooterState.NothingUnread -> false
 
                     else -> {
-                        if (footer is FooterState.NothingUnread) return@withLock
                         autoRetryAvailable = true
-                        loadOlderLocked(force = true)
+                        true
                     }
                 }
             }
+            if (walk) runWalk(force = true)
         }
     }
 
@@ -130,11 +145,12 @@ class FeedHandle internal constructor(
     suspend fun keepLooking() {
         if (isClosed) return
         work {
-            action.withLock {
-                if (mutableState.value.savedMode) return@withLock
+            val walk = action.withLock {
+                if (mutableState.value.savedMode) return@withLock false
                 autoRetryAvailable = true
-                loadOlderLocked(force = true)
+                true
             }
+            if (walk) runWalk(force = true)
         }
     }
 
@@ -213,7 +229,10 @@ class FeedHandle internal constructor(
     suspend fun onPause() {
         if (isClosed) return
         work {
-            action.withLock { pausedAtMillis = sessions.clock.nowMillis() }
+            action.withLock {
+                pausedAtMillis = sessions.clock.nowMillis()
+                flushDeepestLocked()
+            }
         }
     }
 
@@ -244,9 +263,9 @@ class FeedHandle internal constructor(
                 mutableState.update { it.copy(request = request) }
                 return@work
             }
-            walkingJob?.cancel()
             action.withLock {
                 if (isClosed) return@withLock
+                detachWalkLocked()
                 val built = sessions.restart(
                     this,
                     request,
@@ -260,10 +279,16 @@ class FeedHandle internal constructor(
     /** Cancels any in-flight work and removes this screen from the open slots. */
     suspend fun close() {
         if (isClosed) return
-        isClosed = true
-        mutableState.update { it.copy(closed = true) }
-        job.cancel()
-        sessions.removeHandle(slot, this)
+        withContext(NonCancellable) {
+            isClosed = true
+            mutableState.update { it.copy(closed = true) }
+            action.withLock {
+                flushDeepestLocked()
+                detachWalkLocked()
+            }
+            job.cancel()
+            sessions.removeHandle(slot, this@FeedHandle)
+        }
     }
 
     internal suspend fun applySessionChange(
@@ -353,11 +378,6 @@ class FeedHandle internal constructor(
         mutableState.update {
             it.copy(footer = footer, footerAction = footerActionFor(footer))
         }
-    }
-
-    internal fun walkKey(): String {
-        val pipelines = session.displayIds.sorted().joinToString(",")
-        return "feed;pipelines=$pipelines;hide=${resolved.identity.hideRead}"
     }
 
     internal fun blockedByFooter(footer: FooterState): Boolean = when (footer) {

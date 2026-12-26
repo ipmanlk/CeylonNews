@@ -6,6 +6,7 @@ import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 
 internal suspend fun FeedHandle.pullRefreshLocked() {
     val st = mutableState.value
+    detachWalkLocked()
     val topRefresh = st.savedMode || st.footer == FooterState.BackOnline
     val anchor = if (topRefresh || st.atTop) null else st.anchor
     val request = currentRequest.copy(
@@ -18,6 +19,7 @@ internal suspend fun FeedHandle.pullRefreshLocked() {
 
 internal suspend fun FeedHandle.restartAtTopLocked() {
     val st = mutableState.value
+    detachWalkLocked()
     val request = currentRequest.copy(restoreArticleId = null, restoreAnchor = null)
     val built = sessions.restart(this, request, anchorOverride = null)
     applyBuilt(built, request, st.network)
@@ -34,6 +36,7 @@ internal suspend fun FeedHandle.resumeBlockedLocked() {
 
 internal suspend fun FeedHandle.startNewSessionLocked(anchor: FeedAnchor?, clearRestore: Boolean) {
     val st = mutableState.value
+    detachWalkLocked()
     val request = if (clearRestore) {
         currentRequest
     } else {
@@ -47,6 +50,7 @@ internal suspend fun FeedHandle.startNewSessionLocked(anchor: FeedAnchor?, clear
 }
 
 internal suspend fun FeedHandle.enterSavedLocked(network: NetworkState) {
+    detachWalkLocked()
     val saved = session.showSaved(sessions.stories, network)
     val query = sessions.sessionQuery(resolved, saved)
     val online = saved.view.onlineHorizon ?: session.view.horizon
@@ -69,7 +73,14 @@ internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
     val st = mutableState.value
     if (st.network == network && st.blocked == (network != NetworkState.READY)) return
     if (network != NetworkState.READY) {
-        if (st.footer !is FooterState.Blocked) footerBeforeBlock = st.footer
+        val detached = detachWalkLocked()
+        if (st.footer !is FooterState.Blocked) {
+            footerBeforeBlock = if (st.footer == FooterState.Loading && detached != null) {
+                detached.footerBefore
+            } else {
+                st.footer
+            }
+        }
         val blocked = FooterState.Blocked(network)
         mutableState.update {
             it.copy(
