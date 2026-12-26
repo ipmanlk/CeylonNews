@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ui.common.feed
 
 import androidx.paging.PagingData
 import androidx.paging.map
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -109,6 +110,7 @@ class FeedController(
     private val publishLock = Mutex()
     private val desiredVersion = AtomicLong(0)
     private val appliedVersion = AtomicLong(0)
+    private val pendingArrivalSync = AtomicBoolean(false)
     private var liveHandle: FeedScreenHandle? = null
     private var appliedRequest: FeedRequest? = null
     private var stateJob: Job? = null
@@ -212,6 +214,9 @@ class FeedController(
                     local.update { it.copy(pagingSeen = false) }
                 }
                 opened.onNetworkChanged(local.value.network)
+                if (pendingArrivalSync.compareAndSet(true, false)) {
+                    workScope.launch { runCatching { opened.syncArrivals() } }
+                }
                 break
             }
         }
@@ -278,7 +283,12 @@ class FeedController(
                 } finally {
                     local.update { it.copy(syncing = false, progress = null) }
                 }
-                activeHandle.value?.syncArrivals()
+                val handle = activeHandle.value
+                if (handle == null) {
+                    pendingArrivalSync.set(true)
+                } else {
+                    handle.syncArrivals()
+                }
             }
         }
     }
@@ -379,10 +389,10 @@ class FeedController(
         networkNow: NetworkState,
         request: FeedRequest?
     ): FeedUiState {
-        val footer = handle?.footer ?: if (networkNow == NetworkState.READY) {
-            FooterState.None
-        } else {
-            FooterState.Blocked(networkNow)
+        val footer = when {
+            networkNow != NetworkState.READY -> FooterState.Blocked(networkNow)
+            handle != null -> handle.footer
+            else -> FooterState.None
         }
         val firstLoad = when {
             handle == null -> FeedFirstLoad.WAITING
@@ -405,7 +415,7 @@ class FeedController(
             screen = handle?.screen ?: request?.screen ?: FeedScreen.HOME,
             language = handle?.language ?: request?.language ?: "",
             footer = footer,
-            footerAction = handle?.footerAction ?: footerActionFor(footer),
+            footerAction = footerActionFor(footer),
             newStoriesCount = handle?.newStoriesCount ?: 0,
             heldCount = handle?.heldCount ?: 0,
             heldLimitReached = handle?.heldLimitReached ?: false,
@@ -423,8 +433,10 @@ class FeedController(
             loadedCount = handle?.loadedCount ?: 0,
             atTop = handle?.atTop ?: true,
             blocked = (handle?.blocked ?: false) || networkNow != NetworkState.READY,
-            network = handle?.network ?: networkNow,
-            canShowSaved = handle?.canShowSaved ?: (networkNow != NetworkState.READY),
+            network = networkNow,
+            canShowSaved = networkNow != NetworkState.READY ||
+                (handle?.canShowSaved ?: false) ||
+                (handle?.savedMode ?: false),
             displayIds = handle?.displayIds ?: emptySet(),
             hideRead = handle?.hideRead ?: false,
             session = handle?.session,

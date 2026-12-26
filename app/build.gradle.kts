@@ -239,6 +239,7 @@ dependencies {
     testImplementation(libs.konsist)
     testImplementation(libs.androidx.datastore.preferences)
     testImplementation(libs.androidx.room3.runtime)
+    testImplementation(libs.androidx.paging.testing)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.espresso.core)
