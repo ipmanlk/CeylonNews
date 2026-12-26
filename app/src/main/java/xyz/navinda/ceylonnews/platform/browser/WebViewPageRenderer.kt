@@ -40,6 +40,7 @@ import xyz.navinda.ceylonnews.ingest.net.BotChecks
 import xyz.navinda.ceylonnews.ingest.policy.AdHostList
 import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
 import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnostics
+import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
 import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
 import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
 
@@ -48,6 +49,19 @@ internal fun interface PageLoader {
 }
 
 private val defaultPageLoader = PageLoader { view, url -> view.loadUrl(url) }
+
+/** The support report rows for the resource counts a renderer has kept. */
+internal fun ResourceDiagnosticsSnapshot.browserRequestCounts(): List<BrowserRequestCount> =
+    resources.map { count ->
+        BrowserRequestCount(
+            sourceId = count.sourceId,
+            language = count.language,
+            kind = count.type.name,
+            allowed = count.allowed.toInt(),
+            blocked = count.blocked.toInt(),
+            placeholders = count.placeholders.toInt()
+        )
+    }
 
 private fun installedWebViewVersion(): String? =
     WebView.getCurrentWebViewPackage()?.versionName
@@ -93,17 +107,7 @@ class WebViewPageRenderer internal constructor(
     }
 
     /** Request counts by resource type since the last [clearCounts]; no addresses are kept. */
-    fun browserCounts(): List<BrowserRequestCount> =
-        resourceCounts.snapshot().resources.map { count ->
-            BrowserRequestCount(
-                sourceId = count.sourceId,
-                language = count.language,
-                kind = count.type.name,
-                allowed = count.allowed.toInt(),
-                blocked = count.blocked.toInt(),
-                placeholders = count.placeholders.toInt()
-            )
-        }
+    fun browserCounts(): List<BrowserRequestCount> = resourceCounts.snapshot().browserRequestCounts()
 
     fun clearCounts() {
         resourceCounts = ResourceDiagnostics()
