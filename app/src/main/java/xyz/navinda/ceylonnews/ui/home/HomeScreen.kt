@@ -17,25 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
-import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
@@ -57,47 +51,6 @@ data class HomeActions(
     val onOpenMenu: (FeedItem) -> Unit,
     val onOpenSource: (String, String) -> Unit
 )
-
-@Composable
-fun HomeRoute(
-    onOpenArticle: (String) -> Unit,
-    onOpenSource: (String, String) -> Unit,
-    onNewStories: (Int) -> Unit = {},
-    scrollTick: Int = 0,
-    viewModel: HomeViewModel = hiltViewModel()
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val items = viewModel.feed.collectAsLazyPagingItems()
-    val resume by viewModel.resume.collectAsStateWithLifecycle()
-    val feedback = LocalFeedback.current
-    val refreshFailedMessage = stringResource(R.string.feed_refresh_failed)
-    LaunchedEffect(state.refreshFailed) {
-        if (state.refreshFailed) {
-            feedback.showToast(refreshFailedMessage)
-            viewModel.consumeRefreshFailure()
-        }
-    }
-    HomeScreen(
-        state = state,
-        items = items,
-        refreshProgress = viewModel.progress,
-        resume = resume,
-        actions = HomeActions(
-            onToggleSource = viewModel::toggleSource,
-            onClearSources = viewModel::clearSources,
-            onRefreshFeed = viewModel::refreshFeed,
-            onLoadOlder = viewModel::loadOlder,
-            onOpenArticle = onOpenArticle,
-            onSetHideRead = viewModel::setHideRead,
-            onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource
-        ),
-        scrollTick = scrollTick,
-        onNewStories = onNewStories,
-        resolvePosition = viewModel::positionOf
-    )
-    CardMenuDialog(menu = viewModel.menu)
-}
 
 @Composable
 fun HomeScreen(

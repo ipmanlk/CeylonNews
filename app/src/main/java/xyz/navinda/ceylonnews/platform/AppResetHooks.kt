@@ -6,7 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.ResetHooks
-import xyz.navinda.ceylonnews.platform.work.BackgroundWorkStartup
+import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
 import xyz.navinda.ceylonnews.widget.HeadlinesWidget
 
 /** The app side of a store reset: browser storage, work, the widget and its schedule. */
@@ -20,7 +20,7 @@ class AppResetHooks @Inject constructor(
     }
 
     override suspend fun cancelBackgroundWork() {
-        BackgroundWorkStartup.stop(context)
+        BackgroundWorkScheduler.cancelAll(context)
     }
 
     override suspend fun refreshWidget() {
@@ -28,6 +28,6 @@ class AppResetHooks @Inject constructor(
     }
 
     override suspend fun restartBackgroundWork() {
-        BackgroundWorkStartup.start(context, settings.current())
+        BackgroundWorkScheduler.scheduleAll(context, settings.current())
     }
 }

@@ -31,8 +31,11 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.OpenScreens
 import xyz.navinda.ceylonnews.data.store.ResetHooks
+import xyz.navinda.ceylonnews.data.store.StoreCacheClear
 import xyz.navinda.ceylonnews.data.store.StoreCleanup
 import xyz.navinda.ceylonnews.data.store.StoreReset
+import xyz.navinda.ceylonnews.data.store.StoreRestore
+import xyz.navinda.ceylonnews.data.store.StoreUsage
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
@@ -58,6 +61,7 @@ import xyz.navinda.ceylonnews.platform.PlatformNetworkState
 @InstallIn(SingletonComponent::class)
 internal object BackgroundWorkModule {
     private const val RAW_DIRECTORY = "raw"
+    private const val STORE_MARKER = "store-on-this-phone"
 
     /**
      * Background runs have no Activity, so a browser recipe stops before rendering and
@@ -198,6 +202,55 @@ internal object BackgroundWorkModule {
         storage = storage,
         clock = clock
     )
+
+    @Provides
+    @Singleton
+    fun provideStoreCacheClear(
+        database: NewsDatabase,
+        articles: ArticleService,
+        savedImages: SavedImageStore,
+        httpCache: HttpCache,
+        imageCache: ImageCache,
+        catalog: CatalogStore,
+        storage: StorageSpace,
+        clock: Clock
+    ): StoreCacheClear = StoreCacheClear(
+        database = database,
+        maintenance = articles,
+        savedImages = savedImages,
+        httpCache = httpCache,
+        imageCache = imageCache,
+        generation = CatalogGenerationControl(catalog),
+        storage = storage,
+        clock = clock
+    )
+
+    @Provides
+    @Singleton
+    fun provideStoreRestore(
+        database: NewsDatabase,
+        articles: ArticleService,
+        catalog: CatalogStore,
+        storage: StorageSpace,
+        clock: Clock,
+        @ApplicationContext context: Context
+    ): StoreRestore = StoreRestore(
+        database = database,
+        marker = File(context.noBackupFilesDir, STORE_MARKER),
+        listedPipelines = CatalogCleanupScope(catalog).listed,
+        maintenance = articles,
+        storage = storage,
+        clock = clock
+    )
+
+    @Provides
+    @Singleton
+    fun provideStoreUsage(
+        database: NewsDatabase,
+        httpCache: HttpCache,
+        imageCache: ImageCache,
+        savedImages: SavedImageStore
+    ): StoreUsage = StoreUsage(database, httpCache, imageCache, savedImages)
 
     @Provides
     @Singleton

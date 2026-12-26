@@ -277,7 +277,20 @@ class StoredHomeViewModelTest {
         assertEquals(listOf("story-9"), scrollHandle.positionCalls)
 
         val actionNames = handle.actions.toSet()
-        assertTrue(actionNames.containsAll(listOf("loadOlder", "retry", "keepLooking", "showSaved", "releaseHeld", "syncArrivals", "onPause", "onResume")))
+        assertTrue(
+            actionNames.containsAll(
+                listOf(
+                    "loadOlder",
+                    "retry",
+                    "keepLooking",
+                    "showSaved",
+                    "releaseHeld",
+                    "syncArrivals",
+                    "onPause",
+                    "onResume"
+                )
+            )
+        )
     }
 
     @Test
@@ -303,7 +316,11 @@ class StoredHomeViewModelTest {
         assertEquals(setOf("bbc", "derana"), configuredOpen.selectedSources)
         assertTrue(configured.state.value.selectedIds.isEmpty())
         assertEquals(setOf("bbc", "derana"), configured.state.value.feedSourceIds)
-        assertTrue(configured.state.value.sources.map { it.id }.toSet().containsAll(listOf("bbc", "derana")))
+        assertTrue(
+            configured.state.value.sources.map {
+                it.id
+            }.toSet().containsAll(listOf("bbc", "derana"))
+        )
         assertEquals(setOf("bbc", "derana"), refresh.requests.last().sourceIds)
 
         configured.toggleSource("bbc")
@@ -312,7 +329,9 @@ class StoredHomeViewModelTest {
         configured.clearSources()
         runCurrent()
         assertTrue(configured.state.value.selectedIds.isEmpty())
-        assertTrue(gateway.handles.last().reconfigurations.last().selectedSources == setOf("bbc", "derana"))
+        assertTrue(
+            gateway.handles.last().reconfigurations.last().selectedSources == setOf("bbc", "derana")
+        )
     }
 
     @Test

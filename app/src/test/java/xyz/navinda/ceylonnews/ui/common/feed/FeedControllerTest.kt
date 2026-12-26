@@ -182,7 +182,7 @@ class FeedControllerTest {
     }
 
     @Test
-    fun `two quick slot changes open only the last slot and close the abandoned handle`() = runTest {
+    fun `two quick slot changes open only the last slot`() = runTest {
         val rig = rig()
         runCurrent()
         val seen = mutableListOf<FeedUiState>()

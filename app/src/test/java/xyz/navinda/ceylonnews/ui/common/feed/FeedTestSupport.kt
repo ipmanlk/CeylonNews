@@ -122,7 +122,8 @@ internal class FakeFeedHandle(
         )
     )
 
-    private val pagingData = MutableStateFlow<PagingData<StoredArticleEntity>>(PagingData.from(rows))
+    private val pagingData =
+        MutableStateFlow<PagingData<StoredArticleEntity>>(PagingData.from(rows))
 
     override val paging: Flow<PagingData<StoredArticleEntity>> = pagingData
 

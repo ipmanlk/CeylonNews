@@ -1,7 +1,9 @@
 package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -148,7 +150,6 @@ private fun FolderPill(
         )
     }
 }
-
 
 /** The selection bar: the count with select-all, move and remove. */
 @Composable

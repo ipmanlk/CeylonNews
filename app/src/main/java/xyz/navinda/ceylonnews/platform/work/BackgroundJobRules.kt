@@ -1,15 +1,6 @@
 package xyz.navinda.ceylonnews.platform.work
 
-/**
- * The one switch that moves background work from the old repository jobs to the
- * recipe-driven refresh, prefetch and cleanup jobs. While it is off the old jobs stay
- * in charge and the new workers do nothing.
- */
-internal object BackgroundWorkCutover {
-    const val ENABLED = false
-}
-
-/** The jobs the app schedules while the new background path is in use. */
+/** The jobs the app schedules beside the catalog check. */
 internal enum class BackgroundJob(val workName: String) {
     REFRESH("background-refresh"),
     REFRESH_NOW("background-refresh-now"),
@@ -45,7 +36,7 @@ internal object BackgroundJobRules {
     const val CATALOG_INTERVAL_HOURS = 12L
     const val CLEANUP_INTERVAL_HOURS = 24L
 
-    fun shouldRun(job: BackgroundJob, conditions: BackgroundConditions): Boolean = when (job) {
+    fun mayRun(job: BackgroundJob, conditions: BackgroundConditions): Boolean = when (job) {
         BackgroundJob.REFRESH,
         BackgroundJob.REFRESH_NOW ->
             conditions.networkReady && (conditions.allowMobileData || !conditions.metered)
@@ -63,11 +54,4 @@ internal object BackgroundJobRules {
 
     fun refreshIntervalMinutes(userSetting: Int): Int =
         userSetting.coerceIn(REFRESH_MIN_INTERVAL_MINUTES, REFRESH_MAX_INTERVAL_MINUTES)
-
-    /** The worker gate: the cutover switch must be on and the conditions must allow the job. */
-    fun mayRun(
-        job: BackgroundJob,
-        conditions: BackgroundConditions,
-        enabled: Boolean = BackgroundWorkCutover.ENABLED
-    ): Boolean = enabled && shouldRun(job, conditions)
 }

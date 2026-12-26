@@ -98,9 +98,9 @@ class StoredHomeViewModel @Inject constructor(
                 lang,
                 all,
                 chosen
-                ->
-                HomeFilters.visibleSources(HomeFilters.publishersFor(all, lang), chosen)
-            }
+            ->
+            HomeFilters.visibleSources(HomeFilters.publishersFor(all, lang), chosen)
+        }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val feedSources: Flow<Set<String>?> =
@@ -118,18 +118,18 @@ class StoredHomeViewModel @Inject constructor(
                 chosen,
                 hidden,
                 compact
-                ->
-                HomeBase(
-                    ui = HomeUiState(
-                        language = lang,
-                        sources = sources,
-                        selectedIds = chosen ?: emptySet(),
-                        hideRead = hidden,
-                        density = compact
-                    ),
-                    anyRead = false
-                )
-            }
+            ->
+            HomeBase(
+                ui = HomeUiState(
+                    language = lang,
+                    sources = sources,
+                    selectedIds = chosen ?: emptySet(),
+                    hideRead = hidden,
+                    density = compact
+                ),
+                anyRead = false
+            )
+        }
             .combine(hasAnyRead) { base, anyRead ->
                 base.copy(anyRead = anyRead)
             }

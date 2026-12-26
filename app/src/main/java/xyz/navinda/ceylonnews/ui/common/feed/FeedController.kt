@@ -49,7 +49,8 @@ class FeedController(
     scope: CoroutineScope,
     private val closeScope: CoroutineScope
 ) {
-    private val workScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
+    private val workScope =
+        CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
     private val local = MutableStateFlow(LocalFeedState(network = network.state.value))
     private val handleState = MutableStateFlow<FeedState?>(null)
     private val activeHandle = MutableStateFlow<FeedScreenHandle?>(null)
@@ -324,14 +325,16 @@ class FeedController(
             ?: appliedRequest?.language
             ?: activeHandle.value?.state?.value?.language
         val sourceIds = when {
-            request.screen == FeedScreen.SOURCE -> request.sourceId
-                ?.takeIf { it.isNotBlank() }
-                ?.let { setOf(it) }
+            request.screen == FeedScreen.SOURCE ->
+                request.sourceId
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { setOf(it) }
 
-            request.selectedSources != null -> request.selectedSources
-                ?.filter { it.isNotBlank() }
-                ?.toSet()
-                ?.takeIf { it.isNotEmpty() }
+            request.selectedSources != null ->
+                request.selectedSources
+                    ?.filter { it.isNotBlank() }
+                    ?.toSet()
+                    ?.takeIf { it.isNotEmpty() }
 
             else -> null
         }

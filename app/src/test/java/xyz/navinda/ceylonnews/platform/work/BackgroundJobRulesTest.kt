@@ -7,55 +7,32 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The rules each job checks before it works, the cutover gate, and the work requests
- * that carry those rules to WorkManager.
+ * The rules each job checks before it works, and the work requests that carry those
+ * rules to WorkManager.
  */
 class BackgroundJobRulesTest {
     @Test
-    fun `the cutover switch off stops every job`() {
-        BackgroundJob.entries.forEach { job ->
-            assertFalse(
-                BackgroundJobRules.mayRun(job, BackgroundConditions(), enabled = false)
-            )
-        }
-    }
-
-    @Test
-    fun `the cutover switch on lets an allowed job run`() {
-        assertTrue(
-            BackgroundJobRules.mayRun(BackgroundJob.REFRESH, BackgroundConditions(), enabled = true)
-        )
-        assertFalse(
-            BackgroundJobRules.mayRun(
-                BackgroundJob.REFRESH,
-                BackgroundConditions(networkReady = false),
-                enabled = true
-            )
-        )
-    }
-
-    @Test
     fun `refresh needs a connection and follows the mobile data setting`() {
         assertFalse(
-            BackgroundJobRules.shouldRun(
+            BackgroundJobRules.mayRun(
                 BackgroundJob.REFRESH,
                 BackgroundConditions(networkReady = false, allowMobileData = true)
             )
         )
         assertTrue(
-            BackgroundJobRules.shouldRun(
+            BackgroundJobRules.mayRun(
                 BackgroundJob.REFRESH,
                 BackgroundConditions(metered = true, allowMobileData = true)
             )
         )
         assertFalse(
-            BackgroundJobRules.shouldRun(
+            BackgroundJobRules.mayRun(
                 BackgroundJob.REFRESH,
                 BackgroundConditions(metered = true, allowMobileData = false)
             )
         )
         assertTrue(
-            BackgroundJobRules.shouldRun(
+            BackgroundJobRules.mayRun(
                 BackgroundJob.REFRESH,
                 BackgroundConditions(metered = false, allowMobileData = false)
             )
@@ -72,34 +49,34 @@ class BackgroundJobRulesTest {
             storageLow = false,
             preloadArticles = true
         )
-        assertTrue(BackgroundJobRules.shouldRun(BackgroundJob.PREFETCH, allowed))
+        assertTrue(BackgroundJobRules.mayRun(BackgroundJob.PREFETCH, allowed))
         assertFalse(
-            BackgroundJobRules.shouldRun(
+            BackgroundJobRules.mayRun(
                 BackgroundJob.PREFETCH,
                 allowed.copy(preloadArticles = false)
             )
         )
         assertFalse(
-            BackgroundJobRules.shouldRun(BackgroundJob.PREFETCH, allowed.copy(metered = true))
+            BackgroundJobRules.mayRun(BackgroundJob.PREFETCH, allowed.copy(metered = true))
         )
         assertFalse(
-            BackgroundJobRules.shouldRun(BackgroundJob.PREFETCH, allowed.copy(dataSaverOn = true))
+            BackgroundJobRules.mayRun(BackgroundJob.PREFETCH, allowed.copy(dataSaverOn = true))
         )
         assertFalse(
-            BackgroundJobRules.shouldRun(BackgroundJob.PREFETCH, allowed.copy(batteryLow = true))
+            BackgroundJobRules.mayRun(BackgroundJob.PREFETCH, allowed.copy(batteryLow = true))
         )
         assertFalse(
-            BackgroundJobRules.shouldRun(BackgroundJob.PREFETCH, allowed.copy(storageLow = true))
+            BackgroundJobRules.mayRun(BackgroundJob.PREFETCH, allowed.copy(storageLow = true))
         )
         assertFalse(
-            BackgroundJobRules.shouldRun(BackgroundJob.PREFETCH, allowed.copy(networkReady = false))
+            BackgroundJobRules.mayRun(BackgroundJob.PREFETCH, allowed.copy(networkReady = false))
         )
     }
 
     @Test
     fun `cleanup always runs`() {
         assertTrue(
-            BackgroundJobRules.shouldRun(
+            BackgroundJobRules.mayRun(
                 BackgroundJob.CLEANUP,
                 BackgroundConditions(
                     networkReady = false,
@@ -128,7 +105,7 @@ class BackgroundJobRulesTest {
     }
 
     @Test
-    fun `the new path owns refresh, refresh now, prefetch and cleanup but not the catalog`() {
+    fun `these jobs are refresh, refresh now, prefetch and cleanup but not the catalog`() {
         assertEquals(
             setOf(
                 "background-refresh",

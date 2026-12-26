@@ -87,13 +87,6 @@ internal fun SettingsDialogHost(
             onDismiss = onDismiss
         )
 
-        SettingsDialog.ChooseSources -> SourceSelectionDialog(
-            sources = state.availableSources,
-            selected = state.selectedSourceIds,
-            onSave = actions.onSourcesChange,
-            onDismiss = onDismiss
-        )
-
         SettingsDialog.CacheDetails -> CacheDetailsDialog(
             cache = state.cache,
             onDismiss = onDismiss

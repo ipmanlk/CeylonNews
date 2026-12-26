@@ -41,7 +41,6 @@ import xyz.navinda.ceylonnews.nav.pendingDeepLinkOnCreate
 import xyz.navinda.ceylonnews.nav.tabForShortcut
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.browser.BrowserRendererHost
-import xyz.navinda.ceylonnews.platform.work.CatalogUpdateCutover
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateScheduler
 import xyz.navinda.ceylonnews.ui.AppViewModel
 import xyz.navinda.ceylonnews.ui.CeylonNewsRoot
@@ -150,14 +149,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (CatalogUpdateCutover.ENABLED) {
-            catalogUpdateScope.launch {
-                val due = withContext(Dispatchers.IO) {
-                    catalogUpdater.isDue(CatalogUpdateTrigger.APP_OPEN)
-                }
-                if (due) {
-                    CatalogUpdateScheduler.checkOnAppOpen(applicationContext, due = true)
-                }
+        catalogUpdateScope.launch {
+            val due = withContext(Dispatchers.IO) {
+                catalogUpdater.isDue(CatalogUpdateTrigger.APP_OPEN)
+            }
+            if (due) {
+                CatalogUpdateScheduler.checkOnAppOpen(applicationContext, due = true)
             }
         }
     }

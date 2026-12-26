@@ -214,7 +214,7 @@ class StoredSourceFeedViewModelTest {
     }
 
     @Test
-    fun `stored language change re-resolves the source and hide read only reconfigures`() = runTest {
+    fun `a language change resolves again and hide read only reconfigures`() = runTest {
         val viewModel = createSource()
         runCurrent()
         viewModel.openSource("derana")

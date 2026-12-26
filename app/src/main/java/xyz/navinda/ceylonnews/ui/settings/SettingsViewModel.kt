@@ -3,40 +3,30 @@ package xyz.navinda.ceylonnews.ui.settings
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.WorkManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import xyz.navinda.ceylonnews.BuildConfig
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
-import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
-import xyz.navinda.ceylonnews.data.repository.AppResetRepository
-import xyz.navinda.ceylonnews.data.repository.CacheRepository
-import xyz.navinda.ceylonnews.data.repository.CacheUsage
-import xyz.navinda.ceylonnews.data.repository.DiagnosticsRepository
-import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
+import xyz.navinda.ceylonnews.data.store.CacheUsage
+import xyz.navinda.ceylonnews.data.store.StoreCacheClear
+import xyz.navinda.ceylonnews.data.store.StoreReset
+import xyz.navinda.ceylonnews.data.store.StoreUsage
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
-import xyz.navinda.ceylonnews.platform.browser.clearBrowserStorage
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
-import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
-import xyz.navinda.ceylonnews.ui.common.HomeFilters
-import xyz.navinda.ceylonnews.ui.common.SourcePill
-import xyz.navinda.ceylonnews.widget.HeadlinesWidget
+import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
 
 /** The cache size row: still counting, a number, or not measurable. */
 sealed interface CacheSizeState {
@@ -60,41 +50,24 @@ data class SettingsUiState(
     val videoLoading: VideoLoading = VideoLoading.WithArticle,
     val preloadArticles: Boolean = true,
     val newStoryAlerts: Boolean = false,
-    val alertIntervalMinutes: Int = 60,
-    val sourceCount: Int = 0,
-    val sourceUpdatesEnabled: Boolean = false,
-    val availableSources: List<SourcePill> = emptyList(),
-    val selectedSourceIds: Set<String>? = null
+    val alertIntervalMinutes: Int = 60
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
-    private val cacheRepository: CacheRepository,
-    private val resetRepository: AppResetRepository,
-    private val sourceRepository: SourceRepository,
-    private val diagnosticsRepository: DiagnosticsRepository,
-    private val browserRenderSession: BrowserRenderSession,
+    private val storeUsage: StoreUsage,
+    private val cacheClear: StoreCacheClear,
+    private val storeReset: StoreReset,
     private val newStoryNotifier: NewStoryAlertNotifier,
     private val clock: Clock,
+    private val appScope: CoroutineScope,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
     private val cache = MutableStateFlow<CacheSizeState>(CacheSizeState.Loading)
 
-    val state: StateFlow<SettingsUiState> = combine(
-        settings.settings,
-        cache,
-        sourceRepository.observeAll(),
-        sourceRepository.observeCatalogStatus()
-    ) { stored, size, allSources, catalog ->
-        val language = Language.fromCode(stored.language ?: "en")
-            .takeIf { it != Language.Unknown }
-            ?: Language.En
-        val availableSources = HomeFilters.sourcesFor(allSources, language)
-        val selectedSourceIds = HomeFilters.normalize(
-            stored.sourcesFor(language.code)?.toSet()
-        )
+    val state: StateFlow<SettingsUiState> = combine(settings.settings, cache) { stored, size ->
         SettingsUiState(
             theme = stored.theme,
             language = stored.language ?: "en",
@@ -109,19 +82,12 @@ class SettingsViewModel @Inject constructor(
             videoLoading = stored.videoLoading,
             preloadArticles = stored.preloadArticles,
             newStoryAlerts = stored.newStoryAlerts,
-            alertIntervalMinutes = stored.alertIntervalMinutes,
-            sourceCount = catalog?.sourceCount ?: 0,
-            sourceUpdatesEnabled = SourceCatalogEndpoint.enabled,
-            availableSources = availableSources,
-            selectedSourceIds = selectedSourceIds
+            alertIntervalMinutes = stored.alertIntervalMinutes
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     init {
         refreshCacheSize()
-        viewModelScope.launch {
-            sourceRepository.refresh()
-        }
     }
 
     fun setTheme(theme: ThemeChoice) {
@@ -133,7 +99,7 @@ class SettingsViewModel @Inject constructor(
     fun setLanguage(code: String) {
         viewModelScope.launch {
             settings.setLanguage(code)
-            RefreshWorkScheduler.enqueueImmediate(context)
+            BackgroundWorkScheduler.enqueueRefreshNow(context)
         }
     }
 
@@ -157,26 +123,14 @@ class SettingsViewModel @Inject constructor(
     fun setRefreshInterval(minutes: Int) {
         viewModelScope.launch {
             settings.setRefreshIntervalMinutes(minutes)
-            val current = settings.current()
-            RefreshWorkScheduler.schedulePeriodic(
-                context,
-                current.refreshIntervalMinutes,
-                current.allowMobileData,
-                update = true
-            )
+            BackgroundWorkScheduler.scheduleRefresh(context, settings.current(), update = true)
         }
     }
 
     fun setAllowMobileData(allow: Boolean) {
         viewModelScope.launch {
             settings.setAllowMobileData(allow)
-            val current = settings.current()
-            RefreshWorkScheduler.schedulePeriodic(
-                context,
-                current.refreshIntervalMinutes,
-                current.allowMobileData,
-                update = true
-            )
+            BackgroundWorkScheduler.scheduleRefresh(context, settings.current(), update = true)
         }
     }
 
@@ -216,55 +170,9 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun checkSourceUpdates(onResult: (Boolean, Boolean) -> Unit) {
-        viewModelScope.launch {
-            val result = sourceRepository.checkForUpdates(force = true)
-            onResult(result.isSuccess, result.getOrDefault(false))
-        }
-    }
-
-    /** Stores the sources shown in the feed for the current language. */
-    fun setSourceSelection(sourceIds: Set<String>?) {
-        viewModelScope.launch {
-            val available = state.value.availableSources
-            val normalized = sourceIds?.let {
-                HomeFilters.normalize(HomeFilters.prune(it, available))
-            }
-            settings.setSelectedSourceIds(state.value.language, normalized?.toList())
-        }
-    }
-
-    fun resetSourceList(onResult: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            onResult(sourceRepository.resetToBundled().isSuccess)
-        }
-    }
-
-    fun shareDiagnostics(onResult: (String?) -> Unit) {
-        viewModelScope.launch {
-            val report = runCatching {
-                val bundle = sourceRepository.bundle()
-                val diagnostics = diagnosticsRepository.snapshot(clock.nowMillis())
-                DiagnosticsReport.format(
-                    appVersion = BuildConfig.APP_VERSION,
-                    generatedAtUtc = Instant.ofEpochMilli(clock.nowMillis()).toString(),
-                    bundleVersion = bundle.bundleVersion,
-                    sourceCount = bundle.sources.size,
-                    pipelineCount = bundle.sources.sumOf { it.languages.size },
-                    sourceStates = diagnostics.sourceStates,
-                    extractionOutcomes = diagnostics.extractionOutcomes,
-                    timestamps = diagnostics.timestamps,
-                    rejectedReasons = diagnostics.rejectedReasons,
-                    resources = browserRenderSession.diagnosticsSnapshot()
-                )
-            }.getOrNull()
-            onResult(report)
-        }
-    }
-
     fun refreshCacheSize() {
         viewModelScope.launch {
-            cache.value = runCatching { cacheRepository.usage() }
+            cache.value = runCatching { storeUsage.read() }
                 .fold({ CacheSizeState.Value(it) }, { CacheSizeState.Unavailable })
         }
     }
@@ -272,20 +180,21 @@ class SettingsViewModel @Inject constructor(
     /** Clears the caches, reports whether it worked and measures the result again. */
     fun clearCache(onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val cleared = runCatching { cacheRepository.clear() }.isSuccess
-            cache.value = runCatching { cacheRepository.usage() }
+            val cleared = runCatching { cacheClear.run() }.isSuccess
+            cache.value = runCatching { storeUsage.read() }
                 .fold({ CacheSizeState.Value(it) }, { CacheSizeState.Unavailable })
             onResult(cleared)
         }
     }
 
+    /**
+     * Removes everything and returns to the language choice. It runs outside this screen,
+     * which the reset itself replaces, so it always finishes.
+     */
     fun reset() {
-        viewModelScope.launch {
-            resetRepository.reset()
-            clearBrowserStorage()
+        appScope.launch {
             newStoryNotifier.cancel()
-            HeadlinesWidget.refresh(context)
-            WorkManager.getInstance(context).cancelAllWork()
+            storeReset.run()
         }
     }
 }

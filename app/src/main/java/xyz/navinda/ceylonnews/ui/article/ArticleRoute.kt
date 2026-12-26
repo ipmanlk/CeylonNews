@@ -29,61 +29,9 @@ import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.PlatformActions
 import xyz.navinda.ceylonnews.ui.common.plainText
 
-/** Routes the article screen to the data path enabled by the cutover switch. */
-@Composable
-fun ArticleRoute(
-    id: String,
-    url: String? = null,
-    feedId: String? = null,
-    onOpenArticle: (String) -> Unit,
-    onBack: () -> Unit
-) {
-    if (ArticleCutover.ENABLED) {
-        StoredArticleRoute(
-            id = id,
-            url = url,
-            feedId = feedId,
-            onOpenArticle = onOpenArticle,
-            onBack = onBack
-        )
-    } else {
-        LegacyArticleRoute(
-            id = id,
-            url = url,
-            onOpenArticle = onOpenArticle,
-            onBack = onBack
-        )
-    }
-}
-
-/** The article screen on the old repository path until the cutover. */
-@Composable
-internal fun LegacyArticleRoute(
-    id: String,
-    url: String? = null,
-    onOpenArticle: (String) -> Unit,
-    onBack: () -> Unit,
-    viewModel: ArticleViewModel = hiltViewModel()
-) {
-    LaunchedEffect(id, url) { viewModel.load(id, url) }
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    ArticleRouteContent(
-        id = id,
-        state = state,
-        startScroll = viewModel.startScroll,
-        speech = viewModel.speech,
-        onOpenArticle = onOpenArticle,
-        onBack = onBack,
-        onRetry = viewModel::retry,
-        onToggleSaved = viewModel::toggleSaved,
-        onFontSizeChange = viewModel::setArticleFontSize,
-        onSaveScroll = viewModel::saveScroll
-    )
-}
-
 /** The article screen on the stored article reader. */
 @Composable
-internal fun StoredArticleRoute(
+fun ArticleRoute(
     id: String,
     url: String? = null,
     feedId: String? = null,

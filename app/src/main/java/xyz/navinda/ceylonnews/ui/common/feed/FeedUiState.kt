@@ -77,7 +77,9 @@ internal fun feedUiState(
     }
     val firstLoad = when {
         handle == null -> FeedFirstLoad.WAITING
+
         handle.loadedCount > 0 -> FeedFirstLoad.READY
+
         localState.pagingSeen && handle.totalVisible == 0 &&
             !localState.syncing && !localState.refreshing ->
             FeedFirstLoad.EMPTY

@@ -26,7 +26,7 @@ import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.VideoLoading
-import xyz.navinda.ceylonnews.data.repository.CacheUsage
+import xyz.navinda.ceylonnews.data.store.CacheUsage
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
@@ -54,7 +54,6 @@ internal enum class SettingsDialog {
     ImageLoading,
     VideoLoading,
     AlertInterval,
-    ChooseSources,
     CacheDetails,
     ClearCache,
     Reset

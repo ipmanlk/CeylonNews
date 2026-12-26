@@ -51,24 +51,20 @@ import xyz.navinda.ceylonnews.nav.Settings
 import xyz.navinda.ceylonnews.nav.SourceFeed
 import xyz.navinda.ceylonnews.nav.TopLevelRoute
 import xyz.navinda.ceylonnews.nav.rememberNavigationState
-import xyz.navinda.ceylonnews.platform.work.FeedScreenCutover
 import xyz.navinda.ceylonnews.ui.article.ArticleRoute
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.FeedbackHost
-import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.rememberPlatformActions
 import xyz.navinda.ceylonnews.ui.history.HistoryRoute
-import xyz.navinda.ceylonnews.ui.home.HomeRoute
 import xyz.navinda.ceylonnews.ui.home.StoredHomeRoute
 import xyz.navinda.ceylonnews.ui.language.LanguageRoute
 import xyz.navinda.ceylonnews.ui.licenses.LicensesRoute
 import xyz.navinda.ceylonnews.ui.saved.SavedRoute
 import xyz.navinda.ceylonnews.ui.search.SearchRoute
 import xyz.navinda.ceylonnews.ui.settings.SettingsRoute
-import xyz.navinda.ceylonnews.ui.source.SourceFeedRoute
 import xyz.navinda.ceylonnews.ui.source.StoredSourceFeedRoute
 
 /**
@@ -118,7 +114,7 @@ private fun MainScaffold(
     // from pushing the article again.
     LaunchedEffect(deepLink) {
         if (deepLink != null) {
-            if (deepLink is DeepLink.ArticleUrl && LibraryCutover.ENABLED) {
+            if (deepLink is DeepLink.ArticleUrl) {
                 when (val target = linkViewModel.resolveWebLink(deepLink.url)) {
                     is StoredLinkTarget.Story ->
                         navigation.openDeepLink(DeepLink.Article(target.articleId))
@@ -236,21 +232,12 @@ private fun NavigationHost(
             }
             val scrollTicks by navigation.scrollRequests.collectAsStateWithLifecycle()
             when (key) {
-                Home -> if (FeedScreenCutover.ENABLED) {
-                    StoredHomeRoute(
-                        onOpenArticle = openFeedArticle,
-                        onOpenSource = openSource,
-                        onNewStories = onNewStories,
-                        scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
-                    )
-                } else {
-                    HomeRoute(
-                        onOpenArticle = openArticle,
-                        onOpenSource = openSource,
-                        onNewStories = onNewStories,
-                        scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
-                    )
-                }
+                Home -> StoredHomeRoute(
+                    onOpenArticle = openFeedArticle,
+                    onOpenSource = openSource,
+                    onNewStories = onNewStories,
+                    scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
+                )
 
                 Search -> SearchRoute(
                     onOpenArticle = openArticle,
@@ -288,25 +275,14 @@ private fun NavigationHost(
                     onBack = { navigation.popOrExit(onExit) }
                 )
 
-                is SourceFeed -> if (FeedScreenCutover.ENABLED) {
-                    StoredSourceFeedRoute(
-                        sourceId = key.sourceId,
-                        sourceName = key.sourceName,
-                        language = key.language,
-                        onBack = { navigation.popOrExit(onExit) },
-                        onOpenArticle = openFeedArticle,
-                        onOpenSource = openSource
-                    )
-                } else {
-                    SourceFeedRoute(
-                        sourceId = key.sourceId,
-                        sourceName = key.sourceName,
-                        language = key.language,
-                        onBack = { navigation.popOrExit(onExit) },
-                        onOpenArticle = openArticle,
-                        onOpenSource = openSource
-                    )
-                }
+                is SourceFeed -> StoredSourceFeedRoute(
+                    sourceId = key.sourceId,
+                    sourceName = key.sourceName,
+                    language = key.language,
+                    onBack = { navigation.popOrExit(onExit) },
+                    onOpenArticle = openFeedArticle,
+                    onOpenSource = openSource
+                )
             }
         }
     )

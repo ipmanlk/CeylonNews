@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,17 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FeedItem
-import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
@@ -71,43 +65,6 @@ data class SourceFeedActions(
     val onRefresh: () -> Unit,
     val onLoadOlder: () -> Unit
 )
-
-@Composable
-fun SourceFeedRoute(
-    sourceId: String,
-    sourceName: String,
-    onBack: () -> Unit,
-    onOpenArticle: (String) -> Unit,
-    onOpenSource: (String, String) -> Unit,
-    language: String? = null,
-    viewModel: SourceFeedViewModel = hiltViewModel()
-) {
-    LaunchedEffect(sourceId, language) {
-        viewModel.openSource(sourceId, Language.fromCode(language))
-    }
-    val items = viewModel.feed.collectAsLazyPagingItems()
-    val refreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
-    SourceFeedScreen(
-        state = SourceFeedUiState(
-            sourceId = sourceId,
-            sourceName = sourceName,
-            refreshing = refreshing,
-            archiveLoading = viewModel.archiveLoading.collectAsStateWithLifecycle().value,
-            archiveExhausted = viewModel.archiveExhausted.collectAsStateWithLifecycle().value
-        ),
-        items = items,
-        actions = SourceFeedActions(
-            onBack = onBack,
-            onOpenArticle = onOpenArticle,
-            onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource,
-            onRefresh = viewModel::refreshSource,
-            onLoadOlder = viewModel::loadOlder
-        ),
-        resolvePosition = viewModel::positionOf
-    )
-    CardMenuDialog(menu = viewModel.menu)
-}
 
 @Composable
 fun SourceFeedScreen(

@@ -26,6 +26,7 @@ import xyz.navinda.ceylonnews.data.article.ArticleState
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.store.ScreenPresence
 
 /**
  * The stored article reader's view of one story. Opening another story closes
@@ -232,6 +233,7 @@ class StoredArticleViewModel @Inject constructor(
                 return@launch
             }
             handle = opened
+            ScreenPresence.articleOpened()
             handleState.value = opened.state.value.takeIf { it.articleId == resolvedId }
             opened.state.collect { articleState ->
                 if (token == generation && open.value.articleId == resolvedId) {
@@ -311,7 +313,10 @@ class StoredArticleViewModel @Inject constructor(
     }
 
     private fun closeCurrent() {
-        handle?.close()
+        handle?.let { open ->
+            open.close()
+            ScreenPresence.articleClosed()
+        }
         handle = null
         loadJob?.cancel()
         loadJob = null
