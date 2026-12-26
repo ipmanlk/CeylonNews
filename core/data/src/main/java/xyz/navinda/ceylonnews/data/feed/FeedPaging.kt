@@ -262,6 +262,7 @@ internal suspend fun savedDividerPosition(
 /** The source list state a screen starts with before any scroll. */
 internal fun initialFeedState(
     slot: String,
+    sessionId: String,
     screen: FeedScreen,
     language: String,
     session: SessionView,
@@ -277,6 +278,7 @@ internal fun initialFeedState(
     totalVisible: Int
 ): FeedState = FeedState(
     slot = slot,
+    sessionId = sessionId,
     screen = screen,
     language = language,
     session = session,

@@ -66,11 +66,12 @@ data class ArticleActions(
 fun ArticleRoute(
     id: String,
     url: String? = null,
+    feedSessionId: String? = null,
     onOpenArticle: (String) -> Unit,
     onBack: () -> Unit,
     viewModel: ArticleViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(id, url) { viewModel.load(id, url) }
+    LaunchedEffect(id, url, feedSessionId) { viewModel.load(id, url) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val startFraction by viewModel.startScroll.collectAsStateWithLifecycle(initialValue = null)
     val platform = LocalPlatformActions.current

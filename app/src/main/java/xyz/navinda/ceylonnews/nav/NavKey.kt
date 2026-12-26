@@ -25,7 +25,8 @@ data object Licenses : NavKey
 
 /** An article opened on the active tab's stack. */
 @Serializable
-data class Article(val id: String, val url: String? = null) : NavKey
+data class Article(val id: String, val url: String? = null, val feedSessionId: String? = null) :
+    NavKey
 
 /**
  * One source's articles, opened from a card's source badge or a search result.
