@@ -61,8 +61,9 @@ internal fun walkStories(page: String, items: List<Item>): List<WalkStory> = ite
     )
 }
 
+/** The publisher's story id when the recipe sets one, otherwise the URL key. */
 internal fun identityOf(item: Item): String =
-    (item.keys.firstOrNull { it.kind == ArticleKeyKind.URL } ?: item.keys.firstOrNull())
+    (item.keys.firstOrNull { it.kind == ArticleKeyKind.PUBLISHER } ?: item.keys.firstOrNull())
         ?.value ?: item.url
 
 /**

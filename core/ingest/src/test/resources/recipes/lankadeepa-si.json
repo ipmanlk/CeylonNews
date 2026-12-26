@@ -86,14 +86,8 @@
     ],
     "image": {
       "from": [
-        {
-          "meta": "og:image"
-        },
-        {
-          "meta": "twitter:image"
-        },
-        "card",
-        "body"
+        "body",
+        "card"
       ],
       "reject": [
         "(?i)/(?:logo|placeholder|blank|spacer|pixel|1x1)[^/]*\\.\\w+$"
@@ -202,6 +196,10 @@
       }
     },
     "body": [
+      {
+        "css": ".article-body",
+        "text": "html"
+      },
       {
         "readable": true
       }

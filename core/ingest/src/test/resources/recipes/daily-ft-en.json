@@ -22,6 +22,9 @@
       },
       {
         "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      },
+      {
+        "cut_end": "\\s+\\|\\s*Daily FT$"
       }
     ],
     "excerpt": [
@@ -66,6 +69,9 @@
       }
     ],
     "published": [
+      {
+        "meta": "datePublished"
+      },
       {
         "ld": "datePublished"
       },
@@ -273,6 +279,18 @@
         "id": "business",
         "vars": {
           "section": "business/34"
+        }
+      },
+      {
+        "id": "editorial",
+        "vars": {
+          "section": "editorial/58"
+        }
+      },
+      {
+        "id": "financial-services",
+        "vars": {
+          "section": "financial-services/42"
         }
       }
     ],

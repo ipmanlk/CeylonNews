@@ -45,6 +45,32 @@
         "formats": [
           "d M yyyy HH:mm:ss"
         ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".single-body-wrap",
+              "text": "html"
+            }
+          ]
+        },
+        "published": {
+          "$add": [
+            {
+              "css": "meta[itemprop=datePublished]",
+              "attr": "content"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".addthis_inline_share_toolbox",
+              ".social-media-icons"
+            ]
+          }
+        }
       }
     }
   }

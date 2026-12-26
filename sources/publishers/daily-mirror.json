@@ -15,7 +15,7 @@
       "history": {
         "parse": {
           "as": "html",
-          "items": "div.lineg.mb-4",
+          "items": "div.lineg.mb-4:has(h3.cat_title)",
           "url": {
             "css": "a:has(h3)",
             "attr": "href"
@@ -30,7 +30,7 @@
             "css": ".timesss h4"
           },
           "image": {
-            "css": ".col-md-4 img",
+            "css": "img.img-fluid",
             "attr": "src"
           }
         },
@@ -42,15 +42,9 @@
             }
           },
           {
-            "id": "international",
+            "id": "features",
             "vars": {
-              "section": "international/107"
-            }
-          },
-          {
-            "id": "business",
-            "vars": {
-              "section": "business-news/273"
+              "section": "features/131"
             }
           },
           {
@@ -58,17 +52,67 @@
             "vars": {
               "section": "opinion/231"
             }
+          },
+          {
+            "id": "world",
+            "vars": {
+              "section": "world-news/213"
+            }
+          },
+          {
+            "id": "business",
+            "vars": {
+              "section": "business/215"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "section": "sports/323"
+            }
           }
         ],
         "time": "day"
+      },
+      "latest": {
+        "$unset": true,
+        "fetch": {
+          "url": "{{site}}/rss/todays_headlines/419"
+        },
+        "parse": {
+          "as": "rss"
+        }
       },
       "card": {
         "title": {
           "$add": [
             {
-              "cut_end": "\\s*-\\s*Breaking News \\| Daily Mirror"
+              "cut_end": "\\s+-\\s+[^|]*\\|\\s*Daily Mirror$"
             }
           ]
+        }
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".a-content",
+              "text": "html"
+            }
+          ]
+        },
+        "image": {
+          "from": [
+            "body",
+            "card"
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".ai-quickread"
+            ]
+          }
         }
       }
     }

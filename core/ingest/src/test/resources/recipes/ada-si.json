@@ -75,6 +75,10 @@
       {
         "css": "time[itemprop=datePublished]",
         "attr": "datetime"
+      },
+      {
+        "css": "meta[itemprop=datePublished]",
+        "attr": "content"
       }
     ],
     "updated": [
@@ -112,7 +116,9 @@
         ".sharedaddy",
         ".jp-relatedposts",
         ".addtoany_share_save_container",
-        "ins.adsbygoogle"
+        "ins.adsbygoogle",
+        ".addthis_inline_share_toolbox",
+        ".social-media-icons"
       ],
       "remove_words": [
         "advert",
@@ -203,6 +209,10 @@
       }
     },
     "body": [
+      {
+        "css": ".single-body-wrap",
+        "text": "html"
+      },
       {
         "readable": true
       }

@@ -8,6 +8,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
+import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
+import xyz.navinda.ceylonnews.ingest.engine.Item
 
 /** The walk's measurements and the check's grouping, without a network. */
 class SourceToolsWalkChecksTest {
@@ -63,6 +66,34 @@ class SourceToolsWalkChecksTest {
         assertEquals(Duration.ofHours(14), order.distance)
         assertEquals(14L * 60L, order.suggestedMinutes)
         assertTrue(order.outliers.isEmpty())
+    }
+
+    @Test
+    fun aStoryIdMatchesListsWhoseUrlsDiffer() {
+        val listing = Item(
+            keys = listOf(
+                ArticleKey("example.com/list/story-id-dropped/1-123456"),
+                ArticleKey("1-123456", ArticleKeyKind.PUBLISHER)
+            ),
+            url = "https://example.com/list/story-id-dropped/1-123456",
+            titleRaw = "Story"
+        )
+        val feed = Item(
+            keys = listOf(
+                ArticleKey("example.com/list/sinhala-headline/1-123456"),
+                ArticleKey("1-123456", ArticleKeyKind.PUBLISHER)
+            ),
+            url = "https://example.com/list/sinhala-headline/1-123456",
+            titleRaw = "Story"
+        )
+        assertEquals("1-123456", identityOf(listing))
+        assertEquals(identityOf(listing), identityOf(feed))
+        val plain = Item(
+            keys = listOf(ArticleKey("example.com/article/one")),
+            url = "https://example.com/article/one",
+            titleRaw = "Story"
+        )
+        assertEquals("example.com/article/one", identityOf(plain))
     }
 
     @Test

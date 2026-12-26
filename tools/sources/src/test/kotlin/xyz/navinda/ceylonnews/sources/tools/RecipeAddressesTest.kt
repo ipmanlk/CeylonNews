@@ -56,10 +56,10 @@ class RecipeAddressesTest {
 
         assertTrue(plan.problems.toString(), plan.problems.isEmpty())
         val history = plan.addresses.filter { it.phase.startsWith("history") }
-        assertEquals(8, history.size)
+        assertEquals(12, history.size)
         assertTrue(history.any { it.url.endsWith("/0") })
         assertTrue(history.any { it.url.endsWith("/30") })
-        assertEquals(4, history.map { it.phase.substringBefore(" offset") }.distinct().size)
+        assertEquals(6, history.map { it.phase.substringBefore(" offset") }.distinct().size)
         assertTrue(plan.addresses.all { it.url.startsWith("https://") })
     }
 

@@ -44,12 +44,25 @@
         ],
         "time": "day"
       },
+      "dates": {
+        "formats": [
+          "d MMM yyyy"
+        ]
+      },
       "article": {
         "body": {
           "$first": [
             {
               "css": ".inner-content",
               "text": "html"
+            }
+          ]
+        },
+        "published": {
+          "$add": [
+            {
+              "css": "meta[itemprop=datePublished]",
+              "attr": "content"
             }
           ]
         }

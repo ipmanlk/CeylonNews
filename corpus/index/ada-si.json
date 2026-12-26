@@ -1,0 +1,232 @@
+{
+    "version": 1,
+    "pipeline": "ada/si",
+    "captured_at": "2026-12-26T05:48:01.410587484Z",
+    "clock": "2026-12-26T05:48:01.410587484Z",
+    "pages": [
+        {
+            "phase": "latest:latest",
+            "method": "GET",
+            "url": "https://www.ada.lk/robots.txt",
+            "file": "ada-si/0001.txt",
+            "sha256": "d373215827b214bbe0ba186368c0919d5d271ced6e6e0a8b3f5967d1fd79df3d",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 155,
+            "headers": {
+                "age": "3460",
+                "content-type": "text/plain",
+                "date": "Sat, 26 Dec 2026 05:48:02 GMT",
+                "etag": "W/\"60c0c0d5-9b\"",
+                "last-modified": "Wed, 09 Jun 2021 13:23:33 GMT"
+            }
+        },
+        {
+            "phase": "latest:latest",
+            "method": "GET",
+            "url": "https://www.ada.lk/latest-news/11/0",
+            "file": "ada-si/0002.html",
+            "sha256": "d7524455d807817444de9fda9925e46989a3076ec14f7aa72195111f755dfa64",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 114885,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:02 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:46:49 GMT"
+            }
+        },
+        {
+            "phase": "history:latest:2",
+            "method": "GET",
+            "url": "https://www.ada.lk/latest-news/11/30",
+            "file": "ada-si/0003.html",
+            "sha256": "f88207dbf32bf1db38ecce3acbc1d2998efa71b5dff6ce2167011bf3a6b7f212",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 118693,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:05 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:48:04 GMT"
+            }
+        },
+        {
+            "phase": "history:latest:3",
+            "method": "GET",
+            "url": "https://www.ada.lk/latest-news/11/60",
+            "file": "ada-si/0004.html",
+            "sha256": "c56aeb73dda66aa4ec6cd72918475afe0fdbd8583886b31614c9deab74bde870",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 117991,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:06 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:48:05 GMT"
+            }
+        },
+        {
+            "phase": "history:latest:4",
+            "method": "GET",
+            "url": "https://www.ada.lk/latest-news/11/90",
+            "file": "ada-si/0005.html",
+            "sha256": "674dffa45ab19d509c14b71bf3a16e72c8155cc901fc414034fc70a147325e9a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 118230,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:07 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:48:06 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.ada.lk/breaking_news/%E0%B7%83%E0%B7%94%E0%B6%B1%E0%B7%8F%E0%B6%B8%E0%B7%92-%E0%B7%80%E0%B7%8A%E2%80%8D%E0%B6%BA%E0%B7%80%E0%B7%83%E0%B6%B1%E0%B6%BA%E0%B6%A7-%E0%B6%85%E0%B6%AF%E0%B6%A7-%E0%B7%80%E0%B7%83%E0%B6%BB-22%E0%B6%9A%E0%B7%8A/11-425730",
+            "file": "ada-si/0006.html",
+            "sha256": "f4213d2e0257c10fd23d7764f688d33d0a236ff458886407d61d00669011df50",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 72824,
+            "headers": {
+                "age": "32",
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:07 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:47:34 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.ada.lk/breaking_news/%E0%B6%B8%E0%B7%84%E0%B7%80%E0%B7%90%E0%B6%BD%E0%B7%92-%E0%B6%9C%E0%B6%82-%E0%B6%AF%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%9D%E0%B6%AB%E0%B7%92%E0%B6%BA%E0%B6%A7-%E0%B6%9C%E0%B6%82%E0%B7%80%E0%B6%AD%E0%B7%94%E0%B6%BB-%E0%B6%85%E0%B6%B1%E0%B6%AD%E0%B7%94%E0%B6%BB%E0%B7%94-%E0%B6%87%E0%B6%9F%E0%B7%80%E0%B7%94%E0%B6%B8%E0%B6%9A%E0%B7%8A/11-425729",
+            "file": "ada-si/0007.html",
+            "sha256": "5a61bab386b6a1965027cf8cb485249f7be95eee87df9f8306dd6c595d1c337c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 72861,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:07 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:44:23 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.ada.lk/breaking_news/%E0%B6%85%E0%B6%AF%E0%B6%AD%E0%B7%8A-%E0%B6%9C%E0%B7%91%E0%B7%83%E0%B7%8A-%E0%B6%B1%E0%B7%90%E0%B7%80%E0%B6%9A%E0%B7%8A-%E0%B6%86%E0%B7%80%E0%B7%8F/11-425720",
+            "file": "ada-si/0008.html",
+            "sha256": "ae0901d71c3c6b8700819c7ffbb28711ae8480bd986550bd05d3c3673a536542",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 71571,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:08 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:48:08 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.ada.lk/breaking_news/%E0%B7%81%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%93-%E0%B6%B4%E0%B7%8F%E0%B6%AF-%E0%B7%80%E0%B6%B1%E0%B7%8A%E0%B6%AF%E0%B6%B1%E0%B7%8F-%E0%B7%80%E0%B7%8F%E0%B6%BB%E0%B6%BA-%E0%B6%86%E0%B6%BB%E0%B6%B8%E0%B7%8A%E0%B6%B7%E0%B6%9A-%E0%B6%AF%E0%B7%92%E0%B6%B1%E0%B6%BA%E0%B7%9A-%E0%B7%84%E0%B7%90%E0%B6%A7%E0%B6%B1%E0%B7%8A-%E0%B6%A9%E0%B7%92%E0%B6%B4%E0%B7%9D%E0%B7%80%E0%B6%A7-%E0%B6%BB%E0%B7%94--%E0%B6%BD%E0%B6%9A%E0%B7%8A%E0%B7%82-38%E0%B6%9A-%E0%B6%86%E0%B6%AF%E0%B7%8F%E0%B6%BA%E0%B6%B8%E0%B6%9A%E0%B7%8A/11-425728",
+            "file": "ada-si/0009.html",
+            "sha256": "cd5ed4150b37d42730bdcd4c773bb08424efbe19dd3ad9f1e2133872bf918cce",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 73705,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:09 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:48:08 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.ada.lk/breaking_news/%E0%B6%B1%E0%B6%AD%E0%B7%8A%E0%B6%AD%E0%B6%BD%E0%B6%A7-%E0%B6%BB%E0%B7%90%E0%B6%B3%E0%B7%80%E0%B7%92%E0%B6%BA%E0%B6%B1%E0%B7%8A-83%E0%B6%A7-%E0%B6%B1%E0%B7%92%E0%B6%AF%E0%B7%84%E0%B7%83/11-425727",
+            "file": "ada-si/0010.html",
+            "sha256": "326aa687a0a51503d0365b39cce304287cac28122df971357072773150a23477",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 70383,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Sat, 26 Dec 2026 05:48:09 GMT",
+                "last-modified": "Sat, 26 Dec 2026 05:44:23 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:latest",
+                "answer_items": 29,
+                "items": 29,
+                "rejected": 0,
+                "sha256": "1700f7be6e508c9eefa3f46cf1669d7b33587c86752622d4c0922020e0130393"
+            },
+            {
+                "section": "history:latest:1",
+                "answer_items": 29,
+                "items": 29,
+                "rejected": 0,
+                "sha256": "269b9dbbb8e802683e891e7c6f4cc0a9c5de6cf6bfab0d01866e955f4234d4be"
+            },
+            {
+                "section": "history:latest:2",
+                "answer_items": 29,
+                "items": 29,
+                "rejected": 0,
+                "sha256": "31b92618a9b0478365487a4143f783064b65b3f7619d891ab686b7fc31310550"
+            },
+            {
+                "section": "history:latest:3",
+                "answer_items": 29,
+                "items": 29,
+                "rejected": 0,
+                "sha256": "25da487716206f710e4da09c2a77c45598cfcd96545d07141efd3f1d69c790f0"
+            },
+            {
+                "section": "history:latest:4",
+                "answer_items": 29,
+                "items": 29,
+                "rejected": 0,
+                "sha256": "480915b0446e69c1cb6718a64398f95f36102ed82b6ae4cfb4fe948fecaaa6c8"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.ada.lk/breaking_news/%E0%B7%83%E0%B7%94%E0%B6%B1%E0%B7%8F%E0%B6%B8%E0%B7%92-%E0%B7%80%E0%B7%8A%E2%80%8D%E0%B6%BA%E0%B7%80%E0%B7%83%E0%B6%B1%E0%B6%BA%E0%B6%A7-%E0%B6%85%E0%B6%AF%E0%B6%A7-%E0%B7%80%E0%B7%83%E0%B6%BB-22%E0%B6%9A%E0%B7%8A/11-425730",
+                "text_length": 1065,
+                "sha256": "58ff3aeb78b49c43924a9b84861c590fc2aebaa7df1a1e795cf6fa8991eb27a1"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.ada.lk/breaking_news/%E0%B6%B8%E0%B7%84%E0%B7%80%E0%B7%90%E0%B6%BD%E0%B7%92-%E0%B6%9C%E0%B6%82-%E0%B6%AF%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%9D%E0%B6%AB%E0%B7%92%E0%B6%BA%E0%B6%A7-%E0%B6%9C%E0%B6%82%E0%B7%80%E0%B6%AD%E0%B7%94%E0%B6%BB-%E0%B6%85%E0%B6%B1%E0%B6%AD%E0%B7%94%E0%B6%BB%E0%B7%94-%E0%B6%87%E0%B6%9F%E0%B7%80%E0%B7%94%E0%B6%B8%E0%B6%9A%E0%B7%8A/11-425729",
+                "text_length": 904,
+                "sha256": "bc9fdd336cb711f069f6fe9ebeb6d3210895f7caadb251f703c9fb00dd4f2cb4"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.ada.lk/breaking_news/%E0%B6%85%E0%B6%AF%E0%B6%AD%E0%B7%8A-%E0%B6%9C%E0%B7%91%E0%B7%83%E0%B7%8A-%E0%B6%B1%E0%B7%90%E0%B7%80%E0%B6%9A%E0%B7%8A-%E0%B6%86%E0%B7%80%E0%B7%8F/11-425720",
+                "text_length": 784,
+                "sha256": "5aecee821b477f4f62e3cd43ef2a7306e5b637136d1eea9d307656805e1209dc"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.ada.lk/breaking_news/%E0%B7%81%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%93-%E0%B6%B4%E0%B7%8F%E0%B6%AF-%E0%B7%80%E0%B6%B1%E0%B7%8A%E0%B6%AF%E0%B6%B1%E0%B7%8F-%E0%B7%80%E0%B7%8F%E0%B6%BB%E0%B6%BA-%E0%B6%86%E0%B6%BB%E0%B6%B8%E0%B7%8A%E0%B6%B7%E0%B6%9A-%E0%B6%AF%E0%B7%92%E0%B6%B1%E0%B6%BA%E0%B7%9A-%E0%B7%84%E0%B7%90%E0%B6%A7%E0%B6%B1%E0%B7%8A-%E0%B6%A9%E0%B7%92%E0%B6%B4%E0%B7%9D%E0%B7%80%E0%B6%A7-%E0%B6%BB%E0%B7%94--%E0%B6%BD%E0%B6%9A%E0%B7%8A%E0%B7%82-38%E0%B6%9A-%E0%B6%86%E0%B6%AF%E0%B7%8F%E0%B6%BA%E0%B6%B8%E0%B6%9A%E0%B7%8A/11-425728",
+                "text_length": 875,
+                "sha256": "d0e72172095add4893de9c5cb7e3b1f2dff975a2537ae766a8e826b8384ffb37"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.ada.lk/breaking_news/%E0%B6%B1%E0%B6%AD%E0%B7%8A%E0%B6%AD%E0%B6%BD%E0%B6%A7-%E0%B6%BB%E0%B7%90%E0%B6%B3%E0%B7%80%E0%B7%92%E0%B6%BA%E0%B6%B1%E0%B7%8A-83%E0%B6%A7-%E0%B6%B1%E0%B7%92%E0%B6%AF%E0%B7%84%E0%B7%83/11-425727",
+                "text_length": 328,
+                "sha256": "c7d93b74fe0153bcc8da4946c38e4450e039530d2b6cc2c1f8a3581e1b35ae84"
+            }
+        ]
+    }
+}

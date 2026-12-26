@@ -56,6 +56,18 @@
             "vars": {
               "section": "business/34"
             }
+          },
+          {
+            "id": "editorial",
+            "vars": {
+              "section": "editorial/58"
+            }
+          },
+          {
+            "id": "financial-services",
+            "vars": {
+              "section": "financial-services/42"
+            }
           }
         ],
         "time": "exact"
@@ -65,12 +77,28 @@
           "EEEE, d MMMM yyyy HH:mm"
         ]
       },
+      "card": {
+        "title": {
+          "$add": [
+            {
+              "cut_end": "\\s+\\|\\s*Daily FT$"
+            }
+          ]
+        }
+      },
       "article": {
         "body": {
           "$first": [
             {
               "css": ".inner-content",
               "text": "html"
+            }
+          ]
+        },
+        "published": {
+          "$first": [
+            {
+              "meta": "datePublished"
             }
           ]
         }

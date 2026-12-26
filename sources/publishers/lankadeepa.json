@@ -58,6 +58,22 @@
         "covers": [
           "latest"
         ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".article-body",
+              "text": "html"
+            }
+          ]
+        },
+        "image": {
+          "from": [
+            "body",
+            "card"
+          ]
+        }
       }
     }
   }
