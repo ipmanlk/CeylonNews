@@ -69,6 +69,9 @@ interface ReadHistoryDao {
     @Query("SELECT article_row FROM read_history WHERE article_row IN (:rows)")
     suspend fun readRows(rows: List<Long>): List<Long>
 
+    @Query("SELECT article_row FROM read_history")
+    fun observeRows(): Flow<List<Long>>
+
     @Query("SELECT COUNT(*) FROM read_history")
     suspend fun count(): Int
 
