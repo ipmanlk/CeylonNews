@@ -230,6 +230,10 @@
     <string name="history_clear_message">This removes the list of articles you have read. Saved articles stay.</string>
     <string name="history_clear">Clear</string>
     <string name="history_remove_entry">Remove from history</string>
+    <string name="history_marked_unread">Marked as unread</string>
+    <string name="history_removed_entry">Removed from history</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="history_undo">Undo</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

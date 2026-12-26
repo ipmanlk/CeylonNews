@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.ui.common.CnUndoBar
 import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
@@ -394,30 +395,10 @@ fun SelectionBar(
 /** The undo affordance shown while removals wait out their window. */
 @Composable
 internal fun UndoBar(onUndo: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = LocalCnColors.current
-    Row(
+    CnUndoBar(
+        message = stringResource(R.string.saved_removed),
+        undoLabel = stringResource(R.string.saved_undo),
+        onUndo = onUndo,
         modifier = modifier
-            .cnShadow(CnShadows.md, CnShape.full)
-            .clip(CnShape.full)
-            .background(palette.textMain)
-            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        CnText(
-            text = stringResource(R.string.saved_removed),
-            style = CnType.pill,
-            color = palette.card
-        )
-        CnText(
-            text = stringResource(R.string.saved_undo),
-            style = CnType.pill,
-            color = palette.card,
-            modifier = Modifier
-                .defaultMinSize(minHeight = 48.dp)
-                .cnClickable(onClick = onUndo, role = Role.Button)
-                .padding(horizontal = 12.dp),
-            textAlign = TextAlign.Center
-        )
-    }
+    )
 }

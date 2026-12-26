@@ -230,6 +230,10 @@
     <string name="history_clear_message">நீங்கள் படித்த கட்டுரைகளின் பட்டியல் நீக்கப்படும். சேமித்த கட்டுரைகள் இருக்கும்.</string>
     <string name="history_clear">அழி</string>
     <string name="history_remove_entry">வரலாற்றிலிருந்து நீக்கு</string>
+    <string name="history_marked_unread">படிக்காததாகக் குறிக்கப்பட்டது</string>
+    <string name="history_removed_entry">வரலாற்றிலிருந்து நீக்கப்பட்டது</string>
+    <string name="history_cleared">வரலாறு அழிக்கப்பட்டது</string>
+    <string name="history_undo">செயல்தவிர்</string>
 
     <!-- Settings -->
     <string name="settings_title">அமைப்புகள்</string>
