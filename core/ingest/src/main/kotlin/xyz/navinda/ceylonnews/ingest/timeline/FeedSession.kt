@@ -16,7 +16,8 @@ suspend fun initialParticipation(
     screen: FeedScreen,
     feed: StoredStories,
     clock: WalkClock,
-    limits: WalkLimits = WalkLimits()
+    limits: WalkLimits = WalkLimits(),
+    displayIds: Set<String> = sources.map { it.id }.toSet()
 ): InitialParticipation {
     val eligible = sources.filter { it.takesPart(screen) }
     val newestCheck = eligible.mapNotNull { it.lastOkAt }.maxOrNull()
@@ -33,12 +34,26 @@ suspend fun initialParticipation(
     }
     val active = eligible.filter { it.id !in aside }
     val horizon = if (active.isEmpty()) {
-        val stored = feed.stories(sources.map { it.id }.toSet())
-        openingHorizon(stored, limits.want, clock.now())
+        openingHorizon(feed, displayIds, limits.want, clock.now())
     } else {
         initialHorizon(active, screen)
     }
     return InitialParticipation(horizon, aside)
+}
+
+/** The horizon of an opening screen, read without loading every stored story. */
+suspend fun openingHorizon(
+    feed: StoredStories,
+    pipelines: Set<String>,
+    want: Int,
+    now: Instant
+): Instant {
+    if (pipelines.isEmpty()) return now
+    val count = feed.visibleCount(pipelines, Instant.MIN)
+    if (count == 0) return now
+    val index = if (want <= 0) 0 else minOf(want - 1, count - 1)
+    val at = feed.rankedStory(pipelines, Instant.MIN, null, index)?.sortAt ?: return now
+    return if (at == Instant.MIN) Instant.MIN else at.minusNanos(1)
 }
 
 /** The horizon of an opening screen: just below the [want]-th newest stored story. */
@@ -71,9 +86,9 @@ class FeedSession private constructor(
     val view: SessionView,
     val sources: List<WalkSource>,
     val screen: FeedScreen,
-    val hideRead: Boolean
+    val hideRead: Boolean,
+    val displayIds: Set<String>
 ) {
-    val displayIds: Set<String> = sources.map { it.id }.toSet()
 
     /** Every story the session shows, newest first, ordered as the feed query orders them. */
     suspend fun visible(feed: StoredStories): List<StoredStory> =
@@ -127,18 +142,44 @@ class FeedSession private constructor(
      */
     suspend fun afterWalk(outcome: WalkOutcome, feed: StoredStories): FeedSession {
         val old = view
-        val late = feed.stories(displayIds).filter {
-            it.rowId > old.snapshotRow && it.sortAt > old.horizon
-        }
+        val nextSnapshot = feed.snapshotRow()
+        val late = feed.arrivalsAfter(
+            displayIds,
+            old.snapshotRow,
+            nextSnapshot,
+            old.horizon
+        )
         val nextHorizon = minOf(old.horizon, outcome.horizon)
         val next = old.copy(
-            snapshotRow = feed.snapshotRow(),
+            snapshotRow = nextSnapshot,
             held = old.held + late.map { it.rowId },
             horizon = nextHorizon,
             aside = outcome.aside,
-            onlineHorizon = null
+            onlineHorizon = null,
+            onlineSnapshotRow = null,
+            onlineHeld = emptySet()
         )
-        return FeedSession(next, outcome.sources, screen, hideRead)
+        return FeedSession(next, outcome.sources, screen, hideRead, displayIds)
+    }
+
+    /** Moves the horizon newer without touching the snapshot or held rows. */
+    fun withHorizon(horizon: Instant): FeedSession =
+        copyOf(view.copy(horizon = horizon))
+
+    /**
+     * Captures stories inserted since the snapshot as held, without moving the horizon
+     * or changing what the list shows now.
+     */
+    suspend fun holdArrivals(feed: StoredStories): FeedSession {
+        val old = view
+        val nextSnapshot = feed.snapshotRow()
+        val late = feed.arrivalsAfter(displayIds, old.snapshotRow, nextSnapshot, old.horizon)
+        if (late.isEmpty() && nextSnapshot == old.snapshotRow) return this
+        val next = old.copy(
+            snapshotRow = nextSnapshot,
+            held = old.held + late.map { it.rowId }
+        )
+        return copyOf(next)
     }
 
     /** Accepts every held story at the top of the list. */
@@ -155,21 +196,25 @@ class FeedSession private constructor(
         val blocked = sources
             .filter { it.takesPart(screen) }
             .associate { it.id to AsideReason.BLOCKED }
-        val online = view.onlineHorizon ?: view.horizon
+        if (view.onlineHorizon != null) {
+            return copyOf(view.copy(aside = blocked))
+        }
         return copyOf(
             view.copy(
                 snapshotRow = feed.snapshotRow(),
                 held = emptySet(),
                 horizon = Instant.MIN,
                 aside = blocked,
-                onlineHorizon = online
+                onlineHorizon = view.horizon,
+                onlineSnapshotRow = view.snapshotRow,
+                onlineHeld = view.held
             )
         )
     }
 
     /**
-     * Puts the old horizon back when the reader stayed above it. A reader who went
-     * below keeps the list and is offered a refresh instead.
+     * Puts the old horizon and list back when the reader stayed above it. A reader who
+     * went below keeps the saved list and is offered a refresh instead.
      */
     fun reconnect(deepestSeenAt: Instant?): ReconnectOutcome {
         val online = view.onlineHorizon ?: return ReconnectOutcome(this, FooterState.None)
@@ -178,16 +223,20 @@ class FeedSession private constructor(
         }
         val next = copyOf(
             view.copy(
+                snapshotRow = view.onlineSnapshotRow ?: view.snapshotRow,
+                held = view.onlineHeld,
                 horizon = online,
                 aside = view.aside.filterValues { it != AsideReason.BLOCKED },
-                onlineHorizon = null
+                onlineHorizon = null,
+                onlineSnapshotRow = null,
+                onlineHeld = emptySet()
             )
         )
         return ReconnectOutcome(next, FooterState.None)
     }
 
     private fun copyOf(next: SessionView): FeedSession =
-        FeedSession(next, sources, screen, hideRead)
+        FeedSession(next, sources, screen, hideRead, displayIds)
 
     private fun unread(story: StoredStory): Boolean =
         !hideRead ||
@@ -203,9 +252,18 @@ class FeedSession private constructor(
             clock: WalkClock,
             hideRead: Boolean = false,
             readBefore: Instant? = null,
-            limits: WalkLimits = WalkLimits()
+            limits: WalkLimits = WalkLimits(),
+            extraDisplayIds: Set<String> = emptySet()
         ): FeedSession {
-            val participation = initialParticipation(sources, screen, feed, clock, limits)
+            val displayIds = sources.map { it.id }.toSet() + extraDisplayIds
+            val participation = initialParticipation(
+                sources,
+                screen,
+                feed,
+                clock,
+                limits,
+                displayIds = displayIds
+            )
             val view = SessionView(
                 snapshotRow = feed.snapshotRow(),
                 held = emptySet(),
@@ -213,7 +271,7 @@ class FeedSession private constructor(
                 readBefore = readBefore ?: clock.now(),
                 aside = participation.aside
             )
-            return FeedSession(view, sources, screen, hideRead)
+            return FeedSession(view, sources, screen, hideRead, displayIds)
         }
     }
 }

@@ -13,9 +13,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.BuildConfig
-import xyz.navinda.ceylonnews.data.catalog.CatalogStore
-import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateResult
-import xyz.navinda.ceylonnews.data.catalog.CatalogUpdater
 import xyz.navinda.ceylonnews.data.diagnostics.DiagnosticsRedaction
 import xyz.navinda.ceylonnews.data.diagnostics.SourceDiagnostics
 import xyz.navinda.ceylonnews.data.health.EnabledPipelines
@@ -23,6 +20,8 @@ import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
 import xyz.navinda.ceylonnews.data.health.SourceHealthRules
 import xyz.navinda.ceylonnews.data.health.SourceHealthState
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsUpdateResult
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.SourcePill
@@ -59,9 +58,8 @@ data class SourceSettingsUiState(
 @HiltViewModel
 class SourceSettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
-    private val catalog: CatalogStore,
+    private val catalog: SourceSettingsCatalog,
     private val diagnostics: SourceDiagnostics,
-    private val updater: CatalogUpdater,
     private val health: SourceHealthRepository,
     private val clock: Clock,
     private val appScope: CoroutineScope
@@ -99,7 +97,7 @@ class SourceSettingsViewModel @Inject constructor(
             lastUpdatedAt = bundleRow?.updatedAt,
             lastError = DiagnosticsRedaction.message(bundleRow?.lastError),
             checking = isChecking,
-            updatesConfigured = guardedSettingsCall { updater.hasAnyAddress() } ?: false,
+            updatesConfigured = guardedSettingsCall { catalog.hasAnyAddress() } ?: false,
             health = catalogState.pipelinesIn(language)
                 .filter { it.id in enabled }
                 .map { pipeline ->
@@ -139,17 +137,17 @@ class SourceSettingsViewModel @Inject constructor(
      * Runs an on-demand check in the application scope, so leaving Settings does not
      * stop it. A newer bundle republishes the catalogue and refresh rows on install.
      */
-    fun checkNow(onResult: (CatalogUpdateResult) -> Unit) {
+    fun checkNow(onResult: (SourceSettingsUpdateResult) -> Unit) {
         if (checking.value) return
         checking.value = true
         appScope.launch {
             val result = try {
-                updater.check()
+                catalog.check()
             } catch (cancelled: CancellationException) {
                 checking.value = false
                 throw cancelled
             } catch (_: Exception) {
-                CatalogUpdateResult.Failed(retryable = true)
+                SourceSettingsUpdateResult.Failed
             }
             checking.value = false
             onResult(result)

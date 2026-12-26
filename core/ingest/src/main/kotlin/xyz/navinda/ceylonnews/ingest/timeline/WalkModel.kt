@@ -184,26 +184,12 @@ data class SessionView(
     val readBefore: Instant,
     val aside: Map<String, AsideReason>,
     /** The horizon that was in force before the offline saved view. */
-    val onlineHorizon: Instant? = null
+    val onlineHorizon: Instant? = null,
+    /** The newest row the online view showed before the offline saved view. */
+    val onlineSnapshotRow: Long? = null,
+    /** The stories held by the online view before the offline saved view. */
+    val onlineHeld: Set<Long> = emptySet()
 )
-
-/** A story as stored, with the row, time and read history the feed needs. */
-data class StoredStory(
-    val rowId: Long,
-    val pipelineId: String,
-    val key: String,
-    val sortAt: Instant,
-    val firstReadAt: Instant? = null
-)
-
-/** Reads the stored stories of a set of pipelines. */
-interface StoredStories {
-    /** The highest inserted row, which bounds what an open session may show. */
-    suspend fun snapshotRow(): Long
-
-    /** Every stored story of the named pipelines, in any order. */
-    suspend fun stories(pipelines: Set<String>): List<StoredStory>
-}
 
 /** Answers one newest or older page for a list. */
 interface WalkPages {
@@ -318,3 +304,14 @@ fun frontierAt(frontier: Frontier): Instant =
         Frontier.Ended -> Instant.MIN
         is Frontier.At -> frontier.at
     }
+
+/** Whether a frontier is a real time that is still above [horizon]. */
+internal fun Frontier.isAhead(horizon: Instant): Boolean =
+    this is Frontier.At && at.isAfter(horizon)
+
+/** The horizon at which a session starts: the newest frontier among sources that take part. */
+fun initialHorizon(sources: List<WalkSource>, screen: FeedScreen): Instant {
+    val active = sources.filter { it.takesPart(screen) }
+    if (active.isEmpty()) return Instant.MIN
+    return frontierAt(newestFrontier(active.map { it.frontier() }))
+}

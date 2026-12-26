@@ -288,15 +288,15 @@ internal class WalkRun(
 
     /** The oldest time that stored stories suggest holds [WalkLimits.want] more stories. */
     private suspend fun target(horizonAt: Instant, activeIds: Set<String>): Instant {
-        val oldest = stories
-            .stories(activeIds)
-            .asSequence()
-            .filter { !it.sortAt.isAfter(horizonAt) }
-            .filter { visible(it) }
-            .sortedByDescending { it.sortAt }
-            .drop(limits.want - 1)
-            .firstOrNull()
-            ?.sortAt
+        val rank = (limits.want - 1).coerceAtLeast(0)
+        val oldest = stories.rankedStory(
+            pipelines = activeIds,
+            olderThan = Instant.MIN,
+            atOrOlderThan = horizonAt,
+            rank = rank,
+            hideRead = request.hideRead,
+            readBefore = request.session.readBefore
+        )?.sortAt
         val fallback = if (horizonAt > Instant.MIN.plus(limits.targetWindow)) {
             horizonAt.minus(limits.targetWindow)
         } else {
@@ -312,9 +312,13 @@ internal class WalkRun(
 
     internal suspend fun visibleBetween(olderThan: Instant, atOrOlderThan: Instant): Int {
         if (atOrOlderThan == Instant.MIN || olderThan == Instant.MIN) return 0
-        return stories.stories(displayIds).count { story ->
-            story.sortAt > olderThan && story.sortAt <= atOrOlderThan && visible(story)
-        }
+        return stories.visibleCount(
+            pipelines = displayIds,
+            olderThan = olderThan,
+            atOrOlderThan = atOrOlderThan,
+            hideRead = request.hideRead,
+            readBefore = request.session.readBefore
+        )
     }
 
     private fun visible(story: StoredStory): Boolean =
@@ -347,7 +351,11 @@ internal class WalkRun(
             if (source.lists.size == 1) {
                 // Ties at the boundary may still be on the next pages, so count only
                 // stories known to sit above it.
-                stories.stories(setOf(source.id)).count { it.sortAt > top.oldestAt }
+                stories.visibleCount(
+                    pipelines = setOf(source.id),
+                    olderThan = top.oldestAt,
+                    atOrOlderThan = null
+                )
             } else {
                 0
             }
@@ -383,15 +391,4 @@ internal class WalkRun(
             is StepStatus.Ended -> rejoinIfCaughtUp(source)
         }
     }
-}
-
-/** Whether a frontier is a real time that is still above [horizon]. */
-internal fun Frontier.isAhead(horizon: Instant): Boolean =
-    this is Frontier.At && at.isAfter(horizon)
-
-/** The horizon at which a session starts: the newest frontier among sources that take part. */
-fun initialHorizon(sources: List<WalkSource>, screen: FeedScreen): Instant {
-    val active = sources.filter { it.takesPart(screen) }
-    if (active.isEmpty()) return Instant.MIN
-    return frontierAt(newestFrontier(active.map { it.frontier() }))
 }

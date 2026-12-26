@@ -1,8 +1,10 @@
 package xyz.navinda.ceylonnews.data.feed
 
+import java.time.Instant
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.fetch.DailyHistoryGate
 import xyz.navinda.ceylonnews.data.fetch.DatabaseDailyHistoryStore
+import xyz.navinda.ceylonnews.data.store.FeedSql
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.StoredStoryRow
 import xyz.navinda.ceylonnews.data.time.Clock
@@ -106,7 +108,10 @@ class DatabaseWalkPages(
     }
 }
 
-/** The stored stories a feed session reads, with the URL that names each one. */
+/**
+ * The stored stories a feed session reads. Walks use indexed count and lookup queries
+ * instead of loading every row of a pipeline on every round.
+ */
 class DatabaseStoredStories(private val database: NewsDatabase) : StoredStories {
     private val feed = database.feedDao()
 
@@ -116,12 +121,109 @@ class DatabaseStoredStories(private val database: NewsDatabase) : StoredStories 
         if (pipelines.isEmpty()) return emptyList()
         return feed.readStories(pipelines.toList()).map { row -> row.toStoredStory() }
     }
+
+    override suspend fun visibleCount(
+        pipelines: Set<String>,
+        olderThan: Instant,
+        atOrOlderThan: Instant?,
+        snapshotRow: Long,
+        held: Set<Long>,
+        hideRead: Boolean,
+        readBefore: Instant
+    ): Int {
+        if (pipelines.isEmpty()) return 0
+        val heldText = FeedSql.heldText(held)
+        val horizon = olderThan.toSqlBound()
+        val maxSortAt = atOrOlderThan?.toSqlBound()
+        val readBound = readBefore.toSqlBound()
+        var total = 0
+        for (pipeline in pipelines) {
+            total += feed.countStored(
+                pipelineId = pipeline,
+                snapshotRow = snapshotRow,
+                held = heldText,
+                horizon = horizon,
+                maxSortAt = maxSortAt,
+                hideRead = if (hideRead) 1 else 0,
+                readBefore = readBound
+            )
+        }
+        return total
+    }
+
+    override suspend fun rankedStory(
+        pipelines: Set<String>,
+        olderThan: Instant,
+        atOrOlderThan: Instant?,
+        rank: Int,
+        snapshotRow: Long,
+        held: Set<Long>,
+        hideRead: Boolean,
+        readBefore: Instant
+    ): StoredStory? {
+        if (rank < 0 || pipelines.isEmpty()) return null
+        val heldText = FeedSql.heldText(held)
+        val horizon = olderThan.toSqlBound()
+        val maxSortAt = atOrOlderThan?.toSqlBound()
+        val readBound = readBefore.toSqlBound()
+        val limit = rank + 1
+        if (pipelines.size == 1) {
+            val row = feed.rankedStored(
+                pipelineId = pipelines.first(),
+                snapshotRow = snapshotRow,
+                held = heldText,
+                horizon = horizon,
+                maxSortAt = maxSortAt,
+                hideRead = if (hideRead) 1 else 0,
+                readBefore = readBound,
+                limit = limit
+            ).getOrNull(rank)
+            return row?.toStoredStory()
+        }
+        val candidates = mutableListOf<StoredStory>()
+        for (pipeline in pipelines) {
+            candidates += feed.rankedStored(
+                pipelineId = pipeline,
+                snapshotRow = snapshotRow,
+                held = heldText,
+                horizon = horizon,
+                maxSortAt = maxSortAt,
+                hideRead = if (hideRead) 1 else 0,
+                readBefore = readBound,
+                limit = limit
+            ).map { it.toStoredStory() }
+        }
+        return candidates.sortedWith(
+            compareByDescending<StoredStory> { it.sortAt }.thenByDescending { it.rowId }
+        ).getOrNull(rank)
+    }
+
+    override suspend fun arrivalsAfter(
+        pipelines: Set<String>,
+        afterRow: Long,
+        upToRow: Long,
+        horizon: Instant
+    ): List<StoredStory> {
+        if (pipelines.isEmpty() || upToRow <= afterRow) return emptyList()
+        return feed.arrivals(
+            pipelineIds = pipelines.toList(),
+            afterRow = afterRow,
+            upToRow = upToRow,
+            horizon = horizon.toSqlBound()
+        ).map { it.toStoredStory() }
+    }
+
+    override suspend fun latestRows(pipelines: Set<String>, rows: Set<Long>): Set<Long> {
+        if (pipelines.isEmpty() || rows.isEmpty()) return emptySet()
+        return feed.latestHeld(pipelines.toList(), FeedSql.heldText(rows)).toSet()
+    }
 }
 
 private fun StoredStoryRow.toStoredStory(): StoredStory = StoredStory(
     rowId = rowId,
     pipelineId = pipelineId,
     key = url,
-    sortAt = java.time.Instant.ofEpochMilli(sortAt),
-    firstReadAt = firstReadAt?.let(java.time.Instant::ofEpochMilli)
+    sortAt = Instant.ofEpochMilli(sortAt),
+    firstReadAt = firstReadAt?.let(Instant::ofEpochMilli),
+    latest = origin == "latest"
 )

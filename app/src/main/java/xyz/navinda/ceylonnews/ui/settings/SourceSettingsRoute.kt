@@ -7,7 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateResult
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsUpdateResult
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 
@@ -31,13 +31,13 @@ fun SourceSettingsRoute(viewModel: SourceSettingsViewModel = hiltViewModel()) {
             onCheckNow = {
                 viewModel.checkNow { result ->
                     val message = when (result) {
-                        is CatalogUpdateResult.Updated ->
+                        is SourceSettingsUpdateResult.Updated ->
                             resources.getString(
                                 R.string.settings_check_now_updated,
                                 result.version
                             )
 
-                        is CatalogUpdateResult.Failed -> checkFailed
+                        is SourceSettingsUpdateResult.Failed -> checkFailed
 
                         else -> checkCurrent
                     }
