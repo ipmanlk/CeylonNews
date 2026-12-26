@@ -85,10 +85,7 @@ internal object LinkRules {
 
     /** An old host becomes the publisher's new host before requests and keys. */
     fun aliased(url: HttpUrl, site: Site): HttpUrl? {
-        val aliases = site.hostAliases ?: return url
-        val target = aliases.entries.firstOrNull { (old, _) ->
-            old.equals(url.host, ignoreCase = true)
-        }?.value?.trim()?.takeIf { it.isNotEmpty() } ?: return url
+        val target = HostAliases.target(url.host, site.hostAliases) ?: return url
         return runCatching { url.newBuilder().host(target).build() }.getOrNull()
     }
 

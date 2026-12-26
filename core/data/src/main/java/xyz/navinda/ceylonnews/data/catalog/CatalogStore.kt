@@ -19,6 +19,7 @@ import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
+import xyz.navinda.ceylonnews.ingest.recipe.OutputVersion
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeProblem
 
 /**
@@ -41,7 +42,9 @@ class CatalogStore internal constructor(
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
     private val logger: CnLogger,
-    private val step: CatalogStepListener
+    private val step: CatalogStepListener,
+    private val outputVersion: Int = OutputVersion.CURRENT,
+    private val cardBudgetMillis: Long = CARD_CLEANING_BUDGET_MILLIS
 ) {
     /** Builds a store for an app or a test that supplies its own seams. */
     constructor(
@@ -50,25 +53,31 @@ class CatalogStore internal constructor(
         packaged: PackagedBundle,
         reader: BundleReader = BundleReader(),
         selection: SourceSelectionMover = SourceSelectionMover.None,
-        recipeChanges: RecipeChangeApplier = RecipeChangeApplier.None,
+        recipeChanges: RecipeChangeApplier? = null,
         clock: Clock = Clock { System.currentTimeMillis() },
-        dispatcher: CoroutineDispatcher = Dispatchers.IO
+        dispatcher: CoroutineDispatcher = Dispatchers.IO,
+        outputVersion: Int = OutputVersion.CURRENT,
+        cardBudgetMillis: Long = CARD_CLEANING_BUDGET_MILLIS
     ) : this(
         database,
         directory,
         packaged,
         reader,
         selection,
-        recipeChanges,
+        recipeChanges ?: RecipeActivation(database, clock, cardBudgetMillis),
         clock,
         dispatcher,
         NoopLogger,
-        NoCatalogStep
+        NoCatalogStep,
+        outputVersion,
+        cardBudgetMillis
     )
 
     private val bundles = BundleFiles(directory)
 
     private val applier = CatalogApplier(database, selection, recipeChanges, clock, logger)
+
+    private val cardCleaner = RecipeActivation(database, clock, cardBudgetMillis)
 
     private val mutex = Mutex()
 
@@ -154,30 +163,16 @@ class CatalogStore internal constructor(
         }
     }
 
-    /**
-     * Records that the recipe now in use fetched and parsed a pipeline successfully, so
-     * it becomes the fallback for the next unsupported bundle.
-     */
-    suspend fun markRecipeWorked(pipelineId: String): Boolean = withContext(dispatcher) {
-        mutex.withLock {
-            val current = published.value ?: loadLocked()
-            val row = database.recipeStateDao().byPipeline(pipelineId) ?: return@withLock false
-            val active = row.activeBundle ?: return@withLock false
-            database.withWriteTransaction {
-                database.recipeStateDao().save(row.copy(goodBundle = active, recipeFailures = 0))
-            }
-            published.value = current.copy(
-                pipelines = current.pipelines.map { pipeline ->
-                    if (pipeline.id == pipelineId) {
-                        pipeline.copy(goodVersion = active)
-                    } else {
-                        pipeline
-                    }
-                }
-            )
-            true
-        }
-    }
+    internal val storeDatabase get() = database
+    internal val storeDispatcher get() = dispatcher
+    internal val storeMutex get() = mutex
+    internal val storePublished get() = published
+    internal val storeCards get() = cardCleaner
+    internal val storeCardBudget get() = cardBudgetMillis
+
+    /** The state now in use, loading it while the caller holds [storeMutex]. */
+    internal suspend fun currentStateLocked(): CatalogState =
+        published.value ?: loadLocked()
 
     private suspend fun loadLocked(): CatalogState {
         published.value?.let { return it }
@@ -273,7 +268,8 @@ class CatalogStore internal constructor(
                 pipelines = database.pipelineDao().all(),
                 recipeStates = database.recipeStateDao().all(),
                 highestSeen = row.highestSeen,
-                downloadedVersion = downloadedVersion
+                downloadedVersion = downloadedVersion,
+                outputVersion = outputVersion
             )
         )
         return built.toState()
@@ -364,7 +360,8 @@ class CatalogStore internal constructor(
                     pipelines = database.pipelineDao().all(),
                     recipeStates = database.recipeStateDao().all(),
                     highestSeen = row.highestSeen,
-                    downloadedVersion = downloadedVersion
+                    downloadedVersion = downloadedVersion,
+                    outputVersion = outputVersion
                 )
             )
             applier.apply(built, row)

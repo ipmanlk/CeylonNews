@@ -51,9 +51,7 @@ internal class CatalogApplier(
         }
         for (planned in plan.pipelines) {
             val existing = carriedHealth[planned.id] ?: database.pipelineDao().byId(planned.id)
-            val applied = planned.revision?.hashes?.takeIf {
-                planned.status == CatalogStatus.ACTIVE
-            }
+            val applied = planned.appliedHashes
             val entity = (existing ?: PipelineEntity(id = planned.id)).copy(
                 id = planned.id,
                 sourceId = planned.sourceId,
@@ -70,7 +68,9 @@ internal class CatalogApplier(
                     activeBundle = planned.supplyVersion,
                     goodBundle = planned.goodVersion,
                     recipeFailures = planned.failures,
-                    undoneIn = planned.undoneIn
+                    undoneIn = planned.undoneIn,
+                    generation = planned.generation,
+                    recheckPages = planned.recheckPages
                 )
             )
         }

@@ -87,7 +87,18 @@ data class StoredArticleEntity(
     @ColumnInfo(name = "changed_at")
     val changedAt: Long? = null,
     @ColumnInfo(name = "word_count")
-    val wordCount: Int? = null
+    val wordCount: Int? = null,
+    /** Set while a changed `card` part still has to clean this story's raw card again. */
+    @ColumnInfo(name = "card_dirty", defaultValue = "0")
+    val cardDirty: Boolean = false
+)
+
+/** A stored story's row and URL, read when a host move rewrites story addresses. */
+data class ArticleUrlRow(
+    @ColumnInfo(name = "row_id")
+    val rowId: Long,
+    @ColumnInfo(name = "url")
+    val url: String
 )
 
 /** One way of naming a story: its URL key or the publisher's own id. */

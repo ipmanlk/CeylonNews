@@ -90,7 +90,13 @@ data class RecipeStateEntity(
     @ColumnInfo(name = "recipe_failures")
     val recipeFailures: Int = 0,
     @ColumnInfo(name = "undone_in")
-    val undoneIn: Int? = null
+    val undoneIn: Int? = null,
+    /** Moves whenever the recipe this pipeline runs changes, so old work cannot save. */
+    @ColumnInfo(name = "generation", defaultValue = "0")
+    val generation: Long = 0,
+    /** Older pages a recheck still owes after a recipe change. */
+    @ColumnInfo(name = "recheck_pages", defaultValue = "0")
+    val recheckPages: Int = 0
 )
 
 /**

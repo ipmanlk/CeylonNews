@@ -75,11 +75,15 @@ internal data class PlannedPipeline(
     val language: String,
     val status: CatalogStatus,
     val revision: RecipeRevision?,
+    /** The hashes to store for this app, or null when no recipe applies. */
+    val appliedHashes: AppliedHashes?,
     val supplyVersion: Int?,
     val goodVersion: Int?,
     val detail: String?,
     val failures: Int,
-    val undoneIn: Int?
+    val undoneIn: Int?,
+    val generation: Long,
+    val recheckPages: Int
 )
 
 /** Everything one activation changes, worked out before the write transaction opens. */
@@ -114,7 +118,9 @@ internal data class CatalogPlan(
                 revision = planned.revision,
                 supplyVersion = planned.supplyVersion,
                 goodVersion = planned.goodVersion,
-                detail = planned.detail
+                detail = planned.detail,
+                generation = planned.generation,
+                recheckPages = planned.recheckPages
             )
         }
     )
@@ -128,7 +134,8 @@ internal class CatalogPlanInput(
     val pipelines: List<PipelineEntity>,
     val recipeStates: List<RecipeStateEntity>,
     val highestSeen: Int?,
-    val downloadedVersion: Int?
+    val downloadedVersion: Int?,
+    val outputVersion: Int
 ) {
     val states: Map<String, RecipeStateEntity> = recipeStates.associateBy { it.pipelineId }
 
@@ -195,22 +202,44 @@ internal fun planCatalog(input: CatalogPlanInput): CatalogPlan {
         }
         val goodRevision = state?.goodBundle?.let { input.revision(it, stateId) }
         val previousHashes = row?.hashes()
-        val undone = state?.undoneIn?.let { it >= base.version } == true
+        val previousBundle = state?.activeBundle ?: base.version
+        val previousRevision = previousHashes?.let {
+            input.revision(previousBundle, stateId) ?: input.revision(previousBundle, id)
+        }
+        val previousRecipe = previousRevision?.recipe
+        val undoneForBase = state?.undoneIn?.let { it >= base.version } == true
+        // A recipe that never worked is undone, once per failed bundle, from what survives
+        // a restart in recipe_state. The last good recipe must differ from the failing one:
+        // when they are the same recipe the site itself changed, and going back would only
+        // fail again.
+        val undoNow = !undoneForBase &&
+            state != null &&
+            state.recipeFailures >= UNDO_FAILURES &&
+            goodRevision != null &&
+            failedRecipeDiffers(previousRevision, previousHashes, goodRevision, input.outputVersion)
+        val undone = undoneForBase || undoNow
         val choice = choose(entry, goodRevision, undone, state, input, id)
         val revision = choice.revision
-        val previousBundle = state?.activeBundle ?: base.version
-        val changed = revision != null && previousHashes != null &&
+        val appliedHashes = revision
+            ?.let { AppliedHashes.of(it.hashes, input.outputVersion) }
+            ?.takeIf { choice.status == CatalogStatus.ACTIVE }
+        val changed = appliedHashes != null && previousHashes != null &&
             choice.status == CatalogStatus.ACTIVE &&
-            previousHashes.differsFrom(revision.hashes)
-        if (changed) {
-            changes += RecipeChange(
+            previousHashes.differsFrom(appliedHashes)
+        val change = if (changed) {
+            RecipeChange(
                 pipelineId = id,
-                previous = previousHashes,
-                current = revision,
+                previous = checkNotNull(previousHashes),
+                previousRecipe = previousRecipe,
+                current = checkNotNull(revision),
                 previousBundle = previousBundle,
-                bundleVersion = choice.supplyVersion ?: base.version
-            )
+                bundleVersion = choice.supplyVersion ?: base.version,
+                outputVersion = input.outputVersion
+            ).also { changes += it }
+        } else {
+            null
         }
+        val recheck = change != null && (change.latestChanged || change.historyChanged)
         planned += PlannedPipeline(
             id = id,
             sourceId = source?.id ?: row?.sourceId ?: id.substringBefore('/'),
@@ -219,11 +248,18 @@ internal fun planCatalog(input: CatalogPlanInput): CatalogPlan {
             language = language ?: row?.language ?: id.substringAfter('/'),
             status = choice.status,
             revision = revision,
+            appliedHashes = appliedHashes,
             supplyVersion = choice.supplyVersion,
             goodVersion = state?.goodBundle,
             detail = choice.detail,
             failures = if (changed) 0 else state?.recipeFailures ?: 0,
-            undoneIn = state?.undoneIn
+            undoneIn = if (undoNow) base.version else state?.undoneIn,
+            generation = if (changed || undoNow) {
+                (state?.generation ?: 0) + 1
+            } else {
+                state?.generation ?: 0
+            },
+            recheckPages = if (recheck) RECHECK_PAGES else state?.recheckPages ?: 0
         )
     }
 
@@ -250,6 +286,27 @@ internal fun planCatalog(input: CatalogPlanInput): CatalogPlan {
         changes = changes,
         keepVersions = kept + listOfNotNull(recordedDownload)
     )
+}
+
+/**
+ * Whether the recipe that failed differs from the last good one. Comparing recipe hashes
+ * keeps an app output version change from looking like a different recipe, since that
+ * change is repaired without going back to an older bundle.
+ */
+private fun failedRecipeDiffers(
+    failed: RecipeRevision?,
+    failedHashes: AppliedHashes?,
+    good: RecipeRevision,
+    outputVersion: Int
+): Boolean {
+    val failedParts = failed?.hashes
+    if (failedParts != null) {
+        return failedParts.card != good.hashes.card ||
+            failedParts.latest != good.hashes.latest ||
+            failedParts.history != good.hashes.history ||
+            failedParts.article != good.hashes.article
+    }
+    return failedHashes?.differsFrom(AppliedHashes.of(good.hashes, outputVersion)) == true
 }
 
 private fun choose(
@@ -322,3 +379,6 @@ private fun PipelineEntity.hashes(): AppliedHashes? {
 }
 
 private const val MAX_RENAME_STEPS = 16
+
+/** The history pages the next refresh reads to close a recipe-change gap. */
+private const val RECHECK_PAGES = 3

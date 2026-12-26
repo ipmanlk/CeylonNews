@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "9a4453d2531a8971bb79a0883e0cf618",
+    "identityHash": "a65484223831b1d6da7e82f31a84ba99",
     "entities": [
       {
         "tableName": "pipelines",
@@ -163,7 +163,7 @@
       },
       {
         "tableName": "recipe_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pipeline_id` TEXT NOT NULL, `active_bundle` INTEGER, `good_bundle` INTEGER, `recipe_failures` INTEGER NOT NULL, `undone_in` INTEGER, PRIMARY KEY(`pipeline_id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pipeline_id` TEXT NOT NULL, `active_bundle` INTEGER, `good_bundle` INTEGER, `recipe_failures` INTEGER NOT NULL, `undone_in` INTEGER, `generation` INTEGER NOT NULL DEFAULT 0, `recheck_pages` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`pipeline_id`))",
         "fields": [
           {
             "fieldPath": "pipelineId",
@@ -191,6 +191,20 @@
             "fieldPath": "undoneIn",
             "columnName": "undone_in",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "generation",
+            "columnName": "generation",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "recheckPages",
+            "columnName": "recheck_pages",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -273,7 +287,7 @@
       },
       {
         "tableName": "articles",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id` TEXT NOT NULL, `pipeline_id` TEXT NOT NULL, `source_id` TEXT NOT NULL, `source_name` TEXT NOT NULL, `language` TEXT NOT NULL, `text_language` TEXT, `url` TEXT NOT NULL, `ref` TEXT, `title` TEXT NOT NULL, `title_raw` TEXT, `excerpt` TEXT, `excerpt_raw` TEXT, `image_url` TEXT, `image_referer` TEXT, `image_width` INTEGER, `image_height` INTEGER, `published_at` INTEGER, `updated_at` INTEGER, `time_precision` TEXT, `time_confidence` INTEGER, `time_source` TEXT, `time_status` TEXT, `time_raw` TEXT, `time_zone` TEXT, `sort_at` INTEGER NOT NULL, `pending_sort_at` INTEGER, `placement` TEXT, `origin` TEXT, `announce` INTEGER NOT NULL, `first_seen_at` INTEGER NOT NULL, `changed_at` INTEGER, `word_count` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`row_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `id` TEXT NOT NULL, `pipeline_id` TEXT NOT NULL, `source_id` TEXT NOT NULL, `source_name` TEXT NOT NULL, `language` TEXT NOT NULL, `text_language` TEXT, `url` TEXT NOT NULL, `ref` TEXT, `title` TEXT NOT NULL, `title_raw` TEXT, `excerpt` TEXT, `excerpt_raw` TEXT, `image_url` TEXT, `image_referer` TEXT, `image_width` INTEGER, `image_height` INTEGER, `published_at` INTEGER, `updated_at` INTEGER, `time_precision` TEXT, `time_confidence` INTEGER, `time_source` TEXT, `time_status` TEXT, `time_raw` TEXT, `time_zone` TEXT, `sort_at` INTEGER NOT NULL, `pending_sort_at` INTEGER, `placement` TEXT, `origin` TEXT, `announce` INTEGER NOT NULL, `first_seen_at` INTEGER NOT NULL, `changed_at` INTEGER, `word_count` INTEGER, `card_dirty` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "rowId",
@@ -450,6 +464,13 @@
             "fieldPath": "wordCount",
             "columnName": "word_count",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cardDirty",
+            "columnName": "card_dirty",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -1066,7 +1087,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9a4453d2531a8971bb79a0883e0cf618')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a65484223831b1d6da7e82f31a84ba99')"
     ]
   }
 }

@@ -21,6 +21,27 @@ import xyz.navinda.ceylonnews.ingest.recipe.RecipeDefaults
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 
 /**
+ * Every list a recipe reads. The newest list is either its own list or the first older
+ * list, and a recipe with no older list still reads its newest pages.
+ */
+fun recipeListIds(recipe: Recipe): Set<String> = buildSet {
+    val pages = recipe.history as? History.Pages
+    pages?.lists?.forEach { add(it.id) }
+    when (val latest = recipe.latest) {
+        is Listing.Own -> {
+            val lists = latest.lists
+            if (lists.isNullOrEmpty()) {
+                add(ListPageRequest.DEFAULT_LIST_ID)
+            } else {
+                lists.forEach { add(it.id) }
+            }
+        }
+
+        is Listing.SameAsHistory -> Unit
+    }
+}
+
+/**
  * Builds the request of one newest list or one older page. The time they are dated
  * against comes from the caller, so every page uses the corrected network time.
  */

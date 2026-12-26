@@ -85,6 +85,52 @@ interface ArticleDao {
     @Query("DELETE FROM article_keys WHERE article_row = :articleRow")
     suspend fun deleteKeysFor(articleRow: Long): Int
 
+    @Query("UPDATE articles SET card_dirty = 1 WHERE pipeline_id = :pipelineId")
+    suspend fun markCardsDirty(pipelineId: String): Int
+
+    /** Row and URL of every stored story of a pipeline, for a host move. */
+    @Query("SELECT row_id, url FROM articles WHERE pipeline_id = :pipelineId ORDER BY row_id")
+    suspend fun urlsForPipeline(pipelineId: String): List<ArticleUrlRow>
+
+    /**
+     * Moves every stored story URL of a pipeline from [oldHead] to [newHead], keeping the
+     * path after it. [match] is [oldHead] followed by a slash and a wildcard, so only the
+     * exact host matches and a host that merely starts the same does not.
+     */
+    @Query(
+        "UPDATE articles SET url = :newHead || substr(url, :keepFrom) " +
+            "WHERE pipeline_id = :pipelineId AND (url = :oldHead OR url LIKE :match)"
+    )
+    suspend fun rewriteUrlHead(
+        pipelineId: String,
+        oldHead: String,
+        newHead: String,
+        match: String,
+        keepFrom: Int
+    ): Int
+
+    @Query(
+        "SELECT * FROM articles WHERE pipeline_id = :pipelineId AND card_dirty = 1 " +
+            "ORDER BY row_id LIMIT :limit"
+    )
+    suspend fun dirtyCards(pipelineId: String, limit: Int): List<StoredArticleEntity>
+
+    /** Writes the cleaned card and clears the pending mark in the same statement. */
+    @Query(
+        "UPDATE articles SET title = :title, excerpt = :excerpt, card_dirty = 0 " +
+            "WHERE row_id = :rowId"
+    )
+    suspend fun saveCleanedCard(rowId: Long, title: String, excerpt: String?): Int
+
+    @Query("UPDATE articles SET card_dirty = 1 WHERE row_id = :rowId")
+    suspend fun markCardDirty(rowId: Long): Int
+
+    @Query("SELECT DISTINCT pipeline_id FROM articles WHERE card_dirty = 1")
+    suspend fun dirtyPipelines(): List<String>
+
+    @Query("SELECT COUNT(*) FROM articles WHERE pipeline_id = :pipelineId AND card_dirty = 1")
+    suspend fun countDirty(pipelineId: String): Int
+
     /** Whether a story with this opaque id is stored. */
     @Query("SELECT EXISTS(SELECT 1 FROM articles WHERE id = :articleId)")
     suspend fun existsById(articleId: String): Boolean

@@ -31,6 +31,10 @@ interface ArticleSearchDao {
     @Query("DELETE FROM articles_fts")
     suspend fun clear(): Int
 
+    /** Rewrites the card columns of one search row, keeping its body text. */
+    @Query("UPDATE articles_fts SET title = :title, excerpt = :excerpt WHERE rowid = :rowId")
+    suspend fun updateCard(rowId: Long, title: String, excerpt: String): Int
+
     @Query("SELECT search_text FROM articles_fts WHERE rowid = :rowId")
     suspend fun searchTextFor(rowId: Long): String?
 

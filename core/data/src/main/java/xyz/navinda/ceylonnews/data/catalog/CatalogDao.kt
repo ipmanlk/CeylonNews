@@ -1,7 +1,10 @@
 package xyz.navinda.ceylonnews.data.catalog
 
 import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import xyz.navinda.ceylonnews.data.store.ArticleKeyEntity
 
 /**
  * The writes a bundle activation makes across pipelines. Room keeps them in one
@@ -44,6 +47,29 @@ interface CatalogDao {
 
     @Query("UPDATE article_keys SET article_row = :to WHERE article_row = :from")
     suspend fun moveKeys(from: Long, to: Long): Int
+
+    /** Every key of a pipeline's stories, so a moved host can rewrite its URL keys. */
+    @Query(
+        """
+        SELECT article_keys.key, article_keys.article_row FROM article_keys
+        INNER JOIN articles ON articles.row_id = article_keys.article_row
+        WHERE articles.pipeline_id = :pipelineId
+        """
+    )
+    suspend fun keysForPipeline(pipelineId: String): List<ArticleKeyEntity>
+
+    @Query("DELETE FROM article_keys WHERE key = :key")
+    suspend fun deleteKey(key: String): Int
+
+    /** The owners of the given keys, including keys that belong to another pipeline. */
+    @Query("SELECT key, article_row FROM article_keys WHERE key IN (:keys)")
+    suspend fun keyOwners(keys: List<String>): List<ArticleKeyEntity>
+
+    @Query("DELETE FROM article_keys WHERE key IN (:keys)")
+    suspend fun deleteKeys(keys: List<String>): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putKeys(keys: List<ArticleKeyEntity>)
 
     @Query(
         """

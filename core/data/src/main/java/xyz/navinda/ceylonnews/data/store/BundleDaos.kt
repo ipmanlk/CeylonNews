@@ -49,6 +49,15 @@ interface RecipeStateDao {
     @Query("UPDATE recipe_state SET undone_in = :bundle WHERE pipeline_id = :pipelineId")
     suspend fun setUndoneIn(pipelineId: String, bundle: Int): Int
 
+    @Query("SELECT generation FROM recipe_state WHERE pipeline_id = :pipelineId")
+    suspend fun generation(pipelineId: String): Long?
+
+    @Query("SELECT recheck_pages FROM recipe_state WHERE pipeline_id = :pipelineId")
+    suspend fun recheckPages(pipelineId: String): Int?
+
+    @Query("UPDATE recipe_state SET recheck_pages = :pages WHERE pipeline_id = :pipelineId")
+    suspend fun setRecheckPages(pipelineId: String, pages: Int): Int
+
     @Query("DELETE FROM recipe_state WHERE pipeline_id = :pipelineId")
     suspend fun delete(pipelineId: String)
 }

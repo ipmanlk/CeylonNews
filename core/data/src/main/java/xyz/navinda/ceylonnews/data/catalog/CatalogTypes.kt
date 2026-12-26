@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.data.catalog
 
 import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
+import xyz.navinda.ceylonnews.ingest.recipe.OutputVersion
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeHashes
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeRevision
@@ -26,7 +27,11 @@ data class CatalogPipeline(
     /** The bundle of the last recipe that worked here, kept as the fallback. */
     val goodVersion: Int?,
     /** The pause reason, or why no recipe is available. */
-    val detail: String?
+    val detail: String?,
+    /** The pipeline's recipe generation; work captures it and checks it before saving. */
+    val generation: Long = 0,
+    /** Older history pages a recipe-change recheck still owes the next refresh. */
+    val recheckPages: Int = 0
 ) {
     /** The recipe the refresh service runs, or null when it has none. */
     val recipe: Recipe? get() = revision?.recipe
@@ -110,9 +115,17 @@ sealed interface CatalogInstall {
     data class Refused(val reason: String) : CatalogInstall
 }
 
+/** Three recipe failures in a row without a success undo the recipe once. */
+internal const val UNDO_FAILURES = 3
+
+/** How long one activation may spend cleaning stored cards before leaving the rest dirty. */
+internal const val CARD_CLEANING_BUDGET_MILLIS = 1_000L
+
 /**
  * The recipe part hashes stored after the last activation that applied a recipe. A null
- * part was never applied on this device, so it says nothing about a change.
+ * part was never applied on this device, so it says nothing about a change. The card and
+ * article parts also carry the app's own output version, so an app update that changes
+ * cleaning makes them differ even when the bundle did not change.
  */
 data class AppliedHashes(
     val card: String?,
@@ -121,11 +134,27 @@ data class AppliedHashes(
     val article: String?
 ) {
     /** Whether any known part differs from [hashes]. */
-    fun differsFrom(hashes: RecipeHashes): Boolean =
+    fun differsFrom(hashes: AppliedHashes): Boolean =
         (card != null && card != hashes.card) ||
             (latest != null && latest != hashes.latest) ||
             (history != null && history != hashes.history) ||
             (article != null && article != hashes.article)
+
+    companion object {
+        /** The stored form of a bundle's hashes for the app's [outputVersion]. */
+        fun of(
+            hashes: RecipeHashes,
+            outputVersion: Int = OutputVersion.CURRENT
+        ): AppliedHashes = AppliedHashes(
+            card = withOutputVersion(hashes.card, outputVersion),
+            latest = hashes.latest,
+            history = hashes.history,
+            article = withOutputVersion(hashes.article, outputVersion)
+        )
+
+        private fun withOutputVersion(hash: String, outputVersion: Int): String =
+            "$hash#$outputVersion"
+    }
 }
 
 /**
@@ -137,20 +166,26 @@ data class AppliedHashes(
 data class RecipeChange(
     val pipelineId: String,
     val previous: AppliedHashes,
+    /** The recipe the stored hashes belonged to, or null when its bundle is gone. */
+    val previousRecipe: Recipe?,
     val current: RecipeRevision,
     val previousBundle: Int,
-    val bundleVersion: Int
+    val bundleVersion: Int,
+    val outputVersion: Int = OutputVersion.CURRENT
 ) {
-    val cardChanged: Boolean get() = previous.card != null && previous.card != current.hashes.card
+    /** The hashes of the recipe that now applies, in the form stored for this app. */
+    val applied: AppliedHashes get() = AppliedHashes.of(current.hashes, outputVersion)
+
+    val cardChanged: Boolean get() = previous.card != null && previous.card != applied.card
 
     val latestChanged: Boolean
-        get() = previous.latest != null && previous.latest != current.hashes.latest
+        get() = previous.latest != null && previous.latest != applied.latest
 
     val historyChanged: Boolean
-        get() = previous.history != null && previous.history != current.hashes.history
+        get() = previous.history != null && previous.history != applied.history
 
     val articleChanged: Boolean
-        get() = previous.article != null && previous.article != current.hashes.article
+        get() = previous.article != null && previous.article != applied.article
 }
 
 /** Reacts to a changed recipe while the bundle activation transaction is open. */

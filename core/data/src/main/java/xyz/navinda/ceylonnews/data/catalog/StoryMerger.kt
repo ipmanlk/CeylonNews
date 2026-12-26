@@ -32,6 +32,7 @@ class StoryMerger(private val database: NewsDatabase) {
             catalog.moveKeys(dropRowId, keepRowId)
             moveSaved(keep.articleId, drop.articleId)
             moveReadState(keepRowId, dropRowId)
+            if (drop.cardDirty && !keep.cardDirty) articles.markCardDirty(keepRowId)
             search.deleteRow(dropRowId)
             if (dropText != null) {
                 search.deleteRow(keepRowId)
@@ -66,6 +67,9 @@ class StoryMerger(private val database: NewsDatabase) {
         if (kept == null) {
             catalog.moveSavedArticle(dropArticleId, keepArticleId)
         } else {
+            if (kept.folderId == null && dropped.folderId != null) {
+                saved.moveToFolder(keepArticleId, dropped.folderId)
+            }
             saved.delete(dropArticleId)
         }
     }

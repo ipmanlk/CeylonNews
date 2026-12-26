@@ -621,7 +621,7 @@ class CatalogStoreTest {
         assertEquals(2, state.version)
         val change = changes.applied.single()
         assertEquals("ada/en", change.pipelineId)
-        assertEquals("card-1", change.previous.card)
+        assertEquals("card-1#1", change.previous.card)
         assertEquals("card-2", change.current.hashes.card)
         assertEquals(1, change.previousBundle)
         assertEquals(2, change.bundleVersion)
@@ -647,7 +647,7 @@ class CatalogStoreTest {
             )
         )
 
-        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+        assertEquals("card-1#1", database.pipelineDao().byId("ada/en")?.cardHash)
 
         val changes = RecordingChanges()
         store(
@@ -660,8 +660,8 @@ class CatalogStoreTest {
             changes = changes
         ).load()
 
-        assertEquals("card-1", changes.applied.single().previous.card)
-        assertEquals("card-3", checkNotNull(database.pipelineDao().byId("ada/en")).cardHash)
+        assertEquals("card-1#1", changes.applied.single().previous.card)
+        assertEquals("card-3#1", checkNotNull(database.pipelineDao().byId("ada/en")).cardHash)
     }
 
     @Test
@@ -673,7 +673,7 @@ class CatalogStoreTest {
             catalogBundle(2, listOf(catalogPipeline("ada/en", minEngine = 2)))
         )
         assertEquals(2, store(waiting).load().version)
-        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+        assertEquals("card-1#1", database.pipelineDao().byId("ada/en")?.cardHash)
 
         val changes = RecordingChanges()
         store(
@@ -686,8 +686,8 @@ class CatalogStoreTest {
             changes = changes
         ).load()
 
-        assertEquals("card-1", changes.applied.single().previous.card)
-        assertEquals("card-3", database.pipelineDao().byId("ada/en")?.cardHash)
+        assertEquals("card-1#1", changes.applied.single().previous.card)
+        assertEquals("card-3#1", database.pipelineDao().byId("ada/en")?.cardHash)
     }
 
     @Test
@@ -723,7 +723,7 @@ class CatalogStoreTest {
         assertTrue(result is CatalogInstall.Refused)
         assertNull(database.catalogStateDao().read()?.downloaded)
         assertEquals(1, checkNotNull(store.state.value).version)
-        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+        assertEquals("card-1#1", database.pipelineDao().byId("ada/en")?.cardHash)
         assertEquals(1, store(packaged, changes = FailingChanges()).load().version)
     }
 
@@ -772,7 +772,7 @@ class CatalogStoreTest {
 
         assertEquals(3, state.version)
         assertEquals("card-3", checkNotNull(state.pipeline("ada/en")).revision?.hashes?.card)
-        assertEquals("card-1", database.pipelineDao().byId("ada/en")?.cardHash)
+        assertEquals("card-1#1", database.pipelineDao().byId("ada/en")?.cardHash)
     }
 
     private suspend fun restartAfterKill(step: CatalogStep): CatalogState {

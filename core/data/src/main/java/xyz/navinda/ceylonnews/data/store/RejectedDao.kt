@@ -27,6 +27,11 @@ interface RejectedDao {
     @Query("DELETE FROM rejected WHERE pipeline_id = :pipelineId")
     suspend fun deletePipeline(pipelineId: String): Int
 
+    @Query(
+        "SELECT MIN(sort_at) FROM rejected WHERE pipeline_id = :pipelineId AND sort_at IS NOT NULL"
+    )
+    suspend fun oldestSortAt(pipelineId: String): Long?
+
     @Query("DELETE FROM rejected WHERE expires_at IS NOT NULL AND expires_at <= :before")
     suspend fun deleteExpired(before: Long): Int
 

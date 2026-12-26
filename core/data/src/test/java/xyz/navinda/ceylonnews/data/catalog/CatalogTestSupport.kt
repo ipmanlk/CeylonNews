@@ -69,7 +69,8 @@ internal fun catalogPipeline(
     state: PipelineState = PipelineState.ACTIVE,
     reason: String? = null,
     hashes: RecipeHashes = catalogHashes(),
-    minEngine: Int = EngineLevel.CURRENT
+    minEngine: Int = EngineLevel.CURRENT,
+    recipe: Recipe = catalogRecipe()
 ): PipelineEntry = PipelineEntry(
     id = id,
     source = SourceInfo(
@@ -80,7 +81,7 @@ internal fun catalogPipeline(
     language = id.substringAfter('/'),
     state = state,
     reason = reason,
-    recipes = listOf(RecipeRevision(minEngine, hashes, catalogRecipe()))
+    recipes = listOf(RecipeRevision(minEngine, hashes, recipe))
 )
 
 internal fun catalogBundle(

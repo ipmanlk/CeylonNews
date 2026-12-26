@@ -19,6 +19,19 @@ interface ArticleContentDao {
     @Query("DELETE FROM article_bodies WHERE article_row = :articleRow")
     suspend fun deleteBody(articleRow: Long): Int
 
+    /** Marks every stored body of a pipeline as made under an older article part. */
+    @Query(
+        "UPDATE article_bodies SET article_hash = NULL WHERE article_row IN " +
+            "(SELECT row_id FROM articles WHERE pipeline_id = :pipelineId)"
+    )
+    suspend fun markForReprocessing(pipelineId: String): Int
+
+    @Query(
+        "SELECT article_row FROM article_bodies WHERE article_hash IS NULL AND article_row IN " +
+            "(SELECT row_id FROM articles WHERE pipeline_id = :pipelineId)"
+    )
+    suspend fun dueForReprocessing(pipelineId: String): List<Long>
+
     @Upsert
     suspend fun saveRaw(raw: ArticleRawEntity)
 
