@@ -28,6 +28,10 @@ interface ArticleDao {
     @Query("SELECT COUNT(*) FROM articles")
     suspend fun count(): Int
 
+    /** Pipeline ids that currently have stored stories in one language. */
+    @Query("SELECT DISTINCT pipeline_id FROM articles WHERE language = :language")
+    suspend fun pipelineIdsIn(language: String): List<String>
+
     @Query("SELECT COUNT(*) FROM articles WHERE pipeline_id = :pipelineId")
     suspend fun countInPipeline(pipelineId: String): Int
 
@@ -97,6 +101,14 @@ interface ArticleDao {
 
     @Query("SELECT article_row FROM article_keys WHERE key = :key")
     suspend fun rowIdForKey(key: String): Long?
+
+    /** The stored story named by a URL or publisher key. */
+    @Query(
+        "SELECT article.* FROM articles article " +
+            "INNER JOIN article_keys article_key ON article_key.article_row = article.row_id " +
+            "WHERE article_key.key = :key LIMIT 1"
+    )
+    suspend fun byKey(key: String): StoredArticleEntity?
 
     @Query("SELECT key FROM article_keys WHERE article_row = :articleRow ORDER BY key")
     suspend fun keysFor(articleRow: Long): List<String>

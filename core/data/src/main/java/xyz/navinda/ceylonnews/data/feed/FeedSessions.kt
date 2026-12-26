@@ -49,20 +49,20 @@ class FeedSessions(
     val limits: WalkLimits = WalkLimits(),
     val gate: PipelineGate = PipelineGate.shared,
     rawCopies: RawCopyStore? = null
-) {
+) : FeedOrderLookup {
     internal val feedDao = database.feedDao()
     internal val articleDao = database.articleDao()
     internal val pipelineDao = database.pipelineDao()
     internal val stories = DatabaseStoredStories(database)
     internal val walkClock = WalkClock { Instant.ofEpochMilli(clock.nowMillis()) }
-    private val sourceResolver = FeedSources(database, catalog, clock)
+    private val sourceResolver = FeedSources(database, clock)
     private val pages = DatabaseWalkPages(lists, catalog, database, clock)
     private val saver = DatabaseWalkSaver(database, catalog, clock, rawCopies)
     private val walker = LoadOlderWalker(pages, saver, stories, walkClock, limits, gate)
     internal val hub = WalkHub(scope, walker)
 
     private val mutex = Mutex()
-    private val slots = mutableMapOf<String, FeedHandle>()
+    private val slots = ConcurrentHashMap<String, FeedHandle>()
     private val anchors = ConcurrentHashMap<String, FeedAnchor>()
 
     /** Opens a screen's handle, reusing the slot when it is already open. */
@@ -148,6 +148,21 @@ class FeedSessions(
     }
 
     internal fun anchorFor(slot: String): FeedAnchor? = anchors[slot]
+
+    /** The open feed order for a screen's slot, so an article uses its session window. */
+    override suspend fun orderFor(feedId: String): FeedOrder? {
+        val query = slots[feedId]?.takeIf { !it.isClosed }?.querySnapshot() ?: return null
+        return FeedOrder(
+            language = query.language,
+            pipelines = query.sqlPipelines,
+            allPipelines = query.all,
+            snapshotRow = query.snapshotRow,
+            held = query.held.sorted(),
+            horizon = query.horizonMs,
+            hideRead = if (query.hideRead) 1 else 0,
+            readBefore = query.readBeforeMs
+        )
+    }
 
     private suspend fun buildLocked(
         slot: String,

@@ -3,7 +3,6 @@ package xyz.navinda.ceylonnews.data.feed
 import java.time.Instant
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.CatalogState
-import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.CoverageStore
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
@@ -40,11 +39,7 @@ internal data class ResolvedFeed(
  * Resolves a feed request against the catalog, stored pipelines and user settings.
  * Selection entries are publisher source ids; a pipeline id also matches its source.
  */
-internal class FeedSources(
-    private val database: NewsDatabase,
-    private val catalog: CatalogStore,
-    private val clock: Clock
-) {
+internal class FeedSources(private val database: NewsDatabase, private val clock: Clock) {
     private val feed = database.feedDao()
     private val coverage = CoverageStore(database)
     private val pipelineDao = database.pipelineDao()

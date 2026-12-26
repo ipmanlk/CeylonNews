@@ -54,7 +54,6 @@ import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
-import xyz.navinda.ceylonnews.ingest.clean.Video
 import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 
 /**
@@ -253,9 +252,6 @@ fun playableInline(url: String): Boolean {
     return extension in INLINE_VIDEO_EXTENSIONS
 }
 
-/** The video id when url is a YouTube watch, embed, shorts or youtu.be link. */
-fun youtubeVideoId(url: String): String? = Video.youTubeVideoId(url)
-
 private val INLINE_VIDEO_EXTENSIONS = setOf("mp4", "webm", "m3u8", "mpd", "mov", "m4v")
 
 @Composable
@@ -341,7 +337,7 @@ private fun InlinePlayer(url: String, label: String, modifier: Modifier = Modifi
  */
 @Composable
 private fun InlineYouTubePlayer(videoId: String, label: String, modifier: Modifier = Modifier) {
-    if (!Video.isYouTubeId(videoId)) return
+    if (!isYouTubeId(videoId)) return
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // The key rebuilds the player when the block at this position changes, so
     // a replaced block never keeps the previous video.

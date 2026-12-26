@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import xyz.navinda.ceylonnews.data.article.ArticleFailure as ArticleFailureInfo
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
@@ -37,7 +38,11 @@ data class ArticleUiState(
     val contentLanguage: String? = null,
     val notFound: Boolean = false,
     val failed: Boolean = false,
-    val bodyLoading: Boolean = false
+    val bodyLoading: Boolean = false,
+    val text: String? = null,
+    val failure: ArticleFailureInfo? = null,
+    val checking: Boolean = false,
+    val nextStory: ArticleSummary? = null
 ) {
     val loading: Boolean get() = article == null && !notFound && !failed
 }

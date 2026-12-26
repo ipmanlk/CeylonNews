@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.article.ArticleFailure
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonSize
@@ -44,9 +45,13 @@ internal fun ArticleBodyLoading() {
     }
 }
 
-/** Inline retry in the body, while the article header stays readable. */
+/** Inline failure in the body, while the article header stays readable. */
 @Composable
-internal fun ArticleBodyError(onRetry: () -> Unit, excerpt: String? = null) {
+internal fun ArticleBodyError(
+    actions: ArticleActions,
+    failure: ArticleFailure? = null,
+    excerpt: String? = null
+) {
     val palette = LocalCnColors.current
     Column(
         modifier = Modifier
@@ -55,12 +60,6 @@ internal fun ArticleBodyError(onRetry: () -> Unit, excerpt: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(CnSpacing.lg)
     ) {
-        CnText(
-            text = stringResource(R.string.article_failed),
-            style = CnType.textSm,
-            color = palette.textMuted,
-            textAlign = TextAlign.Center
-        )
         excerpt?.takeIf { it.isNotBlank() }?.let { text ->
             CnText(
                 text = text,
@@ -69,13 +68,23 @@ internal fun ArticleBodyError(onRetry: () -> Unit, excerpt: String? = null) {
                 textAlign = TextAlign.Center
             )
         }
-        CnButton(
-            onClick = onRetry,
-            variant = CnButtonVariant.Outline,
-            size = CnButtonSize.Normal,
-            autoWidth = true
-        ) {
-            CnText(text = stringResource(R.string.article_retry), style = CnType.textSm)
+        if (failure != null) {
+            ArticleFailureNotice(failure = failure, actions = actions)
+        } else {
+            CnText(
+                text = stringResource(R.string.article_failed),
+                style = CnType.textSm,
+                color = palette.textMuted,
+                textAlign = TextAlign.Center
+            )
+            CnButton(
+                onClick = actions.onRetry,
+                variant = CnButtonVariant.Outline,
+                size = CnButtonSize.Normal,
+                autoWidth = true
+            ) {
+                CnText(text = stringResource(R.string.article_retry), style = CnType.textSm)
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.engine.list
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
 /**
  * Host aliases follow a chain, so an address stored before two moves still reaches the
  * publisher's current host. Both names are exact, and a line for `www.` is kept when the
@@ -36,6 +38,17 @@ data class UrlHead(val old: String, val new: String)
  * changes. Publisher-id keys are left alone.
  */
 object StoredUrlKeys {
+    /** The stored URL key for a publisher address, without tracking or fragments. */
+    fun key(rawUrl: String): String? {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) return null
+        val normalized = if (trimmed.startsWith("//")) "https:$trimmed" else trimmed
+        val parsed = normalized.toHttpUrlOrNull() ?: return null
+        if (parsed.scheme != "http" && parsed.scheme != "https") return null
+        if (parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) return null
+        return LinkRules.urlKey(LinkRules.stripTracking(parsed))
+    }
+
     fun rewrite(key: String, aliases: Map<String, String>?): String? {
         if (aliases.isNullOrEmpty() || key.isBlank()) return null
         val slash = key.indexOf('/')

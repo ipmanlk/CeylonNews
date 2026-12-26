@@ -102,5 +102,6 @@ data class ArticleSummary(
     val timeConfidence: Int = 0,
     val timeKind: String = "added",
     val timeStatus: String = "missing",
-    val publishedZone: String? = null
+    val publishedZone: String? = null,
+    val wordCount: Int? = null
 )

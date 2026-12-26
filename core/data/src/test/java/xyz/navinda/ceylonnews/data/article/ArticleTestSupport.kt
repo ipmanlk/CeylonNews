@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
@@ -17,6 +18,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.cache.NoopSavedImageStore
+import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
 import xyz.navinda.ceylonnews.data.catalog.CatalogSigning
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
@@ -28,6 +31,7 @@ import xyz.navinda.ceylonnews.data.catalog.catalogBundle
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.catalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.catalogRecipe
+import xyz.navinda.ceylonnews.data.feed.FeedOrderLookup
 import xyz.navinda.ceylonnews.data.feed.TEST_PIPELINE
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.ArticleBodyEntity
@@ -49,6 +53,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
+import xyz.navinda.ceylonnews.ingest.engine.list.StoredUrlKeys
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleSource
@@ -231,7 +236,9 @@ internal abstract class ArticleTestBase {
     fun closeDatabase() {
         sessions.forEach { runCatching { it.close() } }
         sessions.clear()
-        services.forEach { runCatching { it.close() } }
+        runBlocking {
+            services.forEach { runCatching { it.close() } }
+        }
         services.clear()
         database.close()
         deleteTestDatabase(databaseFile)
@@ -338,7 +345,9 @@ internal abstract class ArticleTestBase {
         network: suspend () -> NetworkState = { NetworkState.READY },
         dispatcher: CoroutineDispatcher = Dispatchers.IO,
         environment: (suspend () -> PrefetchEnvironment)? = null,
-        wait: suspend (Long) -> Unit = { delay(it) }
+        wait: suspend (Long) -> Unit = { delay(it) },
+        savedImages: SavedImageStore = NoopSavedImageStore,
+        feedOrders: FeedOrderLookup? = null
     ): ArticleService {
         val resolvedEnvironment: suspend () -> PrefetchEnvironment = environment ?: {
             PrefetchEnvironment(
@@ -359,7 +368,9 @@ internal abstract class ArticleTestBase {
             network = network,
             dispatcher = dispatcher,
             environment = resolvedEnvironment,
-            wait = wait
+            wait = wait,
+            savedImages = savedImages,
+            feedOrders = feedOrders
         )
         services += service
         return service
@@ -410,9 +421,13 @@ internal abstract class ArticleTestBase {
                     timeStatus = "exact"
                 )
             )
-            database.articleDao().insertKey(
-                ArticleKeyEntity(StoredKeys.of(ArticleKey(url), pipelineId), rowId)
-            )
+            val keys = listOfNotNull(
+                StoredKeys.of(ArticleKey(url), pipelineId),
+                StoredUrlKeys.key(url)
+            ).distinct()
+            keys.forEach { key ->
+                database.articleDao().insertKey(ArticleKeyEntity(key, rowId))
+            }
             if (saved) {
                 database.savedArticleDao().save(
                     SavedArticleEntity(

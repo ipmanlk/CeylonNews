@@ -25,6 +25,9 @@ internal class VerifiedBundle(val bytes: ByteArray, val read: BundleRead.Accepte
 
     val retired: List<RetiredSource> = read.retired
 
+    /** The language word tables in this bundle. */
+    val wordTables: CatalogWordTables by lazy { CatalogWordTables.from(read.tables) }
+
     fun pipeline(id: String): LoadedPipeline? = firstEntries[id]
 
     /** The usable revision of [id] in this bundle, or null when it has none. */

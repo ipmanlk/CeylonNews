@@ -221,7 +221,8 @@ internal fun summaryOf(row: StoredArticleEntity, recipe: Recipe?): ArticleSummar
     timeConfidence = row.timeConfidence ?: 0,
     timeKind = "added",
     timeStatus = row.timeStatus ?: "missing",
-    publishedZone = row.timeZone
+    publishedZone = row.timeZone,
+    wordCount = row.wordCount
 )
 
 internal fun articleRefFor(row: StoredArticleEntity, savedRaw: RawArticle?): ArticleRef =

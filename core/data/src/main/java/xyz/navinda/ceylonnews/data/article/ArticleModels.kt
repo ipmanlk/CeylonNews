@@ -63,22 +63,34 @@ data class ArticleState(
 }
 
 /** One reader's view of an article. Closing it releases that reader's hold on the work. */
+interface ArticleHandle {
+    val articleId: String
+    val state: StateFlow<ArticleState>
+
+    /** Forces another download even when backoff or a no-retry failure says to wait. */
+    suspend fun retry()
+
+    /** Releases this reader's hold; the shared download stops when nobody else needs it. */
+    fun close()
+}
+
+/** One reader's view of an article. Closing it releases that reader's hold on the work. */
 class ArticleSession internal constructor(
     private val slot: ArticleSlot,
     private val closeSlot: (ArticleSlot) -> Unit,
     private val retrySlot: suspend (ArticleSlot) -> Unit
-) {
-    val articleId: String get() = slot.articleId
-    val state: StateFlow<ArticleState> = slot.state
+) : ArticleHandle {
+    override val articleId: String get() = slot.articleId
+    override val state: StateFlow<ArticleState> = slot.state
     private var closed = false
 
     /** Forces another download even when backoff or a no-retry failure says to wait. */
-    suspend fun retry() {
+    override suspend fun retry() {
         if (!closed) retrySlot(slot)
     }
 
     /** Releases this reader's hold; the shared download stops when nobody else needs it. */
-    fun close() {
+    override fun close() {
         if (closed) return
         closed = true
         closeSlot(slot)

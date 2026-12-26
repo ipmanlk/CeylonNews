@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -102,7 +103,8 @@ fun ArticleContent(
     } else {
         null
     }
-    val bodyLoaded = state.article != null && state.blocks.isNotEmpty()
+    val bodyLoaded = state.article != null &&
+        (state.blocks.isNotEmpty() || !state.text.isNullOrBlank())
     // Restores the saved position once the body has laid out, then never
     // again, so rotation keeps the reader's live position instead of jumping.
     var restored by remember(articleId) { mutableStateOf(false) }
@@ -181,6 +183,7 @@ fun ArticleContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("article-scroll")
                 .cnHazeSource()
                 .onGloballyPositioned { coordinates ->
                     layoutMetrics.content = coordinates

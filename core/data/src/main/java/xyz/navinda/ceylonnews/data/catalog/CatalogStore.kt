@@ -74,19 +74,15 @@ class CatalogStore internal constructor(
     )
 
     private val bundles = BundleFiles(directory)
-
     private val applier = CatalogApplier(database, selection, recipeChanges, clock, logger)
-
     private val cardCleaner = RecipeActivation(database, clock, cardBudgetMillis)
-
     private val mutex = Mutex()
-
     private val published = MutableStateFlow<CatalogState?>(null)
 
+    @Volatile
+    internal var activeTables: CatalogWordTables = CatalogWordTables.Empty
     private var packagedLoaded = false
-
     private var packagedValue: VerifiedBundle? = null
-
     private val stored = mutableMapOf<Int, VerifiedBundle>()
 
     /** The catalog in use, or null until [load] finishes. */
@@ -143,6 +139,7 @@ class CatalogStore internal constructor(
                 )
             }
             step.reached(CatalogStep.ACTIVATION_COMMITTED)
+            activeTables = verified.wordTables
             published.value = next
             CatalogInstall.Activated(version)
         }
@@ -170,6 +167,7 @@ class CatalogStore internal constructor(
                     CatalogStateEntity(highestSeen = packagedVersion)
                 )
             }
+            activeTables = CatalogWordTables.Empty
             published.value = null
             loadLocked()
         }
@@ -188,6 +186,7 @@ class CatalogStore internal constructor(
 
     private suspend fun loadLocked(): CatalogState {
         published.value?.let { return it }
+        activeTables = CatalogWordTables.Empty
         val packagedBundle = packaged()
         val row = database.catalogStateDao().read()
         var downloaded = row?.downloaded
@@ -207,6 +206,7 @@ class CatalogStore internal constructor(
             packagedBundle.version >= storedBase.version -> packagedBundle
             else -> storedBase
         }
+        var chosen = base
         var state = activateSafely(base, packagedBundle, downloaded)
         if (state == null) {
             val alternative = alternativeBase(base, packagedBundle)
@@ -216,6 +216,7 @@ class CatalogStore internal constructor(
                         "using ${alternative.bundle.version}",
                     null
                 )
+                chosen = alternative.bundle
                 state = activateSafely(
                     alternative.bundle,
                     packagedBundle,
@@ -225,8 +226,10 @@ class CatalogStore internal constructor(
         }
         if (state == null) {
             logger.warn("the catalog could not be applied; publishing its state", null)
+            chosen = base
             state = plannedState(base, packagedBundle, downloaded)
         }
+        activeTables = chosen?.wordTables ?: CatalogWordTables.Empty
         published.value = state
         return state
     }

@@ -44,6 +44,9 @@ class FeedHandle internal constructor(
     internal var pausedAtMillis: Long? = null
 
     @Volatile
+    internal var currentQuery: FeedQuery? = initial.query
+
+    @Volatile
     internal var activeWalk: WalkToken? = null
     internal var walkingJob: Job? = null
     internal var pendingDeepest: PendingDeepest? = null
@@ -81,6 +84,8 @@ class FeedHandle internal constructor(
         )
     )
     val state: StateFlow<FeedState> = mutableState.asStateFlow()
+
+    internal fun querySnapshot(): FeedQuery? = currentQuery?.takeIf { !isClosed }
 
     private val coordinator = FeedPagingCoordinator { loaded ->
         if (!isClosed) mutableState.update { it.copy(loadedCount = loaded) }
@@ -302,6 +307,7 @@ class FeedHandle internal constructor(
     ) {
         session = next
         val query = sessions.sessionQuery(resolved, session)
+        currentQuery = query
         val total = sessions.feedDao.countVisible(query)
         val held = session.view.held
         val latest = if (held.isEmpty()) {
@@ -340,6 +346,7 @@ class FeedHandle internal constructor(
     internal fun applyBuilt(built: BuiltSession, request: FeedRequest, network: NetworkState) {
         resolved = built.resolved
         session = built.session
+        currentQuery = built.query
         currentRequest = request
         footerBeforeBlock = null
         autoRetryAvailable = true

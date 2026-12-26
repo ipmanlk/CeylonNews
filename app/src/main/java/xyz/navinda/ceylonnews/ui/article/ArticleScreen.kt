@@ -1,6 +1,5 @@
 package xyz.navinda.ceylonnews.ui.article
 
-import android.content.ClipData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,31 +9,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
-import xyz.navinda.ceylonnews.designsystem.LocalCnHazeState
 import xyz.navinda.ceylonnews.designsystem.components.CnEmptyState
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnSkeletonBox
@@ -45,10 +27,6 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.ui.common.LocalFeedback
-import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
-import xyz.navinda.ceylonnews.ui.common.PlatformActions
-import xyz.navinda.ceylonnews.ui.common.plainText
 
 /** Everything the article screen can ask the app to do. */
 data class ArticleActions(
@@ -61,119 +39,6 @@ data class ArticleActions(
     val onFontSizeChange: (ArticleFontSize) -> Unit,
     val onCopyLink: () -> Unit
 )
-
-@Composable
-fun ArticleRoute(
-    id: String,
-    url: String? = null,
-    onOpenArticle: (String) -> Unit,
-    onBack: () -> Unit,
-    viewModel: ArticleViewModel = hiltViewModel()
-) {
-    LaunchedEffect(id, url) { viewModel.load(id, url) }
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val startFraction by viewModel.startScroll.collectAsStateWithLifecycle(initialValue = null)
-    val platform = LocalPlatformActions.current
-    val feedback = LocalFeedback.current
-    val noBrowser = stringResource(R.string.toast_no_browser)
-    val nothingToShare = stringResource(R.string.toast_nothing_to_share)
-    val linkCopied = stringResource(R.string.toast_link_copied)
-    val noVoice = stringResource(R.string.toast_listen_no_voice)
-    val listenUnavailable = stringResource(R.string.toast_listen_unavailable)
-    val noText = stringResource(R.string.toast_listen_no_text)
-    val uriHandler = remember(platform) { PlatformUriHandler(platform) }
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    val speech = viewModel.speech
-    val listenState by speech.listenState.collectAsStateWithLifecycle()
-    val spokenCodes by speech.spokenCodes.collectAsStateWithLifecycle()
-    LaunchedEffect(id) { speech.ensureArticle(id) }
-    DisposableEffect(id) { onDispose { speech.stopSession(id) } }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) speech.stop()
-        }
-        lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer) }
-    }
-    // The reader only offers the voice when the engine is connected, speaks the
-    // article's language and the body has readable text.
-    val listenText = remember(state.blocks) { state.blocks.plainText() }
-    val speaksLanguage = state.article?.language?.let { language ->
-        ttsLocale(language).language in spokenCodes
-    } == true
-    val canListen = speaksLanguage && listenText.isNotBlank()
-    val actions = ArticleActions(
-        onBack = onBack,
-        onRetry = viewModel::retry,
-        onToggleSaved = {
-            platform.haptics.tick()
-            viewModel.toggleSaved()
-        },
-        onShare = {
-            state.article?.let { article ->
-                if (!platform.share.share(article.title, article.url)) {
-                    feedback.showToast(nothingToShare)
-                }
-            }
-        },
-        onOpenArticle = onOpenArticle,
-        onReadOriginal = { url ->
-            if (!platform.links.open(url)) feedback.showToast(noBrowser)
-        },
-        onFontSizeChange = viewModel::setArticleFontSize,
-        onCopyLink = {
-            state.article?.let { article ->
-                scope.launch {
-                    clipboard.setClipEntry(
-                        ClipEntry(ClipData.newPlainText(article.title, article.url))
-                    )
-                    feedback.showToast(linkCopied)
-                }
-            }
-        }
-    )
-    CompositionLocalProvider(LocalUriHandler provides uriHandler) {
-        ArticleScreen(
-            state = state,
-            actions = actions,
-            articleId = state.article?.id ?: id,
-            startFraction = startFraction,
-            onProgress = { viewModel.saveScroll(state.article?.id ?: id, it) },
-            showListen = canListen,
-            listenState = listenState,
-            onListenPlay = {
-                when {
-                    listenState == ListenState.Playing -> Unit
-
-                    listenState == ListenState.Paused -> speech.resume()
-
-                    listenText.isBlank() -> feedback.showToast(noText)
-
-                    else -> scope.launch {
-                        when (speech.speak(listenText, state.article?.language)) {
-                            SpeakResult.Spoken -> Unit
-
-                            SpeakResult.NoVoice -> feedback.showToast(noVoice)
-
-                            SpeakResult.NotReady,
-                            SpeakResult.Failed -> feedback.showToast(listenUnavailable)
-                        }
-                    }
-                }
-            },
-            onListenPause = { speech.pause() },
-            onListenStop = { speech.stop() }
-        )
-    }
-}
-
-private class PlatformUriHandler(private val platform: PlatformActions) : UriHandler {
-    override fun openUri(uri: String) {
-        platform.links.open(uri)
-    }
-}
 
 @Composable
 fun ArticleScreen(
@@ -197,10 +62,9 @@ fun ArticleScreen(
             modifier = modifier
         )
 
-        state.failed && state.article == null -> ArticleMessage(
-            message = stringResource(R.string.article_failed),
-            actionLabel = stringResource(R.string.article_retry),
-            onAction = actions.onRetry,
+        state.failed && state.article == null -> ArticleFailureEmpty(
+            failure = state.failure,
+            actions = actions,
             modifier = modifier
         )
 
@@ -215,6 +79,17 @@ fun ArticleScreen(
                 startFraction = startFraction,
                 onProgress = onProgress
             )
+            if (state.checking) {
+                ArticleCheckingBadge(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(
+                            top = LocalCnInsets.current.articleButtonTop + 48.dp,
+                            start = LocalCnInsets.current.articleButtonSide,
+                            end = LocalCnInsets.current.articleButtonSide
+                        )
+                )
+            }
             if (showListen) {
                 ListenControls(
                     state = listenState,
@@ -282,7 +157,7 @@ private fun ArticleLoading(actions: ArticleActions, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun ArticleMessage(
+internal fun ArticleMessage(
     message: String,
     actionLabel: String,
     onAction: () -> Unit,

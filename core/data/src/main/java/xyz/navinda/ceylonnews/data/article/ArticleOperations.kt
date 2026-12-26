@@ -333,7 +333,7 @@ internal class ArticleOperations(
     }
 
     private suspend fun safeProcess(recipe: Recipe, raw: RawArticle): ArticleResult = try {
-        runner.process(recipe, raw)
+        runner.processLimited(recipe, raw)
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (error: Exception) {

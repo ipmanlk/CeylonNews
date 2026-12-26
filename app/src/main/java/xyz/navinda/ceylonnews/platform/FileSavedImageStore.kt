@@ -14,17 +14,20 @@ import java.io.FileOutputStream
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.ingest.http.PublicOnlyDns
+import xyz.navinda.ceylonnews.ingest.net.PublicOnlyDns
 
 /** Whether the reader's data settings allow downloading a saved article image. */
 internal interface ImageDownloadPolicy {
@@ -73,6 +76,7 @@ class FileSavedImageStore @Inject internal constructor(
 
     private val root = File(context.filesDir, "saved")
     private val activationMutex = Mutex()
+    private val pinLocks = List(32) { Mutex() }
     private val client = client.newBuilder()
         .cache(null)
         .dns(PublicOnlyDns())
@@ -85,60 +89,82 @@ class FileSavedImageStore @Inject internal constructor(
             val url = imageUrl.toHttpUrlOrNull()
                 ?.takeIf { it.isHttps && isPublicHost(it.host) }
                 ?: return@withContext null
-            val directory = File(root, articleId)
-            val target = File(directory, IMAGE_FILE)
-            if (target.isFile) return@withContext Uri.fromFile(target).toString()
-            check(directory.mkdirs() || directory.isDirectory) { "saved_image_store_unavailable" }
-            val request = Request.Builder()
-                .url(url)
-                .apply { referer?.takeIf(String::isNotBlank)?.let { header("Referer", it) } }
-                .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful || !response.request.url.isHttps ||
-                    !isPublicHost(response.request.url.host)
-                ) {
-                    return@withContext null
-                }
-                val body = response.body
-                val mediaType = body.contentType()
-                if (mediaType?.type != "image" || mediaType.subtype == "svg+xml") {
-                    return@withContext null
-                }
-                if (body.contentLength() > MAX_IMAGE_BYTES) return@withContext null
-                val temporary = File.createTempFile("image-", ".tmp", directory)
-                try {
-                    body.byteStream().use { input ->
-                        FileOutputStream(temporary).use { output ->
-                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            var bytes = 0L
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                bytes += count
-                                require(bytes <= MAX_IMAGE_BYTES) { "saved_image_too_large" }
-                                output.write(buffer, 0, count)
-                            }
-                            require(bytes > 0) { "saved_image_empty" }
-                            output.fd.sync()
+            pinLock(articleId).withLock {
+                pinLocked(articleId, url, referer)
+            }
+        }
+
+    private suspend fun CoroutineScope.pinLocked(
+        articleId: String,
+        url: HttpUrl,
+        referer: String?
+    ): String? {
+        val directory = File(root, articleId)
+        val target = File(directory, IMAGE_FILE)
+        if (target.isFile) return Uri.fromFile(target).toString()
+        ensureActive()
+        check(directory.mkdirs() || directory.isDirectory) { "saved_image_store_unavailable" }
+        val request = Request.Builder()
+            .url(url)
+            .apply { referer?.takeIf(String::isNotBlank)?.let { header("Referer", it) } }
+            .build()
+        ensureActive()
+        return client.newCall(request).execute().use { response ->
+            ensureActive()
+            if (!response.isSuccessful || !response.request.url.isHttps ||
+                !isPublicHost(response.request.url.host)
+            ) {
+                return null
+            }
+            val body = response.body
+            val mediaType = body.contentType()
+            if (mediaType?.type != "image" || mediaType.subtype == "svg+xml") {
+                return null
+            }
+            if (body.contentLength() > MAX_IMAGE_BYTES) return null
+            val temporary = File.createTempFile("image-", ".tmp", directory)
+            try {
+                body.byteStream().use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                        var bytes = 0L
+                        while (true) {
+                            ensureActive()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            bytes += count
+                            require(bytes <= MAX_IMAGE_BYTES) { "saved_image_too_large" }
+                            output.write(buffer, 0, count)
                         }
+                        require(bytes > 0) { "saved_image_empty" }
+                        output.fd.sync()
                     }
-                    activationMutex.withLock {
-                        if (target.isFile) return@withLock Uri.fromFile(target).toString()
+                }
+                activationMutex.withLock {
+                    ensureActive()
+                    if (target.isFile) {
+                        Uri.fromFile(target).toString()
+                    } else {
                         val existingBytes = sizeBytesOnDisk(excluding = temporary)
                         if (existingBytes >= SOFT_BUDGET_BYTES ||
                             existingBytes + temporary.length() > HARD_BUDGET_BYTES
                         ) {
-                            return@withLock null
+                            null
+                        } else {
+                            check(temporary.renameTo(target)) { "saved_image_activation_failed" }
+                            Uri.fromFile(target).toString()
                         }
-                        check(temporary.renameTo(target)) { "saved_image_activation_failed" }
-                        Uri.fromFile(target).toString()
                     }
-                } finally {
-                    temporary.delete()
-                    if (directory.listFiles().isNullOrEmpty()) directory.delete()
                 }
+            } finally {
+                temporary.delete()
+                if (directory.listFiles().isNullOrEmpty()) directory.delete()
             }
         }
+    }
+
+    private fun pinLock(articleId: String): Mutex =
+        pinLocks[(articleId.hashCode() and Int.MAX_VALUE) % pinLocks.size]
 
     override suspend fun unpin(articleId: String) = withContext(Dispatchers.IO) {
         if (ARTICLE_ID.matches(articleId)) File(root, articleId).deleteRecursively()

@@ -249,6 +249,7 @@ private fun NavigationHost(
                 is Article -> ArticleRoute(
                     id = key.id,
                     url = key.url,
+                    feedId = key.feedId,
                     onOpenArticle = openArticle,
                     onBack = { navigation.popOrExit(onExit) }
                 )

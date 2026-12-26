@@ -106,6 +106,21 @@ internal object FeedSql {
             )
           )"""
 
+    const val RELATED = """SELECT * FROM articles a
+        WHERE $CONDITION AND a.id != :articleId $ORDER LIMIT :limit"""
+
+    const val NEXT_STORY = """SELECT * FROM articles a
+        WHERE $CONDITION
+          AND a.id != :articleId
+          AND (
+            a.sort_at < (SELECT sort_at FROM articles WHERE id = :articleId)
+            OR (
+              a.sort_at = (SELECT sort_at FROM articles WHERE id = :articleId)
+              AND a.row_id < (SELECT row_id FROM articles WHERE id = :articleId)
+            )
+          )
+        $ORDER LIMIT 1"""
+
     /** Counts visible stories strictly ahead of an anchor time, even when its row is gone. */
     const val POSITION_BEFORE = """SELECT COUNT(*) FROM articles a
         WHERE $CONDITION
@@ -308,4 +323,33 @@ interface FeedDao {
         hideRead: Int,
         readBefore: Long
     ): Int
+
+    /** Related stories from the same feed session, in the session's order. */
+    @Query(FeedSql.RELATED)
+    suspend fun related(
+        articleId: String,
+        language: String,
+        pipelines: List<String>,
+        allPipelines: Int,
+        snapshotRow: Long,
+        held: String,
+        horizon: Long,
+        hideRead: Int,
+        readBefore: Long,
+        limit: Int
+    ): List<StoredArticleEntity>
+
+    /** The story right after [articleId] in the feed session order. */
+    @Query(FeedSql.NEXT_STORY)
+    suspend fun nextStory(
+        articleId: String,
+        language: String,
+        pipelines: List<String>,
+        allPipelines: Int,
+        snapshotRow: Long,
+        held: String,
+        horizon: Long,
+        hideRead: Int,
+        readBefore: Long
+    ): StoredArticleEntity?
 }

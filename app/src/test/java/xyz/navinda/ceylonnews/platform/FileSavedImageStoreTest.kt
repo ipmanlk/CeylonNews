@@ -4,6 +4,12 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -47,6 +53,50 @@ class FileSavedImageStoreTest {
 
         assertEquals(0L, store.sizeBytes())
         assertFalse(File(root, articleId).exists())
+    }
+
+    @Test
+    fun `two pins of one article do not write the stored image together`() = runBlocking {
+        val requests = AtomicInteger(0)
+        val firstStarted = CountDownLatch(1)
+        val releaseFirst = CountDownLatch(1)
+        val secondRequest = CountDownLatch(1)
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val call = requests.incrementAndGet()
+            if (call == 1) {
+                firstStarted.countDown()
+                releaseFirst.await(2, TimeUnit.SECONDS)
+            } else {
+                secondRequest.countDown()
+            }
+            Response.Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("OK")
+                .header("Content-Type", "image/jpeg")
+                .body(byteArrayOf(1, 2, 3).toResponseBody("image/jpeg".toMediaType()))
+                .build()
+        }.build()
+        val store = FileSavedImageStore(context, client)
+
+        val first = async(Dispatchers.IO) {
+            store.pin(articleId, "https://publisher.example/first.jpg", null)
+        }
+        assertTrue(firstStarted.await(2, TimeUnit.SECONDS))
+        val second = async(Dispatchers.IO) {
+            store.pin(articleId, "https://publisher.example/second.jpg", null)
+        }
+        val secondStarted = secondRequest.await(300, TimeUnit.MILLISECONDS)
+        releaseFirst.countDown()
+        val firstUrl = first.await()
+        val secondUrl = second.await()
+
+        assertFalse("the second pin must wait for the first", secondStarted)
+        assertEquals(firstUrl, secondUrl)
+        assertEquals(1, requests.get())
+        assertEquals(3L, store.sizeBytes())
+        assertTrue(File(File(root, articleId), "image").isFile)
     }
 
     @Test

@@ -138,18 +138,45 @@ internal fun ArticlePanel(
                     .height(1.dp)
                     .background(palette.border)
             )
+            val fallbackText = state.text?.takeIf { it.isNotBlank() }
             when {
-                state.blocks.isNotEmpty() -> ArticleBody(
-                    blocks = state.blocks,
-                    bodyStyle = bodyStyle,
-                    language = state.contentLanguage,
-                    modifier = modifier,
-                    onImageClick = onImageClick,
-                    imageReferer = article.imageReferer
-                )
+                state.blocks.isNotEmpty() -> {
+                    ArticleBody(
+                        blocks = state.blocks,
+                        bodyStyle = bodyStyle,
+                        language = state.contentLanguage,
+                        modifier = modifier,
+                        onImageClick = onImageClick,
+                        imageReferer = article.imageReferer
+                    )
+                    state.failure?.let { failure ->
+                        ArticleFailureNotice(
+                            failure = failure,
+                            actions = actions,
+                            modifier = Modifier.padding(top = CnSpacing.lg)
+                        )
+                    }
+                }
+
+                fallbackText != null -> {
+                    CnText(
+                        text = fallbackText,
+                        style = bodyStyle,
+                        color = palette.textSecondary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    state.failure?.let { failure ->
+                        ArticleFailureNotice(
+                            failure = failure,
+                            actions = actions,
+                            modifier = Modifier.padding(top = CnSpacing.lg)
+                        )
+                    }
+                }
 
                 state.failed -> ArticleBodyError(
-                    onRetry = actions.onRetry,
+                    actions = actions,
+                    failure = state.failure,
                     excerpt = article.excerpt
                 )
 

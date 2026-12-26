@@ -417,6 +417,18 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
 tasks.matching { it.name == "mergeReleaseAssets" }.configureEach {
     dependsOn(packageReleaseCatalogAssets)
 }
+tasks.matching { it.name == "generateDebugLintReportModel" }.configureEach {
+    dependsOn(packageDebugCatalogAssets)
+}
+tasks.matching { it.name == "generateReleaseLintReportModel" }.configureEach {
+    dependsOn(packageReleaseCatalogAssets)
+}
+tasks.matching { it.name == "lintAnalyzeDebug" }.configureEach {
+    dependsOn(packageDebugCatalogAssets)
+}
+tasks.matching { it.name == "lintAnalyzeRelease" }.configureEach {
+    dependsOn(packageReleaseCatalogAssets)
+}
 tasks.matching {
     it.name in setOf("preReleaseBuild", "bundleRelease", "assembleRelease")
 }.configureEach {

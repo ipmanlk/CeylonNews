@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.data.store
 import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Upsert
+import kotlinx.coroutines.flow.Flow
 
 /** Saved stories and their folders. Saved rows keep their own copy of the card. */
 @Dao
@@ -12,6 +13,12 @@ interface SavedArticleDao {
 
     @Query("SELECT * FROM saved_articles WHERE article_id = :articleId")
     suspend fun byArticleId(articleId: String): SavedArticleEntity?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM saved_articles WHERE article_id = :articleId)")
+    fun observeIsSaved(articleId: String): Flow<Boolean>
+
+    @Query("UPDATE saved_articles SET image_url = :imageUrl WHERE article_id = :articleId")
+    suspend fun updateSavedImage(articleId: String, imageUrl: String)
 
     @Query("SELECT * FROM saved_articles ORDER BY saved_at DESC")
     suspend fun all(): List<SavedArticleEntity>
@@ -76,6 +83,20 @@ interface ReadHistoryDao {
         """
     )
     suspend fun markRead(articleRow: Long, readAt: Long, scroll: Float?)
+
+    @Query(
+        "UPDATE read_history SET scroll = :scroll WHERE article_row = " +
+            "(SELECT row_id FROM articles WHERE id = :articleId)"
+    )
+    suspend fun saveProgress(articleId: String, scroll: Float?)
+
+    /** The saved scroll share of one story while it is unfinished. */
+    @Query(
+        "SELECT history.scroll FROM read_history history " +
+            "INNER JOIN articles article ON article.row_id = history.article_row " +
+            "WHERE article.id = :articleId"
+    )
+    fun observeScroll(articleId: String): Flow<Float?>
 
     @Query("DELETE FROM read_history WHERE article_row = :articleRow")
     suspend fun delete(articleRow: Long): Int

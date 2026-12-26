@@ -94,7 +94,7 @@ internal object LinkRules {
         return parsed.takeIf { it.scheme == "http" || it.scheme == "https" }
     }
 
-    private fun stripTracking(url: HttpUrl): HttpUrl {
+    internal fun stripTracking(url: HttpUrl): HttpUrl {
         val names = url.queryParameterNames.filter { name ->
             val lower = name.lowercase(Locale.ROOT)
             lower.startsWith(TRACKING_PREFIX) ||
