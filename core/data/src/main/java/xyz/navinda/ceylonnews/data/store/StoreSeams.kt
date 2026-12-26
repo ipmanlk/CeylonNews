@@ -1,18 +1,78 @@
 package xyz.navinda.ceylonnews.data.store
 
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
- * One owner of background store work at a time. Cleanup takes it for the whole of its
- * deleting and trimming, and a refresh, walk or download can take it for the same
- * reason. Until that work is wired here, the generation checks and the coverage a list
- * write re-reads still drop results that lost their race.
+ * Coordinates work that writes the store. A refresh, a walk, a download and a prefetch
+ * share the store and may run beside each other, while cleanup, a cache clear, a reset
+ * and a restore take it alone. Shared work waits only while an exclusive block is
+ * actually running, and release never suspends, so a cancelled holder or waiter can
+ * never leave the store locked.
  */
 object StoreWork {
-    private val lock = Mutex()
+    private data class State(val shares: Int = 0, val exclusiveHeld: Boolean = false)
 
-    suspend fun <T> exclusive(block: suspend () -> T): T = lock.withLock { block() }
+    private val lock = Any()
+    private val state = MutableStateFlow(State())
+
+    private val exclusiveKey = object : CoroutineContext.Key<ExclusiveHold> {}
+
+    private class ExclusiveHold : AbstractCoroutineContextElement(exclusiveKey)
+
+    suspend fun <T> shared(block: suspend () -> T): T {
+        // Work started inside an exclusive block is already alone; taking another
+        // share would wait behind the exclusive hold forever.
+        if (currentCoroutineContext()[exclusiveKey] != null) return block()
+        while (!takeShare()) state.first { !it.exclusiveHeld }
+        try {
+            return block()
+        } finally {
+            giveShareBack()
+        }
+    }
+
+    suspend fun <T> exclusive(block: suspend () -> T): T {
+        if (currentCoroutineContext()[exclusiveKey] != null) return block()
+        while (!takeExclusive()) state.first { it.shares == 0 && !it.exclusiveHeld }
+        try {
+            return withContext(ExclusiveHold()) { block() }
+        } finally {
+            giveExclusiveBack()
+        }
+    }
+
+    /** Takes a share unless an exclusive block is running. Plain lock; never suspends. */
+    private fun takeShare(): Boolean = synchronized(lock) {
+        val current = state.value
+        if (current.exclusiveHeld) return false
+        state.value = current.copy(shares = current.shares + 1)
+        true
+    }
+
+    /** Gives the share back under the plain lock, so cancellation cannot strand it. */
+    private fun giveShareBack() {
+        synchronized(lock) {
+            val current = state.value
+            state.value = current.copy(shares = (current.shares - 1).coerceAtLeast(0))
+        }
+    }
+
+    /** Takes the store alone when nothing else holds a share. Plain lock; never suspends. */
+    private fun takeExclusive(): Boolean = synchronized(lock) {
+        val current = state.value
+        if (current.exclusiveHeld || current.shares > 0) return false
+        state.value = current.copy(exclusiveHeld = true)
+        true
+    }
+
+    private fun giveExclusiveBack() {
+        synchronized(lock) { state.value = state.value.copy(exclusiveHeld = false) }
+    }
 }
 
 /**
@@ -71,6 +131,9 @@ interface ResetHooks {
     suspend fun cancelBackgroundWork() = Unit
 
     suspend fun refreshWidget() = Unit
+
+    /** Enqueues the background work again once the store is clean. */
+    suspend fun restartBackgroundWork() = Unit
 
     companion object {
         val None: ResetHooks = object : ResetHooks {}

@@ -6,30 +6,36 @@ import android.os.Bundle
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+import xyz.navinda.ceylonnews.data.store.ScreenPresence
 
 /**
- * Tracks whether an Activity is visible. The state lives on the Application,
- * not on this object, so a tracker first created while the screen is already
- * open still reads the truth. The Application installs the callbacks before
- * the first Activity can start.
+ * Tracks whether an Activity is visible and reports when the last one leaves, so screen
+ * presence and alert claiming stay in step with the reader. The state lives on the
+ * Application, not on this object, so a tracker first created while the screen is already
+ * open still reads the truth.
  */
 @Singleton
 class AppForegroundTracker @Inject constructor() {
     val isForeground: Boolean get() = ActivityVisibility.isForeground
 
     companion object {
-        /** Registers the process-wide callbacks once, before the first Activity starts. */
-        fun install(application: Application) = ActivityVisibility.install(application)
+        /**
+         * Registers the process-wide callbacks once, before the first Activity starts.
+         * [onBackground] runs when the last visible Activity stops.
+         */
+        fun install(application: Application, onBackground: () -> Unit = {}) =
+            ActivityVisibility.install(application, onBackground)
     }
 }
 
 internal object ActivityVisibility : Application.ActivityLifecycleCallbacks {
-    private val started = AtomicInteger(0)
+    private val started = AtomicInteger()
     private var installed: Application? = null
+    private var onBackground: () -> Unit = {}
 
-    fun install(application: Application) {
-        if (installed === application) return
+    fun install(application: Application, background: () -> Unit = {}) {
         synchronized(this) {
+            onBackground = background
             if (installed === application) return
             installed?.unregisterActivityLifecycleCallbacks(this)
             started.set(0)
@@ -41,11 +47,14 @@ internal object ActivityVisibility : Application.ActivityLifecycleCallbacks {
     val isForeground: Boolean get() = started.get() > 0
 
     override fun onActivityStarted(activity: Activity) {
-        started.incrementAndGet()
+        if (started.getAndIncrement() == 0) ScreenPresence.appForegrounded()
     }
 
     override fun onActivityStopped(activity: Activity) {
-        started.updateAndGet { current -> (current - 1).coerceAtLeast(0) }
+        if (started.updateAndGet { current -> (current - 1).coerceAtLeast(0) } == 0) {
+            ScreenPresence.appBackgrounded()
+            onBackground()
+        }
     }
 
     override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit

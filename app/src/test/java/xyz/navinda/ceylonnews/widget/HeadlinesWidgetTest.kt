@@ -41,13 +41,13 @@ class HeadlinesWidgetTest {
                     "newest",
                     "Title newest",
                     "Source • Jan 1, 1970",
-                    "ceylonnews://article/newest?url=https%3A%2F%2Fexample.test%2Fnewest"
+                    "ceylonnews://article/newest"
                 ),
                 WidgetRow(
                     "new",
                     "Title new",
                     "Source • Jan 1, 1970",
-                    "ceylonnews://article/new?url=https%3A%2F%2Fexample.test%2Fnew"
+                    "ceylonnews://article/new"
                 )
             ),
             rows
@@ -80,8 +80,8 @@ class HeadlinesWidgetTest {
 
         assertEquals(
             listOf(
-                DeepLink.ArticleUrl("https://example.test/second"),
-                DeepLink.ArticleUrl("https://example.test/first")
+                DeepLink.Article("second"),
+                DeepLink.Article("first")
             ),
             rows.map { row -> parseDeepLink(Uri.parse(row.uri)) }
         )

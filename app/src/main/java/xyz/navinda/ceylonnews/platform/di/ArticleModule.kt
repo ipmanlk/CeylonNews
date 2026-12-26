@@ -8,7 +8,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.File
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.first
 import xyz.navinda.ceylonnews.data.article.ArticleReader
 import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
@@ -21,9 +20,8 @@ import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
-import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.platform.CatalogArticleRunner
-import xyz.navinda.ceylonnews.platform.NetworkStatus
+import xyz.navinda.ceylonnews.platform.PlatformNetworkState
 
 /** Wires the stored article reader and its recipe runner. */
 @Module
@@ -52,7 +50,7 @@ internal object ArticleModule {
         runner: ArticleRunner,
         clock: Clock,
         settings: SettingsRepository,
-        network: NetworkStatus,
+        networkState: PlatformNetworkState,
         savedImages: SavedImageStore,
         storage: StorageSpace,
         @ApplicationContext context: Context
@@ -64,9 +62,7 @@ internal object ArticleModule {
         rawDirectory = File(context.noBackupFilesDir, RAW_DIRECTORY),
         settings = { settings.current() },
         storage = storage,
-        network = {
-            if (network.isOnline.first()) NetworkState.READY else NetworkState.OFFLINE
-        },
+        network = { networkState.read() },
         savedImages = savedImages
     )
 
