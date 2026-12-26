@@ -1,10 +1,11 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.block
 
 import kotlinx.serialization.json.JsonNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
 
 class ArticleBlockConverterTest {
     private val base = "https://example.com/news/story"

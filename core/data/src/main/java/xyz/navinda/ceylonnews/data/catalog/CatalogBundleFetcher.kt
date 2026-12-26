@@ -8,8 +8,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRules
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 /** What asking one update address produced. */
 internal sealed interface CatalogFetchOutcome {
@@ -51,7 +51,7 @@ internal class CatalogBundleFetcher(private val client: OkHttpClient) {
             address,
             "$SIGNATURES_PATH/$digest.sig",
             null,
-            SourceBundleSignature.MAX_SIGNATURE_BYTES,
+            BundleSignatureKeys.MAX_SIGNATURE_BYTES,
             conditional = false
         )
         return when (signature) {

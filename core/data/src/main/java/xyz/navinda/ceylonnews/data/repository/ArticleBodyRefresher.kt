@@ -14,12 +14,12 @@ import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.RejectedUrlEntity
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.clean.ArticlePipeline
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 import xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate
 import xyz.navinda.ceylonnews.ingest.discovery.SourceIngestor
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampInput
 
 /** Fetches and stores one article body when a reader opens it or prefetch promotes it. */

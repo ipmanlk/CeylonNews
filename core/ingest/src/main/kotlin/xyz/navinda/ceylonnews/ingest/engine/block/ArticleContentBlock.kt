@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.block
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull

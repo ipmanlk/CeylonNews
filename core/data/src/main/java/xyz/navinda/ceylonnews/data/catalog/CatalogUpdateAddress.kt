@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
-import xyz.navinda.ceylonnews.ingest.http.PublicOnlyDns
+import xyz.navinda.ceylonnews.ingest.net.PublicOnlyDns
 
 internal const val CATALOG_UPDATE_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 " +

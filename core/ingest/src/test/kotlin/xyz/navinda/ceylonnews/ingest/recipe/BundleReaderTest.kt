@@ -12,7 +12,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 
 /** Reading a signed bundle, the pipelines it refuses, and the envelope it rejects whole. */
 class BundleReaderTest {

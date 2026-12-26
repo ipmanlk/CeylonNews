@@ -1,11 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.engine.block
 
 import com.google.re2j.Pattern
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleImageCounter
-import xyz.navinda.ceylonnews.ingest.clean.ArticleSpan
-import xyz.navinda.ceylonnews.ingest.clean.Text
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
 import xyz.navinda.ceylonnews.ingest.engine.text.TextFormat
 import xyz.navinda.ceylonnews.ingest.recipe.Quality
 

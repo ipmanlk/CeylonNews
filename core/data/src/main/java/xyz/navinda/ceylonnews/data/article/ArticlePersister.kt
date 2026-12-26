@@ -5,17 +5,16 @@ import java.time.Instant
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.saveIfCurrent
-import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.reading.countWords
 import xyz.navinda.ceylonnews.data.store.ArticleBodyEntity
 import xyz.navinda.ceylonnews.data.store.ArticleRawEntity
 import xyz.navinda.ceylonnews.data.store.ArticleWriter
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
-import xyz.navinda.ceylonnews.ingest.clean.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
+import xyz.navinda.ceylonnews.ingest.engine.block.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.time.DateResolver
 import xyz.navinda.ceylonnews.ingest.engine.time.Placement
 import xyz.navinda.ceylonnews.ingest.engine.time.ResolvedTime
@@ -258,7 +257,7 @@ internal class ArticlePersister(
             text = result.text,
             articleHash = articleHash,
             extractor = result.source.name.lowercase(),
-            contentHash = StoredContentCodec.contentHash(json),
+            contentHash = contentHash(json),
             fetchedAt = if (rawFresh) {
                 raw.fetchedAt?.toEpochMilli() ?: now.toEpochMilli()
             } else {

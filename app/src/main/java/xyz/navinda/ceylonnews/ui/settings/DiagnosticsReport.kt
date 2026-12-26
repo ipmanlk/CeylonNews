@@ -6,7 +6,7 @@ import xyz.navinda.ceylonnews.data.model.ExtractionOutcomeCount
 import xyz.navinda.ceylonnews.data.model.RejectionReasonCount
 import xyz.navinda.ceylonnews.data.model.SourceDiagnostic
 import xyz.navinda.ceylonnews.data.model.TimestampDiagnosticSample
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnosticsSnapshot
 
 /** Formats a user-requested support report without URLs, validators or raw errors. */
 internal object DiagnosticsReport {

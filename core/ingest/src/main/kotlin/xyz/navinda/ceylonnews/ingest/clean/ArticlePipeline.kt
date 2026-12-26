@@ -12,6 +12,12 @@ import xyz.navinda.ceylonnews.ingest.config.ValidationField
 import xyz.navinda.ceylonnews.ingest.config.ValidationRule
 import xyz.navinda.ceylonnews.ingest.config.ValidationRuleType
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleImageCounter
+import xyz.navinda.ceylonnews.ingest.engine.block.blocksJson
+import xyz.navinda.ceylonnews.ingest.engine.text.LanguageDetector
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.extraction.FeedArticleAdapter
 import xyz.navinda.ceylonnews.ingest.time.ArticleTimestampInput

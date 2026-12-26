@@ -1,13 +1,15 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.block
 
 import java.net.URI
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
-import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.engine.image.ImageExtractor
+import xyz.navinda.ceylonnews.ingest.engine.text.HtmlSanitizer
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
+import xyz.navinda.ceylonnews.ingest.net.UrlCanonicalizer
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 
 /** Converts sanitized article markup into the reader's established block schema. */
 object ArticleBlockConverter {
@@ -23,7 +25,7 @@ object ArticleBlockConverter {
         baseUrl: String,
         blockedImageHosts: Set<String> = AdHostList.domains
     ): List<ArticleContentBlock> {
-        val safe = ArticleCleanup.sanitizeHtml(html, baseUrl)
+        val safe = HtmlSanitizer.sanitize(html, baseUrl)
         if (safe.isBlank()) return emptyList()
         val document = Jsoup.parseBodyFragment(safe, baseUrl)
         return Converter(baseUrl, blockedImageHosts)
@@ -266,7 +268,7 @@ object ArticleBlockConverter {
         }
 
         private fun image(element: Element, inheritedHref: String?): ArticleContentBlock? {
-            val url = UrlRules.canonicalize(element.attr("src"), baseUrl) ?: return null
+            val url = UrlCanonicalizer.canonicalize(element.attr("src"), baseUrl) ?: return null
             val width = element.attr("width").toIntOrNull()?.takeIf { it > 0 }
             val height = element.attr("height").toIntOrNull()?.takeIf { it > 0 }
             val identity = listOf("class", "id", "alt").joinToString(" ") { element.attr(it) }
@@ -318,13 +320,13 @@ object ArticleBlockConverter {
         }
 
         private fun embed(raw: String, title: String): ArticleContentBlock.Embed? {
-            val resolved = UrlRules.canonicalize(raw, baseUrl) ?: return null
+            val resolved = UrlCanonicalizer.canonicalize(raw, baseUrl) ?: return null
             val video = Video.parse(resolved) ?: return null
             return ArticleContentBlock.Embed(video.provider.wire, video.url, title)
         }
 
         private fun directEmbed(raw: String, title: String): ArticleContentBlock.Embed? {
-            val resolved = UrlRules.canonicalize(raw, baseUrl) ?: return null
+            val resolved = UrlCanonicalizer.canonicalize(raw, baseUrl) ?: return null
             val video = Video.parse(resolved) ?: return null
             if (!video.direct) return null
             return ArticleContentBlock.Embed(video.provider.wire, video.url, title)
@@ -334,7 +336,7 @@ object ArticleBlockConverter {
             if (element == null || element.normalName() != "a") return inherited
             val raw = element.attr("href").trim()
             if (raw.startsWith("mailto:", true) || raw.startsWith("tel:", true)) return raw
-            return UrlRules.canonicalize(raw, baseUrl) ?: inherited
+            return UrlCanonicalizer.canonicalize(raw, baseUrl) ?: inherited
         }
 
         private fun add(output: MutableList<ArticleContentBlock>, block: ArticleContentBlock) {

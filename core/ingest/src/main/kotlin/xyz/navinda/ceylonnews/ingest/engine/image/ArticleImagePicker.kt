@@ -7,8 +7,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ImageRef
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractionSource
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractorReader
 import xyz.navinda.ceylonnews.ingest.engine.extract.Patterns
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleImage
 import xyz.navinda.ceylonnews.ingest.recipe.ImageSource
 import xyz.navinda.ceylonnews.ingest.recipe.Value

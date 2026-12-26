@@ -2,7 +2,6 @@ package xyz.navinda.ceylonnews.data.content
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
@@ -42,10 +41,6 @@ internal object StoredContentCodec {
         entity.blocksVersion,
         ContentCodec.decode(decode(entity.blocksGzip, entity.blocksJson))
     )
-
-    fun contentHash(json: String): String = MessageDigest.getInstance("SHA-256")
-        .digest(json.toByteArray(Charsets.UTF_8))
-        .joinToString("") { "%02x".format(it) }
 
     fun truncateUtf8(value: String, maxBytes: Int): String {
         if (value.toByteArray(Charsets.UTF_8).size <= maxBytes) return value

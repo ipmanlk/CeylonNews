@@ -25,7 +25,7 @@ import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ContentBlock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 
 /** The article reader decodes compressed blocks and keeps legacy JSON readable. */
 @RunWith(AndroidJUnit4::class)

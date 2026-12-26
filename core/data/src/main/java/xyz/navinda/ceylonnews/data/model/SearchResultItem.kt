@@ -2,7 +2,6 @@ package xyz.navinda.ceylonnews.data.model
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
-import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 /**
  * One search row with the fragment the query matched. The snippet belongs to

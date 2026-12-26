@@ -27,11 +27,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
 import xyz.navinda.ceylonnews.ingest.discovery.SourceBrowserRenderer
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnostics
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
-import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
-import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDecision
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnostics
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnosticsSnapshot
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceRequest
 
 /** Hosts one short-lived, activity-attached browser session for source rendering. */
 @Singleton

@@ -14,8 +14,8 @@ import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.Content
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 
 /**
  * The article detail reads local rows and fetches a publisher body only when

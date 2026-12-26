@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Instant
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
 import xyz.navinda.ceylonnews.ingest.engine.text.Skip
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs

@@ -13,9 +13,9 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import xyz.navinda.ceylonnews.ingest.config.ExtractionConfig
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
-import xyz.navinda.ceylonnews.ingest.image.ArticleImage
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.engine.image.ArticleImage
+import xyz.navinda.ceylonnews.ingest.engine.image.ImageExtractor
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 import xyz.navinda.ceylonnews.ingest.time.TimeSource
 
 data class ExtractedArticlePage(

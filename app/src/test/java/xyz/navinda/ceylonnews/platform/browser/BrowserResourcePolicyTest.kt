@@ -2,7 +2,7 @@ package xyz.navinda.ceylonnews.platform.browser
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 
 class BrowserResourcePolicyTest {
     @Test

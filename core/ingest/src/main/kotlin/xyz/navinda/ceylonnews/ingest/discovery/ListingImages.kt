@@ -4,8 +4,8 @@ import java.net.URI
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import xyz.navinda.ceylonnews.ingest.config.ThumbnailListingConfig
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.engine.image.ImageExtractor
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 
 /**
  * Reads article thumbnails from one publisher listing page. The map is keyed by

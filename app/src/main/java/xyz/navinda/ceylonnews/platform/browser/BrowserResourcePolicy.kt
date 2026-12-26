@@ -3,10 +3,10 @@ package xyz.navinda.ceylonnews.platform.browser
 import android.webkit.WebResourceRequest
 import java.util.Locale
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnostics
-import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnostics
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 
 internal fun BrowserRenderRequest.resourcePolicy(
     diagnostics: ResourceDiagnostics? = null
