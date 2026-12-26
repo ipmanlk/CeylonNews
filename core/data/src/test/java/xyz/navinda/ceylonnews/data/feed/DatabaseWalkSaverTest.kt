@@ -1,0 +1,191 @@
+package xyz.navinda.ceylonnews.data.feed
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.Duration
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.catalog.catalogHashes
+import xyz.navinda.ceylonnews.data.store.CoverageStore
+import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
+import xyz.navinda.ceylonnews.ingest.timeline.SaveAnswer
+
+/** The walker's saving path against a real store. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36])
+internal class DatabaseWalkSaverTest : FeedTestBase() {
+    private val saver: DatabaseWalkSaver
+        get() = DatabaseWalkSaver(
+            database = database,
+            catalog = checkNotNull(catalog),
+            clock = clock
+        )
+
+    private lateinit var catalog: xyz.navinda.ceylonnews.data.catalog.CatalogStore
+
+    private suspend fun load(): DatabaseWalkSaver {
+        catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        return saver
+    }
+
+    @Test
+    fun `a first newest answer saves the story and the coverage it proves`() = runTest {
+        val walker = load()
+        val item = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
+        val coverage = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(item)),
+            slack = Duration.ZERO
+        )
+
+        val answer = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = ListCoverage("main"),
+            coverage = coverage,
+            items = listOf(item)
+        )
+
+        assertEquals(SaveAnswer.Saved, answer)
+        assertEquals(1, database.articleDao().countInPipeline(TEST_PIPELINE))
+        assertNotNull(database.storedStories()["https://ada.example/one"])
+        val saved = CoverageStore(database).loadList(TEST_PIPELINE, "main")
+        assertEquals(coverage, saved)
+    }
+
+    @Test
+    fun `a re-seen story keeps its stored place when an older page lists it again`() = runTest {
+        val walker = load()
+        val item = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
+        val first = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(item)),
+            slack = Duration.ZERO
+        )
+        walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = ListCoverage("main"),
+            coverage = first,
+            items = listOf(item)
+        )
+        val stored = checkNotNull(database.storedStories()["https://ada.example/one"])
+
+        val older = storyItem(
+            "https://ada.example/one",
+            at = TEST_NOW.minusSeconds(3600),
+            title = "An updated headline"
+        )
+        val answer = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = first,
+            coverage = first.extendedTo(TEST_NOW.minusSeconds(3600)),
+            items = listOf(older)
+        )
+
+        assertEquals(SaveAnswer.Saved, answer)
+        assertEquals(1, database.articleDao().countInPipeline(TEST_PIPELINE))
+        val again = checkNotNull(database.storedStories()["https://ada.example/one"])
+        assertEquals(stored.sortAt, again.sortAt)
+        assertEquals(stored.firstSeenAt, again.firstSeenAt)
+        assertEquals(stored.rowId, again.rowId)
+    }
+
+    @Test
+    fun `another write that moved the list wins and the walk reports its coverage`() = runTest {
+        val walker = load()
+        val item = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
+        val first = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(item)),
+            slack = Duration.ZERO
+        )
+        walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = ListCoverage("main"),
+            coverage = first,
+            items = listOf(item)
+        )
+        val from = checkNotNull(walker.coverage(TEST_PIPELINE, "main"))
+
+        val later = TEST_NOW.plusSeconds(30)
+        val moved = first.recordLatest(
+            startedAt = later,
+            page = coveragePage(listOf(item.copy(url = "https://ada.example/two"))),
+            slack = Duration.ZERO
+        )
+        CoverageStore(database).saveList(TEST_PIPELINE, "main", moved.ranges, later.toEpochMilli())
+
+        val newItem = storyItem("https://ada.example/three", at = later.minusSeconds(10))
+        val answer = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = from,
+            coverage = from,
+            items = listOf(newItem)
+        )
+
+        assertTrue(answer is SaveAnswer.Changed)
+        val changed = answer as SaveAnswer.Changed
+        assertEquals(moved.top?.newestAt, changed.coverage.top?.newestAt)
+        assertTrue(database.storedStories().containsKey("https://ada.example/three"))
+        assertEquals(
+            moved.ranges,
+            CoverageStore(database).loadList(TEST_PIPELINE, "main").ranges
+        )
+    }
+
+    @Test
+    fun `a recipe change after reading coverage makes the save stale`() = runTest {
+        val walker = load()
+        val item = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
+        val first = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(item)),
+            slack = Duration.ZERO
+        )
+        walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = ListCoverage("main"),
+            coverage = first,
+            items = listOf(item)
+        )
+        val from = checkNotNull(walker.coverage(TEST_PIPELINE, "main"))
+
+        catalog.install(
+            signedBundle(
+                2,
+                ownRecipe(covers = listOf("main")),
+                hashes = catalogHashes(latest = "latest-2")
+            )
+        )
+
+        val newItem = storyItem("https://ada.example/two", at = TEST_NOW.minusSeconds(30))
+        val answer = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = from,
+            coverage = from,
+            items = listOf(newItem)
+        )
+
+        assertTrue(answer is SaveAnswer.Changed)
+        assertFalse(database.storedStories().containsKey("https://ada.example/two"))
+    }
+
+    @Test
+    fun `a list without stored rows has no coverage to read`() = runTest {
+        val walker = load()
+
+        assertEquals(null, walker.coverage(TEST_PIPELINE, "main"))
+        assertFalse(database.coverageDao().rangeCount(TEST_PIPELINE, "main") > 0)
+    }
+}

@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.data.store
 
 import androidx.paging.PagingSource
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Query
@@ -39,6 +40,20 @@ internal object FeedSql {
           )"""
 }
 
+/** One stored story as a walk reads it: its row, pipeline, place and first read time. */
+data class StoredStoryRow(
+    @ColumnInfo(name = "row_id")
+    val rowId: Long,
+    @ColumnInfo(name = "pipeline_id")
+    val pipelineId: String,
+    @ColumnInfo(name = "sort_at")
+    val sortAt: Long,
+    @ColumnInfo(name = "url")
+    val url: String,
+    @ColumnInfo(name = "first_read_at")
+    val firstReadAt: Long? = null
+)
+
 /**
  * The feed query of a session. Stories inserted after [snapshotRow], stories above
  * [horizon], held stories and stories read before the session began are left out.
@@ -46,6 +61,17 @@ internal object FeedSql {
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface FeedDao {
+    @Query(
+        """
+        SELECT a.row_id AS row_id, a.pipeline_id AS pipeline_id, a.sort_at AS sort_at,
+          a.url AS url, history.first_read_at AS first_read_at
+        FROM articles a
+        LEFT JOIN read_history history ON history.article_row = a.row_id
+        WHERE a.pipeline_id IN (:pipelineIds)
+        """
+    )
+    suspend fun readStories(pipelineIds: List<String>): List<StoredStoryRow>
+
     @Query(FeedSql.FEED)
     fun paging(
         language: String,

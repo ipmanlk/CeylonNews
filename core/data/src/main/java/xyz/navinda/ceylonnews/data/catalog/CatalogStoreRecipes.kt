@@ -106,11 +106,7 @@ suspend fun <T> CatalogStore.saveIfCurrent(
 
 /** Older history pages the next refresh still owes a recipe change. */
 suspend fun CatalogStore.recheckPages(pipelineId: String): Int = withContext(storeDispatcher) {
-    storeMutex.withLock {
-        currentStateLocked().pipeline(pipelineId)?.recheckPages
-            ?: storeDatabase.recipeStateDao().recheckPages(pipelineId)
-            ?: 0
-    }
+    storeDatabase.recipeStateDao().recheckPages(pipelineId) ?: 0
 }
 
 /**

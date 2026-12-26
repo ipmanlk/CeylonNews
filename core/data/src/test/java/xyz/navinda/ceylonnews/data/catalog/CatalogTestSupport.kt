@@ -88,14 +88,19 @@ internal fun catalogBundle(
     version: Int,
     pipelines: List<PipelineEntry>,
     retired: List<RetiredSource> = emptyList(),
-    updateUrls: List<String> = listOf("https://example.lk/recipes/v$version")
+    updateUrls: List<String> = listOf("https://example.lk/recipes/v$version"),
+    historyPerDay: Int = 60
 ): Bundle = Bundle(
     format = 1,
     version = version,
     publishedAt = "2026-12-25T06:00:00Z",
     keyId = CatalogSigning.KEY_ID,
     updateUrls = updateUrls,
-    policy = BundlePolicy(minRefreshMinutes = 30, prefetch = true, historyPerDay = 60),
+    policy = BundlePolicy(
+        minRefreshMinutes = 30,
+        prefetch = true,
+        historyPerDay = historyPerDay
+    ),
     tables = mapOf("words-en" to catalogWordTable()),
     pipelines = pipelines,
     retired = retired
