@@ -145,12 +145,29 @@ class ListCoverageTest {
     }
 
     @Test
-    fun `an empty page without an explicit end proves no coverage`() {
+    fun `an empty page above the top adds an empty range`() {
         val before = coverage(range(ago(1), ago(5)))
 
         val after = before.recordLatest(now, emptyList(), zero)
 
-        assertEquals(before, after)
+        assertEquals(2, after.ranges.size)
+        assertEquals(now, after.top?.newestAt)
+        assertEquals(now, after.top?.oldestAt)
+        assertEquals(ago(1), after.ranges[1].newestAt)
+        assertEquals(ago(5), after.ranges[1].oldestAt)
+        assertEquals(Frontier.At(now), after.frontier(now))
+        assertConsistent(after)
+    }
+
+    @Test
+    fun `an empty page with no range creates an empty range`() {
+        val after = ListCoverage(listId).recordLatest(now, emptyList(), zero)
+
+        assertEquals(1, after.ranges.size)
+        assertEquals(now, after.top?.newestAt)
+        assertEquals(now, after.top?.oldestAt)
+        assertEquals(Frontier.At(now), after.frontier(now))
+        assertConsistent(after)
     }
 
     @Test
@@ -309,12 +326,23 @@ class ListCoverageTest {
     }
 
     @Test
-    fun `trimming keeps a time cursor because the range carries its place`() {
+    fun `trimming drops a time place in the cut second`() {
         val before = coverage(range(ago(1), ago(9), cursor = Cursor.Time(ago(9))))
 
         val after = before.trimmed(cut = ago(5), slack = zero)
 
+        assertNull(after.top?.cursor)
+        assertEquals(ago(5), after.top?.oldestAt)
+    }
+
+    @Test
+    fun `trimming keeps a time place when the cut stays below it`() {
+        val before = coverage(range(ago(1), ago(9), cursor = Cursor.Time(ago(9))))
+
+        val after = before.trimmed(cut = ago(10), slack = zero)
+
         assertEquals(Cursor.Time(ago(9)), after.top?.cursor)
+        assertEquals(ago(9), after.top?.oldestAt)
     }
 
     @Test

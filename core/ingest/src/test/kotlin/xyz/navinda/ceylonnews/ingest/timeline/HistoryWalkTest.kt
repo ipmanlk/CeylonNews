@@ -558,6 +558,33 @@ class HistoryWalkTest {
     }
 
     @Test
+    fun `a ties page reread to check its place keeps its stories`() {
+        val boundary = hoursAgo(2)
+        val older = hoursAgo(3)
+        val pager = HistoryPager.Time(hasTies = true)
+        val publisher = FakePublisher(pager, pageSize = 3)
+        repeat(3) { index -> publisher.add(story("t$index", boundary)) }
+        publisher.add(story("older", older))
+        val first = runBlocking {
+            recordHistory(coverage(boundary), rules(pager, pageSize = 3), now, 0, 1) { cursor ->
+                publisher.fetch(cursor)
+            }
+        }
+        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), first.status)
+        assertEquals(2, (top(first).cursor as Cursor.Time).tiesPage)
+
+        val second = step(
+            publisher,
+            first.coverage,
+            rules(pager, pageSize = 3),
+            startedAt = now.plus(Duration.ofSeconds(20))
+        )
+        assertEquals(older, top(second).oldestAt)
+        assertTrue(keys(second).containsAll(listOf("t0", "t1", "t2")))
+        assertEquals(3, publisher.requests)
+    }
+
+    @Test
     fun `a full second without ties records a possible miss`() {
         val boundary = hoursAgo(2)
         val older = hoursAgo(3)

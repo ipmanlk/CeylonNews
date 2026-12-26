@@ -132,7 +132,8 @@ data class ListCoverage(val listId: String, val ranges: List<CoverageRange> = em
      * Records a latest answer, or page 1 when joining a list. A covered list without a
      * range is created from [startedAt] down to what the in-order stories prove. When the
      * answer proves no older coverage than the current top, a new range is made above and
-     * the hole between them stays a gap. An explicit empty answer ends the list.
+     * the hole between them stays a gap. An empty page proves only its own instant, so it
+     * leaves an empty range the walk can fill. An explicit empty answer ends the list.
      */
     fun recordLatest(
         startedAt: Instant,
@@ -142,11 +143,9 @@ data class ListCoverage(val listId: String, val ranges: List<CoverageRange> = em
     ): ListCoverage {
         val top = top
         if (top != null && startedAt <= top.newestAt) return this
-        if (page.isEmpty()) {
-            return if (explicitEnd == null) this else endedAt(startedAt, explicitEnd)
-        }
-        val ordered = inOrder(page, slack).ordered
-        if (ordered.isEmpty()) return this
+        if (explicitEnd != null) return endedAt(startedAt, explicitEnd)
+        val ordered = if (page.isEmpty()) emptyList() else inOrder(page, slack).ordered
+        if (page.isNotEmpty() && ordered.isEmpty()) return this
         val oldestAt = provenDownTo(ordered, startedAt, slack)
         val updated = when {
             top == null -> listOf(CoverageRange(listId, startedAt, oldestAt))
@@ -192,13 +191,14 @@ data class ListCoverage(val listId: String, val ranges: List<CoverageRange> = em
 
     /**
      * Cuts coverage back to [cut] plus the list's [slack]. Remaining ranges lose their
-     * place and their ended mark.
+     * place and their ended mark; a time place whose second is trimmed is dropped too,
+     * because the pages already read in that second may have lost stories to cleanup.
      */
     fun trimmed(cut: Instant, slack: Duration): ListCoverage {
         val edge = cut.plus(slack)
         val kept = ranges.filter { it.newestAt > edge }.map { range ->
             val oldestAt = maxOf(range.oldestAt, edge)
-            val cursor = range.cursor.takeIf { it is Cursor.Time }
+            val cursor = range.cursor.takeIf { it is Cursor.Time && edge < range.oldestAt }
             range.copy(oldestAt = oldestAt, cursor = cursor, end = null)
         }
         return copy(ranges = kept)
