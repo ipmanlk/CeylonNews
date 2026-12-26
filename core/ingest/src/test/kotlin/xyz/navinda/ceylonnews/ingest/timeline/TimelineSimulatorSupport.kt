@@ -378,6 +378,9 @@ class SimPublisher(
 
             is ListResult.Failed -> "req ${cursorDisplay(cursor)} -> failed ${result.kind}"
 
+            is ListResult.Missing ->
+                "req ${cursorDisplay(cursor)} -> missing issue ${result.status}"
+
             is ListResult.NotModified -> "req ${cursorDisplay(cursor)} -> not modified"
         }
 
@@ -463,6 +466,8 @@ class SimLatest(
                     result.items.map { item -> "${item.url}@${item.time?.at}" }.joinToString(",")
 
             is ListResult.Failed -> "failed ${result.kind}"
+
+            is ListResult.Missing -> "missing issue"
 
             is ListResult.NotModified -> "not modified"
         }

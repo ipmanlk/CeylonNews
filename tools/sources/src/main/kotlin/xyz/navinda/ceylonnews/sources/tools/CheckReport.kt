@@ -45,6 +45,7 @@ internal data class CheckList(
     val dates: Int = 0,
     val images: Int = 0,
     @SerialName("newest_at") val newestAt: String? = null,
+    @SerialName("previous_issue") val previousIssue: Boolean = false,
     @SerialName("story_gap_minutes") val storyGapMinutes: Long? = null,
     @SerialName("order_minutes") val orderMinutes: Long = 0
 )

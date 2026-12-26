@@ -154,16 +154,23 @@ internal class WalkRun(
             }
 
             is ListResult.Page -> {
-                val timed = result.items.map(::timedStory)
-                val updated = list.coverage.recordLatest(
+                if (result.period != null && result.items.isEmpty()) {
+                    fail(source, AsideReason.FAILED)
+                    return@step
+                }
+                val updated = result.period?.let { period ->
+                    list.coverage.recordPeriod(period, startedAt)
+                } ?: list.coverage.recordLatest(
                     startedAt,
-                    timed,
+                    result.items.map(::timedStory),
                     list.rules.slack,
                     result.end
                 )
                 apply(source, listId, list.coverage, updated, result.items)
                 markRefreshed(source.id, listId)
-                if (updated.frontierAt(source.source.lastOkAt) == Frontier.Uncovered) {
+                if (list.copy(coverage = updated).frontier(source.source.lastOkAt) ==
+                    Frontier.Uncovered
+                ) {
                     fail(source, AsideReason.NOT_COVERED)
                     return@step
                 }
@@ -171,6 +178,11 @@ internal class WalkRun(
 
             is ListResult.Failed -> {
                 fail(source, reasonFor(result))
+                return@step
+            }
+
+            is ListResult.Missing -> {
+                fail(source, AsideReason.FAILED)
                 return@step
             }
         }

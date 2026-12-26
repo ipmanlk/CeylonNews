@@ -139,11 +139,10 @@ internal class CheckCommand(
         var firstItems: List<Item> = emptyList()
         val listing = pipeline.recipe.latest
         if (listing is Listing.SameAsHistory) {
-            for (listId in catalog.historyListIds(pipeline.recipe)) {
-                val result = engine.list.history(
+            for (listId in catalog.latestListIds(pipeline.recipe)) {
+                val result = engine.list.latest(
                     pipeline.recipe,
                     pipeline.sourceId,
-                    cursor = null,
                     lane = Lane.BACKGROUND,
                     listId = listId,
                     budget = RunBudget(4, 8L * 1024 * 1024)
@@ -283,12 +282,19 @@ internal class CheckCommand(
                 dates = datedItems(accepted).size,
                 images = accepted.count { it.image != null },
                 newestAt = newestTime(accepted)?.toString(),
+                previousIssue = result.period?.previous == true,
                 storyGapMinutes = storyGapMinutes(accepted),
                 orderMinutes = order.suggestedMinutes
             )
         }
 
         ListResult.NotModified -> CheckList(list = listId, ok = true, end = "not_modified")
+
+        is ListResult.Missing -> CheckList(
+            list = listId,
+            ok = false,
+            failure = describe("missing issue", result.detail, result.status)
+        )
 
         is ListResult.Failed -> CheckList(
             list = listId,
@@ -310,6 +316,8 @@ internal class CheckCommand(
             )
 
             ListResult.NotModified -> "not modified"
+
+            is ListResult.Missing -> describe("missing issue", result.detail, result.status)
 
             is ListResult.Page -> "page"
         }

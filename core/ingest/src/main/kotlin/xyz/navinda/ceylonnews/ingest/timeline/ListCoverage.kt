@@ -156,6 +156,31 @@ data class ListCoverage(val listId: String, val ranges: List<CoverageRange> = em
     }
 
     /**
+     * Records the issue a dated page covered. The range reaches from the page's own time,
+     * never past the end of the period, back to the period's first instant. A page read
+     * in place of a missing newer issue ends exactly where that issue starts, so a later
+     * upload merges instead of hiding the gap.
+     */
+    fun recordPeriod(period: DatePeriod, startedAt: Instant): ListCoverage {
+        val newestAt = maxOf(minOf(startedAt, period.end), period.start)
+        val oldestAt = period.start
+        val top = top
+        if (top != null && newestAt <= top.newestAt) return this
+        if (top == null) {
+            return copy(ranges = listOf(CoverageRange(listId, newestAt, oldestAt)))
+        }
+        if (oldestAt > top.newestAt) {
+            return copy(ranges = listOf(CoverageRange(listId, newestAt, oldestAt)) + ranges)
+        }
+        val bumped = copy(ranges = listOf(top.copy(newestAt = newestAt)) + ranges.drop(1))
+        return if (oldestAt < top.oldestAt) {
+            bumped.extendedTo(oldestAt, top.cursor)
+        } else {
+            bumped
+        }
+    }
+
+    /**
      * A `304` keeps the list's validators and moves its top range to [startedAt]. A list
      * with no range cannot be refreshed from a validator and must be fetched again.
      */

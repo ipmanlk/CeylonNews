@@ -45,14 +45,28 @@ data class WalkList(
         require(coverage.listId == id) { "Coverage must belong to the list" }
     }
 
-    /** A covered-for-session list is current even when its top predates the refresh. */
-    fun frontier(refreshMark: Instant?): Frontier =
+    /**
+     * A covered-for-session list is current even when its top predates the refresh. A
+     * dated list is judged by the period that contains the refresh mark: a page read in
+     * place of a newer missing issue reaches exactly to that point, while an older issue
+     * does not.
+     */
+    fun frontier(refreshMark: Instant?): Frontier {
+        val top = coverage.top ?: return Frontier.Uncovered
         if (coveredForSession) {
-            val top = coverage.top ?: return Frontier.Uncovered
-            if (top.ended) Frontier.Ended else Frontier.At(top.oldestAt)
-        } else {
-            coverage.frontierAt(refreshMark)
+            return if (top.ended) Frontier.Ended else Frontier.At(top.oldestAt)
         }
+        if (refreshMark != null) {
+            val pager = rules.pager
+            val coveredTo = if (pager is HistoryPager.Dates) {
+                pager.periodStart(refreshMark, rules.zone)
+            } else {
+                refreshMark
+            }
+            if (top.newestAt < coveredTo) return Frontier.Uncovered
+        }
+        return if (top.ended) Frontier.Ended else Frontier.At(top.oldestAt)
+    }
 }
 
 /**

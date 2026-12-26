@@ -107,6 +107,7 @@ internal fun cursorLabel(cursor: Cursor): String = when (cursor) {
 internal fun listFailure(result: ListResult): String = when (result) {
     is ListResult.Failed -> describe(result.kind.name.lowercase(), result.detail, result.status)
     ListResult.NotModified -> "not modified"
+    is ListResult.Missing -> describe("missing issue", result.detail, result.status)
     is ListResult.Page -> "page"
 }
 

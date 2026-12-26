@@ -500,6 +500,8 @@ class TimelineSimulatorTest {
                 source.lastOkAt = startedAt
             }
 
+            is ListResult.Missing -> Unit
+
             is ListResult.Failed -> Unit
         }
         val midAfter = source.latest.midPublished + source.lists.sumOf { it.publisher.midPublished }

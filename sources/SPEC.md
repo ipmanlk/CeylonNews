@@ -497,7 +497,7 @@ makes the app start that list again.
 | `page` | `first` (1) | `{page}`: 1, 2, 3 |
 | `offset` | `first` (0), `step` (required) | `{offset}`: 0, 30, 60 |
 | `next` | `take` (required), `first` (empty) | `{next}`: a token or address that `take` reads from each answer. None means the end |
-| `date` | `step`: `day`, or `week` with `weekday` | `{yyyy}`, `{MM}`, `{dd}`, starting today or on the latest such weekday |
+| `date` | `step`: `day`, or `week` with `weekday` | `{yyyy}`, `{MM}`, `{dd}`, starting today or on the latest such weekday. Absent issues are skipped |
 | `segments` | `match` | Sitemaps. `fetch.url` is an index or a single sitemap. `match` keeps only matching addresses in the index |
 
 - `format` is `iso_utc` (default), `iso_local`, `epoch_s` or `epoch_ms`.
@@ -506,6 +506,26 @@ makes the app start that list again.
 - `ties` names a query parameter that moves through more pages of the same `{before}`, such as
   WordPress's `page`. It is needed when more stories share one second than fit in an answer.
 - `take` reads the whole answer, not one card.
+
+### Dated issues that are not published
+
+A publisher sometimes has no issue for a date. Its address answers 404 or 410, or the
+page is empty. A page with no cards cannot be told apart from a selector that stopped
+matching, so it counts as absent too. None of these is a broken recipe on its own.
+
+- **Newest.** When the current issue is absent, the app reads the previous issue and
+  uses it as the newest list. Other lists of the same source carry on; only when every
+  newest list is absent does the refresh fail as `NoItems`.
+- **Coverage.** An absent issue adds no stories, but the previous issue read in its
+  place covers up to the start of the absent one. If the late issue appears later the
+  same day, its stories join the same range instead of leaving a hole.
+- **Walking.** A walk steps one period back each time an issue is absent. Four absent
+  periods in a row are allowed; on the fifth the app stops walking that list and
+  reports `NoItems` with detail `date_missing`, because nothing yet shows that the
+  listing reaches further back. An absent issue never ends a list by itself.
+- **Not absence.** A dated page that listed cards which the link rules all rejected is
+  a broken recipe (`NoItems`). An address that answers 403 or a server error is a
+  failure and is never skipped.
 
 ### `order_slack_minutes`
 
@@ -733,8 +753,10 @@ to the day, and minutes and seconds count as exact.
 | An extractor finds nothing | The next in the list, otherwise the field is empty |
 | JSON or feed expected, web page received | `WrongType`. Tried again once, then counts as a broken recipe |
 | The page is a security check | `BotCheck`. Next in `via`, otherwise the source waits |
-| `latest` has no cards | `NoItems`: broken recipe |
+| `latest` has no cards | `NoItems`: broken recipe. A dated newest page is the exception: it counts as an absent issue and falls back one period |
 | `history` page has no cards | Possibly the end. The app checks page 1 before believing it |
+| A dated issue answers 404 or 410, or has no cards | An absent issue, not a failure. The newest read falls back one issue and a walk skips it. Five absent periods in a row stop the walk as `NoItems` with detail `date_missing` |
+| Every newest list of a dated source is absent | `NoItems` for that refresh. The next check tries again |
 | A card has no address | Ignored |
 | A card has no title, even after `fill` | Rejected, remembered |
 | A card has no date | Stored and placed near its neighbours. Proves nothing about older stories |

@@ -187,14 +187,18 @@ internal fun pageAnswer(
     answerNow: Instant = TEST_NOW,
     validators: Validators? = null,
     end: xyz.navinda.ceylonnews.ingest.timeline.EndEvidence? = null,
-    next: Cursor? = null
+    next: Cursor? = null,
+    period: xyz.navinda.ceylonnews.ingest.timeline.DatePeriod? = null,
+    answerItems: Int = items.size
 ): ListResult.Page = ListResult.Page(
     items = items,
     next = next,
     end = end,
     validators = validators,
     answerNow = answerNow,
-    listId = listId
+    listId = listId,
+    answerItems = answerItems,
+    period = period
 )
 
 /** One story as a list carries it, with an exact time unless told otherwise. */
@@ -271,8 +275,13 @@ internal fun pagesHistory(
 ): History.Pages {
     val latest = catalogRecipe().latest as Listing.Own
     val parse = latest.parse.copy(kind = ParseAs.RSS, items = null, embedded = null)
+    val fetchUrl = if (pager is Pager.Date) {
+        "https://ada.example/history/{yyyy}/{MM}/{dd}"
+    } else {
+        "https://ada.example/history?page={page}"
+    }
     return History.Pages(
-        fetch = latest.fetch.copy(url = "https://ada.example/history?page={page}"),
+        fetch = latest.fetch.copy(url = fetchUrl),
         parse = HistoryParse.Given(parse),
         lists = listIds.map { HistoryList(it) },
         pager = pager,

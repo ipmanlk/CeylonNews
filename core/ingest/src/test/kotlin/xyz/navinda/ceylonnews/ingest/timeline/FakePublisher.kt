@@ -42,6 +42,7 @@ class FakePublisher(
     var wrongType: (Int) -> Boolean = { false }
     var refused: (Cursor) -> Boolean = { false }
     var noItems: (Cursor) -> Boolean = { false }
+    var missing: (Cursor) -> Boolean = { false }
     var onRequest: (Int) -> Unit = {}
     var sizeFor: (Int) -> Int = { pageSize }
 
@@ -87,6 +88,7 @@ class FakePublisher(
             return ListResult.Failed(FailureKind.WRONG_TYPE, detail = "wrong type")
         }
         if (refused(cursor)) return ListResult.Failed(FailureKind.HTTP, detail = "refused")
+        if (missing(cursor)) return ListResult.Missing(404, "missing issue")
         if (noItems(cursor)) return ListResult.Failed(FailureKind.NO_ITEMS, detail = "no items")
         val script = respond
         if (script != null) return script(cursor)

@@ -7,6 +7,7 @@ import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
 import xyz.navinda.ceylonnews.ingest.engine.time.StoryOrigin
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.timeline.CoverageRange
+import xyz.navinda.ceylonnews.ingest.timeline.DatePeriod
 import xyz.navinda.ceylonnews.ingest.timeline.EndEvidence
 import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
 import xyz.navinda.ceylonnews.ingest.timeline.TimedStory
@@ -23,6 +24,10 @@ internal sealed interface CoverageWrite {
         val end: EndEvidence? = null,
         val slack: java.time.Duration = java.time.Duration.ZERO
     ) : CoverageWrite
+
+    /** A dated answer, which claims the calendar period its page belongs to. */
+    data class Period(override val listId: String, val period: DatePeriod, val startedAt: Instant) :
+        CoverageWrite
 
     /** A `304`, which moves the list's top to the request start without touching its range. */
     data class NotModified(override val listId: String, val startedAt: Instant) : CoverageWrite
@@ -103,6 +108,16 @@ internal class ListSaver(private val database: NewsDatabase, nowMillis: () -> Lo
                         slack = write.slack,
                         explicitEnd = write.end
                     )
+                    coverage.saveList(
+                        plan.info.pipelineId,
+                        write.listId,
+                        updated.ranges,
+                        plan.now.toEpochMilli()
+                    )
+                }
+
+                is CoverageWrite.Period -> {
+                    val updated = current.recordPeriod(write.period, write.startedAt)
                     coverage.saveList(
                         plan.info.pipelineId,
                         write.listId,

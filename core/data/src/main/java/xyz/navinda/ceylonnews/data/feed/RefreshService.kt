@@ -19,6 +19,8 @@ import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
+import xyz.navinda.ceylonnews.ingest.engine.DATE_MISSING_DETAIL
+import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 import xyz.navinda.ceylonnews.ingest.engine.ListRunner
@@ -229,6 +231,12 @@ class RefreshService(
                     listId = target.listId,
                     budget = budget
                 )
+                if (result is ListResult.Page && result.period != null &&
+                    result.items.isEmpty()
+                ) {
+                    answers += LatestAnswer(target, ListResult.Missing())
+                    break
+                }
                 if (result is ListResult.NotModified) {
                     notModified++
                     val missingRange = target.covers.any { from[it]?.top == null }
@@ -247,6 +255,16 @@ class RefreshService(
             if (failed != null) {
                 return followUps.failed(pipeline, row, failed, intervalMinutes, now)
             }
+        }
+        if (answers.all { it.result is ListResult.Missing }) {
+            pipelines.clearValidators(pipeline.id)
+            return followUps.failed(
+                pipeline = pipeline,
+                row = row,
+                failure = ListResult.Failed(FailureKind.NO_ITEMS, detail = DATE_MISSING_DETAIL),
+                intervalMinutes = intervalMinutes,
+                now = now
+            )
         }
 
         val announceBefore = row.firstOkAt?.let {
@@ -296,14 +314,15 @@ class RefreshService(
                         )
                     )
                     if (singleTarget) {
-                        val answer = answers.singleOrNull()
-                        val page = answer?.result as? ListResult.Page
-                        if (page != null) {
+                        val answer = answers.singleOrNull()?.result
+                        if (answer is ListResult.Page && answer.period?.previous != true) {
                             pipelines.saveValidators(
                                 pipeline.id,
-                                page.validators?.etag,
-                                page.validators?.lastModified
+                                answer.validators?.etag,
+                                answer.validators?.lastModified
                             )
+                        } else if (answer !is ListResult.NotModified) {
+                            pipelines.clearValidators(pipeline.id)
                         }
                     } else {
                         pipelines.clearValidators(pipeline.id)

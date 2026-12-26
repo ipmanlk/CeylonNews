@@ -234,21 +234,30 @@ internal class RefreshFollowUps(
             if (listIds.isEmpty()) continue
             when (val result = answer.result) {
                 is ListResult.Page -> {
-                    val page = coveragePage(result.items)
-                    listIds.forEach { listId ->
-                        writes += CoverageWrite.Latest(
-                            listId = listId,
-                            startedAt = startedAt,
-                            page = page,
-                            end = result.end,
-                            slack = slack
-                        )
+                    val period = result.period
+                    if (period != null && result.items.isNotEmpty()) {
+                        listIds.forEach { listId ->
+                            writes += CoverageWrite.Period(listId, period, startedAt)
+                        }
+                    } else if (period == null) {
+                        val page = coveragePage(result.items)
+                        listIds.forEach { listId ->
+                            writes += CoverageWrite.Latest(
+                                listId = listId,
+                                startedAt = startedAt,
+                                page = page,
+                                end = result.end,
+                                slack = slack
+                            )
+                        }
                     }
                 }
 
                 ListResult.NotModified -> listIds.forEach { listId ->
                     writes += CoverageWrite.NotModified(listId, startedAt)
                 }
+
+                is ListResult.Missing -> Unit
 
                 is ListResult.Failed -> Unit
             }

@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
+import xyz.navinda.ceylonnews.ingest.engine.DATE_MISSING_DETAIL
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
@@ -161,6 +162,9 @@ internal class WalkState(
             is ListResult.Page -> aside(StepProblem.FAILED, detail = "a page without stories")
 
             is ListResult.NotModified -> aside(StepProblem.FAILED, detail = "not modified")
+
+            is ListResult.Missing ->
+                aside(StepProblem.EMPTY_PAGE, FailureKind.NO_ITEMS, DATE_MISSING_DETAIL)
 
             is ListResult.Failed ->
                 when (result.kind) {

@@ -208,7 +208,9 @@ private fun newestTooOld(
 
 internal fun metricsOf(line: CheckLine, now: Instant): RunMetrics {
     val lists = (line.latest + line.history).filter { it.list != "none" && it.ok }
-    val latestLists = line.latest.filter { it.list != "none" && it.ok }
+    val latestLists = line.latest.filter {
+        it.list != "none" && it.ok && !it.previousIssue
+    }
     val items = lists.sumOf { it.items }
     val rejected = lists.sumOf { it.rejected }
     val dates = lists.sumOf { it.dates }

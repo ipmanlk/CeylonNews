@@ -27,7 +27,8 @@ class HistoryWalkPropertyTest {
         val boundary: Instant,
         val count: Int,
         val spacing: Duration,
-        val backdated: Boolean
+        val backdated: Boolean,
+        val maxAgeDays: Int = 3650
     )
 
     private fun caseOf(pager: HistoryPager): PagerCase =
@@ -74,7 +75,8 @@ class HistoryWalkPropertyTest {
                 boundary = now.minus(Duration.ofDays(3)),
                 count = 30,
                 spacing = Duration.ofHours(6),
-                backdated = false
+                backdated = false,
+                maxAgeDays = 7
             )
 
             HistoryPager.Segments -> PagerCase(
@@ -117,7 +119,7 @@ class HistoryWalkPropertyTest {
         HistoryRules(
             case.pager,
             slack = Duration.ZERO,
-            maxAgeDays = 3650,
+            maxAgeDays = case.maxAgeDays,
             pageSize = case.pageSize,
             zone = zone
         )
