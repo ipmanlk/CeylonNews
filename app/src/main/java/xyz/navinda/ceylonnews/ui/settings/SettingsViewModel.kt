@@ -32,7 +32,7 @@ import xyz.navinda.ceylonnews.data.source.SourceCatalogEndpoint
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
 import xyz.navinda.ceylonnews.platform.browser.clearBrowserStorage
-import xyz.navinda.ceylonnews.platform.notifications.NewStoryNotifier
+import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
 import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
 import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.SourcePill
@@ -76,7 +76,7 @@ class SettingsViewModel @Inject constructor(
     private val sourceRepository: SourceRepository,
     private val diagnosticsRepository: DiagnosticsRepository,
     private val browserRenderSession: BrowserRenderSession,
-    private val newStoryNotifier: NewStoryNotifier,
+    private val newStoryNotifier: NewStoryAlertNotifier,
     private val clock: Clock,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
@@ -201,6 +201,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             newStoryNotifier.ensureChannel()
             settings.setNewStoryAlerts(true, clock.nowMillis())
+            // Stories that arrived while alerts were off are already old news; claim
+            // them so turning alerts on does not announce a heap of them at once.
+            settings.current().language?.let { language ->
+                newStoryNotifier.claimPending(language)
+            }
         }
     }
 

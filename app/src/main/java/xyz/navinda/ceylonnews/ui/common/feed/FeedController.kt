@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.common.feed
 
 import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import androidx.paging.map
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -8,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
@@ -25,68 +27,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import xyz.navinda.ceylonnews.data.feed.FeedFooterAction
+import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.FeedState
-import xyz.navinda.ceylonnews.data.feed.RefreshProgress
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
-import xyz.navinda.ceylonnews.data.feed.footerActionFor
 import xyz.navinda.ceylonnews.data.feed.toFeedItem
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
-import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
-import xyz.navinda.ceylonnews.ingest.timeline.SessionView
-
-/** The first page's load state before the screen can decide what to draw. */
-enum class FeedFirstLoad {
-    WAITING,
-    READY,
-    EMPTY
-}
-
-/** The small state a feed screen renders around its paging list. */
-data class FeedUiState(
-    val slot: String = "",
-    val screen: FeedScreen = FeedScreen.HOME,
-    val language: String = "",
-    val footer: FooterState = FooterState.None,
-    val footerAction: FeedFooterAction = FeedFooterAction.NONE,
-    val newStoriesCount: Int = 0,
-    val heldCount: Int = 0,
-    val heldLimitReached: Boolean = false,
-    val savedMode: Boolean = false,
-    val refreshing: Boolean = false,
-    val refreshFailed: Boolean = false,
-    val syncing: Boolean = false,
-    val progress: RefreshProgress? = null,
-    val progressFraction: Float = 0f,
-    val dividerPosition: Int? = null,
-    val restorePosition: Int = 0,
-    val restoreStoryId: String? = null,
-    val firstLoad: FeedFirstLoad = FeedFirstLoad.WAITING,
-    val totalVisible: Int = 0,
-    val loadedCount: Int = 0,
-    val atTop: Boolean = true,
-    val blocked: Boolean = false,
-    val network: NetworkState = NetworkState.READY,
-    val canShowSaved: Boolean = true,
-    val displayIds: Set<String> = emptySet(),
-    val hideRead: Boolean = false,
-    val session: SessionView? = null,
-    val closed: Boolean = false
-)
-
-private data class LocalFeedState(
-    val refreshing: Boolean = false,
-    val refreshFailed: Boolean = false,
-    val syncing: Boolean = false,
-    val progress: RefreshProgress? = null,
-    val network: NetworkState = NetworkState.READY,
-    val pagingSeen: Boolean = false,
-    val closed: Boolean = false
-)
 
 /**
  * Screen-facing owner for one feed slot: opens the handle, coalesces reconfigures to the
@@ -115,6 +64,7 @@ class FeedController(
     private var appliedRequest: FeedRequest? = null
     private var stateJob: Job? = null
     private var closed = false
+    private var pausedAtNanos: Long? = null
 
     val state: StateFlow<FeedUiState> =
         combine(handleState, local, network.state) { handle, localState, networkNow ->
@@ -132,7 +82,12 @@ class FeedController(
             if (handle == null) {
                 flowOf(PagingData.empty())
             } else {
-                combine(handle.paging, reads.observeRows()) { paging, readRows ->
+                // Paging data can be collected once, so it is cached before read marks,
+                // which change on their own, are laid over it.
+                combine(
+                    handle.paging.cachedIn(workScope),
+                    reads.observeRows()
+                ) { paging, readRows ->
                     local.update { it.copy(pagingSeen = true) }
                     val read = readRows.toSet()
                     paging.map { row -> row.toFeedItem(row.rowId in read) }
@@ -146,8 +101,14 @@ class FeedController(
         }
         workScope.launch {
             network.state.collect { current ->
+                val before = local.value.network
                 local.update { it.copy(network = current) }
                 activeHandle.value?.onNetworkChanged(current)
+                // A first start without a connection fills itself once there is one.
+                val empty = handleState.value?.totalVisible == 0
+                if (before != NetworkState.READY && current == NetworkState.READY && empty) {
+                    refreshOnOpen()
+                }
             }
         }
         workScope.launch {
@@ -180,12 +141,18 @@ class FeedController(
                         closeScope.launch { runCatching { current.close() } }
                         liveHandle = null
                     }
-                    opened = gateway.open(request)
-                    if (closed) {
-                        closeScope.launch { runCatching { opened.close() } }
-                        return
+                    // An open that finishes after this screen closed still has to be given
+                    // back, so it is never abandoned part-way.
+                    opened = withContext(NonCancellable) {
+                        gateway.open(request).also { handle ->
+                            if (closed) {
+                                closeScope.launch { runCatching { handle.close() } }
+                            } else {
+                                liveHandle = handle
+                            }
+                        }
                     }
-                    liveHandle = opened
+                    if (closed) return
                 } else {
                     opened = current
                     opened.reconfigure(request)
@@ -236,9 +203,18 @@ class FeedController(
 
     fun onScroll(scroll: FeedScroll) = onHandle { it.onScroll(scroll) }
 
-    fun onPause() = onHandle { it.onPause() }
+    fun onPause() {
+        pausedAtNanos = System.nanoTime()
+        onHandle { it.onPause() }
+    }
 
-    fun onResume() = onHandle { it.onResume() }
+    /** Returns to the screen, and looks for new stories after a longer absence. */
+    fun onResume() {
+        val away = pausedAtNanos?.let { System.nanoTime() - it }
+        pausedAtNanos = null
+        onHandle { it.onResume() }
+        if (away != null && away >= REFRESH_AFTER_AWAY_NANOS) refreshOnOpen()
+    }
 
     fun onNetworkChanged(networkNow: NetworkState) {
         local.update { it.copy(network = networkNow) }
@@ -270,18 +246,25 @@ class FeedController(
                 local.update { it.copy(network = networkNow) }
                 if (networkNow != NetworkState.READY) return@withLock
                 local.update {
-                    it.copy(syncing = true, progress = refresh.progress.value)
-                }
-                try {
-                    refresh.refresh(
-                        refreshRequest(request, foreground = foreground, force = false, networkNow)
+                    it.copy(
+                        syncing = true,
+                        loadFailed = false,
+                        progress = refresh.progress.value
                     )
+                }
+                var failed = true
+                try {
+                    failed = refresh.refresh(
+                        refreshRequest(request, foreground = foreground, force = false, networkNow)
+                    ).completeFailure
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Throwable) {
+                } catch (_: Exception) {
                     return@withLock
                 } finally {
-                    local.update { it.copy(syncing = false, progress = null) }
+                    local.update {
+                        it.copy(syncing = false, loadFailed = failed, progress = null)
+                    }
                 }
                 val handle = activeHandle.value
                 if (handle == null) {
@@ -305,6 +288,7 @@ class FeedController(
                     it.copy(
                         refreshing = true,
                         refreshFailed = false,
+                        loadFailed = false,
                         progress = refresh.progress.value
                     )
                 }
@@ -316,13 +300,13 @@ class FeedController(
                     failed = report.completeFailure
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Throwable) {
+                } catch (_: Exception) {
                     failed = true
                 } finally {
                     local.update { it.copy(refreshing = false, progress = null) }
                 }
                 if (failed) {
-                    local.update { it.copy(refreshFailed = true) }
+                    local.update { it.copy(refreshFailed = true, loadFailed = true) }
                     return@withLock
                 }
                 activeHandle.value?.pullRefresh()
@@ -383,64 +367,7 @@ class FeedController(
         }
     }
 
-    private fun feedUiState(
-        handle: FeedState?,
-        localState: LocalFeedState,
-        networkNow: NetworkState,
-        request: FeedRequest?
-    ): FeedUiState {
-        val footer = when {
-            networkNow != NetworkState.READY -> FooterState.Blocked(networkNow)
-            handle != null -> handle.footer
-            else -> FooterState.None
-        }
-        val firstLoad = when {
-            handle == null -> FeedFirstLoad.WAITING
-            handle.loadedCount > 0 -> FeedFirstLoad.READY
-            localState.pagingSeen && handle.totalVisible == 0 && !localState.syncing ->
-                FeedFirstLoad.EMPTY
-
-            handle.totalVisible > 0 && handle.loadedCount == 0 -> FeedFirstLoad.WAITING
-            else -> FeedFirstLoad.WAITING
-        }
-        val progress = localState.progress
-        val fraction = when {
-            progress == null -> 0f
-            progress.total > 0 -> (progress.done.toFloat() / progress.total).coerceIn(0f, 1f)
-            progress.finished -> 1f
-            else -> 0f
-        }
-        return FeedUiState(
-            slot = handle?.slot ?: request?.slot ?: "",
-            screen = handle?.screen ?: request?.screen ?: FeedScreen.HOME,
-            language = handle?.language ?: request?.language ?: "",
-            footer = footer,
-            footerAction = footerActionFor(footer),
-            newStoriesCount = handle?.newStoriesCount ?: 0,
-            heldCount = handle?.heldCount ?: 0,
-            heldLimitReached = handle?.heldLimitReached ?: false,
-            savedMode = handle?.savedMode ?: false,
-            refreshing = localState.refreshing,
-            refreshFailed = localState.refreshFailed,
-            syncing = localState.syncing,
-            progress = progress,
-            progressFraction = fraction,
-            dividerPosition = handle?.dividerPosition,
-            restorePosition = handle?.restorePosition ?: 0,
-            restoreStoryId = handle?.restoreStoryId,
-            firstLoad = firstLoad,
-            totalVisible = handle?.totalVisible ?: 0,
-            loadedCount = handle?.loadedCount ?: 0,
-            atTop = handle?.atTop ?: true,
-            blocked = (handle?.blocked ?: false) || networkNow != NetworkState.READY,
-            network = networkNow,
-            canShowSaved = networkNow != NetworkState.READY ||
-                (handle?.canShowSaved ?: false) ||
-                (handle?.savedMode ?: false),
-            displayIds = handle?.displayIds ?: emptySet(),
-            hideRead = handle?.hideRead ?: false,
-            session = handle?.session,
-            closed = localState.closed || (handle?.closed ?: false)
-        )
+    private companion object {
+        const val REFRESH_AFTER_AWAY_NANOS = 5L * 60 * 1_000_000_000
     }
 }

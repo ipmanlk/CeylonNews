@@ -39,7 +39,10 @@ import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
+import xyz.navinda.ceylonnews.ui.common.feed.FeedScrollReporter
+import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
 import xyz.navinda.ceylonnews.ui.common.feed.homeFeedRows
+import xyz.navinda.ceylonnews.ui.common.feed.rememberReleaseHeld
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 
@@ -52,15 +55,13 @@ data class HomeActions(
     val onOpenArticle: (String) -> Unit,
     val onSetHideRead: (Boolean) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
-    val onOpenSource: (String, String) -> Unit,
-    val onOpenFeedArticle: ((String, String) -> Unit)? = null
+    val onOpenSource: (String, String) -> Unit
 )
 
 @Composable
 fun HomeRoute(
     onOpenArticle: (String) -> Unit,
     onOpenSource: (String, String) -> Unit,
-    onOpenFeedArticle: ((String, String) -> Unit)? = null,
     onNewStories: (Int) -> Unit = {},
     scrollTick: Int = 0,
     viewModel: HomeViewModel = hiltViewModel()
@@ -89,8 +90,7 @@ fun HomeRoute(
             onOpenArticle = onOpenArticle,
             onSetHideRead = viewModel::setHideRead,
             onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource,
-            onOpenFeedArticle = onOpenFeedArticle
+            onOpenSource = onOpenSource
         ),
         scrollTick = scrollTick,
         onNewStories = onNewStories,
@@ -105,6 +105,7 @@ fun HomeScreen(
     items: LazyPagingItems<FeedItem>,
     actions: HomeActions,
     modifier: Modifier = Modifier,
+    session: FeedSessionUi? = null,
     refreshProgress: StateFlow<Float>? = null,
     scrollTick: Int = 0,
     onNewStories: (Int) -> Unit = {},
@@ -175,9 +176,12 @@ fun HomeScreen(
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 10
         }
     }
+    session?.let { FeedScrollReporter(it, listState, rows, items) }
     val tracker = remember { NewStoriesTracker() }
-    var newCount by remember { mutableIntStateOf(0) }
-    LaunchedEffect(items, listState) {
+    var insertedCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(items, listState, session == null) {
+        // A session holds new stories back and counts them itself.
+        if (session != null) return@LaunchedEffect
         snapshotFlow {
             items.itemSnapshotList.items.firstOrNull()?.article?.id to
                 listState.firstVisibleItemIndex
@@ -193,10 +197,14 @@ fun HomeScreen(
                         ?.article?.discoveredVia == "feed"
                 }
             )
-            newCount = tracker.count
+            insertedCount = tracker.count
         }
     }
+    val newCount = session?.state?.newStoriesCount ?: insertedCount
     LaunchedEffect(newCount) { onNewStories(newCount) }
+    val releaseHeld = session?.let {
+        rememberReleaseHeld(it, listState, feedItems.firstOrNull()?.article?.id)
+    }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -206,7 +214,7 @@ fun HomeScreen(
             onRefresh = {
                 platform.haptics.tick()
                 actions.onRefreshFeed()
-                items.refresh()
+                if (session == null) items.refresh()
             },
             topOffset = headerHeight.dp
         ) {
@@ -216,6 +224,7 @@ fun HomeScreen(
                     items = items,
                     rows = rows,
                     actions = actions,
+                    session = session,
                     now = now,
                     listState = listState,
                     pillListState = pillListState,
@@ -240,7 +249,8 @@ fun HomeScreen(
                 onClick = {
                     platform.haptics.tick()
                     tracker.clear()
-                    newCount = 0
+                    insertedCount = 0
+                    releaseHeld?.invoke()
                     scope.launch { listState.animateScrollToItem(0) }
                 },
                 modifier = Modifier

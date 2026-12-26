@@ -25,6 +25,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.rememberHazeState
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.library.StoredLinkTarget
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 import xyz.navinda.ceylonnews.designsystem.LocalCnHazeState
@@ -50,21 +51,25 @@ import xyz.navinda.ceylonnews.nav.Settings
 import xyz.navinda.ceylonnews.nav.SourceFeed
 import xyz.navinda.ceylonnews.nav.TopLevelRoute
 import xyz.navinda.ceylonnews.nav.rememberNavigationState
+import xyz.navinda.ceylonnews.platform.work.FeedScreenCutover
 import xyz.navinda.ceylonnews.ui.article.ArticleRoute
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
 import xyz.navinda.ceylonnews.ui.common.FeedbackHost
+import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.LocalDataPolicy
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.rememberPlatformActions
 import xyz.navinda.ceylonnews.ui.history.HistoryRoute
 import xyz.navinda.ceylonnews.ui.home.HomeRoute
+import xyz.navinda.ceylonnews.ui.home.StoredHomeRoute
 import xyz.navinda.ceylonnews.ui.language.LanguageRoute
 import xyz.navinda.ceylonnews.ui.licenses.LicensesRoute
 import xyz.navinda.ceylonnews.ui.saved.SavedRoute
 import xyz.navinda.ceylonnews.ui.search.SearchRoute
 import xyz.navinda.ceylonnews.ui.settings.SettingsRoute
 import xyz.navinda.ceylonnews.ui.source.SourceFeedRoute
+import xyz.navinda.ceylonnews.ui.source.StoredSourceFeedRoute
 
 /**
  * The app root. It applies the stored theme and content text rules, sends a
@@ -105,20 +110,37 @@ private fun MainScaffold(
     dataPolicyViewModel: DataPolicyViewModel = hiltViewModel()
 ) {
     val navigation = rememberNavigationState(startTab)
+    val feedback = remember { FeedbackController() }
+    val platformActions = rememberPlatformActions()
+    val linkViewModel: LinkViewModel = hiltViewModel()
+    val noBrowser = stringResource(R.string.toast_no_browser)
     // Routes each link once, cold or warm; consuming stops a recomposition
     // from pushing the article again.
     LaunchedEffect(deepLink) {
         if (deepLink != null) {
-            navigation.openDeepLink(deepLink)
+            if (deepLink is DeepLink.ArticleUrl && LibraryCutover.ENABLED) {
+                when (val target = linkViewModel.resolveWebLink(deepLink.url)) {
+                    is StoredLinkTarget.Story ->
+                        navigation.openDeepLink(DeepLink.Article(target.articleId))
+
+                    is StoredLinkTarget.Browser -> {
+                        if (!platformActions.links.open(target.url)) {
+                            feedback.showToast(noBrowser)
+                        }
+                    }
+
+                    null -> Unit
+                }
+            } else {
+                navigation.openDeepLink(deepLink)
+            }
             onConsumeDeepLink()
         }
     }
-    val feedback = remember { FeedbackController() }
     val isOnline by connectivityViewModel.isOnline.collectAsStateWithLifecycle()
     val dataPolicy by dataPolicyViewModel.policy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val systemInsets = cnSystemInsets()
-    val platformActions = rememberPlatformActions()
     val hazeState = rememberHazeState()
     val exit: () -> Unit = { (context as? Activity)?.finish() }
     // Back from a tab root belongs to the shell: the NavDisplay only handles
@@ -200,6 +222,9 @@ private fun NavigationHost(
         modifier = modifier,
         screen = { key ->
             val openArticle: (String) -> Unit = { id -> navigation.push(Article(id)) }
+            val openFeedArticle: (String, String) -> Unit = { id, feedId ->
+                navigation.push(Article(id, feedId = feedId))
+            }
             val openSource: (String, String) -> Unit = { id, name ->
                 navigation.pushDistinct(SourceFeed(id, name))
             }
@@ -211,12 +236,21 @@ private fun NavigationHost(
             }
             val scrollTicks by navigation.scrollRequests.collectAsStateWithLifecycle()
             when (key) {
-                Home -> HomeRoute(
-                    onOpenArticle = openArticle,
-                    onOpenSource = openSource,
-                    onNewStories = onNewStories,
-                    scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
-                )
+                Home -> if (FeedScreenCutover.ENABLED) {
+                    StoredHomeRoute(
+                        onOpenArticle = openFeedArticle,
+                        onOpenSource = openSource,
+                        onNewStories = onNewStories,
+                        scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
+                    )
+                } else {
+                    HomeRoute(
+                        onOpenArticle = openArticle,
+                        onOpenSource = openSource,
+                        onNewStories = onNewStories,
+                        scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
+                    )
+                }
 
                 Search -> SearchRoute(
                     onOpenArticle = openArticle,
@@ -254,14 +288,25 @@ private fun NavigationHost(
                     onBack = { navigation.popOrExit(onExit) }
                 )
 
-                is SourceFeed -> SourceFeedRoute(
-                    sourceId = key.sourceId,
-                    sourceName = key.sourceName,
-                    language = key.language,
-                    onBack = { navigation.popOrExit(onExit) },
-                    onOpenArticle = openArticle,
-                    onOpenSource = openSource
-                )
+                is SourceFeed -> if (FeedScreenCutover.ENABLED) {
+                    StoredSourceFeedRoute(
+                        sourceId = key.sourceId,
+                        sourceName = key.sourceName,
+                        language = key.language,
+                        onBack = { navigation.popOrExit(onExit) },
+                        onOpenArticle = openFeedArticle,
+                        onOpenSource = openSource
+                    )
+                } else {
+                    SourceFeedRoute(
+                        sourceId = key.sourceId,
+                        sourceName = key.sourceName,
+                        language = key.language,
+                        onBack = { navigation.popOrExit(onExit) },
+                        onOpenArticle = openArticle,
+                        onOpenSource = openSource
+                    )
+                }
             }
         }
     )

@@ -1,5 +1,7 @@
 package xyz.navinda.ceylonnews.ui.common.feed
 
+import androidx.paging.PagingDataEvent
+import androidx.paging.PagingDataPresenter
 import androidx.paging.testing.asSnapshot
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -7,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -23,6 +26,7 @@ import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.RefreshPhase
 import xyz.navinda.ceylonnews.data.feed.RefreshProgress
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -509,5 +513,71 @@ class FeedControllerTest {
         assertEquals(1, rig.gateway.handles.size)
         assertTrue(rig.gateway.handles.single().closed)
         assertEquals("", rig.controller.state.value.slot)
+    }
+
+    @Test
+    fun `read marks can change again and again while a page stays on screen`() = runTest {
+        val rig = rig()
+        rig.gateway.handleFactory = { request ->
+            FakeFeedHandle(request, rows = listOf(testStoredStory("story-1", rowId = 10L)))
+        }
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        val presented = mutableListOf<List<Boolean>>()
+        val presenter = object : PagingDataPresenter<FeedItem>(coroutineContext) {
+            override suspend fun presentPagingDataEvent(event: PagingDataEvent<FeedItem>) {
+                presented += snapshot().items.map { it.isRead }
+            }
+        }
+        val job = backgroundScope.launch {
+            rig.controller.feed.collectLatest { presenter.collectFrom(it) }
+        }
+        runCurrent()
+
+        rig.reads.setRead(10L)
+        runCurrent()
+        rig.reads.setRead()
+        runCurrent()
+        rig.reads.setRead(10L)
+        runCurrent()
+
+        assertTrue(job.isActive)
+        assertEquals(listOf(true), presenter.snapshot().items.map { it.isRead })
+        job.cancel()
+    }
+
+    @Test
+    fun `a first load that brings nothing says so and a later success clears it`() = runTest {
+        val rig = rig()
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        rig.refresh.result = Result.failure(IllegalStateException("network"))
+        rig.controller.refreshOnOpen()
+        runCurrent()
+
+        assertTrue(rig.controller.state.value.loadFailed)
+        assertFalse(rig.controller.state.value.refreshFailed)
+
+        rig.refresh.result = Result.success(RefreshReport(stories = 1))
+        rig.controller.pullRefresh()
+        runCurrent()
+
+        assertFalse(rig.controller.state.value.loadFailed)
+    }
+
+    @Test
+    fun `an empty feed fills itself when the connection arrives`() = runTest {
+        val rig = rig()
+        rig.network.set(NetworkState.OFFLINE)
+        rig.controller.configure(homeFeedRequest())
+        rig.controller.refreshOnOpen()
+        runCurrent()
+        assertTrue(rig.refresh.requests.isEmpty())
+
+        rig.network.set(NetworkState.READY)
+        runCurrent()
+
+        assertEquals(1, rig.refresh.requests.size)
+        assertFalse(rig.refresh.requests.single().force)
     }
 }

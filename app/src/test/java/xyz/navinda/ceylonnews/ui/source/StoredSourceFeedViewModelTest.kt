@@ -32,25 +32,27 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.MainDispatcherRule
-import xyz.navinda.ceylonnews.data.db.CnDatabase
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.RefreshPhase
 import xyz.navinda.ceylonnews.data.feed.RefreshProgress
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
 import xyz.navinda.ceylonnews.data.feed.toFeedItem
+import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.repository.LibraryRepository
-import xyz.navinda.ceylonnews.data.repository.SourceRepository
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
+import xyz.navinda.ceylonnews.testing.StoredTestReader
+import xyz.navinda.ceylonnews.testing.TestImageStore
 import xyz.navinda.ceylonnews.ui.common.feed.FakeFeedGateway
 import xyz.navinda.ceylonnews.ui.common.feed.FakeFeedHandle
 import xyz.navinda.ceylonnews.ui.common.feed.FakeFeedNetwork
 import xyz.navinda.ceylonnews.ui.common.feed.FakeFeedReadLookup
 import xyz.navinda.ceylonnews.ui.common.feed.FakeFeedRefresh
+import xyz.navinda.ceylonnews.ui.common.feed.FakeSourceCatalog
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSavedKeys
 import xyz.navinda.ceylonnews.ui.common.feed.testStoredStory
 
@@ -61,12 +63,12 @@ class StoredSourceFeedViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private lateinit var database: CnDatabase
+    private lateinit var database: NewsDatabase
     private lateinit var settingsFile: File
     private lateinit var settingsScope: CoroutineScope
     private lateinit var settings: SettingsRepository
-    private lateinit var sourceRepository: SourceRepository
-    private lateinit var libraryRepository: LibraryRepository
+    private val sourceCatalog = FakeSourceCatalog()
+    private lateinit var library: StoredLibraryRepository
     private lateinit var network: FakeFeedNetwork
     private lateinit var gateway: FakeFeedGateway
     private lateinit var refresh: FakeFeedRefresh
@@ -78,7 +80,7 @@ class StoredSourceFeedViewModelTest {
     fun setUp() {
         database = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
-            CnDatabase::class.java
+            NewsDatabase::class.java
         ).setDriver(BundledSQLiteDriver()).build()
         settingsFile = File.createTempFile("cn-stored-source", ".preferences_pb")
         settingsFile.delete()
@@ -91,9 +93,11 @@ class StoredSourceFeedViewModelTest {
         )
         runBlocking(Dispatchers.IO) { settings.current() }
         val clock = Clock { NOW }
-        sourceRepository = SourceRepository(clock)
-        runBlocking { sourceRepository.refresh() }
-        libraryRepository = LibraryRepository(database, clock)
+        library = StoredLibraryRepository(
+            database,
+            clock,
+            StoredTestReader(database, TestImageStore(), clock)
+        )
         network = FakeFeedNetwork()
         gateway = FakeFeedGateway(network)
         refresh = FakeFeedRefresh()
@@ -119,10 +123,10 @@ class StoredSourceFeedViewModelTest {
             reads = reads,
             network = network,
             settings = settings,
-            sourceRepository = sourceRepository,
+            sourceCatalog = sourceCatalog,
             savedState = savedState,
             appScope = appScope,
-            libraryRepository = libraryRepository
+            library = library
         )
         createdViewModels += viewModel
         return viewModel

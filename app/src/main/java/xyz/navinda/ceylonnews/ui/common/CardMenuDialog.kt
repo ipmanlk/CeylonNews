@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.repository.CardMenuState
+import xyz.navinda.ceylonnews.data.library.CardMenuController
 
 /**
  * The long-press menu wherever it is open. Saving and the read flag run
@@ -14,9 +14,8 @@ import xyz.navinda.ceylonnews.data.repository.CardMenuState
  * through the platform sheet and the menu closes on every choice.
  */
 @Composable
-fun CardMenuDialog(menu: CardMenuState) {
+fun CardMenuDialog(menu: CardMenuController) {
     val article = menu.article.collectAsStateWithLifecycle().value ?: return
-    val saved = menu.saved.collectAsStateWithLifecycle().value
     val feedback = LocalFeedback.current
     val platform = LocalPlatformActions.current
     val scope = rememberCoroutineScope()
@@ -27,8 +26,7 @@ fun CardMenuDialog(menu: CardMenuState) {
     val nothingToShare = stringResource(R.string.toast_nothing_to_share)
 
     CardMenu(
-        article = article,
-        saved = saved,
+        menu = menu,
         onDismiss = menu::dismiss,
         onToggleSave = {
             scope.launch {

@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import androidx.core.content.ContextCompat
@@ -31,7 +30,8 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedNetwork
 class AndroidFeedNetwork @Inject constructor(
     @ApplicationContext private val context: Context,
     private val monitor: NetworkMonitor,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val shared: PlatformNetworkState
 ) : FeedNetwork {
     private val manager: ConnectivityManager? =
         context.getSystemService(ConnectivityManager::class.java)
@@ -59,7 +59,7 @@ class AndroidFeedNetwork @Inject constructor(
             settings.settings.map { it.allowMobileData }.distinctUntilChanged(),
             dataSaver
         ) { online, metered, allowMobileData, saver ->
-            resolve(online, metered, allowMobileData, saver)
+            networkState(online, saver, metered, allowMobileData)
         }
             .stateIn(
                 CoroutineScope(SupervisorJob() + Dispatchers.Default),
@@ -67,25 +67,8 @@ class AndroidFeedNetwork @Inject constructor(
                 NetworkState.READY
             )
 
-    override suspend fun current(): NetworkState = resolve(
-        online = monitor.isOnline.first(),
-        metered = monitor.isMetered(),
-        allowMobileData = settings.current().allowMobileData,
-        saver = dataSaverEnabled()
-    )
+    override suspend fun current(): NetworkState = shared.read()
 
     private fun dataSaverEnabled(): Boolean =
         manager?.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
-
-    private fun resolve(
-        online: Boolean,
-        metered: Boolean,
-        allowMobileData: Boolean,
-        saver: Boolean
-    ): NetworkState = when {
-        !online -> NetworkState.OFFLINE
-        metered && !allowMobileData -> NetworkState.MOBILE_DATA_OFF
-        saver -> NetworkState.DATA_SAVER
-        else -> NetworkState.READY
-    }
 }

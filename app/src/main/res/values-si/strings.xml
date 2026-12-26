@@ -42,6 +42,11 @@
     <string name="home_loading_more">තවත් පූරණය වෙමින්…</string>
     <string name="home_load_older">පැරණි පුවත් ලබා ගන්න</string>
     <string name="home_loading_older">පැරණි පුවත් ලබා ගනිමින්…</string>
+    <string name="feed_session_divider">පහත සමහර පුවත් අඩු විය හැක</string>
+    <string name="feed_session_keep_looking">තවත් සොයන්න</string>
+    <string name="feed_empty_offline">ඔබ නොබැඳිව සිටී. නැවත සම්බන්ධ වූ විට පුවත් පූරණය වේ.</string>
+    <string name="feed_empty_mobile_off">මෙම යෙදුම සඳහා ජංගම දත්ත අක්‍රියයි. Wi-Fi වෙත සම්බන්ධ වන්න, නැතහොත් සැකසීම් තුළ ජංගම දත්තවලට ඉඩ දෙන්න.</string>
+    <string name="feed_empty_data_saver">දත්ත සුරැකුම සක්‍රියයි. පුවත් පූරණය කිරීමට Wi-Fi වෙත සම්බන්ධ වන්න.</string>
     <string name="feed_session_loading">පැරණි පුවත් ලබා ගනිමින්…</string>
     <string name="feed_session_set_aside">%1$s වෙතින් මේ මොහොතේ පුවත් ලබාගත නොහැක</string>
     <string name="feed_session_offline">ඔබ නොබැඳිය. සුරැකි පුවත් තවමත් ලබාගත හැක.</string>
@@ -157,12 +162,12 @@
     <string name="search_language_si">සිංහල</string>
     <string name="search_language_ta">දෙමළ</string>
     <string name="search_browse_sources">මූලාශ්‍ර බලන්න</string>
-    <string name="search_no_results_body">පෙරහන් අඩු කර හෝ වෙනත් සෙවුමක් උත්සාහ කරන්න.</string>
+    <string name="search_no_results_body">සෙවුම මෙම උපාංගයේ ගබඩා කළ පුවත් ආවරණය කරයි. පෙරහන් අඩු කර හෝ වෙනත් වචනයක් උත්සාහ කරන්න.</string>
     <string name="search_recent_title">මෑත සෙවුම්</string>
     <string name="search_clear">මකන්න</string>
     <string name="search_hint">සෙවීමට අක්ෂර 3 ක් වත් ටයිප් කරන්න</string>
     <string name="search_loading">සොයමින්…</string>
-    <string name="search_empty">ප්‍රතිඵල හමු නොවීය</string>
+    <string name="search_empty">ගබඩා කළ පුවත් ගැලපෙන්නේ නැත</string>
     <string name="search_error">බාගත කළ ලිපි සෙවීමට නොහැකි විය</string>
     <string name="search_retry">යළි උත්සාහ</string>
     <string name="search_remove_recent">%s ඉවත් කරන්න</string>
@@ -201,6 +206,8 @@
     <string name="saved_folder_show_all">සියලු සුරකින ලද දේ පෙන්වන්න</string>
     <string name="saved_delete_folder">ෆෝල්ඩරය මකන්න</string>
     <string name="saved_delete_folder_body">ලිපි ෆෝල්ඩරයෙන් පිටත සුරැකී පවතී.</string>
+    <string name="saved_rename_folder">ෆෝල්ඩරය නම වෙනස් කරන්න</string>
+    <string name="saved_rename">නම වෙනස් කරන්න</string>
     <string name="saved_delete">මකන්න</string>
     <string name="saved_select_all">සියල්ල තෝරන්න</string>
     <string name="saved_remove">ඉවත් කරන්න</string>
@@ -239,6 +246,10 @@
     <string name="history_clear_message">ඔබ කියවූ ලිපි ලැයිස්තුව ඉවත් වේ. සුරකින ලද ලිපි රැඳේ.</string>
     <string name="history_clear">මකන්න</string>
     <string name="history_remove_entry">ඉතිහාසයෙන් ඉවත් කරන්න</string>
+    <string name="history_marked_unread">නොකියවූ ලෙස සලකුණු කරන ලදී</string>
+    <string name="history_removed_entry">ඉතිහාසයෙන් ඉවත් කරන ලදී</string>
+    <string name="history_cleared">ඉතිහාසය මකා දමන ලදී</string>
+    <string name="history_undo">අහෝසි කරන්න</string>
 
     <!-- Settings -->
     <string name="settings_title">සැකසීම්</string>

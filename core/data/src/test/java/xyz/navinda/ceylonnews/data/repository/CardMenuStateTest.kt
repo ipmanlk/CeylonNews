@@ -15,6 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.db.CnDatabase
+import xyz.navinda.ceylonnews.data.library.CardMenuController
+import xyz.navinda.ceylonnews.data.library.MenuArticle
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 
@@ -44,7 +46,7 @@ class CardMenuStateTest {
 
     @Test
     fun `opening remembers the article and starts unsaved`() = runTest {
-        val menu = CardMenuState(library, backgroundScope)
+        val menu: CardMenuController = CardMenuState(library, backgroundScope)
 
         menu.open(item("1", read = false))
 

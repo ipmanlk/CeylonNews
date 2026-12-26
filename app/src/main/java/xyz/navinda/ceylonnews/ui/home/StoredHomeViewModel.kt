@@ -19,14 +19,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
+import xyz.navinda.ceylonnews.data.library.SourceCatalog
+import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
+import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
-import xyz.navinda.ceylonnews.data.repository.CardMenuState
-import xyz.navinda.ceylonnews.data.repository.LibraryRepository
-import xyz.navinda.ceylonnews.data.repository.SourceRepository
-import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
@@ -42,6 +41,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedRefreshGateway
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSavedKeys
 import xyz.navinda.ceylonnews.ui.common.feed.FeedUiState
 import xyz.navinda.ceylonnews.ui.common.feed.ResumeSource
+import xyz.navinda.ceylonnews.ui.common.feed.toMenuArticle
 
 /** Owns the stored Home feed, its language, source filter and stale-content state. */
 @HiltViewModel
@@ -52,10 +52,10 @@ class StoredHomeViewModel @Inject constructor(
     network: FeedNetwork,
     resumeSource: ResumeSource,
     private val settings: SettingsRepository,
-    private val sourceRepository: SourceRepository,
+    private val sourceCatalog: SourceCatalog,
     private val savedState: SavedStateHandle,
     appScope: CoroutineScope,
-    libraryRepository: LibraryRepository
+    library: StoredLibraryRepository
 ) : ViewModel() {
     private val language = MutableStateFlow(Language.En)
     private val configuredSources = MutableStateFlow<Set<String>?>(null)
@@ -91,15 +91,15 @@ class StoredHomeViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0f)
 
-    val menu = CardMenuState(libraryRepository, viewModelScope)
+    val menu = StoredCardMenuState(library, viewModelScope)
 
     private val availableSources: StateFlow<List<SourcePill>> =
-        combine(language, sourceRepository.observeAll(), configuredSources) {
+        combine(language, sourceCatalog.observeSources(), configuredSources) {
                 lang,
                 all,
                 chosen
                 ->
-                HomeFilters.visibleSources(HomeFilters.sourcesFor(all, lang), chosen)
+                HomeFilters.visibleSources(HomeFilters.publishersFor(all, lang), chosen)
             }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -177,7 +177,7 @@ class StoredHomeViewModel @Inject constructor(
                 if (!initialized) {
                     initialized = true
                     selected.value = null
-                    sourceRepository.refresh()
+                    sourceCatalog.refresh()
                     configure()
                     if (!startupRefreshStarted) {
                         startupRefreshStarted = true
@@ -224,7 +224,7 @@ class StoredHomeViewModel @Inject constructor(
     }
 
     fun openMenu(item: FeedItem) {
-        menu.open(item.article.toMenuArticle(item.isRead), item.article)
+        menu.open(item.toMenuArticle())
     }
 
     /** Stores the Hide-read choice so the feed keeps it across restarts. */

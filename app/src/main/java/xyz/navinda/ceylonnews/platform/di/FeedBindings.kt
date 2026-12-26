@@ -6,10 +6,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.flowOf
 import xyz.navinda.ceylonnews.data.feed.FeedSessions
 import xyz.navinda.ceylonnews.data.feed.RefreshService
-import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.platform.AndroidFeedNetwork
 import xyz.navinda.ceylonnews.ui.common.feed.DaoFeedReadLookup
@@ -48,20 +47,11 @@ internal abstract class FeedBindings {
 internal object FeedServices {
     @Provides
     @Singleton
-    fun provideSessionsGateway(sessions: FeedSessions): SessionsFeedGateway =
-        SessionsFeedGateway(sessions)
-
-    @Provides
-    @Singleton
-    fun provideServiceRefreshGateway(service: RefreshService): ServiceFeedRefreshGateway =
-        ServiceFeedRefreshGateway(service)
-
-    @Provides
-    @Singleton
     fun provideDaoFeedReadLookup(database: NewsDatabase): DaoFeedReadLookup =
         DaoFeedReadLookup(database.readHistoryDao())
 
     @Provides
     @Singleton
-    fun provideResumeSource(): ResumeSource = ResumeSource { flowOf<ResumeEntry?>(null) }
+    fun provideResumeSource(library: StoredLibraryRepository): ResumeSource =
+        ResumeSource { library.observeResume() }
 }

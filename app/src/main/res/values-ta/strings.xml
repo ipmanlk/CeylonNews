@@ -42,6 +42,11 @@
     <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
     <string name="home_load_older">பழைய செய்திகளை ஏற்று</string>
     <string name="home_loading_older">பழைய செய்திகள் ஏற்றப்படுகின்றன…</string>
+    <string name="feed_session_divider">கீழே சில செய்திகள் விடுபட்டிருக்கலாம்</string>
+    <string name="feed_session_keep_looking">தொடர்ந்து தேடு</string>
+    <string name="feed_empty_offline">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள். மீண்டும் இணைந்ததும் செய்திகள் ஏற்றப்படும்.</string>
+    <string name="feed_empty_mobile_off">இந்தச் செயலிக்கு மொபைல் தரவு முடக்கப்பட்டுள்ளது. Wi-Fi உடன் இணையவும் அல்லது அமைப்புகளில் மொபைல் தரவை அனுமதிக்கவும்.</string>
+    <string name="feed_empty_data_saver">தரவுச் சேமிப்பான் இயக்கத்தில் உள்ளது. செய்திகளை ஏற்ற Wi-Fi உடன் இணையவும்.</string>
     <string name="feed_session_loading">பழைய செய்திகள் ஏற்றப்படுகின்றன…</string>
     <string name="feed_session_set_aside">%1$s செய்திகளை இப்போது ஏற்ற முடியவில்லை</string>
     <string name="feed_session_offline">இணைய இணைப்பு இல்லை. சேமித்த செய்திகள் கிடைக்கும்.</string>
@@ -157,12 +162,12 @@
     <string name="search_language_si">சிங்களம்</string>
     <string name="search_language_ta">தமிழ்</string>
     <string name="search_browse_sources">மூலங்களைப் பார்க்கவும்</string>
-    <string name="search_no_results_body">குறைவான வடிகட்டிகளை அல்லது வேறு தேடலை முயற்சிக்கவும்.</string>
+    <string name="search_no_results_body">தேடல் இந்த சாதனத்தில் சேமிக்கப்பட்ட செய்திகளை உள்ளடக்கும். குறைவான வடிகட்டிகளை அல்லது வேறு சொல்லை முயற்சிக்கவும்.</string>
     <string name="search_recent_title">சமீபத்திய தேடல்கள்</string>
     <string name="search_clear">அழி</string>
     <string name="search_hint">தேட குறைந்தது 3 எழுத்துகளைத் தட்டச்சு செய்க</string>
     <string name="search_loading">தேடுகிறது…</string>
-    <string name="search_empty">முடிவுகள் இல்லை</string>
+    <string name="search_empty">சேமிக்கப்பட்ட செய்திகள் எதுவும் பொருந்தவில்லை</string>
     <string name="search_error">பதிவிறக்கிய கட்டுரைகளைத் தேட முடியவில்லை</string>
     <string name="search_retry">மீண்டும் முயல்க</string>
     <string name="search_remove_recent">%s-ஐ நீக்கு</string>
@@ -201,6 +206,8 @@
     <string name="saved_folder_show_all">அனைத்து சேமித்தவற்றையும் காட்டு</string>
     <string name="saved_delete_folder">கோப்புறையை நீக்கு</string>
     <string name="saved_delete_folder_body">கட்டுரைகள் கோப்புறைக்கு வெளியே சேமிக்கப்பட்டிருக்கும்.</string>
+    <string name="saved_rename_folder">கோப்புறையின் பெயரை மாற்று</string>
+    <string name="saved_rename">பெயரை மாற்று</string>
     <string name="saved_delete">நீக்கு</string>
     <string name="saved_select_all">அனைத்தையும் தேர்</string>
     <string name="saved_remove">நீக்கு</string>
@@ -239,6 +246,10 @@
     <string name="history_clear_message">நீங்கள் படித்த கட்டுரைகளின் பட்டியல் நீக்கப்படும். சேமித்த கட்டுரைகள் இருக்கும்.</string>
     <string name="history_clear">அழி</string>
     <string name="history_remove_entry">வரலாற்றிலிருந்து நீக்கு</string>
+    <string name="history_marked_unread">படிக்காததாகக் குறிக்கப்பட்டது</string>
+    <string name="history_removed_entry">வரலாற்றிலிருந்து நீக்கப்பட்டது</string>
+    <string name="history_cleared">வரலாறு அழிக்கப்பட்டது</string>
+    <string name="history_undo">செயல்தவிர்</string>
 
     <!-- Settings -->
     <string name="settings_title">அமைப்புகள்</string>

@@ -2,19 +2,26 @@ package xyz.navinda.ceylonnews.ui.common.feed
 
 import androidx.paging.PagingData
 import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.feed.FeedHandle
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
+import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.FeedSessions
 import xyz.navinda.ceylonnews.data.feed.FeedState
-import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.RefreshProgress
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
 import xyz.navinda.ceylonnews.data.feed.RefreshService
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.store.ReadHistoryDao
+import xyz.navinda.ceylonnews.data.store.StoreWork
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 
@@ -105,11 +112,33 @@ interface FeedRefreshGateway {
     suspend fun refresh(request: RefreshRequest): RefreshReport
 }
 
-/** Wraps the refresh service as a gateway. */
-class ServiceFeedRefreshGateway @Inject constructor(private val service: RefreshService) : FeedRefreshGateway {
+/**
+ * Wraps the refresh service as a gateway. A refresh shares the store with other work, and
+ * the newest articles are fetched afterwards when the reader's settings allow it, without
+ * holding the feed back.
+ */
+@Singleton
+class ServiceFeedRefreshGateway @Inject constructor(
+    private val service: RefreshService,
+    private val articles: ArticleService,
+    private val appScope: CoroutineScope
+) : FeedRefreshGateway {
     override val progress: StateFlow<RefreshProgress> get() = service.progress
 
-    override suspend fun refresh(request: RefreshRequest): RefreshReport = service.refresh(request)
+    override suspend fun refresh(request: RefreshRequest): RefreshReport {
+        val report = StoreWork.shared { service.refresh(request) }
+        if (!report.completeFailure) {
+            appScope.launch {
+                try {
+                    StoreWork.shared { articles.prefetch(foreground = true) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                }
+            }
+        }
+        return report
+    }
 }
 
 /** Reads which stored article rows have a read mark. */
@@ -117,7 +146,7 @@ fun interface FeedReadLookup {
     suspend fun readRows(rows: List<Long>): List<Long>
 
     /** All read rows, so pages can mark stories without one query per row. */
-    fun observeRows(): Flow<List<Long>> = kotlinx.coroutines.flow.flowOf(emptyList())
+    fun observeRows(): Flow<List<Long>> = flowOf(emptyList())
 }
 
 /** Reads read marks from the stored history table. */

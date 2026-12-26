@@ -11,6 +11,7 @@ import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
+import xyz.navinda.ceylonnews.data.store.ScreenPresence
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ListRunner
@@ -89,6 +90,7 @@ class FeedSessions(
                 val networkNow = network()
                 val handle = FeedHandle(this, request.slot, built, networkNow)
                 slots[request.slot] = handle
+                ScreenPresence.feedOpened()
                 if (built.anchor !=
                     null
                 ) {
@@ -139,7 +141,10 @@ class FeedSessions(
 
     internal suspend fun removeHandle(slot: String, handle: FeedHandle) {
         mutex.withLock {
-            if (slots[slot] === handle) slots.remove(slot)
+            if (slots[slot] === handle) {
+                slots.remove(slot)
+                ScreenPresence.feedClosed()
+            }
         }
     }
 

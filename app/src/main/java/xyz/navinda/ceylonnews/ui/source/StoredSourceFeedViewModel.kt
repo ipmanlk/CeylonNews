@@ -21,12 +21,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
+import xyz.navinda.ceylonnews.data.library.LibrarySource
+import xyz.navinda.ceylonnews.data.library.SourceCatalog
+import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
+import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
-import xyz.navinda.ceylonnews.data.repository.CardMenuState
-import xyz.navinda.ceylonnews.data.repository.LibraryRepository
-import xyz.navinda.ceylonnews.data.repository.SourceRepository
-import xyz.navinda.ceylonnews.data.repository.toMenuArticle
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
@@ -38,6 +38,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedReadLookup
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRefreshGateway
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSavedKeys
 import xyz.navinda.ceylonnews.ui.common.feed.FeedUiState
+import xyz.navinda.ceylonnews.ui.common.feed.toMenuArticle
 
 /**
  * One stored source feed. It starts from the requested language when the publisher
@@ -50,10 +51,10 @@ class StoredSourceFeedViewModel @Inject constructor(
     reads: FeedReadLookup,
     network: FeedNetwork,
     private val settings: SettingsRepository,
-    private val sourceRepository: SourceRepository,
+    private val sourceCatalog: SourceCatalog,
     private val savedState: SavedStateHandle,
     appScope: CoroutineScope,
-    libraryRepository: LibraryRepository
+    library: StoredLibraryRepository
 ) : ViewModel() {
     private val sourceId = MutableStateFlow("")
     private val storedLanguage = MutableStateFlow(Language.En)
@@ -79,8 +80,8 @@ class StoredSourceFeedViewModel @Inject constructor(
         closeScope = appScope
     )
 
-    private val sources: StateFlow<List<xyz.navinda.ceylonnews.data.model.SourceEntity>> =
-        sourceRepository.observeAll()
+    private val sources: StateFlow<List<LibrarySource>> =
+        sourceCatalog.observeSources()
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val feedState: StateFlow<FeedUiState> = controller.state
@@ -120,7 +121,7 @@ class StoredSourceFeedViewModel @Inject constructor(
         }
             .stateIn(viewModelScope, SharingStarted.Eagerly, SourceFeedUiState())
 
-    val menu = CardMenuState(libraryRepository, viewModelScope)
+    val menu = StoredCardMenuState(library, viewModelScope)
 
     init {
         viewModelScope.launch {
@@ -186,12 +187,11 @@ class StoredSourceFeedViewModel @Inject constructor(
         val generation = ++resolveGeneration
         viewModelScope.launch {
             val supportedCodes = runCatching {
-                sourceRepository.refresh()
-                sourceRepository.observeAll().first()
+                sourceCatalog.refresh()
+                sourceCatalog.observeSources().first()
                     .firstOrNull { it.id == targetId }
                     ?.languages
-                    ?.split(',')
-                    ?.map(String::trim)
+                    ?.toList()
                     .orEmpty()
             }.getOrDefault(emptyList())
             if (generation != resolveGeneration || sourceId.value != targetId) return@launch
@@ -258,7 +258,7 @@ class StoredSourceFeedViewModel @Inject constructor(
 
     /** Opens the long-press menu for one row. */
     fun openMenu(item: FeedItem) {
-        menu.open(item.article.toMenuArticle(item.isRead), item.article)
+        menu.open(item.toMenuArticle())
     }
 
     fun setHideRead(hide: Boolean) {

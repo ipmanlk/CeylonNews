@@ -13,6 +13,8 @@ import xyz.navinda.ceylonnews.data.feed.RefreshProgress
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
 import xyz.navinda.ceylonnews.data.feed.footerActionFor
+import xyz.navinda.ceylonnews.data.library.LibrarySource
+import xyz.navinda.ceylonnews.data.library.SourceCatalog
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.ingest.engine.time.StoryOrigin
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
@@ -294,3 +296,18 @@ internal fun sourceFeedRequest(
     restoreArticleId = restoreArticleId
 )
 
+/** The publishers the feed tests choose from. */
+internal class FakeSourceCatalog(
+    sources: List<LibrarySource> = listOf(
+        LibrarySource("ada", "Ada", setOf("si")),
+        LibrarySource("aljazeera", "Al Jazeera", setOf("en")),
+        LibrarySource("bbc", "BBC", setOf("en", "si", "ta")),
+        LibrarySource("derana", "Derana", setOf("en", "si", "ta"))
+    )
+) : SourceCatalog {
+    private val sources = MutableStateFlow(sources)
+
+    override fun observeSources(): Flow<List<LibrarySource>> = sources
+
+    override suspend fun refresh() = Unit
+}

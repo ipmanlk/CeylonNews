@@ -9,7 +9,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
@@ -95,7 +98,7 @@ internal fun SessionFooter(
                 text = stringResource(
                     when (footer) {
                         FooterState.BackOnline -> R.string.feed_empty_refresh
-                        FooterState.NothingUnread -> R.string.home_load_older
+                        FooterState.NothingUnread -> R.string.feed_session_keep_looking
                         else -> R.string.home_retry
                     }
                 ),
@@ -104,5 +107,35 @@ internal fun SessionFooter(
                 autoWidth = true
             )
         }
+    }
+}
+
+/** The list footer: the session's own state, or the paging footer without a session. */
+@Composable
+internal fun FeedFooter(
+    items: LazyPagingItems<FeedItem>,
+    session: FeedSessionUi?,
+    onLoadOlder: () -> Unit,
+    archiveLoading: Boolean,
+    archiveExhausted: Boolean
+) {
+    val append = items.loadState.append
+    if (session == null || append is LoadState.Loading || append is LoadState.Error) {
+        HomeFooter(
+            loadState = items.loadState,
+            itemCount = items.itemCount,
+            onRetry = items::retry,
+            onLoadOlder = onLoadOlder.takeIf { session == null },
+            archiveLoading = archiveLoading,
+            archiveExhausted = archiveExhausted,
+            autoLoadOlder = session == null
+        )
+    } else if (items.itemCount > 0 || session.state.footer == FooterState.NothingUnread) {
+        SessionFooter(
+            footer = session.state.footer,
+            onRetry = session.onRetry,
+            onRefresh = session.onRefresh,
+            onKeepLooking = session.onKeepLooking
+        )
     }
 }
