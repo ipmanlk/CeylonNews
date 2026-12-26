@@ -1,8 +1,8 @@
 package xyz.navinda.ceylonnews.testing
 
 import java.time.Instant
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleSpan
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleSpan
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult

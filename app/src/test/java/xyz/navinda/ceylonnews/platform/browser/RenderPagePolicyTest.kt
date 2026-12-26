@@ -12,9 +12,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
-import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDecision
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceRequest
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 import xyz.navinda.ceylonnews.ingest.recipe.Browser
 
 @RunWith(AndroidJUnit4::class)
@@ -149,7 +149,7 @@ class RenderPagePolicyTest {
     }
 
     private fun assertBlocked(
-        policy: xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy,
+        policy: xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy,
         url: String,
         type: ResourceType
     ) {

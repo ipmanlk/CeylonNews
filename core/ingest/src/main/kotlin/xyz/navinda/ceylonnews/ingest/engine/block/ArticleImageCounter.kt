@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.block
 
 /** Counts large article images that can carry document content. */
 internal object ArticleImageCounter {

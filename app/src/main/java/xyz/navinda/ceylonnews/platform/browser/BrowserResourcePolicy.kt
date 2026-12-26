@@ -2,8 +2,8 @@ package xyz.navinda.ceylonnews.platform.browser
 
 import android.webkit.WebResourceRequest
 import java.util.Locale
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 
 internal fun WebResourceRequest.resourceType(): ResourceType =
     resourceType(method, url?.encodedPath.orEmpty(), requestHeaders)

@@ -15,6 +15,9 @@ import xyz.navinda.ceylonnews.ingest.config.ValidationConfig
 import xyz.navinda.ceylonnews.ingest.config.ValidationField
 import xyz.navinda.ceylonnews.ingest.config.ValidationRule
 import xyz.navinda.ceylonnews.ingest.config.ValidationRuleType
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 
 class ArticlePipelineTest {

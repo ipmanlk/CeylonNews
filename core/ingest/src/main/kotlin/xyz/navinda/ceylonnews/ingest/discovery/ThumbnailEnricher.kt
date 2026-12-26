@@ -4,10 +4,10 @@ import kotlin.coroutines.cancellation.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
+import xyz.navinda.ceylonnews.ingest.engine.image.ImageExtractor
 import xyz.navinda.ceylonnews.ingest.http.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.http.RobotsEvaluator
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 
 /**
  * Fills thumbnails for feed items that shipped without one. The feed image is

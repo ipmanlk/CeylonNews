@@ -6,8 +6,8 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
-import xyz.navinda.ceylonnews.ingest.clean.Video
 import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
+import xyz.navinda.ceylonnews.ingest.engine.block.Video
 
 /** One video kept out of the extractor and its marker token. */
 internal data class VideoSlot(

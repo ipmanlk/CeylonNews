@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.policy
+package xyz.navinda.ceylonnews.ingest.net.policy
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

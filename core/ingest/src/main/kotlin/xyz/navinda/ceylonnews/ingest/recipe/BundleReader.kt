@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 
 /**
  * Reads a signed bundle into the pipelines the app can use, refusing only the
@@ -18,7 +17,7 @@ import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
  * background dispatcher; it never throws and reports refusals for diagnostics.
  */
 class BundleReader(
-    private val trustedKeys: Map<String, String> = SourceBundleSignature.productionKeys,
+    private val trustedKeys: Map<String, String> = BundleSignatureKeys.productionKeys,
     private val engineLevel: Int = EngineLevel.CURRENT
 ) {
     fun read(bundleBytes: ByteArray, signatureBytes: ByteArray): BundleRead = try {

@@ -43,9 +43,6 @@ import xyz.navinda.ceylonnews.data.store.StoredKeys
 import xyz.navinda.ceylonnews.data.store.deleteTestDatabase
 import xyz.navinda.ceylonnews.data.store.openTestDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleSpan
-import xyz.navinda.ceylonnews.ingest.clean.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
@@ -53,6 +50,9 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleSpan
+import xyz.navinda.ceylonnews.ingest.engine.block.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.list.StoredUrlKeys
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs

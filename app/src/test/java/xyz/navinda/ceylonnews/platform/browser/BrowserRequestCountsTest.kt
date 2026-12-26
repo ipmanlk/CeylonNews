@@ -7,9 +7,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.diagnostics.BrowserRequestCount
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnostics
-import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnostics
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceRequest
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 import xyz.navinda.ceylonnews.ingest.recipe.Browser
 
 @RunWith(AndroidJUnit4::class)

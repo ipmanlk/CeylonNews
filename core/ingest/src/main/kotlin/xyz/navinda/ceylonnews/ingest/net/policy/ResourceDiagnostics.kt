@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.policy
+package xyz.navinda.ceylonnews.ingest.net.policy
 
 /** Counts renderer requests and outcomes without retaining publisher URLs. */
 class ResourceDiagnostics {

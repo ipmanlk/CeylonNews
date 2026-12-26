@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.text
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element

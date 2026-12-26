@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.image
+package xyz.navinda.ceylonnews.ingest.engine.image
 
 import java.net.URI
 import java.net.URLDecoder

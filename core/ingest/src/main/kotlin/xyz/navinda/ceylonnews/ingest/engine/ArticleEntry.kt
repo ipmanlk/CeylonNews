@@ -2,8 +2,7 @@ package xyz.navinda.ceylonnews.ingest.engine
 
 import java.time.Clock
 import kotlinx.serialization.json.Json
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
-import xyz.navinda.ceylonnews.ingest.clean.LanguageDetector
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.engine.block.ArticleQuality
 import xyz.navinda.ceylonnews.ingest.engine.block.BodyPrep
 import xyz.navinda.ceylonnews.ingest.engine.extract.EmbeddedJson
@@ -11,9 +10,10 @@ import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractionSource
 import xyz.navinda.ceylonnews.ingest.engine.extract.ExtractorReader
 import xyz.navinda.ceylonnews.ingest.engine.fetch.CheckRules
 import xyz.navinda.ceylonnews.ingest.engine.image.ArticleImagePicker
+import xyz.navinda.ceylonnews.ingest.engine.image.ImageExtractor
 import xyz.navinda.ceylonnews.ingest.engine.text.BodyCleaner
+import xyz.navinda.ceylonnews.ingest.engine.text.LanguageDetector
 import xyz.navinda.ceylonnews.ingest.engine.text.TextOps
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleSource
 import xyz.navinda.ceylonnews.ingest.recipe.Extractor

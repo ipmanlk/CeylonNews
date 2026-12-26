@@ -6,10 +6,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
 import xyz.navinda.ceylonnews.ingest.config.ContentConfig
 import xyz.navinda.ceylonnews.ingest.config.ExtractionConfig
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
 import xyz.navinda.ceylonnews.ingest.time.TimeSource
 
 class ArticleExtractorTest {

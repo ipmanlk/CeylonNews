@@ -22,11 +22,11 @@ import xyz.navinda.ceylonnews.data.feed.pageAnswer
 import xyz.navinda.ceylonnews.data.feed.storedStories
 import xyz.navinda.ceylonnews.data.feed.storyItem
 import xyz.navinda.ceylonnews.data.settings.UserSettings
-import xyz.navinda.ceylonnews.ingest.clean.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
+import xyz.navinda.ceylonnews.ingest.engine.block.blocksJson
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 

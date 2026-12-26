@@ -3,9 +3,9 @@ package xyz.navinda.ceylonnews.platform.browser
 import java.util.Locale
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
-import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDecision
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 import xyz.navinda.ceylonnews.ingest.recipe.Browser
 
 /** Only HTTP and HTTPS addresses reach the page loader. */

@@ -4,8 +4,9 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
-import org.jsoup.safety.Safelist
-import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
+import xyz.navinda.ceylonnews.ingest.engine.text.HtmlSanitizer
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
+import xyz.navinda.ceylonnews.ingest.net.UrlCanonicalizer
 
 /** Removes publisher chrome and unsafe markup before text and blocks are stored. */
 object ArticleCleanup {
@@ -62,27 +63,7 @@ object ArticleCleanup {
         "share", "screen-reader", "sidebar", "social", "subscribe", "taboola", "trending",
         "view-count", "whatsapp", "widget"
     )
-    private val safeList = Safelist.none()
-        .addTags(
-            "p", "br", "strong", "b", "em", "i", "u", "s", "del", "strike", "ins", "code",
-            "pre", "sup", "sub", "mark", "small", "abbr", "cite", "time", "a", "img", "figure",
-            "figcaption", "ul", "ol", "li", "blockquote", "table", "thead", "tbody", "tfoot", "tr",
-            "th", "td", "caption", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "div", "span",
-            "section", "article", "main", "aside", "header", "footer", "iframe", "video", "source"
-        )
-        .addAttributes("a", "href")
-        .addAttributes("img", "src", "alt", "width", "height")
-        .addAttributes("iframe", "src", "width", "height", "title")
-        .addAttributes("video", "src", "poster")
-        .addAttributes("source", "src")
-        .addAttributes("td", "colspan", "rowspan")
-        .addAttributes("th", "colspan", "rowspan")
-        .addAttributes("blockquote", "cite")
-        .addProtocols("a", "href", "http", "https", "mailto", "tel")
-        .addProtocols("img", "src", "http", "https")
-        .addProtocols("iframe", "src", "http", "https")
-        .addProtocols("video", "src", "http", "https")
-        .addProtocols("source", "src", "http", "https")
+    private val safeList = HtmlSanitizer.safeList
 
     fun cleanTitle(input: String): String {
         var title = Text.normalize(input)
@@ -106,7 +87,7 @@ object ArticleCleanup {
             if (href.startsWith("mailto:", true) || href.startsWith("tel:", true)) {
                 anchor.attr("href", href.substringBefore('#'))
             } else {
-                val canonical = UrlRules.canonicalize(href, baseUrl)
+                val canonical = UrlCanonicalizer.canonicalize(href, baseUrl)
                 if (canonical == null) anchor.removeAttr("href") else anchor.attr("href", canonical)
             }
         }
@@ -134,9 +115,6 @@ object ArticleCleanup {
     }
 
     fun visibleText(html: String): String = Text.normalize(Jsoup.parseBodyFragment(html).text())
-
-    fun sanitizeHtml(html: String, baseUrl: String): String =
-        if (html.isBlank()) "" else Jsoup.clean(html, baseUrl, safeList)
 
     private fun cleanTextNodes(root: Element) {
         root.select("*").toList().forEach { element ->

@@ -1,17 +1,18 @@
 package xyz.navinda.ceylonnews.data.repository
 
 import java.security.MessageDigest
+import xyz.navinda.ceylonnews.data.article.contentHash
 import xyz.navinda.ceylonnews.data.content.StoredContentCodec
 import xyz.navinda.ceylonnews.data.db.entity.ArticleContentEntity
 import xyz.navinda.ceylonnews.data.model.ArticleEntity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.reading.countWords
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
 import xyz.navinda.ceylonnews.ingest.clean.PreparedArticle
 import xyz.navinda.ceylonnews.ingest.config.SourceConfig
 import xyz.navinda.ceylonnews.ingest.config.SourceLanguage
 import xyz.navinda.ceylonnews.ingest.discovery.SourceArticleCandidate
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.extraction.ExtractedArticlePage
 import xyz.navinda.ceylonnews.ingest.time.ResolvedTime
 import xyz.navinda.ceylonnews.ingest.time.TimeStatus
@@ -111,7 +112,7 @@ internal object ArticleRecordFactory {
             bodyBytes = compressed.size + bodyText.toByteArray(Charsets.UTF_8).size +
                 bodyHtml.toByteArray(Charsets.UTF_8).size,
             extractor = prepared.extractor,
-            contentHash = StoredContentCodec.contentHash(json),
+            contentHash = contentHash(json),
             bodyHtml = bodyHtml
         )
         return StoredArticle(article, content)

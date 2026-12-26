@@ -37,12 +37,12 @@ import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.engine.RenderRequest
 import xyz.navinda.ceylonnews.ingest.engine.RenderResult
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnostics
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
-import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
-import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDecision
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnostics
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnosticsSnapshot
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceRequest
 
 internal fun interface PageLoader {
     fun load(view: WebView, url: String)

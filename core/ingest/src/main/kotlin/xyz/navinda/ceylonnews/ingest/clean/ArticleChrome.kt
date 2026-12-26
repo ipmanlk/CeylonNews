@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.clean
 
 import org.jsoup.nodes.Element
+import xyz.navinda.ceylonnews.ingest.engine.text.Text
 
 /**
  * Removes the leading and trailing publisher chrome that survives extraction:

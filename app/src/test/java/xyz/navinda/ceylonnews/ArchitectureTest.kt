@@ -163,6 +163,52 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `new ingest and data packages import no old packages`() {
+        val newPackages =
+            listOf("/ingest/recipe/", "/ingest/engine/", "/ingest/net/", "/ingest/timeline/") +
+                listOf(
+                    "catalog",
+                    "store",
+                    "feed",
+                    "fetch",
+                    "article",
+                    "library",
+                    "health",
+                    "diagnostics",
+                    "alerts"
+                ).map { "/data/$it/" }
+        val oldPackages = listOf(
+            "xyz.navinda.ceylonnews.data.db",
+            "xyz.navinda.ceylonnews.data.repository",
+            "xyz.navinda.ceylonnews.data.source",
+            "xyz.navinda.ceylonnews.ingest.clean",
+            "xyz.navinda.ceylonnews.ingest.config",
+            "xyz.navinda.ceylonnews.ingest.discovery",
+            "xyz.navinda.ceylonnews.ingest.extraction",
+            "xyz.navinda.ceylonnews.ingest.http",
+            "xyz.navinda.ceylonnews.ingest.image",
+            "xyz.navinda.ceylonnews.ingest.policy",
+            "xyz.navinda.ceylonnews.ingest.time"
+        )
+        val offending = scope.files
+            .filter { file ->
+                (file.path.contains("/core/ingest/") || file.path.contains("/core/data/")) &&
+                    newPackages.any { file.path.contains(it) }
+            }
+            .flatMap { file ->
+                file.imports
+                    .filter { import ->
+                        oldPackages.any { old ->
+                            import.name == old || import.name.startsWith("$old.")
+                        }
+                    }
+                    .map { import -> "${file.path} -> ${import.name}" }
+            }
+
+        assertTrue("new packages imported old packages: $offending", offending.isEmpty())
+    }
+
+    @Test
     fun `only the renderer and publisher embed player import android webkit`() {
         val permitted = listOf(
             "/platform/browser/",
