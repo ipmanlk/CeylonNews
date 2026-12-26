@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.store
 
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import xyz.navinda.ceylonnews.data.catalog.CatalogDao
 
 /**
  * The database the new path reads from: stored stories, coverage, pipeline health and
@@ -59,4 +60,6 @@ abstract class NewsDatabase : RoomDatabase() {
     abstract fun savedArticleDao(): SavedArticleDao
 
     abstract fun readHistoryDao(): ReadHistoryDao
+
+    abstract fun catalogDao(): CatalogDao
 }
