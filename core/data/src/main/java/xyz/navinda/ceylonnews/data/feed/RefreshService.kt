@@ -19,7 +19,6 @@ import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
-import xyz.navinda.ceylonnews.ingest.engine.DATE_MISSING_DETAIL
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
@@ -28,6 +27,7 @@ import xyz.navinda.ceylonnews.ingest.engine.time.StoryOrigin
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.History
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
+import xyz.navinda.ceylonnews.ingest.timeline.DATE_MISSING_DETAIL
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ingest.timeline.PipelineGate
 

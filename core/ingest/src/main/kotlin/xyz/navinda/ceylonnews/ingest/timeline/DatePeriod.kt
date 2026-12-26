@@ -25,3 +25,6 @@ data class DatePeriod(val start: Instant, val end: Instant, val previous: Boolea
         }
     }
 }
+
+/** The detail a dated walk or refresh reports after five missing periods in a row. */
+const val DATE_MISSING_DETAIL = "date_missing"

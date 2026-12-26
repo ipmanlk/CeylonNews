@@ -4,7 +4,6 @@ import java.time.Duration
 import java.time.Instant
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
-import xyz.navinda.ceylonnews.ingest.engine.DATE_MISSING_DETAIL
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.ListResult

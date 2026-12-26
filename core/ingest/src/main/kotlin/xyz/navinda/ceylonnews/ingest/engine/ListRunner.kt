@@ -134,9 +134,6 @@ sealed interface ListResult {
 /** The HTTP statuses a dated address uses for an issue that is not published. */
 internal val DATE_MISSING_STATUSES: Set<Int> = setOf(404, 410)
 
-/** The detail a dated walk or refresh reports after five missing periods in a row. */
-const val DATE_MISSING_DETAIL = "date_missing"
-
 /** The detail a dated answer reports when its page carried no entries. */
 internal const val DATE_EMPTY_DETAIL = "empty_page"
 
