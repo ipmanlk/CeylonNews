@@ -14,9 +14,16 @@ internal object SourceTools {
   tools/sources/run.sh test [ID]        compare saved pages with expected results
                                         pass ACCEPT=1 to replace the expected results
   tools/sources/run.sh diff             list pipelines whose output changed
+  tools/sources/run.sh walk ID [PAGES]  walk older pages and check order, dates,
+                                        repeats, the end and every covers claim
+  tools/sources/run.sh check [ID]       run latest, one history page and two articles
+                                        for every pipeline that needs no browser
+                                        pass --fresh to start the report again
 
 Saved pages live in SOURCES_CORPUS (default <checkout>/corpus); only the
-address, checksum and digest files under corpus/index/ are committed."""
+address, checksum and digest files under corpus/index/ are committed.
+The check report is written one line at a time under SOURCES_CHECK_REPORT
+(default <checkout>/corpus/check/report.jsonl), so a stop keeps finished lines."""
 
     suspend fun execute(args: Array<String>): Boolean {
         var root = File("").absoluteFile
@@ -58,6 +65,28 @@ address, checksum and digest files under corpus/index/ are committed."""
 
             "diff" -> DiffCommand(sources, root, out).run()
 
+            "walk" -> {
+                val id = args.getOrNull(index + 1) ?: usage("walk needs a pipeline id")
+                val pagesText = args.getOrNull(index + 2)
+                val pages = if (pagesText == null) {
+                    3
+                } else {
+                    pagesText.toIntOrNull() ?: usage("PAGES must be a whole number")
+                }
+                WalkCommand(catalog, out).run(id, pages)
+            }
+
+            "check" -> {
+                val rest = args.drop(index + 1)
+                val fresh = rest.any { it == "--fresh" || it == "FRESH=1" }
+                val id = rest.firstOrNull { !it.startsWith("-") && it != "FRESH=1" }
+                CheckCommand(catalog, checkReport(root), out).run(
+                    ids = id?.let(::listOf) ?: catalog.ids(),
+                    fresh = fresh,
+                    client = ::liveClient
+                )
+            }
+
             else -> usage("unknown command $command")
         }
     }
@@ -65,6 +94,15 @@ address, checksum and digest files under corpus/index/ are committed."""
     private fun pagesDirectory(root: File): File {
         val shared = System.getenv("SOURCES_CORPUS")?.trim().orEmpty()
         return if (shared.isEmpty()) root.resolve("corpus") else File(shared).absoluteFile
+    }
+
+    private fun checkReport(root: File): File {
+        val shared = System.getenv("SOURCES_CHECK_REPORT")?.trim().orEmpty()
+        return if (shared.isEmpty()) {
+            root.resolve("corpus").resolve("check").resolve("report.jsonl")
+        } else {
+            File(shared).absoluteFile
+        }
     }
 
     private fun usage(message: String? = null): Nothing {

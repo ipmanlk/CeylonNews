@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-build sources-release sources-live sources-show sources-try sources-capture sources-test sources-diff android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-live sources-show sources-try sources-capture sources-test sources-diff sources-walk sources-check android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -18,6 +18,8 @@ help:
 	@echo "  make sources-capture     - Save the pages a pipeline reads in SOURCES_CORPUS or this checkout's corpus/ (ID=publisher/language)"
 	@echo "  make sources-test        - Compare saved pages with expected results (optional ID=, ACCEPT=1)"
 	@echo "  make sources-diff        - List pipelines whose output changed since the last bundle or commit"
+	@echo "  make sources-walk        - Walk older pages and check order, dates, repeats, the end and covers (ID=publisher/language, PAGES=)"
+	@echo "  make sources-check       - Run latest, one history page and two articles for every pipeline that needs no browser (optional ID=, FRESH=1)"
 	@echo "  make android-build       - Build the Android debug APK"
 	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"
 	@echo "  make android-compile     - Compile the app Kotlin without packaging"
@@ -62,6 +64,13 @@ sources-test:
 
 sources-diff:
 	@tools/sources/run.sh diff
+
+sources-walk:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=newswire/en"; exit 1; }
+	@tools/sources/run.sh walk "$(ID)" $(if $(PAGES),$(PAGES),3)
+
+sources-check:
+	@tools/sources/run.sh check $(ID) $(if $(filter 1,$(FRESH)),--fresh)
 
 android-build:
 	./gradlew :app:assembleDebug $(GRADLE_ARGS)
