@@ -197,7 +197,10 @@ class HistoryWalkPropertyTest {
                 story.key !in seen
         }
         assertTrue("stories inside ${claimed.oldestAt} were missed: $missing", missing.isEmpty())
-        assertFalse("the walk claimed nothing older", claimed.oldestAt == case.boundary)
+        assertFalse(
+            "the walk for ${case.pager} claimed nothing older after $steps steps",
+            claimed.oldestAt == case.boundary
+        )
         assertTrue("the walk must end", claimed.ended)
     }
 }

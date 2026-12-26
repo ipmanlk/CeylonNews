@@ -42,6 +42,8 @@ internal suspend fun runNext(state: WalkState): HistoryStep {
         if (result is ListResult.Failed) {
             if (!restarted && cursor.token != null) {
                 restarted = true
+                // Read from the first address now, so the page just read is not a repeat.
+                previous = null
                 cursor = Cursor.Next()
                 continue
             }
@@ -122,12 +124,17 @@ internal suspend fun runDates(state: WalkState, pager: HistoryPager.Dates): Hist
         if (!noItems && page == null) return state.problem(result)
         if (noItems || page == null || page.items.isEmpty()) {
             emptyRun += 1
-            if (emptyRun >= emptyLimit) return state.end(EndReason.DATE_ENDED)
+            // A lower range proves the list has older stories. Ending here would fold a
+            // range the walk never reached, so keep walking the gap until it merges.
+            if (emptyRun >= emptyLimit && state.coverage.ranges.size == 1) {
+                return state.end(EndReason.DATE_ENDED)
+            }
             day = previousDay(day)
             state.coverage = state.coverage.placed(Cursor.Date(day, emptyRun))
             continue
         }
         state.add(page.items)
+        emptyRun = 0
         if (page.end != null) return state.end(page.end.reason)
 
         val facts = state.facts(page.items)
@@ -155,7 +162,7 @@ internal suspend fun runSegments(state: WalkState): HistoryStep {
     while (true) {
         val result = state.ask(cursor) ?: return state.aside(StepProblem.UNFINISHED)
 
-        if (state.isNoItems(result)) return state.end(EndReason.SEGMENTS_ENDED)
+        if (state.isNoItems(result)) return state.problem(result)
         if (result !is ListResult.Page) return state.problem(result)
         state.add(result.items)
         val next = nextSegment(result)

@@ -117,9 +117,9 @@ internal class WalkState(
     fun connected(facts: PageFacts, throughWalk: Boolean): Boolean {
         if (throughWalk) return true
         val top = coverage.top ?: return false
-        if (savedMarks().any { it in facts.ids }) return true
+        if (savedMarks().any { it in facts.compareIds }) return true
         val ordered = facts.ordered.ordered
-        if (ordered.any { it.at?.let { at -> at >= top.oldestAt && at <= top.newestAt } == true }) {
+        if (ordered.any { it.at?.let { at -> at > top.oldestAt && at <= top.newestAt } == true }) {
             return true
         }
         return rules.slack.isZero && ordered.any { it.at?.let { at -> at > top.oldestAt } == true }

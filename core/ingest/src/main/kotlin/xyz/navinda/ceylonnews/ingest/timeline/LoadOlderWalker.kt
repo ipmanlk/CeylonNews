@@ -96,10 +96,11 @@ internal class WalkRun(
         while (true) {
             val remaining = limits.joinRequests - joinRequests
             if (remaining <= 0) return
+            val refreshedNow = state.withLock { refreshed.toSet() }
             val candidate = eligible
                 .filter { it.id in aside && it.id !in attempted }
                 .mapNotNull { source ->
-                    val list = source.lists.firstOrNull { joinable(source, it) }
+                    val list = source.lists.firstOrNull { joinable(source, it, refreshedNow) }
                     if (list == null) null else source to list
                 }
             if (candidate.isEmpty()) return
@@ -116,12 +117,21 @@ internal class WalkRun(
     }
 
     /** A list is joined when it has no current range, or when its source is out of date. */
-    private fun joinable(source: MutableSource, list: WalkList): Boolean =
+    private fun joinable(
+        source: MutableSource,
+        list: WalkList,
+        refreshedNow: Set<Pair<String, String>>
+    ): Boolean =
         if (source.id in outOfDate) {
-            (source.id to list.id) !in refreshed
+            (source.id to list.id) !in refreshedNow
         } else {
             list.frontier(source.source.lastOkAt) == Frontier.Uncovered
         }
+
+    /** Remembers that this walk recorded the list's newest page. */
+    private suspend fun markRefreshed(sourceId: String, listId: String) {
+        state.withLock { refreshed += sourceId to listId }
+    }
 
     private suspend fun joinOne(source: MutableSource, listId: String) = gate.step(source.id) {
         refreshLists(source)
@@ -140,7 +150,7 @@ internal class WalkRun(
                 }
                 val updated = list.coverage.recordNotModified(startedAt).coverage
                 apply(source, listId, list.coverage, updated, emptyList())
-                refreshed += source.id to listId
+                markRefreshed(source.id, listId)
             }
 
             is ListResult.Page -> {
@@ -152,7 +162,7 @@ internal class WalkRun(
                     result.end
                 )
                 apply(source, listId, list.coverage, updated, result.items)
-                refreshed += source.id to listId
+                markRefreshed(source.id, listId)
                 if (updated.frontierAt(source.source.lastOkAt) == Frontier.Uncovered) {
                     fail(source, AsideReason.NOT_COVERED)
                     return@step
@@ -317,7 +327,18 @@ internal class WalkRun(
             return@step
         }
         val startedAt = clock.now()
-        val ahead = stories.stories(setOf(source.id)).count { it.sortAt >= top.oldestAt }
+        // The plan guesses the place from stored stories of this list. Stored rows are
+        // only known per pipeline, and a pipeline's lists can hold different stories, so
+        // counting them all would guess too far back and skip ties at the boundary.
+        // A pipeline with a single list can safely use the count; several start at page 1.
+        val ahead =
+            if (source.lists.size == 1) {
+                // Ties at the boundary may still be on the next pages, so count only
+                // stories known to sit above it.
+                stories.stories(setOf(source.id)).count { it.sortAt > top.oldestAt }
+            } else {
+                0
+            }
         val before = frontierKey(list)
         val current = source.asSource()
         val step = recordHistory(list.coverage, list.rules, startedAt, ahead, budget) { cursor ->

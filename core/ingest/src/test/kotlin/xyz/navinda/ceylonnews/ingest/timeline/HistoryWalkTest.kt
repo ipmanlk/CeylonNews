@@ -407,7 +407,8 @@ class HistoryWalkTest {
             step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Pages()))
         assertEquals(hoursAgo(20), top(result).oldestAt)
         assertTrue(result.status is StepStatus.More)
-        assertEquals(3, publisher.requests)
+        // The first request rereads the stale saved page to notice its marks are gone.
+        assertEquals(4, publisher.requests)
     }
 
     @Test
@@ -552,7 +553,8 @@ class HistoryWalkTest {
         )
         assertEquals(older, top(second).oldestAt)
         assertEquals(60, (keys(first) + keys(second)).count { it.startsWith("t") })
-        assertEquals(13, publisher.requests)
+        // One request rereads the saved ties page, proving it has not shifted.
+        assertEquals(14, publisher.requests)
     }
 
     @Test
@@ -672,6 +674,62 @@ class HistoryWalkTest {
         assertEquals(14, publisher.requests)
     }
 
+    @Test
+    fun `a date walk does not end above a lower range`() {
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        val lower = CoverageRange(
+            listId,
+            Instant.parse("2026-12-01T12:00:00Z"),
+            Instant.parse("2026-11-01T00:00:00Z")
+        )
+        val covered = coverage(Instant.parse("2026-12-24T00:00:00Z"), lower = lower)
+        val result = step(publisher, covered, rules(pager))
+        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), result.status)
+        assertEquals(10, publisher.requests)
+        assertEquals(2, result.coverage.ranges.size)
+        assertFalse(top(result).ended)
+        assertEquals(LocalDate.parse("2026-12-13"), (top(result).cursor as Cursor.Date).day)
+    }
+
+    @Test
+    fun `a date walk that crosses a gap joins the lower range`() {
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        publisher.add(story("d1", Instant.parse("2026-12-10T10:00:00Z")))
+        val lower = CoverageRange(
+            listId,
+            Instant.parse("2026-12-10T12:00:00Z"),
+            Instant.parse("2026-12-01T00:00:00Z")
+        )
+        val covered = coverage(Instant.parse("2026-12-24T00:00:00Z"), lower = lower)
+        val first = step(publisher, covered, rules(pager))
+        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), first.status)
+        val second = step(
+            publisher,
+            first.coverage,
+            rules(pager),
+            startedAt = now.plus(Duration.ofMinutes(1))
+        )
+        assertEquals(StepStatus.More, second.status)
+        assertEquals(1, second.coverage.ranges.size)
+        assertEquals(Instant.parse("2026-12-01T00:00:00Z"), top(second).oldestAt)
+        assertFalse(top(second).ended)
+        assertNull(top(second).cursor)
+    }
+
+    @Test
+    fun `a day with stories starts a fresh empty run`() {
+        val pager = HistoryPager.Dates()
+        val publisher = FakePublisher(pager)
+        publisher.add(story("d1", Instant.parse("2026-12-25T10:00:00Z")))
+        val saved = Cursor.Date(LocalDate.parse("2026-12-25"), emptyRun = 13)
+        val covered = coverage(Instant.parse("2026-12-20T00:00:00Z"), cursor = saved)
+        val result = step(publisher, covered, rules(pager))
+        assertEquals(StepStatus.SetAside(StepProblem.UNFINISHED), result.status)
+        assertEquals(9, (top(result).cursor as Cursor.Date).emptyRun)
+    }
+
     // Segments and single.
 
     @Test
@@ -777,7 +835,10 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `a fresh saved page without its marks steps back before extending`() {
+    fun `a fresh saved page continues on the next page even after a shift`() {
+        // A saved page used within ten minutes is a connected page, so the walk goes on.
+        // The stories deleted between walks are then a rare miss, as case 9 allows; the
+        // stale saved place is read again and the miss is caught after ten minutes.
         val boundary = hoursAgo(10)
         val publisher = FakePublisher(HistoryPager.Pages(), pageSize = 5)
         addStories(publisher, *((0 until 25).map { hoursAgo(it + 1L) }.toTypedArray()))
@@ -787,9 +848,9 @@ class HistoryWalkTest {
         val result =
             step(publisher, coverage(boundary, cursor = saved), rules(HistoryPager.Pages()))
         assertEquals(StepStatus.More, result.status)
-        assertEquals(hoursAgo(15), top(result).oldestAt)
-        assertTrue(keys(result).containsAll((15 until 25).map { "s$it" }))
-        assertEquals(3, publisher.requests)
+        assertEquals(hoursAgo(25), top(result).oldestAt)
+        assertTrue(keys(result).containsAll((20 until 25).map { "s$it" }))
+        assertEquals(1, publisher.requests)
     }
 
     // Fixes for the token and segment rules.
@@ -911,6 +972,17 @@ class HistoryWalkTest {
         assertEquals(hoursAgo(3), top(result).oldestAt)
         assertTrue(keys(result).contains("a1"))
         assertEquals(2, publisher.requests)
+    }
+
+    @Test
+    fun `a broken sitemap segment sets the list aside`() {
+        val publisher = FakePublisher(HistoryPager.Segments)
+        publisher.noItems = { true }
+        val result = step(publisher, coverage(hoursAgo(2)), rules(HistoryPager.Segments))
+        val status = result.status as StepStatus.SetAside
+        assertEquals(StepProblem.FAILED, status.problem)
+        assertEquals(hoursAgo(2), top(result).oldestAt)
+        assertFalse(top(result).ended)
     }
 
     @Test

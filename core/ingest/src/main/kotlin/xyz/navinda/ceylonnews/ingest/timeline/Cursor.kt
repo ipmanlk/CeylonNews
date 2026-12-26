@@ -31,7 +31,10 @@ sealed interface Cursor {
         @Serializable(with = IsoInstantSerializer::class)
         val before: Instant,
         @SerialName("ties_page")
-        val tiesPage: Int? = null
+        val tiesPage: Int? = null,
+        /** The ids on the page that saved this ties place, which prove it has not shifted. */
+        @SerialName("mark_keys")
+        val markKeys: List<String> = emptyList()
     ) : Cursor
 
     /** A page number with the ids of its stories and when it was used. */

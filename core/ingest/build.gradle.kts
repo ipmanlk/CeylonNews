@@ -22,6 +22,16 @@ tasks.processResources {
     dependsOn(generateAdHostList)
 }
 
+tasks.test {
+    listOf(
+        "timeline.simulator.seeds",
+        "timeline.simulator.start",
+        "timeline.simulator.threads"
+    ).forEach { name ->
+        System.getProperty(name)?.let { value -> systemProperty(name, value) }
+    }
+}
+
 dependencies {
     implementation(libs.bcprov)
     implementation(libs.kotlinx.coroutines.core)
