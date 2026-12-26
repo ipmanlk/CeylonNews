@@ -3,12 +3,16 @@ package xyz.navinda.ceylonnews.data.store
 import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Upsert
+import kotlinx.coroutines.flow.Flow
 
 /** The single row of bundle bookkeeping. */
 @Dao
 interface CatalogStateDao {
     @Query("SELECT * FROM catalog_state LIMIT 1")
     suspend fun read(): CatalogStateEntity?
+
+    @Query("SELECT * FROM catalog_state LIMIT 1")
+    fun observe(): Flow<CatalogStateEntity?>
 
     @Upsert
     suspend fun save(state: CatalogStateEntity)

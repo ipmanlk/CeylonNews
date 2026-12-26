@@ -29,7 +29,7 @@ class LicensesViewModel @Inject constructor(@ApplicationContext private val cont
         val files = context.assets.list(LICENSES_DIR)?.sorted().orEmpty()
         return files.map { file ->
             LicenseDocument(
-                title = titleFor(file),
+                title = licenseTitle(file),
                 body = context.assets.open("$LICENSES_DIR/$file")
                     .bufferedReader()
                     .use { it.readText() }
@@ -37,15 +37,19 @@ class LicensesViewModel @Inject constructor(@ApplicationContext private val cont
         }
     }
 
-    private fun titleFor(file: String): String = file
-        .substringBeforeLast('.')
-        .split('_')
-        .joinToString(" ") { part ->
-            part.replace(Regex("(?<=[A-Za-z])(?=\\d)"), " ")
-                .replaceFirstChar { it.uppercase() }
-        }
-
-    private companion object {
+    internal companion object {
         const val LICENSES_DIR = "licenses"
+
+        /** A readable title; RE2/J keeps its own spelling instead of "Re2j Bsd". */
+        fun licenseTitle(file: String): String {
+            if (file == "re2j_bsd.txt") return "RE2/J (BSD)"
+            return file
+                .substringBeforeLast('.')
+                .split('_')
+                .joinToString(" ") { part ->
+                    part.replace(Regex("(?<=[A-Za-z])(?=\\d)"), " ")
+                        .replaceFirstChar { it.uppercase() }
+                }
+        }
     }
 }

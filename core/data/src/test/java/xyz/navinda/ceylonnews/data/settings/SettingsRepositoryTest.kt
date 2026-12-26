@@ -221,6 +221,31 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `a renamed or removed source follows in the chosen list`() = runTest {
+        repository.setSelectedSourceIds("en", listOf("ada", "beta"))
+        val mover = SettingsSourceSelectionMover(repository)
+
+        mover.renamed("ada/en", "gamma/en")
+        assertEquals(listOf("gamma", "beta"), repository.current().sourcesFor("en"))
+
+        mover.removed("gamma/en")
+        assertEquals(listOf("beta"), repository.current().sourcesFor("en"))
+
+        mover.removed("beta/en")
+        assertNull(repository.current().sourcesFor("en"))
+    }
+
+    @Test
+    fun `a removal in one language leaves another language's selection alone`() = runTest {
+        repository.setSelectedSourceIds("si", listOf("c"))
+        val mover = SettingsSourceSelectionMover(repository)
+
+        mover.removed("c/ta")
+        assertEquals(listOf("c"), repository.current().sourcesFor("si"))
+        assertNull(repository.current().sourcesFor("ta"))
+    }
+
+    @Test
     fun `reset clears everything`() = runTest {
         repository.setLanguage("ta")
         repository.setFirstRunCompleted(true)

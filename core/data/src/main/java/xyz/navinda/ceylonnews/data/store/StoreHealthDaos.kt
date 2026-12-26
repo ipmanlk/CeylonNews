@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Upsert
+import kotlinx.coroutines.flow.Flow
 
 /** Pipeline rows: recipe hashes, validators, refresh health and reader progress. */
 @Dao
@@ -22,6 +23,9 @@ interface PipelineDao {
 
     @Query("SELECT * FROM pipelines ORDER BY id")
     suspend fun all(): List<PipelineEntity>
+
+    @Query("SELECT * FROM pipelines ORDER BY id")
+    fun observeAll(): Flow<List<PipelineEntity>>
 
     @Query("DELETE FROM pipelines WHERE id = :pipelineId")
     suspend fun delete(pipelineId: String)
@@ -133,6 +137,9 @@ interface PipelineDao {
 interface HostStateDao {
     @Query("SELECT * FROM host_state WHERE host = :host")
     suspend fun byHost(host: String): HostStateEntity?
+
+    @Query("SELECT * FROM host_state ORDER BY host")
+    fun observeAll(): Flow<List<HostStateEntity>>
 
     @Upsert
     suspend fun save(state: HostStateEntity)

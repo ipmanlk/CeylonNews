@@ -5,7 +5,9 @@ import androidx.compose.ui.res.stringResource
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import xyz.navinda.ceylonnews.R
 
 /** The date labels and cache size strings the screens show. */
@@ -26,6 +28,21 @@ object Formatters {
     }
 
     private val HEADER_FORMATS = java.util.concurrent.ConcurrentHashMap<Locale, DateTimeFormatter>()
+
+    /** A stored instant as the reader's local date and time. */
+    fun dateTime(
+        millis: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+        locale: Locale = Locale.getDefault()
+    ): String {
+        val formatter = DATE_TIME_FORMATS.getOrPut(locale) {
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                .withLocale(locale)
+        }
+        return formatter.format(Instant.ofEpochMilli(millis).atZone(zone))
+    }
+
+    private val DATE_TIME_FORMATS = ConcurrentHashMap<Locale, DateTimeFormatter>()
 
     /** The Settings cache size, or "0 MB" when there is nothing to reclaim. */
     @Composable

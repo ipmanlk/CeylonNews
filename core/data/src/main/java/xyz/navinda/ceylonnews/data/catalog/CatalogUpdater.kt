@@ -64,6 +64,17 @@ class CatalogUpdater(
         )
     }
 
+    /** Whether the bundle or the app supplies at least one allowed update address. */
+    suspend fun hasAnyAddress(): Boolean {
+        val snapshot = snapshot()
+        val notes = mutableListOf<String>()
+        return catalogAllowedAddresses(
+            snapshot.updateUrls + configuredAddresses,
+            allowLocalHttp,
+            notes
+        ).isNotEmpty()
+    }
+
     /**
      * Runs a check, or joins the check already running. [retry] skips the trigger's
      * minimum spacing when WorkManager retries a failed check with backoff.
