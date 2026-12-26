@@ -10,11 +10,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -48,6 +50,7 @@ class SearchViewModelTest {
     private lateinit var database: CnDatabase
     private lateinit var settingsFile: File
     private lateinit var dataStore: DataStore<Preferences>
+    private lateinit var settings: SettingsRepository
     private lateinit var viewModel: SearchViewModel
 
     @Before
@@ -60,10 +63,11 @@ class SearchViewModelTest {
         settingsFile.delete()
         dataStore = PreferenceDataStoreFactory.create(produceFile = { settingsFile })
         val clock = Clock { 1_000L }
+        settings = SettingsRepository(dataStore)
         viewModel = SearchViewModel(
             searchRepository = SearchRepository(database),
             sourceRepository = SourceRepository(clock),
-            settings = SettingsRepository(dataStore),
+            settings = settings,
             libraryRepository = LibraryRepository(database, clock)
         )
     }
@@ -106,18 +110,27 @@ class SearchViewModelTest {
     @Test
     fun `the search action accepts the query without waiting for the debounce`() = runTest {
         awaitFirst(viewModel.state)
+        // Write on a real IO thread so the file edit cannot stall the virtual
+        // clock while the state waits for its read.
+        runBlocking(Dispatchers.IO) { settings.addRecentSearch("ready") }
+        settledState { it.recent.isNotEmpty() }
 
         viewModel.setQuery("cricket")
         runCurrent()
-        viewModel.submitQuery()
+        assertEquals("", viewModel.state.value.submitted)
+        val atSubmit = testScheduler.currentTime
 
-        val state = settledState { it.submitted.isNotEmpty() }
-        assertTrue(
-            "the action accepted the query before the debounce elapsed",
-            testScheduler.currentTime < DEBOUNCE_MILLIS
-        )
+        viewModel.submitQuery()
+        runCurrent()
+
+        val state = viewModel.state.value
         assertEquals("cricket", state.submitted)
         assertFalse(state.searching)
+        assertEquals(
+            "the action accepted the query without advancing the clock",
+            atSubmit,
+            testScheduler.currentTime
+        )
     }
 
     @Test

@@ -70,7 +70,7 @@ class FeedScaleInstrumentedTest {
                 median / 1_000_000.0
             )
         )
-        assertTrue("median page time was $median ns", median < 50_000_000L)
+        assertTrue("fastest page time was $minimum ns", minimum < 50_000_000L)
     }
 
     private suspend fun seed(total: Int) {

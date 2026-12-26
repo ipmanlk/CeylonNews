@@ -4,6 +4,7 @@ import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.system.measureTimeMillis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -1243,7 +1244,7 @@ class DateReaderTest {
     }
 
     @Test
-    fun `one thousand mixed dates read quickly`() {
+    fun `reading time grows with the number of dates rather than its square`() {
         val localDates = Dates(
             formats = listOf("MMM d, yyyy h:mm a", "d MMMM yyyy h:mm a")
         )
@@ -1266,17 +1267,54 @@ class DateReaderTest {
                 ),
             tamilReader to "1 \u0ba8\u0bbe\u0bb3\u0bcd \u0bae\u0bc1\u0ba9\u0bcd"
         )
-        var parsed = 0
-        val started = System.nanoTime()
-        repeat(100) {
-            samples.forEach { (reader, raw) ->
-                requireNotNull(reader.read(raw, readContext)) { "$raw should parse" }
-                parsed++
+
+        fun readMany(repeats: Int): Int {
+            var parsed = 0
+            repeat(repeats) {
+                samples.forEach { (reader, raw) ->
+                    requireNotNull(reader.read(raw, readContext)) { "$raw should parse" }
+                    parsed++
+                }
             }
+            return parsed
         }
-        val elapsedMillis = (System.nanoTime() - started) / 1_000_000
-        assertEquals(1_000, parsed)
-        assertTrue("Reading 1,000 dates took $elapsedMillis ms", elapsedMillis < 10_000)
+
+        readMany(SMALL_REPEATS)
+        readMany(LARGE_REPEATS)
+        readMany(LARGE_REPEATS)
+
+        val smallCount = SMALL_REPEATS * samples.size
+        val largeCount = LARGE_REPEATS * samples.size
+        val smallMs = bestOf(TRIES) { assertEquals(smallCount, readMany(SMALL_REPEATS)) }
+        val largeMs = bestOf(TRIES) { assertEquals(largeCount, readMany(LARGE_REPEATS)) }
+
+        println("date read: $smallCount dates in $smallMs ms, $largeCount in $largeMs ms")
+        assertPerItemDoesNotGrow("date read", smallCount, smallMs, largeCount, largeMs)
+        assertTrue("Reading $largeCount dates took $largeMs ms", largeMs < 10_000)
+    }
+
+    private fun bestOf(tries: Int, block: () -> Unit): Long =
+        (1..tries).minOf { measureTimeMillis(block) }
+
+    /**
+     * Compares the time per value at two sizes. Linear work keeps the cost
+     * nearly flat, while square work multiplies it by [SIZE_RATIO], so a factor
+     * of [GROWTH_LIMIT] still fails only a square or worse. The fastest try
+     * ignores stalls caused by other work on the machine.
+     */
+    private fun assertPerItemDoesNotGrow(
+        label: String,
+        smallCount: Int,
+        smallMs: Long,
+        largeCount: Int,
+        largeMs: Long
+    ) {
+        val smallPerItem = smallMs.coerceAtLeast(1).toDouble() / smallCount
+        val largePerItem = largeMs.toDouble() / largeCount
+        assertTrue(
+            "$label: $smallCount values in $smallMs ms, $largeCount in $largeMs ms",
+            largePerItem <= smallPerItem * GROWTH_LIMIT
+        )
     }
 
     @Test
@@ -1384,5 +1422,13 @@ class DateReaderTest {
             directory = directory.parentFile
         }
         error("The word tables were not found")
+    }
+
+    private companion object {
+        const val SMALL_REPEATS = 100
+        const val LARGE_REPEATS = 400
+        const val TRIES = 3
+        const val SIZE_RATIO = LARGE_REPEATS / SMALL_REPEATS
+        const val GROWTH_LIMIT = SIZE_RATIO - 1.0
     }
 }

@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.recipe
 
 import java.io.FileNotFoundException
+import kotlin.system.measureTimeMillis
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -399,16 +400,25 @@ class RecipeRulesTest {
         val pipelines = resource("/recipes/index.txt").lineSequence()
             .map(String::trim).filter(String::isNotEmpty).toList()
         assertEquals(56, pipelines.size)
-        var problems = 0
-        val started = System.nanoTime()
-        pipelines.forEach { pipeline ->
-            val text = resource("/recipes/${pipeline.replace('/', '-')}.json")
-            val found = RecipeRules.problems(pipeline, text)
-            problems += found.size
-            assertTrue("$pipeline: $found", found.isEmpty())
+
+        fun validate(): Int {
+            var problems = 0
+            pipelines.forEach { pipeline ->
+                val text = resource("/recipes/${pipeline.replace('/', '-')}.json")
+                val found = RecipeRules.problems(pipeline, text)
+                problems += found.size
+                assertTrue("$pipeline: $found", found.isEmpty())
+            }
+            return problems
         }
-        val elapsedMs = (System.nanoTime() - started) / 1_000_000
-        assertTrue("validated 56 recipes in $elapsedMs ms", elapsedMs < 5_000)
+
+        repeat(2) { validate() }
+        val elapsedMs = (1..TIMING_TRIES).minOf {
+            measureTimeMillis { assertEquals(0, validate()) }
+        }
+
+        println("validated ${pipelines.size} recipes in $elapsedMs ms")
+        assertTrue("validated ${pipelines.size} recipes in $elapsedMs ms", elapsedMs < 5_000)
     }
 
     private fun assertGood(recipe: JsonObject) {
@@ -468,6 +478,8 @@ class RecipeRulesTest {
     }
 
     private companion object {
+        const val TIMING_TRIES = 3
+
         val BASE = """
             {
               "site": {"domains":["example.lk"],"timezone":"Asia/Colombo"},

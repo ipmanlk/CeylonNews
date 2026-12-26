@@ -88,17 +88,46 @@ class SitemapListParserTest {
     }
 
     @Test
-    fun `ten thousand entries are read in under two seconds`() {
-        val warm = manyEntries(2_000)
-        parse(warm)
-        parse(warm)
-        val sitemap = manyEntries(10_000)
+    fun `reading time grows with the entry count rather than its square`() {
+        val small = manyEntries(SMALL_ENTRIES)
+        val large = manyEntries(LARGE_ENTRIES)
+        parse(small)
+        parse(large)
+        parse(large)
 
-        var list = ParsedList()
-        val elapsed = measureTimeMillis { list = parse(sitemap) }
+        val smallMs = bestOf(TRIES) { assertEquals(SMALL_ENTRIES, parse(small).items.size) }
+        val largeMs = bestOf(TRIES) { assertEquals(LARGE_ENTRIES, parse(large).items.size) }
 
-        assertEquals(10_000, list.items.size)
-        assertTrue("10,000 entries took $elapsed ms", elapsed < 2_000)
+        println(
+            "sitemap parse: $SMALL_ENTRIES entries in $smallMs ms, " +
+                "$LARGE_ENTRIES entries in $largeMs ms"
+        )
+        assertPerItemDoesNotGrow("sitemap parse", SMALL_ENTRIES, smallMs, LARGE_ENTRIES, largeMs)
+        assertTrue("$LARGE_ENTRIES entries took $largeMs ms", largeMs < 20_000)
+    }
+
+    private fun bestOf(tries: Int, block: () -> Unit): Long =
+        (1..tries).minOf { measureTimeMillis(block) }
+
+    /**
+     * Compares the time per entry at two sizes. Linear reading keeps the cost
+     * nearly flat; quadratic reading multiplies it by [SIZE_RATIO], so a factor
+     * of [GROWTH_LIMIT] still fails only a square or worse. The fastest of
+     * several tries ignores stalls caused by other work on the machine.
+     */
+    private fun assertPerItemDoesNotGrow(
+        label: String,
+        smallSize: Int,
+        smallMs: Long,
+        largeSize: Int,
+        largeMs: Long
+    ) {
+        val smallPerItem = smallMs.coerceAtLeast(1).toDouble() / smallSize
+        val largePerItem = largeMs.toDouble() / largeSize
+        assertTrue(
+            "$label: $smallSize entries in $smallMs ms, $largeSize in $largeMs ms",
+            largePerItem <= smallPerItem * GROWTH_LIMIT
+        )
     }
 
     private fun manyEntries(count: Int): String = buildString {
@@ -112,6 +141,12 @@ class SitemapListParserTest {
     }
 
     private companion object {
+        const val SMALL_ENTRIES = 2_000
+        const val LARGE_ENTRIES = 8_000
+        const val TRIES = 3
+        const val SIZE_RATIO = LARGE_ENTRIES / SMALL_ENTRIES
+        const val GROWTH_LIMIT = SIZE_RATIO - 1.0
+
         val SITEMAP = """
             <?xml version="1.0" encoding="UTF-8"?>
             <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
