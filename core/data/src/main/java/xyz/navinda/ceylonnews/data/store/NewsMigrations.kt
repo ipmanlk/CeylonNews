@@ -4,8 +4,8 @@ import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 
 /**
- * Version 2 remembers story pages that were opened without filling a missing field, so
- * later refreshes can leave them alone for a while.
+ * Version 2 remembers story pages that were opened without filling a missing field and
+ * which recipe hash a stored raw copy failed with, so later work can leave them alone.
  */
 val NEWS_MIGRATION_1_2: Migration = object : Migration(1, 2) {
     override suspend fun migrate(connection: SQLiteConnection) {
@@ -15,6 +15,7 @@ val NEWS_MIGRATION_1_2: Migration = object : Migration(1, 2) {
                 "`attempts` INTEGER NOT NULL, `last_attempt_at` INTEGER, " +
                 "PRIMARY KEY(`pipeline_id`, `key`))"
         )
+        connection.execute("ALTER TABLE `article_raw` ADD COLUMN `failed_hash` TEXT")
     }
 }
 

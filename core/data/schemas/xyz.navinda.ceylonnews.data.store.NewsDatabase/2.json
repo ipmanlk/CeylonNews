@@ -634,7 +634,7 @@
       },
       {
         "tableName": "article_raw",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article_row` INTEGER NOT NULL, `file` TEXT NOT NULL, `kind` TEXT, `base_url` TEXT, `fetched_at` INTEGER, `bytes` INTEGER, PRIMARY KEY(`article_row`), FOREIGN KEY(`article_row`) REFERENCES `articles`(`row_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article_row` INTEGER NOT NULL, `file` TEXT NOT NULL, `kind` TEXT, `base_url` TEXT, `fetched_at` INTEGER, `bytes` INTEGER, `failed_hash` TEXT, PRIMARY KEY(`article_row`), FOREIGN KEY(`article_row`) REFERENCES `articles`(`row_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "articleRow",
@@ -667,6 +667,12 @@
             "fieldPath": "bytes",
             "columnName": "bytes",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "failedHash",
+            "columnName": "failed_hash",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -1041,7 +1047,7 @@
       },
       {
         "tableName": "articles_fts",
-        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS5(`title`, `excerpt`, `search_text`, tokenize=`unicode61 tokenchars 'ஂாிீுூெேைொோௌ்ௗඁංඃ්ාැෑිීුූෘෙේෛොෝෞෟෲෳ'`)",
+        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS5(`title`, `excerpt`, `search_text`, tokenize=`unicode61 tokenchars '\u0b82\u0bbe\u0bbf\u0bc0\u0bc1\u0bc2\u0bc6\u0bc7\u0bc8\u0bca\u0bcb\u0bcc\u0bcd\u0bd7\u0d81\u0d82\u0d83\u0dca\u0dcf\u0dd0\u0dd1\u0dd2\u0dd3\u0dd4\u0dd6\u0dd8\u0dd9\u0dda\u0ddb\u0ddc\u0ddd\u0dde\u0ddf\u0df2\u0df3'`)",
         "fields": [
           {
             "fieldPath": "title",
@@ -1070,7 +1076,7 @@
         "ftsOptions": {
           "tokenizer": "unicode61",
           "tokenizerArgs": [
-            "tokenchars 'ஂாிீுூெேைொோௌ்ௗඁංඃ්ාැෑිීුූෘෙේෛොෝෞෟෲෳ'"
+            "tokenchars '\u0b82\u0bbe\u0bbf\u0bc0\u0bc1\u0bc2\u0bc6\u0bc7\u0bc8\u0bca\u0bcb\u0bcc\u0bcd\u0bd7\u0d81\u0d82\u0d83\u0dca\u0dcf\u0dd0\u0dd1\u0dd2\u0dd3\u0dd4\u0dd6\u0dd8\u0dd9\u0dda\u0ddb\u0ddc\u0ddd\u0dde\u0ddf\u0df2\u0df3'"
           ],
           "contentTable": "",
           "languageIdColumnName": "",

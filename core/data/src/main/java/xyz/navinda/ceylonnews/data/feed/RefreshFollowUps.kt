@@ -202,26 +202,39 @@ internal class RefreshFollowUps(
         step: HistoryStep,
         startedAt: Instant,
         recheckPages: Int?
-    ): ListSaveOutcome? = withContext(NonCancellable) {
-        gate.step(pipeline.id) {
-            catalog.saveIfCurrent(pipeline.id, pipeline.generation) {
-                val pageNow = startedAt
-                saver.save(
-                    ListSavePlan(
-                        info = pipeline.storyInfo(),
-                        pages = listOf(PageItems(step.items, pageNow)),
-                        origin = StoryOrigin.HISTORY,
-                        now = pageNow,
-                        recipe = recipe,
-                        coverage = listOf(CoverageWrite.Replace(listId, step.coverage)),
-                        from = mapOf(listId to from),
-                        announceBefore = null,
-                        announceCutoff = null,
-                        recheckPages = recheckPages
-                    )
-                )
+    ): ListSaveOutcome? {
+        val pageNow = startedAt
+        val plan = ListSavePlan(
+            info = pipeline.storyInfo(),
+            pages = listOf(PageItems(step.items, pageNow)),
+            origin = StoryOrigin.HISTORY,
+            now = pageNow,
+            recipe = recipe,
+            coverage = listOf(CoverageWrite.Replace(listId, step.coverage)),
+            from = mapOf(listId to from),
+            announceBefore = null,
+            announceCutoff = null,
+            recheckPages = recheckPages
+        )
+        val prepared = saver.prepare(plan)
+        val saved = try {
+            withContext(NonCancellable) {
+                gate.step(pipeline.id) {
+                    catalog.saveIfCurrent(pipeline.id, pipeline.generation) {
+                        saver.save(plan, prepared)
+                    }
+                }
             }
+        } catch (error: Throwable) {
+            prepared.discardAll()
+            throw error
         }
+        if (saved == null) {
+            prepared.discardAll()
+            return null
+        }
+        prepared.commitCleanup()
+        return saved
     }
 
     /** The coverage writes a newest answer proves, in the same form a walker would write. */

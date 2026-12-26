@@ -66,6 +66,16 @@ class NewsMigrationTest {
                 assertEquals(2, statement.getLong(2))
                 assertEquals(2000, statement.getLong(3))
             }
+            connection.prepare(
+                "INSERT INTO article_raw (article_row, file, failed_hash) " +
+                    "VALUES (1, 'raw-1.gz', 'article-old')"
+            ).use { it.step() }
+            connection.prepare(
+                "SELECT failed_hash FROM article_raw WHERE article_row = 1"
+            ).use { statement ->
+                assertTrue(statement.step())
+                assertEquals("article-old", statement.getText(0))
+            }
         }
     }
 }

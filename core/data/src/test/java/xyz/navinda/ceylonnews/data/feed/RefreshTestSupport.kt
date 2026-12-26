@@ -9,6 +9,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogSigning
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.PackagedBundle
@@ -311,6 +312,7 @@ internal abstract class FeedTestBase {
     private val name = this::class.simpleName.orEmpty()
     private val databaseFile = File("build/tmp/feed/$name/database.db")
     private val catalogDirectory = File("build/tmp/feed/$name/catalog")
+    protected val rawDirectory = File("build/tmp/feed/$name/raw")
 
     protected lateinit var database: NewsDatabase
     protected val clock = TestClock()
@@ -319,6 +321,7 @@ internal abstract class FeedTestBase {
     fun openDatabase() {
         deleteTestDatabase(databaseFile)
         catalogDirectory.deleteRecursively()
+        rawDirectory.deleteRecursively()
         database = openTestDatabase(databaseFile)
     }
 
@@ -327,6 +330,7 @@ internal abstract class FeedTestBase {
         database.close()
         deleteTestDatabase(databaseFile)
         catalogDirectory.deleteRecursively()
+        rawDirectory.deleteRecursively()
     }
 
     /** Loads a signed catalog that carries exactly this recipe for the test pipeline. */
@@ -421,7 +425,8 @@ internal abstract class FeedTestBase {
         network: suspend () -> xyz.navinda.ceylonnews.ingest.timeline.NetworkState = {
             xyz.navinda.ceylonnews.ingest.timeline.NetworkState.READY
         },
-        limits: RefreshLimits = RefreshLimits()
+        limits: RefreshLimits = RefreshLimits(),
+        rawCopies: RawCopyStore? = null
     ): RefreshService = RefreshService(
         lists = lists,
         articles = articles,
@@ -430,8 +435,12 @@ internal abstract class FeedTestBase {
         clock = clock,
         settings = { settings },
         network = network,
-        limits = limits
+        limits = limits,
+        rawCopies = rawCopies
     )
+
+    /** A raw-copy store over this test class's raw directory. */
+    protected fun rawStore(): RawCopyStore = RawCopyStore(rawDirectory, database, clock)
 }
 
 /** Every stored story of a pipeline, keyed by its address. */

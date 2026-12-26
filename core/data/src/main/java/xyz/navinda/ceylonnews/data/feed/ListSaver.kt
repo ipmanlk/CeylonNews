@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.data.feed
 
 import java.time.Instant
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.store.CoverageStore
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
@@ -71,13 +72,34 @@ internal data class ListSaveOutcome(
  * search rows, inline text and the coverage the answer proves in the caller's
  * transaction, so a refresh and a walk can never disagree about what was covered.
  */
-internal class ListSaver(private val database: NewsDatabase, nowMillis: () -> Long) {
+internal class ListSaver(
+    private val database: NewsDatabase,
+    nowMillis: () -> Long,
+    rawCopies: RawCopyStore? = null
+) {
     private val coverage = CoverageStore(database)
     private val stories = StorySaver(database, nowMillis)
-    private val inlineBodies = InlineBodyWriter(database)
+    private val inlineBodies = InlineBodyWriter(database, rawCopies)
 
-    /** Writes [plan]; call inside the pipeline's generation-checked transaction. */
+    /** Writes [plan] end to end when no caller manages prepared raw files. */
     suspend fun save(plan: ListSavePlan): ListSaveOutcome {
+        val prepared = prepare(plan)
+        return try {
+            val outcome = save(plan, prepared)
+            prepared.commitCleanup()
+            outcome
+        } catch (error: Exception) {
+            prepared.discardAll()
+            throw error
+        }
+    }
+
+    /** Prepares raw files for [plan] before its transaction starts. */
+    fun prepare(plan: ListSavePlan): PreparedListSave =
+        inlineBodies.prepare(plan.pages.flatMap { it.items }, plan.preparedBodies, plan.now)
+
+    /** Writes [plan] with prepared raw files; call inside the transaction. */
+    suspend fun save(plan: ListSavePlan, prepared: PreparedListSave): ListSaveOutcome {
         var changed = emptySet<String>()
         var forget = emptySet<String>()
         val outcome = stories.save(
@@ -90,11 +112,13 @@ internal class ListSaver(private val database: NewsDatabase, nowMillis: () -> Lo
             announceCutoff = plan.announceCutoff
         )
         var stats = outcome.stats
-        if (plan.preparedBodies.isNotEmpty() && outcome.inlineRows.isNotEmpty()) {
-            stats += inlineBodies.save(
+        if (outcome.savedRows.isNotEmpty()) {
+            stats += inlineBodies.savePrepared(
                 info = plan.info,
                 prepared = plan.preparedBodies,
-                rows = outcome.inlineRows,
+                inlineRows = outcome.inlineRows,
+                savedRows = outcome.savedRows,
+                files = prepared,
                 now = plan.now
             )
         }

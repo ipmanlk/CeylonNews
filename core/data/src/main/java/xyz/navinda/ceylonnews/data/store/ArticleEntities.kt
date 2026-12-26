@@ -181,7 +181,10 @@ data class ArticleRawEntity(
     @ColumnInfo(name = "fetched_at")
     val fetchedAt: Long? = null,
     @ColumnInfo(name = "bytes")
-    val bytes: Long? = null
+    val bytes: Long? = null,
+    /** The recipe's article hash this copy failed with, cleared when it works again. */
+    @ColumnInfo(name = "failed_hash")
+    val failedHash: String? = null
 )
 
 /**

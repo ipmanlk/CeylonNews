@@ -7,6 +7,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.markRecipeWorked
@@ -52,10 +53,11 @@ class RefreshService(
     private val settings: suspend () -> UserSettings,
     private val network: suspend () -> NetworkState = { NetworkState.READY },
     private val limits: RefreshLimits = RefreshLimits(),
-    private val gate: PipelineGate = PipelineGate.shared
+    private val gate: PipelineGate = PipelineGate.shared,
+    private val rawCopies: RawCopyStore? = null
 ) {
     private val publisher = RefreshProgressPublisher()
-    private val saver = ListSaver(database, clock::nowMillis)
+    private val saver = ListSaver(database, clock::nowMillis, rawCopies)
     private val preparer = InlineBodyPreparer(database, articles)
     private val followUps = RefreshFollowUps(
         lists = lists,
@@ -287,6 +289,19 @@ class RefreshService(
             now = now
         )
 
+        val plan = ListSavePlan(
+            info = info,
+            pages = pages,
+            origin = StoryOrigin.LATEST,
+            now = now,
+            recipe = recipe,
+            coverage = coverageWrites,
+            from = from,
+            announceBefore = announceBefore,
+            announceCutoff = announceCutoff,
+            recheckPages = null,
+            preparedBodies = prepared
+        )
         publisher.publish(
             RefreshProgress(
                 phase = RefreshPhase.SAVING,
@@ -296,51 +311,47 @@ class RefreshService(
                 sourceName = pipeline.sourceName
             )
         )
-        val saved = withContext(NonCancellable) {
-            gate.step(pipeline.id) {
-                catalog.saveIfCurrent(pipeline.id, pipeline.generation) {
-                    val outcome = saver.save(
-                        ListSavePlan(
-                            info = info,
-                            pages = pages,
-                            origin = StoryOrigin.LATEST,
-                            now = now,
-                            recipe = recipe,
-                            coverage = coverageWrites,
-                            from = from,
-                            announceBefore = announceBefore,
-                            announceCutoff = announceCutoff,
-                            recheckPages = null,
-                            preparedBodies = prepared
-                        )
-                    )
-                    if (singleTarget) {
-                        val answer = answers.singleOrNull()?.result
-                        if (answer is ListResult.Page && answer.period?.previous != true) {
-                            pipelines.saveValidators(
-                                pipeline.id,
-                                answer.validators?.etag,
-                                answer.validators?.lastModified
-                            )
-                        } else if (answer !is ListResult.NotModified) {
+        val preparedSave = saver.prepare(plan)
+        val saved = try {
+            withContext(NonCancellable) {
+                gate.step(pipeline.id) {
+                    catalog.saveIfCurrent(pipeline.id, pipeline.generation) {
+                        val outcome = saver.save(plan, preparedSave)
+                        if (singleTarget) {
+                            val answer = answers.singleOrNull()?.result
+                            if (answer is ListResult.Page && answer.period?.previous != true) {
+                                pipelines.saveValidators(
+                                    pipeline.id,
+                                    answer.validators?.etag,
+                                    answer.validators?.lastModified
+                                )
+                            } else if (answer !is ListResult.NotModified) {
+                                pipelines.clearValidators(pipeline.id)
+                            }
+                        } else {
                             pipelines.clearValidators(pipeline.id)
                         }
-                    } else {
-                        pipelines.clearValidators(pipeline.id)
+                        if (outcome.forgetValidators.isNotEmpty()) {
+                            pipelines.clearValidators(pipeline.id)
+                        }
+                        pipelines.recordSuccess(pipeline.id, clock.nowMillis())
+                        pipelines.scheduleNext(
+                            pipeline.id,
+                            clock.nowMillis() + intervalMinutes * 60_000L
+                        )
+                        outcome
                     }
-                    if (outcome.forgetValidators.isNotEmpty()) {
-                        pipelines.clearValidators(pipeline.id)
-                    }
-                    pipelines.recordSuccess(pipeline.id, clock.nowMillis())
-                    pipelines.scheduleNext(
-                        pipeline.id,
-                        clock.nowMillis() + intervalMinutes * 60_000L
-                    )
-                    outcome
                 }
             }
+        } catch (error: Throwable) {
+            preparedSave.discardAll()
+            throw error
         }
-        if (saved == null) return PipelineResult.Stale
+        if (saved == null) {
+            preparedSave.discardAll()
+            return PipelineResult.Stale
+        }
+        preparedSave.commitCleanup()
         catalog.markRecipeWorked(pipeline.id)
 
         var gapRequests = 0
