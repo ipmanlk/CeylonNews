@@ -24,9 +24,7 @@ import xyz.navinda.ceylonnews.data.catalog.CatalogResetAction
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.catalog.SettingsResetAction
 import xyz.navinda.ceylonnews.data.catalog.activeWordTables
-import xyz.navinda.ceylonnews.data.feed.DatabaseFillLookup
 import xyz.navinda.ceylonnews.data.feed.RefreshService
-import xyz.navinda.ceylonnews.data.fetch.dataClock
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.OpenScreens
@@ -40,15 +38,12 @@ import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.ListDateFactory
 import xyz.navinda.ceylonnews.ingest.engine.ListRunner
-import xyz.navinda.ceylonnews.ingest.engine.ListRunnerImpl
 import xyz.navinda.ceylonnews.ingest.engine.MemorySitemapRemainderStore
-import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.engine.SitemapRemainderStore
 import xyz.navinda.ceylonnews.ingest.engine.list.ListDates
 import xyz.navinda.ceylonnews.ingest.engine.time.DateReadContext
 import xyz.navinda.ceylonnews.ingest.engine.time.DateReader
 import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
-import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
 import xyz.navinda.ceylonnews.platform.AppOpenScreens
 import xyz.navinda.ceylonnews.platform.AppResetHooks
 import xyz.navinda.ceylonnews.platform.PlatformNetworkState
@@ -82,24 +77,6 @@ internal object BackgroundWorkModule {
     @Provides
     @Singleton
     fun provideSitemapRemainders(): SitemapRemainderStore = MemorySitemapRemainderStore()
-
-    @Provides
-    @Singleton
-    fun provideListRunner(
-        fetcher: HttpFetcher,
-        renderer: PageRenderer,
-        dates: ListDateFactory,
-        database: NewsDatabase,
-        clock: Clock,
-        remainders: SitemapRemainderStore
-    ): ListRunner = ListRunnerImpl(
-        http = fetcher,
-        renderer = renderer,
-        dates = dates,
-        clock = dataClock(clock),
-        remainders = remainders,
-        lookup = DatabaseFillLookup(database)
-    )
 
     @Provides
     @Singleton

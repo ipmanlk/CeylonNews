@@ -441,7 +441,7 @@ class StoredSourceFeedViewModelTest {
     }
 
     @Test
-    fun `process death restores the slot token and story without clearing them on first open`() = runTest {
+    fun `process death restores the slot token and the last story`() = runTest {
         val savedState = SavedStateHandle(
             mapOf(
                 FeedSavedKeys.SOURCE_SLOT_TOKEN to "kept-token",

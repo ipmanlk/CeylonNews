@@ -14,15 +14,12 @@ import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.feed.FeedSessions
-import xyz.navinda.ceylonnews.data.fetch.dataClock
 import xyz.navinda.ceylonnews.data.fetch.databaseHttpFetcher
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
-import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
-import xyz.navinda.ceylonnews.platform.CatalogArticleRunner
 import xyz.navinda.ceylonnews.platform.PlatformNetworkState
 
 /** Wires the stored article reader and its recipe runner. */
@@ -35,15 +32,6 @@ internal object ArticleModule {
     @Singleton
     fun provideArticleHttpFetcher(database: NewsDatabase, clock: Clock): HttpFetcher =
         databaseHttpFetcher(database, clock)
-
-    @Provides
-    @Singleton
-    fun provideArticleRunner(
-        fetcher: HttpFetcher,
-        catalog: CatalogStore,
-        clock: Clock,
-        renderer: PageRenderer
-    ): ArticleRunner = CatalogArticleRunner(fetcher, catalog, dataClock(clock), renderer)
 
     @Provides
     @Singleton
