@@ -103,6 +103,18 @@ fun interface PackagedBundle {
     }
 }
 
+/** Why a bundle could not be installed. */
+sealed interface CatalogInstallFailure {
+    /** The signature, envelope or whole bundle was refused. */
+    data class InvalidBundle(val detail: String) : CatalogInstallFailure
+
+    /** The verified bundle could not be written to local storage. */
+    data class Storage(val detail: String?) : CatalogInstallFailure
+
+    /** The stored bundle could not be activated. */
+    data class Activation(val detail: String?) : CatalogInstallFailure
+}
+
 /** What installing an offered bundle did. */
 sealed interface CatalogInstall {
     /** A verified, newer bundle is stored and in use now. */
@@ -111,8 +123,19 @@ sealed interface CatalogInstall {
     /** The bundle is not newer than a version this device has already seen. */
     data class Skipped(val version: Int, val highestSeen: Int) : CatalogInstall
 
-    /** The signature, envelope or whole bundle was refused, or it could not be stored. */
-    data class Refused(val reason: String) : CatalogInstall
+    /** The bundle was refused for a typed reason. */
+    data class Refused(val reason: CatalogInstallFailure) : CatalogInstall
+}
+
+/** A human-readable note for a refused install. */
+internal fun CatalogInstallFailure.describe(): String = when (this) {
+    is CatalogInstallFailure.InvalidBundle -> detail
+
+    is CatalogInstallFailure.Storage ->
+        "the bundle could not be stored" + detail?.let { ": $it" }.orEmpty()
+
+    is CatalogInstallFailure.Activation ->
+        "the bundle could not be activated" + detail?.let { ": $it" }.orEmpty()
 }
 
 /** Three recipe failures in a row without a success undo the recipe once. */

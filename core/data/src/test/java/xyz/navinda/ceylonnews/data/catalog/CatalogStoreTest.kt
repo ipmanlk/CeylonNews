@@ -214,8 +214,31 @@ class CatalogStoreTest {
         val refused = store.install(SignedBundle(offered, wrongSignature))
 
         assertTrue(refused is CatalogInstall.Refused)
+        assertTrue(
+            (refused as CatalogInstall.Refused).reason is CatalogInstallFailure.InvalidBundle
+        )
         assertEquals(1, store.load().version)
         assertFalse(File(catalogDirectory, "bundles/2").exists())
+    }
+
+    @Test
+    fun `a bundle that cannot be stored is refused as a storage failure`() = runTest {
+        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+        val store = store(packaged)
+        store.load()
+        catalogDirectory.mkdirs()
+        File(catalogDirectory, "bundles").writeText("not a directory")
+
+        val refused = store.install(
+            CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("ada/en"))))
+        )
+
+        assertTrue(refused is CatalogInstall.Refused)
+        assertTrue(
+            (refused as CatalogInstall.Refused).reason is CatalogInstallFailure.Storage
+        )
+        assertEquals(1, store.load().version)
+        assertNull(database.catalogStateDao().read()?.downloaded)
     }
 
     @Test
@@ -865,6 +888,9 @@ class CatalogStoreTest {
         )
 
         assertTrue(result is CatalogInstall.Refused)
+        assertTrue(
+            (result as CatalogInstall.Refused).reason is CatalogInstallFailure.Activation
+        )
         assertNull(database.catalogStateDao().read()?.downloaded)
         assertEquals(1, checkNotNull(store.state.value).version)
         assertEquals("card-1#1", database.pipelineDao().byId("ada/en")?.cardHash)

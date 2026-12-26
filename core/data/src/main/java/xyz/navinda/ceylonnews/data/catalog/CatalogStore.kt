@@ -107,7 +107,9 @@ class CatalogStore internal constructor(
             val current = loadLocked()
             val read = read(bundle)
             if (read is BundleRead.Rejected) {
-                return@withLock CatalogInstall.Refused(read.reason)
+                return@withLock CatalogInstall.Refused(
+                    CatalogInstallFailure.InvalidBundle(read.reason)
+                )
             }
             val accepted = read as BundleRead.Accepted
             val version = accepted.envelope.version
@@ -119,7 +121,7 @@ class CatalogStore internal constructor(
             } catch (error: IOException) {
                 logger.warn("the bundle $version could not be stored", error)
                 return@withLock CatalogInstall.Refused(
-                    "the bundle could not be stored: ${error.message}"
+                    CatalogInstallFailure.Storage(error.message)
                 )
             }
             val previousDownloaded = current.downloadedVersion
@@ -137,7 +139,7 @@ class CatalogStore internal constructor(
                 stored.remove(version)
                 applier.restoreDownloaded(previousDownloaded)
                 return@withLock CatalogInstall.Refused(
-                    "the bundle could not be activated: ${error.message}"
+                    CatalogInstallFailure.Activation(error.message)
                 )
             }
             step.reached(CatalogStep.ACTIVATION_COMMITTED)

@@ -170,6 +170,20 @@ val recipePublishedAt = System.getenv("SOURCE_BUNDLE_PUBLISHED_AT")
     ?: providers.gradleProperty("sourcePublishedAt").getOrElse("1970-01-01T00:00:00Z")
 val recipeBuildKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID") ?: productionSourceKeyId
 
+fun catalogSetting(propertyName: String, environmentName: String): String {
+    val fromProperty = providers.gradleProperty(propertyName).orNull?.trim().orEmpty()
+    if (fromProperty.isNotEmpty()) return fromProperty
+    return providers.environmentVariable(environmentName).orNull?.trim().orEmpty()
+}
+
+val spareKeyId = catalogSetting("catalogSpareKeyId", "SOURCE_BUNDLE_SPARE_KEY_ID")
+val sparePublicKey = catalogSetting("catalogSparePublicKey", "SOURCE_BUNDLE_SPARE_PUBLIC_KEY")
+val spareKeyArguments = if (spareKeyId.isNotEmpty() && sparePublicKey.isNotEmpty()) {
+    listOf(spareKeyId, sparePublicKey)
+} else {
+    emptyList()
+}
+
 val buildBundle = tasks.register<JavaExec>("buildBundle") {
     group = "source configuration"
     description = "Builds the bundled source configuration without bumping its version by default."
@@ -258,6 +272,79 @@ tasks.register("publishRecipeBundle") {
     dependsOn(signRecipeBundle)
 }
 
+val previewRecipeDistDirectory = layout.buildDirectory.dir("sources-preview").get().asFile
+val previewRecipeBundle = previewRecipeDistDirectory.resolve("bundle.json")
+val previewRecipeSignature = previewRecipeDistDirectory.resolve("bundle.sig")
+val previewRecipeSignaturesDirectory = previewRecipeDistDirectory.resolve("signatures")
+val debugPreviewKeyId = "ceylonnews-debug-preview-ml-dsa-65-v1"
+val debugPreviewKeyDirectory = rootProject.layout.buildDirectory.dir("debug-preview-key")
+    .get().asFile
+val debugPreviewPrivateKey = debugPreviewKeyDirectory.resolve("private.pem")
+val debugPreviewPublicKey = debugPreviewKeyDirectory.resolve("public.pem")
+
+val generateDebugPreviewKey = tasks.register<JavaExec>("generateDebugPreviewKey") {
+    group = "source configuration"
+    description = "Writes the throwaway ML-DSA-65 key pair used only for debug preview bundles."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.property("debugPreviewKeyId", debugPreviewKeyId)
+    outputs.files(debugPreviewPrivateKey, debugPreviewPublicKey)
+    args(
+        "preview-key",
+        debugPreviewPrivateKey.absolutePath,
+        debugPreviewPublicKey.absolutePath,
+        debugPreviewKeyId
+    )
+}
+
+val buildPreviewRecipeBundle = tasks.register<JavaExec>("buildPreviewRecipeBundle") {
+    group = "source configuration"
+    description = "Builds a recipe bundle preview without touching sources/dist or the publish log."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.files(fileTree(recipeSourcesDirectory) { exclude("dist/**") })
+    inputs.property("sourceVersion", recipeBuildVersion)
+    inputs.property("sourceKeyId", debugPreviewKeyId)
+    inputs.property("sourcePublishedAt", recipePublishedAt)
+    outputs.file(previewRecipeBundle)
+    args(
+        "bundle",
+        recipeSourcesDirectory.absolutePath,
+        previewRecipeBundle.absolutePath,
+        recipeBuildVersion.toString(),
+        debugPreviewKeyId,
+        recipePublishedAt
+    )
+}
+
+val signPreviewRecipeBundle = tasks.register<JavaExec>("signPreviewRecipeBundle") {
+    group = "source configuration"
+    description = "Signs the preview recipe bundle with the throwaway debug preview key."
+    dependsOn(buildPreviewRecipeBundle, generateDebugPreviewKey)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.file(previewRecipeBundle)
+    inputs.file(debugPreviewPrivateKey)
+    inputs.property("sourceKeyId", debugPreviewKeyId)
+    outputs.file(previewRecipeSignature)
+    outputs.dir(previewRecipeSignaturesDirectory)
+    args(
+        "sign",
+        previewRecipeBundle.absolutePath,
+        previewRecipeSignature.absolutePath,
+        debugPreviewPrivateKey.absolutePath,
+        debugPreviewKeyId
+    )
+}
+
+tasks.register("publishPreviewRecipeBundle") {
+    group = "source configuration"
+    description = "Builds and signs a bundle under the module build directory for debug packages."
+    dependsOn(signPreviewRecipeBundle)
+}
+
 val signRecipeBundleFile = tasks.register<JavaExec>("signRecipeBundleFile") {
     group = "source configuration"
     description = "Signs bundle content already on disk, so earlier content can get a new version."
@@ -291,11 +378,15 @@ val verifyGeneratedBundle = tasks.register<JavaExec>("verifyGeneratedBundle") {
     inputs.file(builtBundle)
     inputs.file(builtSignature)
     inputs.dir(builtSignatures)
+    inputs.property("spareKeyId", spareKeyId)
+    inputs.property("sparePublicKey", sparePublicKey)
     args(
-        "verify",
-        curatedSources.absolutePath,
-        builtBundle.get().asFile.absolutePath,
-        builtSignature.get().asFile.absolutePath
+        listOf(
+            "verify",
+            curatedSources.absolutePath,
+            builtBundle.get().asFile.absolutePath,
+            builtSignature.get().asFile.absolutePath
+        ) + spareKeyArguments
     )
 }
 
@@ -319,21 +410,47 @@ tasks.register<JavaExec>("verifyBundledBundle") {
     inputs.dir(curatedSources)
     inputs.file(bundledBundle)
     inputs.file(bundledSignature)
+    inputs.property("spareKeyId", spareKeyId)
+    inputs.property("sparePublicKey", sparePublicKey)
     // A success marker lets Gradle treat an unchanged verification as
     // up-to-date without dropping the check from the app's assemble path.
     val successMarker = layout.buildDirectory.file("verified/source-bundle.ok")
     outputs.file(successMarker)
     args(
-        "verify",
-        curatedSources.absolutePath,
-        bundledBundle.absolutePath,
-        bundledSignature.absolutePath
+        listOf(
+            "verify",
+            curatedSources.absolutePath,
+            bundledBundle.absolutePath,
+            bundledSignature.absolutePath
+        ) + spareKeyArguments
     )
     doLast {
         val marker = successMarker.get().asFile
         marker.parentFile.mkdirs()
         marker.writeText("verified\n")
     }
+}
+
+val verifyReleaseBundleSignature = tasks.register<JavaExec>("verifyReleaseBundleSignature") {
+    group = "verification"
+    description =
+        "Verifies sources/dist/bundle.sig over the exact bundle bytes with production and spare keys."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    val bundleFile = builtRecipeBundle
+    val signatureFile = builtRecipeSignature
+    inputs.files(bundleFile, signatureFile)
+    inputs.property("spareKeyId", spareKeyId)
+    inputs.property("sparePublicKey", sparePublicKey)
+    onlyIf { bundleFile.isFile && signatureFile.isFile }
+    args(
+        listOf(
+            "verify-bundle",
+            bundleFile.absolutePath,
+            signatureFile.absolutePath
+        ) + spareKeyArguments
+    )
 }
 
 val cleanPublishedSignatures = tasks.register<Delete>("cleanPublishedSignatures") {
