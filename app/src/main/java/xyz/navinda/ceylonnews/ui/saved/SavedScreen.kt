@@ -24,11 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.data.model.SavedEntity
@@ -40,87 +37,9 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
-import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
-import xyz.navinda.ceylonnews.ui.common.LocalFeedback
-import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.at
-
-/** Everything the saved screen can ask the app to do. */
-data class SavedActions(
-    val onOpenArticle: (String) -> Unit,
-    val onUnsave: (String) -> Unit,
-    val onBrowseArticles: () -> Unit,
-    val onOpenMenu: (SavedEntity) -> Unit,
-    val onToggleSelect: (String) -> Unit = {},
-    val onSelectAll: () -> Unit = {},
-    val onClearSelection: () -> Unit = {},
-    val onRemoveSelected: () -> Unit = {},
-    val onMoveSelected: (String?) -> Unit = {},
-    val onSelectFolder: (String?) -> Unit = {},
-    val onCreateFolder: (String) -> Unit = {},
-    val onDeleteFolder: (FolderEntity) -> Unit = {}
-)
-
-@Composable
-fun SavedRoute(
-    onOpenArticle: (String) -> Unit,
-    onBrowseArticles: () -> Unit,
-    scrollTick: Int = 0,
-    viewModel: SavedViewModel = hiltViewModel()
-) {
-    val items = viewModel.filtered.collectAsLazyPagingItems()
-    val removing by viewModel.removing.collectAsStateWithLifecycle()
-    val pending by viewModel.pendingRemoval.collectAsStateWithLifecycle()
-    val query by viewModel.searchQuery.collectAsStateWithLifecycle()
-    val folders by viewModel.folders.collectAsStateWithLifecycle()
-    val activeFolder by viewModel.activeFolder.collectAsStateWithLifecycle()
-    val selection by viewModel.selection.collectAsStateWithLifecycle()
-    val platformActions = LocalPlatformActions.current
-    val feedback = LocalFeedback.current
-    val selectAllError by viewModel.selectAllError.collectAsStateWithLifecycle()
-    val selectAllMessage = stringResource(R.string.saved_select_all_failed)
-    LaunchedEffect(selectAllError) {
-        if (selectAllError) {
-            feedback.showToast(selectAllMessage)
-            viewModel.acknowledgeSelectAllError()
-        }
-    }
-    SavedScreen(
-        items = items,
-        removing = removing,
-        actions = SavedActions(
-            onOpenArticle = onOpenArticle,
-            onUnsave = viewModel::unsave,
-            onBrowseArticles = onBrowseArticles,
-            onOpenMenu = {
-                platformActions.haptics.tick()
-                viewModel.openMenu(it)
-            },
-            onToggleSelect = viewModel::toggleSelection,
-            onSelectAll = viewModel::selectAllMatching,
-            onClearSelection = viewModel::clearSelection,
-            onRemoveSelected = viewModel::removeSelected,
-            onMoveSelected = viewModel::moveSelected,
-            onSelectFolder = viewModel::selectFolder,
-            onCreateFolder = viewModel::createFolder,
-            onDeleteFolder = { viewModel.deleteFolder(it.folderId) }
-        ),
-        scrollTick = scrollTick,
-        query = query,
-        onQueryChange = viewModel::setQuery,
-        onClearQuery = viewModel::clearQuery,
-        pendingUndoCount = pending.size,
-        onUndo = viewModel::undoUnsave,
-        sort = viewModel.savedSort.collectAsStateWithLifecycle().value,
-        onSortChange = viewModel::setSort,
-        folders = folders,
-        activeFolderId = activeFolder,
-        selection = selection
-    )
-    CardMenuDialog(menu = viewModel.menu)
-}
 
 @Composable
 fun SavedScreen(
@@ -211,7 +130,8 @@ fun SavedScreen(
                         activeFolderId = activeFolderId,
                         onSelect = actions.onSelectFolder,
                         onNewFolder = { newFolderOpen = true },
-                        onDeleteFolder = actions.onDeleteFolder
+                        onDeleteFolder = actions.onDeleteFolder,
+                        onRenameFolder = actions.onRenameFolder
                     )
                 }
                 val refresh = items.loadState.refresh

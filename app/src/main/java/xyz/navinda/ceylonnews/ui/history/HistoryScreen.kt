@@ -18,11 +18,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -41,7 +43,9 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
+import xyz.navinda.ceylonnews.ui.common.CnUndoBar
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.LibraryCutover
 import xyz.navinda.ceylonnews.ui.common.articleTimeLabel
 import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
 import xyz.navinda.ceylonnews.ui.common.timeDisplay
@@ -51,11 +55,33 @@ data class HistoryActions(
     val onOpenArticle: (String) -> Unit,
     val onRemoveEntry: (String) -> Unit,
     val onClearHistory: () -> Unit,
-    val onBrowseArticles: () -> Unit
+    val onBrowseArticles: () -> Unit,
+    val onMarkUnread: ((String) -> Unit)? = null
 )
 
 @Composable
 fun HistoryRoute(
+    onOpenArticle: (String) -> Unit,
+    onBrowseArticles: () -> Unit,
+    onBack: () -> Unit = {}
+) {
+    if (LibraryCutover.ENABLED) {
+        StoredHistoryRoute(
+            onOpenArticle = onOpenArticle,
+            onBrowseArticles = onBrowseArticles,
+            onBack = onBack
+        )
+    } else {
+        LegacyHistoryRoute(
+            onOpenArticle = onOpenArticle,
+            onBrowseArticles = onBrowseArticles,
+            onBack = onBack
+        )
+    }
+}
+
+@Composable
+private fun LegacyHistoryRoute(
     onOpenArticle: (String) -> Unit,
     onBrowseArticles: () -> Unit,
     onBack: () -> Unit = {},
@@ -75,16 +101,45 @@ fun HistoryRoute(
 }
 
 @Composable
+private fun StoredHistoryRoute(
+    onOpenArticle: (String) -> Unit,
+    onBrowseArticles: () -> Unit,
+    onBack: () -> Unit = {},
+    viewModel: StoredHistoryViewModel = hiltViewModel()
+) {
+    val items = viewModel.history.collectAsLazyPagingItems()
+    val pendingUndo by viewModel.pendingUndo.collectAsStateWithLifecycle()
+    HistoryScreen(
+        items = items,
+        actions = HistoryActions(
+            onOpenArticle = onOpenArticle,
+            onRemoveEntry = viewModel::removeEntry,
+            onClearHistory = viewModel::clearHistory,
+            onBrowseArticles = onBrowseArticles,
+            onMarkUnread = viewModel::markUnread
+        ),
+        onBack = onBack,
+        pendingUndo = pendingUndo,
+        onUndo = viewModel::undo
+    )
+}
+
+@Composable
 fun HistoryScreen(
     items: LazyPagingItems<ArticleEntity>,
     actions: HistoryActions,
     modifier: Modifier = Modifier,
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    pendingUndo: HistoryUndoKind? = null,
+    onUndo: () -> Unit = {}
 ) {
     val now = rememberRelativeNow()
     val insets = LocalCnInsets.current
     var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     var confirming by remember { mutableStateOf(false) }
+    var undoBarHeight by remember { mutableIntStateOf(0) }
+    val undoVisible = pendingUndo != null
+    val undoHeight = if (undoVisible) undoBarHeight.dp else 0.dp
 
     val refresh = items.loadState.refresh
     Box(modifier = modifier.fillMaxSize()) {
@@ -109,7 +164,7 @@ fun HistoryScreen(
                         .fillMaxSize(),
                     contentPadding = PaddingValues(
                         top = headerHeight.dp + CnSpacing.md,
-                        bottom = insets.bodyBottom
+                        bottom = insets.contentBottom(overlayHeight = undoHeight)
                     )
                 ) {
                     items(
@@ -122,7 +177,10 @@ fun HistoryScreen(
                                 article = article,
                                 now = now,
                                 onClick = { actions.onOpenArticle(article.id) },
-                                onRemove = { actions.onRemoveEntry(article.id) }
+                                onRemove = { actions.onRemoveEntry(article.id) },
+                                onMarkUnread = actions.onMarkUnread?.let { markUnread ->
+                                    { markUnread(article.id) }
+                                }
                             )
                         }
                     }
@@ -135,6 +193,24 @@ fun HistoryScreen(
             onBack = onBack,
             onHeight = { headerHeight = it }
         )
+        if (pendingUndo != null) {
+            val message = stringResource(
+                when (pendingUndo) {
+                    HistoryUndoKind.MarkedUnread -> R.string.history_marked_unread
+                    HistoryUndoKind.RemovedEntry -> R.string.history_removed_entry
+                    HistoryUndoKind.Cleared -> R.string.history_cleared
+                }
+            )
+            CnUndoBar(
+                message = message,
+                undoLabel = stringResource(R.string.history_undo),
+                onUndo = onUndo,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = insets.bodyBottom)
+                    .onSizeChanged { undoBarHeight = it.height }
+            )
+        }
     }
 
     if (confirming) {
@@ -200,7 +276,8 @@ private fun HistoryCard(
     article: ArticleEntity,
     now: Long,
     onClick: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    onMarkUnread: (() -> Unit)? = null
 ) {
     val palette = LocalCnColors.current
     val recency = articleTimeLabel(article.timeDisplay(), now)
@@ -220,6 +297,12 @@ private fun HistoryCard(
             horizontal = CnSpacing.containerPadding,
             vertical = CnSpacing.sm
         ),
+        onLongClick = onMarkUnread,
+        onLongClickLabel = if (onMarkUnread != null) {
+            stringResource(R.string.menu_mark_unread)
+        } else {
+            null
+        },
         flat = true,
         trailing = {
             CnIconButton(

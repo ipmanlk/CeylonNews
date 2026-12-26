@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.ui.saved
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,16 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,25 +20,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnConfirmDialog
-import xyz.navinda.ceylonnews.designsystem.components.CnDialog
 import xyz.navinda.ceylonnews.designsystem.components.CnIconButton
 import xyz.navinda.ceylonnews.designsystem.components.CnPill
-import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
@@ -53,6 +38,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.cnShadow
+import xyz.navinda.ceylonnews.ui.common.CnUndoBar
 
 /**
  * The folder filter row: everything, each folder, and making a new one. A
@@ -65,7 +51,8 @@ fun FolderRow(
     onSelect: (String?) -> Unit,
     onNewFolder: () -> Unit,
     onDeleteFolder: (FolderEntity) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRenameFolder: ((FolderEntity, String) -> Unit)? = null
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
@@ -87,7 +74,10 @@ fun FolderRow(
                 folder = folder,
                 selected = activeFolderId == folder.folderId,
                 onSelect = { onSelect(folder.folderId) },
-                onDelete = { onDeleteFolder(folder) }
+                onDelete = { onDeleteFolder(folder) },
+                onRename = onRenameFolder?.let { callback ->
+                    { name: String -> callback(folder, name) }
+                }
             )
         }
         item(key = "folder-new") {
@@ -105,17 +95,48 @@ private fun FolderPill(
     folder: FolderEntity,
     selected: Boolean,
     onSelect: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onRename: ((String) -> Unit)?
 ) {
     var confirming by remember { mutableStateOf(false) }
+    var actionsOpen by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
     CnPill(
         text = folder.name,
         selected = selected,
         onClick = onSelect,
-        onLongClick = { confirming = true },
-        onLongClickLabel = stringResource(R.string.saved_delete_folder),
+        onLongClick = {
+            if (onRename == null) confirming = true else actionsOpen = true
+        },
+        onLongClickLabel = stringResource(
+            if (onRename == null) R.string.saved_delete_folder else R.string.menu_actions_label
+        ),
         modifier = Modifier
     )
+    if (actionsOpen) {
+        FolderActionsDialog(
+            folder = folder,
+            onRename = {
+                actionsOpen = false
+                renaming = true
+            },
+            onDelete = {
+                actionsOpen = false
+                confirming = true
+            },
+            onDismiss = { actionsOpen = false }
+        )
+    }
+    if (renaming && onRename != null) {
+        RenameFolderDialog(
+            folder = folder,
+            onRename = { name ->
+                onRename(name)
+                renaming = false
+            },
+            onDismiss = { renaming = false }
+        )
+    }
     if (confirming) {
         CnConfirmDialog(
             title = stringResource(R.string.saved_delete_folder),
@@ -127,105 +148,6 @@ private fun FolderPill(
             },
             onDismiss = { confirming = false }
         )
-    }
-}
-
-/**
- * The dialog that names a new folder. It focuses the field on open, keeps the
- * name within [FOLDER_NAME_MAX_LENGTH] and never leaves with a blank name.
- */
-@Composable
-fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    val palette = LocalCnColors.current
-    val focusRequester = remember { FocusRequester() }
-    val label = stringResource(R.string.saved_new_folder)
-    val create = {
-        if (name.isNotBlank()) {
-            onCreate(name.trim())
-            onDismiss()
-        }
-    }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    CnDialog(
-        onDismiss = onDismiss,
-        title = label
-    ) {
-        CnText(
-            text = label,
-            style = CnType.textSm,
-            color = palette.textSecondary
-        )
-        Spacer(modifier = Modifier.height(CnSpacing.xs))
-        BasicTextField(
-            value = name,
-            onValueChange = { name = it.take(FOLDER_NAME_MAX_LENGTH) },
-            textStyle = CnType.settingLabel.copy(color = palette.textMain),
-            singleLine = true,
-            cursorBrush = SolidColor(palette.accent),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { create() }),
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .semantics { contentDescription = label }
-                .clip(CnShape.md)
-                .background(palette.cardHover)
-                .border(1.dp, palette.border, CnShape.md)
-                .padding(horizontal = 14.dp, vertical = 14.dp)
-        )
-        CnText(
-            text = "${name.length}/$FOLDER_NAME_MAX_LENGTH",
-            style = CnType.textXs,
-            color = palette.textMuted,
-            textAlign = TextAlign.End,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = CnSpacing.xs)
-        )
-        Spacer(modifier = Modifier.height(CnSpacing.md))
-        CnSettingRow(
-            label = stringResource(R.string.saved_create),
-            onClick = create,
-            enabled = name.isNotBlank(),
-            showDivider = false
-        )
-        Spacer(modifier = Modifier.height(CnSpacing.sm))
-    }
-}
-
-/** The longest folder name the field accepts. */
-private const val FOLDER_NAME_MAX_LENGTH = 40
-
-/** The dialog that files the selection into a folder, or back out of folders. */
-@Composable
-fun MoveDialog(
-    folders: List<FolderEntity>,
-    onMove: (String?) -> Unit,
-    onDismiss: () -> Unit
-) {
-    CnDialog(
-        onDismiss = onDismiss,
-        title = stringResource(R.string.saved_move_to)
-    ) {
-        CnSettingRow(
-            label = stringResource(R.string.saved_no_folder),
-            onClick = {
-                onMove(null)
-                onDismiss()
-            }
-        )
-        folders.forEach { folder ->
-            CnSettingRow(
-                label = folder.name,
-                onClick = {
-                    onMove(folder.folderId)
-                    onDismiss()
-                },
-                showDivider = false
-            )
-        }
-        Spacer(modifier = Modifier.height(CnSpacing.sm))
     }
 }
 
@@ -299,30 +221,10 @@ fun SelectionBar(
 /** The undo affordance shown while removals wait out their window. */
 @Composable
 internal fun UndoBar(onUndo: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = LocalCnColors.current
-    Row(
+    CnUndoBar(
+        message = stringResource(R.string.saved_removed),
+        undoLabel = stringResource(R.string.saved_undo),
+        onUndo = onUndo,
         modifier = modifier
-            .cnShadow(CnShadows.md, CnShape.full)
-            .clip(CnShape.full)
-            .background(palette.textMain)
-            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        CnText(
-            text = stringResource(R.string.saved_removed),
-            style = CnType.pill,
-            color = palette.card
-        )
-        CnText(
-            text = stringResource(R.string.saved_undo),
-            style = CnType.pill,
-            color = palette.card,
-            modifier = Modifier
-                .defaultMinSize(minHeight = 48.dp)
-                .cnClickable(onClick = onUndo, role = Role.Button)
-                .padding(horizontal = 12.dp),
-            textAlign = TextAlign.Center
-        )
-    }
+    )
 }

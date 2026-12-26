@@ -146,12 +146,12 @@
     <string name="search_language_si">Sinhala</string>
     <string name="search_language_ta">Tamil</string>
     <string name="search_browse_sources">Browse sources</string>
-    <string name="search_no_results_body">Try fewer filters or a different search.</string>
+    <string name="search_no_results_body">Search covers stories stored on this device. Try fewer filters or another word.</string>
     <string name="search_recent_title">Recent searches</string>
     <string name="search_clear">Clear</string>
     <string name="search_hint">Type at least 3 characters to search</string>
     <string name="search_loading">Searching\u2026</string>
-    <string name="search_empty">No results found</string>
+    <string name="search_empty">No stored stories match</string>
     <string name="search_error">Couldn\'t search downloaded articles</string>
     <string name="search_retry">Retry</string>
     <string name="search_remove_recent">Remove %s</string>
@@ -190,6 +190,8 @@
     <string name="saved_folder_show_all">Show all saved</string>
     <string name="saved_delete_folder">Delete folder</string>
     <string name="saved_delete_folder_body">Articles stay saved outside any folder.</string>
+    <string name="saved_rename_folder">Rename folder</string>
+    <string name="saved_rename">Rename</string>
     <string name="saved_delete">Delete</string>
     <string name="saved_select_all">Select all</string>
     <string name="saved_remove">Remove</string>
@@ -228,6 +230,10 @@
     <string name="history_clear_message">This removes the list of articles you have read. Saved articles stay.</string>
     <string name="history_clear">Clear</string>
     <string name="history_remove_entry">Remove from history</string>
+    <string name="history_marked_unread">Marked as unread</string>
+    <string name="history_removed_entry">Removed from history</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="history_undo">Undo</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

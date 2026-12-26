@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import xyz.navinda.ceylonnews.data.library.StoredLinkResolver
+import xyz.navinda.ceylonnews.data.library.StoredLinkTarget
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.platform.NetworkMonitor
@@ -67,4 +69,11 @@ class DataPolicyViewModel @Inject constructor(
         SharingStarted.WhileSubscribed(5_000),
         DataPolicy(ready = false)
     )
+}
+
+/** Resolves an incoming publisher web link against the stored stories. */
+@HiltViewModel
+class LinkViewModel @Inject constructor(private val resolver: StoredLinkResolver) : ViewModel() {
+    suspend fun resolveWebLink(rawUrl: String): StoredLinkTarget? =
+        resolver.resolveWebLink(rawUrl)
 }
