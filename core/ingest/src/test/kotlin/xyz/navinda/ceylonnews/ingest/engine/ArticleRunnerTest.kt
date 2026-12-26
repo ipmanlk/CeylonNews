@@ -8,7 +8,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
 import xyz.navinda.ceylonnews.ingest.recipe.Article
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleImage

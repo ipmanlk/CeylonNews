@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.block
 
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets

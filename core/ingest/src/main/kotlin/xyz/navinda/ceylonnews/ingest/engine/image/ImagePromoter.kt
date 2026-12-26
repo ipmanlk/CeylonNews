@@ -3,7 +3,6 @@ package xyz.navinda.ceylonnews.ingest.engine.image
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
 
 /**
  * Makes late-loading images usable before cleaning: images inside noscript are

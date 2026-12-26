@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.engine.block.ArticleQuality
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleImage

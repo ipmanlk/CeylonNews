@@ -22,7 +22,6 @@ sealed interface SignatureCheck {
  * The three lines are the algorithm name, the key id and the signature in base64.
  */
 internal object BundleSignatureCheck {
-    const val MAX_SIGNATURE_BYTES = 8 * 1024
     private const val ALGORITHM = "ML-DSA-65"
     private const val LINE_COUNT = 3
 
@@ -34,7 +33,9 @@ internal object BundleSignatureCheck {
         if (payload.isEmpty() || payload.size > BundleRules.MAX_BYTES) {
             return SignatureCheck.Invalid("the signed bundle size is out of range")
         }
-        if (detachedSignature.isEmpty() || detachedSignature.size > MAX_SIGNATURE_BYTES) {
+        if (detachedSignature.isEmpty() ||
+            detachedSignature.size > BundleSignatureKeys.MAX_SIGNATURE_BYTES
+        ) {
             return SignatureCheck.Invalid("the detached signature size is out of range")
         }
         val lines = detachedSignature.toString(Charsets.US_ASCII).trim().split('\n')

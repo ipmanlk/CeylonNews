@@ -20,7 +20,7 @@ import xyz.navinda.ceylonnews.ingest.engine.text.BodyCleaner
 import xyz.navinda.ceylonnews.ingest.engine.text.TextOps
 import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
-import xyz.navinda.ceylonnews.ingest.policy.AdHostList
+import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 
 /** The shared word, defaults and special tables, and every phrase they remove. */
 class SharedContentTest {

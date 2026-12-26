@@ -6,7 +6,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.article.ArticleReader
-import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
+import xyz.navinda.ceylonnews.ingest.net.UrlCanonicalizer
 
 private const val HTTP_PREFIX = "http://"
 private const val HTTPS_PREFIX = "https://"
@@ -22,7 +22,7 @@ sealed interface StoredLinkTarget {
 fun canonicalPublisherUrl(rawUrl: String?): String? {
     val raw = rawUrl?.trim().orEmpty()
     if (raw.isEmpty()) return null
-    val canonical = runCatching { UrlRules.canonicalize(raw) }.getOrNull() ?: return null
+    val canonical = runCatching { UrlCanonicalizer.canonicalize(raw) }.getOrNull() ?: return null
     return canonical.takeIf { url ->
         url.startsWith(HTTP_PREFIX) || url.startsWith(HTTPS_PREFIX)
     }

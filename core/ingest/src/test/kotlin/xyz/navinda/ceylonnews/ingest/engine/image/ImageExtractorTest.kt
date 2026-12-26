@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.image
+package xyz.navinda.ceylonnews.ingest.engine.image
 
 import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals

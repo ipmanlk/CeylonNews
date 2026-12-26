@@ -11,10 +11,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.store.CoverageStore
-import xyz.navinda.ceylonnews.ingest.clean.ArticleContentBlock
-import xyz.navinda.ceylonnews.ingest.clean.ArticleSpan
-import xyz.navinda.ceylonnews.ingest.clean.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleContentBlock
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleSpan
+import xyz.navinda.ceylonnews.ingest.engine.block.blocksJson
 import xyz.navinda.ceylonnews.ingest.engine.time.StoryOrigin
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage

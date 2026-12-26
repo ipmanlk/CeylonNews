@@ -7,10 +7,10 @@ import xyz.navinda.ceylonnews.data.model.ExtractionOutcomeCount
 import xyz.navinda.ceylonnews.data.model.RejectionReasonCount
 import xyz.navinda.ceylonnews.data.model.SourceDiagnostic
 import xyz.navinda.ceylonnews.data.model.TimestampDiagnosticSample
-import xyz.navinda.ceylonnews.ingest.policy.RenderCountSnapshot
-import xyz.navinda.ceylonnews.ingest.policy.ResourceCountSnapshot
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDiagnosticsSnapshot
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.RenderCountSnapshot
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceCountSnapshot
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnosticsSnapshot
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 
 class DiagnosticsReportTest {
     @Test

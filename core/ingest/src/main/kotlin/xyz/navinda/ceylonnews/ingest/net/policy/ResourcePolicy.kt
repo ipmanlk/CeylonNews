@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.policy
+package xyz.navinda.ceylonnews.ingest.net.policy
 
 import java.util.Base64
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -43,7 +43,7 @@ class ResourcePolicy(
     private val blockedHosts: Set<String>,
     private val allowedScriptHosts: Set<String>,
     private val allowedXhrHosts: Set<String> = emptySet(),
-    /** The article's top private domain, such as bbc.com. */
+    /** The article's top private domain, such as example.com. */
     siteHost: String,
     private val allowImages: Boolean = false,
     private val onDecision: ((ResourceType, ResourceDecision) -> Unit)? = null

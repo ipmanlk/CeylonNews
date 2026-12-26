@@ -2,7 +2,7 @@ package xyz.navinda.ceylonnews.platform.browser
 
 import kotlinx.coroutines.CancellableContinuation
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
-import xyz.navinda.ceylonnews.ingest.policy.ResourcePolicy
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
 
 internal data class PendingRender(
     val request: BrowserRenderRequest,

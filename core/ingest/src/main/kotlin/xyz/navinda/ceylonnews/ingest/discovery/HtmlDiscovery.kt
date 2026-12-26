@@ -6,7 +6,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import xyz.navinda.ceylonnews.ingest.config.DiscoveryConfig
-import xyz.navinda.ceylonnews.ingest.image.ImageExtractor
+import xyz.navinda.ceylonnews.ingest.engine.image.ImageExtractor
 
 data class DiscoveredArticle(
     val url: String,

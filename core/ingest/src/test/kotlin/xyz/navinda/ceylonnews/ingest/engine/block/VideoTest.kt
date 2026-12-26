@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.clean
+package xyz.navinda.ceylonnews.ingest.engine.block
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

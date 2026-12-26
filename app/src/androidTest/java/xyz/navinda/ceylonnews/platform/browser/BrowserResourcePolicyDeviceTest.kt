@@ -8,9 +8,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderMode
 import xyz.navinda.ceylonnews.ingest.discovery.BrowserRenderRequest
-import xyz.navinda.ceylonnews.ingest.policy.ResourceDecision
-import xyz.navinda.ceylonnews.ingest.policy.ResourceRequest
-import xyz.navinda.ceylonnews.ingest.policy.ResourceType
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDecision
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceRequest
+import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 
 @RunWith(AndroidJUnit4::class)
 class BrowserResourcePolicyDeviceTest {

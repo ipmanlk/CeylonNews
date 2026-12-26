@@ -11,8 +11,8 @@ import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.ingest.discovery.UrlRules
 import xyz.navinda.ceylonnews.ingest.engine.list.StoredUrlKeys
+import xyz.navinda.ceylonnews.ingest.net.UrlCanonicalizer
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 
 /** The feed scope one stored story is read in while no feed session is attached. */
@@ -75,7 +75,7 @@ internal suspend fun resolveStoredArticleId(
             candidate.startsWith("http://") || candidate.startsWith("https://") -> candidate
             else -> "https://$candidate"
         }
-        val canonical = UrlRules.canonicalize(scheme)
+        val canonical = UrlCanonicalizer.canonicalize(scheme)
         add(canonical)
         val keys = listOfNotNull(
             StoredUrlKeys.key(candidate),
@@ -94,7 +94,7 @@ internal suspend fun resolveStoredArticleId(
         listOfNotNull(candidate, scheme, canonical).distinct().forEach { url ->
             val moved = StoredUrlKeys.urlMove(url, aliases)?.new ?: return@forEach
             add(moved)
-            add(UrlRules.canonicalize(moved))
+            add(UrlCanonicalizer.canonicalize(moved))
             add(StoredUrlKeys.key(moved))
         }
     }

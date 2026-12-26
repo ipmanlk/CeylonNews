@@ -1,4 +1,4 @@
-package xyz.navinda.ceylonnews.ingest.policy
+package xyz.navinda.ceylonnews.ingest.net.policy
 
 import org.junit.Assert.assertTrue
 import org.junit.Test

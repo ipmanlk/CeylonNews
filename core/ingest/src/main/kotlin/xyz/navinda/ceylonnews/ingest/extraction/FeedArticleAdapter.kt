@@ -3,7 +3,7 @@ package xyz.navinda.ceylonnews.ingest.extraction
 import org.jsoup.nodes.TextNode
 import xyz.navinda.ceylonnews.ingest.clean.ArticleCleanup
 import xyz.navinda.ceylonnews.ingest.discovery.FeedEntry
-import xyz.navinda.ceylonnews.ingest.image.ArticleImage
+import xyz.navinda.ceylonnews.ingest.engine.image.ArticleImage
 
 /** Builds a feed-only article when a publisher page is unavailable. */
 object FeedArticleAdapter {

@@ -11,7 +11,6 @@ import xyz.navinda.ceylonnews.data.model.Content
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.store.ArticleBodyEntity
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
-import xyz.navinda.ceylonnews.ingest.clean.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
@@ -20,6 +19,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ParsedTime
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
 import xyz.navinda.ceylonnews.ingest.engine.TimePrecision
 import xyz.navinda.ceylonnews.ingest.engine.TimeSource
+import xyz.navinda.ceylonnews.ingest.engine.block.ArticleBlockConverter
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ImageReferer
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
