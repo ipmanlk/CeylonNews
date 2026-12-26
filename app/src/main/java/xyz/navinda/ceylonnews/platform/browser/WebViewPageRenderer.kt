@@ -107,7 +107,8 @@ class WebViewPageRenderer internal constructor(
     }
 
     /** Request counts by resource type since the last [clearCounts]; no addresses are kept. */
-    fun browserCounts(): List<BrowserRequestCount> = resourceCounts.snapshot().browserRequestCounts()
+    fun browserCounts(): List<BrowserRequestCount> =
+        resourceCounts.snapshot().browserRequestCounts()
 
     fun clearCounts() {
         resourceCounts = ResourceDiagnostics()

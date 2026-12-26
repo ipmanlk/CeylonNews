@@ -13,7 +13,11 @@ class CatalogWordTablesTest {
         val botChecks = JsonObject(mapOf("markers" to JsonPrimitive("challenge")))
         val adHosts = JsonObject(mapOf("hosts" to JsonPrimitive("ads.example.lk")))
         val tables = CatalogWordTables.from(
-            mapOf("bot-checks" to botChecks, "ad-hosts" to adHosts, "unknown" to JsonObject(emptyMap()))
+            mapOf(
+                "bot-checks" to botChecks,
+                "ad-hosts" to adHosts,
+                "unknown" to JsonObject(emptyMap())
+            )
         )
 
         assertEquals(mapOf("bot-checks" to botChecks, "ad-hosts" to adHosts), tables.browserTables)

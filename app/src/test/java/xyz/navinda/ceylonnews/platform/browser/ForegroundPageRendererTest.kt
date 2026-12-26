@@ -32,7 +32,8 @@ class ForegroundPageRendererTest {
         runBlocking {
             val next = RecordingRenderer()
             var prepared = 0
-            val renderer = ForegroundPageRenderer(next, foreground = { false }, prepare = { prepared++ })
+            val renderer =
+                ForegroundPageRenderer(next, foreground = { false }, prepare = { prepared++ })
 
             val result = renderer.render(request)
 

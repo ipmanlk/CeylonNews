@@ -3,6 +3,7 @@ package xyz.navinda.ceylonnews.platform.browser
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -21,7 +22,6 @@ import xyz.navinda.ceylonnews.ingest.engine.RenderRequest
 import xyz.navinda.ceylonnews.ingest.engine.RenderResult
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
 import xyz.navinda.ceylonnews.ingest.recipe.Browser
-import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -73,7 +73,7 @@ class WebViewPageRendererTest {
     }
 
     @Test
-    fun `a page running when its activity is recreated ends as needs foreground and renders again`() =
+    fun `a page running when its activity is recreated ends as needs foreground`() =
         runBlocking {
             val firstHost = FrameLayout(activity())
             renderer.attach(activity(), firstHost)
