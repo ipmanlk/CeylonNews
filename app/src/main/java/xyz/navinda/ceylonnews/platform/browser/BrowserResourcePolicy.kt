@@ -77,7 +77,7 @@ private fun acceptedResourceType(accept: String?): ResourceType? = when {
 private fun header(headers: Map<String, String>, name: String): String? =
     headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
 
-private val BLOCKED_HOSTS = AdHostList.domains + setOf(
+internal val BLOCKED_HOSTS = AdHostList.domains + setOf(
     "doubleclick.net",
     "googlesyndication.com",
     "google-analytics.com",
