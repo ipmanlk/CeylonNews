@@ -28,6 +28,7 @@ suspend fun recordHistory(
     rules: HistoryRules,
     startedAt: Instant,
     storedAhead: Int,
+    requestLimit: Int = HISTORY_REQUEST_LIMIT,
     fetch: suspend (Cursor) -> ListResult
 ): HistoryStep {
     val top = coverage.top
@@ -40,7 +41,9 @@ suspend fun recordHistory(
     if (end != null) {
         return HistoryStep(coverage, emptyList(), StepStatus.Ended(end.reason))
     }
-    return runHistory(WalkState(coverage, rules, startedAt, storedAhead, fetch))
+    return runHistory(
+        WalkState(coverage, rules, startedAt, storedAhead, requestLimit, fetch)
+    )
 }
 
 /** A page judged for its order, its ids and the coverage it proves. */
@@ -60,6 +63,7 @@ internal class WalkState(
     val rules: HistoryRules,
     val startedAt: Instant,
     val storedAhead: Int,
+    private val requestLimit: Int = HISTORY_REQUEST_LIMIT,
     private val fetch: suspend (Cursor) -> ListResult
 ) {
     var coverage: ListCoverage = initial
@@ -71,7 +75,7 @@ internal class WalkState(
 
     /** Answers the next request, or null when the step has used its requests. */
     suspend fun ask(cursor: Cursor): ListResult? {
-        if (requests >= HISTORY_REQUEST_LIMIT) return null
+        if (requests >= requestLimit) return null
         requests++
         return fetch(cursor)
     }
