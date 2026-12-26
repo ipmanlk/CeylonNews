@@ -2,8 +2,10 @@
 <!--
   The API 31+ backup rules, matching the older rules: keep the database and the
   stored preferences. The whole database directory is included so the
-  write-ahead log and shared-memory files travel with the database. The list is
-  an allowlist, so every cache directory is left out automatically.
+  write-ahead log and shared-memory files travel with the database. Raw page
+  copies live in noBackupFilesDir and stored bundle files live under files/,
+  which this allowlist leaves out. A device transfer also carries the saved
+  images under files/saved, as before, so a new phone keeps them readable.
 -->
 <data-extraction-rules>
     <cloud-backup>

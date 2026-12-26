@@ -35,6 +35,18 @@ interface ArticleSearchDao {
     @Query("UPDATE articles_fts SET title = :title, excerpt = :excerpt WHERE rowid = :rowId")
     suspend fun updateCard(rowId: Long, title: String, excerpt: String): Int
 
+    /** Clear cache drops the indexed body text of unsaved stories, keeping their card text. */
+    @Query(
+        """
+        UPDATE articles_fts SET search_text = ''
+        WHERE rowid NOT IN (
+          SELECT a.row_id FROM articles a
+          INNER JOIN saved_articles s ON s.article_id = a.id
+        )
+        """
+    )
+    suspend fun clearUnsavedSearchText(): Int
+
     @Query("SELECT search_text FROM articles_fts WHERE rowid = :rowId")
     suspend fun searchTextFor(rowId: Long): String?
 

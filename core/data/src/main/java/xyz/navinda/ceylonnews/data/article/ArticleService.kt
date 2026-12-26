@@ -47,7 +47,7 @@ class ArticleService(
         )
     },
     private val wait: suspend (Long) -> Unit = { delay(it) }
-) {
+) : ArticleMaintenance {
     internal val rawCopies = RawCopyStore(rawDirectory, database, clock, rawLimits, storage)
     internal val persister = ArticlePersister(database, catalog, rawCopies)
     internal val operations = ArticleOperations(
@@ -107,11 +107,25 @@ class ArticleService(
         }
 
     /** Repairs stale stored bodies from raw copies, or downloads when that is required. */
-    suspend fun reprocess(limit: Int = 20): ReprocessReport =
+    override suspend fun reprocess(limit: Int): ReprocessReport =
         reprocessMutex.withLock { reprocessor.run(limit) }
 
+    /** Repairs the usual batch of stale bodies. */
+    suspend fun reprocess(): ReprocessReport = reprocess(20)
+
     /** Applies raw-copy age, count and byte limits and removes missing files and rows. */
-    suspend fun cleanRaw(): RawCleanupReport = rawCopies.clean()
+    override suspend fun cleanRaw(): RawCleanupReport = rawCopies.clean()
+
+    /** Removes unsaved raw copies, keeping the ones pinned to saved stories. */
+    override suspend fun clearUnsavedRaw(): RawCleanupReport = rawCopies.dropUnsaved()
+
+    /** Deletes raw files whose rows a cleanup or reset already removed. */
+    override suspend fun deleteRawFiles(names: List<String>) {
+        names.forEach(rawCopies::deleteFile)
+    }
+
+    /** Empties the raw directory and its rows, including files no row names. */
+    override suspend fun clearRawDirectory(): RawCleanupReport = rawCopies.clearAll()
 
     /** Stops background work owned by this service. */
     fun close() {

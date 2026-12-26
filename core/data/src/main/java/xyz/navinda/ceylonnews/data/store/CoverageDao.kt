@@ -57,6 +57,10 @@ interface CoverageDao {
     @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId AND newest_at <= :edge")
     suspend fun deleteBelow(pipelineId: String, edge: Long): Int
 
+    /** Every pipeline that still claims coverage, so a restore can find unknown ones. */
+    @Query("SELECT DISTINCT pipeline_id FROM coverage ORDER BY pipeline_id")
+    suspend fun pipelineIds(): List<String>
+
     /** A range that lost its oldest stories can no longer claim the publisher has ended. */
     @Query("UPDATE coverage SET ended = NULL WHERE pipeline_id = :pipelineId")
     suspend fun clearEnded(pipelineId: String): Int

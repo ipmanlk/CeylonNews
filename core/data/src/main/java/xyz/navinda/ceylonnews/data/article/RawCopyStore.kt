@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.article
 
+import androidx.room3.withWriteTransaction
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -252,6 +253,58 @@ class RawCopyStore(
             if (row.articleRow in removed) continue
             savedBytes -= byteSize(row)
             drop(row)
+        }
+        return RawCleanupReport(rowsDeleted, filesDeleted, bytesFreed)
+    }
+
+    /**
+     * Removes every raw copy of an unsaved story, with its row and file. Saved stories keep
+     * their copy. Clear cache and low-storage cleanup use this; the ordinary limits stay in
+     * [clean].
+     */
+    suspend fun dropUnsaved(): RawCleanupReport {
+        val dao = database?.articleContentDao() ?: return RawCleanupReport()
+        val rows = dao.rawRows().filter { it.saved == 0 }
+        var filesDeleted = 0
+        var bytesFreed = 0L
+        for (row in rows) {
+            val file = fileFor(row.file)
+            if (file != null && file.isFile) {
+                val length = file.length()
+                if (file.delete()) {
+                    filesDeleted++
+                    bytesFreed += length
+                }
+            }
+        }
+        val rowsDeleted = if (rows.isEmpty()) {
+            0
+        } else {
+            database.withWriteTransaction { dao.deleteRawRows(rows.map { it.articleRow }) }
+        }
+        return RawCleanupReport(rowsDeleted, filesDeleted, bytesFreed)
+    }
+
+    /**
+     * Empties the raw directory, including files no row names and files younger than the
+     * orphan grace, then removes every raw row. A reset needs this because once the rows
+     * are gone nothing else lists the files.
+     */
+    suspend fun clearAll(): RawCleanupReport {
+        val db = database
+        var filesDeleted = 0
+        var bytesFreed = 0L
+        directory.listFiles()?.filter { it.isFile }?.forEach { file ->
+            val length = file.length()
+            if (file.delete()) {
+                filesDeleted++
+                bytesFreed += length
+            }
+        }
+        val rowsDeleted = if (db == null) {
+            0
+        } else {
+            db.withWriteTransaction { db.articleContentDao().deleteAllRaw() }
         }
         return RawCleanupReport(rowsDeleted, filesDeleted, bytesFreed)
     }

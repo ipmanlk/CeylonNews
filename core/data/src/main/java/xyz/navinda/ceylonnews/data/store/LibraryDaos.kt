@@ -16,6 +16,10 @@ interface SavedArticleDao {
     @Query("SELECT * FROM saved_articles ORDER BY saved_at DESC")
     suspend fun all(): List<SavedArticleEntity>
 
+    /** The story ids saved now, used to keep their text and raw copies on cache clear. */
+    @Query("SELECT article_id FROM saved_articles")
+    suspend fun savedIds(): List<String>
+
     @Query(
         "SELECT * FROM saved_articles WHERE folder_id = :folderId ORDER BY saved_at DESC"
     )

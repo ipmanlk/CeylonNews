@@ -74,6 +74,24 @@ interface ArticleDao {
     )
     suspend fun cleanupCandidates(pipelineId: String, cut: Long, keepNewest: Int): List<Long>
 
+    /** Every pipeline a stored story still names, so cleanup can find a removed source. */
+    @Query("SELECT DISTINCT pipeline_id FROM articles ORDER BY pipeline_id")
+    suspend fun pipelineIds(): List<String>
+
+    /**
+     * Every story a restore may drop from a pipeline the current catalog no longer has:
+     * unsaved and never read. Saved and read stories stay readable.
+     */
+    @Query(
+        """
+        SELECT row_id FROM articles
+        WHERE pipeline_id = :pipelineId
+          AND id NOT IN (SELECT article_id FROM saved_articles)
+          AND row_id NOT IN (SELECT article_row FROM read_history)
+        """
+    )
+    suspend fun restoreCandidates(pipelineId: String): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertKey(key: ArticleKeyEntity): Long
 
@@ -141,6 +159,14 @@ interface ArticleDao {
         "SELECT MIN(sort_at) FROM articles WHERE pipeline_id = :pipelineId"
     )
     suspend fun oldestSortAt(pipelineId: String): Long?
+
+    /** The newest stored story time, which cleanup uses as a clock-independent age anchor. */
+    @Query("SELECT MAX(sort_at) FROM articles WHERE pipeline_id = :pipelineId")
+    suspend fun newestSortAt(pipelineId: String): Long?
+
+    /** The languages that still have stored stories or bodies, for per-language text limits. */
+    @Query("SELECT DISTINCT language FROM articles ORDER BY language")
+    suspend fun languages(): List<String>
 
     /** Newest stories of a pipeline that did not arrive through history. */
     @Query(

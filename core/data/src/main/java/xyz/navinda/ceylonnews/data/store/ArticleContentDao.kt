@@ -64,6 +64,56 @@ interface ArticleContentDao {
     @Query("DELETE FROM article_bodies WHERE article_row = :articleRow")
     suspend fun deleteBody(articleRow: Long): Int
 
+    /**
+     * Applies the text age and count limits for one language, or for every language when
+     * [language] is null. Saved bodies are kept, and read stories get the longer age.
+     */
+    @Query(
+        """
+        DELETE FROM article_bodies
+        WHERE article_row IN (
+          SELECT b.article_row FROM article_bodies b
+          INNER JOIN articles a ON a.row_id = b.article_row
+          LEFT JOIN read_history h ON h.article_row = b.article_row
+          WHERE (:language IS NULL OR a.language = :language)
+            AND a.id NOT IN (SELECT article_id FROM saved_articles)
+            AND (
+              (h.article_row IS NULL AND COALESCE(b.checked_at, b.fetched_at, 0) < :unreadCutoff)
+              OR (h.article_row IS NOT NULL
+                AND COALESCE(b.checked_at, b.fetched_at, 0) < :readCutoff)
+              OR b.article_row NOT IN (
+                SELECT recent.article_row
+                FROM article_bodies recent
+                INNER JOIN articles recent_article ON recent_article.row_id = recent.article_row
+                WHERE (:language IS NULL OR recent_article.language = :language)
+                  AND recent_article.id NOT IN (SELECT article_id FROM saved_articles)
+                ORDER BY COALESCE(recent.checked_at, recent.fetched_at, 0) DESC,
+                  recent_article.sort_at DESC, recent_article.id DESC
+                LIMIT :keep
+              )
+            )
+        )
+        """
+    )
+    suspend fun pruneBodies(
+        language: String?,
+        unreadCutoff: Long,
+        readCutoff: Long,
+        keep: Int
+    ): Int
+
+    /** Drops every cached body except the saved stories, which keep their readable copy. */
+    @Query(
+        """
+        DELETE FROM article_bodies
+        WHERE article_row NOT IN (
+          SELECT a.row_id FROM articles a
+          INNER JOIN saved_articles s ON s.article_id = a.id
+        )
+        """
+    )
+    suspend fun deleteUnsavedBodies(): Int
+
     /** Marks every stored body of a pipeline as made under an older article part. */
     @Query(
         "UPDATE article_bodies SET article_hash = NULL WHERE article_row IN " +
@@ -100,6 +150,18 @@ interface ArticleContentDao {
 
     @Query("DELETE FROM article_raw WHERE article_row = :articleRow")
     suspend fun deleteRaw(articleRow: Long): Int
+
+    /** The files of the raw copies that belong to the given stories. */
+    @Query("SELECT file FROM article_raw WHERE article_row IN (:articleRows)")
+    suspend fun rawFilesForRows(articleRows: List<Long>): List<String>
+
+    /** Removes the raw rows of stories whose files were already deleted. */
+    @Query("DELETE FROM article_raw WHERE article_row IN (:articleRows)")
+    suspend fun deleteRawRows(articleRows: List<Long>): Int
+
+    /** Removes every raw row, for a reset that empties the whole cache. */
+    @Query("DELETE FROM article_raw")
+    suspend fun deleteAllRaw(): Int
 
     @Query("UPDATE article_raw SET failed_hash = :hash WHERE article_row = :articleRow")
     suspend fun markRawFailed(articleRow: Long, hash: String): Int

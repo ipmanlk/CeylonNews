@@ -174,7 +174,7 @@ internal class SitemapHistory(
     }
 
     private fun remainderKey(request: ListPageRequest): String =
-        "${request.sourceId}::${request.listId}"
+        sitemapRemainderKey(request.sourceId, request.listId)
 
     private fun parse(
         request: ListPageRequest,

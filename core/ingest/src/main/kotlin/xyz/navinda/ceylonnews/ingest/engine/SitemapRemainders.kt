@@ -35,6 +35,12 @@ data class SitemapRemainder(
 )
 
 /**
+ * The key one list's sitemap remainder is stored under. The readers and the cleanup use
+ * this one function so a removed list always names the entry that was written.
+ */
+fun sitemapRemainderKey(sourceId: String, listId: String): String = "$sourceId::$listId"
+
+/**
  * Temporary storage for sitemap remainders, one entry per pipeline and list. A record
  * older than [SITEMAP_REMAINDER_TTL] is ignored, and cleanup, reset or a changed recipe
  * can remove it by key.

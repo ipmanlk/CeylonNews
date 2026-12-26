@@ -16,6 +16,12 @@ internal fun openTestDatabase(file: File): NewsDatabase {
     ).setDriver(BundledSQLiteDriver()).build()
 }
 
+internal fun openTestMemoryDatabase(): NewsDatabase =
+    Room.inMemoryDatabaseBuilder(
+        ApplicationProvider.getApplicationContext(),
+        NewsDatabase::class.java
+    ).setDriver(BundledSQLiteDriver()).build()
+
 internal fun deleteTestDatabase(file: File) {
     listOf(file, File("${file.path}-wal"), File("${file.path}-shm")).forEach { it.delete() }
 }
@@ -51,6 +57,15 @@ internal suspend fun NewsDatabase.queryPlan(sql: String): List<String> =
             buildList {
                 while (statement.step()) add(statement.getText(3))
             }
+        }
+    }
+
+/** A count the tests need from a table whose DAO keeps no counting query. */
+internal suspend fun NewsDatabase.tableCount(table: String, where: String = ""): Long =
+    useReaderConnection { connection ->
+        val filter = if (where.isBlank()) "" else " WHERE $where"
+        connection.usePrepared("SELECT COUNT(*) FROM $table$filter") { statement ->
+            if (!statement.step()) 0L else statement.getLong(0)
         }
     }
 

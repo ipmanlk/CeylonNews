@@ -19,6 +19,9 @@ interface CatalogStateDao {
 
     @Query("DELETE FROM catalog_state")
     suspend fun clear()
+
+    @Query("UPDATE catalog_state SET etags = NULL")
+    suspend fun clearEtags(): Int
 }
 
 /** Per-pipeline bundle choice, the last bundle that worked and undo bookkeeping. */
@@ -67,4 +70,12 @@ interface RecipeStateDao {
 
     @Query("DELETE FROM recipe_state WHERE pipeline_id = :pipelineId")
     suspend fun delete(pipelineId: String)
+
+    /** Moves every pipeline's generation on, so work that began before this cannot save. */
+    @Query("UPDATE recipe_state SET generation = generation + 1")
+    suspend fun raiseAllGenerations(): Int
+
+    /** Sets one generation floor for every pipeline, used after a reset rebuilt its rows. */
+    @Query("UPDATE recipe_state SET generation = :value")
+    suspend fun setAllGenerations(value: Long): Int
 }
