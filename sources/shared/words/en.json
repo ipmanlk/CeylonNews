@@ -166,19 +166,38 @@
   ],
   "phrases": {
     "promo": [
-      "(?i)^(?:subscribe|sign\\s+up|follow\\s+us|download\\s+(?:our|the)\\s+app|join\\s+our|get\\s+our\\s+(?:flagship\\s+)?newsletter)"
+      "(?i)^(?:subscribe(?:\\s+[^\\r\\n.!?…]{0,50})?|sign\\s+up(?:\\s+[^\\r\\n.!?…]{0,52})?|follow\\s+us(?:\\s+[^\\r\\n.!?…]{0,50})?|follow\\s+our\\s+(?:(?:whatsapp|telegram|viber)\\s+)?(?:channel|group|community|newsletter)(?:\\s+[^\\r\\n.!?…]{0,29})?|download\\s+(?:our|the)(?:\\s+flagship)?\\s+(?:app|application)(?:\\s+[^\\r\\n.!?…]{0,26})?|join\\s+our\\s+(?:(?:whatsapp|telegram|viber)\\s+)?(?:channel|group|community|newsletter)(?:\\s+[^\\r\\n.!?…]{0,31})?|get\\s+our\\s+(?:flagship\\s+)?newsletter(?:\\s+[^\\r\\n.!?…]{0,32})?)[.!…]*$"
     ],
     "tags": [
       "(?i)^(?:tags?|tagged|labels?|categories|topics)\\s*[:•·|–—-]"
     ],
     "read_more": [
-      "(?i)^(?:read more|continue reading|click here)\\b.{0,40}$"
+      "(?i)^(?:read\\s+more|continue\\s+reading)\\s*[»›.!…]*$",
+      "(?i)^(?:read\\s+more|continue\\s+reading)\\s*[:•·–—-]\\s*.{1,60}$",
+      "(?i)^(?:click|tap)\\s+here(?:\\s+to\\s+(?:read\\s+more|continue\\s+reading|continue|for\\s+more))?\\s*[.!…]*$",
+      "(?i)^(?:click|tap)\\s+to\\s+read(?:\\s+(?:more|the\\s+full\\s+(?:story|article|report)))?\\s*[.!…]*$",
+      "(?i)^for\\s+more,?\\s+(?:click|tap)\\s+here\\s*[.!…]*$",
+      "(?i)^read\\s+more\\s+here\\s*[.!…]*$",
+      "(?i)^(?:read|view)\\s+(?:the\\s+)?full\\s+(?:story|article|report)\\s*[.!…]*$"
     ],
     "related": [
-      "(?i)\\b(?:related (?:articles|news|stories)|you may also like|latest news|most read|leave a comment)\\b"
+      "(?i)^related\\s+(?:stories|articles|news|posts|links|content)(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^you\\s+may\\s+also\\s+like(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^recommended\\s+(?:for\\s+you|stories|articles|news|reading|posts)(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^most\\s+(?:read|popular)(?:\\s+(?:stories|articles|news|posts))?(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^popular\\s+(?:stories|posts|articles|news)(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^trending(?:\\s+(?:now|stories|news|articles|topics))?(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^latest\\s+news(?:\\s+(?:updates|stories|headlines))?(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^top\\s+stories(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^more\\s+stories(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^leave\\s+a\\s+comment(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^share\\s+this\\s+(?:article|story|post|report)(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^subscribe\\s+to\\s+our\\s+newsletter(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^download\\s+our\\s+(?:app|application)(?:\\s+now)?(?:\\s*[:•·|–—-].*)?\\s*[.!…]*$",
+      "(?i)^follow\\s+us\\s+on\\s+(?:facebook|twitter|x|instagram|youtube|whatsapp|telegram|tiktok|linkedin|threads|google\\s+news)\\b.*$"
     ],
     "legal": [
-      "(?i)(?:©|all\\s+rights\\s+reserved|\\bcopyright\\b\\s*(?:\\(c\\)\\s*)?(?:19|20)\\d{2})"
+      "(?i)(?:©|all\\s+rights\\s+reserved|\\bcopyright\\b\\s*(?:©|\\(c\\))?\\s*(?:19|20)\\d{2})"
     ]
   }
 }

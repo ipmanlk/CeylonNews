@@ -1,0 +1,20 @@
+{
+  "title": [
+    "(?i)^just\\s+a\\s+moment\\.*(?:\\s*\\|\\s*cloudflare)?$",
+    "(?i)^attention\\s+required!?\\.*(?:\\s*\\|\\s*cloudflare)?$",
+    "(?i)^checking\\s+your\\s+browser\\.*(?:\\s*\\|\\s*cloudflare)?$",
+    "(?i)^verify\\s+you\\s+are\\s+human\\.*(?:\\s*\\|\\s*cloudflare)?$"
+  ],
+  "text": [
+    "(?i)checking your browser",
+    "(?i)verify(?:ing)? you are (?:a )?human",
+    "(?i)(?:please )?enable javascript and cookies to continue",
+    "(?i)you will be redirected once the validation is complete"
+  ],
+  "script": [
+    "(?i)cf-chl-",
+    "(?i)_cf_chl_opt",
+    "(?i)sucuri_cloudproxy_js",
+    "(?i)__cf_chl_"
+  ]
+}

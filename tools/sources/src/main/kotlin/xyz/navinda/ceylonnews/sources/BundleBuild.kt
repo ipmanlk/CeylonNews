@@ -25,6 +25,7 @@ import xyz.navinda.ceylonnews.sources.recipe.FinishedRecipe
 import xyz.navinda.ceylonnews.sources.recipe.PipelineRef
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
 import xyz.navinda.ceylonnews.sources.recipe.RecipeEngineLevels
+import xyz.navinda.ceylonnews.sources.recipe.SharedTables
 import xyz.navinda.ceylonnews.sources.recipe.WordTables
 
 /** Builds the signed bundle's JSON from the authoring files. */
@@ -41,6 +42,10 @@ internal class BundleBuild(private val sourcesDirectory: File) {
         val problems = mutableListOf<BundleValidation.Problem>()
         val checkedTables = mutableSetOf<String>()
         problems += validation.publisherProblems()
+        for (table in SharedTables(sourcesDirectory).tables()) {
+            tables[table.key] = table.bundled
+            problems += validation.sharedTableProblems(table)
+        }
         val prepared = authoring.pipelines().sortedBy { it.id }.map { ref ->
             val revisions = authoring.buildRevisions(ref.publisherId, ref.language)
             val table = words.forLanguage(ref.language)

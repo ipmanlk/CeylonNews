@@ -7,8 +7,10 @@ import xyz.navinda.ceylonnews.ingest.recipe.BundleRules
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeContext
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeDefaults
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeRules
+import xyz.navinda.ceylonnews.ingest.recipe.SharedTableRules
 import xyz.navinda.ceylonnews.ingest.recipe.WordTableRules
 import xyz.navinda.ceylonnews.sources.recipe.FinishedRecipe
+import xyz.navinda.ceylonnews.sources.recipe.SharedTables
 
 /**
  * Runs the schemas and the shared recipe rules while building. Every problem names the
@@ -61,6 +63,11 @@ internal class BundleValidation(private val sourcesDirectory: File) {
         }
         return schemaProblems + ruleProblems
     }
+
+    fun sharedTableProblems(table: SharedTables.Table): List<Problem> =
+        SharedTableRules.problems(table.key, table.bundled).map { problem ->
+            Problem("", table.origin, problem.path, problem.message)
+        }
 
     fun recipeProblems(finished: FinishedRecipe, table: JsonObject): List<Problem> {
         val names = RecipeDefaults.PHRASE_LISTS.toMutableSet()

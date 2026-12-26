@@ -1,5 +1,5 @@
 {
-  "note": "Applied to every pipeline first.",
+  "note": "Applied to every pipeline first. Template placeholders like {{…}} and the \"appeared first on\" rule live in these defaults; publishers and templates must not copy them.",
   "site": {
     "timezone": "Asia/Colombo"
   },
@@ -11,10 +11,16 @@
   "card": {
     "title": [
       {
-        "cut_end": "\\s*[-|(]\\s*\\d[\\d,]*\\s*(?:views|hits|comments)\\)?"
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
+      {
+        "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
       }
     ],
     "excerpt": [
+      {
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
       {
         "cut_from": "(?i)the post .{1,300}? appeared first on"
       }
@@ -100,15 +106,50 @@
       "remove_words": [
         "advert",
         "advertisement",
-        "share",
-        "sharing",
-        "newsletter",
-        "subscribe",
-        "related",
-        "comments",
+        "ad-banner",
+        "also-read",
+        "banner-ad",
+        "banner-ads",
         "breadcrumb",
+        "comment",
+        "comments",
+        "cookie",
+        "follow-us",
+        "hit-count",
+        "jp-relatedposts",
+        "more-link",
+        "most-read",
+        "newsletter",
         "outbrain",
-        "taboola"
+        "popular-posts",
+        "post-sharing",
+        "post-tags",
+        "post_tags",
+        "print-button",
+        "print-btn",
+        "print-icon",
+        "print-link",
+        "print-this",
+        "read-more",
+        "recommend",
+        "related",
+        "screen-reader",
+        "share-buttons",
+        "share-icons",
+        "share-links",
+        "sidebar-area",
+        "sidebar-widget",
+        "social-icons",
+        "social-links",
+        "social-share",
+        "social-sharing",
+        "subscribe",
+        "taboola",
+        "trending-now",
+        "trending-posts",
+        "view-count",
+        "whatsapp",
+        "widget-area"
       ],
       "leading": [],
       "trailing": [

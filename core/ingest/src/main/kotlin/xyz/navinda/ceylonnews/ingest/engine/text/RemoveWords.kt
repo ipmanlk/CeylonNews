@@ -5,9 +5,10 @@ import org.jsoup.nodes.Element
 /**
  * Removes elements whose class or id holds one of the recipe's words as a whole
  * part. A part ends at `-`, `_`, whitespace, a lower-case letter or digit before a
- * capital, or the last capital of a run before lower case, so `print` matches
- * `print-button` and `printButton`, never `blueprint`. A match that holds over
- * 40% of the body text is skipped and reported instead of deleting the article.
+ * capital, or the last capital of a run before lower case, so `print-button`
+ * matches `print-button-box` and `printButton`, never `blueprint`. When all matches
+ * together hold over 40% of the body text, none are removed and one skip records
+ * their combined share.
  */
 internal object RemoveWords {
     private const val MAX_SHARE = 0.4
@@ -20,19 +21,39 @@ internal object RemoveWords {
         val candidates = root.allElements
             .filter { it !== root && it.parent() != null }
             .map { element -> element to names(element) }
+        val matched = linkedSetOf<Element>()
+        val matchedWords = linkedSetOf<String>()
         for ((word, parts) in wanted) {
             for ((element, names) in candidates) {
                 if (root !in element.parents()) continue
                 if (names.none { contains(it, parts) }) continue
-                val found = TextFormat.length(TextFormat.normalize(element.text()))
-                val share = found.toDouble() / total.toDouble()
-                if (share > MAX_SHARE) {
-                    skips += Skip("remove_words", word, SkipReason.OVER_40_PERCENT, share)
-                    continue
-                }
-                element.remove()
+                matched.add(element)
+                matchedWords.add(word)
             }
         }
+        if (matched.isEmpty()) return
+        val top = matched.filter { element ->
+            var parent = element.parent()
+            while (parent != null) {
+                if (parent in matched) return@filter false
+                parent = parent.parent()
+            }
+            true
+        }
+        val removed = top.sumOf { element ->
+            TextFormat.length(TextFormat.normalize(element.text()))
+        }
+        val share = removed.toDouble() / total.toDouble()
+        if (share > MAX_SHARE) {
+            skips += Skip(
+                "remove_words",
+                matchedWords.joinToString(","),
+                SkipReason.OVER_40_PERCENT,
+                share
+            )
+            return
+        }
+        for (element in top) element.remove()
     }
 
     /** The parts of every class and the id, computed once for the element. */

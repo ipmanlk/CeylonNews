@@ -7,9 +7,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.net.BotChecks
+import xyz.navinda.ceylonnews.ingest.policy.AdHostList
 
 /** Reading a signed bundle, the pipelines it refuses, and the envelope it rejects whole. */
 class BundleReaderTest {
@@ -33,7 +36,7 @@ class BundleReaderTest {
         assertTrue(accepted.unsupported.toString(), accepted.unsupported.isEmpty())
         assertTrue(accepted.paused.toString(), accepted.paused.isEmpty())
         assertTrue(accepted.refused.toString(), accepted.refused.isEmpty())
-        assertEquals(3, accepted.tables.size)
+        assertEquals(5, accepted.tables.size)
         assertEquals(listOf("https://example.lk/recipes/v1"), accepted.envelope.updateUrls)
         assertEquals(30, accepted.envelope.policy.minRefreshMinutes)
         assertEquals(listOf(RetiredSource("old-source/en", "ada/si")), accepted.retired)
@@ -222,6 +225,68 @@ class BundleReaderTest {
             twoPipelines().testWith("tables/si/units/hour/0", testText("")),
             "a list cannot hold an empty value"
         )
+    }
+
+    @Test
+    fun `a bad bot check table refuses no pipeline and leaves ad hosts usable`() {
+        val tree = twoPipelines().testWith(
+            "tables/bot-checks/title",
+            JsonArray(listOf(testText("(")))
+        )
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("ada/si", "bbc/en"), result.usable.map { it.id }.toSet())
+        assertTrue(result.unsupported.toString(), result.unsupported.isEmpty())
+        assertTrue(result.paused.toString(), result.paused.isEmpty())
+        assertTrue(
+            result.refused.toString(),
+            result.refused.any {
+                it.pipeline == "bundle" &&
+                    it.path == "tables/bot-checks/title[0]" &&
+                    "the shared table bot-checks is invalid" in it.message
+            }
+        )
+        assertTrue(BotChecks.fromTables(result.tables).title.isEmpty())
+        assertTrue(AdHostList.fromTables(result.tables).contains("doubleclick.net"))
+    }
+
+    @Test
+    fun `a bad ad host table refuses no pipeline and leaves bot checks usable`() {
+        val tree = twoPipelines().testWith("tables/ad-hosts/hosts/0", testText("Bad Host"))
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("ada/si", "bbc/en"), result.usable.map { it.id }.toSet())
+        assertTrue(result.unsupported.toString(), result.unsupported.isEmpty())
+        assertTrue(
+            result.refused.toString(),
+            result.refused.any {
+                it.pipeline == "bundle" &&
+                    it.path == "tables/ad-hosts/hosts[0]" &&
+                    "is not a host name" in it.message
+            }
+        )
+        assertTrue(AdHostList.fromTables(result.tables).isEmpty())
+        val bot = BotChecks.fromTables(result.tables)
+        assertTrue(bot.matches("<html><head><title>Just a moment...</title></head></html>"))
+    }
+
+    @Test
+    fun `a malformed special table is reported without touching pipelines`() {
+        val tree = twoPipelines().testWith("tables/ad-hosts", testText("not a table"))
+
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertEquals(setOf("ada/si", "bbc/en"), result.usable.map { it.id }.toSet())
+        assertTrue(result.unsupported.toString(), result.unsupported.isEmpty())
+        assertTrue(
+            result.refused.toString(),
+            result.refused.any {
+                it.pipeline == "bundle" &&
+                    it.path == "tables/ad-hosts" &&
+                    "the table must be an object" in it.message
+            }
+        )
+        assertFalse(result.tables.containsKey("ad-hosts"))
+        assertTrue(BotChecks.fromTables(result.tables).title.isNotEmpty())
     }
 
     @Test

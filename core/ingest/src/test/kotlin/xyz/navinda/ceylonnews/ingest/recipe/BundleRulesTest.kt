@@ -110,6 +110,122 @@ class BundleRulesTest {
     }
 
     @Test
+    fun `the special shared tables are accepted in their bundled shape`() {
+        val bundle = base()
+            .with(
+                "tables/bot-checks",
+                obj(
+                    """
+                    {
+                      "title": ["(?i)^just a moment$"],
+                      "text": [],
+                      "script": ["(?i)_cf_chl_opt"]
+                    }
+                    """
+                )
+            )
+            .with("tables/ad-hosts", obj("""{"hosts":["doubleclick.net"]}"""))
+        assertGood(bundle)
+    }
+
+    @Test
+    fun `bot check tables reject unknown keys, wrong shapes and bad patterns`() {
+        assertBad(
+            base().with(
+                "tables/bot-checks",
+                obj("""{"title":[],"text":[],"script":[],"extra":[]}""")
+            ),
+            "tables/bot-checks/extra",
+            "unknown key extra"
+        )
+        assertBad(
+            base().with("tables/bot-checks", obj("""{"title":[],"text":[]}""")),
+            "tables/bot-checks/script",
+            "script must be a list of patterns"
+        )
+        assertBad(
+            base().with(
+                "tables/bot-checks",
+                obj("""{"title":["ok","("],"text":[],"script":[]}""")
+            ),
+            "tables/bot-checks/title[1]",
+            "does not compile"
+        )
+        assertBad(
+            base().with(
+                "tables/bot-checks",
+                obj("""{"title":[1],"text":[],"script":[]}""")
+            ),
+            "tables/bot-checks/title[0]",
+            "a pattern must be text"
+        )
+        assertBad(
+            base().with("tables/bot-checks", JsonArray(emptyList())),
+            "",
+            "does not fit the bundle schema"
+        )
+    }
+
+    @Test
+    fun `ad host tables need a wrapped list of lower-case host names`() {
+        assertBad(
+            base().with("tables/ad-hosts", JsonArray(listOf(str("doubleclick.net")))),
+            "",
+            "does not fit the bundle schema"
+        )
+        assertBad(
+            base().with("tables/ad-hosts", obj("""{"hosts":["Bad Host"]}""")),
+            "tables/ad-hosts/hosts[0]",
+            "is not a host name"
+        )
+        assertBad(
+            base().with("tables/ad-hosts", obj("""{"hosts":"doubleclick.net"}""")),
+            "tables/ad-hosts/hosts",
+            "hosts must be a list of host names"
+        )
+        assertBad(
+            base().with("tables/ad-hosts", obj("""{"hosts":[],"extra":[]}""")),
+            "tables/ad-hosts/extra",
+            "unknown key extra"
+        )
+    }
+
+    @Test
+    fun `a recipe cannot name a shared table as its word table`() {
+        val recipe = recipe().with("words", str("bot-checks"))
+        assertBad(
+            base().with(
+                "pipelines",
+                JsonArray(listOf(pipeline("example/en", recipe)))
+            ),
+            "pipelines[0].recipes[0].recipe.words",
+            "bot-checks is not a word table"
+        )
+    }
+
+    @Test
+    fun `a bad shared table reports the bundle and not the pipelines`() {
+        val problems = BundleRules.problems(
+            base().with(
+                "tables/bot-checks",
+                obj("""{"title":["("],"text":[],"script":[]}""")
+            ).toString()
+        )
+        assertTrue(
+            problems.toString(),
+            problems.any {
+                it.pipeline == "bundle" &&
+                    it.path == "tables/bot-checks/title[0]" &&
+                    "the shared table bot-checks is invalid" in it.message
+            }
+        )
+        assertTrue(
+            problems.toString(),
+            problems.none { it.pipeline != "bundle" }
+        )
+    }
+
+    @Test
     fun `a paused pipeline needs a reason`() {
         assertBad(
             base().with(

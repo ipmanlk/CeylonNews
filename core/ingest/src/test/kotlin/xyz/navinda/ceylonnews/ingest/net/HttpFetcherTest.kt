@@ -1044,6 +1044,64 @@ class HttpFetcherTest {
     }
 
     @Test
+    fun `invented text and script challenge pages fail as bot checks on 403 and 503`() =
+        runBlocking {
+            val server = startServer(
+                object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest): MockResponse = when (
+                        request.url.encodedPath
+                    ) {
+                        "/text403" -> MockResponse.Builder()
+                            .code(403)
+                            .addHeader("Content-Type", "text/html")
+                            .body(
+                                "<html><head><title>Service notice</title></head>" +
+                                    "<body><p>Please verify you are human to continue.</p>" +
+                                    "</body></html>"
+                            )
+                            .build()
+
+                        else -> MockResponse.Builder()
+                            .code(503)
+                            .addHeader("Content-Type", "text/html")
+                            .body(
+                                "<html><head><title>Loading</title></head>" +
+                                    "<body><script>window._cf_chl_opt = {};</script>" +
+                                    "</body></html>"
+                            )
+                            .build()
+                    }
+                }
+            )
+            val fetcher = testFetcher(
+                botChecks = BotChecks(
+                    title = listOf(RecipePattern("(?i)^just\\s+a\\s+moment\\.*$")),
+                    text = listOf(RecipePattern("(?i)verify(?:ing)? you are (?:a )?human")),
+                    script = listOf(RecipePattern("(?i)_cf_chl_opt"))
+                )
+            )
+            val site = testSite(robots = Robots(ignore = true))
+            val forbidden = fetcher.fetch(
+                "source",
+                site,
+                Fetch(url = server.url("/text403").toString()),
+                Lane.TAP,
+                RunBudget.unlimited(),
+                ExpectedContent.JSON
+            )
+            assertEquals(FailureKind.BOT_CHECK, (forbidden as FetchResult.Failed).kind)
+            val unavailable = fetcher.fetch(
+                "source",
+                site,
+                Fetch(url = server.url("/script503").toString()),
+                Lane.TAP,
+                RunBudget.unlimited(),
+                ExpectedContent.JSON
+            )
+            assertEquals(FailureKind.BOT_CHECK, (unavailable as FetchResult.Failed).kind)
+        }
+
+    @Test
     fun `HTTP failures carry status and bounded body text`() = runBlocking {
         val invalidJson = "{\"code\":\"rest_post_invalid_page_number\",\"message\":" +
             "\"The page number requested is larger than the number of pages available.\"}"

@@ -16,10 +16,16 @@
   "card": {
     "title": [
       {
-        "cut_end": "\\s*[-|(]\\s*\\d[\\d,]*\\s*(?:views|hits|comments)\\)?"
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
+      {
+        "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
       }
     ],
     "excerpt": [
+      {
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
       {
         "cut_from": "(?i)the post .{1,300}? appeared first on"
       }
@@ -33,11 +39,11 @@
       {
         "as": "page",
         "fetch": {
+          "url": "{url}",
           "via": [
             "http"
           ],
-          "method": "GET",
-          "url": "{url}"
+          "method": "GET"
         }
       },
       {
@@ -107,15 +113,50 @@
       "remove_words": [
         "advert",
         "advertisement",
-        "share",
-        "sharing",
-        "newsletter",
-        "subscribe",
-        "related",
-        "comments",
+        "ad-banner",
+        "also-read",
+        "banner-ad",
+        "banner-ads",
         "breadcrumb",
+        "comment",
+        "comments",
+        "cookie",
+        "follow-us",
+        "hit-count",
+        "jp-relatedposts",
+        "more-link",
+        "most-read",
+        "newsletter",
         "outbrain",
-        "taboola"
+        "popular-posts",
+        "post-sharing",
+        "post-tags",
+        "post_tags",
+        "print-button",
+        "print-btn",
+        "print-icon",
+        "print-link",
+        "print-this",
+        "read-more",
+        "recommend",
+        "related",
+        "screen-reader",
+        "share-buttons",
+        "share-icons",
+        "share-links",
+        "sidebar-area",
+        "sidebar-widget",
+        "social-icons",
+        "social-links",
+        "social-share",
+        "social-sharing",
+        "subscribe",
+        "taboola",
+        "trending-now",
+        "trending-posts",
+        "view-count",
+        "whatsapp",
+        "widget-area"
       ],
       "leading": [],
       "trailing": [
@@ -174,11 +215,11 @@
   },
   "history": {
     "fetch": {
+      "url": "https://www.hirunews.lk/api/fetch_en_news.php?page={page}&category={{cat}}",
       "via": [
         "http"
       ],
-      "method": "GET",
-      "url": "https://www.hirunews.lk/api/fetch_en_news.php?page={page}&category={{cat}}"
+      "method": "GET"
     },
     "parse": {
       "as": "json",
@@ -218,8 +259,8 @@
       }
     ],
     "pager": {
-      "first": 1,
-      "by": "page"
+      "by": "page",
+      "first": 1
     },
     "time": "exact",
     "order_slack_minutes": 240,

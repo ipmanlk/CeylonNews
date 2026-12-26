@@ -46,7 +46,8 @@ class BodyCleanerTest {
             <div class="printButton">Print from a camel name</div>
             <div class="print_button">Print from an underscore name</div>
             <div class="blueprint">Blueprint archive</div>
-            <p>Useful reporting with enough detail for readers.</p>
+            <p>Useful reporting with enough detail for readers to follow the story across the
+              island and understand every step taken by the council after the meeting ended.</p>
         """.trimIndent()
         val result = BodyCleaner.clean(
             html,
@@ -80,6 +81,58 @@ class BodyCleanerTest {
         assertEquals(SkipReason.OVER_40_PERCENT, skip.reason)
         assertTrue((skip.share ?: 0.0) > 0.4)
         assertFalse(result.failed)
+    }
+
+    @Test
+    fun `remove_words matches together over forty percent are kept and reported`() {
+        val html = """
+            <p>A useful intro sentence with enough detail for readers to follow the story.</p>
+            <div class="share-box">Share this first block with every friend and every group you
+              know so that the whole town reads it before the evening news.</div>
+            <div class="share-box">Share this second block with every friend and every group you
+              know so that the whole town reads it before the evening news.</div>
+            <div class="share-box">Share this third block with every friend and every group you
+              know so that the whole town reads it before the evening news.</div>
+        """.trimIndent()
+        val result = BodyCleaner.clean(
+            html,
+            TestWords.plain(removeWords = listOf("share")),
+            TestWords.ENGLISH
+        )
+        assertTrue(result.text.contains("A useful intro sentence"))
+        assertTrue(result.text.contains("Share this first block"))
+        assertTrue(result.text.contains("Share this second block"))
+        assertTrue(result.text.contains("Share this third block"))
+        assertEquals(1, result.skips.size)
+        val skip = result.skips.first()
+        assertEquals("remove_words", skip.step)
+        assertEquals("share", skip.rule)
+        assertEquals(SkipReason.OVER_40_PERCENT, skip.reason)
+        assertTrue((skip.share ?: 0.0) > 0.4)
+        assertFalse(result.failed)
+    }
+
+    @Test
+    fun `different remove_words matches together over forty percent are kept`() {
+        val html = """
+            <p>A useful intro sentence with enough detail for readers to follow the story.</p>
+            <div class="share-box">Share this block with every friend and every group you know so
+              that the whole town reads it before the evening news.</div>
+            <div class="comment-box">Comment on this block with every friend and every group you
+              know so that the whole town reads it before the evening news.</div>
+        """.trimIndent()
+        val result = BodyCleaner.clean(
+            html,
+            TestWords.plain(removeWords = listOf("share", "comment")),
+            TestWords.ENGLISH
+        )
+        assertTrue(result.text.contains("Share this block"))
+        assertTrue(result.text.contains("Comment on this block"))
+        assertEquals(1, result.skips.size)
+        assertEquals("remove_words", result.skips.first().step)
+        assertEquals("share,comment", result.skips.first().rule)
+        assertEquals(SkipReason.OVER_40_PERCENT, result.skips.first().reason)
+        assertTrue((result.skips.first().share ?: 0.0) > 0.4)
     }
 
     @Test
@@ -212,6 +265,65 @@ class BodyCleanerTest {
             "මෙය පරීක්ෂණයකට ලියූ කල්පිත වාක්‍යයකි. இது ஒரு சோதனைக்காக எழுதிய கற்பனையான வாக்கியம்.",
             result.text
         )
+    }
+
+    @Test
+    fun `Elementor paragraph widgets keep their text with the defaults`() {
+        val html = """
+            <div class="elementor elementor-123">
+              <div class="elementor-section elementor-top-section">
+                <div class="elementor-container elementor-column-gap-default">
+                  <div class="elementor-column elementor-col-100">
+                    <div class="elementor-widget-wrap elementor-element-populated">
+                      <div class="elementor-widget elementor-widget-text-editor">
+                        <div class="elementor-widget-container">
+                          <p>First paragraph built with Elementor and kept as article text.</p>
+                        </div>
+                      </div>
+                      <div class="elementor-widget elementor-widget-text-editor">
+                        <div class="elementor-widget-container">
+                          <p>Second paragraph built with Elementor and kept as article text.</p>
+                        </div>
+                      </div>
+                      <div class="elementor-widget elementor-widget-text-editor">
+                        <div class="elementor-widget-container">
+                          <p>Third paragraph built with Elementor and kept as article text.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+        """.trimIndent()
+        val result = BodyCleaner.clean(html, RecipeDefaults.CLEAN, TestWords.ENGLISH)
+        assertTrue(result.text.contains("First paragraph built with Elementor"))
+        assertTrue(result.text.contains("Second paragraph built with Elementor"))
+        assertTrue(result.text.contains("Third paragraph built with Elementor"))
+        assertTrue(result.skips.isEmpty())
+        assertFalse(result.failed)
+    }
+
+    @Test
+    fun `a normal WordPress body keeps its article and drops its chrome`() {
+        val html = """
+            <article class="post-123 post type-post status-publish format-standard hentry category-news">
+              <div class="entry-content">
+                <p>The first paragraph of a normal WordPress article stays with the reader.</p>
+                <figure class="wp-block-image size-large"><img src="/photo.jpg" alt="Scene"></figure>
+                <p>The second paragraph of the article also stays in the cleaned body.</p>
+                <div class="share-buttons"><a href="/share">Share this story</a></div>
+                <div class="post-tags"><a href="/tag/news">Tags: news</a></div>
+              </div>
+            </article>
+        """.trimIndent()
+        val result = BodyCleaner.clean(html, RecipeDefaults.CLEAN, TestWords.ENGLISH)
+        assertTrue(result.text.contains("The first paragraph of a normal WordPress article"))
+        assertTrue(result.text.contains("The second paragraph of the article"))
+        assertFalse(result.text.contains("Share this story"))
+        assertFalse(result.text.contains("Tags: news"))
+        assertTrue(result.skips.isEmpty())
+        assertFalse(result.failed)
     }
 
     @Test

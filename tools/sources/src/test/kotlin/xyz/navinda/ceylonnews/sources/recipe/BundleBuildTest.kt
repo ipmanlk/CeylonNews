@@ -43,11 +43,63 @@ class BundleBuildTest {
         assertEquals(first.text, second.text)
         assertTrue(first.text.trim().lines().size == 1)
         assertEquals(56, first.bundle.pipelines.size)
-        assertEquals(3, first.bundle.tables.size)
+        assertEquals(5, first.bundle.tables.size)
         assertTrue(
             first.bundle.pipelines.all {
                 it.recipes.all { recipe -> recipe.minEngine == 1 }
             }
+        )
+    }
+
+    @Test
+    fun `shared tables are bundled without notes and ad hosts are wrapped`() {
+        val built = build(copySources()).bundle
+        val bot = built.tables.getValue("bot-checks")
+        assertEquals(setOf("title", "text", "script"), bot.keys)
+        assertTrue((bot.getValue("title") as JsonArray).isNotEmpty())
+        val adHosts = built.tables.getValue("ad-hosts")
+        assertEquals(setOf("hosts"), adHosts.keys)
+        val hosts = (adHosts.getValue("hosts") as JsonArray)
+            .map { (it as JsonPrimitive).content }
+        assertTrue(hosts.contains("doubleclick.net"))
+        assertTrue(
+            built.tables.any { (key, value) ->
+                key.startsWith("words-en-") && value.containsKey("phrases")
+            }
+        )
+    }
+
+    @Test
+    fun `a bad bot check table names its file and pattern`() {
+        val directory = copySources()
+        editJson(directory.resolve("shared/bot-checks.json")) { table ->
+            JsonObject(table + ("title" to JsonArray(listOf(JsonPrimitive("(")))))
+        }
+        val error = assertThrows(AuthoringException::class.java) { build(directory) }
+        val message = error.message.orEmpty()
+        assertTrue(message, message.contains("shared/bot-checks.json"))
+        assertTrue(message, message.contains("title[0]"))
+        assertTrue(message, message.contains("does not compile"))
+    }
+
+    @Test
+    fun `a bad ad host table names its file and host`() {
+        val directory = copySources()
+        directory.resolve("shared/ad-hosts.json").writeText("""["Bad Host"]""" + "\n")
+        val error = assertThrows(AuthoringException::class.java) { build(directory) }
+        val message = error.message.orEmpty()
+        assertTrue(message, message.contains("shared/ad-hosts.json"))
+        assertTrue(message, message.contains("is not a host name"))
+    }
+
+    @Test
+    fun `a missing shared table names the file`() {
+        val directory = copySources()
+        directory.resolve("shared/bot-checks.json").delete()
+        val error = assertThrows(AuthoringException::class.java) { build(directory) }
+        assertTrue(
+            error.message.orEmpty(),
+            error.message.orEmpty().contains("shared table not found: shared/bot-checks.json")
         )
     }
 

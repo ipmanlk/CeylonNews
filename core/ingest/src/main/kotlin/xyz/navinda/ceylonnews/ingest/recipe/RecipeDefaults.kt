@@ -83,10 +83,16 @@ object RecipeDefaults {
     )
 
     val CARD_TITLE: List<TextOp> = listOf(
-        TextOp(cutEnd = RecipePattern("""\s*[-|(]\s*\d[\d,]*\s*(?:views|hits|comments)\)?"""))
+        TextOp(cut = RecipePattern("""\{\{[^{}]*\}\}""")),
+        TextOp(
+            cutEnd = RecipePattern(
+                """(?i)\s*(?:[-–—:|·]\s*|\(\s*)\d[\d,]*\s*(?:views?|hits?|comments?)\s*\)?"""
+            )
+        )
     )
 
     val CARD_EXCERPT: List<TextOp> = listOf(
+        TextOp(cut = RecipePattern("""\{\{[^{}]*\}\}""")),
         TextOp(cutFrom = RecipePattern("""(?i)the post .{1,300}? appeared first on"""))
     )
 
@@ -100,15 +106,50 @@ object RecipeDefaults {
         removeWords = listOf(
             "advert",
             "advertisement",
-            "share",
-            "sharing",
-            "newsletter",
-            "subscribe",
-            "related",
-            "comments",
+            "ad-banner",
+            "also-read",
+            "banner-ad",
+            "banner-ads",
             "breadcrumb",
+            "comment",
+            "comments",
+            "cookie",
+            "follow-us",
+            "hit-count",
+            "jp-relatedposts",
+            "more-link",
+            "most-read",
+            "newsletter",
             "outbrain",
-            "taboola"
+            "popular-posts",
+            "post-sharing",
+            "post-tags",
+            "post_tags",
+            "print-button",
+            "print-btn",
+            "print-icon",
+            "print-link",
+            "print-this",
+            "read-more",
+            "recommend",
+            "related",
+            "screen-reader",
+            "share-buttons",
+            "share-icons",
+            "share-links",
+            "sidebar-area",
+            "sidebar-widget",
+            "social-icons",
+            "social-links",
+            "social-share",
+            "social-sharing",
+            "subscribe",
+            "taboola",
+            "trending-now",
+            "trending-posts",
+            "view-count",
+            "whatsapp",
+            "widget-area"
         ),
         leading = emptyList(),
         trailing = listOf(

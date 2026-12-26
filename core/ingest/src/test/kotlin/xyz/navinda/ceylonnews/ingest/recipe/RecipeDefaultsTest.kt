@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ingest.recipe
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
@@ -175,6 +176,11 @@ class RecipeDefaultsTest {
         val clean = Clean()
         assertTrue(clean.remove.contains(".sharedaddy"))
         assertTrue(clean.removeWords.contains("advert"))
+        assertEquals(46, clean.removeWords.size)
+        assertTrue(clean.removeWords.contains("also-read"))
+        assertTrue(clean.removeWords.contains("widget-area"))
+        assertTrue(clean.removeWords.contains("sidebar-widget"))
+        assertFalse(clean.removeWords.contains("widget"))
         assertTrue(clean.leading.isEmpty())
         assertEquals(3, clean.trailing.size)
         assertEquals(2, clean.anywhere.size)
@@ -191,9 +197,10 @@ class RecipeDefaultsTest {
     }
 
     @Test
-    fun `card steps trim view counts and the post footer`() {
+    fun `card steps trim template placeholders, view counts and the post footer`() {
         val card = Card()
-        assertEquals(1, card.title.size)
+        assertEquals(2, card.title.size)
+        assertEquals(2, card.excerpt.size)
         assertEquals(RecipeDefaults.CARD_TITLE, card.title)
         assertEquals(RecipeDefaults.CARD_EXCERPT, card.excerpt)
     }

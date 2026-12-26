@@ -61,13 +61,27 @@ internal fun testBundleOf(
             )
         )
     }
-    val tables = ids.map { it.substringAfter('/') }.toSet().associate { language ->
+    val words = ids.map { it.substringAfter('/') }.toSet().associate { language ->
         language to (
             RecipeJson.format.parseToJsonElement(
                 testResource("/words/$language.json")
             ) as JsonObject
             )
     }
+    val special = mapOf(
+        BundleTables.BOT_CHECKS to (
+            RecipeJson.format.parseToJsonElement(testResource("/tables/bot-checks.json"))
+                as JsonObject
+            ),
+        BundleTables.AD_HOSTS to JsonObject(
+            mapOf(
+                "hosts" to RecipeJson.format.parseToJsonElement(
+                    testResource("/tables/ad-hosts.json")
+                )
+            )
+        )
+    )
+    val tables = words + special
     return Bundle(
         format = 1,
         version = 1,

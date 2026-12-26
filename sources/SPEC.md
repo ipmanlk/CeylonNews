@@ -742,7 +742,7 @@ to the day, and minutes and seconds count as exact.
 | A date is over 24 hours ahead | The story is skipped for now, not rejected, and returns once its date makes sense |
 | `prepare` finds no token | The request fails as `WrongType` |
 | No `from` entry passes | `NoBody` or `ChecksFailed`. The reader sees the excerpt and a link |
-| A `remove_words` match holds over 40% of the text | Skipped and recorded |
+| A `remove_words` match, or all matches together, hold over 40% of the text | Skipped and recorded |
 | Cleaning removes over 80% of the text | This entry fails, next `from` |
 | The address leaves `domains` and `hosts` | `OtherDomain`. Not followed |
 

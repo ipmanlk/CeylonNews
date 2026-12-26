@@ -27,6 +27,7 @@ object BundleRules {
         )
         val problems = envelopeProblems(envelope, sizeBytes).toMutableList()
         val tableProblems = tableProblems(bundle.tables)
+        problems += sharedTableProblems(bundle.tables)
         problems += duplicatePipelineProblems(envelope.pipelineIds).values
         bundle.pipelines.forEachIndexed { index, entry ->
             problems += pipelineProblems(
@@ -164,8 +165,16 @@ object BundleRules {
 
     /** Problems in every word table, computed once and keyed by the table's name. */
     fun tableProblems(tables: Map<String, JsonElement>): Map<String, List<RecipeProblem>> =
-        tables.mapValues { (name, value) -> WordTableRules.problems(name, value) }
+        tables.filterKeys { it !in BundleTables.SPECIAL }
+            .mapValues { (name, value) -> WordTableRules.problems(name, value) }
             .filterValues { it.isNotEmpty() }
+
+    /** Problems in the shared tables that are not word tables, reported for the bundle. */
+    fun sharedTableProblems(tables: Map<String, JsonElement>): List<RecipeProblem> =
+        tables.entries
+            .filter { (name, _) -> name in BundleTables.SPECIAL }
+            .sortedBy { it.key }
+            .flatMap { (name, value) -> SharedTableRules.problems(name, value) }
 
     /** A table's problems restated for the pipeline revision that names it. */
     fun tableProblemsFor(
@@ -206,18 +215,23 @@ object BundleRules {
         ) {
             bad("hashes", "every hash must be filled")
         }
-        when (val table = tables[revision.recipe.words]) {
-            null -> bad(
-                "recipe.words",
-                "the word table ${revision.recipe.words} is not in the bundle"
-            )
+        val words = revision.recipe.words
+        if (words in BundleTables.SPECIAL) {
+            bad("recipe.words", "$words is not a word table")
+        } else {
+            when (val table = tables[words]) {
+                null -> bad(
+                    "recipe.words",
+                    "the word table $words is not in the bundle"
+                )
 
-            !is JsonObject -> bad(
-                "recipe.words",
-                "the word table ${revision.recipe.words} is not an object"
-            )
+                !is JsonObject -> bad(
+                    "recipe.words",
+                    "the word table $words is not an object"
+                )
 
-            else -> Unit
+                else -> Unit
+            }
         }
         problems += RecipeRules.problems(pipeline, revision.recipe, context)
         return problems

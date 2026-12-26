@@ -77,6 +77,11 @@ object SourcesTool {
                 show(File(args[1]), args[2])
             }
 
+            "fixtures" -> {
+                require(args.size == 3) { usage }
+                TestFixtures.write(File(args[1]), File(args[2]))
+            }
+
             else -> error(usage)
         }
     }
@@ -234,5 +239,6 @@ object SourcesTool {
         sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
         verify <directory> <bundle> <signature>
         show <directory> <publisher/language>
+        fixtures <directory> <resources-directory>
     """.trimIndent()
 }

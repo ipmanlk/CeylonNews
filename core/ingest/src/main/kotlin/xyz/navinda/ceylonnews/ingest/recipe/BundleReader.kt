@@ -73,7 +73,7 @@ class BundleReader(
         val duplicates = BundleRules.duplicatePipelineProblems(pipelineIds)
         val tableProblems = BundleRules.tableProblems(document.tables)
         val pipelines = mutableListOf<LoadedPipeline>()
-        val refused = mutableListOf<RecipeProblem>()
+        val refused = BundleRules.sharedTableProblems(document.tables).toMutableList()
         document.pipelines.forEachIndexed { index, element ->
             val pipeline =
                 readPipeline(document, index, element, duplicates, tableProblems, refused)

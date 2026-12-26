@@ -23,6 +23,11 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
             exclude("**/build/**")
         }
     )
+    inputs.dir(rootProject.file("sources/publishers"))
+    systemProperty(
+        "publisherSourcesDirectory",
+        rootProject.projectDir.resolve("sources/publishers").absolutePath
+    )
 }
 
 // The version is owned by version.properties so the app and the About screen

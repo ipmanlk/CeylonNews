@@ -38,6 +38,29 @@ tasks.test {
         "finishedRecipesDirectory",
         rootProject.projectDir.resolve("core/ingest/src/test/resources/recipes").absolutePath
     )
+    systemProperty(
+        "testResourcesDirectory",
+        rootProject.projectDir.resolve("core/ingest/src/test/resources").absolutePath
+    )
+}
+
+tasks.register<JavaExec>("writeTestFixtures") {
+    group = "source configuration"
+    description = "Writes the finished recipes, word tables and shared tables for app tests."
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set(application.mainClass)
+    inputs.files(fileTree(recipeSourcesDirectory) { exclude("dist/**") })
+    val resourcesDirectory = rootProject.projectDir.resolve("core/ingest/src/test/resources")
+    outputs.dir(resourcesDirectory.resolve("recipes"))
+    outputs.dir(resourcesDirectory.resolve("words"))
+    outputs.dir(resourcesDirectory.resolve("tables"))
+    outputs.file(resourcesDirectory.resolve("defaults.json"))
+    args(
+        "fixtures",
+        recipeSourcesDirectory.absolutePath,
+        resourcesDirectory.absolutePath
+    )
 }
 
 tasks.register<JavaExec>("showRecipe") {
