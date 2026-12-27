@@ -21,21 +21,12 @@ import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
 import xyz.navinda.ceylonnews.platform.work.CatalogPackagedBundle
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateConfiguration
-import xyz.navinda.ceylonnews.platform.work.PlatformCatalogPreviewKeySource
 
 /** Wires the signed catalog updater from build settings and the packaged asset bundle. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object CatalogUpdateModule {
     private const val CATALOG_DIRECTORY = "catalog"
-
-    @Provides
-    @Singleton
-    fun provideCatalogUpdateConfiguration(
-        @ApplicationContext context: Context
-    ): CatalogUpdateConfiguration = CatalogUpdateConfiguration.fromBuild(
-        previewKey = PlatformCatalogPreviewKeySource.create(context).read()
-    )
 
     @Provides
     @Singleton
