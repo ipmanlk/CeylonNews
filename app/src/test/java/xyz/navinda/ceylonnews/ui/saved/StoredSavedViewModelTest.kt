@@ -134,7 +134,7 @@ class StoredSavedViewModelTest {
         assertEquals("tech", restored?.folderId)
         assertEquals(4_321L, restored?.savedAt)
         assertEquals("file:///saved/1/image", restored?.imageUrl)
-        assertTrue(emptySet<String>() == viewModel.pendingRemoval.value)
+        assertTrue(viewModel.pendingRemoval.value.isEmpty())
     }
 
     @Test

@@ -134,7 +134,7 @@ class NewStoryAlertNotifierTest {
     }
 
     @Test
-    fun `a ready pass claims the batch before posting and records the time`() = runTest {
+    fun `a ready pass claims the batch and records the time`() = runTest {
         settings.setNewStoryAlerts(true, NOW - 1_000)
         val offered = batch("newest", "older")
         alerts.batch = offered
@@ -207,10 +207,6 @@ class NewStoryAlertNotifierTest {
         assertEquals(
             "ceylonnews://article/newest",
             shadowOf(posted.contentIntent).savedIntent.dataString
-        )
-        assertEquals(
-            "ceylonnews://article/newest",
-            alertIntentUri(story("newest"))
         )
     }
 

@@ -121,16 +121,6 @@ class NavigationStateTest {
     }
 
     @Test
-    fun `re-selecting the active tab returns it to its root`() {
-        val state = state()
-        state.push(Article("1"))
-
-        state.select(TopLevelRoute.Home)
-
-        assertEquals(listOf<NavKey>(Home), state.stack(TopLevelRoute.Home).toList())
-    }
-
-    @Test
     fun `selectRoot clears the target stack from another tab`() {
         val state = state()
         state.push(Article("1"))

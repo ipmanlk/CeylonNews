@@ -182,9 +182,6 @@ class StoredSearchViewModelTest {
         storeTestStory(database, "two", title = "Cricket scores", sourceId = "bbc")
 
         awaitFirst(viewModel.filterState)
-        settledState { true }
-        viewModel.recordResults()
-        viewModel.useRecent("ignored")
 
         viewModel.setQuery("cricket")
         viewModel.submitQuery()

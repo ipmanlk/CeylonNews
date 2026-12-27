@@ -53,7 +53,7 @@ class RenderQueueTest {
 
         assertSame(tap, queue.next())
         queue.finish(tap)
-        assertSame(queue.next()?.value, "scroll")
+        assertEquals("scroll", queue.next()?.value)
     }
 
     @Test

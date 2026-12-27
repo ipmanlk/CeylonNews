@@ -78,7 +78,7 @@ class ArticleTimeLabelTest {
             locale = Locale.US
         )
 
-        assertTrue("expected 29 November in $text", text.contains("29"))
+        assertEquals("Nov 29, 2026", text)
     }
 
     private fun label(
