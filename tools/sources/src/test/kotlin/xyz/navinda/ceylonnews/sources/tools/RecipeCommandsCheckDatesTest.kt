@@ -27,7 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The live check and the nightly judgement for a dated source with missing issues. */
-class SourceToolsCheckDatesTest {
+class RecipeCommandsCheckDatesTest {
     private val now: Instant = Instant.parse("2026-12-27T01:00:00Z")
 
     @Test

@@ -6,7 +6,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CLASSPATH_FILE="$ROOT/tools/sources/build/source-tool/classpath.txt"
-MAIN="xyz.navinda.ceylonnews.sources.tools.SourceToolsKt"
+MAIN="xyz.navinda.ceylonnews.sources.tools.RecipeCommandsKt"
 GRADLE="${SOURCES_GRADLE:-./gradlew --console=plain -q}"
 
 needs_build() {

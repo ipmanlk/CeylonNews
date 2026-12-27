@@ -15,7 +15,7 @@ import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.recipe.Bundle
 import xyz.navinda.ceylonnews.sources.BundleBuild
 
-class SourceToolsDiffTest {
+class RecipeCommandsDiffTest {
     @Test
     fun `changing one template selector shows only the pipelines that use it`() {
         val publishers = TestSources.publishersUsing("hiru")

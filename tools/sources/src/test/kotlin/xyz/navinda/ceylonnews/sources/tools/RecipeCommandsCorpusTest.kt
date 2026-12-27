@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class SourceToolsCorpusTest {
+class RecipeCommandsCorpusTest {
     @Test
     fun `saved pages replay, accept new results and report a changed answer`() {
         val sources = TestSources.withPublishers("newswire")

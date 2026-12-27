@@ -30,7 +30,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
  * Runs the walk against a local server: a WordPress-style time list over five pages,
  * and a page list that repeats page 1.
  */
-class SourceToolsWalkTest {
+class RecipeCommandsWalkTest {
     @Test
     fun wordpressWalkPassesOverFivePages() {
         val now = Instant.parse("2026-12-26T12:00:00Z")
