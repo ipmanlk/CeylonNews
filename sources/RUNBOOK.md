@@ -606,7 +606,8 @@ make sources-engine-level VERSION=<major.minor.patch>
 
 ## Fetching break drills
 
-`make sources-drill` runs fourteen drills on the same engine the tools and the app use. Each drill
+`make sources-drill` runs every break drill on the same engine the tools and the app use: the fourteen
+fetching drills here and the eleven content drills below. Each drill
 has an invented publisher with a pair of recipe files: the old one breaks, and the edited one passes
 with no change to the engine. Read a pair when a real site breaks in the same way. The tests live in
 `tools/sources/src/test/`, and the pairs, routes and pages in `tools/sources/src/test/resources/drills/`.
@@ -638,6 +639,31 @@ files and a test in `SourceDrillsTest`; the test checks that the folder is liste
 The phone's HTTP path does not yet pass the bot-check table to its fetcher, so on a phone a security
 check is not yet recognised and the browser is not asked. The tools do recognise it. This must be
 fixed before the `bot-check` pair can be relied on in the app.
+
+## Content break drills
+
+These drills cover wrong or missing content from a publisher that still answers. Each pair is the
+same kind of file as above: the old recipe breaks in the way named, and the edited one passes.
+
+| Drill | What broke | The edit (compare the pair) |
+| --- | --- | --- |
+| `categories-split` | The newest list became one page per section | `latest.lists`, one entry per section, each with `vars` for the address |
+| `changed-classes` | Cards have new class names | `latest.parse.items` and the field selectors |
+| `new-date-format` | Dates now read month first, `12/03/2026` | `dates.order` `mdy`; use `dates.formats` for any other layout |
+| `wrong-date` | The first `<time>` on a card is now the update time | Select the published one, such as `time.published` |
+| `wrong-title` | Titles end with the site name | `card.title` with `$add` and a `cut_end` step |
+| `wrong-image` | The site's shared image is found first | `article.image.reject` with `$add` |
+| `image-referer` | The picture host refuses an article address as referer | `article.image.referer` `site` |
+| `missing-article-text` | The article text moved to another container | `article.body` selects the new container; until then the excerpt is shown |
+| `junk-in-articles` | A sign-up sentence sits inside the text | `article.clean.anywhere` with a `cut` for that exact sentence |
+| `adverts-in-list` | Sponsored cards are listed as stories | `latest.links` with a `drop` on the advert address |
+| `half-missing` | Some stories moved to another path, and the filter drops them | `links.keep` lists both paths |
+
+`try` reports these directly. It now also fetches each article's lead image the way the app will,
+with the recipe's referer, and fails on an error status. It prints the image address and referer, the
+article text, and a line when only the excerpt is shown. `wrong-date`, `wrong-title`, `wrong-image`,
+`junk-in-articles` and `half-missing` are visible in those lines and in the list counts (`N shown;
+M rejected`).
 
 ## Reference
 

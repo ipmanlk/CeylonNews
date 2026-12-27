@@ -1,0 +1,13 @@
+[
+  {
+    "host": "junk-in-articles.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "junk-in-articles.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "story.html"
+  }
+]

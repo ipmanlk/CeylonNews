@@ -1,0 +1,13 @@
+[
+  {
+    "host": "adverts-in-list.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "adverts-in-list.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

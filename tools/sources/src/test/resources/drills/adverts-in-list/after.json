@@ -1,0 +1,42 @@
+{
+  "id": "drill-adverts-in-list",
+  "name": "Drill adverts in list",
+  "homepage": "https://adverts-in-list.example",
+  "site": {
+    "domains": [
+      "adverts-in-list.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        },
+        "links": [
+          {
+            "drop": "/partner/"
+          }
+        ]
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      }
+    }
+  }
+}

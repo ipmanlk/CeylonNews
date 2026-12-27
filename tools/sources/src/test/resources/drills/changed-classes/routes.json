@@ -1,0 +1,13 @@
+[
+  {
+    "host": "changed-classes.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "changed-classes.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

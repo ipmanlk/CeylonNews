@@ -1,0 +1,42 @@
+{
+  "id": "drill-half-missing",
+  "name": "Drill half missing",
+  "homepage": "https://half-missing.example",
+  "site": {
+    "domains": [
+      "half-missing.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        },
+        "links": [
+          {
+            "keep": "/(news|live)/"
+          }
+        ]
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      }
+    }
+  }
+}

@@ -229,6 +229,157 @@ class SourceDrillsTest {
         DrillReport.add("14 new source added", message, after.output)
     }
 
+    @Test
+    fun categorySplitReadsEachSectionList() {
+        val folder = Drills.folder("categories-split")
+        val id = "drill-categories-split/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertFalse(before.output, before.ok)
+        assertTrue(before.output, before.output.contains("FAILED at latest (main)"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("latest (sport)"))
+        record("15 list split into categories", before, after)
+    }
+
+    @Test
+    fun changedClassesNameTheNewCards() {
+        val folder = Drills.folder("changed-classes")
+        val id = "drill-changed-classes/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertFalse(before.output, before.ok)
+        assertTrue(before.output, before.output.contains("FAILED at latest (main)"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        record("16 changed classes", before, after)
+    }
+
+    @Test
+    fun newDateFormatIsReadWithItsOwnPattern() {
+        val folder = Drills.folder("new-date-format")
+        val id = "drill-new-date-format/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(before.output, before.output.contains("2026-03-12T13:00:00Z"))
+        assertFalse(before.output, before.output.contains("2026-12-03T13:00:00Z"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("2026-12-03T13:00:00Z"))
+        assertFalse(after.output, after.output.contains("2026-03-12T13:00:00Z"))
+        record("17 new date format", before, after)
+    }
+
+    @Test
+    fun wrongDateComesFromThePublishedTime() {
+        val folder = Drills.folder("wrong-date")
+        val id = "drill-wrong-date/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(before.output, before.output.contains("2026-12-26T03:30:00Z"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("2026-12-24T03:00:00Z"))
+        assertFalse(after.output, after.output.contains("2026-12-26T03:30:00Z"))
+        record("18 wrong date", before, after)
+    }
+
+    @Test
+    fun wrongTitleLosesTheSiteSuffix() {
+        val folder = Drills.folder("wrong-title")
+        val id = "drill-wrong-title/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(
+            before.output,
+            before.output.contains("Harbour road reopens after repairs | Daily Ledger")
+        )
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("-> \"Harbour road reopens after repairs\""))
+        record("19 wrong title", before, after)
+    }
+
+    @Test
+    fun wrongImageIsRejectedForTheStoryPicture() {
+        val folder = Drills.folder("wrong-image")
+        val id = "drill-wrong-image/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(
+            before.output,
+            before.output.contains("image: https://wrong-image.example/static/share-default.jpg")
+        )
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(
+            after.output,
+            after.output.contains("image: https://wrong-image.example/photos/harbour-road.jpg")
+        )
+        record("20 wrong image", before, after)
+    }
+
+    @Test
+    fun imageHostNeedsTheSiteAsReferer() {
+        val folder = Drills.folder("image-referer")
+        val id = "drill-image-referer/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertFalse(before.output, before.ok)
+        assertTrue(before.output, before.output.contains("HTTP 403"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("(referer https://image-referer.example/)"))
+        record("21 image needs another referer", before, after)
+    }
+
+    @Test
+    fun missingArticleTextFallsBackToTheExcerptUntilFixed() {
+        val folder = Drills.folder("missing-article-text")
+        val id = "drill-missing-article-text/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(before.output, before.output.contains("only the excerpt is shown"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("ok from page"))
+        assertFalse(after.output, after.output.contains("only the excerpt is shown"))
+        record("22 missing article text", before, after)
+    }
+
+    @Test
+    fun junkPanelIsRemovedFromArticleText() {
+        val folder = Drills.folder("junk-in-articles")
+        val id = "drill-junk-in-articles/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(before.output, before.output.contains("Enter your email address"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertFalse(after.output, after.output.contains("Enter your email address"))
+        record("23 junk in articles", before, after)
+    }
+
+    @Test
+    fun advertsAreDroppedFromTheList() {
+        val folder = Drills.folder("adverts-in-list")
+        val id = "drill-adverts-in-list/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(before.output, before.output.contains("5 shown; 0 rejected"))
+        assertTrue(before.output, before.output.contains("Partner offer: Save on home loans"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("3 shown"))
+        val shown = after.output.lines().filterNot { it.contains("rejected:") }
+        assertFalse(after.output, shown.any { it.contains("Partner offer") })
+        record("24 adverts in the list", before, after)
+    }
+
+    @Test
+    fun halfTheListIsKeptByTheLinkRule() {
+        val folder = Drills.folder("half-missing")
+        val id = "drill-half-missing/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertTrue(before.output, before.ok)
+        assertTrue(before.output, before.output.contains("answered 4 entries; 2 shown; 2 rejected"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("answered 4 entries; 4 shown; 0 rejected"))
+        record("25 half the stories missing", before, after)
+    }
+
     private fun assertPasses(outcome: DrillOutcome) {
         assertTrue(outcome.output, outcome.ok)
         assertTrue(outcome.output, outcome.output.contains("All phases passed"))
@@ -240,11 +391,19 @@ class SourceDrillsTest {
 
     companion object {
         private val EXPECTED_DRILLS = listOf(
+            "adverts-in-list",
             "bot-check",
+            "categories-split",
+            "changed-classes",
             "complete-rebuild",
             "embedded-json",
             "feed-removed",
+            "half-missing",
+            "image-referer",
+            "junk-in-articles",
             "less-traffic",
+            "missing-article-text",
+            "new-date-format",
             "new-domain",
             "new-source-added",
             "post-api",
@@ -253,7 +412,10 @@ class SourceDrillsTest {
             "source-paused",
             "source-removed",
             "token-request",
-            "wordpress-blocked"
+            "wordpress-blocked",
+            "wrong-date",
+            "wrong-image",
+            "wrong-title"
         )
 
         @JvmStatic
