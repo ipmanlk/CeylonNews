@@ -137,8 +137,7 @@ private sealed interface TimeLabel {
 
 private fun timeLabel(display: ArticleTimeDisplay, now: Long): TimeLabel {
     if (display.dateOnly) return TimeLabel.Absolute(withTime = false)
-    val seconds = (now - display.timestamp) / 1000
-    if (seconds < 0) return TimeLabel.Absolute(withTime = true)
+    val seconds = ((now - display.timestamp) / 1000).coerceAtLeast(0)
     return when {
         seconds < 60 -> TimeLabel.JustNow
         seconds < 3_600 -> TimeLabel.Minutes((seconds / 60).toInt())

@@ -31,6 +31,11 @@ class ArticleTimeLabelTest {
     }
 
     @Test
+    fun `a story dated slightly in the future shows just now`() {
+        assertEquals("Just now", label(now + 30_000))
+    }
+
+    @Test
     fun `an old story shows the date`() {
         assertEquals("Nov 5, 2026", label(now - 30L * 86_400_000))
     }
