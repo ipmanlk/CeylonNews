@@ -1,18 +1,10 @@
 # Recipe format
 
 Version 1, 25 December 2026. This is the full definition of the files that tell the app how to
-read each publisher. The [architecture plan](../planning/architecture-plan.md) says how the app uses them.
+read each publisher.
 
 If this document, a schema and the code disagree, the schema decides which fields exist and this
 document decides what they mean.
-
-**Tested.** Draft recipes for 56 of the 57 pipelines are in `recipe/`. On 25 December 2026 they
-were merged, checked against the schema and run against the live sites with a throwaway program
-(`.scratch/rearchitecture/assets/recipe-lab.py`): newest stories, three pages of every older
-list and two articles each. 55 worked. The last one, News.lk English, needs a browser, which the
-program does not have. The drafts are a starting point: junk removal inside articles, unusual
-articles and behaviour on phones still need the real tools. Section 17 lists which features no
-draft uses.
 
 ## Contents
 
@@ -72,8 +64,7 @@ sources/
   settings.json                  settings for the whole bundle
 ```
 
-This is where the files end up. Until the build tool exists, the schemas, shared files and drafts are in
-`planning/recipe/`. `bot-checks.json`, `ad-hosts.json`, `retired.json` and `settings.json` have no draft yet.
+These are the source files used to build the recipe bundle.
 
 - Strict JSON, UTF-8, no comments. `"$schema"` is allowed at the top so editors can help.
 - `"note"` is allowed in any object of a file people write, except where names are free: `vars`,
@@ -83,7 +74,7 @@ This is where the files end up. Until the build tool exists, the schemas, shared
 - `defaults.json` and templates hold any of the parts in section 6, plus `vars` for templates.
 - `bot-checks.json` is `{ "title": [], "text": [], "script": [] }`, each a list of patterns.
 - `ad-hosts.json` is a list of host names. It can add to the app's list, never remove from it.
-- `settings.json` holds two optional fields. `update_urls` is a list of addresses for later updates (plan 4.6).
+- `settings.json` holds optional settings. `update_urls` is a list of addresses for catalog updates.
   `policy` can only make the app gentler:
 
 | `policy` field | Default | Meaning |
@@ -772,8 +763,7 @@ to the day, and minutes and seconds count as exact.
 | Cleaning removes over 80% of the text | This entry fails, next `from` |
 | The address leaves `domains` and `hosts` | `OtherDomain`. Not followed |
 
-Failures stay inside one pipeline. The plan, section 4.5, says how the app goes back to an
-earlier recipe by itself.
+Failures stay inside one pipeline. The app can fall back to an earlier compatible recipe.
 
 ## 17. Build rules, engine levels and hashes
 

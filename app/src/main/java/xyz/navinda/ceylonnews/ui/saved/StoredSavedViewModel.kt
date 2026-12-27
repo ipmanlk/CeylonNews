@@ -56,7 +56,7 @@ class StoredSavedViewModel @Inject constructor(
     private val removalSnapshots = mutableMapOf<String, SavedEntity>()
     private var nextRemovalGeneration = 0L
 
-    /** The long-press menu, ready for the shared menu in ticket 45. */
+    /** The long-press menu for saved articles. */
     val menu = StoredCardMenuState(libraryRepository, viewModelScope)
 
     /** Ids that are animating out and have not been deleted yet. */

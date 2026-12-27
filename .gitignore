@@ -3,7 +3,8 @@
 .pi/
 tmp/
 
-# Local planning notes (never commit)
+# Local scratch and planning files
+.scratch/
 planning/
 
 # Room schema export lock file (created at build time)
