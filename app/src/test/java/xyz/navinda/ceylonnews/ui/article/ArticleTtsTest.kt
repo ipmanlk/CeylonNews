@@ -89,6 +89,11 @@ class ArticleTtsTest {
     }
 
     @Test
+    fun `speech engine stays connected when no default was ever chosen`() {
+        assertFalse(shouldReconnectSpeechEngine(null, null, EngineReadiness.Ready))
+    }
+
+    @Test
     fun `a play tap waits for the engine to connect`() = runTest {
         val backend = FakeSpeechBackend()
         val tts = ArticleTts(backend)

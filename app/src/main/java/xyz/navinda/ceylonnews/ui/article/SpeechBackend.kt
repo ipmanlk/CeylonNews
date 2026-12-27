@@ -51,11 +51,15 @@ interface SpeechBackend {
     fun stop()
 }
 
+/**
+ * Compares the default engine setting with its value at connection time. The
+ * setting is null until the reader picks an engine, so null is a valid value.
+ */
 internal fun shouldReconnectSpeechEngine(
-    connectedPackage: String?,
+    settingAtConnection: String?,
     defaultPackage: String?,
     readiness: EngineReadiness
-): Boolean = readiness == EngineReadiness.Failed || connectedPackage != defaultPackage
+): Boolean = readiness == EngineReadiness.Failed || settingAtConnection != defaultPackage
 
 /**
  * The device's text-to-speech engine. Construction starts the connection, and
@@ -72,6 +76,7 @@ internal class AndroidSpeechBackend @Inject constructor(@ApplicationContext cont
     private var engine: TextToSpeech? = null
     private var listener: UtteranceProgressListener? = null
     private var connectedPackage: String? = null
+    private var settingAtConnection: String? = null
     private var connection = 0
 
     override val enginePackage: String? get() = synchronized(lock) { connectedPackage }
@@ -116,7 +121,7 @@ internal class AndroidSpeechBackend @Inject constructor(@ApplicationContext cont
         synchronized(lock) {
             val defaultPackage = defaultEnginePackage()
             if (!shouldReconnectSpeechEngine(
-                    connectedPackage,
+                    settingAtConnection,
                     defaultPackage,
                     readinessMutable.value
                 )
@@ -154,6 +159,7 @@ internal class AndroidSpeechBackend @Inject constructor(@ApplicationContext cont
             TextToSpeech(appContext, callback, packageName)
         }
         engine = newEngine
+        settingAtConnection = packageName
         connectedPackage = packageName ?: newEngine.defaultEngine
         listener?.let(newEngine::setOnUtteranceProgressListener)
     }
