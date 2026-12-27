@@ -433,13 +433,15 @@ tasks.matching { it.name == "mergeReleaseAssets" }.configureEach {
 tasks.matching { it.name == "generateDebugLintReportModel" }.configureEach {
     dependsOn(packageDebugCatalogAssets)
 }
-tasks.matching { it.name == "generateReleaseLintReportModel" }.configureEach {
+tasks.matching {
+    it.name in setOf("generateReleaseLintReportModel", "generateReleaseLintVitalReportModel")
+}.configureEach {
     dependsOn(packageReleaseCatalogAssets)
 }
 tasks.matching { it.name == "lintAnalyzeDebug" }.configureEach {
     dependsOn(packageDebugCatalogAssets)
 }
-tasks.matching { it.name == "lintAnalyzeRelease" }.configureEach {
+tasks.matching { it.name in setOf("lintAnalyzeRelease", "lintVitalAnalyzeRelease") }.configureEach {
     dependsOn(packageReleaseCatalogAssets)
 }
 tasks.matching {
