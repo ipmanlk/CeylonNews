@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -301,6 +302,59 @@ class ArticleTtsTest {
     private fun longArticle(): String {
         val sentence = "A".repeat(2_500) + ". "
         return sentence.repeat(3)
+    }
+
+    @Test
+    fun `an utterance that fails before it starts reports a failure`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        val tts = ArticleTts(backend)
+        var failures = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            tts.failures.collect { failures += 1 }
+        }
+        tts.speak("Hello", "en")
+        val utteranceId = backend.spoken.single().second
+
+        backend.listener!!.onError(utteranceId, TextToSpeech.ERROR_SERVICE)
+        runCurrent()
+
+        assertEquals(1, failures)
+        assertEquals(ListenState.Idle, tts.listenState.value)
+    }
+
+    @Test
+    fun `an utterance that fails after it started does not report a failure`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        val tts = ArticleTts(backend)
+        var failures = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            tts.failures.collect { failures += 1 }
+        }
+        tts.speak("Hello", "en")
+        val utteranceId = backend.spoken.single().second
+
+        backend.listener!!.onStart(utteranceId)
+        backend.listener!!.onError(utteranceId, TextToSpeech.ERROR_SERVICE)
+        runCurrent()
+
+        assertEquals(0, failures)
+        assertEquals(ListenState.Idle, tts.listenState.value)
+    }
+
+    @Test
+    fun `a voice installed after the engine connects is found when an article opens`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.availability.remove("ta")
+        backend.readiness.value = EngineReadiness.Ready
+        val tts = ArticleTts(backend)
+        awaitSpokenCodes(tts) { it == setOf("si", "en") }
+
+        backend.availability["ta"] = TextToSpeech.LANG_AVAILABLE
+        tts.ensureArticle("story-1")
+
+        awaitSpokenCodes(tts) { it == setOf("si", "en", "ta") }
     }
 
     private suspend fun awaitSpokenCodes(

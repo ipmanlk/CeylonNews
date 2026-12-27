@@ -7,8 +7,12 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -21,84 +25,6 @@ enum class SpeakResult {
     NotReady,
     Failed
 }
-
-/** One utterance's span of the article text, as absolute character offsets. */
-internal data class SpeechChunk(val start: Int, val end: Int)
-
-/**
- * Splits [text] into spans no longer than [maxLength], preferring sentence
- * endings and then whitespace so an utterance holds whole sentences where the
- * text allows. The offsets index the original text, which keeps pause, resume
- * and stop arithmetic in one coordinate space.
- */
-internal fun speechChunks(text: String, maxLength: Int): List<SpeechChunk> {
-    if (text.isEmpty()) return emptyList()
-    val limit = maxLength.coerceAtLeast(1)
-    val chunks = mutableListOf<SpeechChunk>()
-    var start = 0
-    while (start < text.length) {
-        var end = (start + limit).coerceAtMost(text.length)
-        if (end < text.length) {
-            end = chunkBoundary(text, start, end)
-            if (end > start && end < text.length &&
-                text[end - 1].isHighSurrogate() && text[end].isLowSurrogate()
-            ) {
-                end -= 1
-            }
-            if (end <= start) end = (start + limit).coerceAtMost(text.length)
-        }
-        chunks += SpeechChunk(start, end)
-        start = end
-    }
-    return chunks
-}
-
-/**
- * The end of the chunk beginning at [start] and limited by [limit]. The last
- * sentence ending inside the span wins; a word gap is next; a word longer than
- * the limit is cut at the limit.
- */
-private fun chunkBoundary(text: String, start: Int, limit: Int): Int {
-    var sentenceEnd = -1
-    var wordEnd = -1
-    for (index in start until limit) {
-        val char = text[index]
-        when {
-            char == '\n' -> sentenceEnd = index + 1
-            char in SENTENCE_ENDINGS -> sentenceEnd = index + 1
-            char.isWhitespace() -> wordEnd = index + 1
-        }
-    }
-    if (sentenceEnd > start) return extendSentence(text, sentenceEnd, limit)
-    if (wordEnd > start) return wordEnd
-    return limit
-}
-
-/** Includes closing marks and one whitespace run after a sentence ending. */
-private fun extendSentence(text: String, end: Int, limit: Int): Int {
-    var index = end
-    var whitespaceTaken = false
-    while (index < limit) {
-        val char = text[index]
-        when {
-            char in CLOSING_MARKS -> index += 1
-
-            char.isWhitespace() && !whitespaceTaken -> {
-                index += 1
-                whitespaceTaken = true
-            }
-
-            else -> break
-        }
-    }
-    return index
-}
-
-/** Punctuation that ends a sentence in the content languages. */
-private const val SENTENCE_ENDINGS = ".!?。！？।෴"
-
-/** Marks that belong to the sentence before them. */
-private const val CLOSING_MARKS = "\"'”’)]}>»"
 
 /**
  * The article voice. The engine connection is shared across articles so it is
@@ -117,6 +43,13 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     private val spokenCodesMutable = MutableStateFlow(emptySet<String>())
     val spokenCodes: StateFlow<Set<String>> = spokenCodesMutable.asStateFlow()
 
+    /** Emits when the engine fails an utterance before it speaks any of it. */
+    private val failuresMutable = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    val failures: SharedFlow<Unit> = failuresMutable.asSharedFlow()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Any()
 
@@ -128,14 +61,20 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     private var utteranceStart = 0
     private var generation = 0
     private var utterance: String? = null
+    private var utteranceStarted = false
     private var pausing = false
 
     private val listener = object : UtteranceProgressListener() {
-        override fun onStart(utteranceId: String) = Unit
+        override fun onStart(utteranceId: String) {
+            synchronized(lock) {
+                if (utteranceId == utterance) utteranceStarted = true
+            }
+        }
 
         override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) {
             synchronized(lock) {
                 if (utteranceId != utterance) return
+                utteranceStarted = true
                 val chunk = chunks.getOrNull(chunkIndex) ?: return
                 val spoken = end.coerceIn(0, chunk.end - utteranceStart)
                 offset = (utteranceStart + spoken).coerceIn(utteranceStart, chunk.end)
@@ -180,7 +119,9 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
                 if (pausing) {
                     pausing = false
                 } else {
+                    val started = utteranceStarted
                     resetUtterance()
+                    if (!started) failuresMutable.tryEmit(Unit)
                 }
             }
         }
@@ -189,17 +130,24 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     init {
         backend.setUtteranceListener(listener)
         scope.launch {
-            backend.readiness.collect { readiness ->
-                spokenCodesMutable.value =
-                    if (readiness != EngineReadiness.Ready) {
-                        emptySet()
-                    } else {
-                        SPEAKABLE_CODES.filter { code ->
-                            backend.isLanguageAvailable(ttsLocale(code)) >= LANG_SUPPORTED
-                        }.toSet()
-                    }
-            }
+            backend.readiness.collect { readiness -> publishSpokenCodes(readiness) }
         }
+    }
+
+    /**
+     * Asks the engine which languages it can speak now. A voice can be
+     * missing at connect and downloaded later, so this runs again whenever an
+     * article opens rather than only when the engine connects.
+     */
+    private fun publishSpokenCodes(readiness: EngineReadiness) {
+        spokenCodesMutable.value =
+            if (readiness != EngineReadiness.Ready) {
+                emptySet()
+            } else {
+                SPEAKABLE_CODES.filter { code ->
+                    backend.isLanguageAvailable(ttsLocale(code)) >= LANG_SUPPORTED
+                }.toSet()
+            }
     }
 
     /**
@@ -213,6 +161,7 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
                 sessionArticleId = articleId
             }
         }
+        scope.launch { publishSpokenCodes(backend.readiness.value) }
     }
 
     /** Releases the session when [articleId] leaves the screen, and only then. */
@@ -275,11 +224,13 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     /** An engine error ends playback unless a pause already holds the position. */
     private fun handleUtteranceError(utteranceId: String) {
         if (utteranceId != utterance) return
+        val started = utteranceStarted
         utterance = null
         if (pausing || listenStateMutable.value == ListenState.Paused) {
             pausing = false
         } else {
             resetUtterance()
+            if (!started) failuresMutable.tryEmit(Unit)
         }
     }
 
@@ -335,6 +286,7 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
         }
         offset = start
         utteranceStart = start
+        utteranceStarted = false
         generation += 1
         val id = "$UTTERANCE_ID-$generation"
         utterance = id
@@ -366,6 +318,7 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
 
     private fun resetUtterance() {
         utterance = null
+        utteranceStarted = false
         pausing = false
         offset = 0
         utteranceStart = 0

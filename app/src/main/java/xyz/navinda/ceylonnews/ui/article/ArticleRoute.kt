@@ -75,6 +75,7 @@ private fun ArticleRouteContent(
     val linkCopied = stringResource(R.string.toast_link_copied)
     val noVoice = stringResource(R.string.toast_listen_no_voice)
     val listenUnavailable = stringResource(R.string.toast_listen_unavailable)
+    val listenFailed = stringResource(R.string.toast_listen_failed)
     val noText = stringResource(R.string.toast_listen_no_text)
     val uriHandler = remember(platform) { PlatformUriHandler(platform) }
     val clipboard = LocalClipboard.current
@@ -87,6 +88,9 @@ private fun ArticleRouteContent(
         startScroll.collect { fraction -> value = fraction }
     }
     LaunchedEffect(storyId) { speech.ensureArticle(storyId) }
+    LaunchedEffect(speech) {
+        speech.failures.collect { feedback.showToast(listenFailed) }
+    }
     DisposableEffect(storyId) { onDispose { speech.stopSession(storyId) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
