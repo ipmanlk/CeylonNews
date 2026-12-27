@@ -380,6 +380,57 @@ class SourceDrillsTest {
         record("25 half the stories missing", before, after)
     }
 
+    @Test
+    fun olderStoriesGoneEndTheArchiveWithNone() {
+        val folder = Drills.folder("older-stories-gone")
+        val id = "drill-older-stories-gone/en"
+        val before = walkRecipe(folder, folder.resolve("before.json"), id)
+        assertFalse(before.output, before.ok)
+        assertTrue(before.output, before.output.contains("HTTP 410"))
+        val after = walkRecipe(folder, folder.resolve("after.json"), id)
+        assertTrue(after.output, after.ok)
+        assertTrue(after.output, after.output.contains("no older-story list; nothing to walk"))
+        record("26 older stories gone", before, after)
+    }
+
+    @Test
+    fun imageAddressMovedIsReplacedInTheRecipe() {
+        val folder = Drills.folder("image-address-moved")
+        val id = "drill-image-address-moved/en"
+        val before = tryRecipe(folder, folder.resolve("before.json"), id)
+        assertFalse(before.output, before.ok)
+        assertTrue(before.output, before.output.contains("HTTP 404"))
+        assertTrue(before.output, before.output.contains("old-images.example"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(
+            after.output,
+            after.output.contains("image: https://new-images.example/media/harbour-road.jpg")
+        )
+        record("27 image address moved", before, after)
+    }
+
+    @Test
+    fun newSinhalaSourceNeedsOnlyItsPublisherFile() {
+        val folder = Drills.folder("new-source-sinhala")
+        val id = "drill-sinhala-source/si"
+        val other = Drills.folder("feed-removed").resolve("after.json")
+        val missing = runCatching {
+            PipelineCatalog(Drills.sources(null, others = listOf(other))).load(id)
+        }.exceptionOrNull()
+            ?: throw AssertionError("a Sinhala pipeline with no publisher file loaded")
+        val message = missing.message.orEmpty()
+        assertTrue(message, message.contains("publisher not found"))
+        val after = tryRecipe(folder, folder.resolve("after.json"), id)
+        assertPasses(after)
+        assertTrue(after.output, after.output.contains("(si, active)"))
+        assertTrue(
+            bundleOf(Drills.sources(folder.resolve("after.json"), others = listOf(other)))
+                .pipelines.any { it.id == id && it.language == "si" }
+        )
+        DrillReport.add("28 new Sinhala source", message, after.output)
+    }
+
     private fun assertPasses(outcome: DrillOutcome) {
         assertTrue(outcome.output, outcome.ok)
         assertTrue(outcome.output, outcome.output.contains("All phases passed"))
@@ -399,6 +450,7 @@ class SourceDrillsTest {
             "embedded-json",
             "feed-removed",
             "half-missing",
+            "image-address-moved",
             "image-referer",
             "junk-in-articles",
             "less-traffic",
@@ -406,6 +458,8 @@ class SourceDrillsTest {
             "new-date-format",
             "new-domain",
             "new-source-added",
+            "new-source-sinhala",
+            "older-stories-gone",
             "post-api",
             "rejected-headers",
             "repeated-history-page",

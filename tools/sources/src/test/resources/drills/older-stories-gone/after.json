@@ -1,0 +1,37 @@
+{
+  "id": "drill-older-stories-gone",
+  "name": "Drill older stories gone",
+  "homepage": "https://older-stories-gone.example",
+  "site": {
+    "domains": [
+      "older-stories-gone.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "The site no longer publishes an archive"
+      }
+    }
+  }
+}

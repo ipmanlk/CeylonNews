@@ -607,7 +607,7 @@ make sources-engine-level VERSION=<major.minor.patch>
 ## Fetching break drills
 
 `make sources-drill` runs every break drill on the same engine the tools and the app use: the fourteen
-fetching drills here and the eleven content drills below. Each drill
+fetching drills here and the fourteen content drills below. Each drill
 has an invented publisher with a pair of recipe files: the old one breaks, and the edited one passes
 with no change to the engine. Read a pair when a real site breaks in the same way. The tests live in
 `tools/sources/src/test/`, and the pairs, routes and pages in `tools/sources/src/test/resources/drills/`.
@@ -636,9 +636,10 @@ Each drill runs through the same tools as a live source: `try` for the list and 
 first phase that fails, with the answer the publisher gave. For a new drill, add a folder with the same
 files and a test in `SourceDrillsTest`; the test checks that the folder is listed.
 
-The phone's HTTP path does not yet pass the bot-check table to its fetcher, so on a phone a security
-check is not yet recognised and the browser is not asked. The tools do recognise it. This must be
-fixed before the `bot-check` pair can be relied on in the app.
+The phone's HTTP path reads the bot-check markers from the installed bundle, so a security check
+answered over HTTP is reported as `bot_check`, and a recipe with `via` `["http", "browser"]` asks the
+browser. `core/data`'s `BotCheckBundleTest` proves this with a fake browser. The browser step on a phone
+has not been run yet.
 
 ## Content break drills
 
@@ -658,6 +659,9 @@ same kind of file as above: the old recipe breaks in the way named, and the edit
 | `junk-in-articles` | A sign-up sentence sits inside the text | `article.clean.anywhere` with a `cut` for that exact sentence |
 | `adverts-in-list` | Sponsored cards are listed as stories | `latest.links` with a `drop` on the advert address |
 | `half-missing` | Some stories moved to another path, and the filter drops them | `links.keep` lists both paths |
+| `older-stories-gone` | The archive's second page answers 410 | `history` `none` with the reason; `walk` then has nothing to walk |
+| `image-address-moved` | The picture host moved and the old address answers 404 | `article.image.from` with `$first`, the host replaced by an extractor `replace` |
+| `new-source-sinhala` | A new Sinhala source with no publisher file yet | A Sinhala publisher file under `pipelines.si`; no code and no template needed |
 
 `try` reports these directly. It now also fetches each article's lead image the way the app will,
 with the recipe's referer, and fails on an error status. It prints the image address and referer, the
