@@ -193,26 +193,36 @@ internal class SitemapReader(
         val total = state.offset + stories.size
         val from = state.consumed.coerceIn(state.offset, total)
         val chosen = stories.drop(from - state.offset).take(RecipeDefaults.LISTING_LIMIT)
-        val items = try {
-            reader.finish(chosen, request, state.finalUrl)
+        val entries = try {
+            reader.finishMapped(chosen, request, state.finalUrl)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             return AnswerResults.wrongType(error.message)
         }
         val done = from + chosen.size
-        val deferred = items.indices
-            .filter { items[it].rejected == null && !items[it].filled }
-            .map(chosen::get)
+        val deferredEntries = entries
+            .filter { (_, item) -> item.rejected == null && !item.filled }
+        val previouslyDeferred = state.deferredAttempts
+        val nextAttempts = deferredEntries.associate { (story, _) ->
+            story.url to ((previouslyDeferred[story.url] ?: 0) + 1)
+        }
+        val deferred = deferredEntries
+            .filter { (story, _) ->
+                (nextAttempts[story.url] ?: 0) <= MAX_DEFERRED_ATTEMPTS
+            }
+            .map { (story, _) -> story }
         val nextConsumed = done
         val unread = deferred + stories.drop(done - state.offset)
         val current = state.copy(
             storedAt = now(),
             stories = unread,
             offset = nextConsumed,
-            consumed = nextConsumed
+            consumed = nextConsumed,
+            deferredAttempts = (previouslyDeferred - chosen.map { it.url }.toSet()) +
+                nextAttempts.filterValues { it <= MAX_DEFERRED_ATTEMPTS }
         )
-        val visible = items.filter { it.rejected != null || it.filled }
+        val visible = entries.map { it.second }.filter { it.rejected != null || it.filled }
         return when (val step = nextStep(address, current, current.offset + unread.size)) {
             is SitemapNext.Failed -> {
                 if (visible.isEmpty()) {
@@ -299,6 +309,7 @@ internal class SitemapReader(
         )
 
     private companion object {
+        const val MAX_DEFERRED_ATTEMPTS = RecipeDefaults.LISTING_LIMIT
         const val EMPTY_INDEX = "empty_sitemap_index"
         const val STORED_REMAINDER = "stored_remainder"
         const val SEGMENT_PARSE = "segment_parse"

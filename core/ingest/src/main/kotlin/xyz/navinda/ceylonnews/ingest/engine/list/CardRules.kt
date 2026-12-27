@@ -57,14 +57,18 @@ internal object CardRules {
     fun noTitle(title: String): String? = NO_TITLE.takeIf { title.isBlank() }
 
     /** Keeps the first item for any shared key; later cards of the same story are dropped. */
-    fun dedupe(items: List<Item>): List<Item> {
+    fun dedupe(items: List<Item>): List<Item> = dedupeMapped(items) { it }
+
+    /** Keeps the source entry that produced each retained item. */
+    fun <T> dedupeMapped(items: List<T>, item: (T) -> Item): List<T> {
         val seen = mutableSetOf<String>()
-        val kept = mutableListOf<Item>()
-        items.forEach { item ->
-            val fresh = item.keys.none { seen.contains(identity(it.kind, it.value)) }
+        val kept = mutableListOf<T>()
+        items.forEach { entry ->
+            val keys = item(entry).keys
+            val fresh = keys.none { seen.contains(identity(it.kind, it.value)) }
             if (fresh) {
-                item.keys.forEach { seen += identity(it.kind, it.value) }
-                kept += item
+                keys.forEach { seen += identity(it.kind, it.value) }
+                kept += entry
             }
         }
         return kept

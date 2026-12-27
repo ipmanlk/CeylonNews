@@ -101,13 +101,22 @@ internal class ListPageReader(
         raw: List<RawStory>,
         request: ListPageRequest,
         finalUrl: String
-    ): List<Item> {
+    ): List<Item> = finishMapped(raw, request, finalUrl).map { it.second }
+
+    /** Turns cards into items while keeping each retained item linked to its source story. */
+    suspend fun finishMapped(
+        raw: List<RawStory>,
+        request: ListPageRequest,
+        finalUrl: String
+    ): List<Pair<RawStory, Item>> {
         val base = ListAnswerRules.baseUrl(request.parse, finalUrl)
-        val items = raw.map { story ->
+        val entries = raw.map { story ->
             currentCoroutineContext().ensureActive()
-            ListItems.build(story, base, request)
+            story to ListItems.build(story, base, request)
         }
-        return filler.fill(CardRules.dedupe(items), request)
+        val kept = CardRules.dedupeMapped(entries) { it.second }
+        val filled = filler.fill(kept.map { it.second }, request)
+        return kept.zip(filled) { entry, item -> entry.first to item }
     }
 
     private suspend fun readAnswer(request: ListPageRequest, answer: FetchAnswer): ListResult {

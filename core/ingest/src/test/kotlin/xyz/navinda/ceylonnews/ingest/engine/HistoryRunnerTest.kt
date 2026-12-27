@@ -975,6 +975,95 @@ class HistoryRunnerTest {
     }
 
     @Test
+    fun `a duplicate before an unfilled sitemap story keeps the later story`() = runBlocking {
+        val server = server { request, origin ->
+            when {
+                request.url.encodedPath == "/sitemap-posts.xml" -> xmlAnswer(
+                    """
+                    <urlset>
+                      <url><loc>$origin/articles/a-one</loc></url>
+                      <url><loc>$origin/articles/a-one</loc></url>
+                      <url><loc>$origin/articles/b-two</loc></url>
+                    </urlset>
+                    """.trimIndent()
+                )
+
+                request.url.encodedPath.startsWith("/articles/") ->
+                    htmlAnswer(storyPage("Filled ${request.url.encodedPath}"))
+
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val base = filledSitemapRecipe(origin(server))
+        val pages = base.history as History.Pages
+        val recipe = base.copy(
+            history = pages.copy(
+                parse = HistoryParse.Given(
+                    (pages.parse as HistoryParse.Given).parse.copy(titleFromUrl = false)
+                ),
+                fill = pages.fill?.map { fill ->
+                    if (fill is xyz.navinda.ceylonnews.ingest.recipe.Fill.FromPage) {
+                        fill.copy(max = 1)
+                    } else {
+                        fill
+                    }
+                }
+            )
+        )
+
+        val first = page(runner.history(recipe, "examiner"))
+        assertEquals(
+            listOf("/articles/a-one"),
+            first.items.map { it.url.substringAfter(origin(server)) }
+        )
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 3), first.next)
+
+        val second = page(runner.history(recipe, "examiner", first.next))
+        assertEquals(1, second.items.size)
+        assertTrue(second.items.single().url.endsWith("/articles/b-two"))
+        assertTrue(second.items.single().filled)
+    }
+
+    @Test
+    fun `a sitemap story that cannot be filled eventually advances to the end`() = runBlocking {
+        val server = server { request, origin ->
+            if (request.url.encodedPath == "/sitemap-posts.xml") {
+                xmlAnswer(
+                    "<urlset><url><loc>$origin/articles/never-fills</loc></url></urlset>"
+                )
+            } else {
+                MockResponse.Builder().code(503).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val base = filledSitemapRecipe(origin(server))
+        val pages = base.history as History.Pages
+        val recipe = base.copy(
+            history = pages.copy(
+                parse = HistoryParse.Given(
+                    (pages.parse as HistoryParse.Given).parse.copy(titleFromUrl = false)
+                )
+            )
+        )
+
+        val first = page(runner.history(recipe, "examiner"))
+        assertTrue(first.items.isEmpty())
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 1), first.next)
+
+        var cursor = first.next
+        var end: ListResult.Page? = null
+        repeat(60) {
+            if (cursor == null) return@repeat
+            val next = page(runner.history(recipe, "examiner", cursor))
+            cursor = next.next
+            if (next.end != null) end = next
+        }
+        assertNull(cursor)
+        assertEquals(EndReason.SEGMENTS_ENDED, end?.end?.reason)
+    }
+
+    @Test
     fun `the history walk extends coverage through the runner`() = runBlocking {
         val server = server { request, origin ->
             if (request.url.queryParameter("before") == "2026-12-04T10:00:01Z") {

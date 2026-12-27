@@ -27,6 +27,8 @@ data class SitemapRemainder(
     val finalUrl: String = "",
     /** The number of stories in the segment that are already seen. */
     val consumed: Int = 0,
+    /** Number of times a story has been deferred after a fill attempt. */
+    val deferredAttempts: Map<String, Int> = emptyMap(),
     /** The highest listed child and the numbers probing starts from. */
     val probeBase: String? = null,
     val probeStart: Int? = null,
