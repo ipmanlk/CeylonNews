@@ -56,7 +56,7 @@ internal class SitemapReader(
         }
         if (address == null) return choose(request, pager, current, key, depth)
         val stories = current.stories
-        if (stories != null) return slice(request, pager, address, stories, current, key)
+        if (stories != null) return slice(request, address, stories, current, key)
         val cached = cache.take(sitemapCacheKey(key, address), now())
         if (cached != null) {
             val opened = current.copy(
@@ -66,7 +66,7 @@ internal class SitemapReader(
                 consumed = consumed.coerceIn(0, cached.stories.size),
                 finalUrl = cached.finalUrl
             )
-            return slice(request, pager, address, cached.stories, opened, key)
+            return slice(request, address, cached.stories, opened, key)
         }
         return when (val outcome = reader.fetch(childSitemapRequest(request, address))) {
             is FetchOutcome.Failed -> AnswerResults.failed(outcome)
@@ -153,7 +153,7 @@ internal class SitemapReader(
             consumed = state.consumed.coerceIn(0, stories.size)
         )
         remainders.write(key, current)
-        return slice(request, pager, address, stories, current, key)
+        return slice(request, address, stories, current, key)
     }
 
     /** Probing runs before any listed child, then the children follow newest first. */
@@ -184,7 +184,6 @@ internal class SitemapReader(
 
     private suspend fun slice(
         request: ListPageRequest,
-        pager: Pager.Segments,
         address: String,
         stories: List<RawStory>,
         state: SitemapRemainder,
@@ -212,7 +211,9 @@ internal class SitemapReader(
                 (nextAttempts[story.url] ?: 0) <= MAX_DEFERRED_ATTEMPTS
             }
             .map { (story, _) -> story }
-        val nextConsumed = done
+        // The saved place outlives this remainder, so stories that still wait for their page
+        // are not counted as read. A restart then opens the sitemap again at the first of them.
+        val nextConsumed = done - deferred.size
         val unread = deferred + stories.drop(done - state.offset)
         val current = state.copy(
             storedAt = now(),

@@ -77,9 +77,9 @@ internal class FeedSources(private val database: NewsDatabase, private val clock
             }
         }
         val rows = pipelineRows(catalogPipelines.map { it.id })
-        val sources = catalogPipelines.map { pipeline ->
-            sourceOf(pipeline, rows[pipeline.id])
-        }
+        val sources = joinedWhenAlone(
+            catalogPipelines.map { pipeline -> sourceOf(pipeline, rows[pipeline.id]) }
+        )
         return ResolvedFeed(
             identity = identity,
             displayIds = displayIds,
@@ -88,6 +88,21 @@ internal class FeedSources(private val database: NewsDatabase, private val clock
             allPipelines = allPipelines,
             queryPipelines = queryPipelines
         )
+    }
+
+    /**
+     * Home does not wait for sources whose older stories are slow to read. When the feed
+     * holds no faster source, nothing is held back, so the slow ones load their older stories.
+     */
+    private fun joinedWhenAlone(sources: List<WalkSource>): List<WalkSource> {
+        if (sources.any { it.historyKind == HistoryKind.FULL }) return sources
+        return sources.map { source ->
+            if (source.historyKind == HistoryKind.COSTLY) {
+                source.copy(historyKind = HistoryKind.FULL, joinsHome = true)
+            } else {
+                source
+            }
+        }
     }
 
     private fun matches(pipelineId: String, sourceId: String, selected: Set<String>): Boolean =

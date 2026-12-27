@@ -776,10 +776,55 @@ class HistoryRunnerTest {
         assertEquals(10, step.items.size)
         assertEquals(newest.plusSeconds(2), step.coverage.top?.oldestAt)
         assertEquals(
-            Cursor.Segments(origin(server) + "/sitemap-posts.xml", 12),
+            Cursor.Segments(origin(server) + "/sitemap-posts.xml", 10),
             step.coverage.top?.cursor
         )
     }
+
+    @Test
+    fun `slow story pages are left for the next request instead of losing the page`() =
+        runBlocking {
+            val time = MutableJavaClock(clock.instant())
+            val newest = Instant.parse("2026-12-03T00:00:00Z")
+            val server = server { request, origin ->
+                if (request.url.encodedPath == "/sitemap-posts.xml") {
+                    xmlAnswer(storySitemap(origin, "a", 12, newest))
+                } else {
+                    time.advanceMillis(1_500)
+                    val name = request.url.encodedPath.substringAfterLast('/')
+                    htmlAnswer(storyPage("Filled $name"))
+                }
+            }
+            val runner = listRunner(fetcher(clock), clock = time)
+            val base = filledSitemapRecipe(origin(server))
+            val pages = base.history as History.Pages
+            val recipe = base.copy(
+                history = pages.copy(
+                    parse = HistoryParse.Given(
+                        (pages.parse as HistoryParse.Given).parse.copy(titleFromUrl = false)
+                    )
+                )
+            )
+
+            val first = runner.history(recipe, "examiner", null, listId = "main")
+                as ListResult.Page
+            val second = runner.history(recipe, "examiner", first.next, listId = "main")
+                as ListResult.Page
+
+            assertEquals(3, first.items.size)
+            assertEquals(3, second.items.size)
+            assertEquals(6, (first.items + second.items).map { it.url }.distinct().size)
+
+            // A new runner has none of the stories the first one still held in memory.
+            val restarted = listRunner(fetcher(clock), clock = time)
+            val third = restarted.history(recipe, "examiner", second.next, listId = "main")
+                as ListResult.Page
+
+            assertEquals(
+                (1..9).map { "a$it" },
+                (first.items + second.items + third.items).map { it.url.substringAfterLast('/') }
+            )
+        }
 
     @Test
     fun `a filled single sitemap returns its stories in order across slices`() = runBlocking {
@@ -955,12 +1000,12 @@ class HistoryRunnerTest {
         assertTrue(failedUrl != null)
         assertEquals(10, first.items.size)
         assertTrue(first.items.all { it.filled && it.title.isNotBlank() })
-        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 50), first.next)
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 10), first.next)
 
         val second = page(runner.history(recipe, "examiner", first.next))
         assertEquals(10, second.items.size)
         assertTrue(second.items.all { it.filled && it.title.isNotBlank() })
-        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 100), second.next)
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 20), second.next)
 
         var cursor = second.next
         var retried = false
@@ -1017,7 +1062,7 @@ class HistoryRunnerTest {
             listOf("/articles/a-one"),
             first.items.map { it.url.substringAfter(origin(server)) }
         )
-        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 3), first.next)
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 2), first.next)
 
         val second = page(runner.history(recipe, "examiner", first.next))
         assertEquals(1, second.items.size)
@@ -1049,7 +1094,7 @@ class HistoryRunnerTest {
 
         val first = page(runner.history(recipe, "examiner"))
         assertTrue(first.items.isEmpty())
-        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 1), first.next)
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 0), first.next)
 
         var cursor = first.next
         var end: ListResult.Page? = null

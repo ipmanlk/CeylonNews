@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.ingest.engine.Item
+import xyz.navinda.ceylonnews.ingest.recipe.History
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.WalkLimits
 
@@ -67,6 +68,16 @@ internal class FeedWalkLimitTest : FeedTestBase() {
     }
 
     @Test
+    fun `a source Home does not wait for loads older stories when it is shown alone`() = runTest {
+        val lists = lists { page -> historyPage(page, rejected = null) }
+
+        loadOlder(lists, joinsHome = false) { handle, before ->
+            assertEquals(FooterState.None, handle.state.value.footer)
+            assertTrue(handle.state.value.totalVisible > before)
+        }
+    }
+
+    @Test
     fun `a limited walk that only sees the same stories soon offers a retry`() = runTest {
         var asked = 0
         val lists = lists {
@@ -112,9 +123,15 @@ internal class FeedWalkLimitTest : FeedTestBase() {
 
     private suspend fun TestScope.loadOlder(
         lists: StubLists,
+        joinsHome: Boolean = true,
         check: (FeedHandle, Int) -> Unit
     ) {
-        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val recipe = ownRecipe(covers = listOf("main"))
+        val catalog = loadCatalog(
+            recipe.copy(
+                history = (recipe.history as History.Pages).copy(joinsHome = joinsHome)
+            )
+        )
         val rig = SessionRig(database, clock, catalog, lists)
         rig.refresh.refresh(RefreshRequest(force = true))
         val handle = rig.sessions(

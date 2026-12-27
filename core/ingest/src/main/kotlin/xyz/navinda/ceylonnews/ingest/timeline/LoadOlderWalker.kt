@@ -360,10 +360,7 @@ internal class WalkRun(
                 0
             }
         val before = frontierKey(list)
-        val current = source.asSource()
-        val step = recordHistory(list.coverage, list.rules, startedAt, ahead, budget) { cursor ->
-            historyPage(current, list.id, cursor, joining)
-        }
+        val step = readHistory(source, list, startedAt, ahead, budget, joining)
         apply(source, list.id, list.coverage, step.coverage, step.items)
         when (val status = step.status) {
             is StepStatus.SetAside -> {

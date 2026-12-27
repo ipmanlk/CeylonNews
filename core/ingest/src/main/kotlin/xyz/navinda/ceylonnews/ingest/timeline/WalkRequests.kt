@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ingest.timeline
 
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withLock
@@ -115,6 +116,32 @@ internal suspend fun WalkRun.historyPage(
     joining: Boolean
 ): ListResult = counted(joining) {
     pages.history(source, listId, cursor)
+}
+
+/** Reads a list's older pages, saving the ones already read when the walk is cancelled. */
+internal suspend fun WalkRun.readHistory(
+    source: MutableSource,
+    list: WalkList,
+    startedAt: Instant,
+    storedAhead: Int,
+    budget: Int,
+    joining: Boolean
+): HistoryStep {
+    val current = source.asSource()
+    var read: HistoryStep? = null
+    return try {
+        recordHistory(
+            list.coverage,
+            list.rules,
+            startedAt,
+            storedAhead,
+            budget,
+            onProgress = { read = it }
+        ) { cursor -> historyPage(current, list.id, cursor, joining) }
+    } catch (cancelled: CancellationException) {
+        read?.let { apply(source, list.id, list.coverage, it.coverage, it.items) }
+        throw cancelled
+    }
 }
 
 /** Counts one request against its budget and stops it at the per-request timeout. */

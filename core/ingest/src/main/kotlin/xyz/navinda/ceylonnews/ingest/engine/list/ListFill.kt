@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ingest.engine.list
 
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -10,6 +11,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleKey
 import xyz.navinda.ceylonnews.ingest.engine.FillLookup
 import xyz.navinda.ceylonnews.ingest.engine.ImageRef
 import xyz.navinda.ceylonnews.ingest.engine.Item
+import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListDateFactory
 import xyz.navinda.ceylonnews.ingest.engine.ListPageRequest
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle
@@ -105,7 +107,14 @@ internal class ListFill(
     ): List<Item> {
         val fields = step.fields
         val maximum = step.max.coerceIn(0, RecipeDefaults.FILL_PAGE_MAX_CEILING)
+        val startedAt = network.now()
         var fetched = 0
+
+        // Opening every page can take longer than one older-stories request may, and that
+        // request would then lose them all. The pages left over wait for the next request.
+        fun outOfTime(): Boolean = request.lane == Lane.SCROLL && fetched > 0 &&
+            Duration.between(startedAt, network.now()) >= SCROLL_FILL_TIME
+
         return items.mapIndexed { index, item ->
             currentCoroutineContext().ensureActive()
             val needsTitle = titleMissing(item, fields)
@@ -119,7 +128,7 @@ internal class ListFill(
                     item
                 }
 
-                fetched >= maximum -> {
+                fetched >= maximum || outOfTime() -> {
                     if (needsTitle) blocked[index] = true
                     item
                 }
@@ -380,5 +389,8 @@ internal class ListFill(
 
     private companion object {
         const val MAX_FILL_STEPS = 3
+
+        /** How long an older-stories request may keep opening story pages. */
+        val SCROLL_FILL_TIME: Duration = Duration.ofSeconds(4)
     }
 }

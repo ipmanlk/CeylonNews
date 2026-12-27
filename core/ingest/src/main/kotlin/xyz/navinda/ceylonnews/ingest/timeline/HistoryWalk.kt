@@ -21,7 +21,8 @@ internal val HISTORY_TOKEN_WINDOW: Duration = Duration.ofHours(1)
 /**
  * Records older pages for one list as in the history table, through an interface that
  * answers each request. It performs at most ten requests, stores every listed item,
- * and never extends coverage from a page it cannot trust.
+ * and never extends coverage from a page it cannot trust. [onProgress] receives what the
+ * pages so far proved before each further request, for a caller that may be cancelled.
  */
 suspend fun recordHistory(
     coverage: ListCoverage,
@@ -29,6 +30,7 @@ suspend fun recordHistory(
     startedAt: Instant,
     storedAhead: Int,
     requestLimit: Int = HISTORY_REQUEST_LIMIT,
+    onProgress: (HistoryStep) -> Unit = {},
     fetch: suspend (Cursor) -> ListResult
 ): HistoryStep {
     val top = coverage.top
@@ -42,7 +44,7 @@ suspend fun recordHistory(
         return HistoryStep(coverage, emptyList(), StepStatus.Ended(end.reason))
     }
     return runHistory(
-        WalkState(coverage, rules, startedAt, storedAhead, requestLimit, fetch)
+        WalkState(coverage, rules, startedAt, storedAhead, requestLimit, onProgress, fetch)
     )
 }
 
@@ -64,6 +66,7 @@ internal class WalkState(
     val startedAt: Instant,
     val storedAhead: Int,
     private val requestLimit: Int = HISTORY_REQUEST_LIMIT,
+    private val onProgress: (HistoryStep) -> Unit = {},
     private val fetch: suspend (Cursor) -> ListResult
 ) {
     var coverage: ListCoverage = initial
@@ -76,6 +79,7 @@ internal class WalkState(
     /** Answers the next request, or null when the step has used its requests. */
     suspend fun ask(cursor: Cursor): ListResult? {
         if (requests >= requestLimit) return null
+        if (requests > 0) onProgress(aside(StepProblem.UNFINISHED))
         requests++
         return fetch(cursor)
     }

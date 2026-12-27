@@ -148,6 +148,53 @@ class LoadOlderWalkerTest {
         }
 
     @Test
+    fun `pages read before the time limit are saved and the next walk goes on from them`() =
+        runTest {
+            val clock = TestClock(testScheduler, base)
+            val store = FakeStore()
+            val boundary = hoursAgo(10)
+            val publisher = FakePublisher(HistoryPager.Segments, pageSize = 2).apply {
+                repeat(20) { index -> add(FakeStory("same-day-$index", boundary)) }
+            }
+            val pages = FakePages(clock).apply {
+                put("a", "main", publisher)
+                hang = { 5_000L }
+            }
+            val source = coveredSource(
+                "a",
+                oldestHoursAgo = 10,
+                rules = HistoryRules(
+                    pager = HistoryPager.Segments,
+                    pageSize = 2,
+                    zone = ZoneId.of("UTC")
+                )
+            )
+
+            val outcome = walk(
+                pages,
+                store,
+                clock,
+                WalkRequest(view(boundary), listOf(source)),
+                limits(totalSeconds = 12)
+            )
+
+            assertEquals(WalkStop.TIME_LIMIT, outcome.stop)
+            assertEquals(4, store.keys().size)
+            val saved = outcome.sources.single()
+            assertTrue(saved.lists.single().coverage.top?.cursor is Cursor.Segments)
+
+            walk(
+                pages,
+                store,
+                clock,
+                WalkRequest(view(boundary), listOf(saved)),
+                limits(totalSeconds = 12)
+            )
+
+            assertEquals(8, store.keys().size)
+        }
+
+    @Test
     fun `case 3 one slow source is set aside at eight seconds while others continue`() =
         runTest {
             val clock = TestClock(testScheduler, base)

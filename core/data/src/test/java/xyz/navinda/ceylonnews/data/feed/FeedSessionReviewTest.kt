@@ -625,12 +625,14 @@ internal class FeedSessionReviewTest : FeedTestBase() {
     }
 
     @Test
-    fun `a costly source does not share a Home walk key with its own screen`() = runTest {
+    fun `a costly source on mixed Home has another walk key than its screen`() = runTest {
         val costly = ownRecipe(
             covers = listOf("main"),
             history = pagesHistory(listOf("main")).copy(joinsHome = false)
         )
-        val catalog = loadCatalog(costly)
+        val catalog = loadCatalogPipelines(
+            mapOf(TEST_PIPELINE to costly, "bee/en" to ownRecipe(covers = listOf("main")))
+        )
         saveActiveCoverage()
         val rig = SessionRig(
             database,
@@ -639,7 +641,7 @@ internal class FeedSessionReviewTest : FeedTestBase() {
             StubLists(latestAnswer = { pageAnswer(emptyList()) })
         )
         val sessions = rig.sessions(backgroundScope)
-        val home = sessions.open(feedRequest(selectedSources = setOf("ada")))
+        val home = sessions.open(feedRequest(selectedSources = setOf("ada", "bee")))
         val source = sessions.open(
             feedRequest(screen = FeedScreen.SOURCE, sourceId = "ada", slot = "source")
         )
