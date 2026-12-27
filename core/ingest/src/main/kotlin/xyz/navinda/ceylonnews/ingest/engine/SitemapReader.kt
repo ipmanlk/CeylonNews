@@ -201,21 +201,25 @@ internal class SitemapReader(
             return AnswerResults.wrongType(error.message)
         }
         val done = from + chosen.size
-        val unfilled = items.indexOfFirst { it.rejected == null && !it.filled }
-        val nextConsumed = if (unfilled >= 0) from + unfilled else done
+        val deferred = items.indices
+            .filter { items[it].rejected == null && !items[it].filled }
+            .map(chosen::get)
+        val nextConsumed = done
+        val unread = stories.drop(done - state.offset) + deferred
         val current = state.copy(
             storedAt = now(),
-            stories = stories.drop(nextConsumed - state.offset),
+            stories = unread,
             offset = nextConsumed,
             consumed = nextConsumed
         )
-        return when (val step = nextStep(address, current, total)) {
+        val visible = items.filter { it.rejected != null || it.filled }
+        return when (val step = nextStep(address, current, current.offset + unread.size)) {
             is SitemapNext.Failed -> {
-                if (items.isEmpty()) {
+                if (visible.isEmpty()) {
                     step.result
                 } else {
                     remainders.write(key, current)
-                    page(request, items, null, null, current.answerNow)
+                    page(request, visible, null, null, current.answerNow)
                 }
             }
 
@@ -223,7 +227,7 @@ internal class SitemapReader(
                 remainders.write(key, step.remainder)
                 page(
                     request,
-                    items,
+                    visible,
                     step.next,
                     if (items.isEmpty() && step.next == null) {
                         AnswerResults.evidence(

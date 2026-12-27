@@ -738,7 +738,7 @@ class HistoryRunnerTest {
     }
 
     @Test
-    fun `a filled sitemap page stops the cursor at the first unfilled story`() = runBlocking {
+    fun `a filled sitemap page defers the stories beyond its fill limit`() = runBlocking {
         val newest = Instant.parse("2026-12-03T00:00:00Z")
         val server = server { request, origin ->
             if (request.url.encodedPath == "/sitemap-posts.xml") {
@@ -749,7 +749,15 @@ class HistoryRunnerTest {
             }
         }
         val runner = listRunner(fetcher(clock), clock = clock)
-        val recipe = filledSitemapRecipe(origin(server))
+        val base = filledSitemapRecipe(origin(server))
+        val baseHistory = base.history as History.Pages
+        val recipe = base.copy(
+            history = baseHistory.copy(
+                parse = HistoryParse.Given(
+                    (baseHistory.parse as HistoryParse.Given).parse.copy(titleFromUrl = false)
+                )
+            )
+        )
         val coverage = ListCoverage(
             "main",
             listOf(CoverageRange(listId = "main", newestAt = now(), oldestAt = now()))
@@ -765,11 +773,10 @@ class HistoryRunnerTest {
         }
 
         assertEquals(StepStatus.More, step.status)
-        assertEquals(12, step.items.size)
-        val firstUnfilledAt = newest.plus(Duration.ofDays(1))
-        assertEquals(firstUnfilledAt, step.coverage.top?.oldestAt)
+        assertEquals(10, step.items.size)
+        assertEquals(newest.plusSeconds(2), step.coverage.top?.oldestAt)
         assertEquals(
-            Cursor.Segments(origin(server) + "/sitemap-posts.xml", 10),
+            Cursor.Segments(origin(server) + "/sitemap-posts.xml", 12),
             step.coverage.top?.cursor
         )
     }
@@ -875,6 +882,64 @@ class HistoryRunnerTest {
         val second = page(runner.history(recipe, "examiner", first.next))
         assertEquals(10, second.items.size)
         assertEquals(beforeSecond, recorded.size)
+    }
+
+    @Test
+    fun `a failed sitemap fill is deferred while later stories advance`() = runBlocking {
+        var articleRequests = 0
+        var failedUrl: String? = null
+        val articlePaths = mutableListOf<String>()
+        val server = server { request, origin ->
+            when {
+                request.url.encodedPath == "/sitemap-posts.xml" ->
+                    xmlAnswer(storySitemap(origin, "a", 60, Instant.parse("2026-12-03T00:00:00Z")))
+
+                request.url.encodedPath.startsWith("/articles/") -> {
+                    articleRequests++
+                    articlePaths += request.url.encodedPath
+                    if (articleRequests == 4) {
+                        failedUrl = request.url.encodedPath
+                        MockResponse.Builder().code(503).build()
+                    } else {
+                        htmlAnswer(storyPage("Filled ${request.url.encodedPath}"))
+                    }
+                }
+
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val base = filledSitemapRecipe(origin(server))
+        val baseHistory = base.history as History.Pages
+        val recipe = base.copy(
+            history = baseHistory.copy(
+                parse = HistoryParse.Given(
+                    (baseHistory.parse as HistoryParse.Given).parse.copy(titleFromUrl = false)
+                )
+            )
+        )
+
+        val first = page(runner.history(recipe, "examiner"))
+        assertTrue(failedUrl != null)
+        assertEquals(10, first.items.size)
+        assertTrue(first.items.all { it.filled && it.title.isNotBlank() })
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 50), first.next)
+
+        val second = page(runner.history(recipe, "examiner", first.next))
+        assertEquals(10, second.items.size)
+        assertTrue(second.items.all { it.filled && it.title.isNotBlank() })
+        assertEquals(Cursor.Segments(origin(server) + "/sitemap-posts.xml", 100), second.next)
+
+        var cursor = second.next
+        var retried = false
+        repeat(8) {
+            if (cursor == null || retried) return@repeat
+            val next = page(runner.history(recipe, "examiner", cursor))
+            assertTrue(next.items.all { it.filled && it.title.isNotBlank() })
+            if (articlePaths.count { it == failedUrl } > 1) retried = true
+            cursor = next.next
+        }
+        assertTrue(retried)
     }
 
     @Test

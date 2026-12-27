@@ -25,12 +25,23 @@ import xyz.navinda.ceylonnews.ingest.recipe.History
 import xyz.navinda.ceylonnews.ingest.recipe.ListingTime
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
+import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 
 /**
  * Runs the walk against a local server: a WordPress-style time list over five pages,
  * and a page list that repeats page 1.
  */
 class RecipeCommandsWalkTest {
+    @Test
+    fun sitemapCursorLabelsKeepEachConsumedSliceDistinct() {
+        val first = cursorLabel(Cursor.Segments("https://example.test/posts.xml", 50))
+        val second = cursorLabel(Cursor.Segments("https://example.test/posts.xml", 100))
+
+        assertTrue(first, first.endsWith("item 50"))
+        assertTrue(second, second.endsWith("item 100"))
+        assertFalse(first, first == second)
+    }
+
     @Test
     fun wordpressWalkPassesOverFivePages() {
         val now = Instant.parse("2026-12-26T12:00:00Z")

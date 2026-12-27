@@ -101,7 +101,9 @@ internal fun cursorLabel(cursor: Cursor): String = when (cursor) {
 
     is Cursor.Date -> "day ${cursor.day}"
 
-    is Cursor.Segments -> "sitemap ${cursor.segment ?: "the first segment"}"
+    is Cursor.Segments ->
+        "sitemap ${cursor.segment ?: "the first segment"}" +
+            (cursor.consumed.takeIf { it > 0 }?.let { " item $it" } ?: "")
 }
 
 internal fun listFailure(result: ListResult): String = when (result) {

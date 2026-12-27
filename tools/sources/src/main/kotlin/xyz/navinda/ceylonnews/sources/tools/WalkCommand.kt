@@ -195,9 +195,12 @@ internal class WalkCommand(
             listId = listId,
             budget = RunBudget(4, 8L * 1024 * 1024)
         )
-        val pageOneLabel =
+        val pageOneLabel = if (history.pager is Pager.Segments) {
+            cursorLabel(Cursor.Segments(null, 0))
+        } else {
             pageOneCursor(history, (pageOneResult as? ListResult.Page)?.next)
                 ?.let(::cursorLabel) ?: "newest page"
+        }
         if (pageOneResult !is ListResult.Page) {
             failures += "history $listId: ${listFailure(pageOneResult)}"
             return ListWalk(
@@ -252,7 +255,7 @@ internal class WalkCommand(
             item.time?.at?.let { it >= top.oldestAt } == true
         }
         val requestLimit = ROUND_REQUESTS
-        val raw = linkedMapOf<String, RawPage>()
+        val raw = mutableListOf<RawPage>()
         var current = coverage
         var step: HistoryStep? = null
         for (round in 1..(pages * 3)) {
@@ -276,7 +279,7 @@ internal class WalkCommand(
                 val label = cursorLabel(cursor)
                 if (answer is ListResult.Page) {
                     val page = walkPage(label, answer)
-                    raw[label] = RawPage(cursor, raw.size, page)
+                    raw += RawPage(cursor, raw.size, page)
                     out.println(
                         "  app history ($listId) $label: ${page.answerItems} entries, " +
                             "${page.stories.size} shown, ${page.rejected} rejected"
@@ -306,10 +309,10 @@ internal class WalkCommand(
                     if (current.top?.oldestAt == before) break
                 }
             }
-            if (raw.values.count { it.page.label != pageOneLabel } >= pages) break
+            if (raw.count { it.page.label != pageOneLabel } >= pages) break
         }
         val finished = requireNotNull(step)
-        val kept = dropReread(orderRaw(raw.values), pageOneLabel)
+        val kept = dropReread(orderRaw(raw), pageOneLabel)
         reportStep(listId, finished.status, finished.coverage, kept.size, out)
         return ListWalk(
             listId = listId,
