@@ -56,7 +56,7 @@ internal suspend fun FeedHandle.startNewSessionLocked(anchor: FeedAnchor?, clear
 
 internal suspend fun FeedHandle.enterSavedLocked(network: NetworkState) {
     detachWalkLocked()
-    val saved = session.showSaved(sessions.stories, network)
+    val saved = session.showSaved(sessions.stories)
     val query = sessions.sessionQuery(resolved, saved)
     val online = saved.view.onlineHorizon ?: session.view.horizon
     val divider = savedDividerPosition(sessions.feedDao, query, online)

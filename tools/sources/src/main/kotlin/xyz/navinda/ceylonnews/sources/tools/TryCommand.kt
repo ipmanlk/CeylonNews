@@ -61,7 +61,7 @@ internal class TryCommand(
                     budget = budget
                 )
             }
-            reportList(result, label, started)
+            reportList(result, started)
             when (result) {
                 is ListResult.Page -> {
                     emptyListFailure(result)?.let { failures += PhaseFailure(label, it) }
@@ -85,7 +85,7 @@ internal class TryCommand(
                     budget = budget
                 )
             }
-            reportList(result, label, started)
+            reportList(result, started)
             if (result !is ListResult.Page) {
                 failures += PhaseFailure(label, listFailure(result))
             } else {
@@ -110,7 +110,7 @@ internal class TryCommand(
                     )
                 }
                 val result = engine.article.process(pipeline.recipe, raw)
-                reportArticle(index + 1, item, result, started)
+                reportArticle(item, result, started)
                 if (result !is ArticleResult.Success) {
                     failures += PhaseFailure(label, articleFailure(result))
                     continue
@@ -182,7 +182,7 @@ internal class TryCommand(
         return value
     }
 
-    private fun reportList(result: ListResult, label: String, started: Long) {
+    private fun reportList(result: ListResult, started: Long) {
         val took = (System.nanoTime() - started) / 1_000_000
         when (result) {
             is ListResult.Page -> {
@@ -233,7 +233,7 @@ internal class TryCommand(
         }
     }
 
-    private fun reportArticle(index: Int, item: Item, result: ArticleResult, started: Long) {
+    private fun reportArticle(item: Item, result: ArticleResult, started: Long) {
         val took = (System.nanoTime() - started) / 1_000_000
         when (result) {
             is ArticleResult.Success -> {

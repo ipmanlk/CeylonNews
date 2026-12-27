@@ -129,7 +129,7 @@ class FeedSession private constructor(
         key: String? = null
     ): LoadOutcome {
         if (network != NetworkState.READY) {
-            val saved = showSaved(feed, network)
+            val saved = showSaved(feed)
             return LoadOutcome(saved, FooterState.Blocked(network), WalkStop.BLOCKED, 0, 0)
         }
         val outcome = walker.loadOlder(
@@ -208,7 +208,7 @@ class FeedSession private constructor(
         )
 
     /** Shows every stored story while no request can be made. */
-    suspend fun showSaved(feed: StoredStories, network: NetworkState): FeedSession {
+    suspend fun showSaved(feed: StoredStories): FeedSession {
         val blocked = sources
             .filter { it.takesPart(screen) }
             .associate { it.id to AsideReason.BLOCKED }

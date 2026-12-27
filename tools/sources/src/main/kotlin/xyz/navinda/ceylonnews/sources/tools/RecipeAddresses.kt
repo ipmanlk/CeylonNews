@@ -51,8 +51,6 @@ internal object RecipeAddresses {
                     "latest",
                     latest.fill,
                     emptyMap(),
-                    now,
-                    zone,
                     addresses,
                     problems
                 )
@@ -71,8 +69,6 @@ internal object RecipeAddresses {
                         "latest ${list.id}",
                         latest.fill,
                         list.vars.orEmpty(),
-                        now,
-                        zone,
                         addresses,
                         problems
                     )
@@ -97,8 +93,6 @@ internal object RecipeAddresses {
                         "history ${list.id} $label",
                         history.fill,
                         values,
-                        now,
-                        zone,
                         addresses,
                         problems
                     )
@@ -149,8 +143,6 @@ internal object RecipeAddresses {
         phase: String,
         steps: List<Fill>?,
         values: Map<String, String>,
-        now: Instant,
-        zone: ZoneId,
         addresses: MutableList<RecipeAddress>,
         problems: MutableList<String>
     ) {
