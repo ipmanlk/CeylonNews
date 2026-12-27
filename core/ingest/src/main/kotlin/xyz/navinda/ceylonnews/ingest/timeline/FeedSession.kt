@@ -35,15 +35,20 @@ suspend fun initialParticipation(
     }
     val active = eligible.filter { it.id !in aside }.toMutableList()
     val stored = feed.visibleCount(displayIds, Instant.MIN)
+    val shallow = mutableSetOf<String>()
     while (active.isNotEmpty()) {
         val horizon = initialHorizon(active, screen)
         // The last source keeps its place while it shows anything, so its gap stays walkable.
         val enough = if (active.size > 1 && stored >= limits.opening) limits.opening else 1
         if (stored == 0 || feed.visibleCount(displayIds, horizon) >= enough) {
-            return InitialParticipation(horizon, aside)
+            if (shallow.isEmpty()) return InitialParticipation(horizon, aside)
+            // Opening no deeper than one screen lets a shallow source catch up soon.
+            val opening = openingHorizon(feed, displayIds, limits.want, clock.now())
+            return InitialParticipation(maxOf(horizon, opening), aside)
         }
         val shallowest = active.maxBy { frontierAt(it.frontier()) }
         active.remove(shallowest)
+        shallow += shallowest.id
         aside[shallowest.id] = AsideReason.NOT_COVERED
     }
     return InitialParticipation(

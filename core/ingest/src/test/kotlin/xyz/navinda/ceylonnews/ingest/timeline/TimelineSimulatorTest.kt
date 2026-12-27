@@ -865,6 +865,8 @@ class TimelineSimulatorTest {
         )
         val at = fresh.view.horizon
         for (source in sources) {
+            // A source set aside is named to the reader until it catches up.
+            if (source.id in fresh.view.aside) continue
             for (list in source.lists) {
                 // A story newer than the source's last latest answer is waiting for the
                 // next refresh, not for this walk; only answered stories are checked.

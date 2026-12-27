@@ -291,7 +291,8 @@ class FeedController(
 
                     // The session opened on the first sources to answer; now that all have,
                     // it starts again so each one takes its place without another request.
-                    firstLoad && handle.state.value.atTop -> handle.pullRefresh()
+                    firstLoad && handle.state.value.let { it.atTop && it.totalVisible > 0 } ->
+                        handle.pullRefresh()
 
                     else -> handle.syncArrivals()
                 }

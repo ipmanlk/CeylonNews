@@ -411,6 +411,7 @@ class FeedControllerTest {
         assertTrue(handle.syncArrivalsCount in 2..3)
         assertEquals(0, handle.pullRefreshCount)
 
+        handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
         slowest.complete(Unit)
         runCurrent()
         assertEquals(1, handle.pullRefreshCount)

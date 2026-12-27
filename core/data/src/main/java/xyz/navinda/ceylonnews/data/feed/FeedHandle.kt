@@ -382,6 +382,7 @@ class FeedHandle internal constructor(
 
         // The other sources carry on while one is named, as long as they still add stories.
         is FooterState.SomeSetAside -> !lastWalkMoved
+
         else -> true
     }
 
