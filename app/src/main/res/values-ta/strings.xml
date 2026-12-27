@@ -355,7 +355,6 @@
     <string name="settings_calculating">கணக்கிடுகிறது…</string>
     <string name="settings_not_available">கிடைக்கவில்லை</string>
     <string name="settings_storage_articles">கட்டுரை உரை</string>
-    <string name="settings_storage_http">பதிவிறக்கிய பக்கங்கள்</string>
     <string name="settings_storage_images">ஏற்றிய படங்கள்</string>
     <string name="settings_storage_saved_images">சேமித்த படங்கள்</string>
     <string name="settings_cache_note">அழிப்பது தற்காலிக கட்டுரை உரையையும் பதிவிறக்கிய பக்கங்களையும் நீக்கும். சேமித்த கட்டுரைகளும் படங்களும் இருக்கும்.</string>

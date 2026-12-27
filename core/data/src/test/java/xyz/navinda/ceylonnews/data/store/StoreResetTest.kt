@@ -16,7 +16,6 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.article.ArticleMaintenance
 import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.article.ReprocessReport
-import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
@@ -145,13 +144,11 @@ class StoreResetTest {
         val settings = SettingsReset { order += "settings" }
         val catalog = CatalogReset { order += "catalog" }
         val savedImages = FakeSavedImages()
-        val http = FakeHttpCache()
         val image = FakeImageCache()
         val reset = StoreReset(
             database = database,
             maintenance = maintenance(),
             savedImages = savedImages,
-            httpCache = http,
             imageCache = image,
             generation = generation,
             settings = settings,
@@ -169,7 +166,6 @@ class StoreResetTest {
         assertEquals(3, report.rawFilesDeleted)
         assertEquals(0, rawDirectory.listFiles()?.size ?: 0)
         assertTrue(savedImages.clearedAll)
-        assertTrue(http.cleared)
         assertTrue(image.cleared)
         assertEquals(0, database.articleDao().count())
         assertTrue(database.pipelineDao().all().isEmpty())
@@ -250,17 +246,6 @@ class StoreResetTest {
 
         override suspend fun clearAll() {
             clearedAll = true
-        }
-    }
-
-    private class FakeHttpCache : HttpCache {
-        var cleared = false
-            private set
-
-        override fun sizeBytes(): Long = 0L
-
-        override fun clear() {
-            cleared = true
         }
     }
 

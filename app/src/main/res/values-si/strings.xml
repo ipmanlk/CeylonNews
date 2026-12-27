@@ -355,7 +355,6 @@
     <string name="settings_calculating">ගණනය කරමින්…</string>
     <string name="settings_not_available">නොමැත</string>
     <string name="settings_storage_articles">ලිපි පෙළ</string>
-    <string name="settings_storage_http">බාගත කළ පිටු</string>
     <string name="settings_storage_images">පෙන්වූ රූප</string>
     <string name="settings_storage_saved_images">සුරැකි රූප</string>
     <string name="settings_cache_note">ඉවත් කිරීමෙන් තාවකාලික ලිපි පෙළ සහ බාගත කළ පිටු ඉවත් වේ. සුරකින ලද ලිපි සහ පින්තූර රැඳේ.</string>

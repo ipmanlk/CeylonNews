@@ -5,7 +5,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.article.ArticleMaintenance
-import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
@@ -28,7 +27,7 @@ data class CacheClearReport(
 
 /**
  * The Settings clear-cache action for the stored feed. It raises the generation first,
- * then drops cached article text, raw copies, search text, the HTTP and image caches,
+ * then drops cached article text, raw copies, search text, the image cache,
  * and the publisher validators and bundle ETags that would otherwise answer "not
  * modified" for lists whose coverage is unchanged.
  *
@@ -40,7 +39,6 @@ class StoreCacheClear(
     private val database: NewsDatabase,
     private val maintenance: ArticleMaintenance? = null,
     private val savedImages: SavedImageStore? = null,
-    private val httpCache: HttpCache? = null,
     private val imageCache: ImageCache? = null,
     private val generation: GenerationControl = GenerationControl.None,
     private val storage: StorageSpace = StorageSpace { Long.MAX_VALUE },
@@ -77,7 +75,6 @@ class StoreCacheClear(
                 }
                 savedImages?.pruneOrphans(savedIds.toSet())
                 imageCache?.clear()
-                httpCache?.clear()
                 val changed = text > 0 || searchRows > 0 || rawRows > 0
                 val vacuumed = if (changed) space.reclaim() else false
                 val after = space.stats().bytes

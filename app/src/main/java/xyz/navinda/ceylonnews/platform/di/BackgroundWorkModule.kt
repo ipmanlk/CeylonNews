@@ -14,7 +14,6 @@ import xyz.navinda.ceylonnews.data.alerts.DatabaseStoryAlerts
 import xyz.navinda.ceylonnews.data.alerts.StoryAlerts
 import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.article.RawCopyStore
-import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
@@ -144,7 +143,6 @@ internal object BackgroundWorkModule {
         database: NewsDatabase,
         articles: ArticleService,
         savedImages: SavedImageStore,
-        httpCache: HttpCache,
         imageCache: ImageCache,
         catalog: CatalogStore,
         settings: SettingsRepository,
@@ -155,7 +153,6 @@ internal object BackgroundWorkModule {
         database = database,
         maintenance = articles,
         savedImages = savedImages,
-        httpCache = httpCache,
         imageCache = imageCache,
         generation = CatalogGenerationControl(catalog),
         settings = SettingsResetAction(settings),
@@ -171,7 +168,6 @@ internal object BackgroundWorkModule {
         database: NewsDatabase,
         articles: ArticleService,
         savedImages: SavedImageStore,
-        httpCache: HttpCache,
         imageCache: ImageCache,
         catalog: CatalogStore,
         storage: StorageSpace,
@@ -180,7 +176,6 @@ internal object BackgroundWorkModule {
         database = database,
         maintenance = articles,
         savedImages = savedImages,
-        httpCache = httpCache,
         imageCache = imageCache,
         generation = CatalogGenerationControl(catalog),
         storage = storage,
@@ -209,10 +204,9 @@ internal object BackgroundWorkModule {
     @Singleton
     fun provideStoreUsage(
         database: NewsDatabase,
-        httpCache: HttpCache,
         imageCache: ImageCache,
         savedImages: SavedImageStore
-    ): StoreUsage = StoreUsage(database, httpCache, imageCache, savedImages)
+    ): StoreUsage = StoreUsage(database, imageCache, savedImages)
 
     @Provides
     @Singleton

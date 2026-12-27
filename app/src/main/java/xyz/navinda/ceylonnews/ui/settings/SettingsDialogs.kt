@@ -315,7 +315,6 @@ internal fun CacheDetailsDialog(
     ) {
         val values = listOf(
             R.string.settings_storage_articles to CacheUsage::articleBytes,
-            R.string.settings_storage_http to CacheUsage::httpBytes,
             R.string.settings_storage_images to CacheUsage::imageBytes,
             R.string.settings_storage_saved_images to CacheUsage::savedImageBytes
         )

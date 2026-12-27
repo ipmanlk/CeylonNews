@@ -16,7 +16,6 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.article.ArticleMaintenance
 import xyz.navinda.ceylonnews.data.article.RawCopyStore
 import xyz.navinda.ceylonnews.data.article.ReprocessReport
-import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
@@ -116,13 +115,11 @@ class StoreCacheClearTest {
         )
         val generation = FakeGeneration()
         val savedImages = FakeSavedImages()
-        val http = FakeHttpCache()
         val image = FakeImageCache()
         val clear = StoreCacheClear(
             database = database,
             maintenance = maintenance(),
             savedImages = savedImages,
-            httpCache = http,
             imageCache = image,
             generation = generation.control(),
             storage = StorageSpace { Long.MAX_VALUE },
@@ -142,7 +139,6 @@ class StoreCacheClearTest {
         assertEquals(generation.current, report.generationRaisedTo)
         assertEquals(setOf("saved"), savedImages.pruned)
         assertTrue(image.cleared)
-        assertTrue(http.cleared)
         assertTrue(database.articleContentDao().bodyFor(savedRow) != null)
         assertEquals("saved body", database.articleContentDao().bodyFor(savedRow)?.text)
         assertNull(database.articleContentDao().bodyFor(openRow))
@@ -215,17 +211,6 @@ class StoreCacheClearTest {
 
         override suspend fun clearAll() {
             clearedAll = true
-        }
-    }
-
-    private class FakeHttpCache : HttpCache {
-        var cleared = false
-            private set
-
-        override fun sizeBytes(): Long = 0L
-
-        override fun clear() {
-            cleared = true
         }
     }
 
