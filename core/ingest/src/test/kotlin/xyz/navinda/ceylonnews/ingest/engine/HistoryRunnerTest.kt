@@ -782,6 +782,38 @@ class HistoryRunnerTest {
     }
 
     @Test
+    fun `a filled single sitemap returns its stories in order across slices`() = runBlocking {
+        val newest = Instant.parse("2026-12-03T00:00:00Z")
+        val server = server { request, origin ->
+            if (request.url.encodedPath == "/sitemap-posts.xml") {
+                xmlAnswer(storySitemap(origin, "a", 60, newest))
+            } else {
+                val name = request.url.encodedPath.substringAfterLast('/')
+                htmlAnswer(storyPage("Filled $name"))
+            }
+        }
+        val runner = listRunner(fetcher(clock), clock = clock)
+        val base = filledSitemapRecipe(origin(server))
+        val baseHistory = base.history as History.Pages
+        val recipe = base.copy(
+            history = baseHistory.copy(
+                parse = HistoryParse.Given(
+                    (baseHistory.parse as HistoryParse.Given).parse.copy(titleFromUrl = false)
+                )
+            )
+        )
+
+        val first = page(runner.history(recipe, "examiner"))
+        assertEquals((1..10).map { "Filled a$it" }, first.items.map { it.title })
+
+        val second = page(runner.history(recipe, "examiner", first.next))
+        assertEquals((11..20).map { "Filled a$it" }, second.items.map { it.title })
+
+        val third = page(runner.history(recipe, "examiner", second.next))
+        assertEquals((21..30).map { "Filled a$it" }, third.items.map { it.title })
+    }
+
+    @Test
     fun `a gone story page is rejected so the sitemap place moves past it`() = runBlocking {
         val newest = Instant.parse("2026-12-03T00:00:00Z")
         val server = server { request, origin ->

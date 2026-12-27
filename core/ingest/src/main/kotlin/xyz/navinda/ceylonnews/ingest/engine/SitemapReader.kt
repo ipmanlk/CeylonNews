@@ -205,7 +205,7 @@ internal class SitemapReader(
             .filter { items[it].rejected == null && !items[it].filled }
             .map(chosen::get)
         val nextConsumed = done
-        val unread = stories.drop(done - state.offset) + deferred
+        val unread = deferred + stories.drop(done - state.offset)
         val current = state.copy(
             storedAt = now(),
             stories = unread,
@@ -229,7 +229,7 @@ internal class SitemapReader(
                     request,
                     visible,
                     step.next,
-                    if (items.isEmpty() && step.next == null) {
+                    if (visible.isEmpty() && step.next == null) {
                         AnswerResults.evidence(
                             current.answerNow,
                             EndReason.SEGMENTS_ENDED,
