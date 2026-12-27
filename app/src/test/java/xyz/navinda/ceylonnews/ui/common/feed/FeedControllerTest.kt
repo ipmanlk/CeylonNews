@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -385,6 +386,34 @@ class FeedControllerTest {
         assertFalse(rig.refresh.requests.single().force)
         assertEquals(1, handle.syncArrivalsCount)
         assertFalse(rig.controller.state.value.refreshFailed)
+    }
+
+    @Test
+    fun `stories appear while a refresh is still waiting for other sources`() = runTest {
+        val rig = rig()
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        val handle = rig.gateway.handles.single()
+        val slowest = CompletableDeferred<Unit>()
+        rig.refresh.hold = slowest
+        rig.controller.refreshOnOpen()
+        runCurrent()
+        assertEquals(0, handle.syncArrivalsCount)
+
+        rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 4, 20)
+        advanceTimeBy(2_100)
+        assertEquals(1, handle.syncArrivalsCount)
+        repeat(5) { step ->
+            rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 5 + step, 20)
+            runCurrent()
+        }
+        advanceTimeBy(2_100)
+        assertTrue(handle.syncArrivalsCount in 2..3)
+        assertEquals(0, handle.pullRefreshCount)
+
+        slowest.complete(Unit)
+        runCurrent()
+        assertEquals(1, handle.pullRefreshCount)
     }
 
     @Test

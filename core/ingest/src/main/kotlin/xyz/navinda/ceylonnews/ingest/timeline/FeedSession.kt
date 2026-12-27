@@ -8,6 +8,7 @@ data class InitialParticipation(val horizon: Instant, val aside: Map<String, Asi
 /**
  * The horizon a session starts with. Sources without current coverage, and sources far
  * older than the others, start aside so their missing stories cannot hide the feed.
+ * So does a source whose newest page proves so little that the others would be hidden.
  * When none can take part, the session opens just below the newest [WalkLimits.want]
  * stored stories so joining catches up to an opening screen.
  */
@@ -32,13 +33,23 @@ suspend fun initialParticipation(
             aside[source.id] = AsideReason.NOT_COVERED
         }
     }
-    val active = eligible.filter { it.id !in aside }
-    val horizon = if (active.isEmpty()) {
-        openingHorizon(feed, displayIds, limits.want, clock.now())
-    } else {
-        initialHorizon(active, screen)
+    val active = eligible.filter { it.id !in aside }.toMutableList()
+    val stored = feed.visibleCount(displayIds, Instant.MIN)
+    while (active.isNotEmpty()) {
+        val horizon = initialHorizon(active, screen)
+        // The last source keeps its place while it shows anything, so its gap stays walkable.
+        val enough = if (active.size > 1 && stored >= limits.opening) limits.opening else 1
+        if (stored == 0 || feed.visibleCount(displayIds, horizon) >= enough) {
+            return InitialParticipation(horizon, aside)
+        }
+        val shallowest = active.maxBy { frontierAt(it.frontier()) }
+        active.remove(shallowest)
+        aside[shallowest.id] = AsideReason.NOT_COVERED
     }
-    return InitialParticipation(horizon, aside)
+    return InitialParticipation(
+        openingHorizon(feed, displayIds, limits.want, clock.now()),
+        aside
+    )
 }
 
 /** The horizon of an opening screen, read without loading every stored story. */

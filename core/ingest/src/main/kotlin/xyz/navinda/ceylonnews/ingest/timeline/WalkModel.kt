@@ -252,7 +252,9 @@ data class WalkLimits(
     val outOfDateAfter: Duration = Duration.ofHours(6),
     /** The stretch used for the target when stored stories cannot estimate one. */
     val targetWindow: Duration = Duration.ofDays(1),
-    val maxHeld: Int = 500
+    val maxHeld: Int = 500,
+    /** The fewest stories an opening screen shows when this many are stored. */
+    val opening: Int = 10
 )
 
 /** One request from a screen. */

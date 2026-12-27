@@ -13,11 +13,14 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -31,6 +34,7 @@ import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.FeedState
+import xyz.navinda.ceylonnews.data.feed.RefreshPhase
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
 import xyz.navinda.ceylonnews.data.feed.toFeedItem
 import xyz.navinda.ceylonnews.data.model.FeedItem
@@ -119,6 +123,23 @@ class FeedController(
                 }
             }
         }
+        workScope.launch { showArrivalsWhileRefreshing() }
+    }
+
+    /**
+     * Shows stories as each source answers instead of after the slowest one, whichever
+     * refresh fetched them. The pause keeps the list from being rebuilt for every source.
+     */
+    private suspend fun showArrivalsWhileRefreshing() {
+        refresh.progress
+            .map { it.phase to it.done }
+            .distinctUntilChanged()
+            .conflate()
+            .collect { (phase, done) ->
+                if (phase == RefreshPhase.STARTING || done == 0) return@collect
+                activeHandle.value?.let { handle -> runCatching { handle.syncArrivals() } }
+                delay(ARRIVALS_EVERY_MILLIS)
+            }
     }
 
     /** Replaces the desired feed request. Rapid calls apply only the newest one. */
@@ -249,6 +270,7 @@ class FeedController(
                         progress = refresh.progress.value
                     )
                 }
+                val firstLoad = (handleState.value?.totalVisible ?: 0) == 0
                 var failed = true
                 try {
                     failed = refresh.refresh(
@@ -264,10 +286,14 @@ class FeedController(
                     }
                 }
                 val handle = activeHandle.value
-                if (handle == null) {
-                    pendingArrivalSync.set(true)
-                } else {
-                    handle.syncArrivals()
+                when {
+                    handle == null -> pendingArrivalSync.set(true)
+
+                    // The session opened on the first sources to answer; now that all have,
+                    // it starts again so each one takes its place without another request.
+                    firstLoad && handle.state.value.atTop -> handle.pullRefresh()
+
+                    else -> handle.syncArrivals()
                 }
             }
         }
@@ -367,6 +393,7 @@ class FeedController(
     }
 
     private companion object {
+        const val ARRIVALS_EVERY_MILLIS = 2_000L
         const val REFRESH_AFTER_AWAY_NANOS = 5L * 60 * 1_000_000_000
     }
 }
