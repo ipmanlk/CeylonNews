@@ -723,6 +723,6 @@ ignored and recorded. A host offering nothing newer does not stop the next addre
   address that robots.txt disallows.
 - Only release through `make sources-release`; it signs through the Gradle task and
   never reads the private key itself.
-- Do not hand-edit `sources/dist/`, `sources/bundle.sig` or `sources/published.json`.
+- Do not hand-edit `sources/dist/` or `sources/published.json`.
 - Keep the publish log and the earlier bundles; they are how an undo and an app release
   prove which bytes were published.

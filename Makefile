@@ -1,4 +1,4 @@
-.PHONY: help sources-build sources-release sources-verify sources-keygen sources-robots sources-engine-level sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check sources-nightly sources-drill android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-build sources-recipes sources-release sources-verify sources-keygen sources-robots sources-engine-level sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check sources-nightly sources-drill android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -8,6 +8,7 @@ SERIAL_GRADLE_ARGS ?= --no-daemon --max-workers=1 --console=plain
 help:
 	@echo "Ceylon News - Available Commands"
 	@echo "  make sources-build        - Build and sign a recipe bundle preview under build/sources-preview/"
+	@echo "  make sources-recipes      - Test the recipe tools, build a preview bundle and verify any published bundle in sources/dist/"
 	@echo "  make sources-release      - Run robots and tests, sign the next version and write sources/dist/ (FORCE=1, DRY_RUN=1, REASON=, URL=, FROM=)"
 	@echo "  make sources-verify       - Download and check a published bundle exactly as the app would (URL=, LOCAL=1 for a loopback test)"
 	@echo "  make sources-keygen       - Make an ML-DSA-65 key pair and print only the public half (KEY_FILE=, KEY_ID=)"
@@ -37,6 +38,9 @@ help:
 
 sources-build:
 	./gradlew :tools:sources:publishRecipeBundle -PsourceDistDirectory=build/sources-preview $(GRADLE_ARGS)
+
+sources-recipes:
+	./gradlew :tools:sources:test :tools:sources:buildPreviewRecipeBundle :tools:sources:verifyReleaseBundleSignature $(GRADLE_ARGS)
 
 sources-release:
 	@tools/sources/run.sh release $(if $(filter 1,$(FORCE)),--force) $(if $(filter 1,$(DRY_RUN)),--dry-run) $(if $(REASON),--reason="$(REASON)") $(if $(URL),--url=$(URL)) $(if $(FROM),--from="$(FROM)")
@@ -123,4 +127,4 @@ android-run:
 android-device-test:
 	./gradlew :app:connectedDebugAndroidTest $(GRADLE_ARGS)
 
-release-check: android-lint android-test android-release
+release-check: sources-recipes android-lint android-test android-release
