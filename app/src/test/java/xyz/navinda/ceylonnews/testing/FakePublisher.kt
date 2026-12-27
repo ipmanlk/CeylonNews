@@ -33,7 +33,7 @@ class PublisherHold {
 }
 
 /** A publisher with three newest stories and two older ones behind them. */
-class FakePublisher(private val now: Instant, var stories: FakeStories = FakeStories.English) :
+class FakePublisher(var now: Instant, var stories: FakeStories = FakeStories.English) :
     ListRunner {
     private val counts = PublisherCall.entries.associateWith { AtomicInteger() }
     private val holds = ConcurrentHashMap<PublisherCall, PublisherHold>()
@@ -86,7 +86,8 @@ class FakePublisher(private val now: Instant, var stories: FakeStories = FakeSto
     }
 
     private fun items(): List<Item> = (stories.newest + stories.older).mapIndexed { index, title ->
-        val url = "https://publisher.example/story-$index"
+        // The address follows the headline, so a story keeps its address when newer ones arrive.
+        val url = "https://publisher.example/story-${title.hashCode().toUInt().toString(16)}"
         val at = now.minusSeconds(3_600L * (index + 1))
         Item(
             keys = listOf(ArticleKey(url)),
