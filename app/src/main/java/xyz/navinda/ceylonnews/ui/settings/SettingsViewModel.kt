@@ -95,7 +95,10 @@ class SettingsViewModel @Inject constructor(
     fun setLanguage(code: String) {
         viewModelScope.launch {
             settings.setLanguage(code)
-            BackgroundWorkScheduler.enqueueRefreshNow(context)
+            BackgroundWorkScheduler.enqueueRefreshNow(
+                context,
+                allowMobileData = settings.current().allowMobileData
+            )
         }
     }
 

@@ -43,6 +43,6 @@ class CatalogWordTablesTest {
 
     private companion object {
         const val BOT_CHECKS =
-            """{"note": "n", "title": ["(?i)^checking$"], "text": ["(?i)are you human"], "script": ["(?i)cf-chl-"]}"""
+            """{"title": ["(?i)^checking$"], "text": ["(?i)are you human"], "script": ["(?i)cf-chl-"]}"""
     }
 }
