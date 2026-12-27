@@ -93,8 +93,8 @@ class StoredHistoryViewModel @Inject constructor(
                 libraryRepository.restoreHistory(entries)
             } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
                 throw cancelled
-            } catch (error: Exception) {
-                error.printStackTrace()
+            } catch (_: Exception) {
+                // The entries stay removed when the store cannot restore them.
             }
         }
     }
