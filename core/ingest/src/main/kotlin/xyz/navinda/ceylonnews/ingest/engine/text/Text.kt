@@ -57,8 +57,8 @@ object Text {
 
     /**
      * Backs a hard cut over combining marks and joiners so a Sinhala conjunct
-     * is never split. This is deliberately stricter than grapheme segmentation;
-     * see the note in the architecture document.
+     * is never split. This is deliberately stricter than grapheme segmentation
+     * because this cut is only used when no sentence or word boundary fits.
      */
     fun clusterCut(window: IntArray): Int {
         var cut = window.size

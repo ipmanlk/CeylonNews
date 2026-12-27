@@ -1,6 +1,6 @@
 # Recipe format
 
-Version 1, 25 December 2026. This is the full definition of the files that tell the app how to
+Version 1. This is the full definition of the files that tell the app how to
 read each publisher.
 
 If this document, a schema and the code disagree, the schema decides which fields exist and this
@@ -1197,4 +1197,6 @@ with titles from the pages (`the-examiner`), JSON query parameters (`aljazeera`)
 | Too much traffic for the publisher | `latest.every_minutes`, `site.robots.delay_ms` |
 | Stop for a while | `"state": "paused"` with a `reason` |
 
-After any change: `make sources-try`, `sources-test`, `sources-diff`, `sources-release`.
+After any change, run the recipe live with `make sources-try ID=<publisher>/<language>`, compare its
+saved pages with `make sources-test ID=<publisher>/<language>`, list every pipeline whose output changed
+with `make sources-diff`, then sign the next version with `make sources-release REASON="..."`.
