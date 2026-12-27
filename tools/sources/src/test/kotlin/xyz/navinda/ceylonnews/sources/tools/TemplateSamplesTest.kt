@@ -9,6 +9,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
@@ -141,7 +142,7 @@ class TemplateSamplesTest {
                 "Third paragraph of the invented harbour report."
             )
         )
-        assertTrue(!inlineResult.text.contains("Sri Lanka Latest News"))
+        assertFalse(inlineResult.text.contains("Sri Lanka Latest News"))
 
         val fromPage = engine.article.fetch(
             pipeline.recipe,
@@ -173,7 +174,7 @@ class TemplateSamplesTest {
                 "Third paragraph of the invented terminal report."
             )
         )
-        assertTrue(!pageResult.text.contains("Sri Lanka Latest News"))
+        assertFalse(pageResult.text.contains("Sri Lanka Latest News"))
     }
 
     @Test
@@ -296,8 +297,8 @@ class TemplateSamplesTest {
         assertEquals(3, result.blocks.size)
         assertTrue(result.text.contains("First paragraph of the invented harbour report."))
         assertTrue(result.text.contains("Third paragraph of the invented harbour report."))
-        assertTrue(!result.text.contains("Share Post"))
-        assertTrue(!result.text.contains("Trending elsewhere"))
+        assertFalse(result.text.contains("Share Post"))
+        assertFalse(result.text.contains("Trending elsewhere"))
         assertEquals(
             "https://cdn.hirunews.lk/Data/News_Images/202612/harbour.jpg",
             result.image?.url

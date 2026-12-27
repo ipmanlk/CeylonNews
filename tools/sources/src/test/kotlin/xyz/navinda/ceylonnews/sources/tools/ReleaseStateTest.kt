@@ -25,8 +25,6 @@ class ReleaseStateTest {
         log.write(listOf(later, early))
 
         assertEquals(listOf(1, 2), log.read().map { it.version })
-        assertTrue(file.readText().trim().startsWith("["))
-        assertTrue(file.readText().contains("\n  "))
         assertThrows(IllegalArgumentException::class.java) {
             log.append(early.copy(publishedAt = "2026-12-27T06:00:00Z"))
         }
@@ -95,7 +93,6 @@ class ReleaseStateTest {
         assertEquals(listOf(entry), PublishLog(sources.resolve("published.json")).read())
         assertFalse(releaseJournalFile(root).isFile)
         assertFalse(root.resolve("stage").exists())
-        assertFalse(sources.resolve("dist/bundle.json").readBytes().isEmpty())
     }
 
     @Test

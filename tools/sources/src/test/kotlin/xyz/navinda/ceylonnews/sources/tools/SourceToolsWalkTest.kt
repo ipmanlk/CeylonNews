@@ -59,7 +59,6 @@ class SourceToolsWalkTest {
                 )
             }
             val text = output.toString(Charsets.UTF_8)
-            println(text)
             assertTrue(text, ok)
             assertTrue(text, text.contains("after 5 page(s)"))
             assertTrue(text, text.contains("dates (main): 100.0%"))
@@ -95,7 +94,6 @@ class SourceToolsWalkTest {
                 )
             }
             val text = output.toString(Charsets.UTF_8)
-            println(text)
             assertTrue(text, ok)
             assertFalse(text, text.contains("FAIL"))
             assertTrue(text, text.contains("app history (news): day 2026-12-20 gives range"))
@@ -107,7 +105,7 @@ class SourceToolsWalkTest {
     @Test
     fun listingThatRepeatsPageOneFails() {
         val now = Instant.parse("2026-12-26T10:00:00Z")
-        val stories = pageOneStories(now)
+        val stories = pageOneStories()
         LocalServer { exchange ->
             listing(exchange, stories)
         }.use { server ->
@@ -132,7 +130,6 @@ class SourceToolsWalkTest {
                 )
             }
             val text = output.toString(Charsets.UTF_8)
-            println(text)
             assertFalse(text, ok)
             assertTrue(text, text.contains("FAIL local-listing"))
             assertTrue(text, text.contains("page 2 repeats page 1"))
@@ -262,15 +259,11 @@ class SourceToolsWalkTest {
 
     private fun query(exchange: HttpExchange): Map<String, String> {
         val raw = exchange.requestURI.rawQuery ?: return emptyMap()
-        return raw.split('&').mapNotNull { part ->
+        return raw.split('&').associate { part ->
             val pieces = part.split('=', limit = 2)
-            if (pieces.isEmpty()) {
-                null
-            } else {
-                URLDecoder.decode(pieces[0], "UTF-8") to
-                    URLDecoder.decode(pieces.getOrElse(1) { "" }, "UTF-8")
-            }
-        }.toMap()
+            URLDecoder.decode(pieces[0], "UTF-8") to
+                URLDecoder.decode(pieces.getOrElse(1) { "" }, "UTF-8")
+        }
     }
 
     private fun originOf(exchange: HttpExchange): String =
@@ -289,7 +282,7 @@ class SourceToolsWalkTest {
     }
 
     /** Page 1 stories at the same local hours on 25 and 26 December. */
-    private fun pageOneStories(now: Instant): List<DemoStory> {
+    private fun pageOneStories(): List<DemoStory> {
         val times = listOf(
             "26 Dec, 2026 | 03:00 PM",
             "26 Dec, 2026 | 02:00 PM",

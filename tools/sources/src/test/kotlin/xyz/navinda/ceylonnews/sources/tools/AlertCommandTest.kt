@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,9 +26,15 @@ class AlertCommandTest {
 
     @Test
     fun `unclosed quotes and a trailing backslash are refused`() {
-        assertTrue(runCatching { splitAlertCommand("notify-send 'Ceylon News") }.isFailure)
-        assertTrue(runCatching { splitAlertCommand("notify-send \"Ceylon") }.isFailure)
-        assertTrue(runCatching { splitAlertCommand("notify-send foo\\") }.isFailure)
+        assertThrows(IllegalArgumentException::class.java) {
+            splitAlertCommand("notify-send 'Ceylon News")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            splitAlertCommand("notify-send \"Ceylon")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            splitAlertCommand("notify-send foo\\")
+        }
     }
 
     @Test
