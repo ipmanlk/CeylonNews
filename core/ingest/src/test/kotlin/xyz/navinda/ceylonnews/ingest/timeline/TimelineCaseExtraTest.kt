@@ -26,7 +26,7 @@ class TimelineCaseExtraTest {
     private fun coveredTo(oldest: Instant): ListCoverage =
         ListCoverage("main", listOf(CoverageRange("main", base, oldest, null, null)))
 
-    /** Case 8: a page that shifts between requests repeats stories, and each is kept once. */
+    /** A page that shifts between requests repeats stories, and each one is kept once. */
     @Test
     fun `case 8 a page that shifts between requests repeats no story in the walk or store`() =
         runBlocking {
@@ -53,7 +53,7 @@ class TimelineCaseExtraTest {
             assertEquals("each story is stored once", keys.toSet(), store.keys())
         }
 
-    /** Case 10: a pinned story on page one is stored but proves no depth of coverage. */
+    /** A pinned story on page one is stored but proves no depth of coverage. */
     @Test
     fun `case 10 a pinned story on page one is stored and proves no coverage`() = runBlocking {
         val publisher = FakePublisher(HistoryPager.Pages(), pageSize = 5)
@@ -79,7 +79,7 @@ class TimelineCaseExtraTest {
         assertTrue("the pinned story is stored", "pinned" in store.keys())
     }
 
-    /** Case 18: a page whose stories are all rejected still proves its place, and the walk goes on. */
+    /** A page whose stories are all rejected still proves its place, and the walk goes on. */
     @Test
     fun `case 18 a page of rejected stories still extends coverage and the walk goes on`() =
         runBlocking {
@@ -98,7 +98,7 @@ class TimelineCaseExtraTest {
             assertEquals(2, publisher.requests)
         }
 
-    /** Case 54: new stories that push the pages along by one page are checked again, not taken as the end. */
+    /** New stories that push the pages along by one page are checked again, not taken as the end. */
     @Test
     fun `case 54 a page pushed along by one page is asked again before the walk goes on`() =
         runBlocking {

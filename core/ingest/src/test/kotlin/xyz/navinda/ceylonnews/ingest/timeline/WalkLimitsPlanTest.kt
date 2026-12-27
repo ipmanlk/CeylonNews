@@ -7,7 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The older-stories budget values of the plan, and the join limit at its boundary. */
+/** The older-stories budget defaults, and the join limit reached exactly. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalkLimitsPlanTest {
     private val base = Instant.parse("2026-12-26T12:00:00Z")

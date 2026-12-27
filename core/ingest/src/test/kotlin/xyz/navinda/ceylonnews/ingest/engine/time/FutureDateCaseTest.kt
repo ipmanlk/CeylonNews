@@ -16,7 +16,7 @@ class FutureDateCaseTest {
     private fun listDate(at: Instant) =
         ParsedTime(at = at, precision = TimePrecision.EXACT, source = TimeSource.LIST, confidence = 3)
 
-    /** Case 34: a date up to a day ahead is scheduled at now; one more than a day ahead is skipped. */
+    /** A date up to a day ahead is scheduled at now; one second more than a day ahead is skipped. */
     @Test
     fun `case 34 a date up to a day ahead is scheduled at now and a later one is skipped`() {
         val twoHours = DateResolver.resolve(listOf(listDate(now.plus(2, ChronoUnit.HOURS))), now)
