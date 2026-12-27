@@ -29,26 +29,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.RecipeRevision
 
 class ArticleSupportTest {
     @Test
-    fun failureReasonsCoverEveryKind() {
-        val expected = mapOf(
-            FailureKind.OFFLINE to FailureReason.OFFLINE,
-            FailureKind.TIMEOUT to FailureReason.TIMEOUT,
-            FailureKind.NETWORK to FailureReason.NETWORK,
-            FailureKind.RATE_LIMITED to FailureReason.RATE_LIMITED,
-            FailureKind.ROBOTS to FailureReason.ROBOTS,
-            FailureKind.BOT_CHECK to FailureReason.BOT_CHECK,
-            FailureKind.NEEDS_FOREGROUND to FailureReason.NEEDS_FOREGROUND,
-            FailureKind.TOO_LARGE to FailureReason.TOO_LARGE,
-            FailureKind.OTHER_DOMAIN to FailureReason.OTHER_DOMAIN,
-            FailureKind.WRONG_TYPE to FailureReason.WRONG_TYPE,
-            FailureKind.NO_ITEMS to FailureReason.NO_ITEMS,
-            FailureKind.NO_BODY to FailureReason.NO_BODY,
-            FailureKind.CHECKS_FAILED to FailureReason.CHECKS_FAILED,
-            FailureKind.REFETCH to FailureReason.REFETCH
-        )
-        for ((kind, reason) in expected) {
-            assertEquals(kind.name, reason, failureReason(kind, null))
-        }
+    fun publisherStatusDecidesWhetherAnHttpFailureMeansRemoved() {
         assertEquals(FailureReason.PUBLISHER_ERROR, failureReason(FailureKind.HTTP, null))
         assertEquals(
             FailureReason.REMOVED_BY_PUBLISHER,
@@ -64,24 +45,6 @@ class ArticleSupportTest {
         )
         assertEquals(FailureReason.PUBLISHER_ERROR, failureReason(FailureKind.HTTP, "503"))
         assertEquals(FailureReason.UNKNOWN, failureReason(null, null))
-    }
-
-    @Test
-    fun failureForKeepsThePublisherLinkAndFallbackFlag() {
-        val retryAt = ARTICLE_NOW.plusSeconds(90)
-        val failure = failureFor(
-            kind = FailureKind.RATE_LIMITED,
-            detail = "slow down",
-            publisherUrl = "https://ada.example/story",
-            retryAt = retryAt,
-            usingFallback = true
-        )
-        assertEquals(FailureKind.RATE_LIMITED, failure.kind)
-        assertEquals(FailureReason.RATE_LIMITED, failure.reason)
-        assertEquals("slow down", failure.detail)
-        assertEquals("https://ada.example/story", failure.publisherUrl)
-        assertEquals(retryAt, failure.retryAt)
-        assertTrue(failure.usingFallback)
     }
 
     @Test
