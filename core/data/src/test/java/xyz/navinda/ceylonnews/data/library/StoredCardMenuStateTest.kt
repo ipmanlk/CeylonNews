@@ -101,23 +101,6 @@ internal class StoredCardMenuStateTest : ArticleTestBase() {
     }
 
     @Test
-    fun undoOfMarkReadReturnsTheStoryToUnread() = runBlocking {
-        storeStory("story")
-        val reader = service()
-        val library = repository(reader)
-        val menu = menu(library)
-        menu.open(item("story", read = false))
-
-        assertTrue(menu.toggleRead())
-        assertTrue(library.isRead("story"))
-        assertTrue(menu.article.value?.isRead ?: false)
-
-        assertTrue(menu.undo())
-        assertFalse(library.isRead("story"))
-        assertFalse(menu.article.value?.isRead ?: true)
-    }
-
-    @Test
     fun undoOfSaveRemovesTheSavedCopyAgain() = runBlocking {
         storeStory("story")
         val reader = service()
@@ -239,14 +222,18 @@ internal class StoredCardMenuStateTest : ArticleTestBase() {
     fun undoOfMarkReadDeletesTheNewHistoryRow() = runBlocking {
         val row = storeStory("story")
         val reader = service()
-        val menu = menu(repository(reader))
+        val library = repository(reader)
+        val menu = menu(library)
         menu.open(item("story", read = false))
         assertTrue(menu.toggleRead())
-        val created = database.readHistoryDao().byRow(row.rowId)
-        assertNotNull(created)
+        assertNotNull(database.readHistoryDao().byRow(row.rowId))
+        assertTrue(library.isRead("story"))
+        assertTrue(menu.article.value?.isRead ?: false)
 
         assertTrue(menu.undo())
         assertNull(database.readHistoryDao().byRow(row.rowId))
+        assertFalse(library.isRead("story"))
+        assertFalse(menu.article.value?.isRead ?: true)
     }
 
     private suspend fun awaitSavedImage(articleId: String) {

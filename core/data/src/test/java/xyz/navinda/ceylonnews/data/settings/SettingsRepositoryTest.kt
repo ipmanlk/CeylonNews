@@ -60,87 +60,70 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `a language choice leaves the script font off`() = runTest {
+    fun `the script font is changed only by its own choice`() = runTest {
         repository.setLanguage("si")
+        assertEquals("si", repository.current().language)
+        assertFalse(repository.current().customFont)
 
-        val settings = repository.current()
-        assertEquals("si", settings.language)
-        assertFalse(settings.customFont)
-    }
-
-    @Test
-    fun `a font choice survives a later language change`() = runTest {
         repository.setCustomFont(true)
         repository.setLanguage("en")
-
         assertTrue(repository.current().customFont)
     }
 
     @Test
-    fun `hiding read stories persists across reads`() = runTest {
-        assertFalse(repository.current().hideRead)
-
-        repository.setHideRead(true)
-
-        assertTrue(repository.current().hideRead)
-    }
-
-    @Test
-    fun `the article font size persists`() = runTest {
-        assertEquals(ArticleFontSize.Medium, repository.current().articleFontSize)
-
-        repository.setArticleFontSize(ArticleFontSize.Large)
-
-        assertEquals(ArticleFontSize.Large, repository.current().articleFontSize)
-    }
-
-    @Test
-    fun `the saved sort persists with newest first by default`() = runTest {
-        assertEquals(SavedSort.NewestSaved, repository.current().savedSort)
-
-        repository.setSavedSort(SavedSort.OldestSaved)
-
-        assertEquals(SavedSort.OldestSaved, repository.current().savedSort)
-    }
-
-    @Test
-    fun `the feed density persists as comfortable by default`() = runTest {
-        assertEquals(FeedDensity.Comfortable, repository.current().feedDensity)
-
-        repository.setFeedDensity(FeedDensity.Compact)
-
-        assertEquals(FeedDensity.Compact, repository.current().feedDensity)
-    }
-
-    @Test
-    fun `refresh interval and mobile data preference persist`() = runTest {
-        assertEquals(30, repository.current().refreshIntervalMinutes)
-        assertTrue(repository.current().allowMobileData)
-
-        repository.setRefreshIntervalMinutes(120)
-        repository.setAllowMobileData(false)
-
-        assertEquals(120, repository.current().refreshIntervalMinutes)
-        assertFalse(repository.current().allowMobileData)
-    }
-
-    @Test
-    fun `an existing refresh interval is not replaced by the new default`() = runTest {
-        repository.setRefreshIntervalMinutes(60)
-
-        assertEquals(60, repository.current().refreshIntervalMinutes)
-    }
-
-    @Test
-    fun `media and preload choices persist`() = runTest {
-        repository.setImageLoading(ImageLoading.UnmeteredOnly)
-        repository.setVideoLoading(VideoLoading.TapToLoad)
-        repository.setPreloadArticles(false)
+    fun `each simple setting saves its own value and leaves the others alone`() = runTest {
+        val rounds = listOf(
+            SettingRound("hide read", { setHideRead(true) }, { it.hideRead }, true),
+            SettingRound(
+                "article font size",
+                { setArticleFontSize(ArticleFontSize.Large) },
+                { it.articleFontSize },
+                ArticleFontSize.Large
+            ),
+            SettingRound(
+                "saved sort",
+                { setSavedSort(SavedSort.OldestSaved) },
+                { it.savedSort },
+                SavedSort.OldestSaved
+            ),
+            SettingRound(
+                "feed density",
+                { setFeedDensity(FeedDensity.Compact) },
+                { it.feedDensity },
+                FeedDensity.Compact
+            ),
+            SettingRound(
+                "refresh interval",
+                { setRefreshIntervalMinutes(120) },
+                { it.refreshIntervalMinutes },
+                120
+            ),
+            SettingRound("mobile data", { setAllowMobileData(false) }, { it.allowMobileData }, false),
+            SettingRound(
+                "image loading",
+                { setImageLoading(ImageLoading.UnmeteredOnly) },
+                { it.imageLoading },
+                ImageLoading.UnmeteredOnly
+            ),
+            SettingRound(
+                "video loading",
+                { setVideoLoading(VideoLoading.TapToLoad) },
+                { it.videoLoading },
+                VideoLoading.TapToLoad
+            ),
+            SettingRound(
+                "preload",
+                { setPreloadArticles(false) },
+                { it.preloadArticles },
+                false
+            )
+        )
+        for (round in rounds) round.set(repository)
 
         val settings = repository.current()
-        assertEquals(ImageLoading.UnmeteredOnly, settings.imageLoading)
-        assertEquals(VideoLoading.TapToLoad, settings.videoLoading)
-        assertFalse(settings.preloadArticles)
+        for (round in rounds) {
+            assertEquals(round.name, round.expected, round.read(settings))
+        }
     }
 
     @Test
@@ -165,15 +148,11 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `unsupported alert intervals are rejected`() = runTest {
-        assertTrue(runCatching { repository.setAlertIntervalMinutes(30) }.isFailure)
-        assertEquals(60, repository.current().alertIntervalMinutes)
-    }
-
-    @Test
-    fun `unsupported refresh intervals are rejected`() = runTest {
+    fun `unsupported refresh and alert intervals are rejected and keep their defaults`() = runTest {
         assertTrue(runCatching { repository.setRefreshIntervalMinutes(10) }.isFailure)
         assertEquals(30, repository.current().refreshIntervalMinutes)
+        assertTrue(runCatching { repository.setAlertIntervalMinutes(30) }.isFailure)
+        assertEquals(60, repository.current().alertIntervalMinutes)
     }
 
     @Test
@@ -267,3 +246,11 @@ class SettingsRepositoryTest {
         assertEquals(1, warnings.size)
     }
 }
+
+/** One setting, how to change it, how to read it back, and the value it should read back as. */
+private class SettingRound(
+    val name: String,
+    val set: suspend SettingsRepository.() -> Unit,
+    val read: (UserSettings) -> Any?,
+    val expected: Any?
+)

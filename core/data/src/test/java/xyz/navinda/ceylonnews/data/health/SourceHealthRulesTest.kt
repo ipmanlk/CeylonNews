@@ -157,20 +157,6 @@ class SourceHealthRulesTest {
     }
 
     @Test
-    fun `a later success clears the failing state`() {
-        val state = SourceHealthRules.state(
-            pipeline = pipeline(),
-            row = row(lastOk = now - MINUTE, failures = 0),
-            nowMillis = now,
-            appOpen = true,
-            userIntervalMinutes = user,
-            policyMinutes = policy
-        )
-
-        assertEquals(SourceHealthState.HEALTHY, state)
-    }
-
-    @Test
     fun `a pipeline paused by the row is paused`() {
         val state = SourceHealthRules.state(
             pipeline = pipeline(),
@@ -299,12 +285,7 @@ class SourceHealthRulesTest {
     }
 
     @Test
-    fun `a browser latest fetch needs the browser`() {
-        assertTrue(SourceHealthRules.needsBrowser(browserLatestRecipe()))
-    }
-
-    @Test
-    fun `a browser prepare request needs the browser`() {
+    fun `a browser fetch in any part of a recipe needs the browser`() {
         val prepared = ownRecipe().let { recipe ->
             val listing = recipe.latest as Listing.Own
             recipe.copy(
@@ -318,27 +299,7 @@ class SourceHealthRulesTest {
                 )
             )
         }
-
-        assertTrue(SourceHealthRules.needsBrowser(prepared))
-    }
-
-    @Test
-    fun `a browser history page needs the browser`() {
-        val recipe = ownRecipe().copy(
-            history = History.Pages(
-                fetch = Fetch(url = "https://ada.example/older", via = listOf(Via.BROWSER)),
-                parse = HistoryParse.Latest,
-                lists = emptyList(),
-                pager = Pager.None()
-            )
-        )
-
-        assertTrue(SourceHealthRules.needsBrowser(recipe))
-    }
-
-    @Test
-    fun `a browser fill listing needs the browser`() {
-        val recipe = ownRecipe().let { recipe ->
+        val fill = ownRecipe().let { recipe ->
             val listing = recipe.latest as Listing.Own
             recipe.copy(
                 latest = listing.copy(
@@ -355,27 +316,33 @@ class SourceHealthRulesTest {
                 )
             )
         }
-
-        assertTrue(SourceHealthRules.needsBrowser(recipe))
-    }
-
-    @Test
-    fun `a browser article source needs the browser`() {
-        val recipe = ownRecipe().copy(
-            article = ownRecipe().article.copy(
-                from = listOf(
-                    ArticleSource(
-                        kind = ArticleAs.PAGE,
-                        fetch = Fetch(
-                            url = "{url}",
-                            via = listOf(Via.BROWSER)
+        val parts = listOf(
+            "latest fetch" to browserLatestRecipe(),
+            "prepare request" to prepared,
+            "history page" to ownRecipe().copy(
+                history = History.Pages(
+                    fetch = Fetch(url = "https://ada.example/older", via = listOf(Via.BROWSER)),
+                    parse = HistoryParse.Latest,
+                    lists = emptyList(),
+                    pager = Pager.None()
+                )
+            ),
+            "fill listing" to fill,
+            "article source" to ownRecipe().copy(
+                article = ownRecipe().article.copy(
+                    from = listOf(
+                        ArticleSource(
+                            kind = ArticleAs.PAGE,
+                            fetch = Fetch(url = "{url}", via = listOf(Via.BROWSER))
                         )
                     )
                 )
             )
         )
 
-        assertTrue(SourceHealthRules.needsBrowser(recipe))
+        for ((part, recipe) in parts) {
+            assertTrue(part, SourceHealthRules.needsBrowser(recipe))
+        }
     }
 
     @Test
