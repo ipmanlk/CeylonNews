@@ -138,8 +138,10 @@ internal class FetchTransport(
                                 status in 200..299 ->
                                     readSuccessfulBody(result, template.url, budget, resource)
 
-                                status in 400..599 ->
-                                    readErrorBody(result, template.url, budget)
+                                // A redirect that names no address carries a page of its own.
+                                status in 400..599 ||
+                                    (isRedirectStatus(status) && result.header("Location") == null)
+                                -> readErrorBody(result, template.url, budget)
 
                                 else -> AttemptOutcome.Response(
                                     status = status,
