@@ -1,0 +1,29 @@
+[
+  {
+    "host": "image-referer.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "image-referer.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "story.html"
+  },
+  {
+    "host": "image-referer.example",
+    "path": "/media/harbour-road.jpg",
+    "requires": {
+      "Referer": "/story/"
+    },
+    "status": 403,
+    "type": "text/plain; charset=utf-8",
+    "text": "Forbidden"
+  },
+  {
+    "host": "image-referer.example",
+    "path": "/media/harbour-road.jpg",
+    "type": "image/jpeg",
+    "text": "jpeg"
+  }
+]

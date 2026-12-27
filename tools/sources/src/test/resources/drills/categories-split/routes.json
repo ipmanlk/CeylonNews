@@ -1,0 +1,23 @@
+[
+  {
+    "host": "categories.example",
+    "path": "/news/",
+    "file": "index.html"
+  },
+  {
+    "host": "categories.example",
+    "path": "/news/politics/",
+    "file": "politics.html"
+  },
+  {
+    "host": "categories.example",
+    "path": "/news/sport/",
+    "file": "sport.html"
+  },
+  {
+    "host": "categories.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

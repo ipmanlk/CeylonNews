@@ -1,0 +1,19 @@
+[
+  {
+    "host": "image-address-moved.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "image-address-moved.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "story.html"
+  },
+  {
+    "host": "new-images.example",
+    "path": "/media/harbour-road.jpg",
+    "type": "image/jpeg",
+    "text": "jpeg"
+  }
+]

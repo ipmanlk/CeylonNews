@@ -1,0 +1,13 @@
+[
+  {
+    "host": "new-date-format.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "new-date-format.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

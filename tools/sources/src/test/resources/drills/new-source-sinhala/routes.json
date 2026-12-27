@@ -1,0 +1,13 @@
+[
+  {
+    "host": "sinhala-source.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "sinhala-source.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

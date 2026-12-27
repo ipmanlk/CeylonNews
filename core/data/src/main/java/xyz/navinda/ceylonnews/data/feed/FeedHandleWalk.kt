@@ -61,7 +61,16 @@ internal suspend fun FeedHandle.runWalk(force: Boolean) {
         }
     } finally {
         withContext(NonCancellable) {
-            action.withLock { finishWalkLocked(token) }
+            action.withLock {
+                if (activeWalk === token) {
+                    // Cancelled before an outcome was applied: the footer this walk set while
+                    // loading goes back to what it was, so no spinner outlives the walk.
+                    if (mutableState.value.footer == FooterState.Loading) {
+                        setFooter(token.footerBefore)
+                    }
+                    finishWalkLocked(token)
+                }
+            }
         }
     }
 }

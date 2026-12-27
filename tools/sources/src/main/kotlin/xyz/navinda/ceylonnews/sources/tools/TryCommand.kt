@@ -1,8 +1,10 @@
 package xyz.navinda.ceylonnews.sources.tools
 
+import java.io.IOException
 import java.io.PrintStream
 import java.time.Clock
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.Item
@@ -10,6 +12,7 @@ import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
+import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 
 /** Runs one pipeline live and prints every phase in the order the app would read it. */
@@ -39,7 +42,8 @@ internal class TryCommand(
         }
         if (url != null) out.println("  list address replaced with $url")
         val recorder = TraceRecorder()
-        val engine = ToolEngine(pipeline, client(recorder), clock, renderer ?: PhoneOnlyRenderer)
+        val http = client(recorder)
+        val engine = ToolEngine(pipeline, http, clock, renderer ?: PhoneOnlyRenderer)
         val budget = RunBudget(48, 24L * 1024 * 1024)
         val failures = mutableListOf<PhaseFailure>()
         var latestItems: List<Item> = emptyList()
@@ -109,6 +113,19 @@ internal class TryCommand(
                 reportArticle(index + 1, item, result, started)
                 if (result !is ArticleResult.Success) {
                     failures += PhaseFailure(label, articleFailure(result))
+                    continue
+                }
+                val image = result.image ?: continue
+                val imageLabel = "article ${index + 1} image"
+                val status = callPhase(recorder, imageLabel, "image") {
+                    fetchImage(http, image.url, result.imageReferer)
+                }
+                if (status == null || status >= 400) {
+                    val answer = status?.let { "HTTP $it" } ?: "no answer"
+                    failures += PhaseFailure(
+                        imageLabel,
+                        "$answer for ${image.url} with referer ${result.imageReferer ?: "none"}"
+                    )
                 }
             }
         }
@@ -125,6 +142,15 @@ internal class TryCommand(
             out.println("All phases passed")
         }
         return failures.isEmpty()
+    }
+
+    /** Asks for the lead image the way the app will: the same client and the recipe's referer. */
+    private fun fetchImage(http: OkHttpClient, url: String, referer: String?): Int? = try {
+        val request = Request.Builder().url(url).get()
+        if (referer != null) request.header("Referer", referer)
+        http.newCall(request.build()).execute().use { it.code }
+    } catch (error: IOException) {
+        null
     }
 
     private fun articleRef(item: Item): ArticleRef = ArticleRef(
@@ -220,6 +246,18 @@ internal class TryCommand(
                     "    cleaner: ${result.cleanBefore} -> ${result.cleanAfter} visible chars" +
                         removedShare(result.cleanBefore, result.cleanAfter)
                 )
+                if (result.source == ArticleAs.EXCERPT) {
+                    out.println("    only the excerpt is shown: the article text was not found")
+                }
+                result.image?.let { image ->
+                    out.println(
+                        "    image: ${image.url} (referer ${result.imageReferer ?: "none"})"
+                    )
+                }
+                out.println("    text:")
+                result.text.lines().filter(String::isNotBlank).forEach { line ->
+                    out.println("      ${line.trim()}")
+                }
                 result.cleanSkips.forEach { skip ->
                     out.println(
                         "    cleaner skipped ${skip.step} '${skip.rule}': " +

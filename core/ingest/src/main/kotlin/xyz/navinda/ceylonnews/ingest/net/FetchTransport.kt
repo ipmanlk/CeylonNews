@@ -283,7 +283,8 @@ internal class FetchTransport(
     }
 }
 
-internal fun createDefaultClient(): OkHttpClient = OkHttpClient.Builder()
+/** The client the app and the tools use: public addresses only, and the client never follows redirects itself. */
+fun createDefaultClient(): OkHttpClient = OkHttpClient.Builder()
     .dns(PublicOnlyDns())
     .followRedirects(false)
     .followSslRedirects(false)

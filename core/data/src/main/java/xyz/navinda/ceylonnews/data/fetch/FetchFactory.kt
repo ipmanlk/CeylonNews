@@ -7,7 +7,9 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.delay
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
+import okhttp3.OkHttpClient
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
+import xyz.navinda.ceylonnews.ingest.net.createDefaultClient
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.net.RequestScheduler
 import xyz.navinda.ceylonnews.ingest.net.ResponseLimits
@@ -33,10 +35,12 @@ fun databaseHttpFetcher(
     limits: ResponseLimits = ResponseLimits(),
     headers: Map<String, String> = HttpFetcher.DEFAULT_HEADERS,
     wait: suspend (Long) -> Unit = { delay(it) },
-    botChecks: () -> BotChecks = { BotChecks() }
+    botChecks: () -> BotChecks = { BotChecks() },
+    baseClient: OkHttpClient = createDefaultClient()
 ): HttpFetcher {
     val now = dataClock(clock)
     return HttpFetcher(
+        baseClient = baseClient,
         clock = now,
         wait = wait,
         scheduler = RequestScheduler(nowMillis = clock::nowMillis, wait = wait),
