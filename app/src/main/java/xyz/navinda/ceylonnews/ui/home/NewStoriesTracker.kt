@@ -1,7 +1,5 @@
 package xyz.navinda.ceylonnews.ui.home
 
-
-
 /**
  * Watches the feed for rows that appeared above where the reader is looking. It
  * remembers the top row while the reader is at the top, and counts how many rows
