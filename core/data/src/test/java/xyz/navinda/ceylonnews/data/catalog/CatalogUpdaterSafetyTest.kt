@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.catalog
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -352,8 +353,9 @@ class CatalogUpdaterSafetyTest {
 
         val owner = async(Dispatchers.IO) { updater.check(CatalogUpdateTrigger.ON_DEMAND) }
         awaitBundleRequests(server, 1)
-        val follower = async(Dispatchers.IO) { updater.check(CatalogUpdateTrigger.ON_DEMAND) }
-        withContext(Dispatchers.IO) { Thread.sleep(50) }
+        val follower = async(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            updater.check(CatalogUpdateTrigger.ON_DEMAND)
+        }
         owner.cancel()
 
         val followerResult = follower.await()
@@ -373,8 +375,9 @@ class CatalogUpdaterSafetyTest {
 
         val owner = async(Dispatchers.IO) { updater.check(CatalogUpdateTrigger.ON_DEMAND) }
         awaitBundleRequests(server, 1)
-        val follower = async(Dispatchers.IO) { updater.check(CatalogUpdateTrigger.ON_DEMAND) }
-        withContext(Dispatchers.IO) { Thread.sleep(50) }
+        val follower = async(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            updater.check(CatalogUpdateTrigger.ON_DEMAND)
+        }
         follower.cancel()
 
         val ownerResult = owner.await()
@@ -577,6 +580,7 @@ class CatalogUpdaterSafetyTest {
         assertEquals(2, server.bundleRequests().size)
     }
 
+    /** Waits on the real clock, because the mock server answers on its own threads. */
     private suspend fun awaitBundleRequests(server: AddressServer, count: Int) {
         withContext(Dispatchers.IO) {
             val deadline = System.nanoTime() + 5_000_000_000L

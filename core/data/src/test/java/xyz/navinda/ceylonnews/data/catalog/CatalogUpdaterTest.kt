@@ -268,19 +268,12 @@ class CatalogUpdaterTest {
         }
 
     @Test
-    fun `an app address counts even when the bundle lists none`() = runTest {
+    fun `a check can run only when an app or bundle address exists`() = runTest {
         val store = store(v1())
         store.load()
         val server = server()
 
         assertTrue(updater(store, listOf(server.address)).hasAnyAddress())
-    }
-
-    @Test
-    fun `no address in the app or the bundle means no check can run`() = runTest {
-        val store = store(v1())
-        store.load()
-
         assertFalse(updater(store, emptyList()).hasAnyAddress())
     }
 

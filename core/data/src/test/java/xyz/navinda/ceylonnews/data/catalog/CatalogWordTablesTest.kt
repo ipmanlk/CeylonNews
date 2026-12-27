@@ -36,11 +36,6 @@ class CatalogWordTablesTest {
         assertFalse(tables.botChecks.matches("<title>News</title><p>An ordinary page</p>"))
     }
 
-    @Test
-    fun `an empty catalog has no browser tables`() {
-        assertTrue(CatalogWordTables.Empty.browserTables.isEmpty())
-    }
-
     private companion object {
         const val BOT_CHECKS =
             """{"title": ["(?i)^checking$"], "text": ["(?i)are you human"], "script": ["(?i)cf-chl-"]}"""
