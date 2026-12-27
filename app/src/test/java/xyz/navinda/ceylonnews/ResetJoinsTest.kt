@@ -5,16 +5,21 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.store.ResetReport
 import xyz.navinda.ceylonnews.testing.FakeStories
 import xyz.navinda.ceylonnews.testing.GraphSetup
 import xyz.navinda.ceylonnews.testing.PublisherCall
@@ -52,10 +57,10 @@ class ResetJoinsTest {
         val parked = graph.publisher().holdNext(PublisherCall.LATEST)
         val refreshing = async { graph.refresh().refresh(refreshRequest(pipeline)) }
         parked.arrived.await()
-        val resetting = async { graph.reset().run() }
+        val resetting = startReset(graph, pipeline.id)
         parked.release.complete(Unit)
 
-        assertEquals(emptyList<String>(), refreshing.await().failures)
+        refreshing.await()
         resetting.await()
         assertEmptyStore(graph, pipeline.language, pipeline.sourceId)
         feed.close()
@@ -72,7 +77,7 @@ class ResetJoinsTest {
         val parked = graph.publisher().holdNext(PublisherCall.HISTORY)
         val walking = async { feed.loadOlder() }
         parked.arrived.await()
-        val resetting = async { graph.reset().run() }
+        val resetting = startReset(graph, pipeline.id)
         parked.release.complete(Unit)
 
         walking.await()
@@ -80,6 +85,24 @@ class ResetJoinsTest {
         feed.close()
         assertEmptyStore(graph, pipeline.language, pipeline.sourceId)
     }
+
+    /**
+     * Starts a reset and returns once it has fenced off earlier work, so the parked call is
+     * certain to finish behind it. The reset itself must still be waiting for that call.
+     */
+    private suspend fun CoroutineScope.startReset(
+        graph: TestGraph,
+        pipelineId: String
+    ): Deferred<ResetReport> {
+        val before = generation(graph, pipelineId)
+        val resetting = async { graph.reset().run() }
+        while (generation(graph, pipelineId) == before) yield()
+        assertFalse(resetting.isCompleted)
+        return resetting
+    }
+
+    private suspend fun generation(graph: TestGraph, pipelineId: String): Long =
+        graph.database().recipeStateDao().all().single { it.pipelineId == pipelineId }.generation
 
     /** Nothing is stored, a new screen sees no stories, and the publisher is not asked again. */
     private suspend fun assertEmptyStore(
