@@ -3,7 +3,6 @@ package xyz.navinda.ceylonnews.data.feed
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -13,6 +12,8 @@ import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.cleanPendingCards
 import xyz.navinda.ceylonnews.data.catalog.pendingCards
 import xyz.navinda.ceylonnews.ingest.recipe.Card
+import xyz.navinda.ceylonnews.ingest.recipe.Recipe
+import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 import xyz.navinda.ceylonnews.ingest.recipe.RecipePattern
 import xyz.navinda.ceylonnews.ingest.recipe.TextOp
 
@@ -24,9 +25,6 @@ import xyz.navinda.ceylonnews.ingest.recipe.TextOp
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 internal class ContentBreakDrillsTest : FeedTestBase() {
-    private val harbour = "https://ada.example/news/201-harbour-road"
-    private val bus = "https://ada.example/news/202-bus-lanes"
-    private val port = "https://ada.example/news/203-port-week"
 
     @Test
     fun `a fixed card recipe repairs stored titles without a list request`() = runTest {
@@ -72,55 +70,91 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
     }
 
     @Test
-    fun `a missed story appears between its neighbours once the fixed filter is installed`() =
+    fun `a missed story takes its place in the open feed once a different filter is installed`() =
         runTest {
-            val hidingRecipe = ownRecipe(covers = listOf("main"))
-            val catalog = loadCatalog(hidingRecipe)
-            val before = StubLists(
-                latestAnswer = {
-                    pageAnswer(
-                        items = listOf(
-                            storyItem(harbour, at = TEST_NOW.minusSeconds(3 * 3600)),
-                            storyItem(
-                                bus,
-                                at = TEST_NOW.minusSeconds(2 * 3600),
-                                rejected = "link does not match keep"
-                            ),
-                            storyItem(port, at = TEST_NOW.minusSeconds(3600))
-                        )
-                    )
-                }
+            val hidingFilter = listRecipe(links = """{"keep": "/news/"}""")
+            val fixedFilter = listRecipe(links = """{"drop": "/partner/"}""")
+            val catalog = loadCatalog(hidingFilter)
+            val rig = SessionRig(
+                database,
+                clock,
+                catalog,
+                realListRunner(database, clock, fakePublisher { newsPage })
             )
-            service(before, catalog = catalog).refresh(RefreshRequest())
-            assertEquals(2, database.articleDao().countInPipeline(TEST_PIPELINE))
-            assertNull(database.storedStories()[bus])
+            rig.refresh.refresh(RefreshRequest())
+            val handle = rig.sessions(backgroundScope).open(feedRequest())
+            try {
+                val ids = database.storedStories().mapValues { it.value.articleId }
+                assertEquals(listOf(ids.getValue(port), ids.getValue(harbour)), handle.visibleIds())
 
-            val installed = catalog.install(
-                signedBundle(2, hidingRecipe, hashes = catalogHashes(latest = "latest-2"))
-            )
-            assertTrue(installed is CatalogInstall.Activated)
+                val installed = catalog.install(
+                    signedBundle(2, fixedFilter, hashes = catalogHashes(latest = "latest-2"))
+                )
+                assertTrue(installed is CatalogInstall.Activated)
 
-            clock.advance(31)
-            val after = StubLists(
-                latestAnswer = {
-                    pageAnswer(
-                        items = listOf(
-                            storyItem(harbour, at = TEST_NOW.minusSeconds(3 * 3600)),
-                            storyItem(bus, at = TEST_NOW.minusSeconds(2 * 3600)),
-                            storyItem(port, at = TEST_NOW.minusSeconds(3600))
-                        )
-                    )
-                }
-            )
-            service(after, catalog = catalog).refresh(RefreshRequest(force = true))
+                clock.advance(31)
+                rig.refresh.refresh(RefreshRequest(force = true))
+                handle.syncArrivals()
 
-            assertEquals(3, database.articleDao().countInPipeline(TEST_PIPELINE))
-            val order = database.feedDao().readStories(listOf(TEST_PIPELINE))
-                .sortedBy { it.sortAt }
-                .map { it.url }
-            assertEquals(listOf(harbour, bus, port), order)
-            val sortAt = database.feedDao().readStories(listOf(TEST_PIPELINE))
-                .associate { it.url to it.sortAt }
-            assertEquals(TEST_NOW.minusSeconds(2 * 3600).toEpochMilli(), sortAt.getValue(bus))
+                val after = database.storedStories().mapValues { it.value.articleId }
+                assertEquals(
+                    listOf(after.getValue(port), after.getValue(bus), after.getValue(harbour)),
+                    handle.visibleIds()
+                )
+            } finally {
+                handle.close()
+            }
         }
+
+    /** The newest list of the publisher: two stories under /news/ and one under /live/ and /partner/. */
+    private val newsPage = page(
+        "<article class=\"story\"><a href=\"$harbour\"><h2>Harbour road reopens after repairs</h2></a>" +
+            "<time datetime=\"2026-12-26T03:30:00Z\">3 hours ago</time></article>\n" +
+            "<article class=\"story\"><a href=\"https://ada.example/live/202-bus-lanes\"><h2>City council approves new bus lanes</h2></a>" +
+            "<time datetime=\"2026-12-26T04:30:00Z\">2 hours ago</time></article>\n" +
+            "<article class=\"story\"><a href=\"$port\"><h2>Port reports record week for containers</h2></a>" +
+            "<time datetime=\"2026-12-26T05:30:00Z\">1 hour ago</time></article>\n" +
+            "<article class=\"story\"><a href=\"https://ada.example/partner/offer-1\"><h2>Partner offer: fuel card</h2></a>" +
+            "<time datetime=\"2026-12-26T05:45:00Z\">45 minutes ago</time></article>"
+    )
+
+    private fun page(body: String): String =
+        "<!doctype html><html><head><meta charset=\"utf-8\"><title>News</title></head>" +
+            "<body><main>$body</main></body></html>"
+
+    /** A finished recipe for the newest list, with the given link rule and no older stories. */
+    private fun listRecipe(links: String): Recipe = RecipeJson.format.decodeFromString(
+        Recipe.serializer(),
+        """
+        {
+          "site": {"domains": ["ada.example"], "timezone": "Asia/Colombo"},
+          "dates": {"formats": [], "zones": {}, "order": "dmy"},
+          "words": "words-en",
+          "browser": {},
+          "latest": {
+            "fetch": {"via": ["http"], "url": "https://ada.example/news/"},
+            "parse": {
+              "as": "html",
+              "items": "article.story",
+              "url": {"css": "a", "attr": "href"},
+              "title": {"css": "h2"},
+              "time": {"css": "time", "attr": "datetime"}
+            },
+            "links": [$links]
+          },
+          "history": {"none": "No older list is available"},
+          "card": {},
+          "article": {
+            "from": [{"as": "page", "fetch": {"via": ["http"], "url": "{url}"}}],
+            "body": [{"css": "article", "text": "html"}]
+          }
+        }
+        """.trimIndent()
+    )
+
+    private companion object {
+        const val harbour = "https://ada.example/news/201-harbour-road"
+        const val bus = "https://ada.example/live/202-bus-lanes"
+        const val port = "https://ada.example/news/203-port-week"
+    }
 }
