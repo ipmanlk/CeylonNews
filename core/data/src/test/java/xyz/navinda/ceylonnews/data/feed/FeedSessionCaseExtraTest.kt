@@ -134,6 +134,9 @@ internal class FeedSessionCaseExtraTest : FeedTestBase() {
         val beeCoverage = CoverageStore(database).loadList("bee/en", "main")
         assertEquals(TEST_NOW, beeCoverage.top?.newestAt)
         assertEquals(TEST_NOW.minusSeconds(10_800), beeCoverage.top?.oldestAt)
+
+        // The source that already reached deeper is only extended as the reader goes on.
+        handle.loadOlder()
         val adaCoverage = CoverageStore(database).loadList("ada/en", "main")
         assertEquals(TEST_NOW.minusSeconds(10_800), adaCoverage.top?.oldestAt)
         val shown = handle.visibleIds()
