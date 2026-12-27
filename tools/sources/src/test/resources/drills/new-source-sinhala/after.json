@@ -1,0 +1,37 @@
+{
+  "id": "drill-sinhala-source",
+  "name": "Drill Sinhala source",
+  "homepage": "https://sinhala-source.example",
+  "site": {
+    "domains": [
+      "sinhala-source.example"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "ඓතිහාසික ලැයිස්තුවක් නොමැත"
+      }
+    }
+  }
+}

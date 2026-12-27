@@ -1,0 +1,46 @@
+{
+  "id": "drill-wrong-title",
+  "name": "Drill wrong title",
+  "homepage": "https://wrong-title.example",
+  "site": {
+    "domains": [
+      "wrong-title.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      },
+      "card": {
+        "title": {
+          "$add": [
+            {
+              "cut_end": "\\s*\\|\\s*Daily Ledger"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

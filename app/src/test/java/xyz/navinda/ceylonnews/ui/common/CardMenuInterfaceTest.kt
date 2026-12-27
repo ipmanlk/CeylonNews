@@ -109,10 +109,8 @@ class CardMenuInterfaceTest {
         var saveCalls = 0
         var readCalls = 0
         var dismissCalls = 0
-        var opened: Pair<MenuArticle, ArticleEntity?>? = null
 
         override fun open(article: MenuArticle, entity: ArticleEntity?) {
-            opened = article to entity
             this.article.value = article
         }
 

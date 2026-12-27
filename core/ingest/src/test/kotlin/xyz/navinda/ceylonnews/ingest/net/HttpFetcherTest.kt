@@ -413,6 +413,30 @@ class HttpFetcherTest {
     }
 
     @Test
+    fun `a redirect without an address is read for a bot check`() = runBlocking {
+        val server = startServer()
+        repeat(2) {
+            server.enqueue(
+                MockResponse.Builder()
+                    .code(307)
+                    .addHeader("Content-Type", "text/html")
+                    .body("<html><title>Redirecting</title><script>var guard_js='';</script>")
+                    .build()
+            )
+        }
+        val request = Fetch(url = server.url("/news").toString())
+        val marked = testFetcher(
+            botChecks = BotChecks(script = listOf(RecipePattern("guard_js")))
+        ).fetch("source", testSite(), request, Lane.REFRESH, RunBudget.unlimited())
+        val plain = testFetcher()
+            .fetch("source", testSite(), request, Lane.REFRESH, RunBudget.unlimited())
+
+        assertEquals(FailureKind.BOT_CHECK, (marked as FetchResult.Failed).kind)
+        assertEquals(FailureKind.HTTP, (plain as FetchResult.Failed).kind)
+        assertEquals("status_307", plain.detail)
+    }
+
+    @Test
     fun `too large answers fail without retry for declared and chunked bodies`() = runBlocking {
         val server = startServer()
         server.enqueue(

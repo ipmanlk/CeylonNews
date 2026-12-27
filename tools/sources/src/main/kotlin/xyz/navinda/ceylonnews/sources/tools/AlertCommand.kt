@@ -8,7 +8,8 @@ internal const val ALERT_COMMAND_ENV = "SOURCES_ALERT_CMD"
 /**
  * Sends one alert by running the configured command with the message as its final
  * argument. The command string is split into words without a shell, so text in the
- * message is always data and never shell code.
+ * message is always data and never shell code. Without a command nothing is sent, and
+ * the result is false so the alert is not recorded as sent.
  */
 internal class AlertCommand(
     private val out: PrintStream,
@@ -19,7 +20,13 @@ internal class AlertCommand(
         val text = singleLine(alert.message)
         out.println(text)
         val configured = command?.trim().orEmpty()
-        if (configured.isEmpty()) return true
+        if (configured.isEmpty()) {
+            out.println(
+                "No alert was sent: $ALERT_COMMAND_ENV is not set. Nothing is recorded " +
+                    "as sent, so a later run with the variable set can still alert."
+            )
+            return false
+        }
         val words = try {
             splitAlertCommand(configured)
         } catch (error: IllegalArgumentException) {

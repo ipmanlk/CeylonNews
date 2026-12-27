@@ -110,26 +110,15 @@ internal fun SessionFooter(
     }
 }
 
-/** The list footer: the session's own state, or the paging footer without a session. */
+/** The list footer: the paging row while the next page loads or fails, else the session's state. */
 @Composable
 internal fun FeedFooter(
     items: LazyPagingItems<FeedItem>,
-    session: FeedSessionUi?,
-    onLoadOlder: () -> Unit,
-    archiveLoading: Boolean,
-    archiveExhausted: Boolean
+    session: FeedSessionUi
 ) {
     val append = items.loadState.append
-    if (session == null || append is LoadState.Loading || append is LoadState.Error) {
-        HomeFooter(
-            loadState = items.loadState,
-            itemCount = items.itemCount,
-            onRetry = items::retry,
-            onLoadOlder = onLoadOlder.takeIf { session == null },
-            archiveLoading = archiveLoading,
-            archiveExhausted = archiveExhausted,
-            autoLoadOlder = session == null
-        )
+    if (append is LoadState.Loading || append is LoadState.Error) {
+        HomeFooter(loadState = items.loadState, onRetry = items::retry)
     } else if (items.itemCount > 0 || session.state.footer == FooterState.NothingUnread) {
         SessionFooter(
             footer = session.state.footer,

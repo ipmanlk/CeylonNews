@@ -72,9 +72,10 @@ private fun timeDisplay(
     timePrecision: String,
     zone: String?
 ): ArticleTimeDisplay {
-    val timestamp = if (publishedAt == null || timeConfidence < 2 ||
-        timeStatus == "missing" || timeStatus == "lowconfidence"
-    ) {
+    // A doubtful time still places the story in the feed, so its date is shown and not the
+    // moment the phone found it, which would read as fresh news far down the list.
+    val doubtful = timeConfidence < 2
+    val timestamp = if (publishedAt == null || timeStatus == "missing") {
         ingestedAt
     } else if (timeKind == "updated" || timeStatus == "updated") {
         updatedAt ?: publishedAt
@@ -83,7 +84,7 @@ private fun timeDisplay(
     }
     return ArticleTimeDisplay(
         timestamp,
-        timePrecision == "day",
+        timePrecision == "day" || (doubtful && timestamp == publishedAt),
         zone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
     )
 }

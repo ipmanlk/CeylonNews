@@ -2,9 +2,8 @@ package xyz.navinda.ceylonnews.platform.work
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 class CatalogPreviewKeySourceTest {
     @Test
@@ -21,11 +20,8 @@ class CatalogPreviewKeySourceTest {
         )
 
         assertEquals(
-            setOf(SourceBundleSignature.PRODUCTION_KEY_ID, "spare-ml-dsa-v1"),
+            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ml-dsa-v1"),
             configuration.trustedKeys.keys
-        )
-        assertTrue(
-            configuration.trustedKeys.containsKey(SourceBundleSignature.PRODUCTION_KEY_ID)
         )
     }
 }

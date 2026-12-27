@@ -38,10 +38,7 @@
         <item quantity="other">%d%% කියවා ඇත</item>
     </plurals>
     <string name="home_latest">නවතම</string>
-    <string name="home_all_caught_up">ඔබ සම්පූර්ණයෙන්ම යාවත්කාලීනයි!</string>
     <string name="home_loading_more">තවත් පූරණය වෙමින්…</string>
-    <string name="home_load_older">පැරණි පුවත් ලබා ගන්න</string>
-    <string name="home_loading_older">පැරණි පුවත් ලබා ගනිමින්…</string>
     <string name="feed_session_divider">පහත සමහර පුවත් අඩු විය හැක</string>
     <string name="feed_session_keep_looking">තවත් සොයන්න</string>
     <string name="feed_empty_offline">ඔබ නොබැඳිව සිටී. නැවත සම්බන්ධ වූ විට පුවත් පූරණය වේ.</string>
@@ -58,7 +55,6 @@
     <string name="feed_session_nothing_unread">මෙම කොටසේ නොකියවූ පුවත් නැත</string>
     <string name="feed_session_end">ඔබ අවසානයට පැමිණ ඇත</string>
     <string name="feed_session_end_without_history">%1$s වෙතින් පැරණි පුවත් ලබාගත නොහැක</string>
-    <string name="home_no_older">මෙම මූලාශ්‍රයෙන් පැරණි පුවත් නොමැත</string>
     <string name="home_error_title">පුවත් සංග්‍රහය පූරණය කළ නොහැකි විය</string>
     <string name="home_error_body">ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න</string>
     <string name="home_try_again">නැවත උත්සාහ කරන්න</string>
@@ -353,7 +349,6 @@
     <string name="settings_calculating">ගණනය කරමින්…</string>
     <string name="settings_not_available">නොමැත</string>
     <string name="settings_storage_articles">ලිපි පෙළ</string>
-    <string name="settings_storage_http">බාගත කළ පිටු</string>
     <string name="settings_storage_images">පෙන්වූ රූප</string>
     <string name="settings_storage_saved_images">සුරැකි රූප</string>
     <string name="settings_cache_note">ඉවත් කිරීමෙන් තාවකාලික ලිපි පෙළ සහ බාගත කළ පිටු ඉවත් වේ. සුරකින ලද ලිපි සහ පින්තූර රැඳේ.</string>

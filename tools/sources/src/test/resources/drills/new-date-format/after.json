@@ -1,0 +1,39 @@
+{
+  "id": "drill-new-date-format",
+  "name": "Drill new date format",
+  "homepage": "https://new-date-format.example",
+  "site": {
+    "domains": [
+      "new-date-format.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      },
+      "dates": {
+        "order": "mdy"
+      }
+    }
+  }
+}

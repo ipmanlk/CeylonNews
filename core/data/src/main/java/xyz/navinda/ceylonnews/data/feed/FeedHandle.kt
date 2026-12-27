@@ -40,7 +40,11 @@ class FeedHandle internal constructor(
     internal var session: xyz.navinda.ceylonnews.ingest.timeline.FeedSession = initial.session
     internal var currentRequest: FeedRequest = initial.request
     internal var footerBeforeBlock: FooterState? = null
+
+    /** Set when a connection drop interrupted or failed a walk, so the walk resumes on return. */
+    internal var resumeAfterBlock = false
     internal var autoRetryAvailable = true
+    internal var lastWalkMoved = false
     internal var pausedAtMillis: Long? = null
 
     @Volatile
@@ -128,10 +132,7 @@ class FeedHandle internal constructor(
                         false
                     }
 
-                    is FooterState.Blocked -> {
-                        resumeBlockedLocked()
-                        false
-                    }
+                    is FooterState.Blocked -> resumeBlockedLocked()
 
                     is FooterState.NothingUnread -> false
 
@@ -208,11 +209,15 @@ class FeedHandle internal constructor(
         }
     }
 
-    /** Records a network change. Only blocked state changes until the reader reaches the end. */
+    /**
+     * Records a network change. A drop changes only the blocked state; the return resumes a walk
+     * that the drop interrupted, unless the reader is viewing the saved stories.
+     */
     suspend fun onNetworkChanged(network: NetworkState) {
         if (isClosed) return
         work {
-            action.withLock { networkChangedLocked(network) }
+            val walk = action.withLock { networkChangedLocked(network) }
+            if (walk) runWalk(force = true)
         }
     }
 
@@ -339,6 +344,7 @@ class FeedHandle internal constructor(
         currentQuery = built.query
         currentRequest = request
         footerBeforeBlock = null
+        resumeAfterBlock = false
         autoRetryAvailable = true
         pausedAtMillis = null
         val footer = if (network == NetworkState.READY) {
@@ -378,6 +384,10 @@ class FeedHandle internal constructor(
 
     internal fun blockedByFooter(footer: FooterState): Boolean = when (footer) {
         FooterState.None, FooterState.Loading -> false
+
+        // The other sources carry on while one is named, as long as they still add stories.
+        is FooterState.SomeSetAside -> !lastWalkMoved
+
         else -> true
     }
 

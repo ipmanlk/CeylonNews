@@ -85,6 +85,7 @@ class ContentFontTest {
 
         assertEquals(CnType.articleBodyStyle(21).fontSize, paired.fontSize)
         assertEquals(CnType.articleBodyStyle(21).lineHeight, paired.lineHeight)
+        assertEquals(CnType.articleBodyStyle(21).fontWeight, paired.fontWeight)
         assertEquals(CnFonts.Sinhala, paired.fontFamily)
     }
 

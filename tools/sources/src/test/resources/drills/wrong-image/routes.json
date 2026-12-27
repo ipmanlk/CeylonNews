@@ -1,0 +1,25 @@
+[
+  {
+    "host": "wrong-image.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "wrong-image.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "story.html"
+  },
+  {
+    "host": "wrong-image.example",
+    "path": "/photos/harbour-road.jpg",
+    "type": "image/jpeg",
+    "text": "jpeg"
+  },
+  {
+    "host": "wrong-image.example",
+    "path": "/static/share-default.jpg",
+    "type": "image/jpeg",
+    "text": "jpeg"
+  }
+]

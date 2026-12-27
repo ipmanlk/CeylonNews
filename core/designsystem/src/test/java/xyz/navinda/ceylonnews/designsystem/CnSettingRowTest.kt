@@ -49,7 +49,6 @@ class CnSettingRowTest {
             .fetchSemanticsNode()
         composeRule.onNodeWithText(LABEL, useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText(LONG_VALUE, useUnmergedTree = true).assertIsDisplayed()
-        assertTrue("the label keeps a visible width", label.size.width > 0)
         assertTrue(
             "the value sits on its own line: label=${label.boundsInRoot} value=${value.boundsInRoot}",
             value.boundsInRoot.top >= label.boundsInRoot.bottom

@@ -58,6 +58,7 @@ class RefreshService(
     private val rawCopies: RawCopyStore? = null
 ) {
     private val publisher = RefreshProgressPublisher()
+    private val inFlight = PipelinesInFlight()
     private val saver = ListSaver(database, clock::nowMillis, rawCopies)
     private val preparer = InlineBodyPreparer(database, articles)
     private val followUps = RefreshFollowUps(
@@ -90,7 +91,6 @@ class RefreshService(
                 skipped = eligible.size
             )
         }
-        val rows = pipelines.byIds(eligible.map { it.id }).associateBy { it.id }
         val budget = refreshBudget(limits.bytes(request.foreground))
         val deadline = if (request.foreground) {
             Long.MAX_VALUE
@@ -98,8 +98,8 @@ class RefreshService(
             System.nanoTime() + limits.backgroundMinutes * 60 * 1_000_000_000L
         }
         publisher.publish(RefreshProgress(RefreshPhase.STARTING, 0, eligible.size))
-        val pass = RefreshPass(publisher, now, deadline, eligible.size, request)
-        val results = pass.run(eligible, rows) { pipeline, row, done ->
+        val pass = RefreshPass(publisher, inFlight, now, deadline, eligible.size, request)
+        val results = pass.run(eligible, pipelines::byId) { pipeline, row, done ->
             try {
                 refreshPipeline(
                     pipeline = pipeline,

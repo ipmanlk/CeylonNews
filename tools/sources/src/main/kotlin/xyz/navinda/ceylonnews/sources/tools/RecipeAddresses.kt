@@ -29,7 +29,7 @@ internal data class AddressPlan(val addresses: List<RecipeAddress>, val problems
  */
 internal object RecipeAddresses {
     private val PLACEHOLDER = Regex(
-        """\{\{([^{}]+)}}|\{([A-Za-z][A-Za-z0-9_]*)(?::number)?}"""
+        """\{\{([^{}]+)\}\}|\{([A-Za-z][A-Za-z0-9_]*)(?::number)?\}"""
     )
     private const val EXPANSION_ROUNDS = 4
     private const val SAMPLE_REF = "12345"

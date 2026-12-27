@@ -1,5 +1,3 @@
-import java.time.Instant
-
 plugins {
     id("ceylonnews.jvm.library")
     alias(libs.plugins.kotlin.serialization)
@@ -22,14 +20,6 @@ dependencies {
 }
 
 tasks.test {
-    systemProperty(
-        "sourceBundlePath",
-        rootProject.projectDir.resolve("sources/bundle.json").absolutePath
-    )
-    systemProperty(
-        "sourceSchemaPath",
-        rootProject.projectDir.resolve("sources/schema/source-catalog-v1.schema.json").absolutePath
-    )
     systemProperty(
         "authoringSourcesDirectory",
         rootProject.projectDir.resolve("sources").absolutePath
@@ -77,36 +67,6 @@ tasks.register<JavaExec>("showRecipe") {
     )
 }
 
-tasks.register<JavaExec>("validate") {
-    group = "verification"
-    description = "Validates source JSON files and the generated bundle."
-    dependsOn(tasks.classes)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set(application.mainClass)
-    args("validate", rootProject.projectDir.resolve("sources").absolutePath)
-}
-
-tasks.register<JavaExec>("archiveAudit") {
-    group = "verification"
-    description = "Walks three archive pages for every configured source."
-    dependsOn(tasks.classes)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set("xyz.navinda.ceylonnews.sources.SourceArchiveAuditKt")
-    workingDir = rootProject.projectDir
-}
-
-tasks.register<JavaExec>("live") {
-    group = "verification"
-    description = "Audits configured source pipelines against live publisher pages."
-    dependsOn(tasks.classes)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set("xyz.navinda.ceylonnews.sources.SourceLiveAuditKt")
-    workingDir = rootProject.projectDir
-}
-
-val builtBundle = layout.buildDirectory.file("generated/sourceBundle/sources/bundle.json")
-val builtSignature = layout.buildDirectory.file("generated/sourceBundle/sources/bundle.sig")
-val builtSignatures = layout.buildDirectory.dir("generated/sourceBundle/sources/signatures")
 val curatedSources = rootProject.projectDir.resolve("sources")
 val recipeSourcesDirectory = curatedSources
 val recipeDistDirectory = providers.gradleProperty("sourceDistDirectory").orNull
@@ -117,48 +77,11 @@ val recipeDistDirectory = providers.gradleProperty("sourceDistDirectory").orNull
 val builtRecipeBundle = recipeDistDirectory.resolve("bundle.json")
 val builtRecipeSignature = recipeDistDirectory.resolve("bundle.sig")
 val recipeSignaturesDirectory = recipeDistDirectory.resolve("signatures")
-val bundledBundle = curatedSources.resolve("bundle.json")
-val bundledSignature = curatedSources.resolve("bundle.sig")
 val sourceSigningKey = System.getenv("SOURCE_BUNDLE_SIGNING_KEY")
     ?: File(System.getProperty("user.home"), ".config/ceylonnews/source-signing-key-ml-dsa-65.pem")
         .absolutePath
 val productionSourceKeyId = "ceylonnews-sources-prod-ml-dsa-65-v1"
 val sourceKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID") ?: productionSourceKeyId
-val currentSourceBundleText = providers.fileContents(
-    rootProject.layout.projectDirectory.file("sources/bundle.json")
-).asText.orNull.orEmpty()
-val currentSourceBundleVersion = Regex("\\\"bundle_version\\\"\\s*:\\s*(\\d+)")
-    .find(currentSourceBundleText)
-    ?.groupValues
-    ?.get(1)
-    ?.toLongOrNull()
-    ?: 0L
-val sourceBundleRelease = providers.gradleProperty("sourceBundleRelease").orNull?.let { value ->
-    value.toBooleanStrictOrNull()
-        ?: throw GradleException("sourceBundleRelease must be true or false")
-} ?: false
-val sourceBundleVersion = if (sourceBundleRelease) {
-    if (sourceKeyId != productionSourceKeyId) {
-        throw GradleException("A source release must use the pinned production key id")
-    }
-    if (currentSourceBundleVersion == Long.MAX_VALUE) {
-        throw GradleException("The source bundle version cannot be incremented further")
-    }
-    currentSourceBundleVersion + 1L
-} else {
-    currentSourceBundleVersion.coerceAtLeast(1L)
-}
-val currentSourcePublishedAt = Regex("\\\"published_at\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
-    .find(currentSourceBundleText)
-    ?.groupValues
-    ?.get(1)
-val sourcePublishedAt = System.getenv("SOURCE_BUNDLE_PUBLISHED_AT")
-    ?: if (sourceBundleVersion > currentSourceBundleVersion) {
-        Instant.now().toString()
-    } else {
-        currentSourcePublishedAt ?: Instant.now().toString()
-    }
-
 val publishedRecipeVersion = recipeSourcesDirectory.resolve("dist/bundle.json")
     .takeIf { it.isFile }
     ?.readText()
@@ -182,47 +105,6 @@ val spareKeyArguments = if (spareKeyId.isNotEmpty() && sparePublicKey.isNotEmpty
     listOf(spareKeyId, sparePublicKey)
 } else {
     emptyList()
-}
-
-val buildBundle = tasks.register<JavaExec>("buildBundle") {
-    group = "source configuration"
-    description = "Builds the bundled source configuration without bumping its version by default."
-    dependsOn(tasks.classes)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set(application.mainClass)
-    inputs.dir(rootProject.projectDir.resolve("sources"))
-    inputs.property("sourceBundleVersion", sourceBundleVersion)
-    inputs.property("sourceKeyId", sourceKeyId)
-    inputs.property("sourcePublishedAt", sourcePublishedAt)
-    outputs.file(builtBundle)
-    args(
-        "build",
-        rootProject.projectDir.resolve("sources").absolutePath,
-        builtBundle.get().asFile.absolutePath,
-        sourceBundleVersion.toString(),
-        sourceKeyId,
-        sourcePublishedAt
-    )
-}
-
-val signBundle = tasks.register<JavaExec>("signBundle") {
-    group = "source configuration"
-    description = "Signs the deterministic source bundle with the external ML-DSA-65 key."
-    dependsOn(buildBundle)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set(application.mainClass)
-    inputs.file(builtBundle)
-    inputs.file(sourceSigningKey)
-    inputs.property("sourceKeyId", sourceKeyId)
-    outputs.file(builtSignature)
-    outputs.dir(builtSignatures)
-    args(
-        "sign",
-        builtBundle.get().asFile.absolutePath,
-        builtSignature.get().asFile.absolutePath,
-        sourceSigningKey,
-        sourceKeyId
-    )
 }
 
 val buildRecipeBundle = tasks.register<JavaExec>("buildRecipeBundle") {
@@ -368,69 +250,6 @@ val signRecipeBundleFile = tasks.register<JavaExec>("signRecipeBundleFile") {
     }
 }
 
-val verifyGeneratedBundle = tasks.register<JavaExec>("verifyGeneratedBundle") {
-    group = "verification"
-    description = "Verifies the generated bundle and signature before a catalog release."
-    dependsOn(signBundle)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set(application.mainClass)
-    inputs.dir(curatedSources)
-    inputs.file(builtBundle)
-    inputs.file(builtSignature)
-    inputs.dir(builtSignatures)
-    inputs.property("spareKeyId", spareKeyId)
-    inputs.property("sparePublicKey", sparePublicKey)
-    args(
-        listOf(
-            "verify",
-            curatedSources.absolutePath,
-            builtBundle.get().asFile.absolutePath,
-            builtSignature.get().asFile.absolutePath
-        ) + spareKeyArguments
-    )
-}
-
-val sourceBundleJar = tasks.register<Jar>("sourceBundleJar") {
-    dependsOn("verifyBundledBundle")
-    archiveClassifier.set("source-bundle")
-    from(bundledBundle) {
-        into("sources")
-    }
-    from(bundledSignature) {
-        into("sources")
-    }
-}
-
-tasks.register<JavaExec>("verifyBundledBundle") {
-    group = "verification"
-    description = "Checks the packaged bundle signature and source parity."
-    dependsOn(tasks.classes)
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set(application.mainClass)
-    inputs.dir(curatedSources)
-    inputs.file(bundledBundle)
-    inputs.file(bundledSignature)
-    inputs.property("spareKeyId", spareKeyId)
-    inputs.property("sparePublicKey", sparePublicKey)
-    // A success marker lets Gradle treat an unchanged verification as
-    // up-to-date without dropping the check from the app's assemble path.
-    val successMarker = layout.buildDirectory.file("verified/source-bundle.ok")
-    outputs.file(successMarker)
-    args(
-        listOf(
-            "verify",
-            curatedSources.absolutePath,
-            bundledBundle.absolutePath,
-            bundledSignature.absolutePath
-        ) + spareKeyArguments
-    )
-    doLast {
-        val marker = successMarker.get().asFile
-        marker.parentFile.mkdirs()
-        marker.writeText("verified\n")
-    }
-}
-
 val verifyReleaseBundleSignature = tasks.register<JavaExec>("verifyReleaseBundleSignature") {
     group = "verification"
     description =
@@ -451,54 +270,6 @@ val verifyReleaseBundleSignature = tasks.register<JavaExec>("verifyReleaseBundle
             signatureFile.absolutePath
         ) + spareKeyArguments
     )
-}
-
-val cleanPublishedSignatures = tasks.register<Delete>("cleanPublishedSignatures") {
-    group = "source configuration"
-    description = "Drops content-addressed signatures for superseded bundles."
-    delete(fileTree(curatedSources.resolve("signatures")) { include("*.sig") })
-    mustRunAfter(verifyGeneratedBundle)
-}
-
-tasks.register<Copy>("publishBundle") {
-    group = "source configuration"
-    description =
-        "Builds, verifies and signs the local fallback; use sourceBundleRelease to increment its version."
-    dependsOn(signBundle, verifyGeneratedBundle, cleanPublishedSignatures)
-    if (sourceBundleRelease) {
-        dependsOn(tasks.named("validate"))
-        finalizedBy("verifyBundledBundle")
-    }
-    from(builtBundle)
-    from(builtSignature)
-    from(builtSignatures) {
-        into("signatures")
-    }
-    into(curatedSources)
-}
-
-configurations.create("sourceBundleElements") {
-    isCanBeConsumed = true
-    isCanBeResolved = false
-    attributes {
-        attribute(
-            org.gradle.api.attributes.Usage.USAGE_ATTRIBUTE,
-            objects.named(org.gradle.api.attributes.Usage.JAVA_RUNTIME)
-        )
-        attribute(
-            org.gradle.api.attributes.Category.CATEGORY_ATTRIBUTE,
-            objects.named(org.gradle.api.attributes.Category.LIBRARY)
-        )
-        attribute(
-            org.gradle.api.attributes.LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,
-            objects.named(org.gradle.api.attributes.LibraryElements.JAR)
-        )
-        attribute(
-            org.gradle.api.attributes.Bundling.BUNDLING_ATTRIBUTE,
-            objects.named(org.gradle.api.attributes.Bundling.EXTERNAL)
-        )
-    }
-    outgoing.artifact(sourceBundleJar)
 }
 
 tasks.register("sourceToolClasspath") {

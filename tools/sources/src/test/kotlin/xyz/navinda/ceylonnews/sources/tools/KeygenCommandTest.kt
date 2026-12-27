@@ -4,6 +4,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,7 +32,10 @@ class KeygenCommandTest {
         assertTrue(result.text, "Key id: ceylonnews-sources-spare-ml-dsa-65-v1" in result.text)
         assertTrue(result.text, privateFile.path in result.text)
         assertTrue(result.text, publicFile.path in result.text)
-        assertTrue(result.text, "readable only by you" in result.text)
+        assertEquals(
+            PosixFilePermissions.fromString("rw-------"),
+            Files.getPosixFilePermissions(privateFile.toPath())
+        )
     }
 
     @Test

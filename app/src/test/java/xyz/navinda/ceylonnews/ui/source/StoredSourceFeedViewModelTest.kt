@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -315,7 +314,7 @@ class StoredSourceFeedViewModelTest {
         viewModel.refreshArrivals()
         runCurrent()
         assertFalse(refresh.requests.single().foreground)
-        assertTrue(refresh.requests.single().force.not())
+        assertFalse(refresh.requests.single().force)
         assertEquals("ta", refresh.requests.single().language)
         assertEquals(setOf("derana"), refresh.requests.single().sourceIds)
         assertTrue(handle.actions.contains("syncArrivals"))
@@ -422,7 +421,6 @@ class StoredSourceFeedViewModelTest {
         assertNull(savedState.get<String>(FeedSavedKeys.SOURCE_LAST_STORY_ID))
         runCurrent()
         assertTrue(second.actions.contains("onScroll"))
-        assertNotNull(secondOpen)
     }
 
     @Test

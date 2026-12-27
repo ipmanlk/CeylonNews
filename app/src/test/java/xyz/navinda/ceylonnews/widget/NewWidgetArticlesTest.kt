@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.widget
 
 import android.app.Application
-import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -20,8 +19,6 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.ESTIMATED_PLACEMENT
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
-import xyz.navinda.ceylonnews.nav.DeepLink
-import xyz.navinda.ceylonnews.nav.parseDeepLink
 
 /** The new store read the widget uses: estimated positions are skipped and fields map. */
 @RunWith(AndroidJUnit4::class)
@@ -53,7 +50,7 @@ class NewWidgetArticlesTest {
     }
 
     @Test
-    fun `estimated positions and older stories stay out`() = runTest {
+    fun `estimated positions stay out and the rest come newest first`() = runTest {
         database.articleDao().insert(article("new", sortAt = base + 3))
         database.articleDao().insert(article("older", sortAt = base + 1))
         database.articleDao().insert(
@@ -102,10 +99,6 @@ class NewWidgetArticlesTest {
         assertEquals("minute", rough.timePrecision)
         assertEquals("Asia/Colombo", rough.publishedZone)
         assertEquals(90, rough.timeConfidence)
-        assertEquals(
-            DeepLink.Article("rough"),
-            parseDeepLink(Uri.parse("ceylonnews://article/rough"))
-        )
     }
 
     @Test
@@ -131,16 +124,37 @@ class NewWidgetArticlesTest {
         assertTrue(articles.latest(4).isEmpty())
     }
 
+    @Test
+    fun `the widget follows the stored language after a switch`() = runTest {
+        database.articleDao().insert(article("en", sortAt = base + 1))
+        database.articleDao().insert(article("si", sortAt = base + 2, language = "si"))
+
+        settings.setLanguage("si")
+        assertEquals(listOf("si"), articles.latest(4).map { it.id })
+
+        settings.setLanguage("en")
+        assertEquals(listOf("en"), articles.latest(4).map { it.id })
+    }
+
+    @Test
+    fun `the widget falls back to english before a language is chosen`() = runTest {
+        database.articleDao().insert(article("en", sortAt = base + 1))
+        database.articleDao().insert(article("si", sortAt = base + 2, language = "si"))
+
+        assertEquals(listOf("en"), articles.latest(4).map { it.id })
+    }
+
     private fun article(
         id: String,
         sortAt: Long,
-        status: String = "exact"
+        status: String = "exact",
+        language: String = "en"
     ) = StoredArticleEntity(
         articleId = id,
         pipelineId = "pipe/en",
         sourceId = "source",
         sourceName = "Publisher",
-        language = "en",
+        language = language,
         url = "https://example.test/$id",
         title = "Title $id",
         publishedAt = sortAt,

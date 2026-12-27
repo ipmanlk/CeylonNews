@@ -162,7 +162,8 @@ class RequestScheduler(
         waiter.granted = true
         waiters -= waiter
         activeTotal++
-        if (!waiter.lane.isForeground()) activeLowerPriority++
+        waiter.usesLowerSlot = !waiter.lane.isForeground()
+        if (waiter.usesLowerSlot) activeLowerPriority++
         host.active++
         host.lastStartAtMillis = now
         if (readiness.usedBypass) {
@@ -174,7 +175,8 @@ class RequestScheduler(
 
     private fun releaseLocked(waiter: Waiter) {
         activeTotal--
-        if (!waiter.lane.isForeground()) activeLowerPriority--
+        // The lane may have been raised since the slot was given, so the slot decides.
+        if (waiter.usesLowerSlot) activeLowerPriority--
         hosts[waiter.scope]?.let { it.active = (it.active - 1).coerceAtLeast(0) }
     }
 
@@ -246,7 +248,9 @@ class RequestScheduler(
         val extraDelayMillis: Long,
         var sequence: Long = 0L,
         val grantedSignal: CompletableDeferred<Unit> = CompletableDeferred(),
-        var granted: Boolean = false
+        var granted: Boolean = false,
+        /** Whether this request was counted against the slots left to lower lanes. */
+        var usesLowerSlot: Boolean = false
     ) {
         val lane: Lane get() = laneRequest.lane
     }

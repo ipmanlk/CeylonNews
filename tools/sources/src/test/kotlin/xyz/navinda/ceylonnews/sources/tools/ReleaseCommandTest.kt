@@ -27,28 +27,10 @@ class ReleaseCommandTest {
         val sources = TestSources.withPublishers("newswire")
         val corpus = corpus(sources, listOf("newswire/en"))
         val analysis = analysis(sources, emptyList())
-        val out = CapturedOutput()
-        val signer = TestBundleSigner(sources, key)
 
-        val released = runBlocking {
-            ReleaseCommand(
-                root = sources,
-                sources = sources,
-                catalog = PipelineCatalog(sources),
-                corpus = corpus,
-                out = out.stream,
-                clock = clock,
-                signer = signer,
-                reader = BundleReader(key.trustedKeys),
-                analyzeChanges = { analysis },
-                runRobots = { true },
-                runTests = { true },
-                askReason = { null },
-                versionAtAddress = { null }
-            ).run(false, "first release", null, false)
-        }
+        val result = run(sources, corpus, analysis, reason = "first release")
 
-        assertTrue(out.text(), released)
+        assertTrue(result.out.text(), result.ok)
         val entry = PublishLog(sources.resolve("published.json")).read().single()
         assertEquals(1, entry.version)
         assertEquals(publishedAt, entry.publishedAt)
@@ -62,7 +44,7 @@ class ReleaseCommandTest {
         val read = BundleReader(key.trustedKeys).read(bytes, signature)
         assertTrue(read is BundleRead.Accepted)
         assertFalse(releaseJournalFile(sources).isFile)
-        assertTrue(out.text(), "Published version 1" in out.text())
+        assertTrue(result.out.text(), "Published version 1" in result.out.text())
     }
 
     @Test
@@ -168,29 +150,11 @@ class ReleaseCommandTest {
         val sources = TestSources.withPublishers("newswire")
         val corpus = corpus(sources, listOf("newswire/en"))
         val analysis = analysis(sources, emptyList())
-        val signer = TestBundleSigner(sources, key)
-        val out = CapturedOutput()
 
-        val released = runBlocking {
-            ReleaseCommand(
-                root = sources,
-                sources = sources,
-                catalog = PipelineCatalog(sources),
-                corpus = corpus,
-                out = out.stream,
-                clock = clock,
-                signer = signer,
-                reader = BundleReader(key.trustedKeys),
-                analyzeChanges = { analysis },
-                runRobots = { true },
-                runTests = { true },
-                askReason = { null },
-                versionAtAddress = { null }
-            ).run(false, "dry run", null, true)
-        }
+        val result = run(sources, corpus, analysis, reason = "dry run", dryRun = true)
 
-        assertTrue(out.text(), released)
-        assertTrue(out.text(), "Dry run" in out.text())
+        assertTrue(result.out.text(), result.ok)
+        assertTrue(result.out.text(), "Dry run" in result.out.text())
         assertFalse(sources.resolve("dist").exists())
         assertTrue(PublishLog(sources.resolve("published.json")).read().isEmpty())
         val staged = releaseStageDirectory(sources, 1).resolve("dist")
@@ -207,28 +171,17 @@ class ReleaseCommandTest {
         val sources = TestSources.withPublishers("newswire")
         val corpus = corpus(sources, listOf("newswire/en"))
         val analysis = analysis(sources, emptyList())
-        val signer = TestBundleSigner(sources, key)
-        val out = CapturedOutput()
 
-        val released = runBlocking {
-            ReleaseCommand(
-                root = sources,
-                sources = sources,
-                catalog = PipelineCatalog(sources),
-                corpus = corpus,
-                out = out.stream,
-                clock = clock,
-                signer = signer,
-                reader = BundleReader(key.trustedKeys),
-                analyzeChanges = { analysis },
-                runRobots = { true },
-                runTests = { true },
-                askReason = { null },
-                versionAtAddress = { 7 }
-            ).run(false, "new source", "https://example.com/recipes", false)
-        }
+        val result = run(
+            sources,
+            corpus,
+            analysis,
+            reason = "new source",
+            address = "https://example.com/recipes",
+            versionAtAddress = 7
+        )
 
-        assertTrue(out.text(), released)
+        assertTrue(result.out.text(), result.ok)
         assertEquals(8, PublishLog(sources.resolve("published.json")).read().single().version)
         assertEquals(8, bundleVersionOf(sources.resolve("dist/bundle.json")))
     }
@@ -238,28 +191,11 @@ class ReleaseCommandTest {
         val sources = TestSources.withPublishers("newswire")
         val corpus = corpus(sources, listOf("newswire/en"))
         val analysis = analysis(sources, emptyList())
-        val out = CapturedOutput()
 
-        val released = runBlocking {
-            ReleaseCommand(
-                root = sources,
-                sources = sources,
-                catalog = PipelineCatalog(sources),
-                corpus = corpus,
-                out = out.stream,
-                clock = clock,
-                signer = TestBundleSigner(sources, key),
-                reader = BundleReader(key.trustedKeys),
-                analyzeChanges = { analysis },
-                runRobots = { true },
-                runTests = { true },
-                askReason = { null },
-                versionAtAddress = { null }
-            ).run(false, null, null, false)
-        }
+        val result = run(sources, corpus, analysis, reason = null)
 
-        assertFalse(released)
-        assertTrue(out.text(), "one-line reason" in out.text())
+        assertFalse(result.ok)
+        assertTrue(result.out.text(), "one-line reason" in result.out.text())
         assertFalse(sources.resolve("dist").exists())
     }
 
@@ -402,7 +338,10 @@ class ReleaseCommandTest {
         robots: Boolean = true,
         tests: Boolean = true,
         force: Boolean = false,
-        reason: String = "release test",
+        reason: String? = "release test",
+        address: String? = null,
+        versionAtAddress: Int? = null,
+        dryRun: Boolean = false,
         signer: BundleSigner = TestBundleSigner(sources, key),
         from: String? = null
     ): Result {
@@ -421,8 +360,8 @@ class ReleaseCommandTest {
                 runRobots = { robots },
                 runTests = { tests },
                 askReason = { null },
-                versionAtAddress = { null }
-            ).run(force, reason, null, false, from)
+                versionAtAddress = { versionAtAddress }
+            ).run(force, reason, address, dryRun, from)
         }
         return Result(ok, out)
     }

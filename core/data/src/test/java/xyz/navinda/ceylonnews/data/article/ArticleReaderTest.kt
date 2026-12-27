@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -240,9 +241,16 @@ internal class ArticleReaderTest : ArticleTestBase() {
         service.toggleSaved("story")
 
         assertTrue(service.saved("story").first())
-        val saved = database.savedArticleDao().byArticleId("story")
-        assertEquals("file:/cache/saved.jpg", saved?.imageUrl)
-        assertEquals(imageRow.url, saved?.imageReferer)
+        // The picture is copied after the save returns, so the row is read once it is in.
+        val saved = withTimeout(5_000) {
+            var stored = database.savedArticleDao().byArticleId("story")
+            while (stored?.imageUrl != "file:/cache/saved.jpg") {
+                yield()
+                stored = database.savedArticleDao().byArticleId("story")
+            }
+            stored
+        }
+        assertEquals(imageRow.url, saved.imageReferer)
         assertEquals(
             Triple("story", "https://img.example/story.jpg", row.url),
             images.pins.single()

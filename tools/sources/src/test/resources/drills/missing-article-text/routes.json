@@ -1,0 +1,13 @@
+[
+  {
+    "host": "missing-article-text.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "missing-article-text.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "story.html"
+  }
+]

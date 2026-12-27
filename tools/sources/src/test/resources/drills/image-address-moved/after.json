@@ -1,0 +1,54 @@
+{
+  "id": "drill-image-address-moved",
+  "name": "Drill image address moved",
+  "homepage": "https://image-address-moved.example",
+  "site": {
+    "domains": [
+      "image-address-moved.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      },
+      "article": {
+        "image": {
+          "from": {
+            "$first": [
+              {
+                "meta": "og:image",
+                "replace": [
+                  [
+                    "old-images\\.example",
+                    "new-images.example"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

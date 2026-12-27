@@ -101,9 +101,7 @@ class ArchitectureTest {
         val forbidden = listOf(
             "xyz.navinda.ceylonnews.ingest.engine",
             "xyz.navinda.ceylonnews.ingest.net",
-            "xyz.navinda.ceylonnews.ingest.http",
             "xyz.navinda.ceylonnews.data.store",
-            "xyz.navinda.ceylonnews.data.db",
             "xyz.navinda.ceylonnews.data.catalog",
             "androidx.room"
         )
@@ -226,19 +224,16 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `app main does not reach into the database package or Room`() {
+    fun `app main does not import Room`() {
         val offending = scope.files
             .filter { it.path.contains("/app/src/main/") }
             .flatMap { file ->
                 file.imports
-                    .filter { import ->
-                        import.name.startsWith("xyz.navinda.ceylonnews.data.db") ||
-                            import.name.startsWith("androidx.room3")
-                    }
+                    .filter { import -> import.name.startsWith("androidx.room3") }
                     .map { import -> "${file.path} -> ${import.name}" }
             }
 
-        assertTrue("app main crossed the database boundary: $offending", offending.isEmpty())
+        assertTrue("app main imported Room: $offending", offending.isEmpty())
     }
 
     @Test

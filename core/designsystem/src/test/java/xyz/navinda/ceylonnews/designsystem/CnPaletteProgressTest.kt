@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.designsystem
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.designsystem.tokens.CnColors
 
@@ -25,14 +26,15 @@ class CnPaletteProgressTest {
     }
 
     @Test
-    fun `the first segment moves without a jump at the halfway point`() {
-        val justBefore = CnColors.paletteAt(0.49f).background
+    fun `the first segment blends light into dark without overshoot`() {
+        val light = CnColors.Light.background
+        val dark = CnColors.Dark.background
         val halfway = CnColors.paletteAt(0.5f).background
-        val justAfter = CnColors.paletteAt(0.51f).background
-        assertNotEquals(CnColors.Light.background, halfway)
-        assertNotEquals(CnColors.Dark.background, halfway)
-        assertNotEquals(justBefore, halfway)
-        assertNotEquals(halfway, justAfter)
+        assertNotEquals(light, halfway)
+        assertNotEquals(dark, halfway)
+        assertTrue(halfway.red in minOf(light.red, dark.red)..maxOf(light.red, dark.red))
+        assertTrue(halfway.green in minOf(light.green, dark.green)..maxOf(light.green, dark.green))
+        assertTrue(halfway.blue in minOf(light.blue, dark.blue)..maxOf(light.blue, dark.blue))
     }
 
     @Test

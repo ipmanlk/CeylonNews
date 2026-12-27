@@ -2,8 +2,8 @@ package xyz.navinda.ceylonnews.sources.tools
 
 import java.io.File
 import kotlin.system.exitProcess
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleTrustedKeys
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
+import xyz.navinda.ceylonnews.ingest.recipe.BundleTrustedKeys
 import xyz.navinda.ceylonnews.ingest.recipe.EngineLevel
 
 /**
@@ -144,7 +144,7 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
             "verify" -> {
                 val address = args.getOrNull(index + 1) ?: usage("verify needs an address")
                 val local = args.drop(index + 1).any { it == "--local" }
-                val trustedKeys = SourceBundleTrustedKeys.keys(
+                val trustedKeys = BundleTrustedKeys.keys(
                     System.getenv("SOURCE_BUNDLE_SPARE_KEY_ID"),
                     System.getenv("SOURCE_BUNDLE_SPARE_PUBLIC_KEY")
                 )

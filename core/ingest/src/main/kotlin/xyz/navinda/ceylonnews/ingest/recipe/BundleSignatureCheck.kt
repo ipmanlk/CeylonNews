@@ -21,8 +21,8 @@ sealed interface SignatureCheck {
  *
  * The three lines are the algorithm name, the key id and the signature in base64.
  */
-internal object BundleSignatureCheck {
-    private const val ALGORITHM = "ML-DSA-65"
+object BundleSignatureCheck {
+    const val ALGORITHM = "ML-DSA-65"
     private const val LINE_COUNT = 3
 
     fun verify(

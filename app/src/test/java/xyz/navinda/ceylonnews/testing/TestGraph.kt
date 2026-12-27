@@ -16,7 +16,6 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import xyz.navinda.ceylonnews.data.alerts.StoryAlerts
 import xyz.navinda.ceylonnews.data.article.ArticleReader
-import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
@@ -90,7 +89,6 @@ interface TestGraph {
     fun refresh(): FeedRefreshGateway
     fun refreshService(): RefreshService
     fun reader(): ArticleReader
-    fun articleService(): ArticleService
     fun feedSessions(): FeedSessions
     fun library(): StoredLibraryRepository
     fun search(): StoredSearchRepository

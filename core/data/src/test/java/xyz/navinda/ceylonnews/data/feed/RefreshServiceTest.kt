@@ -3,6 +3,9 @@ package xyz.navinda.ceylonnews.data.feed
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -595,5 +598,32 @@ internal class RefreshServiceTest : FeedTestBase() {
         assertEquals(RefreshPhase.DONE, progress.phase)
         assertEquals(1, progress.total)
         assertTrue(progress.finished)
+    }
+
+    @Test
+    fun `two refreshes at the same time ask a publisher once`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val asked = CompletableDeferred<Unit>()
+        val answer = CompletableDeferred<Unit>()
+        val lists = StubLists(
+            latestAnswer = {
+                asked.complete(Unit)
+                answer.await()
+                pageAnswer(listOf(storyItem("https://ada.example/one")))
+            }
+        )
+        val refresh = service(lists, catalog = catalog)
+
+        val background = async { refresh.refresh(RefreshRequest()) }
+        asked.await()
+        val screen = async(start = CoroutineStart.UNDISPATCHED) {
+            refresh.refresh(RefreshRequest(foreground = true))
+        }
+        answer.complete(Unit)
+
+        assertEquals(1, background.await().stories)
+        assertEquals(1, screen.await().skipped)
+        assertEquals(1, lists.latestCalls.size)
+        assertEquals(1, database.storedStories().size)
     }
 }

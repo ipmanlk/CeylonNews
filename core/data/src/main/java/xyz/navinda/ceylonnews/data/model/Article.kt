@@ -74,14 +74,6 @@ enum class FeedDensity(val value: String) {
     }
 }
 
-/** A news source as the filter row and the pruning rule need it. */
-data class Source(
-    val id: String,
-    val name: String,
-    val languages: List<Language>,
-    val homepage: String?
-)
-
 /** A cached article summary, independent of how it is stored. */
 data class ArticleSummary(
     val id: String,

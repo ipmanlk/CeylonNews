@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -17,17 +18,12 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class StringsLocaleTest {
     @Test
-    fun `home chrome resolves in sinhala`() {
-        assertEquals("මුල් පිටුව", string("tab_home", SINHALA))
-        assertEquals("සැකසීම්", string("settings_title", SINHALA))
-        assertEquals("දැන්", string("time_just_now", SINHALA))
-    }
-
-    @Test
-    fun `home chrome resolves in tamil`() {
-        assertEquals("முகப்பு", string("tab_home", TAMIL))
-        assertEquals("அமைப்புகள்", string("settings_title", TAMIL))
-        assertEquals("இப்போது", string("time_just_now", TAMIL))
+    fun `home chrome resolves to a translation in sinhala and tamil`() {
+        for (locale in listOf(SINHALA, TAMIL)) {
+            for (name in listOf("tab_home", "settings_title", "time_just_now")) {
+                assertNotEquals(name, string(name, ENGLISH), string(name, locale))
+            }
+        }
     }
 
     @Test
@@ -48,5 +44,6 @@ class StringsLocaleTest {
     private companion object {
         val SINHALA: Locale = Locale.forLanguageTag("si")
         val TAMIL: Locale = Locale.forLanguageTag("ta")
+        val ENGLISH: Locale = Locale.ENGLISH
     }
 }

@@ -7,9 +7,9 @@ supported archive are read further back automatically as the feed is scrolled.
 
 ## Layout
 
-- `app/`, `core/` — Android app, ingest engine and local database.
-- `tools/sources/` — source catalog validation and packaging.
-- `sources/` — validated JSON source pipelines and the source schema.
+- `app/`, `core/` — Android app, recipe engine and local store.
+- `tools/sources/` — recipe authoring, checks and release tools.
+- `sources/` — publisher recipes, shared tables and the recipe schemas.
 
 ## Prerequisites
 
@@ -21,8 +21,8 @@ supported archive are read further back automatically as the feed is scrolled.
 Run targets from the repository root:
 
 ```bash
-make sources-validate   # validate all sources and language pipelines
-make sources-bundle     # sign the local bundle; version stays unchanged
+make sources-build      # build a recipe bundle preview under build/sources-preview/
+make sources-check      # live check of every pipeline that needs no browser (optional ID=)
 make sources-release    # increment once, sign and verify the local release bundle
 make android-build      # debug APK
 make android-compile    # compile the app Kotlin without packaging
@@ -33,18 +33,19 @@ make android-release    # release AAB
 make android-device-test # instrumentation tests on a connected device
 ```
 
-The app ships with the validated source bundle, so it can open its local catalog
-without a source-update service. Foreground article extraction uses an
+The release build packages the recipe bundle published in `sources/dist/`; the
+debug build falls back to a signed preview until a bundle is published. Foreground article extraction uses an
 Activity-hosted Android System WebView for the sources that require JavaScript;
 background work stays on network feeds and cached content.
 
 ## Android modules
 
-- `app/` — Compose UI, WorkManager refresh, widget and Hilt wiring.
-- `core/data/` — Room storage, local paging/search and refresh coordination.
-- `core/ingest/` — source configuration, HTTP/RSS/HTML discovery, extraction,
-  cleanup, images and timestamp resolution.
-- `tools/sources/` — validates and packages the catalog in `sources/`.
+- `app/` — Compose UI, WorkManager refresh and cleanup, widget and Hilt wiring.
+- `core/data/` — Room store, catalog updates, feed sessions, article service and
+  cleanup.
+- `core/ingest/` — recipe loading, the list and article engine, timelines,
+  images, dates and network policy.
+- `tools/sources/` — authoring and release tools for the recipes in `sources/`.
 
 See [`AGENTS.md`](AGENTS.md) and [`sources/SPEC.md`](sources/SPEC.md) for
 project rules and source configuration.

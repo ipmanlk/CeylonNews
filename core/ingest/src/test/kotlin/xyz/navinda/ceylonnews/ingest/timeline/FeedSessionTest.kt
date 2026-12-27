@@ -351,4 +351,49 @@ class FeedSessionTest {
             assertEquals(hoursAgo(20), session.view.horizon)
             assertEquals(base, session.view.readBefore)
         }
+
+    @Test
+    fun `a source whose newest page proves nothing does not hide the others`() = runTest {
+        val clock = TestClock(testScheduler, base)
+        val store = FakeStore().apply {
+            repeat(12) { index -> add("a", "a-$index", hoursAgo(1L + index)) }
+            repeat(4) { index -> add("b", "b-$index", minutesAgo(10L + index)) }
+        }
+        val a = source(
+            id = "a",
+            lastOkAt = base,
+            coverage = covered(newestAt = base, oldestAt = hoursAgo(12)),
+            rules = timeRules()
+        )
+        val b = source(
+            id = "b",
+            lastOkAt = base,
+            coverage = covered(newestAt = base, oldestAt = base),
+            rules = timeRules()
+        )
+
+        val session = FeedSession.start(listOf(a, b), FeedScreen.HOME, store, clock)
+
+        assertEquals(hoursAgo(12), session.view.horizon)
+        assertEquals(setOf("b"), session.view.aside.keys)
+        assertEquals(15, session.visible(store).size)
+    }
+
+    @Test
+    fun `a lone source that proves nothing still opens on its stored stories`() = runTest {
+        val clock = TestClock(testScheduler, base)
+        val store = FakeStore().apply {
+            repeat(4) { index -> add("b", "b-$index", minutesAgo(10L + index)) }
+        }
+        val b = source(
+            id = "b",
+            lastOkAt = base,
+            coverage = covered(newestAt = base, oldestAt = base),
+            rules = timeRules()
+        )
+
+        val session = FeedSession.start(listOf(b), FeedScreen.SOURCE, store, clock)
+
+        assertEquals(4, session.visible(store).size)
+    }
 }

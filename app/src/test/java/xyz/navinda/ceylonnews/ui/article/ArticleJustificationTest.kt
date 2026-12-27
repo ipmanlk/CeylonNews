@@ -15,17 +15,9 @@ import org.junit.Test
  */
 class ArticleJustificationTest {
     @Test
-    fun `english prose starts aligned with hyphenation`() {
+    fun `prose starts aligned and hyphenates only where the script supports it`() {
         assertProse("en", Hyphens.Auto)
-    }
-
-    @Test
-    fun `sinhala prose starts aligned without hyphenation`() {
         assertProse("si", Hyphens.None)
-    }
-
-    @Test
-    fun `tamil prose starts aligned with hyphenation`() {
         assertProse("ta", Hyphens.Auto)
     }
 

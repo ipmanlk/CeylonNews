@@ -1,0 +1,48 @@
+{
+  "id": "drill-junk-in-articles",
+  "name": "Drill junk in articles",
+  "homepage": "https://junk-in-articles.example",
+  "site": {
+    "domains": [
+      "junk-in-articles.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      },
+      "article": {
+        "clean": {
+          "anywhere": {
+            "$add": [
+              {
+                "cut": "(?i)Get the morning brief in your inbox every day\\. Enter your email address to join the list\\."
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

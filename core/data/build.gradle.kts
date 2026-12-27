@@ -24,7 +24,6 @@ configurations.configureEach {
 
 dependencies {
     api(project(":core:ingest"))
-    runtimeOnly(project(path = ":tools:sources", configuration = "sourceBundleElements"))
     implementation(libs.androidx.core.ktx)
     // Repository signatures expose Flow, PagingData and PagingSource.
     api(libs.kotlinx.coroutines.core)
