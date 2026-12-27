@@ -10,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -147,8 +148,13 @@ internal class FeedSessionReviewTest : FeedTestBase() {
             assertTrue(handle.state.value.blocked)
             joinSoon(pending)
             immediate { handle.onNetworkChanged(NetworkState.READY) }
-            assertEquals(footerBeforeOffline, handle.state.value.footer)
             assertFalse(handle.state.value.blocked)
+            assertEquals(FooterState.Loading, handle.state.value.footer)
+            gate.complete(Unit)
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) { while (handle.walking) delay(10) }
+            }
+            assertEquals(footerBeforeOffline, handle.state.value.footer)
 
             pending = startPending()
             val beforeRefresh = handle.session

@@ -111,12 +111,26 @@ internal suspend fun FeedHandle.applyWalkOutcomeLocked(
     token: WalkToken
 ): Boolean {
     lastWalkMoved = outcome.horizon < session.view.horizon
+    val visibleBefore = mutableState.value.totalVisible
     var next = session.afterWalk(outcome, sessions.stories)
-    val nextFooter = outcome.footer
     if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
         next = next.release(sessions.stories)
     }
-    applySessionChange(next, footer = nextFooter)
+    applySessionChange(next, footer = outcome.footer)
+    if (outcome.footer == FooterState.Loading) {
+        // The walk used up its limits with more left to load. New rows make the screen report
+        // its position again, which starts the next walk. Without new rows nothing would, so
+        // the walk goes on while it reaches older stories and offers a retry when it does not.
+        val added = mutableState.value.totalVisible > visibleBefore
+        autoRetryAvailable = true
+        if (!added && lastWalkMoved) return true
+        setFooter(
+            if (added) FooterState.None else FooterState.Failed(session.sources.map { it.name })
+        )
+        finishWalkLocked(token)
+        return false
+    }
+    val nextFooter = outcome.footer
     if (outcome.stop == WalkStop.HELD_LIMIT) {
         mutableState.update { it.copy(heldLimitReached = true) }
     }

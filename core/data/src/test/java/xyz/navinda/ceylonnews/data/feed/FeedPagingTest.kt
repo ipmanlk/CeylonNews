@@ -277,9 +277,17 @@ internal class FeedPagingTest : FeedTestBase() {
                 running.join()
 
                 handle.loadOlder()
-                val expected = handle.visibleIds()
-                presenter.awaitShown { presenter.shown.lastOrNull() == expected }
-                assertTrue(expected.size > startIds.size)
+                // The pager holds one first load of sixty rows until the reader scrolls on.
+                withContext(Dispatchers.Default) {
+                    withTimeout(15_000) {
+                        while (true) {
+                            val expected = handle.visibleIds().take(60)
+                            val caughtUp = presenter.shown.lastOrNull() == expected
+                            if (expected.size > startIds.size && caughtUp) break
+                            delay(20)
+                        }
+                    }
+                }
             }
         } finally {
             collector.stop()
