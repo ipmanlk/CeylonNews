@@ -693,21 +693,21 @@ reads each one from a Gradle property first, then from an environment variable, 
 | --- | --- | --- | --- | --- |
 | Update addresses | `catalogUpdateUrls` | `CATALOG_UPDATE_URLS` | `BuildConfig.CATALOG_UPDATE_URLS` | HTTPS addresses separated by commas or spaces. No local or private host, query, fragment or login |
 | Spare key id | `catalogSpareKeyId` | `SOURCE_BUNDLE_SPARE_KEY_ID` | `BuildConfig.CATALOG_SPARE_KEY_ID` | The id you gave `make sources-keygen`. It must differ from the production id |
-| Spare public key | `catalogSparePublicKey` | `SOURCE_BUNDLE_SPARE_PUBLIC_KEY` | `BuildConfig.CATALOG_SPARE_PUBLIC_KEY` | One line of base64: the `-public.pem` file without its BEGIN and END lines and without line breaks |
+| Spare public key | `catalogSparePublicKey` | `SOURCE_BUNDLE_SPARE_PUBLIC_KEY` | `BuildConfig.CATALOG_SPARE_PUBLIC_KEY` | The full `-public.pem` file from `make sources-keygen`, or its base64 body without the BEGIN and END lines |
 
 With placeholders, and the public key file made by `make sources-keygen`:
 
 ```bash
 CATALOG_UPDATE_URLS="https://your-host.example/recipes https://your-second-host.example/recipes" \
 SOURCE_BUNDLE_SPARE_KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1 \
-SOURCE_BUNDLE_SPARE_PUBLIC_KEY="$(grep -v -- '-----' ~/offline/ceylonnews-spare-public.pem | tr -d '\n')" \
+SOURCE_BUNDLE_SPARE_PUBLIC_KEY="$(cat ~/offline/ceylonnews-spare-public.pem)" \
 make android-release-apk
 ```
 
 Notes:
 
-- Do not pass the `-public.pem` file as it is. The build reads the value as base64 only, so
-  the BEGIN and END lines make it refuse the key.
+- The build accepts either the PEM file as written by `make sources-keygen` or the base64
+  body without its BEGIN and END lines. It validates the decoded ML-DSA-65 key in both forms.
 - The build also needs `sources/dist/bundle.json` and `sources/dist/bundle.sig` from the last
   `make sources-release`, and that version must be in `sources/published.json`. If you
   release again, build the APK again, because the APK packs the bundle as it is now.

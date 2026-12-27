@@ -101,8 +101,17 @@ val releaseCatalogUrls = catalogUrls(catalogSetting("catalogUpdateUrls", "CATALO
 val debugCatalogUrls =
     catalogUrls(catalogSetting("catalogDebugUpdateUrls", "CATALOG_DEBUG_UPDATE_URLS"))
 val catalogSpareKeyId = catalogSetting("catalogSpareKeyId", "SOURCE_BUNDLE_SPARE_KEY_ID")
-val catalogSparePublicKey =
-    catalogSetting("catalogSparePublicKey", "SOURCE_BUNDLE_SPARE_PUBLIC_KEY")
+val catalogSparePublicKey = catalogSetting(
+    "catalogSparePublicKey",
+    "SOURCE_BUNDLE_SPARE_PUBLIC_KEY"
+)
+    .let { value ->
+        val pem = Regex(
+            "^-----BEGIN PUBLIC KEY-----\\s*([A-Za-z0-9+/=\\s]+?)\\s*" +
+                "-----END PUBLIC KEY-----\\s*$"
+        ).matchEntire(value.trim())
+        pem?.groupValues?.get(1)?.filterNot(Char::isWhitespace) ?: value.trim()
+    }
 val debugPreviewPublicKeyFile =
     rootProject.layout.buildDirectory.file("debug-preview-key/public.pem").get().asFile
 

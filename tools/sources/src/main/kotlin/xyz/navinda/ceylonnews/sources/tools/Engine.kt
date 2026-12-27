@@ -5,6 +5,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import okhttp3.Headers
 import okhttp3.Interceptor
@@ -155,7 +156,7 @@ internal class CaptureRecorder(private val pagesDirectory: File, private val pip
         directory.mkdirs()
         counter += 1
         val extension = CorpusFiles.extensionFor(contentType)
-        val file = String.format("%04d.%s", counter, extension)
+        val file = String.format(Locale.ROOT, "%04d.%s", counter, extension)
         val target = directory.resolve(file)
         target.writeBytes(bytes)
         val headers = response.headers.toMultimap().let { values ->
