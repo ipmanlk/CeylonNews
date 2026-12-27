@@ -99,6 +99,44 @@ internal class DatabaseWalkSaverTest : FeedTestBase() {
     }
 
     @Test
+    fun `case 11 an old story re-dated to today keeps its place and is stored once`() = runTest {
+        val walker = load()
+        val old = storyItem("https://ada.example/old", at = TEST_NOW.minusSeconds(3 * 86_400L))
+        val first = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(old)),
+            slack = Duration.ZERO
+        )
+        walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = ListCoverage("main"),
+            coverage = first,
+            items = listOf(old)
+        )
+        val stored = checkNotNull(database.storedStories()["https://ada.example/old"])
+
+        val redated = storyItem("https://ada.example/old", at = TEST_NOW.minusSeconds(60))
+        val answer = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = first,
+            coverage = first.recordLatest(
+                startedAt = TEST_NOW,
+                page = coveragePage(listOf(redated)),
+                slack = Duration.ZERO
+            ),
+            items = listOf(redated)
+        )
+
+        assertEquals(SaveAnswer.Saved, answer)
+        assertEquals(1, database.articleDao().countInPipeline(TEST_PIPELINE))
+        val again = checkNotNull(database.storedStories()["https://ada.example/old"])
+        assertEquals(stored.rowId, again.rowId)
+        assertEquals(stored.sortAt, again.sortAt)
+    }
+
+    @Test
     fun `another write that moved the list wins and the walk reports its coverage`() = runTest {
         val walker = load()
         val item = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
