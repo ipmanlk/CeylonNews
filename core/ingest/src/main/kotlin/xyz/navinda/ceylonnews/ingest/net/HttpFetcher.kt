@@ -223,12 +223,10 @@ class HttpFetcher(
                 is FetchTransport.AttemptOutcome.Response -> {
                     val status = outcome.status
                     if (status == 304) return FetchResult.NotModified
-                    if (isRedirectStatus(status)) {
-                        val location = outcome.headers["Location"]
-                            ?: return FetchResult.Failed(
-                                FailureKind.HTTP,
-                                detail = "status_$status"
-                            )
+                    // A security check can answer with a redirect status, no address and its own
+                    // page, so an answer without an address is read like any other.
+                    val location = outcome.headers["Location"]
+                    if (isRedirectStatus(status) && location != null) {
                         if (redirects >= MAX_REDIRECTS) {
                             return FetchResult.Failed(
                                 FailureKind.OTHER_DOMAIN,
