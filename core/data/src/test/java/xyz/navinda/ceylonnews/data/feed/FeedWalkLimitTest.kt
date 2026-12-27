@@ -43,7 +43,31 @@ internal class FeedWalkLimitTest : FeedTestBase() {
     }
 
     @Test
-    fun `a limited walk that gets no further offers a retry without asking again`() = runTest {
+    fun `a limited walk through stories sharing one time goes on past them`() = runTest {
+        val shared = TEST_NOW.minusSeconds(64)
+        val lists = lists { page ->
+            if (page < 3) {
+                (0 until 5).map { index ->
+                    storyItem(
+                        "https://ada.example/same-$page-$index",
+                        at = shared,
+                        rejected = "not news"
+                    )
+                }
+            } else {
+                historyPage(page, rejected = null)
+            }
+        }
+
+        loadOlder(lists) { handle, before ->
+            assertFalse(handle.walking)
+            assertEquals(FooterState.None, handle.state.value.footer)
+            assertTrue(handle.state.value.totalVisible > before)
+        }
+    }
+
+    @Test
+    fun `a limited walk that only sees the same stories soon offers a retry`() = runTest {
         var asked = 0
         val lists = lists {
             asked++
@@ -60,7 +84,7 @@ internal class FeedWalkLimitTest : FeedTestBase() {
             assertFalse(handle.walking)
             assertTrue(handle.state.value.footer is FooterState.Failed)
             assertEquals(before, handle.state.value.totalVisible)
-            assertEquals(1, asked)
+            assertEquals(4, asked)
         }
     }
 

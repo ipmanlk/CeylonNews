@@ -11,16 +11,23 @@ import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.store.StoreWork
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
+import xyz.navinda.ceylonnews.ingest.timeline.ListCoverage
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ingest.timeline.WalkOutcome
 import xyz.navinda.ceylonnews.ingest.timeline.WalkRequest
+import xyz.navinda.ceylonnews.ingest.timeline.WalkSource
 import xyz.navinda.ceylonnews.ingest.timeline.WalkStop
 
 private const val PREFETCH_REMAINING = 15
 private const val DEEPEST_WRITE_INTERVAL_MILLIS = 2_000L
 
+/** Walks in a row that may read on without reaching an older time before a retry is offered. */
+private const val MAX_STALLED_WALKS = 3
+
 /** Identifies one running walk so a replaced session can discard its result. */
-internal class WalkToken(val footerBefore: FooterState)
+internal class WalkToken(val footerBefore: FooterState) {
+    var stalledWalks = 0
+}
 
 /** The deepest position waiting for the next database write. */
 internal data class PendingDeepest(
@@ -112,6 +119,7 @@ internal suspend fun FeedHandle.applyWalkOutcomeLocked(
 ): Boolean {
     lastWalkMoved = outcome.horizon < session.view.horizon
     val visibleBefore = mutableState.value.totalVisible
+    val readFurther = coverageOf(outcome.sources) != coverageOf(session.sources)
     var next = session.afterWalk(outcome, sessions.stories)
     if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
         next = next.release(sessions.stories)
@@ -120,10 +128,13 @@ internal suspend fun FeedHandle.applyWalkOutcomeLocked(
     if (outcome.footer == FooterState.Loading) {
         // The walk used up its limits with more left to load. New rows make the screen report
         // its position again, which starts the next walk. Without new rows nothing would, so
-        // the walk goes on while it reaches older stories and offers a retry when it does not.
+        // the walk goes on while it reaches older stories. A few more walks may read on without
+        // an older time, because many stories can share one. After that a retry is offered.
         val added = mutableState.value.totalVisible > visibleBefore
         autoRetryAvailable = true
-        if (!added && lastWalkMoved) return true
+        if (lastWalkMoved) token.stalledWalks = 0
+        val readsOn = readFurther && token.stalledWalks++ < MAX_STALLED_WALKS
+        if (!added && (lastWalkMoved || readsOn)) return true
         setFooter(
             if (added) FooterState.None else FooterState.Failed(session.sources.map { it.name })
         )
@@ -143,6 +154,9 @@ internal suspend fun FeedHandle.applyWalkOutcomeLocked(
     finishWalkLocked(token)
     return false
 }
+
+private fun coverageOf(sources: List<WalkSource>): Map<String, List<ListCoverage>> =
+    sources.associate { source -> source.id to source.lists.map { it.coverage } }
 
 internal fun FeedHandle.finishWalkLocked(token: WalkToken) {
     if (activeWalk !== token) return
