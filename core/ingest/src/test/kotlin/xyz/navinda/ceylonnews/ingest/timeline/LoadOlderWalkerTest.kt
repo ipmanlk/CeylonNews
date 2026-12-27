@@ -167,6 +167,112 @@ class LoadOlderWalkerTest {
     }
 
     @Test
+    fun `a blocked walk names every source it sets aside`() = runTest {
+        val clock = TestClock(testScheduler, base)
+        val store = FakeStore()
+        val pages = FakePages(clock)
+        val a = coveredSource("a", name = "Alpha", oldestHoursAgo = 10)
+        val b = coveredSource("b", name = "Beta", oldestHoursAgo = 10)
+
+        val outcome = walk(
+            pages,
+            store,
+            clock,
+            WalkRequest(
+                view(hoursAgo(10)),
+                listOf(a, b),
+                network = NetworkState.MOBILE_DATA_OFF
+            ),
+            limits(want = 5)
+        )
+
+        assertEquals(WalkStop.BLOCKED, outcome.stop)
+        assertEquals(
+            mapOf("a" to AsideReason.BLOCKED, "b" to AsideReason.BLOCKED),
+            outcome.aside
+        )
+        assertEquals(FooterState.Blocked(NetworkState.MOBILE_DATA_OFF), outcome.footer)
+        assertEquals(0, outcome.requests)
+        assertEquals(0, outcome.joinRequests)
+        assertEquals(0, pages.requests())
+    }
+
+    @Test
+    fun `a source that never proves coverage is named in the footer`() = runTest {
+        val clock = TestClock(testScheduler, base)
+        val store = FakeStore()
+        val never = publisher(HistoryPager.Time(), pageSize = 5).apply {
+            respond = { ListResult.NotModified }
+        }
+        val pages = FakePages(clock).apply { put("a", "main", never) }
+        val source = source(
+            id = "a",
+            name = "Never Covered",
+            lastOkAt = base,
+            coverage = ListCoverage("main"),
+            rules = timeRules()
+        )
+
+        val outcome = walk(
+            pages,
+            store,
+            clock,
+            WalkRequest(
+                view(hoursAgo(10), aside = mapOf("a" to AsideReason.NOT_COVERED)),
+                listOf(source)
+            ),
+            limits(want = 5)
+        )
+
+        assertEquals(WalkStop.NOTHING_AVAILABLE, outcome.stop)
+        assertEquals(AsideReason.NOT_COVERED, outcome.aside["a"])
+        assertEquals(FooterState.SomeSetAside(listOf("Never Covered")), outcome.footer)
+        assertEquals(hoursAgo(10), outcome.horizon)
+        assertEquals(0, outcome.requests)
+        assertEquals(2, outcome.joinRequests)
+        assertTrue(store.saves.isEmpty())
+    }
+
+    @Test
+    fun `an out-of-date source that cannot catch up stays named in the footer`() =
+        runTest {
+            val clock = TestClock(testScheduler, base)
+            val store = FakeStore()
+            val stale = publisher(HistoryPager.Time(), pageSize = 5).apply {
+                repeat(12) { index ->
+                    add(FakeStory("old-$index", hoursAgo(2L + index)))
+                }
+            }
+            val pages = FakePages(clock).apply { put("old", "main", stale) }
+            val source = source(
+                id = "old",
+                name = "Stale News",
+                lastOkAt = hoursAgo(30),
+                coverage = covered(newestAt = hoursAgo(40), oldestAt = hoursAgo(50)),
+                rules = timeRules()
+            )
+
+            val outcome = walk(
+                pages,
+                store,
+                clock,
+                WalkRequest(
+                    view(hoursAgo(20), aside = mapOf("old" to AsideReason.OUT_OF_DATE)),
+                    listOf(source)
+                ),
+                limits(want = 5, joinRequests = 1)
+            )
+
+            assertEquals(WalkStop.NOTHING_AVAILABLE, outcome.stop)
+            assertEquals(AsideReason.OUT_OF_DATE, outcome.aside["old"])
+            assertEquals(FooterState.SomeSetAside(listOf("Stale News")), outcome.footer)
+            assertEquals(hoursAgo(20), outcome.horizon)
+            assertEquals(0, outcome.requests)
+            assertEquals(1, outcome.joinRequests)
+            assertEquals(1, stale.requests)
+        }
+
+    @Test
     fun `case 19 hide read keeps looking then offers the unread footer`() = runTest {
         val clock = TestClock(testScheduler, base)
         val readAt = base.minus(Duration.ofHours(1))
