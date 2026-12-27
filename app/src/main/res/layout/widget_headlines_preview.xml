@@ -40,7 +40,7 @@
         android:textColor="@color/cn_widget_preview_meta"
         android:textSize="12sp" />
 
-    <View
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/cn_widget_divider"
         android:layout_marginTop="@dimen/cn_widget_item_padding"
@@ -66,7 +66,7 @@
         android:textColor="@color/cn_widget_preview_meta"
         android:textSize="12sp" />
 
-    <View
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/cn_widget_divider"
         android:layout_marginTop="@dimen/cn_widget_item_padding"
