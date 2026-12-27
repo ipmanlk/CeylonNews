@@ -137,9 +137,6 @@ object PhosphorIcons {
         R.drawable.ic_ph_gear_fill
     )
 
-    /** A solid hard drive, used for storage. */
-    val hardDrive = PhosphorIcon(R.drawable.ic_ph_hard_drive_fill)
-
     /** A house with both outline and solid variants, used for the home tab. */
     val house = PhosphorIcon(
         R.drawable.ic_ph_house_regular,

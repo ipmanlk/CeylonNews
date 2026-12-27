@@ -43,8 +43,6 @@ internal data class OrderMeasurement(
 ) {
     val distance: Duration get() = pair?.distance ?: Duration.ZERO
 
-    val rawDistance: Duration get() = rawPair?.distance ?: Duration.ZERO
-
     /** The slack to suggest, rounded up to a whole minute. */
     val suggestedMinutes: Long
         get() = if (distance.isZero) 0 else ceilMinutes(distance)

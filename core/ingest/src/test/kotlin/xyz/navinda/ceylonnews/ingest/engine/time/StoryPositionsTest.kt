@@ -11,7 +11,7 @@ class StoryPositionsTest {
     private val now = Instant.parse("2026-12-25T12:00:00Z")
 
     @Test
-    fun `a better date waits in pending sort and moves only in a new session alone`() {
+    fun `a better date waits in pending sort and keeps the stored sort`() {
         val existingTime = resolved(
             Instant.parse("2026-12-24T00:00:00Z"),
             TimePrecision.DAY,
@@ -46,14 +46,6 @@ class StoryPositionsTest {
         assertEquals(betterTime.publishedAt, updated.pendingSortAt)
         assertEquals(betterTime, updated.time)
         assertEquals(Placement.EXACT, updated.placement)
-
-        val whileOtherOpen = StoryPositions.onNewSession(updated, otherSessionsOpen = true)
-        assertEquals(existing.sortAt, whileOtherOpen.sortAt)
-        assertEquals(betterTime.publishedAt, whileOtherOpen.pendingSortAt)
-
-        val alone = StoryPositions.onNewSession(updated, otherSessionsOpen = false)
-        assertEquals(betterTime.publishedAt, alone.sortAt)
-        assertNull(alone.pendingSortAt)
     }
 
     @Test

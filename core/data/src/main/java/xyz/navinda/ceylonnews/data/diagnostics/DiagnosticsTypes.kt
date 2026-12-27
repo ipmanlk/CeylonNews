@@ -55,6 +55,15 @@ data class BrowserRequestCount(
     val placeholders: Int
 )
 
+/** Page renders since the process started, with the ones that failed and their total time. */
+data class BrowserRenderCount(
+    val sourceId: String,
+    val language: String,
+    val renders: Long,
+    val failures: Long,
+    val elapsedMillis: Long
+)
+
 /** The whole support report, reduced so no address, article text or reader state is in it. */
 data class DiagnosticsReportData(
     val generatedAtMillis: Long,
@@ -70,7 +79,8 @@ data class DiagnosticsReportData(
     val pipelines: List<PipelineDiagnostics>,
     val dateSamples: List<DateSample>,
     val browserCounts: List<BrowserRequestCount>,
-    val pausedHostCount: Int
+    val pausedHostCount: Int,
+    val renderCounts: List<BrowserRenderCount> = emptyList()
 )
 
 /** Counts of stories a feed session is holding, or none when no session exists yet. */
@@ -88,6 +98,15 @@ fun interface BrowserRequestCounts {
 
     companion object {
         val None: BrowserRequestCounts = BrowserRequestCounts { emptyList() }
+    }
+}
+
+/** Page render totals from the hidden renderer, or none while it is not wired. */
+fun interface BrowserRenderCounts {
+    fun counts(): List<BrowserRenderCount>
+
+    companion object {
+        val None: BrowserRenderCounts = BrowserRenderCounts { emptyList() }
     }
 }
 

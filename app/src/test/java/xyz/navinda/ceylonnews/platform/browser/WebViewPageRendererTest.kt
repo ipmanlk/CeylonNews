@@ -121,6 +121,45 @@ class WebViewPageRendererTest {
         assertRefused(tap.await(), "activity_background")
     }
 
+    private fun sourceRequest(path: String, sourceId: String) =
+        RenderRequest("https://news.lk/$path", Browser(), Lane.TAP, sourceId)
+
+    @Test
+    fun `a refused render is counted as one failed render of its source`() = runBlocking {
+        renderer.render(sourceRequest("a", "ada"))
+
+        val counts = renderer.renderCounts().single()
+        assertEquals("ada", counts.sourceId)
+        assertEquals(1L, counts.renders)
+        assertEquals(1L, counts.failures)
+        assertTrue(counts.elapsedMillis >= 0)
+    }
+
+    @Test
+    fun `a page ended by backgrounding is counted as a failed render`() = runBlocking {
+        renderer.attach(activity(), FrameLayout(activity()))
+        val pending = async { renderer.render(sourceRequest("a", "ada")) }
+        yield()
+        idle()
+
+        renderer.cancelForBackground()
+        assertRefused(pending.await(), "activity_background")
+
+        val counts = renderer.renderCounts().single()
+        assertEquals(1L, counts.renders)
+        assertEquals(1L, counts.failures)
+    }
+
+    @Test
+    fun `clearing counts also clears render totals`() = runBlocking {
+        renderer.render(sourceRequest("a", "ada"))
+        assertEquals(1, renderer.renderCounts().size)
+
+        renderer.clearCounts()
+
+        assertTrue(renderer.renderCounts().isEmpty())
+    }
+
     @Test
     fun `no browser view is added until a page needs one`() {
         val host = FrameLayout(activity())

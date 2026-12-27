@@ -33,7 +33,6 @@ internal object BackgroundJobRules {
     const val RETRY_BACKOFF_MINUTES = 15L
     const val REFRESH_MIN_INTERVAL_MINUTES = 30
     const val REFRESH_MAX_INTERVAL_MINUTES = 180
-    const val CATALOG_INTERVAL_HOURS = 12L
     const val CLEANUP_INTERVAL_HOURS = 24L
 
     fun mayRun(job: BackgroundJob, conditions: BackgroundConditions): Boolean = when (job) {

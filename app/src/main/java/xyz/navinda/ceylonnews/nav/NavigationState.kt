@@ -137,15 +137,6 @@ class NavigationState internal constructor(
         }
     }
 
-    /** Used by Reset: every stack returns to its own root and Home is selected. */
-    fun resetToHome() {
-        stacks.forEach { (route, stack) ->
-            while (stack.size > 1) stack.removeAt(stack.lastIndex)
-            if (stack.isEmpty()) stack.add(route.startKey)
-        }
-        active = TopLevelRoute.Home
-    }
-
     /** The bottom-bar index for the current top, or null when it is a pushed screen. */
     fun activeTabIndex(): Int? {
         val top = current.lastOrNull()

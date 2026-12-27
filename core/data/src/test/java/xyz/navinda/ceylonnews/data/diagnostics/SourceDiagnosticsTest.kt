@@ -139,6 +139,29 @@ class SourceDiagnosticsTest {
         assertTrue(text, "https://publisher.example" !in text)
     }
 
+    @Test
+    fun `the report carries the render totals the renderer counted`() = runTest {
+        val store = store()
+        store.load()
+        seed()
+
+        val diagnostics = SourceDiagnostics(
+            database,
+            store,
+            MutableClock(now),
+            BrowserRequestCounts.None,
+            BrowserRenderCounts { listOf(BrowserRenderCount("ada", "en", 3, 1, 250)) }
+        )
+        val report = diagnostics.snapshot(
+            appOpen = false,
+            userIntervalMinutes = 60,
+            enabledPipelineIds = setOf("ada/en"),
+            nowMillis = now
+        )
+
+        assertEquals(listOf(BrowserRenderCount("ada", "en", 3, 1, 250)), report.renderCounts)
+    }
+
     private suspend fun seed() {
         database.pipelineDao().save(
             PipelineEntity(

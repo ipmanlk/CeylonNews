@@ -95,22 +95,6 @@ class NavigationStateTest {
     }
 
     @Test
-    fun `reset returns every stack to its own root`() {
-        val state = state()
-        state.select(TopLevelRoute.Search)
-        state.push(Article("1"))
-        state.select(TopLevelRoute.Saved)
-        state.push(Article("2"))
-
-        state.resetToHome()
-
-        assertEquals(TopLevelRoute.Home, state.active)
-        TopLevelRoute.entries.forEach { route ->
-            assertEquals(listOf(route.startKey), state.stack(route).toList())
-        }
-    }
-
-    @Test
     fun `selecting a tab keeps that tab's stack`() {
         val state = state()
         state.push(Article("1"))

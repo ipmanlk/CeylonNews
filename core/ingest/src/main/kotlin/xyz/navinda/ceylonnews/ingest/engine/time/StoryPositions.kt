@@ -54,11 +54,4 @@ object StoryPositions {
             time = incoming
         )
     }
-
-    /** Applies a waiting date only when a new session starts with no other session open. */
-    fun onNewSession(existing: StoredPosition, otherSessionsOpen: Boolean): StoredPosition {
-        val pending = existing.pendingSortAt ?: return existing
-        if (otherSessionsOpen) return existing
-        return existing.copy(sortAt = pending, pendingSortAt = null)
-    }
 }

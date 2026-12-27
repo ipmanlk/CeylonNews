@@ -92,11 +92,6 @@ class StoredSourceFeedViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0f)
 
-    val isRefreshing: StateFlow<Boolean> = controller.state
-        .map { it.refreshing }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
     val archiveLoading: StateFlow<Boolean> = controller.state
         .map { it.footer == FooterState.Loading }
         .distinctUntilChanged()

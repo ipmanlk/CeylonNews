@@ -80,8 +80,6 @@ internal class RecipeAuthoring(private val sourcesDirectory: File) {
     fun buildRevisions(publisherId: String, language: String): List<FinishedRecipe> =
         RecipeRevisions.build(describe(publisherId, language))
 
-    fun buildAll(): List<FinishedRecipe> = pipelines().map { build(it.publisherId, it.language) }
-
     private data class Publisher(
         val id: String,
         val name: String,

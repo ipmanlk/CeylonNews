@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
+import xyz.navinda.ceylonnews.data.diagnostics.BrowserRenderCount
 import xyz.navinda.ceylonnews.data.diagnostics.BrowserRequestCount
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
@@ -60,6 +61,18 @@ internal fun ResourceDiagnosticsSnapshot.browserRequestCounts(): List<BrowserReq
             allowed = count.allowed.toInt(),
             blocked = count.blocked.toInt(),
             placeholders = count.placeholders.toInt()
+        )
+    }
+
+/** The support report rows for the page renders a renderer has finished. */
+internal fun ResourceDiagnosticsSnapshot.browserRenderCounts(): List<BrowserRenderCount> =
+    renders.map { count ->
+        BrowserRenderCount(
+            sourceId = count.sourceId,
+            language = count.language,
+            renders = count.count,
+            failures = count.failures,
+            elapsedMillis = count.elapsedMillis
         )
     }
 
@@ -110,6 +123,10 @@ class WebViewPageRenderer internal constructor(
     fun browserCounts(): List<BrowserRequestCount> =
         resourceCounts.snapshot().browserRequestCounts()
 
+    /** Render totals, failures and time per source since the last [clearCounts]. */
+    fun renderCounts(): List<BrowserRenderCount> =
+        resourceCounts.snapshot().browserRenderCounts()
+
     fun clearCounts() {
         resourceCounts = ResourceDiagnostics()
     }
@@ -154,7 +171,20 @@ class WebViewPageRenderer internal constructor(
         onMain { cancelAll("activity_background") }
     }
 
+    /** Every finished render is counted once, success or failure, with the time it took. */
     override suspend fun render(request: RenderRequest): RenderResult {
+        val started = SystemClock.elapsedRealtime()
+        val result = renderPage(request)
+        resourceCounts.recordRender(
+            sourceId = request.sourceId,
+            language = "",
+            elapsedMillis = SystemClock.elapsedRealtime() - started,
+            succeeded = result is RenderResult.Data
+        )
+        return result
+    }
+
+    private suspend fun renderPage(request: RenderRequest): RenderResult {
         if (!isAllowedPageAddress(request.url)) {
             return RenderResult.Failed(FailureKind.OTHER_DOMAIN, detail = "unsupported_address")
         }

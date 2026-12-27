@@ -160,9 +160,6 @@ object CnType {
         align = TextAlign.Center
     )
 
-    /** A language card's endonym. */
-    val langButton = cnStyle(size = 16, weight = 600, lineHeightRatio = 1.5f)
-
     /** The "EN"/"SI"/"TA" label inside a language badge. */
     val langBadge = cnStyle(size = 16, weight = 700, lineHeightRatio = 1.5f)
 

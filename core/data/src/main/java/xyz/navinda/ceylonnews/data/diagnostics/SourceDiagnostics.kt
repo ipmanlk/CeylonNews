@@ -20,20 +20,23 @@ class SourceDiagnostics internal constructor(
     private val catalog: CatalogStore,
     private val clock: Clock,
     private val held: HeldStoryCounts,
-    private val browsers: BrowserRequestCounts
+    private val browsers: BrowserRequestCounts,
+    private val renders: BrowserRenderCounts = BrowserRenderCounts.None
 ) {
     @Inject
     constructor(
         database: NewsDatabase,
         catalog: CatalogStore,
         clock: Clock,
-        browsers: BrowserRequestCounts
+        browsers: BrowserRequestCounts,
+        renders: BrowserRenderCounts = BrowserRenderCounts.None
     ) : this(
         database,
         catalog,
         clock,
         HeldStoryCounts.None,
-        browsers
+        browsers,
+        renders
     )
 
     /** The report as it stands now. [appOpen] is false only for a background report. */
@@ -93,7 +96,8 @@ class SourceDiagnostics internal constructor(
             pipelines = pipelines,
             dateSamples = dateSamples,
             browserCounts = browsers.counts(),
-            pausedHostCount = pausedHosts.size
+            pausedHostCount = pausedHosts.size,
+            renderCounts = renders.counts()
         )
     }
 

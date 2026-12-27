@@ -76,16 +76,8 @@ fun newestFrontier(frontiers: List<Frontier>): Frontier {
     return if (times.isEmpty()) Frontier.Ended else Frontier.At(times.maxOf { it.at })
 }
 
-/** The frontier of one pipeline: its newest list, or uncovered if any list needs joining. */
-fun pipelineFrontier(lists: List<ListCoverage>, lastRefresh: Instant): Frontier =
-    newestFrontier(lists.map { it.frontier(lastRefresh) })
-
 /** The horizon is the newest frontier among the pipelines that take part. */
 fun horizon(frontiers: List<Frontier>): Frontier = newestFrontier(frontiers)
-
-/** Drops the coverage of lists a changed recipe no longer has. */
-fun keepLists(lists: List<ListCoverage>, listIds: Set<String>): List<ListCoverage> =
-    lists.filter { it.listId in listIds }
 
 /** What a not-modified answer leaves behind, and whether its validators must be dropped. */
 data class NotModifiedCoverage(val coverage: ListCoverage, val forgetValidators: Boolean)
@@ -117,11 +109,6 @@ data class ListCoverage(val listId: String, val ranges: List<CoverageRange> = em
     val top: CoverageRange? get() = ranges.firstOrNull()
 
     /** A list whose top range is older than the session's refresh mark counts as uncovered. */
-    fun isStale(lastRefresh: Instant): Boolean {
-        val top = top ?: return true
-        return top.newestAt < lastRefresh
-    }
-
     fun frontier(lastRefresh: Instant): Frontier {
         val top = top ?: return Frontier.Uncovered
         if (top.newestAt < lastRefresh) return Frontier.Uncovered
