@@ -29,7 +29,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 private const val LINK_RULE_REASON = "link_rule"
 
 /** How long a stored rejection gives the story another chance. */
-private const val REJECTION_TTL_MILLIS = 35L * 24 * 60 * 60 * 1000
+private const val REJECTION_TTL_MILLIS = 30L * 24 * 60 * 60 * 1000
 
 /** One list answer as the story writer reads it: its items and the answer's own time. */
 internal data class PageItems(val items: List<Item>, val answerNow: Instant)

@@ -96,7 +96,7 @@ internal class RefreshListSavingTest : FeedTestBase() {
     }
 
     @Test
-    fun `a stored rejection gives the story another chance after five weeks`() = runTest {
+    fun `a stored rejection gives the story another chance after thirty days`() = runTest {
         val recipe = ownRecipe(covers = listOf("main"))
         val catalog = loadCatalog(recipe)
         val url = "https://ada.example/rejected"
@@ -108,7 +108,7 @@ internal class RefreshListSavingTest : FeedTestBase() {
 
         val stored = checkNotNull(database.rejectedDao().byKey(url))
         assertEquals(
-            TEST_NOW.toEpochMilli() + 35L * 24 * 60 * 60 * 1000,
+            TEST_NOW.toEpochMilli() + 30L * 24 * 60 * 60 * 1000,
             checkNotNull(stored.expiresAt)
         )
     }
