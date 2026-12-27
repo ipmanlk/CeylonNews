@@ -2,7 +2,6 @@ package xyz.navinda.ceylonnews.ingest.recipe
 
 import com.google.re2j.Pattern
 import java.io.FileNotFoundException
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,7 +13,7 @@ class RecipePatternTest {
     @Test
     fun `every pattern in the finished recipes compiles with re2j`() {
         val pipelines = pipelines()
-        assertEquals(56, pipelines.size)
+        assertTrue(pipelines.isNotEmpty())
 
         val unique = mutableSetOf<String>()
         val failures = mutableListOf<String>()

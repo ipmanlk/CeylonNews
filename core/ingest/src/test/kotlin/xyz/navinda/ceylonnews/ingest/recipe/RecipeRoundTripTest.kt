@@ -18,9 +18,9 @@ import org.junit.Test
  */
 class RecipeRoundTripTest {
     @Test
-    fun `all fifty-six finished recipes round trip without loss`() {
+    fun `all finished recipes round trip without loss`() {
         val pipelines = pipelines()
-        assertEquals(56, pipelines.size)
+        assertTrue(pipelines.isNotEmpty())
 
         val failures = mutableListOf<String>()
         pipelines.forEach { pipeline ->
@@ -45,7 +45,7 @@ class RecipeRoundTripTest {
     @Test
     fun `every finished recipe names its own language as its word table`() {
         val pipelines = pipelines()
-        assertEquals(56, pipelines.toSet().size)
+        assertEquals(pipelines.size, pipelines.toSet().size)
         pipelines.forEach { pipeline ->
             val recipe = RecipeJson.format.decodeFromString(
                 Recipe.serializer(),

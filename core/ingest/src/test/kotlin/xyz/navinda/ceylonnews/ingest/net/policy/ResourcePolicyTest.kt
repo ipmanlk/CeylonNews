@@ -155,23 +155,14 @@ class ResourcePolicyTest {
     }
 
     @Test
-    fun `unparseable urls are blocked`() {
-        assertEquals(
-            ResourceDecision.Block,
-            policy.decide(ResourceRequest("://bad url", ResourceType.Script))
-        )
-    }
-
-    @Test
     fun `malformed and non web resource urls are blocked`() {
-        assertEquals(
-            ResourceDecision.Block,
-            policy.decide(ResourceRequest("not-a-url", ResourceType.Other))
-        )
-        assertEquals(
-            ResourceDecision.Block,
-            policy.decide(ResourceRequest("file:///private/article", ResourceType.Document, true))
-        )
+        listOf(
+            ResourceRequest("://bad url", ResourceType.Script),
+            ResourceRequest("not-a-url", ResourceType.Other),
+            ResourceRequest("file:///private/article", ResourceType.Document, true)
+        ).forEach { request ->
+            assertEquals(request.toString(), ResourceDecision.Block, policy.decide(request))
+        }
     }
 
     @Test

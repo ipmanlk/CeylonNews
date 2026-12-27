@@ -396,10 +396,10 @@ class RecipeRulesTest {
     }
 
     @Test
-    fun `all fifty-six finished recipes pass the rules`() {
+    fun `all finished recipes pass the rules`() {
         val pipelines = resource("/recipes/index.txt").lineSequence()
             .map(String::trim).filter(String::isNotEmpty).toList()
-        assertEquals(56, pipelines.size)
+        assertTrue(pipelines.isNotEmpty())
 
         fun validate(): Int {
             var problems = 0

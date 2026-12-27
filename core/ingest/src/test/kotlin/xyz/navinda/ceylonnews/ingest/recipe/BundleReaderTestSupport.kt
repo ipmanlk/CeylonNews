@@ -13,7 +13,7 @@ import kotlinx.serialization.json.jsonObject
 import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 
-/** A throwaway signing key and a real 56-pipeline bundle that every test can reuse. */
+/** A throwaway signing key and a real finished-recipe bundle that every test can reuse. */
 private val testProvider = BouncyCastleProvider()
 
 private val testKeyPair: KeyPair = KeyPairGenerator.getInstance("MLDSA", testProvider).apply {
