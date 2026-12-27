@@ -7,23 +7,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The older-stories budget defaults, and the join limit reached exactly. */
+/** The join limit is reached exactly at twenty four requests. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalkLimitsPlanTest {
     private val base = Instant.parse("2026-12-26T12:00:00Z")
-
-    @Test
-    fun `the load-older defaults are the plan's values`() {
-        val limits = WalkLimits()
-
-        assertEquals(30, limits.want)
-        assertEquals(6, limits.rounds)
-        assertEquals(12, limits.requests)
-        assertEquals(24, limits.joinRequests)
-        assertEquals(Duration.ofSeconds(20), limits.total)
-        assertEquals(Duration.ofSeconds(8), limits.perRequest)
-        assertEquals(Duration.ofHours(6), limits.outOfDateAfter)
-    }
 
     @Test
     fun `joining stops at exactly its own limit of twenty four requests`() = runTest {

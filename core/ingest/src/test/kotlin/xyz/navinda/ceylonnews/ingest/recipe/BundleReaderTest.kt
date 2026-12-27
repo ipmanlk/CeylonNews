@@ -17,7 +17,7 @@ import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 /** Reading a signed bundle, the pipelines it refuses, and the envelope it rejects whole. */
 class BundleReaderTest {
     @Test
-    fun `all fifty-six pipelines read from one signed bundle`() {
+    fun `all finished pipelines read from one signed bundle`() {
         val bundle = testBundle.copy(
             retired = listOf(RetiredSource("old-source/en", "ada/si"))
         )
@@ -28,11 +28,12 @@ class BundleReaderTest {
         val elapsedMs = (1..TIMING_TRIES).minOf {
             measureTimeMillis { result = testReader().read(bytes, testSign(bytes)) }
         }
-        println("read 56 pipelines in $elapsedMs ms")
+        println("read ${testPipelineIds().size} pipelines in $elapsedMs ms")
 
         val accepted = accepted(requireNotNull(result))
-        assertEquals(56, accepted.usable.size)
-        assertEquals(56, accepted.pipelines.size)
+        val expectedIds = testPipelineIds().sorted()
+        assertEquals(expectedIds, accepted.usable.map { it.id }.sorted())
+        assertEquals(expectedIds, accepted.pipelines.map { it.id }.sorted())
         assertTrue(accepted.unsupported.toString(), accepted.unsupported.isEmpty())
         assertTrue(accepted.paused.toString(), accepted.paused.isEmpty())
         assertTrue(accepted.refused.toString(), accepted.refused.isEmpty())
@@ -40,7 +41,10 @@ class BundleReaderTest {
         assertEquals(listOf("https://example.lk/recipes/v1"), accepted.envelope.updateUrls)
         assertEquals(30, accepted.envelope.policy.minRefreshMinutes)
         assertEquals(listOf(RetiredSource("old-source/en", "ada/si")), accepted.retired)
-        assertTrue("read 56 pipelines in $elapsedMs ms", elapsedMs < 5_000)
+        assertTrue(
+            "read ${testPipelineIds().size} pipelines in $elapsedMs ms",
+            elapsedMs < 5_000
+        )
     }
 
     @Test

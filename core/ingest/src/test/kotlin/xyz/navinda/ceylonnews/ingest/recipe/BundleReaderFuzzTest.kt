@@ -28,7 +28,7 @@ class BundleReaderFuzzTest {
         }
 
         assertTrue(
-            "all damaged copies were refused before the pipelines were read",
+            "expected at least one damaged copy to be accepted",
             acceptedCopies > 0
         )
     }
