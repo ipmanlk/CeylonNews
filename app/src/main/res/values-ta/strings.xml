@@ -143,6 +143,7 @@
     <string name="article_resume">தொடர்ந்து கேளுங்கள்</string>
     <string name="article_stop">நிறுத்து</string>
     <string name="toast_listen_no_voice">இந்த மொழிக்குக் குரல் இல்லை</string>
+    <string name="toast_listen_failed">கேட்பதைத் தொடங்க முடியவில்லை. குரல் இன்னும் பதிவிறக்கப்பட்டுக் கொண்டிருக்கலாம்; சிறிது நேரம் கழித்து மீண்டும் முயலவும்.</string>
     <string name="toast_listen_unavailable">கேட்பது இன்னும் தயாராகவில்லை</string>
     <string name="toast_listen_no_text">கட்டுரை உரை இல்லை</string>
     <string name="play_video">காணொளியை இயக்கு</string>

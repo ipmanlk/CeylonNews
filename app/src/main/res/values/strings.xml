@@ -143,6 +143,7 @@
     <string name="article_resume">Resume</string>
     <string name="article_stop">Stop</string>
     <string name="toast_listen_no_voice">No voice available for this language</string>
+    <string name="toast_listen_failed">Listen could not start. The voice may still be downloading; try again in a moment.</string>
     <string name="toast_listen_unavailable">Listen is not ready yet</string>
     <string name="toast_listen_no_text">Article text is not available</string>
     <string name="play_video">Play video</string>
