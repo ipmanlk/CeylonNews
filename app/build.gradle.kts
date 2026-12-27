@@ -242,6 +242,7 @@ dependencies {
     testImplementation(libs.androidx.paging.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.hilt.android.testing)
+    testImplementation(libs.bcprov)
     kspTest(libs.hilt.compiler)
 
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -25,7 +25,7 @@ internal object LinkRules {
         val value = raw.trim().takeIf { it.isNotEmpty() } ?: return null
         val resolved = runCatching { base.resolve(value) }.getOrNull() ?: return null
         if (resolved.scheme != "http" && resolved.scheme != "https") return null
-        return aliased(resolved, site)?.takeIf { isAllowedHost(it.host, site) }
+        return aliased(resolved, site)?.takeIf { isStoryAddress(it, site) }
     }
 
     /**
@@ -49,7 +49,7 @@ internal object LinkRules {
             link.stripParams?.let { names -> current = stripParameters(current, names) }
         }
         current = aliased(current, site) ?: return null
-        return current.takeIf { isAllowedHost(it.host, site) }
+        return current.takeIf { isStoryAddress(it, site) }
     }
 
     /** The URL key and the publisher key a list card carries. */
@@ -88,6 +88,10 @@ internal object LinkRules {
         val target = HostAliases.target(url.host, site.hostAliases) ?: return url
         return runCatching { url.newBuilder().host(target).build() }.getOrNull()
     }
+
+    /** Only the publisher's own hosts, and no sign-in details, which a fetch refuses too. */
+    private fun isStoryAddress(url: HttpUrl, site: Site): Boolean =
+        url.username.isEmpty() && url.password.isEmpty() && isAllowedHost(url.host, site)
 
     private fun parseWeb(raw: String): HttpUrl? {
         val parsed = runCatching { raw.toHttpUrlOrNull() }.getOrNull() ?: return null

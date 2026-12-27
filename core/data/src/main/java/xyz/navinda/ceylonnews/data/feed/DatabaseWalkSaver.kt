@@ -50,8 +50,9 @@ class DatabaseWalkSaver(
         coverage: ListCoverage,
         items: List<Item>
     ): SaveAnswer {
-        val generation = capturedGenerations.remove(pipelineId)
-            ?: catalog.generation(pipelineId)
+        // A step reads coverage once and may save several times, so the captured value stays
+        // until the next read: a recipe change between two saves must refuse the second.
+        val generation = capturedGenerations[pipelineId] ?: catalog.generation(pipelineId)
         val info = storyInfo(pipelineId)
         val now = Instant.ofEpochMilli(clock.nowMillis())
         val fromTop = from.top

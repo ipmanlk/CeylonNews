@@ -8,6 +8,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import xyz.navinda.ceylonnews.data.store.StoreWork
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -37,8 +38,10 @@ internal suspend fun FeedHandle.runWalk(force: Boolean) {
                 if (activeWalk !== token || isClosed) return
                 walkRequestLocked()
             }
+            // The walk writes stories and coverage, so it shares the store with refresh and
+            // waits out a reset or cleanup. It runs outside the handle's lock.
             val outcome = try {
-                sessions.hub.load(request)
+                StoreWork.shared { sessions.hub.load(request) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
