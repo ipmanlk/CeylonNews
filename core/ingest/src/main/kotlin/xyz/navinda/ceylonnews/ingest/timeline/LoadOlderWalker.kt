@@ -368,9 +368,12 @@ internal class WalkRun(
         when (val status = step.status) {
             is StepStatus.SetAside -> {
                 if (status.problem == StepProblem.UNFINISHED &&
-                    budget < HISTORY_REQUEST_LIMIT
+                    (
+                        budget < HISTORY_REQUEST_LIMIT || step.items.isNotEmpty() ||
+                            step.coverage != list.coverage
+                        )
                 ) {
-                    // The walk ran out of requests, not the source of pages.
+                    // The walk ran out of requests after making resumable progress.
                     rejoinIfCaughtUp(source)
                 } else {
                     fail(source, reasonFor(status))

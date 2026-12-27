@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.ingest.timeline
 
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -108,6 +109,43 @@ class LoadOlderWalkerTest {
         assertTrue(outcome.aside.isEmpty())
         assertEquals(FooterState.None, outcome.footer)
     }
+
+    @Test
+    fun `a full sitemap request budget with same time unfilled stories is not a failure`() =
+        runTest {
+            val clock = TestClock(testScheduler, base)
+            val store = FakeStore()
+            val boundary = hoursAgo(10)
+            val publisher = FakePublisher(HistoryPager.Segments, pageSize = 1).apply {
+                repeat(30) { index ->
+                    add(FakeStory("same-day-$index", boundary, unfilled = true))
+                }
+            }
+            val pages = FakePages(clock).apply { put("a", "main", publisher) }
+            val source = coveredSource(
+                "a",
+                oldestHoursAgo = 10,
+                rules = HistoryRules(
+                    pager = HistoryPager.Segments,
+                    pageSize = 1,
+                    zone = ZoneId.of("UTC")
+                )
+            )
+
+            val outcome = walk(
+                pages,
+                store,
+                clock,
+                WalkRequest(view(boundary), listOf(source)),
+                limits(want = 30, rounds = 1, requests = 10)
+            )
+
+            assertEquals(10, outcome.requests)
+            assertEquals(WalkStop.REQUEST_LIMIT, outcome.stop)
+            assertTrue(outcome.aside.isEmpty())
+            assertEquals(FooterState.Loading, outcome.footer)
+            assertEquals(10, store.keys().size)
+        }
 
     @Test
     fun `case 3 one slow source is set aside at eight seconds while others continue`() =
