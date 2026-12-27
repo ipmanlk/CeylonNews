@@ -34,7 +34,6 @@ object CatalogUpdateScheduler {
 
     private const val PERIODIC_WORK = "catalog-update-periodic"
     private const val APP_OPEN_WORK = "catalog-update-app-open"
-    private const val ON_DEMAND_WORK = "catalog-update-on-demand"
     private const val RECIPE_FAILURE_WORK = "catalog-update-recipe-failure"
 
     fun schedulePeriodic(context: Context) {
@@ -50,7 +49,6 @@ object CatalogUpdateScheduler {
         val manager = WorkManager.getInstance(context)
         manager.cancelUniqueWork(PERIODIC_WORK)
         manager.cancelUniqueWork(APP_OPEN_WORK)
-        manager.cancelUniqueWork(ON_DEMAND_WORK)
         manager.cancelUniqueWork(RECIPE_FAILURE_WORK)
     }
 
@@ -60,10 +58,6 @@ object CatalogUpdateScheduler {
 
     fun checkOnAppOpen(context: Context, due: Boolean) {
         enqueueImmediate(context, APP_OPEN_WORK, CatalogUpdateTrigger.APP_OPEN, due)
-    }
-
-    fun checkOnDemand(context: Context) {
-        enqueueImmediate(context, ON_DEMAND_WORK, CatalogUpdateTrigger.ON_DEMAND, due = true)
     }
 
     /** Called after a pipeline has three recipe failures; the updater throttles to six hours. */

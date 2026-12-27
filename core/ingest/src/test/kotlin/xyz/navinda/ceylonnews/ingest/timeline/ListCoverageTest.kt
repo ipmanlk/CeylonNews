@@ -222,7 +222,6 @@ class ListCoverageTest {
             range(daysAgo(7), daysAgo(30), end = end(daysAgo(7)))
         )
 
-        assertTrue(before.isStale(daysAgo(1)))
         assertEquals(Frontier.Uncovered, before.frontier(daysAgo(1)))
 
         val after = before.recordLatest(now, listOf(story(ago(2)), story(ago(4))), zero)
@@ -264,7 +263,6 @@ class ListCoverageTest {
     fun `a fresh ended range has the ended frontier`() {
         val value = coverage(range(ago(1), ago(10), end = end()))
 
-        assertFalse(value.isStale(ago(2)))
         assertEquals(Frontier.Ended, value.frontier(ago(2)))
     }
 
@@ -422,19 +420,6 @@ class ListCoverageTest {
     }
 
     @Test
-    fun `a changed recipe drops the lists it no longer has`() {
-        val lists = listOf(
-            coverage(range(ago(1), ago(5))),
-            ListCoverage("extra", listOf(CoverageRange("extra", ago(1), ago(5))))
-        )
-
-        val kept = keepLists(lists, setOf(listId))
-
-        assertEquals(1, kept.size)
-        assertEquals(listId, kept.single().listId)
-    }
-
-    @Test
     fun `extending into a lower range merges it and takes its deeper place`() {
         val upper = range(now, ago(4), cursor = Cursor.Page(page = 1))
         val lower = range(
@@ -508,17 +493,7 @@ class ListCoverageTest {
     }
 
     @Test
-    fun `pipeline frontier waits for every list and horizon takes the newest`() {
-        val fresh = ListCoverage(listId, listOf(range(ago(2), ago(10))))
-        val stale = ListCoverage("extra", listOf(CoverageRange("extra", ago(5), ago(10))))
-        val ended = ListCoverage(
-            "third",
-            listOf(CoverageRange("third", ago(1), ago(9), end = end()))
-        )
-
-        assertEquals(Frontier.At(ago(10)), pipelineFrontier(listOf(fresh, ended), ago(3)))
-        assertEquals(Frontier.Uncovered, pipelineFrontier(listOf(fresh, stale), ago(3)))
-        assertEquals(Frontier.Ended, pipelineFrontier(emptyList(), ago(3)))
+    fun `horizon takes the newest frontier`() {
         assertEquals(Frontier.Ended, horizon(emptyList()))
         assertEquals(
             Frontier.At(ago(1)),

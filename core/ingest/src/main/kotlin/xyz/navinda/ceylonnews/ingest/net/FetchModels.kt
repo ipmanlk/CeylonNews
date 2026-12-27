@@ -60,8 +60,6 @@ class RunBudget(private val maxRequests: Int, private val maxBytes: Long) {
     val requestsUsed: Int get() = requests.get().toInt()
     val bytesUsed: Long get() = bytes.get()
     val remainingBytes: Long get() = (maxBytes - bytes.get()).coerceAtLeast(0)
-    val remainingRequests: Int
-        get() = (maxRequests.toLong() - requests.get()).coerceAtLeast(0).toInt()
 
     companion object {
         fun unlimited(): RunBudget = RunBudget(Int.MAX_VALUE, Long.MAX_VALUE)

@@ -196,7 +196,6 @@ class RecipeActivationTest {
         apply(change("ada/en", catalogRecipe(), catalogRecipe(), article = "article-2"))
 
         assertNull(checkNotNull(database.articleContentDao().bodyFor(row)).articleHash)
-        assertEquals(listOf(row), database.articleContentDao().dueForReprocessing("ada/en"))
         assertEquals(
             "article-1",
             checkNotNull(database.articleContentDao().bodyFor(other)).articleHash

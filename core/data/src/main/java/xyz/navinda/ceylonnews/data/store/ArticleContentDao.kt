@@ -134,12 +134,6 @@ interface ArticleContentDao {
     )
     suspend fun markForReprocessing(pipelineId: String): Int
 
-    @Query(
-        "SELECT article_row FROM article_bodies WHERE article_hash IS NULL AND article_row IN " +
-            "(SELECT row_id FROM articles WHERE pipeline_id = :pipelineId)"
-    )
-    suspend fun dueForReprocessing(pipelineId: String): List<Long>
-
     /** Stored bodies with a raw copy, without reading the body blocks. */
     @Query(
         """
