@@ -1,10 +1,12 @@
 package xyz.navinda.ceylonnews.widget
 
+import android.content.ComponentName
 import android.content.Context
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,5 +29,16 @@ class WidgetLayoutsTest {
             val views = RemoteViews(context.packageName, layout)
             assertNotNull(views.apply(context, FrameLayout(context)))
         }
+    }
+
+    @Test
+    fun `the widget picker shows the widget's own name under the app name`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val packages = context.packageManager
+        val widget = packages.getReceiverInfo(
+            ComponentName(context, HeadlinesWidget::class.java),
+            0
+        )
+        assertEquals("Latest headlines", widget.loadLabel(packages).toString())
     }
 }

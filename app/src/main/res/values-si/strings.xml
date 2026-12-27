@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ceylon News</string>
-    <string name="widget_desc">නවතම ප්‍රධාන පුවත්</string>
+    <string name="widget_name">නවතම ප්‍රධාන පුවත්</string>
+    <string name="widget_desc">පුවත විවෘත කිරීමට සිරස්තලයක් තට්ටු කරන්න</string>
     <string name="widget_empty">ශීර්ෂ පුවත් සඳහා Ceylon News විවෘත කරන්න</string>
     <string name="shortcut_search">සොයන්න</string>
     <string name="shortcut_search_long">ලිපි සොයන්න</string>

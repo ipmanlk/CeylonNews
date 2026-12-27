@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ceylon News</string>
-    <string name="widget_desc">சமீபத்திய தலைப்புச் செய்திகள்</string>
+    <string name="widget_name">சமீபத்திய தலைப்புச் செய்திகள்</string>
+    <string name="widget_desc">செய்தியைத் திறக்க ஒரு தலைப்பைத் தட்டவும்</string>
     <string name="widget_empty">செய்திகளைப் பார்க்க Ceylon News ஐத் திறக்கவும்</string>
     <string name="shortcut_search">தேடல்</string>
     <string name="shortcut_search_long">கட்டுரைகளைத் தேடு</string>

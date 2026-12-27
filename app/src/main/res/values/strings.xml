@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ceylon News</string>
-    <string name="widget_desc">Latest headlines</string>
+    <string name="widget_name">Latest headlines</string>
+    <string name="widget_desc">Tap a headline to open its story</string>
     <string name="widget_empty">Open Ceylon News to get headlines</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_search_long">Search articles</string>
