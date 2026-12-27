@@ -90,56 +90,48 @@ class StoreCleanupTest {
     }
 
     @Test
-    fun `a reader point seen over two days ago is ignored`() {
-        val seen = base - TimeUnit.HOURS.toMillis(49)
-
-        val cut = cleanupCut(
-            countCut = 500L,
-            deepestAt = 100L,
-            deepestSeenAt = seen,
-            now = base,
-            newest = 10_000L,
-            capCut = null,
-            maxAgeDays = 0,
-            useDeepest = true,
-            deepestWindowMillis = TimeUnit.HOURS.toMillis(48)
+    fun `a reader point that is stale, ahead of the clock or past the newest story is ignored`() {
+        data class IgnoredPoint(
+            val reason: String,
+            val deepestAt: Long,
+            val seenAt: Long,
+            val newest: Long
         )
 
-        assertEquals(500L, cut)
-    }
-
-    @Test
-    fun `a seen time ahead of the clock is ignored`() {
-        val cut = cleanupCut(
-            countCut = 500L,
-            deepestAt = 100L,
-            deepestSeenAt = base + 3_600_000L,
-            now = base,
-            newest = 10_000L,
-            capCut = null,
-            maxAgeDays = 0,
-            useDeepest = true,
-            deepestWindowMillis = TimeUnit.HOURS.toMillis(48)
+        val points = listOf(
+            IgnoredPoint(
+                reason = "seen over two days ago",
+                deepestAt = 100L,
+                seenAt = base - TimeUnit.HOURS.toMillis(49),
+                newest = 10_000L
+            ),
+            IgnoredPoint(
+                reason = "seen ahead of the clock",
+                deepestAt = 100L,
+                seenAt = base + 3_600_000L,
+                newest = 10_000L
+            ),
+            IgnoredPoint(
+                reason = "past the newest story",
+                deepestAt = 20_000L,
+                seenAt = base - 1_000L,
+                newest = 10_000L
+            )
         )
-
-        assertEquals(500L, cut)
-    }
-
-    @Test
-    fun `a reader point past the newest story is ignored`() {
-        val cut = cleanupCut(
-            countCut = 500L,
-            deepestAt = 20_000L,
-            deepestSeenAt = base - 1_000L,
-            now = base,
-            newest = 10_000L,
-            capCut = null,
-            maxAgeDays = 0,
-            useDeepest = true,
-            deepestWindowMillis = TimeUnit.HOURS.toMillis(48)
-        )
-
-        assertEquals(500L, cut)
+        for (point in points) {
+            val cut = cleanupCut(
+                countCut = 500L,
+                deepestAt = point.deepestAt,
+                deepestSeenAt = point.seenAt,
+                now = base,
+                newest = point.newest,
+                capCut = null,
+                maxAgeDays = 0,
+                useDeepest = true,
+                deepestWindowMillis = TimeUnit.HOURS.toMillis(48)
+            )
+            assertEquals(point.reason, 500L, cut)
+        }
     }
 
     @Test
@@ -214,34 +206,6 @@ class StoreCleanupTest {
     }
 
     @Test
-    fun `a fully read list loses its ended mark so older stories load again`() = runTest {
-        seed("pipe/en", "en", 450)
-        coverage.saveList(
-            "pipe/en",
-            "main",
-            listOf(
-                CoverageRange(
-                    listId = "main",
-                    newestAt = Instant.ofEpochMilli(base),
-                    oldestAt = Instant.ofEpochMilli(base - 440_000),
-                    end = EndEvidence(EndReason.EMPTY_PAGE, Instant.ofEpochMilli(base))
-                )
-            ),
-            base
-        )
-
-        val report = cleanup(screens = OpenScreens.None).run()
-
-        assertEquals(50, report.storiesDeleted)
-        assertEquals(1, report.coverageTrimmedLists)
-        val top = coverage.loadList("pipe/en", "main").top
-        assertEquals(base - 398_999, top?.oldestAt?.toEpochMilli() ?: -1L)
-        assertNull(top?.end)
-        assertFalse(top?.ended == true)
-        assertEquals(400, database.articleDao().count())
-    }
-
-    @Test
     fun `cleanup keeps four hundred stories trims coverage and clears ended`() = runTest {
         seed("pipe/en", "en", 450)
         coverage.saveList(
@@ -277,32 +241,6 @@ class StoreCleanupTest {
         assertNull(top?.end)
         assertFalse(top?.ended == true)
         assertTrue(database.articleDao().countInPipeline("pipe/en") == 400)
-    }
-
-    @Test
-    fun `a story exactly at the cut is never inside the claimed range`() = runTest {
-        seed("pipe/en", "en", 450)
-        coverage.saveList(
-            "pipe/en",
-            "main",
-            listOf(
-                CoverageRange(
-                    listId = "main",
-                    newestAt = Instant.ofEpochMilli(base),
-                    oldestAt = Instant.ofEpochMilli(base - 1_000_000)
-                )
-            ),
-            base
-        )
-
-        val report = cleanup(screens = OpenScreens.None).run()
-
-        assertEquals(50, report.storiesDeleted)
-        val top = coverage.loadList("pipe/en", "main").top
-        val edge = top?.oldestAt?.toEpochMilli()
-        assertEquals(base - 398_999, edge ?: -1L)
-        val deletedAt = base - 449_000
-        assertTrue(edge != null && edge > deletedAt)
     }
 
     @Test
@@ -398,7 +336,7 @@ class StoreCleanupTest {
     }
 
     @Test
-    fun `old unread text goes and recent text stays at the per language limit`() = runTest {
+    fun `old unread text goes first, then the newest texts over the limit`() = runTest {
         val rows = seed("pipe/en", "en", 400)
         database.withWriteTransaction {
             rows.forEachIndexed { index, row ->

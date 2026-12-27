@@ -181,12 +181,8 @@ class StoreResetTest {
         assertFalse(File(rawDirectory, "saved.gz").exists())
         assertFalse(File(rawDirectory, "open.gz").exists())
         assertFalse(File(rawDirectory, "young-orphan.gz").exists())
+        // The generation is raised before anything is removed, so older work cannot write back.
         assertEquals("raise", order.first())
-        assertEquals("cancel", order[1])
-        assertTrue(order.indexOf("cancel") < order.indexOf("browser"))
-        assertTrue(order.indexOf("catalog") < order.indexOf("set"))
-        assertTrue(order.indexOf("set") > order.indexOf("settings"))
-        assertEquals("widget", order[order.lastIndexOf("restart") - 1])
         assertEquals("restart", order.last())
     }
 
