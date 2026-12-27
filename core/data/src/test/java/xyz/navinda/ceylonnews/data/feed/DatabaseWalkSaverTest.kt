@@ -183,6 +183,42 @@ internal class DatabaseWalkSaverTest : FeedTestBase() {
     }
 
     @Test
+    fun `a recipe change between two saves of one step makes the second stale`() = runTest {
+        val walker = load()
+        val item = storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(60))
+        val first = ListCoverage("main").recordLatest(
+            startedAt = TEST_NOW,
+            page = coveragePage(listOf(item)),
+            slack = Duration.ZERO
+        )
+        suspend fun save(url: String, from: ListCoverage) = walker.save(
+            pipelineId = TEST_PIPELINE,
+            listId = "main",
+            from = from,
+            coverage = first,
+            items = listOf(storyItem(url, at = TEST_NOW.minusSeconds(60)))
+        )
+        walker.coverage(TEST_PIPELINE, "main")
+        assertEquals(SaveAnswer.Saved, save("https://ada.example/one", ListCoverage("main")))
+
+        catalog.install(
+            signedBundle(
+                2,
+                ownRecipe(covers = listOf("main")),
+                hashes = catalogHashes(latest = "latest-2")
+            )
+        )
+
+        assertTrue(save("https://ada.example/two", first) is SaveAnswer.Changed)
+        assertFalse(database.storedStories().containsKey("https://ada.example/two"))
+
+        // The next step reads coverage again and saves under the new recipe.
+        val next = walker.coverage(TEST_PIPELINE, "main") ?: ListCoverage("main")
+        save("https://ada.example/three", next)
+        assertTrue(database.storedStories().containsKey("https://ada.example/three"))
+    }
+
+    @Test
     fun `a list without stored rows has no coverage to read`() = runTest {
         val walker = load()
 
