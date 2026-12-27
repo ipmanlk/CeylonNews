@@ -41,7 +41,11 @@ internal class ArticleBreakDrillsTest : ArticleTestBase() {
     @Test
     fun `a fixed article recipe repairs junk-laden text from its raw copy without a download`() =
         runBlocking {
-            val catalog = loadCatalog(recipe = articleRecipe(clean = "{}"), hashes = catalogHashes(article = "article-1"))
+            val catalog =
+                loadCatalog(
+                    recipe = articleRecipe(clean = "{}"),
+                    hashes = catalogHashes(article = "article-1")
+                )
             val rows = listOf(
                 storeStory("junk-saved", saved = true, sortAt = clock.nowMillis() - 2_000L),
                 storeStory("junk-open", saved = false, sortAt = clock.nowMillis() - 1_000L)
@@ -75,7 +79,11 @@ internal class ArticleBreakDrillsTest : ArticleTestBase() {
     @Test
     fun `a saved article keeps its text when a later recipe gives a broken or empty result`() =
         runBlocking {
-            val catalog = loadCatalog(recipe = articleRecipe(clean = "{}"), hashes = catalogHashes(article = "article-1"))
+            val catalog =
+                loadCatalog(
+                    recipe = articleRecipe(clean = "{}"),
+                    hashes = catalogHashes(article = "article-1")
+                )
             val row = storeStory("saved-good", saved = true)
             val oldText = "$goodText The saved article has a long complete body that must stay."
             saveBody(row, oldText, articleHash = "article-1")
@@ -92,7 +100,10 @@ internal class ArticleBreakDrillsTest : ArticleTestBase() {
 
             assertEquals(0, broken.repaired)
             assertEquals(1, broken.failed)
-            assertEquals(oldText, checkNotNull(database.articleContentDao().bodyFor(row.rowId)).text)
+            assertEquals(
+                oldText,
+                checkNotNull(database.articleContentDao().bodyFor(row.rowId)).text
+            )
 
             catalog.install(
                 signedBundle(

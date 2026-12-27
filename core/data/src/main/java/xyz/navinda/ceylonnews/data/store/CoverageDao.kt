@@ -44,18 +44,11 @@ interface CoverageDao {
     @Update
     suspend fun update(range: CoverageEntity): Int
 
-    @Query("DELETE FROM coverage WHERE id = :id")
-    suspend fun deleteById(id: Long): Int
-
     @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId AND list_id = :listId")
     suspend fun deleteList(pipelineId: String, listId: String): Int
 
     @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId")
     suspend fun deletePipeline(pipelineId: String): Int
-
-    /** Removes ranges that sit entirely below [edge], which cleanup can no longer vouch for. */
-    @Query("DELETE FROM coverage WHERE pipeline_id = :pipelineId AND newest_at <= :edge")
-    suspend fun deleteBelow(pipelineId: String, edge: Long): Int
 
     /** Every pipeline that still claims coverage, so a restore can find unknown ones. */
     @Query("SELECT DISTINCT pipeline_id FROM coverage ORDER BY pipeline_id")

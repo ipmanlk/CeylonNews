@@ -28,10 +28,6 @@ interface ArticleDao {
     @Query("SELECT COUNT(*) FROM articles")
     suspend fun count(): Int
 
-    /** Pipeline ids that currently have stored stories in one language. */
-    @Query("SELECT DISTINCT pipeline_id FROM articles WHERE language = :language")
-    suspend fun pipelineIdsIn(language: String): List<String>
-
     @Query("SELECT COUNT(*) FROM articles WHERE pipeline_id = :pipelineId")
     suspend fun countInPipeline(pipelineId: String): Int
 
@@ -112,9 +108,6 @@ interface ArticleDao {
 
     @Query("SELECT key FROM article_keys WHERE article_row = :articleRow ORDER BY key")
     suspend fun keysFor(articleRow: Long): List<String>
-
-    @Query("DELETE FROM article_keys WHERE article_row = :articleRow")
-    suspend fun deleteKeysFor(articleRow: Long): Int
 
     @Query("UPDATE articles SET card_dirty = 1 WHERE pipeline_id = :pipelineId")
     suspend fun markCardsDirty(pipelineId: String): Int

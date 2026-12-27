@@ -597,10 +597,14 @@ class CatalogStoreTest {
         )
         for (damage in damages) {
             resetStorage()
-            val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+            val packaged = CatalogSigning.signed(
+                catalogBundle(1, listOf(catalogPipeline("ada/en")))
+            )
             val first = store(packaged)
             first.load()
-            first.install(CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("ada/en")))))
+            first.install(
+                CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("ada/en"))))
+            )
             damage(catalogDirectory)
 
             val restarted = store(packaged).load()

@@ -14,6 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.cache.StorageSpace
 import xyz.navinda.ceylonnews.data.time.Clock
 
 /** The delete cap and the days kept for article text, each checked at its exact limit. */
@@ -70,7 +71,12 @@ class StoreCleanupLimitsTest {
     private suspend fun saveBody(row: Long, fetchedAt: Long) {
         database.withWriteTransaction {
             database.articleContentDao().saveBody(
-                ArticleBodyEntity(articleRow = row, text = "text $row", fetchedAt = fetchedAt, bytes = 8L)
+                ArticleBodyEntity(
+                    articleRow = row,
+                    text = "text $row",
+                    fetchedAt = fetchedAt,
+                    bytes = 8L
+                )
             )
         }
     }

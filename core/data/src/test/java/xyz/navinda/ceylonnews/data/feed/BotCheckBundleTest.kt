@@ -34,7 +34,8 @@ internal class BotCheckBundleTest : FeedTestBase() {
     private val challenge = "<!doctype html><html><head><title>Just a moment...</title></head>" +
         "<body><p>Checking your browser</p></body></html>"
     private val rendered = "<!doctype html><html><head><title>News</title></head><body>" +
-        "<article class=\"story\"><a href=\"$site/story/501-harbour-road\"><h2>Harbour road reopens</h2></a></article>" +
+        "<article class=\"story\"><a href=\"$site/story/501-harbour-road\">" +
+        "<h2>Harbour road reopens</h2></a></article>" +
         "</body></html>"
 
     @Test
@@ -54,7 +55,10 @@ internal class BotCheckBundleTest : FeedTestBase() {
         val via = listOf("http", "browser")
         val catalog = loadCatalog(recipe(via), tables = tablesWith(BOT_MARKERS))
 
-        val result = runner(catalog, renderer).latest(recipe(via), "bot-check/en", lane = Lane.SCROLL)
+        val result = runner(
+            catalog,
+            renderer
+        ).latest(recipe(via), "bot-check/en", lane = Lane.SCROLL)
 
         assertEquals(listOf("$site/news/"), renderer.requested)
         val page = result as ListResult.Page
@@ -67,7 +71,10 @@ internal class BotCheckBundleTest : FeedTestBase() {
         val via = listOf("http", "browser")
         val catalog = loadCatalog(recipe(via), tables = tablesWith(null))
 
-        val result = runner(catalog, renderer).latest(recipe(via), "bot-check/en", lane = Lane.SCROLL)
+        val result = runner(
+            catalog,
+            renderer
+        ).latest(recipe(via), "bot-check/en", lane = Lane.SCROLL)
 
         assertTrue(result !is ListResult.Failed || result.kind != FailureKind.BOT_CHECK)
         assertTrue(renderer.requested.isEmpty())

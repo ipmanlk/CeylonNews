@@ -5,16 +5,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.delay
+import okhttp3.OkHttpClient
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
-import okhttp3.OkHttpClient
 import xyz.navinda.ceylonnews.ingest.net.BotChecks
-import xyz.navinda.ceylonnews.ingest.net.createDefaultClient
 import xyz.navinda.ceylonnews.ingest.net.HttpFetcher
 import xyz.navinda.ceylonnews.ingest.net.RequestScheduler
 import xyz.navinda.ceylonnews.ingest.net.ResponseLimits
 import xyz.navinda.ceylonnews.ingest.net.RobotsPolicy
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
+import xyz.navinda.ceylonnews.ingest.net.createDefaultClient
 
 /** The app's clock seen through the HTTP layer's clock type. */
 fun dataClock(clock: Clock): JavaClock = object : JavaClock() {

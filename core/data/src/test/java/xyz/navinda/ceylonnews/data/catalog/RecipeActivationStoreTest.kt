@@ -364,6 +364,28 @@ class RecipeActivationStoreTest {
         assertEquals("card-2", checkNotNull(next.pipeline("ada/en")).revision?.hashes?.card)
     }
 
+    @Test
+    fun `a third recipe failure asks for an update check and other failures never do`() = runTest {
+        var checks = 0
+        val store = store(
+            CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en")))),
+            onRecipeFailing = { checks++ }
+        )
+        store.load()
+
+        repeat(5) { store.recordRecipeFailure("ada/en", FailureKind.HTTP) }
+        store.recordRecipeFailure("ada/en", FailureKind.NO_ITEMS)
+        store.recordRecipeFailure("ada/en", FailureKind.NO_ITEMS)
+        assertEquals(0, checks)
+
+        store.recordRecipeFailure("ada/en", FailureKind.NO_ITEMS)
+        assertEquals(1, checks)
+
+        store.markRecipeWorked("ada/en")
+        store.recordRecipeFailure("ada/en", FailureKind.NO_ITEMS)
+        assertEquals(1, checks)
+    }
+
     private suspend fun failThree(store: CatalogStore) {
         assertTrue(store.recordRecipeFailure("ada/en", FailureKind.NO_ITEMS))
         assertTrue(store.recordRecipeFailure("ada/en", FailureKind.CHECKS_FAILED))
@@ -385,7 +407,8 @@ class RecipeActivationStoreTest {
     private fun store(
         bundle: SignedBundle?,
         outputVersion: Int = 1,
-        budget: Long = 1_000L
+        budget: Long = 1_000L,
+        onRecipeFailing: () -> Unit = {}
     ): CatalogStore = CatalogStore(
         database = database,
         directory = catalogDirectory,
@@ -394,7 +417,8 @@ class RecipeActivationStoreTest {
         clock = Clock { 1_000L },
         dispatcher = Dispatchers.IO,
         outputVersion = outputVersion,
-        cardBudgetMillis = budget
+        cardBudgetMillis = budget,
+        onRecipeFailing = onRecipeFailing
     )
 
     private companion object {

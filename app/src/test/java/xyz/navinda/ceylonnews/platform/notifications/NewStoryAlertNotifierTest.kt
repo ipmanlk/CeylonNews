@@ -83,7 +83,7 @@ class NewStoryAlertNotifierTest {
     @Test
     fun `a visible app claims the stories without posting`() = runTest {
         startActivity()
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         val offered = batch("one")
         alerts.batch = offered
 
@@ -97,7 +97,7 @@ class NewStoryAlertNotifierTest {
     @Test
     fun `a feed kept in the background does not stop the alert`() = runTest {
         ScreenPresence.feedOpened()
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         val offered = batch("one")
         alerts.batch = offered
 
@@ -110,7 +110,7 @@ class NewStoryAlertNotifierTest {
 
     @Test
     fun `the user interval holds the stories back`() = runTest {
-        settings.setNewStoryAlerts(true, NOW - 10_000)
+        settings.setNewStoryAlerts(true)
         settings.recordAlert(NOW - 10 * 60_000L)
         alerts.batch = batch("one")
 
@@ -123,7 +123,7 @@ class NewStoryAlertNotifierTest {
     @Test
     fun `permission denial leaves the stories unclaimed`() = runTest {
         shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         alerts.batch = batch("one")
 
         notifier.notify("en")
@@ -135,7 +135,7 @@ class NewStoryAlertNotifierTest {
 
     @Test
     fun `a ready pass claims the batch and records the time`() = runTest {
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         val offered = batch("newest", "older")
         alerts.batch = offered
 
@@ -170,7 +170,7 @@ class NewStoryAlertNotifierTest {
 
     @Test
     fun `turning alerts off removes the posted notification`() = runTest {
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         alerts.batch = batch("one")
 
         notifier.notify("en")
@@ -182,7 +182,7 @@ class NewStoryAlertNotifierTest {
 
     @Test
     fun `a post after one is recorded does not post a stale batch again`() = runTest {
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         alerts.batch = batch("one")
 
         notifier.notify("en")
@@ -195,7 +195,7 @@ class NewStoryAlertNotifierTest {
 
     @Test
     fun `the notification opens the stored story by id`() = runTest {
-        settings.setNewStoryAlerts(true, NOW - 1_000)
+        settings.setNewStoryAlerts(true)
         alerts.batch = batch("newest")
 
         notifier.notify("en")

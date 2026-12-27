@@ -30,8 +30,6 @@ data class UserSettings(
     val preloadArticles: Boolean = true,
     val newStoryAlerts: Boolean = false,
     val alertIntervalMinutes: Int = 60,
-    /** Newest first-seen timestamp already covered by a notification. */
-    val notificationCursorAt: Long = 0,
     /** Wall-clock time of the last posted new-story notification. */
     val lastAlertAt: Long = 0
 ) {

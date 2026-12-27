@@ -61,9 +61,6 @@ interface ArticleContentDao {
     @Query("SELECT text FROM article_bodies WHERE article_row = :articleRow")
     suspend fun textFor(articleRow: Long): String?
 
-    @Query("DELETE FROM article_bodies WHERE article_row = :articleRow")
-    suspend fun deleteBody(articleRow: Long): Int
-
     /**
      * Applies the text age and count limits for one language, or for every language when
      * [language] is null. Saved bodies are kept, and read stories get the longer age.
@@ -184,9 +181,6 @@ interface ArticleContentDao {
 
     @Query("UPDATE article_raw SET failed_hash = NULL WHERE article_row = :articleRow")
     suspend fun clearRawFailed(articleRow: Long): Int
-
-    @Query("SELECT article_row FROM article_bodies ORDER BY bytes DESC LIMIT :limit")
-    suspend fun largestBodies(limit: Int): List<Long>
 
     /** Every raw row joined to its story, with whether the story is saved. */
     @Query(

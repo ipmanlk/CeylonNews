@@ -21,6 +21,7 @@ import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
 import xyz.navinda.ceylonnews.platform.work.CatalogPackagedBundle
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateConfiguration
+import xyz.navinda.ceylonnews.platform.work.CatalogUpdateScheduler
 
 /** Wires the signed catalog updater from build settings and the packaged asset bundle. */
 @Module
@@ -53,7 +54,8 @@ internal object CatalogUpdateModule {
         packaged = packaged,
         reader = reader,
         selection = SettingsSourceSelectionMover(settings),
-        clock = clock
+        clock = clock,
+        onRecipeFailing = { CatalogUpdateScheduler.checkAfterRecipeFailure(context) }
     )
 
     @Provides

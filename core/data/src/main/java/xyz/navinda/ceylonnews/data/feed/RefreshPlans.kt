@@ -142,13 +142,6 @@ private fun String.toPageCount(): Int? {
     return toIntOrNull()?.takeIf { it > 0 }
 }
 
-/**
- * The older-story lists of a recipe, with the first one as the list a refresh works on
- * when only one gap may be closed. The order is the recipe's own.
- */
-fun historyLists(recipe: Recipe): List<HistoryList> =
-    (recipe.history as? History.Pages)?.lists.orEmpty()
-
 /** The list whose gap sits newest among the pipeline's lists, or null when none has one. */
 fun newestGap(lists: List<xyz.navinda.ceylonnews.ingest.timeline.ListCoverage>):
     xyz.navinda.ceylonnews.ingest.timeline.ListCoverage? =

@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.catalog
 
+import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.store.RecipeStateEntity
 import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
@@ -385,3 +386,11 @@ private const val MAX_RENAME_STEPS = 16
 
 /** The history pages the next refresh reads to close a recipe-change gap. */
 private const val RECHECK_PAGES = 3
+
+/** The state of a device that has no readable bundle, from what the database remembers. */
+internal suspend fun emptyCatalog(database: NewsDatabase, packagedVersion: Int?): CatalogState =
+    emptyCatalog(
+        packagedVersion = packagedVersion,
+        pipelines = database.pipelineDao().all(),
+        highestSeen = database.catalogStateDao().read()?.highestSeen ?: 0
+    )

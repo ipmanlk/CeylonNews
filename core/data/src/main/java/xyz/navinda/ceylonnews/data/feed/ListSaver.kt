@@ -204,6 +204,3 @@ internal fun coveragePage(
 /** The coverage of a list as an empty value when no rows are stored yet. */
 internal fun ListCoverage?.orEmpty(listId: String): ListCoverage =
     this ?: ListCoverage(listId, emptyList())
-
-/** The ranges of a list answer, ready for a `Replace` write. */
-internal fun ListCoverage.rangesOrEmpty(): List<CoverageRange> = ranges

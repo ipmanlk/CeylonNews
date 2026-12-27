@@ -40,7 +40,7 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
                 pageAnswer(
                     items = listOf(
                         storyItem(
-                            harbour,
+                            HARBOUR,
                             at = TEST_NOW.minusSeconds(3600),
                             title = "Harbour road reopens | Daily Ledger"
                         )
@@ -52,7 +52,7 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
         assertEquals(1, listRequests)
         assertEquals(
             "Harbour road reopens | Daily Ledger",
-            database.storedStories().getValue(harbour).title
+            database.storedStories().getValue(HARBOUR).title
         )
 
         val installed = catalog.install(
@@ -65,7 +65,7 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
 
         assertEquals(1, cleaned)
         assertEquals(0, catalog.pendingCards(TEST_PIPELINE))
-        assertEquals("Harbour road reopens", database.storedStories().getValue(harbour).title)
+        assertEquals("Harbour road reopens", database.storedStories().getValue(HARBOUR).title)
         assertEquals(1, listRequests)
     }
 
@@ -85,7 +85,7 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
             val handle = rig.sessions(backgroundScope).open(feedRequest())
             try {
                 val ids = database.storedStories().mapValues { it.value.articleId }
-                assertEquals(listOf(ids.getValue(port), ids.getValue(harbour)), handle.visibleIds())
+                assertEquals(listOf(ids.getValue(PORT), ids.getValue(HARBOUR)), handle.visibleIds())
 
                 val installed = catalog.install(
                     signedBundle(2, fixedFilter, hashes = catalogHashes(latest = "latest-2"))
@@ -98,7 +98,7 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
 
                 val after = database.storedStories().mapValues { it.value.articleId }
                 assertEquals(
-                    listOf(after.getValue(port), after.getValue(bus), after.getValue(harbour)),
+                    listOf(after.getValue(PORT), after.getValue(BUS), after.getValue(HARBOUR)),
                     handle.visibleIds()
                 )
             } finally {
@@ -108,13 +108,17 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
 
     /** The newest list of the publisher: two stories under /news/ and one under /live/ and /partner/. */
     private val newsPage = page(
-        "<article class=\"story\"><a href=\"$harbour\"><h2>Harbour road reopens after repairs</h2></a>" +
+        "<article class=\"story\"><a href=\"$HARBOUR\">" +
+            "<h2>Harbour road reopens after repairs</h2></a>" +
             "<time datetime=\"2026-12-26T03:30:00Z\">3 hours ago</time></article>\n" +
-            "<article class=\"story\"><a href=\"https://ada.example/live/202-bus-lanes\"><h2>City council approves new bus lanes</h2></a>" +
+            "<article class=\"story\"><a href=\"https://ada.example/live/202-bus-lanes\">" +
+            "<h2>City council approves new bus lanes</h2></a>" +
             "<time datetime=\"2026-12-26T04:30:00Z\">2 hours ago</time></article>\n" +
-            "<article class=\"story\"><a href=\"$port\"><h2>Port reports record week for containers</h2></a>" +
+            "<article class=\"story\"><a href=\"$PORT\">" +
+            "<h2>Port reports record week for containers</h2></a>" +
             "<time datetime=\"2026-12-26T05:30:00Z\">1 hour ago</time></article>\n" +
-            "<article class=\"story\"><a href=\"https://ada.example/partner/offer-1\"><h2>Partner offer: fuel card</h2></a>" +
+            "<article class=\"story\"><a href=\"https://ada.example/partner/offer-1\">" +
+            "<h2>Partner offer: fuel card</h2></a>" +
             "<time datetime=\"2026-12-26T05:45:00Z\">45 minutes ago</time></article>"
     )
 
@@ -153,8 +157,8 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
     )
 
     private companion object {
-        const val harbour = "https://ada.example/news/201-harbour-road"
-        const val bus = "https://ada.example/live/202-bus-lanes"
-        const val port = "https://ada.example/news/203-port-week"
+        const val HARBOUR = "https://ada.example/news/201-harbour-road"
+        const val BUS = "https://ada.example/live/202-bus-lanes"
+        const val PORT = "https://ada.example/news/203-port-week"
     }
 }

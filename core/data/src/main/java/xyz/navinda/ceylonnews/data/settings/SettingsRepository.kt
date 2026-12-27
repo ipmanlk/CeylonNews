@@ -64,7 +64,6 @@ class SettingsRepository @Inject internal constructor(
         val preloadArticles = booleanPreferencesKey("preload_articles")
         val newStoryAlerts = booleanPreferencesKey("new_story_alerts")
         val alertIntervalMinutes = intPreferencesKey("alert_interval_minutes")
-        val notificationCursorAt = longPreferencesKey("notification_cursor_at")
         val lastAlertAt = longPreferencesKey("last_alert_at")
 
         fun sourceIds(language: String) = stringPreferencesKey("selected_source_ids_$language")
@@ -133,37 +132,18 @@ class SettingsRepository @Inject internal constructor(
         dataStore.edit { it[Keys.alertIntervalMinutes] = minutes }
     }
 
-    /**
-     * Enabling starts the notification cursor at [nowMillis], so existing
-     * stories are not delivered as a burst. Disabling clears the cursor and the
-     * last-alert time.
-     */
-    suspend fun setNewStoryAlerts(enabled: Boolean, nowMillis: Long) =
+    /** Turning alerts on or off forgets the last alert, so the next one need not wait. */
+    suspend fun setNewStoryAlerts(enabled: Boolean) =
         dataStore.edit { preferences ->
             preferences[Keys.newStoryAlerts] = enabled
-            if (enabled) {
-                preferences[Keys.notificationCursorAt] = nowMillis
-                preferences[Keys.lastAlertAt] = 0L
-            } else {
-                preferences[Keys.notificationCursorAt] = 0L
-                preferences[Keys.lastAlertAt] = 0L
-            }
+            preferences[Keys.lastAlertAt] = 0L
         }
 
-    suspend fun recordNotification(cursorAt: Long, alertedAt: Long) =
-        dataStore.edit { preferences ->
-            preferences[Keys.notificationCursorAt] = cursorAt
-            preferences[Keys.lastAlertAt] = alertedAt
-        }
-
-    /** Records when an alert was posted, without moving the old feed cursor. */
+    /** Records when an alert was posted. */
     suspend fun recordAlert(alertedAt: Long) =
         dataStore.edit { preferences ->
             preferences[Keys.lastAlertAt] = alertedAt
         }
-
-    suspend fun advanceNotificationCursor(cursorAt: Long) =
-        dataStore.edit { it[Keys.notificationCursorAt] = cursorAt }
 
     /** Adds a search term to the front, de-duplicated and capped at five. */
     suspend fun addRecentSearch(query: String) {
@@ -260,7 +240,6 @@ class SettingsRepository @Inject internal constructor(
             newStoryAlerts = preferences[Keys.newStoryAlerts] ?: false,
             alertIntervalMinutes = preferences[Keys.alertIntervalMinutes]
                 ?.takeIf { it in ALERT_INTERVALS } ?: DEFAULT_ALERT_INTERVAL,
-            notificationCursorAt = preferences[Keys.notificationCursorAt] ?: 0L,
             lastAlertAt = preferences[Keys.lastAlertAt] ?: 0L
         )
     }

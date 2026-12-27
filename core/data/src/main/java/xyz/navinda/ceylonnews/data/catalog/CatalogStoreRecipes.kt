@@ -42,7 +42,8 @@ suspend fun CatalogStore.markRecipeWorked(pipelineId: String): Boolean =
  * Records a failed fetch of the recipe now in use. Only a failure that points at the
  * recipe counts; offline, a server error and a bot check never do. The third such
  * failure without a success undoes the recipe, and the decision survives a restart
- * because it comes from the stored failure count.
+ * because it comes from the stored failure count. From that failure on, the store also
+ * asks for an update check, because a newer bundle may already carry the repair.
  */
 suspend fun CatalogStore.recordRecipeFailure(pipelineId: String, kind: FailureKind): Boolean =
     withContext(storeDispatcher) {
@@ -61,6 +62,7 @@ suspend fun CatalogStore.recordRecipeFailure(pipelineId: String, kind: FailureKi
             if (row.recipeFailures + 1 >= UNDO_FAILURES) {
                 storePublished.value = null
                 currentStateLocked()
+                onRecipeFailing()
             }
             true
         }

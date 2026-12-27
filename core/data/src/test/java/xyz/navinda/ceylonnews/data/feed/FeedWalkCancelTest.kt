@@ -28,7 +28,10 @@ internal class FeedWalkCancelTest : FeedTestBase() {
     fun `a walk cancelled before its outcome gives the footer back`() = runTest {
         val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
         val initialItems = (0 until 30).map { index ->
-            storyItem("https://ada.example/s-$index", at = TEST_NOW.minusSeconds(60 + index.toLong()))
+            storyItem(
+                "https://ada.example/s-$index",
+                at = TEST_NOW.minusSeconds(60 + index.toLong())
+            )
         }
         val gate = CompletableDeferred<Unit>()
         val walkStarted = CompletableDeferred<Unit>()

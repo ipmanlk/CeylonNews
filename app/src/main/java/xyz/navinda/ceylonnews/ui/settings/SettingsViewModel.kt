@@ -22,7 +22,6 @@ import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.StorageSettings
-import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
 import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
 
@@ -57,7 +56,6 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val storage: StorageSettings,
     private val newStoryNotifier: NewStoryAlertNotifier,
-    private val clock: Clock,
     private val appScope: CoroutineScope,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
@@ -153,7 +151,7 @@ class SettingsViewModel @Inject constructor(
     fun enableNewStoryAlerts() {
         viewModelScope.launch {
             newStoryNotifier.ensureChannel()
-            settings.setNewStoryAlerts(true, clock.nowMillis())
+            settings.setNewStoryAlerts(true)
             // Stories that arrived while alerts were off are already old news; claim
             // them so turning alerts on does not announce a heap of them at once.
             settings.current().language?.let { language ->
@@ -164,7 +162,7 @@ class SettingsViewModel @Inject constructor(
 
     fun disableNewStoryAlerts() {
         viewModelScope.launch {
-            settings.setNewStoryAlerts(false, clock.nowMillis())
+            settings.setNewStoryAlerts(false)
             newStoryNotifier.cancel()
         }
     }

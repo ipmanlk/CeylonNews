@@ -254,12 +254,12 @@ class StoredLibraryRepositoryTest {
     }
 
     @Test
-    fun `recordRead keeps entries and suggestions feed from saved and history`() = runTest {
+    fun `markRead keeps entries and suggestions feed from saved and history`() = runTest {
         val saved = article("saved").copy(title = "A saved economy piece")
         val read = article("read").copy(title = "A read monsoon report")
         ArticleWriter(database).insertOrUpdate(saved)
         ArticleWriter(database).insertOrUpdate(read)
-        repository.recordRead("read")
+        repository.markRead("read")
         saveRow(
             SavedArticleEntity(
                 articleId = "saved",
@@ -283,8 +283,8 @@ class StoredLibraryRepositoryTest {
     fun `removing and clearing history can be undone without reviving deleted stories`() = runTest {
         store(article("one"))
         store(article("two"))
-        repository.recordRead("one")
-        repository.recordRead("two")
+        repository.markRead("one")
+        repository.markRead("two")
 
         assertEquals(listOf("two", "one"), repository.observeHistory().first().map { it.articleId })
         val removed = repository.removeFromHistory("two")
@@ -301,7 +301,7 @@ class StoredLibraryRepositoryTest {
         assertTrue(repository.observeHistory().first().isEmpty())
 
         ArticleWriter(database).deleteStory(database.articleDao().byId("one")!!.rowId)
-        repository.restoreClearedHistory(cleared)
+        repository.restoreHistory(cleared)
 
         assertEquals(listOf("two"), repository.observeHistory().first().map { it.articleId })
     }
@@ -309,7 +309,7 @@ class StoredLibraryRepositoryTest {
     @Test
     fun `mark unread removes the history row and restore brings it back`() = runTest {
         store(article("story"))
-        repository.recordRead("story")
+        repository.markRead("story")
         repository.saveProgress("story", 0.4f)
         assertTrue(repository.isRead("story"))
 
@@ -327,9 +327,9 @@ class StoredLibraryRepositoryTest {
         store(article("first"))
         store(article("second"))
         now = 1_000
-        repository.recordRead("first")
+        repository.markRead("first")
         now = 2_000
-        repository.recordRead("second")
+        repository.markRead("second")
 
         val page = repository.historyPaging().load(
             PagingSource.LoadParams.Refresh(key = null, loadSize = 10, placeholdersEnabled = false)
@@ -353,8 +353,8 @@ class StoredLibraryRepositoryTest {
             )
             store(article("sinhala").copy(language = "si"))
             store(article("english").copy(language = "en", sourceId = "en-source"))
-            repository.recordRead("sinhala")
-            repository.recordRead("english")
+            repository.markRead("sinhala")
+            repository.markRead("english")
             repository.saveProgress("sinhala", 0.4f)
             repository.saveProgress("english", 0.5f)
 

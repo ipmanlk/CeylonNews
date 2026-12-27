@@ -40,14 +40,6 @@ interface RecipeStateDao {
     suspend fun saveAll(states: List<RecipeStateEntity>)
 
     @Query(
-        "UPDATE recipe_state SET active_bundle = :bundle WHERE pipeline_id = :pipelineId"
-    )
-    suspend fun setActiveBundle(pipelineId: String, bundle: Int): Int
-
-    @Query("UPDATE recipe_state SET good_bundle = :bundle WHERE pipeline_id = :pipelineId")
-    suspend fun setGoodBundle(pipelineId: String, bundle: Int): Int
-
-    @Query(
         "UPDATE recipe_state SET recipe_failures = recipe_failures + 1, " +
             "active_bundle = COALESCE(:bundle, active_bundle) WHERE pipeline_id = :pipelineId"
     )
@@ -55,9 +47,6 @@ interface RecipeStateDao {
 
     @Query("UPDATE recipe_state SET recipe_failures = 0 WHERE pipeline_id = :pipelineId")
     suspend fun clearFailures(pipelineId: String): Int
-
-    @Query("UPDATE recipe_state SET undone_in = :bundle WHERE pipeline_id = :pipelineId")
-    suspend fun setUndoneIn(pipelineId: String, bundle: Int): Int
 
     @Query("SELECT generation FROM recipe_state WHERE pipeline_id = :pipelineId")
     suspend fun generation(pipelineId: String): Long?

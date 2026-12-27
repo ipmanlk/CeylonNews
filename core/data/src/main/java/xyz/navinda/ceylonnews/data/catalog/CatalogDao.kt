@@ -43,9 +43,6 @@ interface CatalogDao {
     @Query("DELETE FROM rejected WHERE pipeline_id = :pipelineId")
     suspend fun deleteRejected(pipelineId: String): Int
 
-    @Query("DELETE FROM recipe_state")
-    suspend fun clearRecipeState(): Int
-
     @Query("UPDATE saved_articles SET article_id = :to WHERE article_id = :from")
     suspend fun moveSavedArticle(from: String, to: String): Int
 
@@ -61,9 +58,6 @@ interface CatalogDao {
         """
     )
     suspend fun keysForPipeline(pipelineId: String): List<ArticleKeyEntity>
-
-    @Query("DELETE FROM article_keys WHERE key = :key")
-    suspend fun deleteKey(key: String): Int
 
     /** The owners of the given keys, including keys that belong to another pipeline. */
     @Query("SELECT key, article_row FROM article_keys WHERE key IN (:keys)")
@@ -87,7 +81,4 @@ interface CatalogDao {
         readAt: Long,
         scroll: Float?
     )
-
-    @Query("DELETE FROM read_history WHERE article_row = :row")
-    suspend fun deleteReadHistory(row: Long): Int
 }

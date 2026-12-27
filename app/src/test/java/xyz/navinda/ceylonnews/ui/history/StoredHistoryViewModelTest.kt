@@ -72,10 +72,10 @@ class StoredHistoryViewModelTest {
     fun `removing an entry keeps its time and progress for undo`() = runTest {
         store("one")
         store("two")
-        repository.recordRead("one")
+        repository.markRead("one")
         repository.saveProgress("one", 0.4f)
         now = 2_000
-        repository.recordRead("two")
+        repository.markRead("two")
         repository.saveProgress("two", 0.2f)
 
         viewModel.removeEntry("two")
@@ -97,7 +97,7 @@ class StoredHistoryViewModelTest {
     @Test
     fun `marking unread removes the entry and undo reads it again`() = runTest {
         store("story")
-        repository.recordRead("story")
+        repository.markRead("story")
         repository.saveProgress("story", 0.3f)
 
         viewModel.markUnread("story")
@@ -119,9 +119,9 @@ class StoredHistoryViewModelTest {
         store("one")
         store("two")
         store("three")
-        repository.recordRead("one")
-        repository.recordRead("two")
-        repository.recordRead("three")
+        repository.markRead("one")
+        repository.markRead("two")
+        repository.markRead("three")
 
         viewModel.clearHistory()
         runCurrent()
@@ -141,7 +141,7 @@ class StoredHistoryViewModelTest {
     @Test
     fun `undo ends when its window closes`() = runTest {
         store("one")
-        repository.recordRead("one")
+        repository.markRead("one")
 
         viewModel.removeEntry("one")
         runCurrent()

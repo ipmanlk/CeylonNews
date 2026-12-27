@@ -14,7 +14,12 @@ class FutureDateCaseTest {
     private val now = Instant.parse("2026-12-04T10:00:00Z")
 
     private fun listDate(at: Instant) =
-        ParsedTime(at = at, precision = TimePrecision.EXACT, source = TimeSource.LIST, confidence = 3)
+        ParsedTime(
+            at = at,
+            precision = TimePrecision.EXACT,
+            source = TimeSource.LIST,
+            confidence = 3
+        )
 
     /** A date up to a day ahead is scheduled at now; one second more than a day ahead is skipped. */
     @Test
@@ -24,7 +29,10 @@ class FutureDateCaseTest {
         val placed = Positioner.placeOne(PlacementItem(twoHours, now, 0), StoryOrigin.LATEST, now)
         assertEquals(now, placed.sortAt)
 
-        val exactlyADay = DateResolver.resolve(listOf(listDate(now.plus(24, ChronoUnit.HOURS))), now)
+        val exactlyADay = DateResolver.resolve(
+            listOf(listDate(now.plus(24, ChronoUnit.HOURS))),
+            now
+        )
         assertEquals(TimeStatus.SCHEDULED, exactlyADay.status)
         assertFalse(exactlyADay.skipped)
 

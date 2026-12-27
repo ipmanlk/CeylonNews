@@ -38,11 +38,4 @@ object UrlCanonicalizer {
             .toASCIIString()
         if (query == null) canonical else "$canonical?$query"
     }.getOrNull()
-
-    /** True when [url] belongs to [publisherHost] or one of its subdomains. */
-    fun matchesPublisher(url: String, publisherHost: String): Boolean = runCatching {
-        val host = URI(url).host?.lowercase() ?: return false
-        val expected = publisherHost.lowercase()
-        host == expected || host.endsWith(".$expected")
-    }.getOrDefault(false)
 }

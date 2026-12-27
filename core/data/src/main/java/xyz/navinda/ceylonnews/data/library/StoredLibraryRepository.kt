@@ -252,12 +252,6 @@ class StoredLibraryRepository @Inject internal constructor(
     suspend fun isRead(articleId: String): Boolean =
         database.readHistoryDao().isRead(articleId)
 
-    /** Records an open without discarding progress the story already has. */
-    suspend fun recordRead(articleId: String) {
-        val row = database.articleDao().rowIdById(articleId) ?: return
-        database.readHistoryDao().markRead(row, clock.nowMillis(), null)
-    }
-
     /**
      * Marks the story read and returns the history state it had before. Reading
      * the story again keeps its saved scroll share. A story without a stored row
@@ -324,10 +318,6 @@ class StoredLibraryRepository @Inject internal constructor(
         database.readHistoryDao().clear()
         return entries
     }
-
-    /** Restores a cleared history, skipping stories that have since been deleted. */
-    suspend fun restoreClearedHistory(entries: Collection<HistoryEntry>) =
-        restoreHistory(entries)
 
     /** Stores the scroll fraction through the stored article reader. */
     suspend fun saveProgress(articleId: String, scroll: Float?) =

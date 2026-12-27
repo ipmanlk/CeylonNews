@@ -45,11 +45,6 @@ interface SavedArticleDao {
     @Query("SELECT article_id FROM saved_articles")
     suspend fun savedIds(): List<String>
 
-    @Query(
-        "SELECT * FROM saved_articles WHERE folder_id = :folderId ORDER BY saved_at DESC"
-    )
-    suspend fun inFolder(folderId: String): List<SavedArticleEntity>
-
     @Query("SELECT COUNT(*) FROM saved_articles")
     suspend fun count(): Int
 

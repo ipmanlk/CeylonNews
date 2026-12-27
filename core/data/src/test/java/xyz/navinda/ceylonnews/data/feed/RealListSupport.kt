@@ -30,20 +30,22 @@ import xyz.navinda.ceylonnews.ingest.net.BotChecks
  * and its robots file with no restrictions. Nothing leaves the test.
  */
 internal fun fakePublisher(page: () -> String): OkHttpClient = OkHttpClient.Builder()
-    .addInterceptor(Interceptor { chain ->
-        val request: Request = chain.request()
-        val robots = request.url.encodedPath == "/robots.txt"
-        val body = if (robots) "User-agent: *\nAllow: /\n" else page()
-        val type = if (robots) "text/plain; charset=utf-8" else "text/html; charset=utf-8"
-        Response.Builder()
-            .request(request)
-            .protocol(Protocol.HTTP_1_1)
-            .code(200)
-            .message("OK")
-            .header("Content-Type", type)
-            .body(body.toResponseBody(type.toMediaType()))
-            .build()
-    })
+    .addInterceptor(
+        Interceptor { chain ->
+            val request: Request = chain.request()
+            val robots = request.url.encodedPath == "/robots.txt"
+            val body = if (robots) "User-agent: *\nAllow: /\n" else page()
+            val type = if (robots) "text/plain; charset=utf-8" else "text/html; charset=utf-8"
+            Response.Builder()
+                .request(request)
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("OK")
+                .header("Content-Type", type)
+                .body(body.toResponseBody(type.toMediaType()))
+                .build()
+        }
+    )
     .build()
 
 /**

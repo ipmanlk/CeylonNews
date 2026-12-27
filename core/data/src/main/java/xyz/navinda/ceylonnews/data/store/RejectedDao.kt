@@ -18,9 +18,6 @@ interface RejectedDao {
     @Query("SELECT key FROM rejected WHERE key IN (:keys)")
     suspend fun presentKeys(keys: List<String>): List<String>
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertIgnoring(rejected: RejectedEntity): Long
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAll(rows: List<RejectedEntity>)
 
@@ -43,10 +40,4 @@ interface RejectedDao {
 
     @Query("DELETE FROM rejected WHERE expires_at IS NOT NULL AND expires_at <= :before")
     suspend fun deleteExpired(before: Long): Int
-
-    /** Drops rejections made under an older rule, giving those stories another chance. */
-    @Query(
-        "DELETE FROM rejected WHERE pipeline_id = :pipelineId AND rule_hash IS NOT :ruleHash"
-    )
-    suspend fun deleteOtherRules(pipelineId: String, ruleHash: String?): Int
 }

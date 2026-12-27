@@ -56,7 +56,6 @@ class SettingsRepositoryTest {
         assertTrue(settings.preloadArticles)
         assertFalse(settings.newStoryAlerts)
         assertEquals(60, settings.alertIntervalMinutes)
-        assertEquals(0L, settings.notificationCursorAt)
     }
 
     @Test
@@ -98,7 +97,9 @@ class SettingsRepositoryTest {
                 { it.refreshIntervalMinutes },
                 120
             ),
-            SettingRound("mobile data", { setAllowMobileData(false) }, { it.allowMobileData }, false),
+            SettingRound("mobile data", {
+                setAllowMobileData(false)
+            }, { it.allowMobileData }, false),
             SettingRound(
                 "image loading",
                 { setImageLoading(ImageLoading.UnmeteredOnly) },
@@ -127,23 +128,20 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `new story alerts start at the enable time and clear when disabled`() = runTest {
-        repository.setNewStoryAlerts(true, 1_700_000_000_000L)
+    fun `turning alerts on or off forgets the last alert`() = runTest {
+        repository.setNewStoryAlerts(true)
 
         val enabled = repository.current()
         assertTrue(enabled.newStoryAlerts)
-        assertEquals(1_700_000_000_000L, enabled.notificationCursorAt)
         assertEquals(0L, enabled.lastAlertAt)
 
-        repository.recordNotification(1_700_000_060_000L, 1_700_000_060_000L)
+        repository.recordAlert(1_700_000_060_000L)
         val recorded = repository.current()
-        assertEquals(1_700_000_060_000L, recorded.notificationCursorAt)
         assertEquals(1_700_000_060_000L, recorded.lastAlertAt)
 
-        repository.setNewStoryAlerts(false, 1_700_000_120_000L)
+        repository.setNewStoryAlerts(false)
         val disabled = repository.current()
         assertFalse(disabled.newStoryAlerts)
-        assertEquals(0L, disabled.notificationCursorAt)
         assertEquals(0L, disabled.lastAlertAt)
     }
 

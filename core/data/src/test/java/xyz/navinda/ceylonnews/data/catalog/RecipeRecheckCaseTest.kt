@@ -100,7 +100,12 @@ class RecipeRecheckCaseTest {
         bundleVersion = 2
     )
 
-    private suspend fun saveCoverage(pipelineId: String, listId: String, newest: Long, oldest: Long) {
+    private suspend fun saveCoverage(
+        pipelineId: String,
+        listId: String,
+        newest: Long,
+        oldest: Long
+    ) {
         CoverageStore(database).saveList(
             pipelineId,
             listId,

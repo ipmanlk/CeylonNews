@@ -12,7 +12,6 @@ data class CleanupLimits(
     val textKeepTotal: Int?,
     val unreadTextDays: Long = 7,
     val readTextDays: Long = 30,
-    val rejectedDays: Long = 30,
     val fillAttemptDays: Long = 30
 ) {
     companion object {

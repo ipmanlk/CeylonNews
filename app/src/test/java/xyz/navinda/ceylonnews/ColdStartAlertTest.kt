@@ -51,7 +51,7 @@ class ColdStartAlertTest {
         val graph = testGraph()
         val stories = FakeStories.English
         val pipeline = graph.startReader(stories)
-        graph.settings().setNewStoryAlerts(enabled = true, nowMillis = System.currentTimeMillis())
+        graph.settings().setNewStoryAlerts(enabled = true)
 
         // The first refresh only records what the publisher has. A story that arrives later
         // is the one the alert names, and the refresh that finds it runs with no screen open.

@@ -31,24 +31,6 @@ interface PipelineDao {
     suspend fun delete(pipelineId: String)
 
     @Query(
-        """
-        UPDATE pipelines SET
-          latest_hash = :latestHash,
-          history_hash = :historyHash,
-          article_hash = :articleHash,
-          card_hash = :cardHash
-        WHERE id = :pipelineId
-        """
-    )
-    suspend fun saveRecipeHashes(
-        pipelineId: String,
-        latestHash: String?,
-        historyHash: String?,
-        articleHash: String?,
-        cardHash: String?
-    ): Int
-
-    @Query(
         "UPDATE pipelines SET etag = :etag, last_modified = :lastModified " +
             "WHERE id = :pipelineId"
     )
@@ -101,12 +83,6 @@ interface PipelineDao {
 
     @Query("UPDATE pipelines SET next_due_at = :at WHERE id = :pipelineId")
     suspend fun scheduleNext(pipelineId: String, at: Long): Int
-
-    @Query("UPDATE pipelines SET announced_to = :sortAt WHERE id = :pipelineId")
-    suspend fun setAnnouncedTo(pipelineId: String, sortAt: Long): Int
-
-    @Query("SELECT MAX(announced_to) FROM pipelines")
-    suspend fun latestAnnouncedTo(): Long?
 
     /**
      * Keeps the oldest point the reader reached in the last 48 hours for every pipeline.

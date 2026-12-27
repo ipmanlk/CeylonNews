@@ -44,7 +44,9 @@ class CatalogStore internal constructor(
     private val logger: CnLogger,
     private val step: CatalogStepListener,
     private val outputVersion: Int = OutputVersion.CURRENT,
-    private val cardBudgetMillis: Long = CARD_CLEANING_BUDGET_MILLIS
+    private val cardBudgetMillis: Long = CARD_CLEANING_BUDGET_MILLIS,
+    /** Told when a pipeline's recipe has failed often enough that a newer bundle may fix it. */
+    internal val onRecipeFailing: () -> Unit = {}
 ) {
     /** Builds a store for an app or a test that supplies its own seams. */
     constructor(
@@ -57,7 +59,8 @@ class CatalogStore internal constructor(
         clock: Clock = Clock { System.currentTimeMillis() },
         dispatcher: CoroutineDispatcher = Dispatchers.IO,
         outputVersion: Int = OutputVersion.CURRENT,
-        cardBudgetMillis: Long = CARD_CLEANING_BUDGET_MILLIS
+        cardBudgetMillis: Long = CARD_CLEANING_BUDGET_MILLIS,
+        onRecipeFailing: () -> Unit = {}
     ) : this(
         database,
         directory,
@@ -70,7 +73,8 @@ class CatalogStore internal constructor(
         NoopLogger,
         NoCatalogStep,
         outputVersion,
-        cardBudgetMillis
+        cardBudgetMillis,
+        onRecipeFailing
     )
 
     private val bundles = BundleFiles(directory)
@@ -273,7 +277,7 @@ class CatalogStore internal constructor(
         packaged: VerifiedBundle?,
         downloadedVersion: Int?
     ): CatalogState {
-        if (base == null) return emptyState()
+        if (base == null) return emptyCatalog(database, packagedValue?.version)
         val row = database.catalogStateDao().read() ?: CatalogStateEntity()
         val built = planCatalog(
             CatalogPlanInput(
@@ -357,7 +361,7 @@ class CatalogStore internal constructor(
         downloadedVersion: Int?,
         announceStart: Boolean = false
     ): CatalogState {
-        if (base == null) return emptyState()
+        if (base == null) return emptyCatalog(database, packagedValue?.version)
         val referenced = database.recipeStateDao().all()
             .flatMap { listOfNotNull(it.activeBundle, it.goodBundle) }
         (referenced + listOfNotNull(downloadedVersion, packaged?.version)).forEach { bundleFor(it) }
@@ -386,15 +390,9 @@ class CatalogStore internal constructor(
         }
         val built = plan
         val state = next
-        if (built == null || state == null) return emptyState()
+        if (built == null || state == null) return emptyCatalog(database, packagedValue?.version)
         val removed = bundles.prune(built.keepVersions)
         stored.keys.removeAll(removed)
         return state
     }
-
-    private suspend fun emptyState(): CatalogState = emptyCatalog(
-        packagedVersion = packagedValue?.version,
-        pipelines = database.pipelineDao().all(),
-        highestSeen = database.catalogStateDao().read()?.highestSeen ?: 0
-    )
 }
