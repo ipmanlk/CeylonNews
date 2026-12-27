@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.speech.tts.TextToSpeech
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -44,8 +45,19 @@ interface LinkOpener {
     fun open(url: String): Boolean
 }
 
+interface SpeechSetup {
+    fun installVoice(enginePackage: String?): Boolean
+
+    fun openSettings(): Boolean
+}
+
 /** The device seams, grouped so a screen takes one parameter instead of three. */
-data class PlatformActions(val haptics: Haptics, val share: ShareLauncher, val links: LinkOpener)
+data class PlatformActions(
+    val haptics: Haptics,
+    val share: ShareLauncher,
+    val links: LinkOpener,
+    val speech: SpeechSetup
+)
 
 /** A no-op set for previews and any code that runs without a device. */
 val NoPlatformActions = PlatformActions(
@@ -57,6 +69,11 @@ val NoPlatformActions = PlatformActions(
     },
     links = object : LinkOpener {
         override fun open(url: String): Boolean = false
+    },
+    speech = object : SpeechSetup {
+        override fun installVoice(enginePackage: String?): Boolean = false
+
+        override fun openSettings(): Boolean = false
     }
 )
 
@@ -89,6 +106,17 @@ fun rememberPlatformActions(): PlatformActions {
             },
             links = object : LinkOpener {
                 override fun open(url: String): Boolean = context.openLink(url)
+            },
+            speech = object : SpeechSetup {
+                override fun installVoice(enginePackage: String?): Boolean {
+                    if (enginePackage == null) return false
+                    val intent = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+                    intent.setPackage(enginePackage)
+                    return context.startIntent(intent)
+                }
+
+                override fun openSettings(): Boolean =
+                    context.startIntent(Intent("com.android.settings.TTS_SETTINGS"))
             }
         )
     }
@@ -132,9 +160,6 @@ private fun Context.openInCustomTab(uri: Uri): Boolean {
     return startIntent(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-private fun Context.startIntent(intent: Intent): Boolean = try {
+private fun Context.startIntent(intent: Intent): Boolean = runCatching {
     startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    true
-} catch (error: ActivityNotFoundException) {
-    false
-}
+}.isSuccess

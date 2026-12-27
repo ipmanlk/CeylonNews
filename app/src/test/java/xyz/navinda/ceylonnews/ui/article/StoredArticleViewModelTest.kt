@@ -50,6 +50,7 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 
 private class FakeSpeechBackend : SpeechBackend {
     override val readiness: StateFlow<EngineReadiness> = MutableStateFlow(EngineReadiness.Ready)
+    override val enginePackage: String? = null
 
     override fun setUtteranceListener(listener: UtteranceProgressListener) = Unit
 

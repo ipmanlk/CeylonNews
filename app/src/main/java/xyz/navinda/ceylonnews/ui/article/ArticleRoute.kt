@@ -73,7 +73,11 @@ private fun ArticleRouteContent(
     val noBrowser = stringResource(R.string.toast_no_browser)
     val nothingToShare = stringResource(R.string.toast_nothing_to_share)
     val linkCopied = stringResource(R.string.toast_link_copied)
-    val noVoice = stringResource(R.string.toast_listen_no_voice)
+    val installVoiceMessage = stringResource(R.string.listen_install_voice_message)
+    val unsupportedVoiceMessage = stringResource(R.string.listen_unsupported_voice_message)
+    val installVoiceAction = stringResource(R.string.listen_install_voice_action)
+    val voiceSettingsAction = stringResource(R.string.listen_voice_settings_action)
+    val voiceSettingsUnavailable = stringResource(R.string.toast_listen_settings_unavailable)
     val listenUnavailable = stringResource(R.string.toast_listen_unavailable)
     val listenFailed = stringResource(R.string.toast_listen_failed)
     val noText = stringResource(R.string.toast_listen_no_text)
@@ -81,7 +85,7 @@ private fun ArticleRouteContent(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val listenState by speech.listenState.collectAsStateWithLifecycle()
-    val spokenCodes by speech.spokenCodes.collectAsStateWithLifecycle()
+    val readiness by speech.readiness.collectAsStateWithLifecycle()
     val storyId = state.article?.id ?: id
     val startFraction by produceState<Float?>(initialValue = null, storyId, startScroll) {
         value = null
@@ -95,7 +99,11 @@ private fun ArticleRouteContent(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) speech.stop()
+            when (event) {
+                Lifecycle.Event.ON_STOP -> speech.stop()
+                Lifecycle.Event.ON_RESUME -> speech.refreshLanguages()
+                else -> Unit
+            }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
@@ -104,10 +112,11 @@ private fun ArticleRouteContent(
         state.text?.takeIf { it.isNotBlank() } ?: state.blocks.plainText()
     }
     val speechLanguage = state.article?.language ?: state.contentLanguage
-    val speaksLanguage = speechLanguage?.let { language ->
-        ttsLocale(language).language in spokenCodes
+    val supportsListenLanguage = speechLanguage?.let { language ->
+        language.lowercase() in setOf("si", "ta", "en")
     } == true
-    val canListen = speaksLanguage && listenText.isNotBlank()
+    val canListen = readiness == EngineReadiness.Ready &&
+        supportsListenLanguage && listenText.isNotBlank()
     val actions = ArticleActions(
         onBack = onBack,
         onRetry = onRetry,
@@ -160,7 +169,33 @@ private fun ArticleRouteContent(
                             when (speech.speak(listenText, speechLanguage)) {
                                 SpeakResult.Spoken -> Unit
 
-                                SpeakResult.NoVoice -> feedback.showToast(noVoice)
+                                SpeakResult.NoVoice -> feedback.confirm(
+                                    unsupportedVoiceMessage,
+                                    voiceSettingsAction
+                                ) {
+                                    if (!platform.speech.openSettings()) {
+                                        feedback.showToast(voiceSettingsUnavailable)
+                                    }
+                                }
+
+                                SpeakResult.MissingData -> feedback.confirm(
+                                    installVoiceMessage,
+                                    installVoiceAction
+                                ) {
+                                    val opened =
+                                        platform.speech.installVoice(speech.enginePackage) ||
+                                            platform.speech.openSettings()
+                                    if (!opened) feedback.showToast(voiceSettingsUnavailable)
+                                }
+
+                                SpeakResult.UnsupportedLanguage -> feedback.confirm(
+                                    unsupportedVoiceMessage,
+                                    voiceSettingsAction
+                                ) {
+                                    if (!platform.speech.openSettings()) {
+                                        feedback.showToast(voiceSettingsUnavailable)
+                                    }
+                                }
 
                                 SpeakResult.NotReady,
                                 SpeakResult.Failed -> feedback.showToast(listenUnavailable)

@@ -143,6 +143,11 @@
     <string name="article_resume">Resume</string>
     <string name="article_stop">Stop</string>
     <string name="toast_listen_no_voice">No voice available for this language</string>
+    <string name="listen_install_voice_message">Install a voice for this language to listen to the article.</string>
+    <string name="listen_unsupported_voice_message">This speech engine cannot speak this language. Another engine may have a voice.</string>
+    <string name="listen_install_voice_action">Install voice</string>
+    <string name="listen_voice_settings_action">Text-to-speech settings</string>
+    <string name="toast_listen_settings_unavailable">Text-to-speech settings could not be opened.</string>
     <string name="toast_listen_failed">Listen could not start. The voice may still be downloading; try again in a moment.</string>
     <string name="toast_listen_unavailable">Listen is not ready yet</string>
     <string name="toast_listen_no_text">Article text is not available</string>

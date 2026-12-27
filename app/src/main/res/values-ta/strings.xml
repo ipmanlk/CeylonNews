@@ -143,6 +143,11 @@
     <string name="article_resume">தொடர்ந்து கேளுங்கள்</string>
     <string name="article_stop">நிறுத்து</string>
     <string name="toast_listen_no_voice">இந்த மொழிக்குக் குரல் இல்லை</string>
+    <string name="listen_install_voice_message">கட்டுரையைக் கேட்க இந்த மொழிக்கான குரலை நிறுவவும்.</string>
+    <string name="listen_unsupported_voice_message">இந்தப் பேச்சு இயந்திரத்தால் இந்த மொழியைப் பேச முடியாது. வேறு இயந்திரத்தில் குரல் இருக்கலாம்.</string>
+    <string name="listen_install_voice_action">குரலை நிறுவு</string>
+    <string name="listen_voice_settings_action">உரை-பேச்சு அமைப்புகள்</string>
+    <string name="toast_listen_settings_unavailable">உரை-பேச்சு அமைப்புகளைத் திறக்க முடியவில்லை.</string>
     <string name="toast_listen_failed">கேட்பதைத் தொடங்க முடியவில்லை. குரல் இன்னும் பதிவிறக்கப்பட்டுக் கொண்டிருக்கலாம்; சிறிது நேரம் கழித்து மீண்டும் முயலவும்.</string>
     <string name="toast_listen_unavailable">கேட்பது இன்னும் தயாராகவில்லை</string>
     <string name="toast_listen_no_text">கட்டுரை உரை இல்லை</string>

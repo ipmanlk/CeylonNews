@@ -28,6 +28,7 @@ import org.robolectric.annotation.Config
 class ArticleTtsTest {
     private class FakeSpeechBackend : SpeechBackend {
         override val readiness = MutableStateFlow(EngineReadiness.Connecting)
+        override val enginePackage: String? = "test.engine"
         var listener: android.speech.tts.UtteranceProgressListener? = null
         val availability = mutableMapOf("en" to 0, "si" to 0, "ta" to -2)
         val spoken = mutableListOf<Pair<String, String>>()
@@ -101,8 +102,24 @@ class ArticleTtsTest {
 
         val result = tts.speak("Vanakkam", "ta")
 
-        assertEquals(SpeakResult.NoVoice, result)
+        assertEquals(SpeakResult.UnsupportedLanguage, result)
         assertEquals(0, backend.spoken.size)
+    }
+
+    @Test
+    fun `missing voice data can become available after returning from settings`() = runTest {
+        val backend = FakeSpeechBackend()
+        backend.readiness.value = EngineReadiness.Ready
+        backend.availability["si"] = TextToSpeech.LANG_MISSING_DATA
+        val tts = ArticleTts(backend)
+
+        assertEquals(SpeakResult.MissingData, tts.speak("ආයුබෝවන්", "si"))
+
+        backend.availability["si"] = TextToSpeech.LANG_AVAILABLE
+        tts.refreshLanguages()
+        awaitSpokenCodes(tts) { "si" in it }
+
+        assertEquals(SpeakResult.Spoken, tts.speak("ආයුබෝවන්", "si"))
     }
 
     @Test

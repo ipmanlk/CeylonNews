@@ -22,6 +22,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class SpeakResult {
     Spoken,
     NoVoice,
+    MissingData,
+    UnsupportedLanguage,
     NotReady,
     Failed
 }
@@ -42,6 +44,10 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     /** The content language codes the engine can speak; empty until it connects. */
     private val spokenCodesMutable = MutableStateFlow(emptySet<String>())
     val spokenCodes: StateFlow<Set<String>> = spokenCodesMutable.asStateFlow()
+
+    val readiness: StateFlow<EngineReadiness> = backend.readiness
+
+    val enginePackage: String? get() = backend.enginePackage
 
     /** Emits when the engine fails an utterance before it speaks any of it. */
     private val failuresMutable = MutableSharedFlow<Unit>(
@@ -164,6 +170,11 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
         scope.launch { publishSpokenCodes(backend.readiness.value) }
     }
 
+    /** Checks voice availability again after the reader returns from voice settings. */
+    fun refreshLanguages() {
+        scope.launch { publishSpokenCodes(backend.readiness.value) }
+    }
+
     /** Releases the session when [articleId] leaves the screen, and only then. */
     fun stopSession(articleId: String) {
         synchronized(lock) {
@@ -182,8 +193,13 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
         }
         if (readiness != EngineReadiness.Ready) return SpeakResult.NotReady
         val language = ttsLocale(code)
-        if (backend.isLanguageAvailable(language) < LANG_SUPPORTED) return SpeakResult.NoVoice
-        if (backend.setLanguage(language) < LANG_SUPPORTED) return SpeakResult.NoVoice
+        val availability = backend.isLanguageAvailable(language)
+        if (availability == TextToSpeech.LANG_MISSING_DATA) return SpeakResult.MissingData
+        if (availability == TextToSpeech.LANG_NOT_SUPPORTED) return SpeakResult.UnsupportedLanguage
+        if (availability < LANG_SUPPORTED) return SpeakResult.UnsupportedLanguage
+        val selected = backend.setLanguage(language)
+        if (selected == TextToSpeech.LANG_MISSING_DATA) return SpeakResult.MissingData
+        if (selected < LANG_SUPPORTED) return SpeakResult.UnsupportedLanguage
         return synchronized(lock) {
             stopLocked()
             this.text = text

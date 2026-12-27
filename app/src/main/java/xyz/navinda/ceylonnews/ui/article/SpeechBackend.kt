@@ -29,6 +29,8 @@ enum class EngineReadiness {
 interface SpeechBackend {
     val readiness: StateFlow<EngineReadiness>
 
+    val enginePackage: String?
+
     fun setUtteranceListener(listener: UtteranceProgressListener)
 
     /** One of [TextToSpeech.LANG_AVAILABLE] and friends; negative when missing. */
@@ -53,10 +55,13 @@ interface SpeechBackend {
 @Singleton
 internal class AndroidSpeechBackend @Inject constructor(@ApplicationContext context: Context) :
     SpeechBackend {
+    private val appContext = context.applicationContext
     private val readinessMutable = MutableStateFlow(EngineReadiness.Connecting)
     override val readiness: StateFlow<EngineReadiness> = readinessMutable.asStateFlow()
 
-    private val engine = TextToSpeech(context.applicationContext) { status ->
+    override val enginePackage: String? get() = engine.defaultEngine
+
+    private val engine = TextToSpeech(appContext) { status ->
         readinessMutable.value =
             if (status == TextToSpeech.SUCCESS) EngineReadiness.Ready else EngineReadiness.Failed
     }
