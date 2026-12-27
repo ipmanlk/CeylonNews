@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -39,6 +40,7 @@ class FeedHandle internal constructor(
     internal var resolved: ResolvedFeed = initial.resolved
     internal var session: xyz.navinda.ceylonnews.ingest.timeline.FeedSession = initial.session
     internal var currentRequest: FeedRequest = initial.request
+    internal var sessionId: String = UUID.randomUUID().toString()
     internal var footerBeforeBlock: FooterState? = null
 
     /** Set when a connection drop interrupted or failed a walk, so the walk resumes on return. */
@@ -72,6 +74,7 @@ class FeedHandle internal constructor(
     internal val mutableState: MutableStateFlow<FeedState> = MutableStateFlow(
         initialFeedState(
             slot = slot,
+            sessionId = sessionId,
             screen = initial.resolved.identity.screen,
             language = initial.resolved.identity.language,
             session = initial.session.view,
@@ -343,6 +346,7 @@ class FeedHandle internal constructor(
         session = built.session
         currentQuery = built.query
         currentRequest = request
+        sessionId = UUID.randomUUID().toString()
         footerBeforeBlock = null
         resumeAfterBlock = false
         autoRetryAvailable = true
@@ -354,6 +358,7 @@ class FeedHandle internal constructor(
         }
         mutableState.value = initialFeedState(
             slot = slot,
+            sessionId = sessionId,
             screen = built.resolved.identity.screen,
             language = built.resolved.identity.language,
             session = built.session.view,
