@@ -30,6 +30,10 @@ A failure names the phase, for example `latest` or `history`. The report is writ
 If the source cannot be reached at all, the output says so; wait and run it again. If the
 nightly report already names the failing phase, you may go straight to step 2.
 
+A pipeline that needs a browser is not checked live. The output says `1 pipeline(s) need a
+phone and are not checked live` and `Checked 0 live pipeline(s)`. Check it on a phone
+instead, as described in [Browser sources once a week](#browser-sources-once-a-week).
+
 ### 2. See which phase fails
 
 ```bash
@@ -155,6 +159,10 @@ check, a saved-page test, a missing saved page for a changed pipeline, an empty 
 or a bundle that did not change (use `FORCE=1` only when republishing the same content is
 deliberate).
 
+Browser pipelines cannot have saved pages, so the release does not test them and does not
+refuse them for a missing saved page. If you changed a browser pipeline, check it on a
+phone before you release.
+
 If verify fails, see [When verify fails](#when-verify-fails).
 
 When verify passes, commit the release and the files it came from:
@@ -172,8 +180,10 @@ Saved pages stay out of git.
 
 ### 6. Check on a phone
 
-Open the app, go to Settings, and use **Check now**. Expected: the source returns, the
-new version is shown in diagnostics, and the broken stories are readable again.
+Open the app, go to Settings, open the **Source bundle** section, and tap **Check now**.
+Expected: **Version downloaded** shows the new version, **Source health** no longer shows
+the source as **Failing** or **Out of date**, and the stories from the broken period open
+and read normally.
 
 Phones also check on their own: when the app opens after 3 hours, every 12 hours in the
 background, and after three recipe failures at most every 6 hours. Most phones have the
@@ -196,6 +206,33 @@ make sources-release REASON="Pause <publisher> while the fix is prepared"
 Upload and verify as in step 5. If the release refuses, it names the gate that failed and
 the pause has not reached phones. Fix the source, then remove `state` and `reason` and
 release again.
+
+## Rehearsal only: a deliberately broken bundle
+
+**Rehearsal only. Never do this for a real source.** Use it to test the nightly alert and
+how a phone recovers. Use a test host that you control, and a rehearsal app build whose
+update address is that host. Never publish a broken bundle to an address that real phones
+use. Put `REHEARSAL` at the start of every release reason. The publish log keeps every
+version, so a broken version is undone only by a newer one (see
+[Undo a bad bundle](#undo-a-bad-bundle)).
+
+The release checks saved pages against their expected results, so the only way to publish
+a deliberately broken answer is to record it as expected. Read it before you record it:
+
+1. Edit `sources/publishers/<publisher>.json`. In the `latest` part of the pipeline, change
+   the `items` selector to a class that does not exist.
+2. `make sources-capture ID=<publisher>/<language>`
+3. `make sources-test ID=<publisher>/<language>`. Expect `FAIL`, because the saved pages no
+   longer match the good expected results.
+4. `make sources-read ID=<publisher>/<language>`. Expect no items or no articles.
+5. `make sources-test ID=<publisher>/<language> ACCEPT=1`. This records the broken answer
+   as expected. Do this only after step 4.
+6. `make sources-release REASON="REHEARSAL: break <publisher>/<language> story list"`
+7. Upload and verify as in step 5 of the routine.
+
+To restore the source, follow steps 3 to 5 of the routine: put the selector back, capture,
+read, record with `ACCEPT=1`, check `make sources-diff`, then release with a reason that
+says the rehearsal is over.
 
 ## Nightly check
 
@@ -221,6 +258,10 @@ part, and the command to run:
 ```
 make sources-try ID=<publisher>/<language>
 ```
+
+Running the check twice on the same calendar day changes nothing. The second run prints
+`This day was already processed` and sends no alert, so testing an alert needs runs on two
+different days.
 
 If a new problem appears while an earlier alert is active, the new problem alerts after
 its own consecutive bad nights, naming the new failing part; the same problem is not
@@ -254,8 +295,12 @@ make sources-nightly
 The command receives one short line such as
 `Ceylon News nightly check: newswire/en - latest (main): no items. Run: make sources-try ID=newswire/en`.
 If the command exits non-zero, times out after 60 seconds, or cannot start, the alert
-is not marked sent and is tried again on the next nightly run. When `SOURCES_ALERT_CMD`
-is unset, the message is printed and still counts as sent.
+is not marked sent and is tried again on the next nightly run.
+
+When `SOURCES_ALERT_CMD` is unset, no alert is sent. The message is printed with
+`No alert was sent`, nothing is recorded as sent, and the run exits with an error while an
+alert is unsent. A later run with the variable set can still send it. Check that your timer
+sets the variable (see [Home computer timer](#home-computer-timer)).
 
 ### Reports and state
 
@@ -285,9 +330,10 @@ cp tools/sources/systemd/ceylonnews-sources-nightly.timer ~/.config/systemd/user
 
 3. Edit `~/.config/systemd/user/ceylonnews-sources-nightly.service` so
    `WorkingDirectory=` names your checkout instead of `%h/CeylonNews`.
-   Optionally create `~/.config/ceylonnews-nightly.env` containing
-   `SOURCES_ALERT_CMD=...`; the unit reads it when present. Keep the low priority
-   settings so the nightly run stays polite to the machine and publishers.
+   Create `~/.config/ceylonnews-nightly.env` containing `SOURCES_ALERT_CMD=...`; the unit
+   reads it when present. Without that variable the timer sends no alerts, so do this
+   before you rely on the timer. Keep the low priority settings so the nightly run stays
+   polite to the machine and publishers.
 4. Reload and enable the timer:
 
 ```bash
@@ -537,7 +583,9 @@ the damage, but they do not make the key trustworthy again.
 
 With **two** addresses, losing one is survivable. Publish through the other one. The app
 asks every address and uses the highest valid version, so a stuck address does not hide a
-good one. To move to a new address, add it to `settings.json`:
+good one. To move to a new address, add it to `settings.json` and publish while the old
+address still works. A phone learns `update_urls` only from a bundle it already holds, so
+the new address must reach phones before the old one goes away:
 
 ```json
 "update_urls": ["https://new-host.example/recipes"]
@@ -576,6 +624,33 @@ Some things cannot be fixed at all: a site behind a CAPTCHA, login or paywall, o
 with an invalid security certificate. Pause or remove the source and wait for the
 publisher.
 
+### Engine levels and older entries
+
+Each recipe feature has an **engine level**: the first app version that understands it.
+Every feature in the recipe format today is level 1, so every bundle is level 1. The build
+writes the level it needs as `min_engine` beside each recipe. Authors never write it. An
+app refuses a recipe that needs a higher level than its own.
+
+An **`older`** entry is a fallback for apps with a lower level. The app uses the newest
+entry it understands. If a fix needs a level 2 feature, write the level 2 recipe as usual
+and add an `older` list whose entry avoids that feature, for apps before level 2. The
+build refuses an `older` entry that does not need a lower level than the entry before it.
+The format is in [SPEC section 17](SPEC.md#17-build-rules-engine-levels-and-hashes).
+
+No level 2 feature exists yet, so the level rehearsal is proven only by tests:
+
+- `core/ingest/src/test/kotlin/xyz/navinda/ceylonnews/ingest/recipe/BundleReaderTest.kt`,
+  test `an older revision is used when the newest needs a newer engine`: the app picks the
+  older entry. Run it with `make android-test`.
+- `tools/sources/src/test/kotlin/xyz/navinda/ceylonnews/sources/recipe/BundleBuildTest.kt`,
+  test `an older entry that needs the same level fails`: the build refuses a bad `older`
+  entry. Run it with `make sources-recipes`.
+
+These tests use test recipes marked as level 2, because no real feature is. The file
+`sources/engine-levels.json` records the level of each app version. Record one with
+`make sources-engine-level VERSION=<major.minor.patch>`, and add `LEVEL=2` only when the
+level changes. It has no entries yet.
+
 ### App release checklist
 
 1. **Package a published bundle unchanged.** Use the `bundle.json` and its signature
@@ -593,7 +668,9 @@ make sources-engine-level VERSION=<major.minor.patch>
    `sources/engine-levels.json` with the release. It tells later bundle authors which app
    versions can use a recipe.
 
-3. **Build the release.** Run `make android-release`. A release build must refuse when
+3. **Build the release.** Run `make android-release-apk` for an installable APK (see
+   [Installable release APK](#installable-release-apk)). `make android-release` builds the
+   AAB bundle instead, which phones cannot install. A release build must refuse when
    there is no update address, fewer than two public keys are pinned, or the packaged
    bundle is not in the publish log, byte for byte. If it does not refuse, fix the build
    before shipping; do not work around it.
@@ -603,6 +680,44 @@ make sources-engine-level VERSION=<major.minor.patch>
 5. **Check the keys.** The build pins the current public key and the offline spare.
    Neither private key is in the repository. If a key changed, pin the new public half
    and record the change.
+
+### Installable release APK
+
+`make android-release-apk` builds the release APK at
+`app/build/outputs/apk/release/app-release.apk`. It runs the same checks as
+`make android-release` and refuses in the same cases. It needs three settings. The build
+reads each one from a Gradle property first, then from an environment variable, in
+`app/build.gradle.kts`:
+
+| Setting | Gradle property | Environment variable | Read into | Value |
+| --- | --- | --- | --- | --- |
+| Update addresses | `catalogUpdateUrls` | `CATALOG_UPDATE_URLS` | `BuildConfig.CATALOG_UPDATE_URLS` | HTTPS addresses separated by commas or spaces. No local or private host, query, fragment or login |
+| Spare key id | `catalogSpareKeyId` | `SOURCE_BUNDLE_SPARE_KEY_ID` | `BuildConfig.CATALOG_SPARE_KEY_ID` | The id you gave `make sources-keygen`. It must differ from the production id |
+| Spare public key | `catalogSparePublicKey` | `SOURCE_BUNDLE_SPARE_PUBLIC_KEY` | `BuildConfig.CATALOG_SPARE_PUBLIC_KEY` | One line of base64: the `-public.pem` file without its BEGIN and END lines and without line breaks |
+
+With placeholders, and the public key file made by `make sources-keygen`:
+
+```bash
+CATALOG_UPDATE_URLS="https://your-host.example/recipes https://your-second-host.example/recipes" \
+SOURCE_BUNDLE_SPARE_KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1 \
+SOURCE_BUNDLE_SPARE_PUBLIC_KEY="$(grep -v -- '-----' ~/offline/ceylonnews-spare-public.pem | tr -d '\n')" \
+make android-release-apk
+```
+
+Notes:
+
+- Do not pass the `-public.pem` file as it is. The build reads the value as base64 only, so
+  the BEGIN and END lines make it refuse the key.
+- The build also needs `sources/dist/bundle.json` and `sources/dist/bundle.sig` from the last
+  `make sources-release`, and that version must be in `sources/published.json`. If you
+  release again, build the APK again, because the APK packs the bundle as it is now.
+- The build refuses and lists each problem when an update address is missing or not HTTPS,
+  a spare key is missing or is not an ML-DSA-65 public key, the spare id is the production
+  id, the bundle or its signature is missing, or the bundle is not in the publish log.
+- The APK is signed with the app's signing material: `~/.config/openapps-sign/openapps.jks`,
+  or the `OPENAPPS_*` variables. Without it the file is `app-release-unsigned.apk` and
+  will not install. Never copy keys or passwords into the repository.
+- To install, copy the APK to the phone and open it. Allow installs from that source.
 
 ## Fetching break drills
 
@@ -695,7 +810,7 @@ M rejected`).
 
 | Command | Does |
 | --- | --- |
-| `make sources-check ID=` | Live check of one pipeline, or every pipeline without an id |
+| `make sources-check ID=` | Live check of one pipeline, or of every pipeline that needs no browser when no id is given |
 | `make sources-check FRESH=1` | Start the check report again |
 | `make sources-nightly` | Run the nightly check, keep today's short report, alert after two bad runs and prune reports older than 60 days |
 | `make sources-try ID=` | Run one recipe live and print every phase |
@@ -705,7 +820,7 @@ M rejected`).
 | `make sources-test ID=` | Compare saved pages with expected results |
 | `make sources-test ACCEPT=1` | Replace expected results with today's output |
 | `make sources-diff` | Show which pipelines' output changed |
-| `make sources-robots ID=` | Check addresses against robots.txt; part of release |
+| `make sources-robots` | Check addresses against robots.txt, for every recipe or only `ID=`; part of release |
 | `make sources-release REASON=` | Test, sign the next version and write `sources/dist/` |
 | `make sources-release FROM=` | Publish older content as the next version |
 | `make sources-release FORCE=1` | Publish unchanged content again |
@@ -714,7 +829,8 @@ M rejected`).
 | `make sources-verify URL= LOCAL=1` | Test a loopback HTTP server; real addresses still use HTTPS |
 | `make sources-keygen KEY_FILE= KEY_ID=` | Make a key pair; prints only the public half |
 | `make sources-engine-level VERSION=` | Record an app version's engine level |
-| `make sources-robots` | Check every address in every recipe |
+| `make sources-show ID=` | Print one merged recipe and the file each value came from |
+| `make sources-drill` | Run every break drill with Gradle on this machine; report in `tools/sources/build/drills/report.md` |
 | `make sources-build` | Build and sign a preview under `build/sources-preview/` |
 
 ### Versions and the publish log

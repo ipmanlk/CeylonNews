@@ -38,7 +38,7 @@ class AlertCommandTest {
     }
 
     @Test
-    fun `an unset command prints the one line message`() {
+    fun `an unset command prints the message and is not counted as sent`() {
         val output = ByteArrayOutputStream()
         val out = PrintStream(output, true, StandardCharsets.UTF_8)
         val sent = AlertCommand(out, command = null).send(
@@ -48,12 +48,16 @@ class AlertCommandTest {
                     "Run: make sources-try ID=alpha/en"
             )
         )
-        assertTrue(sent)
+        assertFalse(sent)
         val text = output.toString(StandardCharsets.UTF_8)
         assertEquals(
-            "Ceylon News nightly check: alpha/en - latest (main): no items. " +
-                "Run: make sources-try ID=alpha/en\n",
-            text
+            listOf(
+                "Ceylon News nightly check: alpha/en - latest (main): no items. " +
+                    "Run: make sources-try ID=alpha/en",
+                "No alert was sent: SOURCES_ALERT_CMD is not set. Nothing is recorded as " +
+                    "sent, so a later run with the variable set can still alert."
+            ),
+            text.lines().filter { it.isNotEmpty() }
         )
     }
 

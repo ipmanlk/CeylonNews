@@ -1,5 +1,8 @@
 package xyz.navinda.ceylonnews.sources.tools
 
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
+import java.nio.charset.StandardCharsets
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -328,6 +331,52 @@ class NightlyEvaluatorTest {
         assertEquals(1, alerts.size)
         assertEquals(NightlyAlertKind.PROBLEM, alerts.single().kind)
         assertTrue(tried.state.pipelines.getValue("alpha/en").alerted)
+    }
+
+    @Test
+    fun `an alert with no command is not recorded and a later command sends it`() {
+        val output = ByteArrayOutputStream()
+        val out = PrintStream(output, true, StandardCharsets.UTF_8)
+        val unset = AlertCommand(out, command = null)::send
+        val configured = AlertCommand(out, command = "/bin/sh -c 'exit 0'")::send
+        val previous = NightlyState(
+            pipelines = mapOf(
+                "alpha/en" to PipelineNightlyState(
+                    badRuns = 1,
+                    problems = listOf("latest (main): no items"),
+                    problemRuns = mapOf("latest (main): no items" to 1),
+                    samples = listOf(baseline)
+                )
+            )
+        )
+        val now = Instant.parse("2026-12-10T01:00:00Z")
+        val unsent = evaluateNightly(
+            day = "2026-12-10",
+            now = now,
+            expectedIds = listOf("alpha/en"),
+            lines = mapOf("alpha/en" to noItemsLine(now)),
+            previous = previous,
+            sendAlert = unset
+        )
+        assertFalse(unsent.state.pipelines.getValue("alpha/en").alerted)
+        assertTrue(unsent.bad)
+        assertTrue(output.toString(StandardCharsets.UTF_8).contains("No alert was sent"))
+
+        val sent = mutableListOf<NightlyAlert>()
+        val later = evaluateNightly(
+            day = "2026-12-11",
+            now = now.plusSeconds(86400),
+            expectedIds = listOf("alpha/en"),
+            lines = mapOf("alpha/en" to noItemsLine(now.plusSeconds(86400))),
+            previous = unsent.state,
+            sendAlert = { alert ->
+                sent += alert
+                configured(alert)
+            }
+        )
+        assertEquals(1, sent.size)
+        assertEquals(NightlyAlertKind.PROBLEM, sent.single().kind)
+        assertTrue(later.state.pipelines.getValue("alpha/en").alerted)
     }
 
     @Test
