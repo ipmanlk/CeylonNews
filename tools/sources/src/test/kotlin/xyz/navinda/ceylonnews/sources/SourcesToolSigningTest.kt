@@ -9,7 +9,8 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureCheck
+import xyz.navinda.ceylonnews.ingest.recipe.SignatureCheck
 
 class SourcesToolSigningTest {
     private val provider = BouncyCastleProvider()
@@ -44,17 +45,17 @@ class SourcesToolSigningTest {
         )
 
         val publicKey = Base64.getEncoder().encodeToString(keyPair.public.encoded)
-        val verified = SourceBundleSignature(mapOf(keyId to publicKey)).verify(
+        val verified = BundleSignatureCheck.verify(
             Files.readAllBytes(bundleFile),
-            Files.readAllBytes(signatureFile)
+            Files.readAllBytes(signatureFile),
+            mapOf(keyId to publicKey)
         )
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(Files.readAllBytes(bundleFile))
             .joinToString("") { "%02x".format(it) }
         val contentAddressedSignature = directory.resolve("signatures/$digest.sig")
 
-        assertEquals(7L, verified.bundleVersion)
-        assertEquals(keyId, verified.keyId)
+        assertEquals(SignatureCheck.Valid(keyId), verified)
         assertTrue(Files.isRegularFile(contentAddressedSignature))
         assertTrue(
             Files.readAllBytes(

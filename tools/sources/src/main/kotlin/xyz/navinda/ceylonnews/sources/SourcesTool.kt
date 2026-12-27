@@ -15,11 +15,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import org.bouncycastle.jce.provider.BouncyCastleProvider
-import xyz.navinda.ceylonnews.ingest.config.SourceBundle
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
-import xyz.navinda.ceylonnews.ingest.config.SourceConfig
-import xyz.navinda.ceylonnews.ingest.config.SourceValidator
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureCheck
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
 import xyz.navinda.ceylonnews.ingest.recipe.BundleTrustedKeys
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
@@ -38,22 +35,6 @@ object SourcesTool {
     fun main(args: Array<String>) {
         require(args.isNotEmpty()) { usage }
         when (args[0]) {
-            "validate" -> {
-                require(args.size == 2) { usage }
-                validate(File(args[1]))
-            }
-
-            "build" -> {
-                require(args.size == 6) { usage }
-                build(
-                    File(args[1]),
-                    File(args[2]),
-                    args[3].toLong(),
-                    args[4],
-                    Instant.parse(args[5]).toString()
-                )
-            }
-
             "bundle" -> {
                 require(args.size == 6) { usage }
                 bundle(
@@ -68,18 +49,6 @@ object SourcesTool {
             "sign" -> {
                 require(args.size == 5) { usage }
                 sign(File(args[1]), File(args[2]), File(args[3]), args[4])
-            }
-
-            "verify" -> {
-                require(args.size == 4 || args.size == 6) { usage }
-                val spareKeyId = args.getOrNull(4) ?: System.getenv(SPARE_KEY_ID_ENV)
-                val sparePublicKey = args.getOrNull(5) ?: System.getenv(SPARE_PUBLIC_KEY_ENV)
-                verify(
-                    File(args[1]),
-                    File(args[2]),
-                    File(args[3]),
-                    BundleTrustedKeys.keys(spareKeyId, sparePublicKey)
-                )
             }
 
             "verify-bundle" -> {
@@ -115,38 +84,6 @@ object SourcesTool {
         }
     }
 
-    private fun validate(directory: File) {
-        val schema = SourceCatalogSchema(directory)
-        val bundle = readBundle(directory, schema)
-        val languages = bundle.sources.sumOf { it.languages.size }
-        println("Valid: ${bundle.sources.size} sources, $languages language pipelines")
-    }
-
-    private fun build(
-        directory: File,
-        output: File,
-        version: Long,
-        keyId: String,
-        publishedAt: String
-    ) {
-        val schema = SourceCatalogSchema(directory)
-        val sourceBundle = readBundle(directory, schema).copy(
-            bundleVersion = version,
-            publishedAt = publishedAt,
-            keyId = keyId
-        )
-        val errors = SourceValidator.validate(sourceBundle)
-        require(errors.isEmpty()) { errors.joinToString("\n") }
-        val payload = json.encodeToString(SourceBundle.serializer(), sourceBundle) + "\n"
-        schema.validateBundle(
-            payload.toByteArray(StandardCharsets.UTF_8),
-            "Generated bundle $output"
-        )
-        output.parentFile?.mkdirs()
-        output.writeText(payload)
-        println("Built ${sourceBundle.sources.size} sources into $output")
-    }
-
     private fun bundle(
         directory: File,
         output: File,
@@ -172,14 +109,14 @@ object SourcesTool {
             .replace("-----BEGIN PRIVATE KEY-----", "")
             .replace("-----END PRIVATE KEY-----", "")
             .filterNot(Char::isWhitespace)
-        val key = KeyFactory.getInstance(SourceBundleSignature.SIGNATURE_ALGORITHM, provider)
+        val key = KeyFactory.getInstance(BundleSignatureCheck.ALGORITHM, provider)
             .generatePrivate(PKCS8EncodedKeySpec(Base64.getDecoder().decode(pem)))
-        val signer = Signature.getInstance(SourceBundleSignature.SIGNATURE_ALGORITHM, provider)
+        val signer = Signature.getInstance(BundleSignatureCheck.ALGORITHM, provider)
         signer.initSign(key)
         signer.update(input.readBytes())
         val signature = Base64.getEncoder().encodeToString(signer.sign())
         output.parentFile?.mkdirs()
-        val detached = "${SourceBundleSignature.SIGNATURE_ALGORITHM}\n$keyId\n$signature\n"
+        val detached = "${BundleSignatureCheck.ALGORITHM}\n$keyId\n$signature\n"
         output.writeText(detached, StandardCharsets.US_ASCII)
         val digest = sha256(input.readBytes())
         val signatures = File(output.parentFile, "signatures")
@@ -188,33 +125,6 @@ object SourcesTool {
         digestSignature.parentFile?.mkdirs()
         digestSignature.writeText(detached, StandardCharsets.US_ASCII)
         println("Signed $input into $output with key $keyId")
-    }
-
-    private fun verify(
-        directory: File,
-        bundleFile: File,
-        signatureFile: File,
-        trustedKeys: Map<String, String>
-    ) {
-        val schema = SourceCatalogSchema(directory)
-        val curated = readBundle(directory, schema)
-        val bundleBytes = bundleFile.readBytes()
-        val signatureBytes = signatureFile.readBytes()
-        val bundle = SourceBundleSignature(trustedKeys).verify(bundleBytes, signatureBytes)
-        schema.validateBundle(bundleBytes, bundleFile.path)
-        val digestSignature = File(
-            bundleFile.parentFile,
-            "signatures/${sha256(bundleBytes)}.sig"
-        )
-        require(
-            digestSignature.isFile && digestSignature.readBytes().contentEquals(signatureBytes)
-        ) { "Missing or mismatched content-addressed signature: $digestSignature" }
-        require(bundle.sources == curated.sources) {
-            "Signed bundle is stale; run make sources-bundle after changing source JSON"
-        }
-        println(
-            "Verified signed bundle ${bundle.bundleVersion} with ${bundle.sources.size} sources"
-        )
     }
 
     private fun verifyBundleSignature(
@@ -255,44 +165,9 @@ object SourcesTool {
         .digest(bytes)
         .joinToString("") { "%02x".format(it) }
 
-    private fun readBundle(directory: File, schema: SourceCatalogSchema): SourceBundle {
-        val files = sourceConfigFiles(directory)
-        val sources = files.map { file ->
-            val sourceJson = schema.sourceConfigJson(file)
-            runCatching { json.decodeFromString(SourceConfig.serializer(), sourceJson) }
-                .getOrElse { error("${file.name}: ${it.message}") }
-        }
-        val bundle = SourceBundle(bundleVersion = 1, sources = sources)
-        val errors = SourceValidator.validate(bundle)
-        require(errors.isEmpty()) { errors.joinToString("\n") }
-        return bundle
-    }
-
-    /** Lists the top-level JSON files that hold old source configurations. */
-    internal fun sourceConfigFiles(directory: File): List<File> {
-        require(directory.isDirectory) { "Source JSON directory not found: $directory" }
-        val files = directory.listFiles { file -> file.extension == "json" }
-            ?.filterNot { it.name in TOOL_ONLY_FILES }
-            ?.sortedBy(File::getName)
-            .orEmpty()
-        require(files.isNotEmpty()) { "No source JSON files found in $directory" }
-        return files
-    }
-
-    private val TOOL_ONLY_FILES = setOf(
-        "bundle.json",
-        "settings.json",
-        "retired.json",
-        "engine-levels.json",
-        "published.json"
-    )
-
     private val usage = """Usage:
-        validate <directory>
-        build <directory> <output> <version> <key-id> <published-at>
         bundle <directory> <output> <version> <key-id> <published-at>
         sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
-        verify <directory> <bundle> <signature> [<spare-key-id> <spare-public-key>]
         verify-bundle <bundle> <signature> [<spare-key-id> <spare-public-key>]
         preview-key <private> <public> <key-id>
         show <directory> <publisher/language>
