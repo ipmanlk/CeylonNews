@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.data.diagnostics.ArticleResultCount
+import xyz.navinda.ceylonnews.data.diagnostics.BrowserRenderCount
 import xyz.navinda.ceylonnews.data.diagnostics.BrowserRequestCount
 import xyz.navinda.ceylonnews.data.diagnostics.DateSample
 import xyz.navinda.ceylonnews.data.diagnostics.DiagnosticsReportData
@@ -37,6 +38,10 @@ class SourceDiagnosticsReportTest {
         assertTrue(report.contains("extractor=page count=6"))
         assertTrue(report.contains("raw_date=2026-12-25 [url]"))
         assertTrue(report.contains("type=page allowed=5 blocked=2 placeholders=1"))
+        assertTrue(report.contains("[page_renders_since_process_start]"))
+        assertTrue(
+            report.contains("source=ada language=en renders=9 failures=2 elapsed_ms=4100")
+        )
         assertTrue(report.contains("paused_host_count=1"))
         assertTrue(report.contains("last_error=network: [url]"))
 
@@ -107,6 +112,7 @@ class SourceDiagnosticsReportTest {
             )
         ),
         browserCounts = listOf(BrowserRequestCount("ada", "en", "page", 5, 2, 1)),
-        pausedHostCount = 1
+        pausedHostCount = 1,
+        renderCounts = listOf(BrowserRenderCount("ada", "en", 9, 2, 4100))
     )
 }

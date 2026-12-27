@@ -97,6 +97,17 @@ internal object SourceDiagnosticsReport {
         if (data.browserCounts.isEmpty()) appendLine("none")
         appendLine()
 
+        appendLine("[page_renders_since_process_start]")
+        data.renderCounts.forEach { row ->
+            append("source=${safeToken(row.sourceId)}")
+            append(" language=${safeToken(row.language)}")
+            append(" renders=${row.renders.coerceAtLeast(0)}")
+            append(" failures=${row.failures.coerceAtLeast(0)}")
+            appendLine(" elapsed_ms=${row.elapsedMillis.coerceAtLeast(0)}")
+        }
+        if (data.renderCounts.isEmpty()) appendLine("none")
+        appendLine()
+
         appendLine("paused_host_count=${data.pausedHostCount.coerceAtLeast(0)}")
     }
 
