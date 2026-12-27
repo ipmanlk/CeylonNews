@@ -827,7 +827,7 @@ Changing these never causes repeated work.
 
 ### Ready but not used yet
 
-No draft recipe needs these today, so none has met a real site yet. They are safe to use once their
+No recipe needs these today, so none has met a real site yet. They are safe to use once their
 tests pass. They are in level 1 on purpose, because installed apps can only
 use what they shipped with. Each needs its own test: `prepare`, `embedded.join`,
 `embedded.decode`, `then`, `all`, `const`, `title_from_url`, `drop`, `checks`, `host_aliases`, `robots`, `form` and
@@ -840,7 +840,7 @@ new step is added only when two sources need it. Otherwise use what exists, or l
 
 ## 18. Examples
 
-These are the draft files as they are, tested live.
+These examples were tested against the live sites.
 
 **WordPress.** Nothing more is needed.
 
@@ -1058,7 +1058,7 @@ it. The template, then the publisher.
 }
 ```
 
-The other drafts show a `POST` request with a time cursor (`firestore-news` template), JSON inside a page (`bbc`), a sitemap
+Other recipes show a `POST` request with a time cursor (`firestore-news` template), JSON inside a page (`bbc`), a sitemap
 with titles from the pages (`the-examiner`), JSON query parameters (`aljazeera`), and the browser (`news-lk`).
 
 **A finished recipe.** This is `newswire/en` after the build, as the app sees it, without `clean`.

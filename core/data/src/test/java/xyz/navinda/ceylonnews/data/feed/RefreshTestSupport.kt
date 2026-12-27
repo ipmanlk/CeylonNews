@@ -293,7 +293,7 @@ internal fun pagesHistory(
     )
 }
 
-/** Settings that preload nothing and refresh as often as the plan allows. */
+/** Settings that preload nothing and refresh as often as allowed. */
 internal fun testSettings(
     refreshMinutes: Int = 30,
     preloadArticles: Boolean = false

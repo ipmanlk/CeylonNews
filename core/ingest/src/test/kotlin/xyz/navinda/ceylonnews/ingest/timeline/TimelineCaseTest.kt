@@ -13,7 +13,7 @@ import org.junit.Test
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 
 /**
- * One test for each scrolling case in the plan that needs no database or screen. Every
+ * One test for each numbered scrolling case that needs no database or screen. Every
  * case drives the real newest recorder, the real history walker and the real feed session
  * over a fake publisher whose full list is known.
  */

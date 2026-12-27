@@ -26,9 +26,8 @@ import xyz.navinda.ceylonnews.ingest.recipe.RecipeRevision
 /**
  * Mistakes in our own bundles, run through the real store with throwaway keys. A spare key
  * installs like the current one, an unknown key is refused, and a higher version carrying
- * older content puts the older recipe back. The other rows of section 4.5 that need a
- * bundle with a broken pipeline or an undone recipe are proved by CatalogStoreTest and
- * RecipeActivationStoreTest.
+ * older content puts the older recipe back. CatalogStoreTest and RecipeActivationStoreTest
+ * cover a broken pipeline and an undone recipe.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])

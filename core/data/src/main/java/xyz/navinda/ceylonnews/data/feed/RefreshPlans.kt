@@ -17,7 +17,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.timeline.HistoryPager
 import xyz.navinda.ceylonnews.ingest.timeline.HistoryRules
 
-/** The shortest and longest time between refreshes the plan allows. */
+/** The shortest and longest time allowed between refreshes. */
 private const val MIN_INTERVAL_MINUTES = 30
 private const val MAX_INTERVAL_MINUTES = 180
 

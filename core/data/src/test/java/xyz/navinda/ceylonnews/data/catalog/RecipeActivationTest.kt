@@ -47,7 +47,7 @@ import xyz.navinda.ceylonnews.ingest.timeline.CoverageRange
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 
 /**
- * Each row of section 4.5 repairs only its own kind of stored data. A domain move leaves
+ * Each kind of recipe change repairs only its own kind of stored data. A domain move leaves
  * one story, and the recheck reaches back to a story the old rules hid.
  */
 @RunWith(AndroidJUnit4::class)

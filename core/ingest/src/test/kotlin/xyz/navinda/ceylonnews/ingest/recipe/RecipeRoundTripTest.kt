@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * Every finished recipe in the resources decodes and encodes without loss. The files
- * are the build's output for each draft publisher, with no page content.
+ * are the build's output for each sample publisher, with no page content.
  *
  * Entries that override a value stay sparse in the tree, so the encoding must return
  * exactly the same keys and values it read. A second round trip must settle too.
