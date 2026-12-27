@@ -11,9 +11,10 @@ import okhttp3.Request
 import xyz.navinda.ceylonnews.ingest.net.PublicOnlyDns
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 private const val MAX_BUNDLE_BYTES = 2L * 1024 * 1024
-private const val MAX_SIGNATURE_BYTES = 8L * 1024
+private val MAX_SIGNATURE_BYTES = BundleSignatureKeys.MAX_SIGNATURE_BYTES.toLong()
 private const val SHORT_CACHE_SECONDS = 5 * 60L
 
 /**

@@ -14,13 +14,13 @@ class CatalogPreviewKeySourceTest {
         val configuration = CatalogUpdateConfiguration.fromBuild(
             urlsText = "https://updates.example/bundles",
             allowLocalHttp = false,
-            spareKeyId = "spare-ml-dsa-v1",
+            spareKeyId = "spare-ed25519-v1",
             sparePublicKey = "spare-public-key",
             previewKey = source.read()
         )
 
         assertEquals(
-            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ml-dsa-v1"),
+            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ed25519-v1"),
             configuration.trustedKeys.keys
         )
     }

@@ -55,6 +55,24 @@ class DebugPreviewKeyCommandTest {
     }
 
     @Test
+    fun `a stale non Ed25519 preview key pair is replaced`() {
+        val directory = Files.createTempDirectory("preview-key-stale").toFile()
+        val privatePath = directory.resolve("private.pem").path
+        val publicPath = directory.resolve("public.pem").path
+        directory.resolve("private.pem").writeText("stale private key\n")
+        directory.resolve("public.pem").writeText("stale public key\n")
+        val output = ByteArrayOutputStream()
+
+        val ok = DebugPreviewKeyCommand(PrintStream(output, true, Charsets.UTF_8))
+            .run(privatePath, publicPath, ID)
+
+        assertTrue(output.toString(Charsets.UTF_8), ok)
+        assertTrue(directory.resolve("private.pem").readText().contains("BEGIN PRIVATE KEY"))
+        assertTrue(directory.resolve("public.pem").readText().contains("BEGIN PUBLIC KEY"))
+        assertFalse(output.toString(Charsets.UTF_8), "Reusing" in output.toString(Charsets.UTF_8))
+    }
+
+    @Test
     fun `an invalid preview key id is refused without writing files`() {
         val directory = Files.createTempDirectory("preview-key-invalid").toFile()
         val output = ByteArrayOutputStream()
@@ -70,6 +88,6 @@ class DebugPreviewKeyCommandTest {
     }
 
     private companion object {
-        const val ID = "ceylonnews-debug-preview-ml-dsa-65-v1"
+        const val ID = "ceylonnews-debug-preview-ed25519-v1"
     }
 }

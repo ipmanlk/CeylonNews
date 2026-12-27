@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 class CatalogPackagedBundleTest {
     @Test
@@ -44,7 +45,7 @@ class CatalogPackagedBundleTest {
 
     @Test
     fun `an oversized signature or bundle is refused before it is used`() {
-        val oversizedSignature = ByteArray(8 * 1024 + 1)
+        val oversizedSignature = ByteArray(BundleSignatureKeys.MAX_SIGNATURE_BYTES + 1)
         assertNull(
             CatalogPackagedBundle { path ->
                 if (path == "catalog/bundle.json") {

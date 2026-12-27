@@ -11,7 +11,7 @@ help:
 	@echo "  make sources-recipes      - Test the recipe tools, build a preview bundle and verify any published bundle in sources/dist/"
 	@echo "  make sources-release      - Run robots and tests, sign the next version and write sources/dist/ (FORCE=1, DRY_RUN=1, REASON=, URL=, FROM=)"
 	@echo "  make sources-verify       - Download and check a published bundle exactly as the app would (URL=, LOCAL=1 for a loopback test)"
-	@echo "  make sources-keygen       - Make an ML-DSA-65 key pair and print only the public half (KEY_FILE=, KEY_ID=)"
+	@echo "  make sources-keygen       - Make an Ed25519 key pair and print only the public half (KEY_FILE=, KEY_ID=)"
 	@echo "  make sources-robots       - Check every recipe address against robots.txt (optional ID=)"
 	@echo "  make sources-engine-level - Record an app version's engine level (VERSION=, optional LEVEL=)"
 	@echo "  make sources-show        - Print one merged recipe with the file each value came from (ID=publisher/language)"
@@ -52,7 +52,7 @@ sources-verify:
 
 sources-keygen:
 	@test -n "$(KEY_FILE)" || { echo "KEY_FILE is required, for example KEY_FILE=$$HOME/offline/spare-key.pem"; exit 1; }
-	@test -n "$(KEY_ID)" || { echo "KEY_ID is required, for example KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1"; exit 1; }
+	@test -n "$(KEY_ID)" || { echo "KEY_ID is required, for example KEY_ID=ceylonnews-sources-spare-ed25519-v1"; exit 1; }
 	@tools/sources/run.sh keygen "$(KEY_FILE)" "$(KEY_ID)"
 
 sources-robots:

@@ -4,7 +4,6 @@ import java.nio.file.Files
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
 import java.util.Base64
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,14 +16,12 @@ class SourcesToolSigningTest {
 
     @Test
     fun `sign command output verifies through the app signature seam`() {
-        val keyPair = KeyPairGenerator.getInstance("MLDSA", provider).apply {
-            initialize(MLDSAParameterSpec.ml_dsa_65)
-        }.generateKeyPair()
+        val keyPair = KeyPairGenerator.getInstance("Ed25519", provider).generateKeyPair()
         val directory = Files.createTempDirectory("source-signing-test")
         val bundleFile = directory.resolve("bundle.json")
         val signatureFile = directory.resolve("bundle.sig")
         val privateKeyFile = directory.resolve("private-key.pem")
-        val keyId = "test-ml-dsa-1"
+        val keyId = "test-ed25519-1"
         val payload = payload(keyId)
         val privatePem = """
             -----BEGIN PRIVATE KEY-----

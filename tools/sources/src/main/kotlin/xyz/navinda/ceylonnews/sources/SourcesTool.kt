@@ -167,7 +167,7 @@ object SourcesTool {
 
     private val usage = """Usage:
         bundle <directory> <output> <version> <key-id> <published-at>
-        sign <bundle> <signature-output> <ml-dsa-65-private-key-pem> <key-id>
+        sign <bundle> <signature-output> <ed25519-private-key-pem> <key-id>
         verify-bundle <bundle> <signature> [<spare-key-id> <spare-public-key>]
         preview-key <private> <public> <key-id>
         show <directory> <publisher/language>

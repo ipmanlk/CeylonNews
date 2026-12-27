@@ -7,7 +7,6 @@ import java.security.Signature
 import java.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -138,8 +137,7 @@ internal class CatalogMistakeDrillsTest : FeedTestBase() {
 /** A signing key made for one test. Only the public half is ever pinned. */
 internal class ThrowawayKey(val id: String) {
     private val provider = BouncyCastleProvider()
-    private val pair = KeyPairGenerator.getInstance("MLDSA", provider)
-        .apply { initialize(MLDSAParameterSpec.ml_dsa_65) }
+    private val pair = KeyPairGenerator.getInstance("Ed25519", provider)
         .generateKeyPair()
 
     val publicKey: String = Base64.getEncoder().encodeToString(pair.public.encoded)

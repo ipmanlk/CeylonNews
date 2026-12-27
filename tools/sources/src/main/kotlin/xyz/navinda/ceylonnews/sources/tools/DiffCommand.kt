@@ -112,7 +112,7 @@ internal class DiffCommand(
     }
 
     private companion object {
-        const val KEY_ID = "ceylonnews-sources-prod-ml-dsa-65-v1"
+        const val KEY_ID = "ceylonnews-sources-prod-ed25519-v1"
     }
 }
 

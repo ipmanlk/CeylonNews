@@ -534,7 +534,7 @@ The app pins two public keys: the current key and an offline spare. Make the spa
 outside the repository, on a machine you trust:
 
 ```bash
-make sources-keygen KEY_FILE=$HOME/offline/ceylonnews-spare.pem KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1
+make sources-keygen KEY_FILE=$HOME/offline/ceylonnews-spare.pem KEY_ID=ceylonnews-sources-spare-ed25519-v1
 ```
 
 Expected output: the private path, the public path, the key id, and the storage advice.
@@ -560,7 +560,7 @@ keys, or phones and `sources-verify` refuse it. Set both settings for that one c
 
 ```bash
 SOURCE_BUNDLE_SIGNING_KEY=~/offline/ceylonnews-spare.pem \
-SOURCE_BUNDLE_KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1 \
+SOURCE_BUNDLE_KEY_ID=ceylonnews-sources-spare-ed25519-v1 \
 make sources-release REASON="Sign this release with the spare key"
 ```
 
@@ -699,7 +699,7 @@ With placeholders, and the public key file made by `make sources-keygen`:
 
 ```bash
 CATALOG_UPDATE_URLS="https://your-host.example/recipes https://your-second-host.example/recipes" \
-SOURCE_BUNDLE_SPARE_KEY_ID=ceylonnews-sources-spare-ml-dsa-65-v1 \
+SOURCE_BUNDLE_SPARE_KEY_ID=ceylonnews-sources-spare-ed25519-v1 \
 SOURCE_BUNDLE_SPARE_PUBLIC_KEY="$(cat ~/offline/ceylonnews-spare-public.pem)" \
 make android-release-apk
 ```
@@ -707,12 +707,12 @@ make android-release-apk
 Notes:
 
 - The build accepts either the PEM file as written by `make sources-keygen` or the base64
-  body without its BEGIN and END lines. It validates the decoded ML-DSA-65 key in both forms.
+  body without its BEGIN and END lines. It validates the decoded Ed25519 key in both forms.
 - The build also needs `sources/dist/bundle.json` and `sources/dist/bundle.sig` from the last
   `make sources-release`, and that version must be in `sources/published.json`. If you
   release again, build the APK again, because the APK packs the bundle as it is now.
 - The build refuses and lists each problem when an update address is missing or not HTTPS,
-  a spare key is missing or is not an ML-DSA-65 public key, the spare id is the production
+  a spare key is missing or is not an Ed25519 public key, the spare id is the production
   id, the bundle or its signature is missing, or the bundle is not in the publish log.
 - The APK is signed with the app's signing material: `~/.config/openapps-sign/openapps.jks`,
   or the `OPENAPPS_*` variables. Without it the file is `app-release-unsigned.apk` and

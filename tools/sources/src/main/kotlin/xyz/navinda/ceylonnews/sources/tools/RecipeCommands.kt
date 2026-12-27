@@ -34,7 +34,7 @@ internal object RecipeCommands {
   tools/sources/run.sh verify URL       download and check what a host offers, exactly
                                         as the app would; pass --local for a loopback
                                         test server over HTTP
-  tools/sources/run.sh keygen PATH ID   make an ML-DSA-65 key pair; prints only the
+  tools/sources/run.sh keygen PATH ID   make an Ed25519 key pair; prints only the
                                         public key and writes the private key alone
   tools/sources/run.sh engine-level VERSION [LEVEL]
                                         record an app version's engine level (default 1)

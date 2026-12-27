@@ -78,9 +78,9 @@ val builtRecipeBundle = recipeDistDirectory.resolve("bundle.json")
 val builtRecipeSignature = recipeDistDirectory.resolve("bundle.sig")
 val recipeSignaturesDirectory = recipeDistDirectory.resolve("signatures")
 val sourceSigningKey = System.getenv("SOURCE_BUNDLE_SIGNING_KEY")
-    ?: File(System.getProperty("user.home"), ".config/ceylonnews/source-signing-key-ml-dsa-65.pem")
+    ?: File(System.getProperty("user.home"), ".config/ceylonnews/source-signing-key-ed25519.pem")
         .absolutePath
-val productionSourceKeyId = "ceylonnews-sources-prod-ml-dsa-65-v1"
+val productionSourceKeyId = "ceylonnews-sources-prod-ed25519-v1"
 val sourceKeyId = System.getenv("SOURCE_BUNDLE_KEY_ID") ?: productionSourceKeyId
 val publishedRecipeVersion = recipeSourcesDirectory.resolve("dist/bundle.json")
     .takeIf { it.isFile }
@@ -130,7 +130,7 @@ val buildRecipeBundle = tasks.register<JavaExec>("buildRecipeBundle") {
 
 val signRecipeBundle = tasks.register<JavaExec>("signRecipeBundle") {
     group = "source configuration"
-    description = "Signs the recipe bundle with the external ML-DSA-65 key."
+    description = "Signs the recipe bundle with the external Ed25519 key."
     dependsOn(buildRecipeBundle)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)
@@ -158,7 +158,7 @@ val previewRecipeDistDirectory = layout.buildDirectory.dir("sources-preview").ge
 val previewRecipeBundle = previewRecipeDistDirectory.resolve("bundle.json")
 val previewRecipeSignature = previewRecipeDistDirectory.resolve("bundle.sig")
 val previewRecipeSignaturesDirectory = previewRecipeDistDirectory.resolve("signatures")
-val debugPreviewKeyId = "ceylonnews-debug-preview-ml-dsa-65-v1"
+val debugPreviewKeyId = "ceylonnews-debug-preview-ed25519-v1"
 val debugPreviewKeyDirectory = rootProject.layout.buildDirectory.dir("debug-preview-key")
     .get().asFile
 val debugPreviewPrivateKey = debugPreviewKeyDirectory.resolve("private.pem")
@@ -166,7 +166,7 @@ val debugPreviewPublicKey = debugPreviewKeyDirectory.resolve("public.pem")
 
 val generateDebugPreviewKey = tasks.register<JavaExec>("generateDebugPreviewKey") {
     group = "source configuration"
-    description = "Writes the throwaway ML-DSA-65 key pair used only for debug preview bundles."
+    description = "Writes the throwaway Ed25519 key pair used only for debug preview bundles."
     dependsOn(tasks.classes)
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(application.mainClass)

@@ -68,16 +68,16 @@ class CatalogUpdateConfigurationTest {
         val configuration = CatalogUpdateConfiguration.fromBuild(
             urlsText = "https://updates.example/bundles",
             allowLocalHttp = false,
-            spareKeyId = "spare-ml-dsa-v1",
+            spareKeyId = "spare-ed25519-v1",
             sparePublicKey = "spare-public-key"
         )
 
         assertFalse(configuration.allowLocalHttp)
         assertEquals(
-            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ml-dsa-v1"),
+            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ed25519-v1"),
             configuration.trustedKeys.keys
         )
-        assertEquals("spare-public-key", configuration.trustedKeys["spare-ml-dsa-v1"])
+        assertEquals("spare-public-key", configuration.trustedKeys["spare-ed25519-v1"])
     }
 
     @Test

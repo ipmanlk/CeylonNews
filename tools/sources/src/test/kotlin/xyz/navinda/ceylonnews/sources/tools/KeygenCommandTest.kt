@@ -15,7 +15,7 @@ class KeygenCommandTest {
     fun `keygen writes both halves and prints only the public half`() {
         val directory = Files.createTempDirectory("keygen").toFile()
         val privateFile = directory.resolve("spare-key.pem")
-        val result = run(privateFile.path, "ceylonnews-sources-spare-ml-dsa-65-v1")
+        val result = run(privateFile.path, "ceylonnews-sources-spare-ed25519-v1")
 
         assertTrue(result.text, result.ok)
         assertTrue(privateFile.isFile)
@@ -29,7 +29,7 @@ class KeygenCommandTest {
         assertFalse(publicFile.readText(), privateBody in publicFile.readText())
         assertFalse(result.text, privateBody in result.text)
         assertFalse(result.text, "BEGIN PRIVATE KEY" in result.text)
-        assertTrue(result.text, "Key id: ceylonnews-sources-spare-ml-dsa-65-v1" in result.text)
+        assertTrue(result.text, "Key id: ceylonnews-sources-spare-ed25519-v1" in result.text)
         assertTrue(result.text, privateFile.path in result.text)
         assertTrue(result.text, publicFile.path in result.text)
         assertEquals(

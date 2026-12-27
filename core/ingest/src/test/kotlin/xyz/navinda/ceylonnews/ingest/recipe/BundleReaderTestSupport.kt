@@ -10,18 +10,16 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 
 /** A throwaway signing key and a real finished-recipe bundle that every test can reuse. */
 private val testProvider = BouncyCastleProvider()
 
-private val testKeyPair: KeyPair = KeyPairGenerator.getInstance("MLDSA", testProvider).apply {
-    initialize(MLDSAParameterSpec.ml_dsa_65)
-}.generateKeyPair()
+private val testKeyPair: KeyPair = KeyPairGenerator.getInstance("Ed25519", testProvider)
+    .generateKeyPair()
 
 internal const val TEST_KEY_ID = "test-bundle-key"
-internal const val TEST_ALGORITHM = "ML-DSA-65"
+internal const val TEST_ALGORITHM = "Ed25519"
 
 internal val testPublicKey: String =
     Base64.getEncoder().encodeToString(testKeyPair.public.encoded)

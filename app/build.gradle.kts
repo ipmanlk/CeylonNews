@@ -288,18 +288,16 @@ val verifyReleaseCatalogConfiguration = tasks.register("verifyReleaseCatalogConf
     )
 
     doLast {
-        fun isMlDsa65PublicKey(encoded: String): Boolean {
+        fun isEd25519PublicKey(encoded: String): Boolean {
             val header = intArrayOf(
-                0x30, 0x82, 0x07, 0xb2,
-                0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12,
-                0x03, 0x82, 0x07, 0xa1, 0x00
+                0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00
             )
             val decoded = try {
                 Base64.getDecoder().decode(encoded)
             } catch (error: IllegalArgumentException) {
                 return false
             }
-            if (decoded.size != 1974) return false
+            if (decoded.size != 44) return false
             return header.indices.all { (decoded[it].toInt() and 0xff) == header[it] }
         }
 
@@ -349,11 +347,11 @@ val verifyReleaseCatalogConfiguration = tasks.register("verifyReleaseCatalogConf
         if (trimmedId.isEmpty() || trimmedKey.isEmpty()) {
             problems += "the release build must pin two signing keys; the spare key is missing"
         } else {
-            if (trimmedId == "ceylonnews-sources-prod-ml-dsa-65-v1") {
+            if (trimmedId == "ceylonnews-sources-prod-ed25519-v1") {
                 problems += "the spare signing key id must differ from the production key id"
             }
-            if (!isMlDsa65PublicKey(trimmedKey)) {
-                problems += "the spare signing key is not an ML-DSA-65 public key"
+            if (!isEd25519PublicKey(trimmedKey)) {
+                problems += "the spare signing key is not an Ed25519 public key"
             }
         }
         if (!distBundle.isFile) {

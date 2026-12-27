@@ -11,7 +11,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.data.catalog.SignedBundle
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateConfiguration
@@ -24,15 +23,13 @@ import xyz.navinda.ceylonnews.platform.work.PlatformCatalogPreviewKeySource
 object TestCatalogTrust {
     const val KEY_ID = "graph-test-catalog-key"
 
-    private const val ALGORITHM = "ML-DSA-65"
+    private const val ALGORITHM = "Ed25519"
     private const val BUNDLE_PATH = "catalog/bundle.json"
 
     private val provider = BouncyCastleProvider()
 
     private val keyPair: KeyPair by lazy {
-        KeyPairGenerator.getInstance("MLDSA", provider)
-            .apply { initialize(MLDSAParameterSpec.ml_dsa_65) }
-            .generateKeyPair()
+        KeyPairGenerator.getInstance("Ed25519", provider).generateKeyPair()
     }
 
     private val publicKey: String by lazy {

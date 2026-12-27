@@ -6,13 +6,12 @@ import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.KeyPairGenerator
 import java.util.Base64
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 
 private val KEY_ID = Regex("^[A-Za-z0-9._-]{1,64}$")
 
 /**
- * Makes one post-quantum key pair for the bundle. Only the public half is printed, so a
+ * Makes one Ed25519 key pair for the bundle. Only the public half is printed, so a
  * private key never appears in a terminal, a log or a transcript. The private file is
  * created for the owner alone and is never overwritten.
  */
@@ -42,9 +41,7 @@ internal class KeygenCommand(
             return false
         }
         val pair = try {
-            KeyPairGenerator.getInstance("MLDSA", provider).apply {
-                initialize(MLDSAParameterSpec.ml_dsa_65)
-            }.generateKeyPair()
+            KeyPairGenerator.getInstance("Ed25519", provider).generateKeyPair()
         } catch (error: Exception) {
             out.println("FAIL keygen: cannot make a key pair: ${error.message}")
             return false

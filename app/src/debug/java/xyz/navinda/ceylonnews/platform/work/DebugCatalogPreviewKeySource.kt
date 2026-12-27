@@ -38,7 +38,7 @@ internal class DebugCatalogPreviewKeySource(private val openAsset: (String) -> I
 
     internal companion object {
         const val ASSET_NAME = "catalog/preview-key.pub"
-        const val PREVIEW_KEY_ID = "ceylonnews-debug-preview-ml-dsa-65-v1"
+        const val PREVIEW_KEY_ID = "ceylonnews-debug-preview-ed25519-v1"
     }
 }
 

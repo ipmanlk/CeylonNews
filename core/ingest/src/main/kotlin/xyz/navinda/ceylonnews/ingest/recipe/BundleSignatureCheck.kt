@@ -1,11 +1,10 @@
 package xyz.navinda.ceylonnews.ingest.recipe
 
 import java.util.Base64
-import org.bouncycastle.asn1.nist.NISTObjectIdentifiers
+import org.bouncycastle.asn1.ASN1ObjectIdentifier
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
-import org.bouncycastle.crypto.params.MLDSAParameters
-import org.bouncycastle.crypto.params.MLDSAPublicKeyParameters
-import org.bouncycastle.crypto.signers.MLDSASigner
+import org.bouncycastle.crypto.params.Ed25519PublicKeyParameters
+import org.bouncycastle.crypto.signers.Ed25519Signer
 
 /** What a detached signature check found: the signing key it belongs to, or why it failed. */
 sealed interface SignatureCheck {
@@ -22,8 +21,9 @@ sealed interface SignatureCheck {
  * The three lines are the algorithm name, the key id and the signature in base64.
  */
 object BundleSignatureCheck {
-    const val ALGORITHM = "ML-DSA-65"
+    const val ALGORITHM = "Ed25519"
     private const val LINE_COUNT = 3
+    private val ED25519_OID = ASN1ObjectIdentifier("1.3.101.112")
 
     fun verify(
         payload: ByteArray,
@@ -61,7 +61,7 @@ object BundleSignatureCheck {
         } catch (error: IllegalArgumentException) {
             return SignatureCheck.Invalid("the signature is not base64 text")
         }
-        val verifier = MLDSASigner()
+        val verifier = Ed25519Signer()
         verifier.init(false, publicKey)
         verifier.update(payload, 0, payload.size)
         val matches = try {
@@ -76,16 +76,17 @@ object BundleSignatureCheck {
         }
     }
 
-    private fun publicKey(encodedKey: String): MLDSAPublicKeyParameters {
+    private fun publicKey(encodedKey: String): Ed25519PublicKeyParameters {
         val publicKeyInfo = SubjectPublicKeyInfo.getInstance(
             Base64.getDecoder().decode(encodedKey)
         )
-        require(publicKeyInfo.algorithm.algorithm == NISTObjectIdentifiers.id_ml_dsa_65) {
-            "the pinned key is not an ML-DSA-65 key"
+        require(publicKeyInfo.algorithm.algorithm == ED25519_OID) {
+            "the pinned key is not an Ed25519 key"
         }
-        return MLDSAPublicKeyParameters(
-            MLDSAParameters.ml_dsa_65,
-            publicKeyInfo.publicKeyData.bytes
-        )
+        val bytes = publicKeyInfo.publicKeyData.bytes
+        require(bytes.size == Ed25519PublicKeyParameters.KEY_SIZE) {
+            "the pinned key is not an Ed25519 key"
+        }
+        return Ed25519PublicKeyParameters(bytes, 0)
     }
 }

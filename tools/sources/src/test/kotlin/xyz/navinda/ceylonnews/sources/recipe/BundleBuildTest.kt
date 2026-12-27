@@ -23,7 +23,7 @@ import xyz.navinda.ceylonnews.sources.BundleValidation
 
 class BundleBuildTest {
     private val json = Json { prettyPrint = true }
-    private val keyId = "test-ml-dsa-1"
+    private val keyId = "test-ed25519-1"
     private val publishedAt = "2020-01-01T00:00:00Z"
     private val sources: File by lazy {
         File(requireNotNull(System.getProperty("authoringSourcesDirectory")))

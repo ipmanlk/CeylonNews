@@ -7,7 +7,6 @@ import java.util.Base64
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.recipe.Bundle
 import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
@@ -26,12 +25,11 @@ import xyz.navinda.ceylonnews.ingest.recipe.SourceInfo
 internal object CatalogSigning {
     private val provider = BouncyCastleProvider()
 
-    private val keyPair: KeyPair = KeyPairGenerator.getInstance("MLDSA", provider)
-        .apply { initialize(MLDSAParameterSpec.ml_dsa_65) }
+    private val keyPair: KeyPair = KeyPairGenerator.getInstance("Ed25519", provider)
         .generateKeyPair()
 
     const val KEY_ID = "catalog-test-key"
-    const val ALGORITHM = "ML-DSA-65"
+    const val ALGORITHM = "Ed25519"
 
     val publicKey: String = Base64.getEncoder().encodeToString(keyPair.public.encoded)
 

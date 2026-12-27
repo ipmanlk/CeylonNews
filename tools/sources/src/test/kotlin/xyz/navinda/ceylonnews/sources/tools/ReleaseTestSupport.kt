@@ -7,20 +7,17 @@ import java.security.KeyPairGenerator
 import java.security.MessageDigest
 import java.security.Signature
 import java.util.Base64
-import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureCheck
 import xyz.navinda.ceylonnews.sources.BundleBuild
 
-/** A throwaway ML-DSA-65 key pair for release tests, never the production key. */
+/** A throwaway Ed25519 key pair for release tests, never the production key. */
 internal class TestReleaseKey(
     val keyId: String = "source-tools-release-test",
     val keyPair: KeyPair = KeyPairGenerator.getInstance(
-        "MLDSA",
+        "Ed25519",
         TestReleaseCrypto.provider
-    ).apply {
-        initialize(MLDSAParameterSpec.ml_dsa_65)
-    }.generateKeyPair()
+    ).generateKeyPair()
 ) {
     val trustedKeys: Map<String, String> = mapOf(
         keyId to Base64.getEncoder().encodeToString(keyPair.public.encoded)

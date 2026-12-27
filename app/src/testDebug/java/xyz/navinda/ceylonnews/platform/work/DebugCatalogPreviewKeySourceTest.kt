@@ -21,7 +21,7 @@ class DebugCatalogPreviewKeySourceTest {
         val key = source.read()
 
         assertEquals("catalog/preview-key.pub", openedName)
-        assertEquals("ceylonnews-debug-preview-ml-dsa-65-v1", key?.keyId)
+        assertEquals("ceylonnews-debug-preview-ed25519-v1", key?.keyId)
         assertEquals(body, key?.publicKey)
         assertNull(DebugCatalogPreviewKeySource { null }.read())
     }
