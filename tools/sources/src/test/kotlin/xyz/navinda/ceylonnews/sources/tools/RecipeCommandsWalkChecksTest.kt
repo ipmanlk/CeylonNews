@@ -13,7 +13,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleKeyKind
 import xyz.navinda.ceylonnews.ingest.engine.Item
 
 /** The walk's measurements and the check's grouping, without a network. */
-class SourceToolsWalkChecksTest {
+class RecipeCommandsWalkChecksTest {
     private fun story(id: String, at: String) = WalkStory(
         page = "page 1",
         title = "Story $id",

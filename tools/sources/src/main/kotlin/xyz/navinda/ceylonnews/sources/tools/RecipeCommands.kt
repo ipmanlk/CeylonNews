@@ -10,7 +10,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.EngineLevel
  * The source fixing commands. Run through `tools/sources/run.sh`, which keeps the
  * classpath and the JVM limits in one place.
  */
-internal object SourceTools {
+internal object RecipeCommands {
     private const val USAGE = """Usage:
   tools/sources/run.sh try ID [URL]     run one recipe live and print every phase
   tools/sources/run.sh capture ID       save the pages a pipeline reads in corpus/
@@ -228,5 +228,5 @@ The check report is written one line at a time under SOURCES_CHECK_REPORT
 }
 
 suspend fun main(args: Array<String>) {
-    exitProcess(if (SourceTools.execute(args)) 0 else 1)
+    exitProcess(if (RecipeCommands.execute(args)) 0 else 1)
 }

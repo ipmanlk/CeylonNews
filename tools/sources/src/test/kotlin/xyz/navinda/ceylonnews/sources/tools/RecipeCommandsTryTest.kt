@@ -16,7 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class SourceToolsTryTest {
+class RecipeCommandsTryTest {
     private val clock = fixedClock(Instant.parse("2026-12-21T00:00:00Z"))
 
     @Test
