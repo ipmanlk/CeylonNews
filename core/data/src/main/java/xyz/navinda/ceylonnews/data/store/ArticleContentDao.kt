@@ -102,6 +102,22 @@ interface ArticleContentDao {
         keep: Int
     ): Int
 
+    /** The bytes of cached text and page copies a cache clear would free; saved stories stay. */
+    @Query(
+        """
+        SELECT COALESCE(SUM(cached.bytes), 0) FROM (
+          SELECT article_row, bytes FROM article_bodies
+          UNION ALL
+          SELECT article_row, bytes FROM article_raw
+        ) cached
+        WHERE cached.article_row NOT IN (
+          SELECT a.row_id FROM articles a
+          INNER JOIN saved_articles s ON s.article_id = a.id
+        )
+        """
+    )
+    suspend fun unsavedBytes(): Long
+
     /** Drops every cached body except the saved stories, which keep their readable copy. */
     @Query(
         """

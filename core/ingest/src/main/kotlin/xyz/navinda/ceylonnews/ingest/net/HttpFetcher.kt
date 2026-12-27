@@ -33,7 +33,9 @@ class HttpFetcher(
     val historyStore: DailyHistoryStore = InMemoryDailyHistoryStore(),
     private val botChecks: BotChecks = BotChecks(),
     limits: ResponseLimits = ResponseLimits(),
-    private val defaultHeaders: Map<String, String> = DEFAULT_HEADERS
+    private val defaultHeaders: Map<String, String> = DEFAULT_HEADERS,
+    /** The checks in use now, when they can change while the app runs. */
+    private val currentBotChecks: () -> BotChecks = { botChecks }
 ) {
     private val transport = FetchTransport(
         baseClient = baseClient,
@@ -287,7 +289,7 @@ class HttpFetcher(
     private fun botCheckMatches(body: ByteArray, contentType: String?, site: Site): Boolean {
         val sampleBytes = body.copyOf(minOf(body.size, BOT_CHECK_SNIFF_BYTES))
         val sampleText = decodeBody(sampleBytes, contentType, site.charset)
-        return botChecks.matches(sampleText)
+        return currentBotChecks().matches(sampleText)
     }
 
     private data class SharedFlight(

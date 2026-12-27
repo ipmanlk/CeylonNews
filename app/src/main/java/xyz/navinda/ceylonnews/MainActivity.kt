@@ -39,9 +39,8 @@ import xyz.navinda.ceylonnews.nav.DeepLink
 import xyz.navinda.ceylonnews.nav.parseDeepLink
 import xyz.navinda.ceylonnews.nav.pendingDeepLinkOnCreate
 import xyz.navinda.ceylonnews.nav.tabForShortcut
-import xyz.navinda.ceylonnews.platform.browser.BrowserRenderSession
-import xyz.navinda.ceylonnews.platform.browser.BrowserRendererHost
-import xyz.navinda.ceylonnews.platform.work.CatalogUpdateCutover
+import xyz.navinda.ceylonnews.platform.browser.WebViewPageRenderer
+import xyz.navinda.ceylonnews.platform.browser.WebViewRendererHost
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateScheduler
 import xyz.navinda.ceylonnews.ui.AppViewModel
 import xyz.navinda.ceylonnews.ui.CeylonNewsRoot
@@ -62,11 +61,11 @@ class MainActivity : ComponentActivity() {
             SplashSettingsEntryPoint::class.java
         ).themeLaunchStore()
     }
-    private val browserRenderSession: BrowserRenderSession by lazy {
+    private val webViewPageRenderer: WebViewPageRenderer by lazy {
         EntryPointAccessors.fromApplication(
             applicationContext,
             SplashSettingsEntryPoint::class.java
-        ).browserRenderSession()
+        ).webViewPageRenderer()
     }
     private val catalogUpdater: CatalogUpdater by lazy {
         EntryPointAccessors.fromApplication(
@@ -105,7 +104,7 @@ class MainActivity : ComponentActivity() {
                 applyBarIconStyle(dark)
             }
             Box(Modifier.fillMaxSize()) {
-                BrowserRendererHost(browserRenderSession)
+                WebViewRendererHost(webViewPageRenderer)
                 CeylonNewsRoot(
                     state = state,
                     darkTheme = dark,
@@ -150,14 +149,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (CatalogUpdateCutover.ENABLED) {
-            catalogUpdateScope.launch {
-                val due = withContext(Dispatchers.IO) {
-                    catalogUpdater.isDue(CatalogUpdateTrigger.APP_OPEN)
-                }
-                if (due) {
-                    CatalogUpdateScheduler.checkOnAppOpen(applicationContext, due = true)
-                }
+        catalogUpdateScope.launch {
+            val due = withContext(Dispatchers.IO) {
+                catalogUpdater.isDue(CatalogUpdateTrigger.APP_OPEN)
+            }
+            if (due) {
+                CatalogUpdateScheduler.checkOnAppOpen(applicationContext, due = true)
             }
         }
     }
@@ -165,16 +162,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         catalogUpdateScope.cancel()
         super.onDestroy()
-    }
-
-    override fun onStop() {
-        browserRenderSession.cancelForBackground()
-        super.onStop()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        browserRenderSession.resumeForForeground()
     }
 
     private fun applyBarIconStyle(dark: Boolean) {
@@ -200,6 +187,6 @@ class MainActivity : ComponentActivity() {
 @InstallIn(SingletonComponent::class)
 interface SplashSettingsEntryPoint {
     fun themeLaunchStore(): ThemeLaunchStore
-    fun browserRenderSession(): BrowserRenderSession
+    fun webViewPageRenderer(): WebViewPageRenderer
     fun catalogUpdater(): CatalogUpdater
 }

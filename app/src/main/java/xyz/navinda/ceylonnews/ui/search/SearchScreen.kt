@@ -91,7 +91,7 @@ private fun LegacySearchRoute(
     onOpenArticle: (String) -> Unit,
     onOpenSource: (String, String, String?) -> Unit,
     scrollTick: Int = 0,
-    viewModel: SearchViewModel = hiltViewModel()
+    viewModel: StoredSearchViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()

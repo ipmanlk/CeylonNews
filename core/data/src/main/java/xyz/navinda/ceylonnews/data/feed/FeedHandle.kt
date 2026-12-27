@@ -170,20 +170,7 @@ class FeedHandle internal constructor(
     suspend fun syncArrivals() {
         if (isClosed) return
         work {
-            action.withLock {
-                if (mutableState.value.savedMode) return@withLock
-                var next = session.holdArrivals(sessions.stories)
-                if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
-                    next = next.release(sessions.stories)
-                }
-                autoRetryAvailable = true
-                applySessionChange(
-                    next,
-                    footer = mutableState.value.footer,
-                    resetLoaded = false,
-                    forcePaging = false
-                )
-            }
+            action.withLock { syncArrivalsLocked() }
         }
     }
 
@@ -228,6 +215,9 @@ class FeedHandle internal constructor(
             action.withLock { networkChangedLocked(network) }
         }
     }
+
+    /** The row position of a story in this session's feed, or null when it is not shown. */
+    suspend fun positionOf(articleId: String): Int? = rowPositionOf(articleId)
 
     /** Records leaving the screen; returning after thirty minutes starts a new session. */
     suspend fun onPause() {

@@ -45,19 +45,28 @@ class ScreenPresenceTest {
         ScreenPresence.feedOpened()
         ScreenPresence.appBackgroundedAt(NOW)
 
-        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.FEED_PAUSE_GRACE_MILLIS))
-        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.FEED_PAUSE_GRACE_MILLIS + 1))
+        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS))
+        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
     }
 
     @Test
     fun `a visible app makes a paused feed count again`() {
         ScreenPresence.feedOpened()
         ScreenPresence.appBackgroundedAt(NOW)
-        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.FEED_PAUSE_GRACE_MILLIS + 1))
+        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
 
         ScreenPresence.appForegrounded()
 
-        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.FEED_PAUSE_GRACE_MILLIS + 1))
+        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
+    }
+
+    @Test
+    fun `an article kept in the background stops counting too`() {
+        ScreenPresence.articleOpened()
+        ScreenPresence.appBackgroundedAt(NOW)
+
+        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS))
+        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
     }
 
     private companion object {

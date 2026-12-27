@@ -240,6 +240,9 @@ dependencies {
     testImplementation(libs.androidx.datastore.preferences)
     testImplementation(libs.androidx.room3.runtime)
     testImplementation(libs.androidx.paging.testing)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.espresso.core)

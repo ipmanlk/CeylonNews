@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ui.common
 
+import xyz.navinda.ceylonnews.data.library.LibrarySource
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.SourceEntity
 
@@ -14,6 +15,12 @@ object HomeFilters {
     /** Sources that carry the current content language, in name order. */
     fun sourcesFor(all: List<SourceEntity>, language: Language): List<SourcePill> =
         all.filter { source -> covers(source, language) }
+            .map { SourcePill(it.id, it.name) }
+
+    /** Catalog publishers that carry the content language, in name order. */
+    fun publishersFor(all: List<LibrarySource>, language: Language): List<SourcePill> =
+        all.filter { source -> language.code in source.languages }
+            .sortedBy { it.name.lowercase() }
             .map { SourcePill(it.id, it.name) }
 
     /** Shows every source when no source list is configured. */

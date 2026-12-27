@@ -78,7 +78,7 @@ fun ArticleContent(
     }
     val scroller = rememberScrollState()
     val layoutMetrics = remember(articleId) { ArticleLayoutMetrics() }
-    var viewportHeight by remember(articleId) { mutableStateOf(0) }
+    var viewportHeight by remember(articleId) { mutableIntStateOf(0) }
     val progressFraction: () -> Float = {
         if (layoutMetrics.measured) {
             bodyProgressFraction(

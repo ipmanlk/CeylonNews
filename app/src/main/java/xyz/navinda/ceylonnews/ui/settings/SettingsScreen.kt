@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,7 +41,8 @@ import xyz.navinda.ceylonnews.ui.common.themeName
 fun SettingsScreen(
     state: SettingsUiState,
     actions: SettingsActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sources: @Composable () -> Unit = {}
 ) {
     val palette = LocalCnColors.current
     val insets = LocalCnInsets.current
@@ -237,56 +237,7 @@ fun SettingsScreen(
                 )
 
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
-                CnSectionTitle(text = stringResource(R.string.settings_source_status))
-                CnSettingsCard {
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_sources_included),
-                        icon = PhosphorIcons.broadcast,
-                        value = pluralStringResource(
-                            R.plurals.settings_source_status_value,
-                            state.sourceCount,
-                            state.sourceCount
-                        )
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_choose_sources),
-                        icon = PhosphorIcons.check,
-                        value = state.selectedSourceIds?.let { selected ->
-                            pluralStringResource(
-                                R.plurals.settings_sources_selected_value,
-                                selected.size,
-                                selected.size
-                            )
-                        } ?: stringResource(R.string.settings_sources_all),
-                        showCaret = true,
-                        onClick = { dialog = SettingsDialog.ChooseSources }
-                    )
-                    if (state.sourceUpdatesEnabled) {
-                        CnSettingRow(
-                            label = stringResource(R.string.settings_check_source_updates),
-                            icon = PhosphorIcons.arrowsClockwise,
-                            showCaret = true,
-                            onClick = {
-                                actions.onCheckSourceUpdates { _, _ -> }
-                            }
-                        )
-                        CnSettingRow(
-                            label = stringResource(R.string.settings_reset_source_list),
-                            icon = PhosphorIcons.arrowCounterClockwise,
-                            showCaret = true,
-                            onClick = {
-                                actions.onResetSourceList { }
-                            }
-                        )
-                    }
-                    CnSettingRow(
-                        label = stringResource(R.string.settings_share_diagnostics),
-                        icon = PhosphorIcons.paperPlaneTilt,
-                        showCaret = true,
-                        showDivider = false,
-                        onClick = actions.onShareDiagnostics
-                    )
-                }
+                sources()
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_about))
                 CnSettingsCard {

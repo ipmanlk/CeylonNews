@@ -9,7 +9,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.platform.work.RefreshWorkScheduler
+import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
 
 @HiltViewModel
 class LanguageViewModel @Inject constructor(
@@ -21,7 +21,10 @@ class LanguageViewModel @Inject constructor(
         viewModelScope.launch {
             settings.setLanguage(language.code)
             settings.setFirstRunCompleted(true)
-            RefreshWorkScheduler.enqueueImmediate(context)
+            BackgroundWorkScheduler.enqueueRefreshNow(
+                context,
+                allowMobileData = settings.current().allowMobileData
+            )
         }
     }
 }
