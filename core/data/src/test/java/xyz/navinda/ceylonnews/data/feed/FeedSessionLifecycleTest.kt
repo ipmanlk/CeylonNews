@@ -746,7 +746,7 @@ internal class FeedSessionLifecycleTest : FeedTestBase() {
     }
 
     @Test
-    fun `case 55 a two minute drop leaves the list and retry adds older stories`() = runTest {
+    fun `case 55 a two minute drop leaves the list and the return resumes the walk`() = runTest {
         val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
         val started = CompletableDeferred<Unit>()
         val gate = CompletableDeferred<Unit>()
@@ -808,10 +808,9 @@ internal class FeedSessionLifecycleTest : FeedTestBase() {
         clock.advance(2)
         dropped = false
         handle.onNetworkChanged(NetworkState.READY)
-        assertTrue(handle.state.value.footer is FooterState.Failed)
+        assertFalse(handle.state.value.footer is FooterState.Failed)
         assertFalse(handle.state.value.blocked)
 
-        handle.retry()
         val after = handle.visibleIds()
         assertEquals(before, after.take(before.size))
         assertTrue(after.size > before.size)

@@ -29,13 +29,14 @@ internal suspend fun FeedHandle.restartAtTopLocked() {
     applyBuilt(built, request, st.network)
 }
 
-internal suspend fun FeedHandle.resumeBlockedLocked() {
+/** Returns true when a walk should run now because the connection came back. */
+internal suspend fun FeedHandle.resumeBlockedLocked(): Boolean {
     val network = mutableState.value.network
     if (network == NetworkState.READY) {
-        networkChangedLocked(NetworkState.READY)
-    } else {
-        setFooter(FooterState.Blocked(network))
+        return networkChangedLocked(NetworkState.READY)
     }
+    setFooter(FooterState.Blocked(network))
+    return false
 }
 
 internal suspend fun FeedHandle.startNewSessionLocked(anchor: FeedAnchor?, clearRestore: Boolean) {
@@ -73,11 +74,13 @@ internal suspend fun FeedHandle.enterSavedLocked(network: NetworkState) {
     )
 }
 
-internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
+/** Applies a network change. Returns true when a walk the drop interrupted should run now. */
+internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState): Boolean {
     val st = mutableState.value
-    if (st.network == network && st.blocked == (network != NetworkState.READY)) return
+    if (st.network == network && st.blocked == (network != NetworkState.READY)) return false
     if (network != NetworkState.READY) {
         val detached = detachWalkLocked()
+        if (detached != null || st.footer is FooterState.Failed) resumeAfterBlock = true
         if (st.footer !is FooterState.Blocked) {
             footerBeforeBlock = if (st.footer == FooterState.Loading && detached != null) {
                 detached.footerBefore
@@ -95,9 +98,10 @@ internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
                 canShowSaved = true
             )
         }
-        return
+        return false
     }
     if (st.savedMode) {
+        resumeAfterBlock = false
         val outcome = session.reconnect(st.deepestSeenAt)
         session = outcome.session
         if (outcome.footer == FooterState.BackOnline) {
@@ -119,7 +123,7 @@ internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
                 network = NetworkState.READY
             )
         }
-        return
+        return false
     }
     val prior = footerBeforeBlock
     footerBeforeBlock = null
@@ -128,6 +132,9 @@ internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
         st.footer is FooterState.Blocked -> prior
         else -> st.footer
     }
+    val resume = resumeAfterBlock
+    resumeAfterBlock = false
+    if (resume) autoRetryAvailable = true
     mutableState.update {
         it.copy(
             network = NetworkState.READY,
@@ -137,6 +144,7 @@ internal suspend fun FeedHandle.networkChangedLocked(network: NetworkState) {
             canShowSaved = false
         )
     }
+    return resume
 }
 
 internal suspend fun FeedHandle.work(block: suspend () -> Unit) {
