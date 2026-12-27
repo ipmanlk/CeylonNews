@@ -135,6 +135,7 @@ class FeedController(
             while (workScope.isActive) {
                 val request = desired.value ?: break
                 val version = desiredVersion.get()
+                if (version == appliedVersion.get()) break
                 val current = liveHandle
                 val opened: FeedScreenHandle
                 if (current == null || current.state.value.slot != request.slot) {
@@ -215,11 +216,6 @@ class FeedController(
         pausedAtNanos = null
         onHandle { it.onResume() }
         if (away != null && away >= REFRESH_AFTER_AWAY_NANOS) refreshOnOpen()
-    }
-
-    fun onNetworkChanged(networkNow: NetworkState) {
-        local.update { it.copy(network = networkNow) }
-        onHandle { it.onNetworkChanged(networkNow) }
     }
 
     suspend fun positionOf(articleId: String): Int? =

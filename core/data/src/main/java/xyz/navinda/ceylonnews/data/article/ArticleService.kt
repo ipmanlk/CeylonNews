@@ -21,7 +21,6 @@ import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.cache.NoopSavedImageStore
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
-import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.CatalogState
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
 import xyz.navinda.ceylonnews.data.feed.FeedOrderLookup
@@ -30,6 +29,7 @@ import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.FeedSql
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
+import xyz.navinda.ceylonnews.data.store.ScreenPresence
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
@@ -116,7 +116,8 @@ class ArticleService(
             }
         }
         if (created && row != null) startJob(slot, row.rowId, force = false)
-        return ArticleSession(slot, ::closeSlot, ::retrySlot)
+        ScreenPresence.articleOpened()
+        return ArticleSession(slot, ::closeReader, ::retrySlot)
     }
 
     override suspend fun resolveId(articleId: String, articleUrl: String?): String? =
@@ -320,6 +321,11 @@ class ArticleService(
                 job.cancel()
             }
         }
+    }
+
+    private fun closeReader(slot: ArticleSlot) {
+        ScreenPresence.articleClosed()
+        closeSlot(slot)
     }
 
     private fun closeSlot(slot: ArticleSlot) {

@@ -1,0 +1,4 @@
+[
+  { "path": "/news/", "file": "news.html" },
+  { "path": "/news/", "prefix": true, "file": "article.html" }
+]

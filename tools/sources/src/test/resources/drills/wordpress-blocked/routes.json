@@ -1,0 +1,4 @@
+[
+  { "path": "/wp-json/wp/v2/posts", "prefix": true, "status": 403, "file": "blocked.html" },
+  { "path": "/feed/", "type": "application/rss+xml; charset=utf-8", "file": "feed.xml" }
+]

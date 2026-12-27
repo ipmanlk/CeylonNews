@@ -1,0 +1,4 @@
+[
+  { "path": "/wp-json/wp/v2/posts", "type": "application/json; charset=utf-8", "file": "posts.json" },
+  { "path": "/wp-json/wp/v2/posts/", "prefix": true, "type": "application/json; charset=utf-8", "file": "post.json" }
+]

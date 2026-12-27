@@ -1,0 +1,4 @@
+[
+  { "path": "/news/", "status": 403, "file": "challenge.html" },
+  { "path": "/stories/", "prefix": true, "file": "article.html" }
+]

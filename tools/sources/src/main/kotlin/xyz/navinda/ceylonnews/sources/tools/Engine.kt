@@ -46,10 +46,11 @@ internal class ToolEngine(
             baseClient = client,
             clock = time.clock,
             wait = time::advance,
-            scheduler = RequestScheduler(nowMillis = time::nowMillis, wait = time::advance)
+            scheduler = RequestScheduler(nowMillis = time::nowMillis, wait = time::advance),
+            botChecks = pipeline.botChecks
         )
     } else {
-        HttpFetcher(baseClient = client, clock = Clock.systemUTC())
+        HttpFetcher(baseClient = client, clock = Clock.systemUTC(), botChecks = pipeline.botChecks)
     }
     private val dates = ListDateFactory { recipe, now ->
         ListDates(

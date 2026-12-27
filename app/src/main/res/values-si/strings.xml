@@ -319,9 +319,7 @@
         <item quantity="one">මූලාශ්‍ර %1$dක්</item>
         <item quantity="other">මූලාශ්‍ර %1$dක්</item>
     </plurals>
-    <string name="settings_check_source_updates">යාවත්කාලීන සඳහා පරීක්ෂා කරන්න</string>
     <string name="settings_reset_source_list">පෙරනිමි මූලාශ්‍ර ප්‍රතිසාධනය කරන්න</string>
-    <string name="settings_source_update_complete">මූලාශ්‍ර යාවත්කාලීන විය</string>
     <string name="settings_source_update_failed">යාවත්කාලීන පරීක්ෂා කළ නොහැකි විය</string>
     <string name="settings_source_reset_complete">මූලාශ්‍ර ප්‍රතිසාධනය විය</string>
     <string name="settings_source_reset_failed">මූලාශ්‍ර ප්‍රතිසාධනය කළ නොහැකි විය</string>

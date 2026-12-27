@@ -31,10 +31,12 @@ import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
+import xyz.navinda.ceylonnews.ui.common.OnScrollRequest
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.FeedScrollReporter
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
+import xyz.navinda.ceylonnews.ui.common.feed.NewStoriesPill
 import xyz.navinda.ceylonnews.ui.common.feed.homeFeedRows
 import xyz.navinda.ceylonnews.ui.common.feed.rememberReleaseHeld
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
@@ -121,9 +123,7 @@ fun HomeScreen(
         }
     )
     val platform = LocalPlatformActions.current
-    LaunchedEffect(scrollTick) {
-        if (scrollTick > 0) listState.animateScrollToItem(0)
-    }
+    OnScrollRequest(scrollTick) { listState.animateScrollToItem(0) }
     val scrolled by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 10

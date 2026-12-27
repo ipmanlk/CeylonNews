@@ -29,7 +29,6 @@ import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
-import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.feed.FeedController
@@ -290,10 +289,6 @@ class StoredHomeViewModel @Inject constructor(
 
     fun onResume() {
         controller.onResume()
-    }
-
-    fun onNetworkChanged(status: NetworkState) {
-        controller.onNetworkChanged(status)
     }
 
     suspend fun positionOf(articleId: String): Int? = controller.positionOf(articleId)

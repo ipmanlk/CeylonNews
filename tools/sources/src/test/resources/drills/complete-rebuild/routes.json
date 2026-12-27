@@ -1,0 +1,5 @@
+[
+  { "path": "/wp-json/", "prefix": true, "file": "home.html" },
+  { "path": "/api/v2/articles", "type": "application/json; charset=utf-8", "file": "articles.json" },
+  { "path": "/stories/", "prefix": true, "file": "article.html" }
+]

@@ -4,6 +4,7 @@ import java.io.File
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import xyz.navinda.ceylonnews.ingest.engine.time.WordTable
+import xyz.navinda.ceylonnews.ingest.net.BotChecks
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleSource
 import xyz.navinda.ceylonnews.ingest.recipe.Fetch
@@ -14,6 +15,7 @@ import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 import xyz.navinda.ceylonnews.ingest.recipe.Via
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
+import xyz.navinda.ceylonnews.sources.recipe.SharedTables
 import xyz.navinda.ceylonnews.sources.recipe.WordTables
 
 /** One authoring pipeline decoded into the recipe the app runs, with its word table. */
@@ -28,13 +30,22 @@ internal data class ToolPipeline(
     val tableKey: String,
     val words: WordTable,
     val english: WordTable,
-    val needsBrowser: Boolean
+    val needsBrowser: Boolean,
+    val botChecks: BotChecks = BotChecks()
 )
 
 internal class PipelineCatalog(private val sourcesDirectory: File) {
     private val authoring = RecipeAuthoring(sourcesDirectory)
     private val wordTables = WordTables(sourcesDirectory)
     private val english by lazy { wordTables.forLanguage("en") }
+    private val botChecks by lazy {
+        BotChecks.fromTables(
+            SharedTables(sourcesDirectory).tables().associate {
+                it.key to
+                    it.bundled
+            }
+        )
+    }
 
     fun ids(): List<String> = authoring.pipelines().map { it.id }.sorted()
 
@@ -63,7 +74,8 @@ internal class PipelineCatalog(private val sourcesDirectory: File) {
             tableKey = tableKey,
             words = own,
             english = englishTable,
-            needsBrowser = usesBrowser(recipe)
+            needsBrowser = usesBrowser(recipe),
+            botChecks = botChecks
         )
     }
 

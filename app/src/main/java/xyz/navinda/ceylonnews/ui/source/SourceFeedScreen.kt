@@ -40,12 +40,12 @@ import xyz.navinda.ceylonnews.ui.common.feed.HomeSkeleton
 import xyz.navinda.ceylonnews.ui.common.feed.HomeTopStories
 import xyz.navinda.ceylonnews.ui.common.feed.LatestStory
 import xyz.navinda.ceylonnews.ui.common.feed.LatestStoryPlaceholder
+import xyz.navinda.ceylonnews.ui.common.feed.NewStoriesPill
 import xyz.navinda.ceylonnews.ui.common.feed.hasLoadProblem
 import xyz.navinda.ceylonnews.ui.common.feed.rememberReleaseHeld
 import xyz.navinda.ceylonnews.ui.common.feed.snapshotRows
 import xyz.navinda.ceylonnews.ui.common.feed.sourceFeedRows
 import xyz.navinda.ceylonnews.ui.common.rememberRelativeNow
-import xyz.navinda.ceylonnews.ui.home.NewStoriesPill
 
 /** The source on screen. The name rides the navigation key from the tapped card. */
 data class SourceFeedUiState(

@@ -149,3 +149,65 @@ internal suspend fun FeedHandle.work(block: suspend () -> Unit) {
     }
     coroutineContext.ensureActive()
 }
+
+internal suspend fun FeedHandle.syncArrivalsLocked() {
+    if (mutableState.value.savedMode) return
+    if (mutableState.value.totalVisible == 0) {
+        // An empty feed has nothing to keep in place, and its horizon was set
+        // before any story existed, so it starts again from what is stored.
+        pullRefreshLocked()
+        return
+    }
+    var next = session.holdArrivals(sessions.stories)
+    if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
+        next = next.release(sessions.stories)
+    }
+    autoRetryAvailable = true
+    applySessionChange(
+        next,
+        footer = mutableState.value.footer,
+        resetLoaded = false,
+        forcePaging = false
+    )
+}
+
+/** Finds a story's row in the feed the session shows, or null when it is not shown. */
+internal suspend fun FeedHandle.rowPositionOf(articleId: String): Int? {
+    if (isClosed) return null
+    val query = currentQuery ?: return null
+    val total = sessions.feedDao.countVisible(
+        language = query.language,
+        pipelines = query.sqlPipelines,
+        allPipelines = query.all,
+        snapshotRow = query.snapshotRow,
+        held = query.heldText,
+        horizon = query.horizonMs,
+        hideRead = if (query.hideRead) 1 else 0,
+        readBefore = query.readBeforeMs
+    )
+    if (total <= 0) return null
+    val position = sessions.feedDao.positionOf(
+        articleId = articleId,
+        language = query.language,
+        pipelines = query.sqlPipelines,
+        allPipelines = query.all,
+        snapshotRow = query.snapshotRow,
+        held = query.heldText,
+        horizon = query.horizonMs,
+        hideRead = if (query.hideRead) 1 else 0,
+        readBefore = query.readBeforeMs
+    )
+    if (position !in 0 until total) return null
+    val row = sessions.feedDao.storyAtOffset(
+        language = query.language,
+        pipelines = query.sqlPipelines,
+        allPipelines = query.all,
+        snapshotRow = query.snapshotRow,
+        held = query.heldText,
+        horizon = query.horizonMs,
+        hideRead = if (query.hideRead) 1 else 0,
+        readBefore = query.readBeforeMs,
+        offset = position
+    )
+    return position.takeIf { row?.articleId == articleId }
+}

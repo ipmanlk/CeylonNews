@@ -1,0 +1,9 @@
+{
+  "id": "drill-wordpress-blocked",
+  "name": "Drill WordPress blocked",
+  "homepage": "https://wordpress-blocked.example",
+  "site": { "domains": ["wordpress-blocked.example"] },
+  "pipelines": {
+    "en": { "use": ["wordpress"] }
+  }
+}

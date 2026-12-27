@@ -14,16 +14,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
+import xyz.navinda.ceylonnews.data.model.CacheUsage
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.data.store.CacheUsage
-import xyz.navinda.ceylonnews.data.store.StoreCacheClear
-import xyz.navinda.ceylonnews.data.store.StoreReset
-import xyz.navinda.ceylonnews.data.store.StoreUsage
+import xyz.navinda.ceylonnews.data.settings.StorageSettings
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
 import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
@@ -57,9 +55,7 @@ data class SettingsUiState(
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
-    private val storeUsage: StoreUsage,
-    private val cacheClear: StoreCacheClear,
-    private val storeReset: StoreReset,
+    private val storage: StorageSettings,
     private val newStoryNotifier: NewStoryAlertNotifier,
     private val clock: Clock,
     private val appScope: CoroutineScope,
@@ -99,7 +95,10 @@ class SettingsViewModel @Inject constructor(
     fun setLanguage(code: String) {
         viewModelScope.launch {
             settings.setLanguage(code)
-            BackgroundWorkScheduler.enqueueRefreshNow(context)
+            BackgroundWorkScheduler.enqueueRefreshNow(
+                context,
+                allowMobileData = settings.current().allowMobileData
+            )
         }
     }
 
@@ -172,7 +171,7 @@ class SettingsViewModel @Inject constructor(
 
     fun refreshCacheSize() {
         viewModelScope.launch {
-            cache.value = runCatching { storeUsage.read() }
+            cache.value = runCatching { storage.usage() }
                 .fold({ CacheSizeState.Value(it) }, { CacheSizeState.Unavailable })
         }
     }
@@ -180,8 +179,8 @@ class SettingsViewModel @Inject constructor(
     /** Clears the caches, reports whether it worked and measures the result again. */
     fun clearCache(onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val cleared = runCatching { cacheClear.run() }.isSuccess
-            cache.value = runCatching { storeUsage.read() }
+            val cleared = runCatching { storage.clearCache() }.isSuccess
+            cache.value = runCatching { storage.usage() }
                 .fold({ CacheSizeState.Value(it) }, { CacheSizeState.Unavailable })
             onResult(cleared)
         }
@@ -194,7 +193,7 @@ class SettingsViewModel @Inject constructor(
     fun reset() {
         appScope.launch {
             newStoryNotifier.cancel()
-            storeReset.run()
+            storage.reset()
         }
     }
 }

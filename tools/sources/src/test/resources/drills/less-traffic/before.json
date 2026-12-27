@@ -1,0 +1,28 @@
+{
+  "id": "drill-less-traffic",
+  "name": "Drill less traffic",
+  "homepage": "https://busy-news.example",
+  "site": { "domains": ["busy-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/news/" },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": { "css": "a", "attr": "href" },
+          "title": { "css": "h2" },
+          "time": { "css": "time", "attr": "datetime" }
+        },
+        "every_minutes": 15
+      },
+      "history": {
+        "fetch": { "url": "{{site}}/news/archive?page={page}" },
+        "parse": "latest",
+        "lists": [ { "id": "main" } ],
+        "pager": { "by": "page" },
+        "time": "exact"
+      }
+    }
+  }
+}

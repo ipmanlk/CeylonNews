@@ -1,4 +1,4 @@
-.PHONY: help sources-validate sources-bundle sources-build sources-release sources-verify sources-keygen sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check sources-nightly android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
+.PHONY: help sources-validate sources-bundle sources-build sources-release sources-verify sources-keygen sources-robots sources-engine-level sources-live sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check sources-nightly sources-drill android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-run android-device-test release-check
 
 # Normal targets reuse the Gradle daemon and its default worker count. The
 # serial targets keep the old low-memory behaviour for constrained machines.
@@ -26,6 +26,7 @@ help:
 	@echo "  make sources-walk        - Walk older pages and check order, dates, repeats, the end and covers (ID=publisher/language, PAGES=)"
 	@echo "  make sources-check       - Run latest, one history page and two articles for every pipeline that needs no browser (optional ID=, FRESH=1)"
 	@echo "  make sources-nightly     - Run the daily check, compare with recent clean runs, alert after two bad nights and keep 60 daily reports"
+	@echo "  make sources-drill       - Run every break drill: each old recipe must fail and its edited recipe must pass (report: tools/sources/build/drills/report.md)"
 	@echo "  make android-build       - Build the Android debug APK"
 	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"
 	@echo "  make android-compile     - Compile the app Kotlin without packaging"
@@ -100,6 +101,10 @@ sources-check:
 
 sources-nightly:
 	@tools/sources/run.sh check --nightly
+
+sources-drill:
+	./gradlew :tools:sources:cleanTest :tools:sources:test --tests 'xyz.navinda.ceylonnews.sources.drills.*' $(GRADLE_ARGS)
+	@cat tools/sources/build/drills/report.md
 
 android-build:
 	./gradlew :app:assembleDebug $(GRADLE_ARGS)

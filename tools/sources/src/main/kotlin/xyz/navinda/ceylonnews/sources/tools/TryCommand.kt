@@ -8,6 +8,7 @@ import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.Item
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
+import xyz.navinda.ceylonnews.ingest.engine.PageRenderer
 import xyz.navinda.ceylonnews.ingest.net.RunBudget
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 
@@ -23,7 +24,8 @@ internal class TryCommand(
         url: String? = null,
         client: (okhttp3.Interceptor) -> OkHttpClient = ::liveClient,
         clock: Clock = Clock.systemUTC(),
-        articleLimit: Int = 3
+        articleLimit: Int = 3,
+        renderer: PageRenderer? = null
     ): Boolean {
         val pipeline = catalog.load(id, url)
         out.println(
@@ -31,13 +33,13 @@ internal class TryCommand(
                 "(${pipeline.language}, ${pipeline.state})"
         )
         pipeline.reason?.let { out.println("  reason: $it") }
-        if (pipeline.needsBrowser) {
+        if (pipeline.needsBrowser && renderer == null) {
             out.println("  needs a phone: this recipe uses the browser")
             return true
         }
         if (url != null) out.println("  list address replaced with $url")
         val recorder = TraceRecorder()
-        val engine = ToolEngine(pipeline, client(recorder), clock)
+        val engine = ToolEngine(pipeline, client(recorder), clock, renderer ?: PhoneOnlyRenderer)
         val budget = RunBudget(48, 24L * 1024 * 1024)
         val failures = mutableListOf<PhaseFailure>()
         var latestItems: List<Item> = emptyList()

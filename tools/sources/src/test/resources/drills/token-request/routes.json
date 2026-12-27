@@ -1,0 +1,6 @@
+[
+  { "path": "/api/list", "query": "key=", "type": "application/json; charset=utf-8", "file": "list.json" },
+  { "path": "/api/list", "status": 401, "text": "Missing or wrong key" },
+  { "path": "/", "file": "home.html" },
+  { "path": "/stories/", "prefix": true, "file": "article.html" }
+]

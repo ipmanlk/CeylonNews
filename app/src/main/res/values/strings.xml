@@ -320,9 +320,7 @@
         <item quantity="one">%1$d source</item>
         <item quantity="other">%1$d sources</item>
     </plurals>
-    <string name="settings_check_source_updates">Check for updates</string>
     <string name="settings_reset_source_list">Restore default sources</string>
-    <string name="settings_source_update_complete">Sources updated</string>
     <string name="settings_source_update_failed">Could not check for updates</string>
     <string name="settings_source_reset_complete">Sources restored</string>
     <string name="settings_source_reset_failed">Could not restore sources</string>

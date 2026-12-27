@@ -319,9 +319,7 @@
         <item quantity="one">%1$d மூலம்</item>
         <item quantity="other">%1$d மூலங்கள்</item>
     </plurals>
-    <string name="settings_check_source_updates">புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
     <string name="settings_reset_source_list">இயல்புநிலை மூலங்களை மீட்டமைக்கவும்</string>
-    <string name="settings_source_update_complete">மூலங்கள் புதுப்பிக்கப்பட்டன</string>
     <string name="settings_source_update_failed">புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை</string>
     <string name="settings_source_reset_complete">மூலங்கள் மீட்டமைக்கப்பட்டன</string>
     <string name="settings_source_reset_failed">மூலங்களை மீட்டமைக்க முடியவில்லை</string>

@@ -144,7 +144,10 @@ class StoredSourceFeedViewModelTest {
         runCurrent()
 
         val request = gateway.opens.single()
-        assertEquals("source:derana:${savedState.get<String>(FeedSavedKeys.SOURCE_SLOT_TOKEN)}", request.slot)
+        assertEquals(
+            "source:derana:${savedState.get<String>(FeedSavedKeys.SOURCE_SLOT_TOKEN)}",
+            request.slot
+        )
         assertEquals(FeedScreen.SOURCE, request.screen)
         assertEquals("derana", request.sourceId)
         assertEquals("en", request.language)
@@ -268,7 +271,6 @@ class StoredSourceFeedViewModelTest {
         viewModel.syncArrivals()
         viewModel.onPause()
         viewModel.onResume()
-        viewModel.onNetworkChanged(NetworkState.DATA_SAVER)
         val scroll = FeedScroll(
             firstVisibleId = "story-5",
             lastVisibleId = "story-6",
@@ -292,7 +294,6 @@ class StoredSourceFeedViewModelTest {
                 "syncArrivals",
                 "onPause",
                 "onResume",
-                "network:DATA_SAVER",
                 "onScroll"
             ),
             handle.actions
@@ -306,6 +307,7 @@ class StoredSourceFeedViewModelTest {
         handle.positionResult = 8
         assertEquals(8, viewModel.positionOf("story-5"))
         assertEquals(listOf("story-5"), handle.positionCalls)
+        handle.positionResult = null
         assertNull(viewModel.positionOf("missing"))
 
         handle.actions.clear()
@@ -418,6 +420,7 @@ class StoredSourceFeedViewModelTest {
 
         viewModel.onScroll(FeedScroll(atTop = true))
         assertNull(savedState.get<String>(FeedSavedKeys.SOURCE_LAST_STORY_ID))
+        runCurrent()
         assertTrue(second.actions.contains("onScroll"))
         assertNotNull(secondOpen)
     }
@@ -536,10 +539,12 @@ class StoredSourceFeedViewModelTest {
         assertFalse(ready.blocked)
         assertEquals(FooterState.None, ready.footer)
 
+        assertEquals(1, refresh.requests.size)
+
         viewModel.refreshSource()
         runCurrent()
-        assertEquals(1, refresh.requests.size)
-        assertEquals(setOf("derana"), refresh.requests.single().sourceIds)
+        assertEquals(2, refresh.requests.size)
+        assertTrue(refresh.requests.all { it.sourceIds == setOf("derana") })
         assertEquals(1, handle.pullRefreshCount)
     }
 

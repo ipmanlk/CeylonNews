@@ -50,9 +50,9 @@ internal object BackgroundWorkScheduler {
     /**
      * Runs a refresh at once, for the language choice, a Setting change or the first
      * start. The unique name replaces an earlier wait, so a reader's request never queues
-     * behind another one.
+     * behind another one. On a network the reader does not allow, it waits for one they do.
      */
-    fun enqueueRefreshNow(context: Context, allowMobileData: Boolean = true) {
+    fun enqueueRefreshNow(context: Context, allowMobileData: Boolean) {
         WorkManager.getInstance(context).enqueueUniqueWork(
             BackgroundJob.REFRESH_NOW.workName,
             ExistingWorkPolicy.REPLACE,

@@ -143,6 +143,7 @@ class AppJourneyTest {
             )
         )
         assertEquals(emptyList<String>(), report.failures)
+        assertEquals("$report", FakePublisher.NEWEST.size, database.articleDao().count())
         feed.syncArrivals()
         val newest = feed.paging.asSnapshot().map { it.title }
         assertEquals(FakePublisher.NEWEST, newest)

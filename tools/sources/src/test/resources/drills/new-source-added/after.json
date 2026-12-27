@@ -1,0 +1,9 @@
+{
+  "id": "drill-new-source",
+  "name": "Drill new source",
+  "homepage": "https://new-source.example",
+  "site": { "domains": ["new-source.example"] },
+  "pipelines": {
+    "en": { "use": ["wordpress"] }
+  }
+}
