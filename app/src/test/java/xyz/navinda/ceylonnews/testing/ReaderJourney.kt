@@ -46,7 +46,10 @@ suspend fun TestGraph.runFirstDay(stories: FakeStories) {
     val open = reader().open(first.articleId)
     val body = open.state.first { it.content != null }
     assertTrue(body.text.orEmpty().contains(stories.body))
-    assertEquals(stories.newest[1], reader().nextStory(first.articleId, FeedRequest.DEFAULT_SLOT)?.title)
+    assertEquals(
+        stories.newest[1],
+        reader().nextStory(first.articleId, FeedRequest.DEFAULT_SLOT)?.title
+    )
     open.close()
 
     library().toggleSaved(first.articleId)
@@ -64,7 +67,11 @@ suspend fun TestGraph.runFirstDay(stories: FakeStories) {
     assertFalse(library().isSaved(first.articleId).first())
     assertNull(settings().current().language)
     assertTrue(catalog().load().pipelines.isNotEmpty())
-    assertFalse(ApplicationProvider.getApplicationContext<Context>().getDatabasePath("ceylonnews.db").exists())
+    assertFalse(
+        ApplicationProvider.getApplicationContext<Context>().getDatabasePath(
+            "ceylonnews.db"
+        ).exists()
+    )
 }
 
 /** The refresh the first day and the background job both send for one source. */

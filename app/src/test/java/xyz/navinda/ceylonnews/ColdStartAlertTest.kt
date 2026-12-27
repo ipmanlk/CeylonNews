@@ -1,10 +1,10 @@
 package xyz.navinda.ceylonnews
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import java.time.Instant
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

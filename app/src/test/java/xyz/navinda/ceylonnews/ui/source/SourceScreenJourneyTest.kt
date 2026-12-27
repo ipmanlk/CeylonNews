@@ -23,6 +23,7 @@ import xyz.navinda.ceylonnews.MainDispatcherRule
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.testing.FakeStories
 import xyz.navinda.ceylonnews.testing.GraphSetup
 import xyz.navinda.ceylonnews.testing.TestGraph
@@ -31,7 +32,6 @@ import xyz.navinda.ceylonnews.testing.pagedPipeline
 import xyz.navinda.ceylonnews.testing.refreshRequest
 import xyz.navinda.ceylonnews.testing.testGraph
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSavedKeys
-import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 
 /** One source's screen on the real graph: opening, older stories and its place after an article. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +51,7 @@ class SourceScreenJourneyTest {
     }
 
     @Test
-    fun `a source screen opens, loads older stories and keeps its place after an article`() = bounded {
+    fun `a source screen opens, loads older stories and keeps its place`() = bounded {
         val graph = testGraph()
         val stories = FakeStories.English
         graph.publisher().stories = stories
@@ -109,7 +109,11 @@ class SourceScreenJourneyTest {
     )
 
     /** Closes the screen's open handle the way clearing its view model would. */
-    private suspend fun closeSourceHandle(graph: TestGraph, saved: SavedStateHandle, sourceId: String) {
+    private suspend fun closeSourceHandle(
+        graph: TestGraph,
+        saved: SavedStateHandle,
+        sourceId: String
+    ) {
         val token = checkNotNull(saved.get<String>(FeedSavedKeys.SOURCE_SLOT_TOKEN))
         val handle = graph.feeds().open(
             FeedRequest(

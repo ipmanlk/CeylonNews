@@ -1,8 +1,8 @@
 package xyz.navinda.ceylonnews.testing
 
 import java.util.concurrent.atomic.AtomicInteger
-import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRef
+import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.RawArticle

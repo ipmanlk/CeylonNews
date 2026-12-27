@@ -11,8 +11,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
+import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.data.catalog.SignedBundle
 import xyz.navinda.ceylonnews.platform.work.CatalogUpdateConfiguration
 import xyz.navinda.ceylonnews.platform.work.PlatformCatalogPreviewKeySource

@@ -78,7 +78,10 @@ class JoinsTest {
 
         feed.syncArrivals()
         feed.loadOlder()
-        feed.state.first { it.totalVisible == FakeStories.English.newest.size + FakeStories.English.older.size }
+        feed.state.first {
+            it.totalVisible ==
+                FakeStories.English.newest.size + FakeStories.English.older.size
+        }
         val titles = feed.paging.asSnapshot().map { it.title }
         assertEquals(FakeStories.English.newest + FakeStories.English.older, titles)
         feed.close()
@@ -112,7 +115,10 @@ class JoinsTest {
         walking.await()
         feed.state.first { it.totalVisible == stories.newest.size + stories.older.size }
         assertEquals(stories.newest + stories.older, feed.paging.asSnapshot().map { it.title })
-        assertEquals(stories.newest.size + stories.older.size, graph.database().articleDao().count())
+        assertEquals(
+            stories.newest.size + stories.older.size,
+            graph.database().articleDao().count()
+        )
         feed.close()
     }
 }

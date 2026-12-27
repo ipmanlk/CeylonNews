@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.testing
 
 import android.content.Context
+import androidx.hilt.work.HiltWorkerFactory
 import androidx.test.core.app.ApplicationProvider
 import dagger.Module
 import dagger.Provides
@@ -8,8 +9,8 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.testing.TestInstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.hilt.testing.TestInstallIn
 import java.time.Instant
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +43,6 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedGateway
 import xyz.navinda.ceylonnews.ui.common.feed.FeedNetwork
 import xyz.navinda.ceylonnews.ui.common.feed.FeedReadLookup
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRefreshGateway
-import androidx.hilt.work.HiltWorkerFactory
 
 /** Only the publishers are faked: list and article reads come from [FakePublisher]. */
 @Module

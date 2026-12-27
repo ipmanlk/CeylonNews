@@ -111,7 +111,7 @@ class NoInertDefaultsTest {
     }
 
     @Test
-    fun `cleanup stops while a screen is open, keeps its stories, and runs once it closes`() = bounded {
+    fun `cleanup waits for open screens and runs once they close`() = bounded {
         val graph = testGraph()
         val pipeline = graph.startReader(FakeStories.English)
         graph.storeNewest(pipeline)
@@ -159,7 +159,10 @@ class NoInertDefaultsTest {
         feed.syncArrivals()
         feed.state.first { it.totalVisible > 0 }
         val first = feed.paging.asSnapshot().first().articleId
-        assertEquals(stories.newest[1], graph.reader().nextStory(first, FeedRequest.DEFAULT_SLOT)?.title)
+        assertEquals(
+            stories.newest[1],
+            graph.reader().nextStory(first, FeedRequest.DEFAULT_SLOT)?.title
+        )
         feed.close()
 
         GraphSetup.connect(online = false)
@@ -175,7 +178,9 @@ class NoInertDefaultsTest {
 
     private fun context(): Context = ApplicationProvider.getApplicationContext()
 
-    private fun WorkManager.infos(name: String): List<WorkInfo> = getWorkInfosForUniqueWork(name).get()
+    private fun WorkManager.infos(name: String): List<WorkInfo> = getWorkInfosForUniqueWork(
+        name
+    ).get()
 
     private companion object {
         /** The marker a restore checks for; the graph writes it on every ordinary start. */

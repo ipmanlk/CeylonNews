@@ -16,9 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.testing.FakeStories
-import xyz.navinda.ceylonnews.testing.TestGraph
 import xyz.navinda.ceylonnews.testing.GraphSetup
 import xyz.navinda.ceylonnews.testing.PublisherCall
+import xyz.navinda.ceylonnews.testing.TestGraph
 import xyz.navinda.ceylonnews.testing.bounded
 import xyz.navinda.ceylonnews.testing.homeRequest
 import xyz.navinda.ceylonnews.testing.refreshRequest

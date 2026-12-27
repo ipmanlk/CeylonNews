@@ -43,7 +43,7 @@ class OfflineReaderTest {
     }
 
     @Test
-    fun `offline the stored feed, article and saved stories open and the publisher is not asked`() = bounded {
+    fun `offline, the stored feed, article and saved stories still open`() = bounded {
         val graph = testGraph()
         val stories = FakeStories.English
         graph.publisher().stories = stories
@@ -84,7 +84,11 @@ class OfflineReaderTest {
         reopened.close()
         assertTrue(graph.library().isSaved(articleId).first())
         assertNotNull(graph.library().saved(articleId))
-        val found = graph.search().search(stories.searchWord, language = null, sourceIds = emptySet())
+        val found = graph.search().search(
+            stories.searchWord,
+            language = null,
+            sourceIds = emptySet()
+        )
         assertEquals(listOf(stories.newest[1]), found.map { it.article.title })
 
         val attempt = graph.refresh().refresh(refreshRequest(pipeline))
