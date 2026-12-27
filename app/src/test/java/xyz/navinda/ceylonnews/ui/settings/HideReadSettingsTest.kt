@@ -23,6 +23,8 @@ import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.designsystem.CnTheme
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
+import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
+import xyz.navinda.ceylonnews.ui.common.feed.FeedUiState
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.home.HomeActions
 import xyz.navinda.ceylonnews.ui.home.HomeScreen
@@ -41,7 +43,8 @@ class HideReadSettingsTest {
             HomeScreen(
                 state = HomeUiState(hideRead = true),
                 items = items,
-                actions = homeActions()
+                actions = homeActions(),
+                session = feedSession()
             )
         }
 
@@ -128,11 +131,19 @@ class HideReadSettingsTest {
         composeRule.runOnIdle { assertTrue(shared) }
     }
 
+    private fun feedSession() = FeedSessionUi(
+        state = FeedUiState(),
+        onScroll = {},
+        onRetry = {},
+        onRefresh = {},
+        onKeepLooking = {},
+        onReleaseHeld = {}
+    )
+
     private fun homeActions() = HomeActions(
         onToggleSource = {},
         onClearSources = {},
         onRefreshFeed = {},
-        onLoadOlder = {},
         onOpenArticle = {},
         onSetHideRead = {},
         onOpenMenu = {},

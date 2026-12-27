@@ -51,7 +51,6 @@ fun StoredHomeRoute(
             onToggleSource = viewModel::toggleSource,
             onClearSources = viewModel::clearSources,
             onRefreshFeed = viewModel::refreshFeed,
-            onLoadOlder = viewModel::loadOlder,
             onOpenArticle = { id -> onOpenArticle(id, FeedRequest.DEFAULT_SLOT) },
             onSetHideRead = viewModel::setHideRead,
             onOpenMenu = viewModel::openMenu,

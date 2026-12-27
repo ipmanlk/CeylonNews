@@ -47,7 +47,6 @@ data class HomeActions(
     val onToggleSource: (String) -> Unit,
     val onClearSources: () -> Unit,
     val onRefreshFeed: () -> Unit,
-    val onLoadOlder: () -> Unit,
     val onOpenArticle: (String) -> Unit,
     val onSetHideRead: (Boolean) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
@@ -59,8 +58,8 @@ fun HomeScreen(
     state: HomeUiState,
     items: LazyPagingItems<FeedItem>,
     actions: HomeActions,
+    session: FeedSessionUi,
     modifier: Modifier = Modifier,
-    session: FeedSessionUi? = null,
     refreshProgress: StateFlow<Float>? = null,
     scrollTick: Int = 0,
     onNewStories: (Int) -> Unit = {},
@@ -129,35 +128,10 @@ fun HomeScreen(
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 10
         }
     }
-    session?.let { FeedScrollReporter(it, listState, rows, items) }
-    val tracker = remember { NewStoriesTracker() }
-    var insertedCount by remember { mutableIntStateOf(0) }
-    LaunchedEffect(items, listState, session == null) {
-        // A session holds new stories back and counts them itself.
-        if (session != null) return@LaunchedEffect
-        snapshotFlow {
-            items.itemSnapshotList.items.firstOrNull()?.article?.id to
-                listState.firstVisibleItemIndex
-        }.collect { (topId, firstVisible) ->
-            tracker.onSnapshot(
-                topId,
-                firstVisible,
-                indexOfId = { id ->
-                    items.itemSnapshotList.items.indexOfFirst { it.article.id == id }
-                },
-                isLiveRow = { index ->
-                    items.itemSnapshotList.items.getOrNull(index)
-                        ?.article?.discoveredVia == "feed"
-                }
-            )
-            insertedCount = tracker.count
-        }
-    }
-    val newCount = session?.state?.newStoriesCount ?: insertedCount
+    FeedScrollReporter(session, listState, rows, items)
+    val newCount = session.state.newStoriesCount
     LaunchedEffect(newCount) { onNewStories(newCount) }
-    val releaseHeld = session?.let {
-        rememberReleaseHeld(it, listState, feedItems.firstOrNull()?.article?.id)
-    }
+    val releaseHeld = rememberReleaseHeld(session, listState, feedItems.firstOrNull()?.article?.id)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -167,7 +141,6 @@ fun HomeScreen(
             onRefresh = {
                 platform.haptics.tick()
                 actions.onRefreshFeed()
-                if (session == null) items.refresh()
             },
             topOffset = headerHeight.dp
         ) {
@@ -201,9 +174,7 @@ fun HomeScreen(
                 count = newCount,
                 onClick = {
                     platform.haptics.tick()
-                    tracker.clear()
-                    insertedCount = 0
-                    releaseHeld?.invoke()
+                    releaseHeld()
                     scope.launch { listState.animateScrollToItem(0) }
                 },
                 modifier = Modifier

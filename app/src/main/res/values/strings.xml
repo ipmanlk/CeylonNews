@@ -38,10 +38,7 @@
         <item quantity="other">%d%% read</item>
     </plurals>
     <string name="home_latest">Latest</string>
-    <string name="home_all_caught_up">You\'re all caught up!</string>
     <string name="home_loading_more">Loading more…</string>
-    <string name="home_load_older">Load older stories</string>
-    <string name="home_loading_older">Loading older stories…</string>
     <string name="feed_session_divider">Some stories may be missing below</string>
     <string name="feed_session_keep_looking">Keep looking</string>
     <string name="feed_empty_offline">You’re offline. Stories will load when you’re connected again.</string>
@@ -58,7 +55,6 @@
     <string name="feed_session_nothing_unread">No unread stories in this stretch</string>
     <string name="feed_session_end">You’ve reached the end</string>
     <string name="feed_session_end_without_history">Older stories aren’t available from %1$s</string>
-    <string name="home_no_older">No older stories from this source</string>
     <string name="home_error_title">Couldn\'t load the news feed</string>
     <string name="home_error_body">Check your connection and try again</string>
     <string name="home_try_again">Try Again</string>

@@ -38,10 +38,7 @@
         <item quantity="other">%d%% வாசிக்கப்பட்டது</item>
     </plurals>
     <string name="home_latest">சமீபத்தியவை</string>
-    <string name="home_all_caught_up">நீங்கள் முழுமையாகப் புதுப்பித்துவிட்டீர்கள்!</string>
     <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
-    <string name="home_load_older">பழைய செய்திகளை ஏற்று</string>
-    <string name="home_loading_older">பழைய செய்திகள் ஏற்றப்படுகின்றன…</string>
     <string name="feed_session_divider">கீழே சில செய்திகள் விடுபட்டிருக்கலாம்</string>
     <string name="feed_session_keep_looking">தொடர்ந்து தேடு</string>
     <string name="feed_empty_offline">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள். மீண்டும் இணைந்ததும் செய்திகள் ஏற்றப்படும்.</string>
@@ -58,7 +55,6 @@
     <string name="feed_session_nothing_unread">இந்தப் பகுதியில் படிக்காத செய்திகள் இல்லை</string>
     <string name="feed_session_end">நீங்கள் முடிவை அடைந்துவிட்டீர்கள்</string>
     <string name="feed_session_end_without_history">%1$s-இலிருந்து பழைய செய்திகள் கிடைக்கவில்லை</string>
-    <string name="home_no_older">இந்த மூலத்தில் பழைய செய்திகள் இல்லை</string>
     <string name="home_error_title">செய்தி ஓடையை ஏற்ற முடியவில்லை</string>
     <string name="home_error_body">உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்</string>
     <string name="home_try_again">மீண்டும் முயலுங்கள்</string>

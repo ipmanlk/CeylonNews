@@ -47,18 +47,12 @@ internal fun HomeContent(
     hasLoaded: Boolean,
     headerHeight: Int,
     resume: ResumeEntry? = null,
-    session: FeedSessionUi? = null,
+    session: FeedSessionUi,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val refresh = items.loadState.refresh
     val waitingForFirstPage = items.itemCount == 0 && !hasLoaded &&
-        if (session != null) {
-            session.state.firstLoad != FeedFirstLoad.EMPTY && refresh !is LoadState.Error
-        } else {
-            refresh is LoadState.Loading ||
-                (refresh is LoadState.NotLoading && !refresh.endOfPaginationReached) ||
-                state.syncing
-        }
+        session.state.firstLoad != FeedFirstLoad.EMPTY && refresh !is LoadState.Error
     when {
         waitingForFirstPage ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
@@ -95,7 +89,7 @@ private fun HomeList(
     pillListState: LazyListState,
     headerHeight: Int,
     resume: ResumeEntry?,
-    session: FeedSessionUi?,
+    session: FeedSessionUi,
     onOpenMenu: (FeedItem) -> Unit
 ) {
     val insets = LocalCnInsets.current
@@ -144,7 +138,7 @@ private fun HomeList(
                 )
 
                 is FeedRow.Story -> items.at(row.snapshotIndex)?.let { item ->
-                    if (row.snapshotIndex == session?.state?.dividerPosition) FeedGapDivider()
+                    if (row.snapshotIndex == session.state.dividerPosition) FeedGapDivider()
                     LatestStory(
                         item = item,
                         now = now,
@@ -176,15 +170,9 @@ private fun HomeList(
                     HomeSectionHeading(text = stringResource(R.string.home_latest))
                 }
 
-                FeedRow.Footer -> FeedFooter(
-                    items = items,
-                    session = session,
-                    onLoadOlder = actions.onLoadOlder,
-                    archiveLoading = state.archiveLoading,
-                    archiveExhausted = state.archiveExhausted
-                )
+                FeedRow.Footer -> FeedFooter(items = items, session = session)
 
-                FeedRow.Empty -> if (session != null && session.state.hasLoadProblem()) {
+                FeedRow.Empty -> if (session.state.hasLoadProblem()) {
                     FeedLoadProblem(session.state, onRetry = actions.onRefreshFeed)
                 } else if (state.selectedIds.isNotEmpty() &&
                     items.loadState.refresh is LoadState.NotLoading
