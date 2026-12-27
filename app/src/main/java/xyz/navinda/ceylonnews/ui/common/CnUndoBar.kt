@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +35,7 @@ fun CnUndoBar(
             .cnShadow(CnShadows.md, CnShape.full)
             .clip(CnShape.full)
             .background(palette.textMain)
-            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -50,7 +51,8 @@ fun CnUndoBar(
             modifier = Modifier
                 .defaultMinSize(minHeight = 48.dp)
                 .cnClickable(onClick = onUndo, role = Role.Button)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 12.dp)
+                .wrapContentHeight(),
             textAlign = TextAlign.Center
         )
     }
