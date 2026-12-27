@@ -1,10 +1,12 @@
 package xyz.navinda.ceylonnews.ui.common
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,9 +36,10 @@ class AccessibilityTest {
         composeRule.onNodeWithText("DISPLAY", useUnmergedTree = true).assertIsDisplayed()
         val node = composeRule.onNodeWithText("DISPLAY", useUnmergedTree = true)
             .fetchSemanticsNode()
-        assert(
-            node.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Heading)
-        ) { "the section title should carry heading semantics" }
+        assertTrue(
+            "the section title should carry heading semantics",
+            node.config.contains(SemanticsProperties.Heading)
+        )
     }
 
     @Test

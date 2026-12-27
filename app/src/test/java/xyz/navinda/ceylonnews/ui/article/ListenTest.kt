@@ -72,7 +72,7 @@ class ListenTest {
         }
 
         @Test
-        fun `icon buttons play pause resume and stop independently`() {
+        fun `icon buttons perform play, pause, resume and stop in turn`() {
             val state = mutableStateOf(ListenState.Idle)
             composeRule.setContent {
                 ListenControls(

@@ -13,8 +13,8 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 
 /**
- * The text-size sheet contract: every size is offered by name, the sheet
- * previews the current size live, and only the current size reads as selected.
+ * The text-size sheet contract: every size is offered by name, the preview line
+ * is shown, and choosing a size reports it.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")

@@ -35,7 +35,7 @@ class CnInsetsTest {
     }
 
     @Test
-    fun `side insets do not move the article buttons inside the content padding`() {
+    fun `a side inset wider than the padding moves the article buttons`() {
         val insets = CnInsets(safeEnd = 8.dp)
         assertEquals(CnSpacing.containerPadding, insets.articleButtonSide)
         assertEquals(48.dp, insets.copy(safeEnd = 48.dp).articleButtonSide)

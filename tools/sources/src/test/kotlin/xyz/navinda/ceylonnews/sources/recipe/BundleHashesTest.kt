@@ -15,7 +15,7 @@ class BundleHashesTest {
     private val table = Json.parseToJsonElement(WORDS) as JsonObject
 
     @Test
-    fun `each setting left out changes no hash`() {
+    fun `settings the hashes leave out change no hash`() {
         val baseline = hashes(recipe)
         for (path in SETTINGS) {
             val changed = mutate(recipe, path, different(node(recipe, path)))

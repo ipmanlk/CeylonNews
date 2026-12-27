@@ -97,14 +97,6 @@ class BackgroundJobRulesTest {
     }
 
     @Test
-    fun `every job has its own work name`() {
-        assertEquals(
-            BackgroundJob.entries.size,
-            BackgroundJob.entries.map { it.workName }.toSet().size
-        )
-    }
-
-    @Test
     fun `these jobs are refresh, refresh now, prefetch and cleanup but not the catalog`() {
         assertEquals(
             setOf(

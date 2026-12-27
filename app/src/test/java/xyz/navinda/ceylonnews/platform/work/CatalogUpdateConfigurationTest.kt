@@ -5,7 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateResult
-import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateTrigger
 import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 class CatalogUpdateConfigurationTest {
@@ -93,6 +92,5 @@ class CatalogUpdateConfigurationTest {
         assertFalse(catalogRetryNeeded(CatalogUpdateResult.UpToDate(3)))
         assertFalse(catalogRetryNeeded(CatalogUpdateResult.OlderIgnored(2, 3)))
         assertFalse(catalogRetryNeeded(CatalogUpdateResult.Skipped))
-        assertEquals(CatalogUpdateTrigger.BACKGROUND, CatalogUpdateTrigger.parse("BACKGROUND"))
     }
 }

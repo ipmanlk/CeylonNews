@@ -453,19 +453,16 @@ class FeedControllerTest {
     }
 
     @Test
-    fun `offline blocks refresh and shows the blocked footer then recovers`() = runTest {
-        assertBlockedThenRecovers(NetworkState.OFFLINE)
-    }
-
-    @Test
-    fun `mobile data off blocks refresh and shows the blocked footer then recovers`() = runTest {
-        assertBlockedThenRecovers(NetworkState.MOBILE_DATA_OFF)
-    }
-
-    @Test
-    fun `Data Saver blocks refresh and shows the blocked footer then recovers`() = runTest {
-        assertBlockedThenRecovers(NetworkState.DATA_SAVER)
-    }
+    fun `offline, mobile data off and Data Saver block refresh, show the footer and recover`() =
+        runTest {
+            for (blocked in listOf(
+                NetworkState.OFFLINE,
+                NetworkState.MOBILE_DATA_OFF,
+                NetworkState.DATA_SAVER
+            )) {
+                assertBlockedThenRecovers(blocked)
+            }
+        }
 
     private suspend fun TestScope.assertBlockedThenRecovers(blocked: NetworkState) {
         val rig = rig(initialNetwork = blocked)

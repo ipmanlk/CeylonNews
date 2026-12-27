@@ -117,13 +117,15 @@ class RecipeAuthoringTest {
     private val json = Json
 
     @Test
-    fun `all 56 drafts merge to the recorded recipes`() {
+    fun `every finished recipe matches its recorded merge`() {
         val sources = File(requireNotNull(System.getProperty("authoringSourcesDirectory")))
         val recipes = File(requireNotNull(System.getProperty("finishedRecipesDirectory")))
         val pipelineIds = recipes.resolve("index.txt").readLines().filter(String::isNotBlank)
         val authoring = RecipeAuthoring(sources)
-        assertEquals(56, pipelineIds.size)
-        assertEquals(56, authoring.pipelines().size)
+        assertEquals(
+            pipelineIds.sorted(),
+            authoring.pipelines().map { it.id }.sorted()
+        )
         for (pipeline in pipelineIds) {
             val expected = json.parseToJsonElement(
                 recipes.resolve("${pipeline.replace('/', '-')}.json").readText()
@@ -297,8 +299,6 @@ class RecipeAuthoringTest {
                "article":{"from":[{"as":"inline"}],"body":{"css":"x"}}$separator}}}
         """.trimIndent()
     }
-
-    private fun element(text: String): JsonElement = json.parseToJsonElement(text)
 
     private fun JsonObject.strings(vararg path: String): List<String> =
         array(*path).map { it.jsonPrimitive.content }

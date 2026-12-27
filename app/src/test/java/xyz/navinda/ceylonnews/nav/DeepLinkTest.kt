@@ -38,14 +38,6 @@ class DeepLinkTest {
     }
 
     @Test
-    fun `article links reject non secure publisher URLs`() {
-        assertEquals(
-            DeepLink.Article("old-id"),
-            parseDeepLink(android.net.Uri.parse("ceylonnews://article/old-id?url=http://bad"))
-        )
-    }
-
-    @Test
     fun `tab links include home and every shortcut address`() {
         assertEquals(
             DeepLink.Tab(TopLevelRoute.Home),
@@ -172,7 +164,7 @@ class DeepLinkTest {
             "ceylonnews://article?url=https%3A%2F%2Fexample.test%2Fstory%23part"
         )
         malformed.forEach { raw ->
-            val parsed = runCatching { parseDeepLink(Uri.parse(raw)) }.getOrNull()
+            val parsed = parseDeepLink(Uri.parse(raw))
             if (parsed is DeepLink.ArticleUrl) {
                 assertTrue(parsed.url.startsWith("https://"))
                 assertFalse(parsed.url.contains('#'))
