@@ -5,7 +5,4 @@ package xyz.navinda.ceylonnews.data.model
  * the query's ranking rather than the article, since the same article matches
  * different queries with different fragments.
  */
-data class SearchResultItem(
-    val article: ArticleEntity,
-    val snippet: String?
-)
+data class SearchResultItem(val article: ArticleEntity, val snippet: String?)

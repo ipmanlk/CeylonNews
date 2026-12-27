@@ -16,8 +16,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRead
-import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureCheck
 import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureCheck
 import xyz.navinda.ceylonnews.ingest.recipe.BundleTrustedKeys
 import xyz.navinda.ceylonnews.sources.recipe.RecipeAuthoring
 

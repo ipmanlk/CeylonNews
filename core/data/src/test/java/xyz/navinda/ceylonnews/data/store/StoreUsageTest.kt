@@ -114,16 +114,36 @@ class StoreUsageTest {
         File(rawDirectory, "open.gz").writeText("open")
         database.withWriteTransaction {
             database.articleContentDao().saveBody(
-                ArticleBodyEntity(articleRow = savedRow, text = "saved body", fetchedAt = base, bytes = 100L)
+                ArticleBodyEntity(
+                    articleRow = savedRow,
+                    text = "saved body",
+                    fetchedAt = base,
+                    bytes = 100L
+                )
             )
             database.articleContentDao().saveBody(
-                ArticleBodyEntity(articleRow = openRow, text = "open body", fetchedAt = base, bytes = 10L)
+                ArticleBodyEntity(
+                    articleRow = openRow,
+                    text = "open body",
+                    fetchedAt = base,
+                    bytes = 10L
+                )
             )
             database.articleContentDao().saveRaw(
-                ArticleRawEntity(articleRow = savedRow, file = "saved.gz", fetchedAt = base, bytes = 40L)
+                ArticleRawEntity(
+                    articleRow = savedRow,
+                    file = "saved.gz",
+                    fetchedAt = base,
+                    bytes = 40L
+                )
             )
             database.articleContentDao().saveRaw(
-                ArticleRawEntity(articleRow = openRow, file = "open.gz", fetchedAt = base, bytes = 7L)
+                ArticleRawEntity(
+                    articleRow = openRow,
+                    file = "open.gz",
+                    fetchedAt = base,
+                    bytes = 7L
+                )
             )
         }
     }
@@ -155,7 +175,11 @@ class StoreUsageTest {
     }
 
     private class FixedSavedImages(private val bytes: Long) : SavedImageStore {
-        override suspend fun pin(articleId: String, imageUrl: String, referer: String?): String? = null
+        override suspend fun pin(
+            articleId: String,
+            imageUrl: String,
+            referer: String?
+        ): String? = null
 
         override suspend fun unpin(articleId: String) = Unit
 

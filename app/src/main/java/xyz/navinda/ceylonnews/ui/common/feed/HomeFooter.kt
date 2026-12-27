@@ -36,9 +36,7 @@ internal fun HomeFooter(
     Column(modifier = Modifier.fillMaxWidth()) {
         when (append) {
             is LoadState.Loading -> LoadingMoreRow()
-
             is LoadState.Error -> AppendErrorRow(onRetry = onRetry)
-
             else -> Unit
         }
     }
