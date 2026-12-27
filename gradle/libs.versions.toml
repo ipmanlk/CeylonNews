@@ -21,7 +21,6 @@ webkit = "1.18.0"
 jsoup = "1.24.1"
 readability4j = "1.0.8"
 re2j = "1.9"
-rssparser = "6.2.0"
 slf4j = "2.0.17"
 kotlinxSerialization = "1.11.0"
 kotlinxCoroutines = "1.11.0"
@@ -37,7 +36,6 @@ robolectric = "4.17"
 junit = "4.13.2"
 androidxJunit = "1.3.0"
 androidxTestRunner = "1.7.0"
-espresso = "3.7.0"
 turbine = "1.2.1"
 konsist = "0.17.3"
 profileinstaller = "1.4.1"
@@ -87,7 +85,6 @@ okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver3-
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 readability4j = { group = "net.dankito.readability4j", name = "readability4j", version.ref = "readability4j" }
 re2j = { group = "com.google.re2j", name = "re2j", version.ref = "re2j" }
-rssparser-jvm = { group = "com.prof18.rssparser", name = "rssparser-jvm", version.ref = "rssparser" }
 slf4j-nop = { group = "org.slf4j", name = "slf4j-nop", version.ref = "slf4j" }
 json-schema-validator = { group = "com.networknt", name = "json-schema-validator", version.ref = "jsonSchemaValidator" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
@@ -107,7 +104,6 @@ bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "b
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }

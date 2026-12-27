@@ -245,7 +245,6 @@ dependencies {
     kspTest(libs.hilt.compiler)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.espresso.core)
 }
 
 val releaseDistBundle = rootProject.file("sources/dist/bundle.json")

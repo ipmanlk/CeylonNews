@@ -7,12 +7,15 @@ stores feed, article and reading state locally.
 - `app/` — Kotlin and Jetpack Compose app: screens, view models, navigation,
   widget, background work and Hilt.
 - `core/designsystem/` — tokens and reusable Compose components.
-- `core/data/` — Room, local repositories and source refresh coordination.
-- `core/ingest/` — pure Kotlin source validation, discovery, extraction,
-  cleanup, timestamps and resource policy.
-- `tools/sources/` — validates the JSON source catalog and builds its bundle.
+- `core/data/` — Room store, catalog updates, feed sessions, article service and
+  cleanup.
+- `core/ingest/` — pure Kotlin recipe loading and checks, the list and article
+  engine, timelines and network policy.
+- `tools/sources/` — recipe authoring and release tools: show, try, walk, check,
+  bundle, sign and verify.
 - `build-logic/` — typed convention plugins shared by the Gradle modules.
-- `sources/` — validated source configurations and their schema specification.
+- `sources/` — publisher recipes, shared tables, the recipe schemas and the
+  publish log.
 
 Package `xyz.navinda.ceylonnews`; minSdk 28, targetSdk 36, compileSdk 37; AGP 9,
 Kotlin 2, Gradle 9 and JDK 21 (pinned in `mise.toml`).
@@ -27,8 +30,7 @@ Everything runs through the Makefile at the repo root. `make help` lists the
 targets.
 
 ```bash
-make sources-validate   # validate the source catalog
-make sources-bundle     # build/sign the local bundle without incrementing its version
+make sources-build      # build a recipe bundle preview under build/sources-preview/
 make sources-release    # increment once and verify a signed catalog release locally
 make android-build      # debug APK
 make android-compile    # compile the app Kotlin without packaging
