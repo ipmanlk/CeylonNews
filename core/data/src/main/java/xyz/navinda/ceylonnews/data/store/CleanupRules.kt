@@ -5,7 +5,7 @@ import java.util.concurrent.TimeUnit
 /** The counts a cleanup run applies. Normal use and a low-storage device differ. */
 data class CleanupLimits(
     val keepNewest: Int,
-    val maxDelete: Int,
+    val keepAtMost: Int,
     val maxAgeDays: Long,
     val useDeepest: Boolean,
     val textKeepPerLanguage: Int?,
@@ -17,7 +17,7 @@ data class CleanupLimits(
     companion object {
         val Normal = CleanupLimits(
             keepNewest = 400,
-            maxDelete = 1_500,
+            keepAtMost = 1_500,
             maxAgeDays = 365,
             useDeepest = true,
             textKeepPerLanguage = 200,
@@ -27,7 +27,7 @@ data class CleanupLimits(
         /** Under 500 MB free or over the 30 MB limit: 100 stories and 100 texts in all. */
         val LowStorage = CleanupLimits(
             keepNewest = 100,
-            maxDelete = 1_500,
+            keepAtMost = 1_500,
             maxAgeDays = 365,
             useDeepest = false,
             textKeepPerLanguage = null,
@@ -40,8 +40,8 @@ data class CleanupLimits(
 
 /**
  * The point cleanup may cut below. It is the older of the story budget and the deepest point
- * the reader reached in the last 48 hours, but never older than the deletion cap or a year
- * before the newest stored story. The newest [keepNewest] stories always stay, so a source
+ * the reader reached in the last 48 hours, but it never leaves more than
+ * [CleanupLimits.keepAtMost] stories or goes below a year before the newest stored story. The newest [keepNewest] stories always stay, so a source
  * that publishes fewer than that keeps all of them even when they are older than the year.
  * The year is measured from the newest story rather than the phone clock, so a wrong clock
  * cannot delete everything.

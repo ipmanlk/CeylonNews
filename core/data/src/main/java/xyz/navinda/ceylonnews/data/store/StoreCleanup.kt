@@ -249,8 +249,8 @@ class StoreCleanup(
             val articles = database.articleDao()
             val newest = articles.newestSortAt(pipelineId) ?: return@withWriteTransaction
             val countCut = articles.sortAtAtOffset(pipelineId, limits.keepNewest - 1)
-            val capCut = if (limits.maxDelete > 0) {
-                articles.sortAtAtOffset(pipelineId, limits.maxDelete - 1)
+            val capCut = if (limits.keepAtMost > 0) {
+                articles.sortAtAtOffset(pipelineId, limits.keepAtMost - 1)
             } else {
                 null
             }

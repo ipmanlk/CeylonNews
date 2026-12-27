@@ -38,13 +38,14 @@ class StoreCleanupLimitsTest {
     }
 
     @Test
-    fun `one cleanup run deletes no more than fifteen hundred stories`() = runTest {
+    fun `a source keeps at most fifteen hundred stories for a deep reader`() = runTest {
         seed("pipe/en", "en", 2_000)
+        database.pipelineDao().recordDeepestAll(listOf("pipe/en"), base - 1_900 * 1_000L, base)
 
         val report = cleanup().run()
 
-        assertEquals(1_500, report.storiesDeleted)
-        assertEquals(500, database.articleDao().count())
+        assertEquals(1_499, database.articleDao().count())
+        assertEquals(501, report.storiesDeleted)
     }
 
     @Test
