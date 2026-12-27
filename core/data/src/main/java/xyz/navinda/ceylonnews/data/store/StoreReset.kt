@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.article.ArticleMaintenance
-import xyz.navinda.ceylonnews.data.cache.HttpCache
 import xyz.navinda.ceylonnews.data.cache.ImageCache
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
 import xyz.navinda.ceylonnews.data.cache.StorageSpace
@@ -40,7 +39,6 @@ class StoreReset(
     private val database: NewsDatabase,
     private val maintenance: ArticleMaintenance? = null,
     private val savedImages: SavedImageStore? = null,
-    private val httpCache: HttpCache? = null,
     private val imageCache: ImageCache? = null,
     private val generation: GenerationControl = GenerationControl.None,
     private val settings: SettingsReset = SettingsReset.None,
@@ -67,7 +65,6 @@ class StoreReset(
                 val raw = maintenance?.clearRawDirectory()
                 savedImages?.clearAll()
                 imageCache?.clear()
-                httpCache?.clear()
                 settings.reset()
                 catalog.reset()
                 val floor = generation.set(raised + 1)

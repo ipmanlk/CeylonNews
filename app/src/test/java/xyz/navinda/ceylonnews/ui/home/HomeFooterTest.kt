@@ -1,11 +1,8 @@
 package xyz.navinda.ceylonnews.ui.home
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.paging.CombinedLoadStates
@@ -20,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.ui.common.feed.HomeFooter
 
-/** The end-of-feed footer offers older pages and reports exhaustion. */
+/** The footer while the next page loads or fails. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class HomeFooterTest {
@@ -28,128 +25,46 @@ class HomeFooterTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `end of feed offers older stories and reports the tap`() {
-        var tapped = false
+    fun `a failed append offers a retry that runs`() {
+        var retries = 0
         composeRule.setContent {
             HomeFooter(
-                loadState = ended(),
-                itemCount = 12,
-                onRetry = {},
-                onLoadOlder = { tapped = true }
+                loadState = appending(LoadState.Error(IllegalStateException("offline"))),
+                onRetry = { retries++ }
             )
         }
 
-        composeRule.onNodeWithText("Load older stories").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Retry").assertIsDisplayed().performClick()
 
-        assertTrue(tapped)
+        assertEquals(1, retries)
     }
 
     @Test
-    fun `an exhausted source says there are no older stories`() {
+    fun `an append in progress shows the loading row`() {
         composeRule.setContent {
-            HomeFooter(
-                loadState = ended(),
-                itemCount = 12,
-                onRetry = {},
-                onLoadOlder = {},
-                archiveExhausted = true
-            )
+            HomeFooter(loadState = appending(LoadState.Loading), onRetry = {})
         }
 
-        composeRule.onNodeWithText("No older stories from this source").assertIsDisplayed()
+        composeRule.onNodeWithText("Loading more…").assertIsDisplayed()
     }
 
     @Test
-    fun `a running archive page shows progress instead of the button`() {
+    fun `a settled append shows no footer row`() {
         composeRule.setContent {
-            HomeFooter(
-                loadState = ended(),
-                itemCount = 12,
-                onRetry = {},
-                onLoadOlder = {},
-                archiveLoading = true
-            )
+            HomeFooter(loadState = appending(LoadState.NotLoading(false)), onRetry = {})
         }
 
-        composeRule.onNodeWithText("Loading older stories…").assertIsDisplayed()
+        assertTrue(composeRule.onAllNodesWithText("Retry").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("Loading more…").fetchSemanticsNodes().isEmpty())
     }
 
-    @Test
-    fun `reaching the end loads older stories once`() {
-        var calls = 0
-        composeRule.setContent {
-            HomeFooter(
-                loadState = ended(),
-                itemCount = 12,
-                onRetry = {},
-                onLoadOlder = { calls++ },
-                autoLoadOlder = true
-            )
-        }
-
-        composeRule.waitForIdle()
-
-        assertEquals(1, calls)
-    }
-
-    @Test
-    fun `an auto load does not repeat while the footer stays visible`() {
-        var calls = 0
-        var count by mutableIntStateOf(12)
-        composeRule.setContent {
-            HomeFooter(
-                loadState = ended(),
-                itemCount = count,
-                onRetry = {},
-                onLoadOlder = { calls++ },
-                autoLoadOlder = true
-            )
-        }
-        composeRule.waitForIdle()
-        assertEquals(1, calls)
-
-        count = 18
-        composeRule.waitForIdle()
-
-        assertEquals(1, calls)
-    }
-
-    @Test
-    fun `auto load rearms when paging has more local stories to consume`() {
-        var calls = 0
-        var reachedEnd by mutableStateOf(true)
-        composeRule.setContent {
-            HomeFooter(
-                loadState = ended(reachedEnd),
-                itemCount = 12,
-                onRetry = {},
-                onLoadOlder = { calls++ },
-                autoLoadOlder = true
-            )
-        }
-        composeRule.waitForIdle()
-        assertEquals(1, calls)
-
-        composeRule.runOnIdle { reachedEnd = false }
-        composeRule.waitForIdle()
-        composeRule.runOnIdle { reachedEnd = true }
-        composeRule.waitForIdle()
-
-        assertEquals(2, calls)
-    }
-
-    private fun ended(reachedEnd: Boolean = true): CombinedLoadStates {
-        val idle = LoadState.NotLoading(endOfPaginationReached = true)
-        val append = LoadState.NotLoading(endOfPaginationReached = reachedEnd)
+    private fun appending(append: LoadState): CombinedLoadStates {
+        val idle = LoadState.NotLoading(endOfPaginationReached = false)
         return CombinedLoadStates(
             refresh = idle,
-            prepend = LoadState.NotLoading(endOfPaginationReached = false),
+            prepend = idle,
             append = append,
-            source = LoadStates(
-                refresh = idle,
-                prepend = LoadState.NotLoading(endOfPaginationReached = false),
-                append = append
-            )
+            source = LoadStates(refresh = idle, prepend = idle, append = append)
         )
     }
 }

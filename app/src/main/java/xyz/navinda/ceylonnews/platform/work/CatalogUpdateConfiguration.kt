@@ -1,7 +1,7 @@
 package xyz.navinda.ceylonnews.platform.work
 
 import xyz.navinda.ceylonnews.BuildConfig
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleTrustedKeys
+import xyz.navinda.ceylonnews.ingest.recipe.BundleTrustedKeys
 
 /** Build settings for signed catalog bundle updates. */
 data class CatalogUpdateConfiguration(
@@ -27,7 +27,7 @@ data class CatalogUpdateConfiguration(
             sparePublicKey: String,
             previewKey: CatalogPreviewKey?
         ): Map<String, String> {
-            val keys = SourceBundleTrustedKeys.keys(spareKeyId, sparePublicKey)
+            val keys = BundleTrustedKeys.keys(spareKeyId, sparePublicKey)
             if (previewKey == null) return keys
             val id = previewKey.keyId.trim()
             val publicKey = previewKey.publicKey.trim()

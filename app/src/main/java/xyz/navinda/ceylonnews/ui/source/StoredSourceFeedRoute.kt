@@ -51,8 +51,7 @@ fun StoredSourceFeedRoute(
             onOpenArticle = { id -> onOpenArticle(id, feedState.slot) },
             onOpenMenu = viewModel::openMenu,
             onOpenSource = onOpenSource,
-            onRefresh = viewModel::refreshSource,
-            onLoadOlder = viewModel::loadOlder
+            onRefresh = viewModel::refreshSource
         ),
         session = FeedSessionUi(
             state = feedState,

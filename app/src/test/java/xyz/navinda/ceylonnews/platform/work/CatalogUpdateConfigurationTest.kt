@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateResult
 import xyz.navinda.ceylonnews.data.catalog.CatalogUpdateTrigger
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 class CatalogUpdateConfigurationTest {
     @Test
@@ -38,7 +38,7 @@ class CatalogUpdateConfigurationTest {
             configuration.addresses
         )
         assertTrue(configuration.allowLocalHttp)
-        assertEquals(SourceBundleSignature.productionKeys, configuration.trustedKeys)
+        assertEquals(BundleSignatureKeys.productionKeys, configuration.trustedKeys)
     }
 
     @Test
@@ -52,16 +52,16 @@ class CatalogUpdateConfigurationTest {
             previewKey = preview
         )
         assertEquals("debug-preview-public-key", debug.trustedKeys["debug-preview-key"])
-        assertTrue(debug.trustedKeys.keys.contains(SourceBundleSignature.PRODUCTION_KEY_ID))
+        assertTrue(debug.trustedKeys.keys.contains(BundleSignatureKeys.PRODUCTION_KEY_ID))
 
         val overridden = CatalogUpdateConfiguration.fromBuild(
             urlsText = "",
             allowLocalHttp = false,
             spareKeyId = "",
             sparePublicKey = "",
-            previewKey = CatalogPreviewKey(SourceBundleSignature.PRODUCTION_KEY_ID, "not-prod")
+            previewKey = CatalogPreviewKey(BundleSignatureKeys.PRODUCTION_KEY_ID, "not-prod")
         )
-        assertEquals(SourceBundleSignature.productionKeys, overridden.trustedKeys)
+        assertEquals(BundleSignatureKeys.productionKeys, overridden.trustedKeys)
     }
 
     @Test
@@ -75,7 +75,7 @@ class CatalogUpdateConfigurationTest {
 
         assertFalse(configuration.allowLocalHttp)
         assertEquals(
-            setOf(SourceBundleSignature.PRODUCTION_KEY_ID, "spare-ml-dsa-v1"),
+            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ml-dsa-v1"),
             configuration.trustedKeys.keys
         )
         assertEquals("spare-public-key", configuration.trustedKeys["spare-ml-dsa-v1"])

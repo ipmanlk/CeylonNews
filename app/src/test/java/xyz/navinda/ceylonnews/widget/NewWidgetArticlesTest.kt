@@ -131,16 +131,37 @@ class NewWidgetArticlesTest {
         assertTrue(articles.latest(4).isEmpty())
     }
 
+    @Test
+    fun `the widget follows the stored language after a switch`() = runTest {
+        database.articleDao().insert(article("en", sortAt = base + 1))
+        database.articleDao().insert(article("si", sortAt = base + 2, language = "si"))
+
+        settings.setLanguage("si")
+        assertEquals(listOf("si"), articles.latest(4).map { it.id })
+
+        settings.setLanguage("en")
+        assertEquals(listOf("en"), articles.latest(4).map { it.id })
+    }
+
+    @Test
+    fun `the widget falls back to english before a language is chosen`() = runTest {
+        database.articleDao().insert(article("en", sortAt = base + 1))
+        database.articleDao().insert(article("si", sortAt = base + 2, language = "si"))
+
+        assertEquals(listOf("en"), articles.latest(4).map { it.id })
+    }
+
     private fun article(
         id: String,
         sortAt: Long,
-        status: String = "exact"
+        status: String = "exact",
+        language: String = "en"
     ) = StoredArticleEntity(
         articleId = id,
         pipelineId = "pipe/en",
         sourceId = "source",
         sourceName = "Publisher",
-        language = "en",
+        language = language,
         url = "https://example.test/$id",
         title = "Title $id",
         publishedAt = sortAt,

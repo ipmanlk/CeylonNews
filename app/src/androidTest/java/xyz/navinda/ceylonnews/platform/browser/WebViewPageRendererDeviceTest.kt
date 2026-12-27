@@ -312,7 +312,12 @@ class WebViewPageRendererDeviceTest {
 
     @Test
     fun blockedAddressesAndMissingForegroundAreTypedFailures() {
-        val renderer = WebViewPageRenderer(BotChecks(), emptySet()) { _, _ -> }
+        val renderer = WebViewPageRenderer(
+            BotChecks(),
+            emptySet(),
+            PageLoader { _, _ -> },
+            { WebView.getCurrentWebViewPackage()?.versionName }
+        )
         listOf(
             "file:///tmp/page.html",
             "content://com.example/page",
@@ -511,7 +516,8 @@ class WebViewPageRendererDeviceTest {
             emptySet(),
             PageLoader { view: WebView, url: String ->
                 view.loadDataWithBaseURL(url, page(url), "text/html", "UTF-8", null)
-            }
+            },
+            { WebView.getCurrentWebViewPackage()?.versionName }
         )
         renderer.updateTables(tables)
         runOnMain {

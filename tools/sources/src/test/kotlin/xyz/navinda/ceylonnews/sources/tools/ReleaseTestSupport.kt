@@ -9,7 +9,7 @@ import java.security.Signature
 import java.util.Base64
 import org.bouncycastle.jcajce.spec.MLDSAParameterSpec
 import org.bouncycastle.jce.provider.BouncyCastleProvider
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureCheck
 import xyz.navinda.ceylonnews.sources.BundleBuild
 
 /** A throwaway ML-DSA-65 key pair for release tests, never the production key. */
@@ -28,12 +28,12 @@ internal class TestReleaseKey(
 
     fun sign(bytes: ByteArray): ByteArray {
         val signer = Signature.getInstance(
-            SourceBundleSignature.SIGNATURE_ALGORITHM,
+            BundleSignatureCheck.ALGORITHM,
             TestReleaseCrypto.provider
         )
         signer.initSign(keyPair.private)
         signer.update(bytes)
-        val detached = "${SourceBundleSignature.SIGNATURE_ALGORITHM}\n$keyId\n" +
+        val detached = "${BundleSignatureCheck.ALGORITHM}\n$keyId\n" +
             Base64.getEncoder().encodeToString(signer.sign()) + "\n"
         return detached.toByteArray(Charsets.US_ASCII)
     }

@@ -62,8 +62,7 @@ data class SourceFeedActions(
     val onOpenArticle: (String) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
     val onOpenSource: (String, String) -> Unit,
-    val onRefresh: () -> Unit,
-    val onLoadOlder: () -> Unit
+    val onRefresh: () -> Unit
 )
 
 @Composable
@@ -71,8 +70,8 @@ fun SourceFeedScreen(
     state: SourceFeedUiState,
     items: LazyPagingItems<FeedItem>,
     actions: SourceFeedActions,
+    session: FeedSessionUi,
     modifier: Modifier = Modifier,
-    session: FeedSessionUi? = null,
     resolvePosition: suspend (String) -> Int? = { null }
 ) {
     val now = rememberRelativeNow()
@@ -119,10 +118,8 @@ fun SourceFeedScreen(
         }
     }
 
-    session?.let { FeedScrollReporter(it, listState, rows, items) }
-    val releaseHeld = session?.let {
-        rememberReleaseHeld(it, listState, feedItems.firstOrNull()?.article?.id)
-    }
+    FeedScrollReporter(session, listState, rows, items)
+    val releaseHeld = rememberReleaseHeld(session, listState, feedItems.firstOrNull()?.article?.id)
 
     Box(modifier = modifier.fillMaxSize()) {
         CnPullToRefresh(
@@ -130,7 +127,6 @@ fun SourceFeedScreen(
             onRefresh = {
                 platform.haptics.tick()
                 actions.onRefresh()
-                if (session == null) items.refresh()
             },
             modifier = Modifier.fillMaxSize(),
             topOffset = headerHeight.dp
@@ -158,13 +154,13 @@ fun SourceFeedScreen(
             onBack = actions.onBack,
             onHeight = { headerHeight = it }
         )
-        val heldCount = session?.state?.newStoriesCount ?: 0
+        val heldCount = session.state.newStoriesCount
         if (heldCount > 0) {
             NewStoriesPill(
                 count = heldCount,
                 onClick = {
                     platform.haptics.tick()
-                    releaseHeld?.invoke()
+                    releaseHeld()
                 },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -180,7 +176,7 @@ private fun SourceFeedContent(
     items: LazyPagingItems<FeedItem>,
     rows: List<FeedRow>,
     actions: SourceFeedActions,
-    session: FeedSessionUi?,
+    session: FeedSessionUi,
     now: Long,
     listState: LazyListState,
     headerHeight: Int,
@@ -191,7 +187,7 @@ private fun SourceFeedContent(
         items.itemCount == 0 && refresh !is LoadState.Error &&
             (
                 refresh is LoadState.Loading ||
-                    (session != null && session.state.firstLoad != FeedFirstLoad.EMPTY)
+                    session.state.firstLoad != FeedFirstLoad.EMPTY
                 ) ->
             HomeSkeleton(modifier = Modifier.padding(top = headerHeight.dp))
 
@@ -220,7 +216,7 @@ private fun SourceFeedList(
     items: LazyPagingItems<FeedItem>,
     rows: List<FeedRow>,
     actions: SourceFeedActions,
-    session: FeedSessionUi?,
+    session: FeedSessionUi,
     now: Long,
     listState: LazyListState,
     headerHeight: Int,
@@ -244,7 +240,7 @@ private fun SourceFeedList(
             contentType = { index -> sourceRowContentType(rows[index]) }
         ) { index ->
             when (val row = rows[index]) {
-                FeedRow.Empty -> if (session != null && session.state.hasLoadProblem()) {
+                FeedRow.Empty -> if (session.state.hasLoadProblem()) {
                     FeedLoadProblem(session.state, onRetry = actions.onRefresh)
                 } else {
                     FeedEmptyState(isSourceFeed = true, onRefresh = actions.onRefresh)
@@ -262,7 +258,7 @@ private fun SourceFeedList(
                 )
 
                 is FeedRow.Story -> items.at(row.snapshotIndex)?.let { item ->
-                    if (row.snapshotIndex == session?.state?.dividerPosition) FeedGapDivider()
+                    if (row.snapshotIndex == session.state.dividerPosition) FeedGapDivider()
                     LatestStory(
                         item = item,
                         now = now,
@@ -290,13 +286,7 @@ private fun SourceFeedList(
                     )
                 } ?: LatestStoryPlaceholder(dense = false)
 
-                FeedRow.Footer -> FeedFooter(
-                    items = items,
-                    session = session,
-                    onLoadOlder = actions.onLoadOlder,
-                    archiveLoading = state.archiveLoading,
-                    archiveExhausted = state.archiveExhausted
-                )
+                FeedRow.Footer -> FeedFooter(items = items, session = session)
 
                 FeedRow.Pills, FeedRow.AllRead, is FeedRow.Resume, is FeedRow.MoreStories -> Unit
             }

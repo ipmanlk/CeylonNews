@@ -11,8 +11,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import javax.inject.Named
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,11 +66,17 @@ internal abstract class ImageDownloadPolicyModule {
 
 /** Copies a small verified publisher image into app-private storage while saved. */
 @Singleton
-class FileSavedImageStore @Inject internal constructor(
-    @ApplicationContext context: Context,
-    @Named("ingest_http_cache") client: OkHttpClient,
+class FileSavedImageStore internal constructor(
+    context: Context,
+    client: OkHttpClient,
     private val downloadPolicy: ImageDownloadPolicy
 ) : SavedImageStore {
+    @Inject
+    internal constructor(
+        @ApplicationContext context: Context,
+        downloadPolicy: ImageDownloadPolicy
+    ) : this(context, downloadClient(), downloadPolicy)
+
     constructor(context: Context, client: OkHttpClient) :
         this(context, client, AlwaysImageDownloadPolicy)
 
@@ -213,3 +219,14 @@ class FileSavedImageStore @Inject internal constructor(
 private object AlwaysImageDownloadPolicy : ImageDownloadPolicy {
     override suspend fun allowsDownload(): Boolean = true
 }
+
+/** The client for stored images: public addresses only, and no redirects to other hosts. */
+private fun downloadClient(): OkHttpClient = OkHttpClient.Builder()
+    .dns(PublicOnlyDns())
+    .followRedirects(false)
+    .followSslRedirects(false)
+    .retryOnConnectionFailure(false)
+    .connectTimeout(10, TimeUnit.SECONDS)
+    .readTimeout(20, TimeUnit.SECONDS)
+    .callTimeout(30, TimeUnit.SECONDS)
+    .build()

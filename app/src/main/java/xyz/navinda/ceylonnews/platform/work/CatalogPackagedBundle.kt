@@ -6,8 +6,8 @@ import java.io.IOException
 import java.io.InputStream
 import xyz.navinda.ceylonnews.data.catalog.PackagedBundle
 import xyz.navinda.ceylonnews.data.catalog.SignedBundle
-import xyz.navinda.ceylonnews.ingest.config.SourceBundleSignature
 import xyz.navinda.ceylonnews.ingest.recipe.BundleRules
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
 
 /** Reads the signed bundle packaged under `catalog/` in the app assets. */
 class CatalogPackagedBundle(private val openAsset: (String) -> InputStream?) : PackagedBundle {
@@ -21,7 +21,7 @@ class CatalogPackagedBundle(private val openAsset: (String) -> InputStream?) : P
 
     override fun read(): SignedBundle? {
         val bytes = readBounded(BUNDLE_PATH, BundleRules.MAX_BYTES) ?: return null
-        val signature = readBounded(SIGNATURE_PATH, SourceBundleSignature.MAX_SIGNATURE_BYTES)
+        val signature = readBounded(SIGNATURE_PATH, BundleSignatureKeys.MAX_SIGNATURE_BYTES)
             ?: return null
         return SignedBundle(bytes, signature)
     }
