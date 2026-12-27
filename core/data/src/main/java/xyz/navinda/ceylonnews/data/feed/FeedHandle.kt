@@ -180,7 +180,8 @@ class FeedHandle internal constructor(
     suspend fun pullRefresh() {
         if (isClosed) return
         work {
-            action.withLock { pullRefreshLocked() }
+            val walk = action.withLock { pullRefreshLocked() }
+            if (walk) worker.launch { runWalk(force = false) }
         }
     }
 

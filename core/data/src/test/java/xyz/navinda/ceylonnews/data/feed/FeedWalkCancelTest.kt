@@ -3,6 +3,8 @@ package xyz.navinda.ceylonnews.data.feed
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -73,6 +75,59 @@ internal class FeedWalkCancelTest : FeedTestBase() {
             assertEquals(FooterState.None, handle.state.value.footer)
         } finally {
             gate.complete(Unit)
+            handle.close()
+        }
+    }
+
+    @Test
+    fun `a refresh that finishes during a walk runs the walk again`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val walkStarted = CompletableDeferred<Unit>()
+        var holdFirstWalk = true
+        val lists = StubLists(
+            latestAnswer = {
+                pageAnswer(
+                    (0 until 5).map { index ->
+                        storyItem(
+                            "https://ada.example/s-$index",
+                            at = TEST_NOW.minusSeconds(60 + index.toLong())
+                        )
+                    }
+                )
+            },
+            historyAnswer = {
+                if (holdFirstWalk) {
+                    holdFirstWalk = false
+                    walkStarted.complete(Unit)
+                    awaitCancellation()
+                }
+                pageAnswer(
+                    (0 until 5).map { index ->
+                        storyItem(
+                            "https://ada.example/h-$index",
+                            at = TEST_NOW.minusSeconds(7_200 + index * 600L)
+                        )
+                    }
+                )
+            }
+        )
+        val rig = SessionRig(database, clock, catalog, lists)
+        rig.refresh.refresh(RefreshRequest(force = true))
+        val handle = rig.sessions(
+            backgroundScope,
+            limits = WalkLimits(want = 5, rounds = 1, requests = 2)
+        ).open(feedRequest())
+        try {
+            val before = handle.state.value.totalVisible
+            launch { handle.loadOlder() }
+            withContext(Dispatchers.Default) { withTimeout(5_000) { walkStarted.await() } }
+
+            handle.pullRefresh()
+
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) { handle.state.first { it.totalVisible > before } }
+            }
+        } finally {
             handle.close()
         }
     }

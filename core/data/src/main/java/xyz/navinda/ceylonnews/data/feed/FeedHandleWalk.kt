@@ -18,7 +18,7 @@ import xyz.navinda.ceylonnews.ingest.timeline.WalkRequest
 import xyz.navinda.ceylonnews.ingest.timeline.WalkSource
 import xyz.navinda.ceylonnews.ingest.timeline.WalkStop
 
-private const val PREFETCH_REMAINING = 15
+internal const val PREFETCH_REMAINING = 15
 private const val DEEPEST_WRITE_INTERVAL_MILLIS = 2_000L
 
 /** Walks in a row that may read on without reaching an older time before a retry is offered. */

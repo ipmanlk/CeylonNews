@@ -8,9 +8,13 @@ import kotlinx.coroutines.flow.update
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 
-internal suspend fun FeedHandle.pullRefreshLocked() {
+/**
+ * Starts a new session. Returns true when it interrupted a walk that should run again: a feed
+ * this short may have nothing to scroll, so the screen would never ask for older stories.
+ */
+internal suspend fun FeedHandle.pullRefreshLocked(): Boolean {
     val st = mutableState.value
-    detachWalkLocked()
+    val detached = detachWalkLocked()
     val topRefresh = st.savedMode || st.footer == FooterState.BackOnline
     val anchor = if (topRefresh || st.atTop) null else st.anchor
     val request = currentRequest.copy(
@@ -19,6 +23,7 @@ internal suspend fun FeedHandle.pullRefreshLocked() {
     )
     val built = sessions.restart(this, request, anchor)
     applyBuilt(built, request, st.network)
+    return detached != null && mutableState.value.totalVisible <= PREFETCH_REMAINING
 }
 
 internal suspend fun FeedHandle.restartAtTopLocked() {
