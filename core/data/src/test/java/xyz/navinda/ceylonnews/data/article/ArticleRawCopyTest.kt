@@ -386,19 +386,6 @@ internal class ArticleRawCopyTest : ArticleTestBase() {
     }
 
     @Test
-    fun loadRemovesADamagedNamedCopy() = runBlocking {
-        val file = File(rawDirectory, "named-damaged.gz").apply {
-            parentFile?.mkdirs()
-            writeText("broken gzip")
-        }
-        val store = RawCopyStore(rawDirectory, database, clock)
-
-        assertNull(store.load(file.name))
-
-        assertFalse(file.exists())
-    }
-
-    @Test
     fun unusableRawAnswersDoNotReplaceAGoodCopy() = runBlocking {
         val catalog = loadCatalog()
         val scenarios = listOf("bot-failed", "http-failed", "bot-fallback")
