@@ -58,6 +58,7 @@ fun footerActionFor(footer: FooterState): FeedFooterAction = when (footer) {
 /** Plain state a feed screen renders and acts on. */
 data class FeedState(
     val slot: String,
+    val sessionId: String = "",
     val screen: FeedScreen,
     val language: String,
     val session: SessionView,

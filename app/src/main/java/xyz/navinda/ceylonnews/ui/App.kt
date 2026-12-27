@@ -200,6 +200,9 @@ private fun NavigationHost(
         modifier = modifier,
         screen = { key ->
             val openArticle: (String) -> Unit = { id -> navigation.push(Article(id)) }
+            val openFeedArticle: (String, String) -> Unit = { id, sessionId ->
+                navigation.push(Article(id, feedSessionId = sessionId))
+            }
             val openSource: (String, String) -> Unit = { id, name ->
                 navigation.pushDistinct(SourceFeed(id, name))
             }
@@ -213,6 +216,7 @@ private fun NavigationHost(
             when (key) {
                 Home -> HomeRoute(
                     onOpenArticle = openArticle,
+                    onOpenFeedArticle = openFeedArticle,
                     onOpenSource = openSource,
                     onNewStories = onNewStories,
                     scrollTick = scrollTicks[TopLevelRoute.Home] ?: 0
@@ -249,6 +253,7 @@ private fun NavigationHost(
                 is Article -> ArticleRoute(
                     id = key.id,
                     url = key.url,
+                    feedSessionId = key.feedSessionId,
                     onOpenArticle = openArticle,
                     onBack = { navigation.popOrExit(onExit) }
                 )
@@ -259,6 +264,7 @@ private fun NavigationHost(
                     language = key.language,
                     onBack = { navigation.popOrExit(onExit) },
                     onOpenArticle = openArticle,
+                    onOpenFeedArticle = openFeedArticle,
                     onOpenSource = openSource
                 )
             }
