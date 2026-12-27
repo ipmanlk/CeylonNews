@@ -74,6 +74,37 @@ internal class FeedSessionCaseTest : FeedTestBase() {
     }
 
     @Test
+    fun `a feed opened before the first refresh shows what that refresh brings`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val lists = StubLists(
+            latestAnswer = {
+                pageAnswer(
+                    listOf(
+                        storyItem("https://ada.example/one", at = TEST_NOW.minusSeconds(600)),
+                        storyItem("https://ada.example/two", at = TEST_NOW.minusSeconds(1_200)),
+                        storyItem("https://ada.example/three", at = TEST_NOW.minusSeconds(1_800))
+                    )
+                )
+            }
+        )
+        val rig = SessionRig(database, clock, catalog, lists)
+        val handle = rig.sessions(backgroundScope).open(feedRequest())
+        assertEquals(0, handle.state.value.totalVisible)
+
+        rig.refresh.refresh(RefreshRequest(force = true))
+        handle.syncArrivals()
+
+        // The oldest story of a page waits until the stories below it are known.
+        val stored = database.storedStories("ada/en")
+        assertEquals(
+            listOf("one", "two").map { stored.getValue("https://ada.example/$it").articleId },
+            handle.visibleIds()
+        )
+        assertEquals(0, handle.state.value.heldCount)
+        handle.close()
+    }
+
+    @Test
     fun `case 2 late stories are held when the reader has scrolled`() = runTest {
         val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
         val lists = StubLists(

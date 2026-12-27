@@ -30,7 +30,6 @@ class BackgroundRefreshWorker @AssistedInject constructor(
     private val alerts: NewStoryAlertNotifier
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        if (!BackgroundWorkCutover.ENABLED) return Result.success()
         val current = settings.current()
         val language = current.language ?: return Result.success()
         if (!BackgroundJobRules.mayRun(

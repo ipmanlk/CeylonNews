@@ -108,7 +108,15 @@ class HideReadSettingsTest {
                 ) {
                     SettingsScreen(
                         state = SettingsUiState(),
-                        actions = settingsActions(onShareDiagnostics = { shared = true })
+                        actions = settingsActions(),
+                        sources = {
+                            SourceSettingsScreen(
+                                state = SourceSettingsUiState(),
+                                actions = SourceSettingsActions(
+                                    onShareDiagnostics = { shared = true }
+                                )
+                            )
+                        }
                     )
                 }
             }
@@ -131,7 +139,7 @@ class HideReadSettingsTest {
         onOpenSource = { _, _ -> }
     )
 
-    private fun settingsActions(onShareDiagnostics: () -> Unit = {}) = SettingsActions(
+    private fun settingsActions() = SettingsActions(
         onThemeChange = {},
         onLanguageChange = {},
         onCustomFontChange = {},
@@ -141,9 +149,6 @@ class HideReadSettingsTest {
         onClearCache = {},
         onRefreshIntervalChange = {},
         onMobileDataChange = {},
-        onCheckSourceUpdates = {},
-        onResetSourceList = {},
-        onShareDiagnostics = onShareDiagnostics,
         onReset = {},
         onOpenSaved = {},
         onOpenHistory = {},

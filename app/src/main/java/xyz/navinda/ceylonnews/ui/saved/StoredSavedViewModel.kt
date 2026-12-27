@@ -32,6 +32,9 @@ import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.time.Clock
 
+/** How long an unsave can be undone. */
+internal const val UNSAVE_UNDO_MILLIS = 5_000L
+
 /**
  * Saved stories and folders over the stored library. Removals wait out one undo
  * window while the original row stays intact, and undo also restores saved

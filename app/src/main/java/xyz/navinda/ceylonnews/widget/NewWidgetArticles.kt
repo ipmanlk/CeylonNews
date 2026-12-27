@@ -5,12 +5,15 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.WidgetArticle
-import xyz.navinda.ceylonnews.data.repository.WidgetAppearance
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.ESTIMATED_PLACEMENT
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
+
+/** The settings that decide which stories the widget shows and how it looks. */
+data class WidgetAppearance(val language: String, val theme: ThemeChoice)
 
 /** The stored stories the widget shows, read from the new store and with estimates left out. */
 @Singleton

@@ -120,6 +120,12 @@ interface ReadHistoryDao {
     @Query("SELECT * FROM read_history ORDER BY read_at DESC LIMIT :limit")
     suspend fun recent(limit: Int): List<ReadHistoryEntity>
 
+    @Query("SELECT article_row FROM read_history WHERE article_row IN (:rows)")
+    suspend fun readRows(rows: List<Long>): List<Long>
+
+    @Query("SELECT article_row FROM read_history")
+    fun observeRows(): Flow<List<Long>>
+
     @Query("SELECT COUNT(*) FROM read_history")
     suspend fun count(): Int
 

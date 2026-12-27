@@ -26,13 +26,14 @@ class SourceDiagnostics internal constructor(
     constructor(
         database: NewsDatabase,
         catalog: CatalogStore,
-        clock: Clock
+        clock: Clock,
+        browsers: BrowserRequestCounts
     ) : this(
         database,
         catalog,
         clock,
         HeldStoryCounts.None,
-        BrowserRequestCounts.None
+        browsers
     )
 
     /** The report as it stands now. [appOpen] is false only for a background report. */

@@ -20,11 +20,6 @@ import xyz.navinda.ceylonnews.data.settings.UserSettings
  */
 internal object BackgroundWorkScheduler {
     fun scheduleAll(context: Context, settings: UserSettings) {
-        if (!BackgroundWorkCutover.ENABLED) {
-            cancelNew(context)
-            return
-        }
-        cancelLegacy(context)
         scheduleRefresh(context, settings, update = false)
         scheduleCleanup(context)
         CatalogUpdateScheduler.schedulePeriodic(context)
@@ -32,7 +27,6 @@ internal object BackgroundWorkScheduler {
 
     /** Updates the periodic refresh at once when the interval or network rule changes. */
     fun scheduleRefresh(context: Context, settings: UserSettings, update: Boolean) {
-        if (!BackgroundWorkCutover.ENABLED) return
         val request = refreshRequest(settings)
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             BackgroundJob.REFRESH.workName,
@@ -46,7 +40,6 @@ internal object BackgroundWorkScheduler {
     }
 
     fun scheduleCleanup(context: Context) {
-        if (!BackgroundWorkCutover.ENABLED) return
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             BackgroundJob.CLEANUP.workName,
             ExistingPeriodicWorkPolicy.KEEP,
@@ -57,10 +50,9 @@ internal object BackgroundWorkScheduler {
     /**
      * Runs a refresh at once, for the language choice, a Setting change or the first
      * start. The unique name replaces an earlier wait, so a reader's request never queues
-     * behind another one.
+     * behind another one. On a network the reader does not allow, it waits for one they do.
      */
-    fun enqueueRefreshNow(context: Context, allowMobileData: Boolean = true) {
-        if (!BackgroundWorkCutover.ENABLED) return
+    fun enqueueRefreshNow(context: Context, allowMobileData: Boolean) {
         WorkManager.getInstance(context).enqueueUniqueWork(
             BackgroundJob.REFRESH_NOW.workName,
             ExistingWorkPolicy.REPLACE,
@@ -70,7 +62,6 @@ internal object BackgroundWorkScheduler {
 
     /** Queues one prefetch pass after a refresh, without adding a second copy. */
     fun enqueuePrefetch(context: Context) {
-        if (!BackgroundWorkCutover.ENABLED) return
         WorkManager.getInstance(context).enqueueUniqueWork(
             BackgroundJob.PREFETCH.workName,
             ExistingWorkPolicy.KEEP,
@@ -83,18 +74,11 @@ internal object BackgroundWorkScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(BackgroundJob.PREFETCH.workName)
     }
 
-    /** Cancels the jobs the new path owns, for a reset or when the switch stays off. */
-    fun cancelNew(context: Context) {
+    /** Cancels every scheduled job, the catalog check included, before a reset. */
+    fun cancelAll(context: Context) {
         val manager = WorkManager.getInstance(context)
         BackgroundJob.entries.forEach { job -> manager.cancelUniqueWork(job.workName) }
-    }
-
-    /**
-     * Cancels every job the old path owns, including the archive walk. The catalog jobs
-     * belong to the new path and keep their period, so only a reset stops them.
-     */
-    fun cancelLegacy(context: Context) {
-        RefreshWorkScheduler.cancelAll(context)
+        CatalogUpdateScheduler.cancelAll(context)
     }
 
     internal fun refreshRequest(settings: UserSettings) =

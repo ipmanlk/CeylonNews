@@ -22,7 +22,6 @@ class BackgroundPrefetchWorker @AssistedInject constructor(
     private val conditions: DeviceConditions
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        if (!BackgroundWorkCutover.ENABLED) return Result.success()
         val current = settings.current()
         if (!BackgroundJobRules.mayRun(
                 BackgroundJob.PREFETCH,
