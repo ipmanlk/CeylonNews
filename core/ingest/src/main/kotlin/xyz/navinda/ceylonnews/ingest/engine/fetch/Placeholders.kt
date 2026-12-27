@@ -27,9 +27,9 @@ import xyz.navinda.ceylonnews.ingest.timeline.Cursor
  */
 internal object Placeholders {
     private val NAME = Regex(
-        """\{\{([^{}]+)}}|\{([A-Za-z][A-Za-z0-9_]*)(?::number)?}"""
+        """\{\{([^{}]+)\}\}|\{([A-Za-z][A-Za-z0-9_]*)(?::number)?\}"""
     )
-    private val NUMBER = Regex("^\\{([A-Za-z][A-Za-z0-9_]*):number}" + "$")
+    private val NUMBER = Regex("^\\{([A-Za-z][A-Za-z0-9_]*):number\\}" + "$")
     private const val EXPANSION_ROUNDS = 4
     private val WHOLE_SECONDS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
     private const val NANOS_PER_MILLI = 1_000_000
