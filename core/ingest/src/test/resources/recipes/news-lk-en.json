@@ -247,17 +247,14 @@
       "image": {
         "css": "img",
         "attr": "src"
+      },
+      "time": {
+        "css": "img",
+        "attr": "src",
+        "match": "/images/(\\d{4}/\\d{2}/\\d{2})/",
+        "format": "yyyy/MM/dd"
       }
     },
-    "fill": [
-      {
-        "from": "page",
-        "fields": [
-          "time"
-        ],
-        "max": 5
-      }
-    ],
     "every_minutes": 60,
     "covers": [],
     "limit": 50
