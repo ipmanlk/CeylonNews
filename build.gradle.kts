@@ -104,6 +104,25 @@ val verifySourceRules = tasks.register("verifySourceRules") {
             return withoutStrings.substringBefore("//")
         }
 
+        // Android's pattern engine refuses a bare closing brace that desktop Java accepts, so
+        // such a pattern passes every JVM test and crashes on a phone.
+        val patternLiteral = Regex(
+            "\\b(?:Regex|Pattern\\.compile)\\(\\s*(?:\"\"\"(.*?)\"\"\"|\"((?:\\\\.|[^\"\\\\])*)\")",
+            RegexOption.DOT_MATCHES_ALL,
+        )
+
+        fun hasBareClosingBrace(match: MatchResult): Boolean {
+            val raw = match.groups[1]?.value
+            val pattern = raw ?: match.groupValues[2].replace("\\\\", "\\")
+            return pattern
+                .replace(Regex("\\$\\{[^}]*\\}"), "")
+                .replace(Regex("\\\\[pP]\\{[^}]*\\}"), "")
+                .replace(Regex("\\\\."), "")
+                .replace(Regex("\\[[^\\]]*\\]"), "")
+                .replace(Regex("\\{\\d+(?:,\\d*)?\\}"), "")
+                .contains('}')
+        }
+
         sources.files.filter { it.isFile }.sortedBy { it.path }.forEach { file ->
             val relative = file.relativeTo(scanRoot).path
             val isTest = relative.contains("/src/test/") ||
@@ -120,6 +139,13 @@ val verifySourceRules = tasks.register("verifySourceRules") {
                     bannedOnLine.forEach { (rule, regex) ->
                         if (regex.containsMatchIn(code)) report(relative, index + 1, rule)
                     }
+                }
+            }
+            if (!isTest) {
+                val text = lines.joinToString("\n")
+                patternLiteral.findAll(text).filter(::hasBareClosingBrace).forEach { match ->
+                    val line = text.substring(0, match.range.first).count { it == '\n' } + 1
+                    report(relative, line, "unescaped } in a pattern, which Android refuses")
                 }
             }
             // The length budget applies to production Kotlin files; a test file
