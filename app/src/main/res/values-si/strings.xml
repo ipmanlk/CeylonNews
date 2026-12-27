@@ -142,7 +142,6 @@
     <string name="article_pause">විරාමය</string>
     <string name="article_resume">දිගටම සවන් දෙන්න</string>
     <string name="article_stop">නවත්වන්න</string>
-    <string name="toast_listen_no_voice">මෙම භාෂාව සඳහා හඬක් නොමැත</string>
     <string name="listen_install_voice_message">ලිපියට සවන් දීමට මෙම භාෂාවේ හඬක් ස්ථාපනය කරන්න.</string>
     <string name="listen_unsupported_voice_message">මෙම කථන එන්ජිමට මෙම භාෂාව කථා කළ නොහැක. වෙනත් එන්ජිමක හඬක් තිබිය හැක.</string>
     <string name="listen_install_voice_action">හඬ ස්ථාපනය කරන්න</string>

@@ -81,6 +81,13 @@ private fun ArticleRouteContent(
     val listenUnavailable = stringResource(R.string.toast_listen_unavailable)
     val listenFailed = stringResource(R.string.toast_listen_failed)
     val noText = stringResource(R.string.toast_listen_no_text)
+    fun openSpeechSettings(message: String, action: String) {
+        feedback.confirm(message, action) {
+            if (!platform.speech.openSettings()) {
+                feedback.showToast(voiceSettingsUnavailable)
+            }
+        }
+    }
     val uriHandler = remember(platform) { PlatformUriHandler(platform) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -101,7 +108,7 @@ private fun ArticleRouteContent(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_STOP -> speech.stop()
-                Lifecycle.Event.ON_RESUME -> speech.refreshLanguages()
+                Lifecycle.Event.ON_RESUME -> speech.refreshEngine()
                 else -> Unit
             }
         }
@@ -169,15 +176,6 @@ private fun ArticleRouteContent(
                             when (speech.speak(listenText, speechLanguage)) {
                                 SpeakResult.Spoken -> Unit
 
-                                SpeakResult.NoVoice -> feedback.confirm(
-                                    unsupportedVoiceMessage,
-                                    voiceSettingsAction
-                                ) {
-                                    if (!platform.speech.openSettings()) {
-                                        feedback.showToast(voiceSettingsUnavailable)
-                                    }
-                                }
-
                                 SpeakResult.MissingData -> feedback.confirm(
                                     installVoiceMessage,
                                     installVoiceAction
@@ -188,14 +186,8 @@ private fun ArticleRouteContent(
                                     if (!opened) feedback.showToast(voiceSettingsUnavailable)
                                 }
 
-                                SpeakResult.UnsupportedLanguage -> feedback.confirm(
-                                    unsupportedVoiceMessage,
-                                    voiceSettingsAction
-                                ) {
-                                    if (!platform.speech.openSettings()) {
-                                        feedback.showToast(voiceSettingsUnavailable)
-                                    }
-                                }
+                                SpeakResult.UnsupportedLanguage ->
+                                    openSpeechSettings(unsupportedVoiceMessage, voiceSettingsAction)
 
                                 SpeakResult.NotReady,
                                 SpeakResult.Failed -> feedback.showToast(listenUnavailable)

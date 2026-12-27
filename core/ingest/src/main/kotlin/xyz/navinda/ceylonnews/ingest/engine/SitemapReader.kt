@@ -309,6 +309,7 @@ internal class SitemapReader(
         )
 
     private companion object {
+        // Each pass fills at least one story of a full slice, so this bound makes progress.
         const val MAX_DEFERRED_ATTEMPTS = RecipeDefaults.LISTING_LIMIT
         const val EMPTY_INDEX = "empty_sitemap_index"
         const val STORED_REMAINDER = "stored_remainder"

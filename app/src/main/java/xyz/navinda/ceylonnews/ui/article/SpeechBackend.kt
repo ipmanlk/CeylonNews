@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.article
 
 import android.content.Context
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import dagger.Binds
@@ -31,6 +32,8 @@ interface SpeechBackend {
 
     val enginePackage: String?
 
+    fun refreshEngine()
+
     fun setUtteranceListener(listener: UtteranceProgressListener)
 
     /** One of [TextToSpeech.LANG_AVAILABLE] and friends; negative when missing. */
@@ -48,6 +51,12 @@ interface SpeechBackend {
     fun stop()
 }
 
+internal fun shouldReconnectSpeechEngine(
+    connectedPackage: String?,
+    defaultPackage: String?,
+    readiness: EngineReadiness
+): Boolean = readiness == EngineReadiness.Failed || connectedPackage != defaultPackage
+
 /**
  * The device's text-to-speech engine. Construction starts the connection, and
  * the init callback publishes the outcome.
@@ -56,37 +65,97 @@ interface SpeechBackend {
 internal class AndroidSpeechBackend @Inject constructor(@ApplicationContext context: Context) :
     SpeechBackend {
     private val appContext = context.applicationContext
+    private val lock = Any()
     private val readinessMutable = MutableStateFlow(EngineReadiness.Connecting)
     override val readiness: StateFlow<EngineReadiness> = readinessMutable.asStateFlow()
 
-    override val enginePackage: String? get() = engine.defaultEngine
+    private var engine: TextToSpeech? = null
+    private var listener: UtteranceProgressListener? = null
+    private var connectedPackage: String? = null
+    private var connection = 0
 
-    private val engine = TextToSpeech(appContext) { status ->
-        readinessMutable.value =
-            if (status == TextToSpeech.SUCCESS) EngineReadiness.Ready else EngineReadiness.Failed
+    override val enginePackage: String? get() = synchronized(lock) { connectedPackage }
+
+    init {
+        synchronized(lock) { connect(defaultEnginePackage()) }
     }
 
     override fun setUtteranceListener(listener: UtteranceProgressListener) {
-        engine.setOnUtteranceProgressListener(listener)
+        synchronized(lock) {
+            this.listener = listener
+            engine?.setOnUtteranceProgressListener(listener)
+        }
     }
 
     override fun isLanguageAvailable(locale: java.util.Locale): Int =
-        engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
-            ?.isLanguageAvailable(locale)
-            ?: TextToSpeech.LANG_NOT_SUPPORTED
+        synchronized(lock) {
+            engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
+                ?.isLanguageAvailable(locale)
+                ?: TextToSpeech.LANG_NOT_SUPPORTED
+        }
 
     override fun setLanguage(locale: java.util.Locale): Int =
-        engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
-            ?.setLanguage(locale)
-            ?: TextToSpeech.LANG_NOT_SUPPORTED
+        synchronized(lock) {
+            engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
+                ?.setLanguage(locale)
+                ?: TextToSpeech.LANG_NOT_SUPPORTED
+        }
 
     override fun speak(text: String, utteranceId: String): Int =
-        engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
-            ?.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
-            ?: TextToSpeech.ERROR
+        synchronized(lock) {
+            engine.takeIf { readinessMutable.value == EngineReadiness.Ready }
+                ?.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                ?: TextToSpeech.ERROR
+        }
 
     override fun stop() {
-        engine.stop()
+        synchronized(lock) { engine?.stop() }
+    }
+
+    override fun refreshEngine() {
+        synchronized(lock) {
+            val defaultPackage = defaultEnginePackage()
+            if (!shouldReconnectSpeechEngine(
+                    connectedPackage,
+                    defaultPackage,
+                    readinessMutable.value
+                )
+            ) {
+                return
+            }
+            engine?.shutdown()
+            engine = null
+            connectedPackage = null
+            connect(defaultPackage)
+        }
+    }
+
+    private fun defaultEnginePackage(): String? =
+        Settings.Secure.getString(appContext.contentResolver, Settings.Secure.TTS_DEFAULT_SYNTH)
+
+    private fun connect(packageName: String?) {
+        readinessMutable.value = EngineReadiness.Connecting
+        val generation = ++connection
+        val callback = { status: Int ->
+            synchronized(lock) {
+                if (generation == connection) {
+                    readinessMutable.value =
+                        if (status == TextToSpeech.SUCCESS) {
+                            EngineReadiness.Ready
+                        } else {
+                            EngineReadiness.Failed
+                        }
+                }
+            }
+        }
+        val newEngine = if (packageName == null) {
+            TextToSpeech(appContext, callback)
+        } else {
+            TextToSpeech(appContext, callback, packageName)
+        }
+        engine = newEngine
+        connectedPackage = packageName ?: newEngine.defaultEngine
+        listener?.let(newEngine::setOnUtteranceProgressListener)
     }
 }
 

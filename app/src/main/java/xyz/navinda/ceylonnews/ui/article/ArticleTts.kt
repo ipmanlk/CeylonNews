@@ -4,9 +4,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,13 +12,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Why a listen request did not start speaking. */
 enum class SpeakResult {
     Spoken,
-    NoVoice,
     MissingData,
     UnsupportedLanguage,
     NotReady,
@@ -41,10 +36,6 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     private val listenStateMutable = MutableStateFlow(ListenState.Idle)
     val listenState: StateFlow<ListenState> = listenStateMutable.asStateFlow()
 
-    /** The content language codes the engine can speak; empty until it connects. */
-    private val spokenCodesMutable = MutableStateFlow(emptySet<String>())
-    val spokenCodes: StateFlow<Set<String>> = spokenCodesMutable.asStateFlow()
-
     val readiness: StateFlow<EngineReadiness> = backend.readiness
 
     val enginePackage: String? get() = backend.enginePackage
@@ -56,7 +47,6 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
     )
     val failures: SharedFlow<Unit> = failuresMutable.asSharedFlow()
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Any()
 
     private var sessionArticleId: String? = null
@@ -135,25 +125,6 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
 
     init {
         backend.setUtteranceListener(listener)
-        scope.launch {
-            backend.readiness.collect { readiness -> publishSpokenCodes(readiness) }
-        }
-    }
-
-    /**
-     * Asks the engine which languages it can speak now. A voice can be
-     * missing at connect and downloaded later, so this runs again whenever an
-     * article opens rather than only when the engine connects.
-     */
-    private fun publishSpokenCodes(readiness: EngineReadiness) {
-        spokenCodesMutable.value =
-            if (readiness != EngineReadiness.Ready) {
-                emptySet()
-            } else {
-                SPEAKABLE_CODES.filter { code ->
-                    backend.isLanguageAvailable(ttsLocale(code)) >= LANG_SUPPORTED
-                }.toSet()
-            }
     }
 
     /**
@@ -167,12 +138,11 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
                 sessionArticleId = articleId
             }
         }
-        scope.launch { publishSpokenCodes(backend.readiness.value) }
     }
 
-    /** Checks voice availability again after the reader returns from voice settings. */
-    fun refreshLanguages() {
-        scope.launch { publishSpokenCodes(backend.readiness.value) }
+    /** Reconnects when system speech settings changed the selected engine. */
+    fun refreshEngine() {
+        backend.refreshEngine()
     }
 
     /** Releases the session when [articleId] leaves the screen, and only then. */
@@ -350,8 +320,5 @@ class ArticleTts @Inject constructor(private val backend: SpeechBackend) {
 
         /** TextToSpeech.LANG_AVAILABLE: the engine can speak the language. */
         const val LANG_SUPPORTED = 0
-
-        /** The content languages the app ships, checked against the engine. */
-        val SPEAKABLE_CODES = setOf("si", "ta", "en")
     }
 }

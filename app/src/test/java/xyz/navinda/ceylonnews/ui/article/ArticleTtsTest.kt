@@ -3,17 +3,15 @@ package xyz.navinda.ceylonnews.ui.article
 import android.speech.tts.TextToSpeech
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -53,28 +51,41 @@ class ArticleTtsTest {
         override fun stop() {
             stopped += 1
         }
+
+        override fun refreshEngine() = Unit
     }
 
     @Test
-    fun `spoken codes list the languages the engine can speak`() = runTest {
-        val backend = FakeSpeechBackend()
-        val tts = ArticleTts(backend)
-
-        backend.readiness.value = EngineReadiness.Ready
-
-        awaitSpokenCodes(tts) { it == setOf("si", "en") }
+    fun `speech engine reconnects when the default engine changes`() {
+        assertTrue(
+            shouldReconnectSpeechEngine(
+                "engine.old",
+                "engine.new",
+                EngineReadiness.Ready
+            )
+        )
     }
 
     @Test
-    fun `spoken codes clear when the engine fails`() = runTest {
-        val backend = FakeSpeechBackend()
-        backend.readiness.value = EngineReadiness.Ready
-        val tts = ArticleTts(backend)
-        awaitSpokenCodes(tts) { it.isNotEmpty() }
+    fun `speech engine reconnects after a failed start`() {
+        assertTrue(
+            shouldReconnectSpeechEngine(
+                "engine.current",
+                "engine.current",
+                EngineReadiness.Failed
+            )
+        )
+    }
 
-        backend.readiness.value = EngineReadiness.Failed
-
-        awaitSpokenCodes(tts) { it.isEmpty() }
+    @Test
+    fun `speech engine stays connected when the default is unchanged`() {
+        assertFalse(
+            shouldReconnectSpeechEngine(
+                "engine.current",
+                "engine.current",
+                EngineReadiness.Ready
+            )
+        )
     }
 
     @Test
@@ -95,7 +106,7 @@ class ArticleTtsTest {
     }
 
     @Test
-    fun `speak reports no voice for an unsupported language`() = runTest {
+    fun `speak reports an unsupported language`() = runTest {
         val backend = FakeSpeechBackend()
         backend.readiness.value = EngineReadiness.Ready
         val tts = ArticleTts(backend)
@@ -116,9 +127,6 @@ class ArticleTtsTest {
         assertEquals(SpeakResult.MissingData, tts.speak("ආයුබෝවන්", "si"))
 
         backend.availability["si"] = TextToSpeech.LANG_AVAILABLE
-        tts.refreshLanguages()
-        awaitSpokenCodes(tts) { "si" in it }
-
         assertEquals(SpeakResult.Spoken, tts.speak("ආයුබෝවන්", "si"))
     }
 
@@ -358,28 +366,5 @@ class ArticleTtsTest {
 
         assertEquals(0, failures)
         assertEquals(ListenState.Idle, tts.listenState.value)
-    }
-
-    @Test
-    fun `a voice installed after the engine connects is found when an article opens`() = runTest {
-        val backend = FakeSpeechBackend()
-        backend.availability.remove("ta")
-        backend.readiness.value = EngineReadiness.Ready
-        val tts = ArticleTts(backend)
-        awaitSpokenCodes(tts) { it == setOf("si", "en") }
-
-        backend.availability["ta"] = TextToSpeech.LANG_AVAILABLE
-        tts.ensureArticle("story-1")
-
-        awaitSpokenCodes(tts) { it == setOf("si", "en", "ta") }
-    }
-
-    private suspend fun awaitSpokenCodes(
-        tts: ArticleTts,
-        predicate: (Set<String>) -> Boolean
-    ) {
-        withContext(Dispatchers.Default) {
-            withTimeout(5_000) { tts.spokenCodes.first(predicate) }
-        }
     }
 }

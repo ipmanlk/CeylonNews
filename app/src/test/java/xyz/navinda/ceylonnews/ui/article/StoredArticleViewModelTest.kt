@@ -52,6 +52,8 @@ private class FakeSpeechBackend : SpeechBackend {
     override val readiness: StateFlow<EngineReadiness> = MutableStateFlow(EngineReadiness.Ready)
     override val enginePackage: String? = null
 
+    override fun refreshEngine() = Unit
+
     override fun setUtteranceListener(listener: UtteranceProgressListener) = Unit
 
     override fun isLanguageAvailable(locale: Locale): Int = 0

@@ -142,7 +142,6 @@
     <string name="article_pause">Pause</string>
     <string name="article_resume">Resume</string>
     <string name="article_stop">Stop</string>
-    <string name="toast_listen_no_voice">No voice available for this language</string>
     <string name="listen_install_voice_message">Install a voice for this language to listen to the article.</string>
     <string name="listen_unsupported_voice_message">This speech engine cannot speak this language. Another engine may have a voice.</string>
     <string name="listen_install_voice_action">Install voice</string>
