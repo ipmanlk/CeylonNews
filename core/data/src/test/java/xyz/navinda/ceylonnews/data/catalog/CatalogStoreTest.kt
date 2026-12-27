@@ -590,35 +590,27 @@ class CatalogStoreTest {
     }
 
     @Test
-    fun `a corrupt stored bundle falls back to the packaged one`() = runTest {
-        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
-        val first = store(packaged)
-        first.load()
-        first.install(CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("ada/en")))))
-        File(catalogDirectory, "bundles/2/bundle.json").writeText("{not a bundle")
+    fun `a corrupt or missing stored bundle falls back to the packaged one`() = runTest {
+        val damages = listOf<(File) -> Unit>(
+            { File(it, "bundles/2/bundle.json").writeText("{not a bundle") },
+            { File(it, "bundles/2").deleteRecursively() }
+        )
+        for (damage in damages) {
+            resetStorage()
+            val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
+            val first = store(packaged)
+            first.load()
+            first.install(CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("ada/en")))))
+            damage(catalogDirectory)
 
-        val restarted = store(packaged).load()
+            val restarted = store(packaged).load()
 
-        assertEquals(1, restarted.version)
-        assertNull(restarted.downloadedVersion)
-        assertEquals(1, restarted.pipelines.size)
-        assertNull(database.catalogStateDao().read()?.downloaded)
-        assertFalse(File(catalogDirectory, "bundles/2").exists())
-    }
-
-    @Test
-    fun `a missing stored bundle falls back to the packaged one`() = runTest {
-        val packaged = CatalogSigning.signed(catalogBundle(1, listOf(catalogPipeline("ada/en"))))
-        val first = store(packaged)
-        first.load()
-        first.install(CatalogSigning.signed(catalogBundle(2, listOf(catalogPipeline("ada/en")))))
-        File(catalogDirectory, "bundles/2").deleteRecursively()
-
-        val restarted = store(packaged).load()
-
-        assertEquals(1, restarted.version)
-        assertNull(restarted.downloadedVersion)
-        assertNull(database.catalogStateDao().read()?.downloaded)
+            assertEquals(1, restarted.version)
+            assertNull(restarted.downloadedVersion)
+            assertEquals(1, restarted.pipelines.size)
+            assertNull(database.catalogStateDao().read()?.downloaded)
+            assertFalse(File(catalogDirectory, "bundles/2").exists())
+        }
     }
 
     @Test
@@ -732,41 +724,32 @@ class CatalogStoreTest {
     }
 
     @Test
-    fun `a kill after the bundle file is written keeps the old catalog`() = runTest {
-        val state = restartAfterKill(CatalogStep.BUNDLE_WRITTEN)
+    fun `a restart after a kill at each install step keeps the catalog that step reached`() =
+        runTest {
+            // Before the download is recorded the old catalog stays; from then on the new one wins.
+            val oldCatalog = CatalogStep.BUNDLE_WRITTEN
+            for (step in CatalogStep.entries) {
+                resetStorage()
+                val state = restartAfterKill(step)
 
-        assertEquals(1, state.version)
-        assertNull(state.downloadedVersion)
-        assertNull(state.pipeline("beta/en"))
-        assertFalse(File(catalogDirectory, "bundles/2").exists())
-    }
+                if (step == oldCatalog) {
+                    assertEquals(step.name, 1, state.version)
+                    assertNull(step.name, state.downloadedVersion)
+                    assertNull(step.name, state.pipeline("beta/en"))
+                    assertFalse(step.name, File(catalogDirectory, "bundles/2").exists())
+                } else {
+                    assertEquals(step.name, 2, state.version)
+                    assertEquals(step.name, 2, state.downloadedVersion)
+                    assertNotNull(step.name, state.pipeline("beta/en"))
+                }
+            }
+        }
 
-    @Test
-    fun `a kill after the download is recorded activates the new catalog`() = runTest {
-        val state = restartAfterKill(CatalogStep.DOWNLOAD_RECORDED)
-
-        assertEquals(2, state.version)
-        assertEquals(2, state.downloadedVersion)
-        assertNotNull(state.pipeline("beta/en"))
-    }
-
-    @Test
-    fun `a kill inside activation activates the downloaded bundle on restart`() = runTest {
-        val state = restartAfterKill(CatalogStep.ACTIVATION_STARTED)
-
-        assertEquals(2, state.version)
-        assertEquals(2, state.downloadedVersion)
-        assertNotNull(state.pipeline("beta/en"))
-        assertEquals(2, state.highestSeen)
-    }
-
-    @Test
-    fun `a kill after activation keeps the new catalog`() = runTest {
-        val state = restartAfterKill(CatalogStep.ACTIVATION_COMMITTED)
-
-        assertEquals(2, state.version)
-        assertEquals(2, state.downloadedVersion)
-        assertNotNull(state.pipeline("beta/en"))
+    private fun resetStorage() {
+        database.close()
+        deleteTestDatabase(databaseFile)
+        catalogDirectory.deleteRecursively()
+        database = openTestDatabase(databaseFile)
     }
 
     @Test

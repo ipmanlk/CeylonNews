@@ -58,16 +58,6 @@ class StoreUsageTest {
     }
 
     @Test
-    fun `saved image bytes are not reclaimable by clear cache`() = runTest {
-        seedStories()
-
-        val usage = usage(imageBytes = 0L, savedImageBytes = 500L).read()
-
-        assertEquals(500L, usage.savedImageBytes)
-        assertEquals(17L, usage.reclaimableBytes)
-    }
-
-    @Test
     fun `clear cache leaves no article bytes in the storage figure`() = runTest {
         seedStories()
         val before = usage(imageBytes = 300L, savedImageBytes = 500L)

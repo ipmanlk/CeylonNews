@@ -12,20 +12,13 @@ class ScreenPresenceTest {
     }
 
     @Test
-    fun `a feed handle keeps screens open until it closes`() {
-        ScreenPresence.feedOpened()
-        assertTrue(ScreenPresence.anyOpen())
-
-        ScreenPresence.feedClosed()
-        assertFalse(ScreenPresence.anyOpen())
-    }
-
-    @Test
-    fun `an article handle counts until it closes`() {
-        ScreenPresence.articleOpened()
-        assertTrue(ScreenPresence.anyOpen())
-        ScreenPresence.articleClosed()
-        assertFalse(ScreenPresence.anyOpen())
+    fun `a feed or an article screen keeps the store open until it closes`() {
+        for ((name, open, close) in SCREENS) {
+            open()
+            assertTrue(name, ScreenPresence.anyOpen())
+            close()
+            assertFalse(name, ScreenPresence.anyOpen())
+        }
     }
 
     @Test
@@ -41,12 +34,18 @@ class ScreenPresenceTest {
     }
 
     @Test
-    fun `a feed kept in the background stops counting after the pause grace`() {
-        ScreenPresence.feedOpened()
-        ScreenPresence.appBackgroundedAt(NOW)
+    fun `a feed or an article kept in the background stops counting after the pause grace`() {
+        for ((name, open, _) in SCREENS) {
+            ScreenPresence.clear()
+            open()
+            ScreenPresence.appBackgroundedAt(NOW)
 
-        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS))
-        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
+            assertTrue(name, ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS))
+            assertFalse(
+                name,
+                ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1)
+            )
+        }
     }
 
     @Test
@@ -60,16 +59,13 @@ class ScreenPresenceTest {
         assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
     }
 
-    @Test
-    fun `an article kept in the background stops counting too`() {
-        ScreenPresence.articleOpened()
-        ScreenPresence.appBackgroundedAt(NOW)
-
-        assertTrue(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS))
-        assertFalse(ScreenPresence.anyOpenAt(NOW + ScreenPresence.PAUSE_GRACE_MILLIS + 1))
-    }
-
     private companion object {
         const val NOW = 1_700_000_000_000L
+
+        /** Each kind of screen with its open and close calls; feeds and articles count apart. */
+        val SCREENS = listOf(
+            Triple("feed", ScreenPresence::feedOpened, ScreenPresence::feedClosed),
+            Triple("article", ScreenPresence::articleOpened, ScreenPresence::articleClosed)
+        )
     }
 }

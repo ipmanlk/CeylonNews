@@ -1,7 +1,6 @@
 package xyz.navinda.ceylonnews.data.article
 
 import java.time.Instant
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,7 +46,6 @@ internal class ArticleFailureTest : ArticleTestBase() {
 
         clock.advanceMinutes(60)
         val second = openArticle(service, "story")
-        delay(150)
         assertEquals(FailureReason.RATE_LIMITED, second.state.value.failure?.reason)
         assertEquals(1, runner.fetchCalls.size)
         second.close()
@@ -86,7 +84,6 @@ internal class ArticleFailureTest : ArticleTestBase() {
 
         clock.advanceMinutes(10)
         val early = openArticle(service, "story")
-        delay(150)
         assertEquals(FailureReason.NETWORK, early.state.value.failure?.reason)
         assertEquals(1, runner.fetchCalls.size)
         early.close()
@@ -147,7 +144,6 @@ internal class ArticleFailureTest : ArticleTestBase() {
 
         clock.advanceMinutes(1)
         val early = openArticle(service, "story")
-        delay(150)
         assertTrue(early.state.value.failure?.usingFallback == true)
         assertEquals(1, runner.fetchCalls.size)
         early.close()
@@ -160,7 +156,6 @@ internal class ArticleFailureTest : ArticleTestBase() {
 
         clock.advanceMinutes(25)
         val tooEarly = openArticle(service, "story")
-        delay(150)
         assertEquals(2, runner.fetchCalls.size)
         tooEarly.close()
 
@@ -276,7 +271,6 @@ internal class ArticleFailureTest : ArticleTestBase() {
 
         clock.advanceMinutes(60L * 24L * 10L)
         val reopened = openArticle(service, articleId)
-        delay(150)
         assertEquals(reason, reopened.state.value.failure?.reason)
         assertEquals(1, fetches)
         reopened.close()

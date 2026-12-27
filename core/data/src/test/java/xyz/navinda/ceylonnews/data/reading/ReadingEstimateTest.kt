@@ -9,7 +9,7 @@ import xyz.navinda.ceylonnews.data.model.Span
 
 class ReadingEstimateTest {
     @Test
-    fun `counts body text once when it is stored`() {
+    fun `words are split on any run of spaces or line breaks`() {
         assertEquals(4, countWords("One  two\nthree four"))
     }
 

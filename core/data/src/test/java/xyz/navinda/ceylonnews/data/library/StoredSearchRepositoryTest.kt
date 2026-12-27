@@ -62,38 +62,25 @@ class StoredSearchRepositoryTest {
     }
 
     @Test
-    fun `sinhala partial words keep their vowel signs`() = runTest {
+    fun `partial words match from their first characters in each script`() = runTest {
+        store("english", "source", "en", "Economy grows steadily")
+        store("sinhala", "source", "si", "ආර්ථික වර්ධනය")
         store("news", "lankadeepa", "si", "පුවත් විස්තර")
         store("other", "lankadeepa", "si", "පිවත්")
-
-        val results = repository.pagingData("පුව", Language.Si, emptySet()).asSnapshot()
-
-        assertEquals(listOf("news"), results.map { it.article.id })
-    }
-
-    @Test
-    fun `tamil partial words keep their vowel signs`() = runTest {
         store("morning", "thinakkural", "ta", "காலை செய்திகள்")
         store("harbour", "thinakkural", "ta", "காலி துறைமுகம்")
 
-        val results = repository.pagingData("காலை", Language.Ta, emptySet()).asSnapshot()
-
-        assertEquals(listOf("morning"), results.map { it.article.id })
-    }
-
-    @Test
-    fun `english and sinhala words match from the first characters`() = runTest {
-        store("english", "source", "en", "Economy grows steadily")
-        store("sinhala", "source", "si", "ආර්ථික වර්ධනය")
-
-        assertEquals(
-            listOf("english"),
-            repository.search("econ", Language.En, emptySet()).map { it.article.id }
+        // The vowel sign belongs to the word, so a different vowel is not a partial match.
+        val cases = listOf(
+            Triple("econ", Language.En, "english"),
+            Triple("ආර්ථි", Language.Si, "sinhala"),
+            Triple("පුව", Language.Si, "news"),
+            Triple("காலை", Language.Ta, "morning")
         )
-        assertEquals(
-            listOf("sinhala"),
-            repository.search("ආර්ථි", Language.Si, emptySet()).map { it.article.id }
-        )
+        for ((query, language, expected) in cases) {
+            val ids = repository.search(query, language, emptySet()).map { it.article.id }
+            assertEquals(query, listOf(expected), ids)
+        }
     }
 
     @Test

@@ -1,6 +1,5 @@
 package xyz.navinda.ceylonnews.data.article
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -114,7 +113,6 @@ internal class ArticleReprocessTest : ArticleTestBase() {
             countCatalog = false
         )
         val openSession = openArticle(service, "open-story")
-        delay(150)
         assertEquals(
             "old text open-story",
             database.articleContentDao().bodyFor(openRow.rowId)?.text

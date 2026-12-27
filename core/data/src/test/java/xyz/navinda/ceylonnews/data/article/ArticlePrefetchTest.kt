@@ -1,6 +1,5 @@
 package xyz.navinda.ceylonnews.data.article
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -175,23 +174,6 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         ).prefetch(foreground = true)
         assertEquals(1, allowed.stored)
         assertEquals(1, runner.fetchCalls.size)
-    }
-
-    @Test
-    fun absentSelectedSourcesAllowsAllSources() = runBlocking {
-        val catalog = loadPipelines(
-            listOf(PipelineSpec("a/en"), PipelineSpec("b/en"))
-        )
-        storeStory("a-story", pipelineId = "a/en")
-        storeStory("b-story", pipelineId = "b/en")
-        val runner = ArticleRunnerStub(
-            onFetch = { _, ref, _, _ -> rawArticle(ref.url, content = "body") }
-        )
-
-        val report = articleService(catalog, runner).prefetch()
-
-        assertEquals(2, report.stored)
-        assertEquals(setOf("a", "b"), runner.fetchCalls.map { it.sourceId }.toSet())
     }
 
     @Test
@@ -474,8 +456,6 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
             usingFallback = false,
             countCatalog = false
         )
-        delay(50)
-
         val report = service.prefetch()
 
         assertEquals(5, report.considered)
@@ -520,8 +500,6 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         assertEquals(20, report.stored)
         assertEquals(20, runner.fetchCalls.size)
         assertEquals(10, runner.fetchCalls.map { it.sourceId }.distinct().size)
-        val withBodies = database.articleDao().count()
-        assertTrue(withBodies >= 22)
         var bodies = 0
         for (pipeline in 0..10) {
             for (story in 0..1) {

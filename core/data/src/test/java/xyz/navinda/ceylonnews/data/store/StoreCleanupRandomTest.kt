@@ -112,7 +112,6 @@ class StoreCleanupRandomTest {
             )
         )
         database.readHistoryDao().markRead(readRow, base.toEpochMilli(), null)
-        assertTrue(savedRow > 0)
 
         for (step in 0 until STEPS) {
             val low = step == 0 && random.nextInt(10) == 0
@@ -185,31 +184,18 @@ class StoreCleanupRandomTest {
             orderSlack = { slack }
         ).run()
         assertEquals(low, report.aggressive)
-        return if (low) {
-            cleanupCut(
-                countCut = database.articleDao().sortAtAtOffset(pipelineId, LOW_KEEP - 1),
-                deepestAt = null,
-                deepestSeenAt = null,
-                now = base.toEpochMilli(),
-                newest = database.articleDao().newestSortAt(pipelineId) ?: 0L,
-                capCut = null,
-                maxAgeDays = 365,
-                useDeepest = true,
-                deepestWindowMillis = Duration.ofHours(48).toMillis()
-            ) ?: error("the cut must exist")
-        } else {
-            cleanupCut(
-                countCut = database.articleDao().sortAtAtOffset(pipelineId, NORMAL_KEEP - 1),
-                deepestAt = null,
-                deepestSeenAt = null,
-                now = base.toEpochMilli(),
-                newest = database.articleDao().newestSortAt(pipelineId) ?: 0L,
-                capCut = null,
-                maxAgeDays = 365,
-                useDeepest = true,
-                deepestWindowMillis = Duration.ofHours(48).toMillis()
-            ) ?: error("the cut must exist")
-        }
+        val keep = if (low) LOW_KEEP else NORMAL_KEEP
+        return cleanupCut(
+            countCut = database.articleDao().sortAtAtOffset(pipelineId, keep - 1),
+            deepestAt = null,
+            deepestSeenAt = null,
+            now = base.toEpochMilli(),
+            newest = database.articleDao().newestSortAt(pipelineId) ?: 0L,
+            capCut = null,
+            maxAgeDays = 365,
+            useDeepest = true,
+            deepestWindowMillis = Duration.ofHours(48).toMillis()
+        ) ?: error("the cut must exist")
     }
 
     private suspend fun assertSavedAndReadStay(

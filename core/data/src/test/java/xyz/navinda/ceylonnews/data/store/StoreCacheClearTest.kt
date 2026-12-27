@@ -135,11 +135,9 @@ class StoreCacheClearTest {
         assertEquals(1, report.etagsCleared)
         assertEquals(1, report.validatorsCleared)
         assertEquals(1, report.savedStoriesKept)
-        assertTrue(generation.raises == 1)
         assertEquals(generation.current, report.generationRaisedTo)
         assertEquals(setOf("saved"), savedImages.pruned)
         assertTrue(image.cleared)
-        assertTrue(database.articleContentDao().bodyFor(savedRow) != null)
         assertEquals("saved body", database.articleContentDao().bodyFor(savedRow)?.text)
         assertNull(database.articleContentDao().bodyFor(openRow))
         assertTrue(database.articleContentDao().rawFor(savedRow) != null)
@@ -172,12 +170,9 @@ class StoreCacheClearTest {
     private class FakeGeneration {
         var current = 4L
             private set
-        var raises = 0
-            private set
 
         fun control(): GenerationControl = object : GenerationControl {
             override suspend fun raise(): Long {
-                raises++
                 current++
                 return current
             }

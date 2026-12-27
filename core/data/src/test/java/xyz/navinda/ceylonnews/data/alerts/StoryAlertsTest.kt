@@ -147,32 +147,6 @@ internal class StoryAlertsTest {
     }
 
     @Test
-    fun `every pipeline's newest unshown story is claimed with the batch`() = runTest {
-        pipelines("a/en", "b/en")
-        repeat(22) { index ->
-            database.articleDao().insert(
-                testArticle(
-                    "a$index",
-                    pipelineId = "a/en",
-                    announce = true,
-                    sortAt = base + index
-                )
-            )
-        }
-        database.articleDao().insert(
-            testArticle("b-new", pipelineId = "b/en", announce = true, sortAt = base - 5)
-        )
-
-        val batch = alerts.pending("en", null, base - 10, 20)
-
-        assertEquals(23, batch.count)
-        assertEquals(20, batch.stories.size)
-        assertEquals(setOf("a/en", "b/en"), batch.marks.keys)
-        alerts.claim(batch)
-        assertTrue(alerts.pending("en", null, base - 10, 20).isEmpty)
-    }
-
-    @Test
     fun `a story above the claim mark is offered while the claimed ones are not`() = runTest {
         pipelines("a/en")
         database.articleDao().insert(

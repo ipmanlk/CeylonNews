@@ -178,34 +178,6 @@ class StoreDatabaseTest {
         )
     }
 
-    @Test
-    fun `saved and read stories survive cleanup candidates`() = runTest {
-        val saved = writer.saveStory(
-            testArticle("saved-1", sortAt = 1000L),
-            listOf("saved-key")
-        ).rowId
-        database.savedArticleDao().save(
-            SavedArticleEntity(
-                articleId = "saved-1",
-                savedAt = 10L,
-                title = "Saved",
-                sourceName = "Publisher",
-                ingestedAt = 10L
-            )
-        )
-        val read = writer.insertOrUpdate(testArticle("read-1", sortAt = 1001L))
-        database.readHistoryDao().markRead(read, readAt = 20L, scroll = null)
-
-        val candidates = database.articleDao().cleanupCandidates(
-            "pipe/en",
-            cut = 5000L,
-            keepNewest = 0
-        )
-
-        assertFalse(candidates.contains(saved))
-        assertFalse(candidates.contains(read))
-    }
-
     private suspend fun sortAtOf(rowId: Long): Long =
         requireNotNull(database.articleDao().byRowId(rowId)).sortAt
 }

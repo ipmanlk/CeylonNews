@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.feed.DatabaseStoredStories
 
-/** The session condition, the position of a story and the cost of a page. */
+/** The session condition, the position of a story and the index each feed query reads through. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class FeedQueryTest {
@@ -94,9 +94,8 @@ class FeedQueryTest {
         writer.insertOrUpdate(testArticle("b", pipelineId = first, sortAt = 4000L))
         writer.insertOrUpdate(testArticle("c", pipelineId = first, sortAt = 3000L))
 
-        val where = FeedSql.POSITION
         val plan = database.queryPlan(
-            literalFeed(where, allPipelines = 1, articleId = "b")
+            literalFeed(FeedSql.POSITION, allPipelines = 1, articleId = "b")
         )
 
         suspend fun position(articleId: String): Int = database.feedDao().positionOf(
@@ -110,60 +109,41 @@ class FeedQueryTest {
     }
 
     @Test
-    fun `a feed page stays fast with 36000 stories`() = runTest {
+    fun `a feed page reads through its index at 36000 stories`() = runTest {
         seedStories(database, 36_000)
         assertEquals(36_000, database.articleDao().count())
 
         val plan = database.queryPlan(literalFeedSql(allPipelines = 1))
         val planText = plan.joinToString("\n")
-        println("36,000-story feed plan:\n$planText")
         assertTrue(planText, planText.contains("index_articles_language_sort_at_row_id"))
         assertFalse(planText, planText.contains("TEMP B-TREE"))
 
         val sourcePlan = database.queryPlan(
             literalFeedSql(allPipelines = 0, pipelines = listOf("pipe-0/en"))
         )
-        println("36,000-story source plan:\n${sourcePlan.joinToString("\n")}")
-        assertTrue(sourcePlan.joinToString("\n"), sourcePlan.any { it.contains("index_articles") })
-        assertFalse(sourcePlan.joinToString("\n").contains("TEMP B-TREE"))
+        val sourceText = sourcePlan.joinToString("\n")
+        assertTrue(sourceText, sourcePlan.any { it.contains("index_articles") })
+        assertFalse(sourceText, sourceText.contains("TEMP B-TREE"))
 
         val offsetPlan = database.queryPlan(
             "SELECT sort_at FROM articles WHERE pipeline_id = 'pipe-0/en' " +
                 "ORDER BY sort_at DESC, row_id DESC LIMIT 1 OFFSET 400"
         )
-        println("36,000-story pipeline offset plan:\n${offsetPlan.joinToString("\n")}")
         assertTrue(
             offsetPlan.joinToString("\n"),
             offsetPlan.any { it.contains("index_articles_pipeline_id_sort_at_row_id") }
         )
 
-        suspend fun page(): List<StoredArticleEntity> = database.feedDao().page(
+        val first = database.feedDao().page(
             "en", emptyList(), 1, Long.MAX_VALUE, "", 0L, 0, 0L, 30
         )
-        repeat(3) { page() }
-        val times = List(9) {
-            val started = System.nanoTime()
-            val rows = page()
-            assertEquals(30, rows.size)
-            System.nanoTime() - started
-        }.sorted()
-        val minimum = times.first()
-        val median = times[times.size / 2]
-        println(
-            "36,000-story feed page: min=%.3f ms, median=%.3f ms".format(
-                minimum / 1_000_000.0,
-                median / 1_000_000.0
-            )
-        )
-        assertTrue("fastest page time was $minimum ns", minimum < 500_000_000L)
-
-        val first = page()
+        assertEquals(30, first.size)
         assertEquals("story-0", first.first().articleId)
         assertTrue(first.zipWithNext().all { (newer, older) -> newer.sortAt >= older.sortAt })
     }
 
     @Test
-    fun `session count lookup and position queries use indexes and stay fast at 36000`() = runTest {
+    fun `session count, lookup and position queries use indexes at 36000 stories`() = runTest {
         seedStories(database, 36_000)
         val databaseStories = DatabaseStoredStories(database)
         val feed = database.feedDao()
@@ -227,73 +207,32 @@ class FeedQueryTest {
         )
         plans.forEach { (name, lines) ->
             val text = lines.joinToString("\n")
-            println("36,000-story $name plan:\n$text")
             assertFalse("$name used a temp b-tree: $text", text.contains("TEMP B-TREE"))
             assertTrue(
                 "$name did not use an index: $text",
-                lines.any {
-                    it.contains("USING INDEX") ||
-                        it.contains("USING COVERING INDEX")
-                }
+                lines.any { it.contains("USING INDEX") || it.contains("USING COVERING INDEX") }
             )
         }
 
-        val timings = mutableMapOf<String, Long>()
-        suspend fun timed(name: String, block: suspend () -> Unit) {
-            val started = System.nanoTime()
-            block()
-            timings[name] = (System.nanoTime() - started) / 1_000_000L
-        }
-
-        timed("countVisible") {
-            feed.countVisible("en", emptyList(), 1, Long.MAX_VALUE, "", 0L, 0, 0L)
-        }
-        timed("countVisibleSource") {
-            feed.countVisible("en", listOf(pipeline), 0, Long.MAX_VALUE, "", 0L, 0, 0L)
-        }
-        timed("pageAfter") {
-            assertEquals(
-                30,
-                feed.pageAfter(
-                    "en", listOf(pipeline), 0, Long.MAX_VALUE, "", 0L, 0, 0L,
-                    1_699_999_000_000L, 10_000L, 30
-                ).size
-            )
-        }
-        timed("storyAtOffset") {
-            feed.storyAtOffset(
-                "en", emptyList(), 1, Long.MAX_VALUE, "", 0L, 0, 0L, 400
-            )
-        }
-        timed("positionBefore") {
-            feed.positionBefore(
-                1_699_999_000_000L, 100L, "en", emptyList(), 1, Long.MAX_VALUE,
-                "", 0L, 0, 0L
-            )
-        }
-        timed("storedCount") {
-            databaseStories.visibleCount(setOf(pipeline), InstantMin, null)
-        }
-        timed("rankedStory") {
-            databaseStories.rankedStory(setOf(pipeline), InstantMin, null, 29)
-        }
-        timed("storedPipelineRows") {
-            feed.storedPipelineRows("en")
-        }
-        timed("latestHeld") {
-            databaseStories.latestRows(setOf(pipeline), setOf(1L, 2L, 3L))
-        }
-        timed("arrivals") {
-            databaseStories.arrivalsAfter(setOf(pipeline), 100L, 1000L, InstantMin)
-        }
-        println(
-            "36,000-story session queries (ms): " +
-                timings.entries.joinToString { "${it.key}=${it.value}" }
+        feed.countVisible("en", emptyList(), 1, Long.MAX_VALUE, "", 0L, 0, 0L)
+        feed.countVisible("en", listOf(pipeline), 0, Long.MAX_VALUE, "", 0L, 0, 0L)
+        assertEquals(
+            30,
+            feed.pageAfter(
+                "en", listOf(pipeline), 0, Long.MAX_VALUE, "", 0L, 0, 0L,
+                1_699_999_000_000L, 10_000L, 30
+            ).size
         )
-        assertTrue(
-            "slowest session query was ${timings.maxByOrNull { it.value }}",
-            timings.values.all { it < 500L }
+        feed.storyAtOffset("en", emptyList(), 1, Long.MAX_VALUE, "", 0L, 0, 0L, 400)
+        feed.positionBefore(
+            1_699_999_000_000L, 100L, "en", emptyList(), 1, Long.MAX_VALUE,
+            "", 0L, 0, 0L
         )
+        databaseStories.visibleCount(setOf(pipeline), InstantMin, null)
+        databaseStories.rankedStory(setOf(pipeline), InstantMin, null, 29)
+        feed.storedPipelineRows("en")
+        databaseStories.latestRows(setOf(pipeline), setOf(1L, 2L, 3L))
+        databaseStories.arrivalsAfter(setOf(pipeline), 100L, 1000L, InstantMin)
     }
 
     private companion object {

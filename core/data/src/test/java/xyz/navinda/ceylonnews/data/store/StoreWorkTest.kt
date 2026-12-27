@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.store
 
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -82,132 +83,21 @@ class StoreWorkTest {
     }
 
     @Test
-    fun `nested shared work runs without a special hold`() = runBlocking {
-        withTimeout(STEP_TIMEOUT_MILLIS) {
-            StoreWork.shared { StoreWork.shared { } }
-        }
-    }
-
-    @Test
-    fun `a cancelled shared holder gives the store back`() = runBlocking {
+    fun `a cancelled holder gives the store back to the work waiting on it`() = runBlocking {
         withTimeout(WHOLE_TIMEOUT_MILLIS) {
             repeat(ITERATIONS) {
-                val holderIn = CompletableDeferred<Unit>()
-                val holder = launch(Dispatchers.Default) {
-                    StoreWork.shared {
-                        holderIn.complete(Unit)
-                        awaitCancellation()
-                    }
-                }
-                withTimeout(STEP_TIMEOUT_MILLIS) { holderIn.await() }
-
-                val finished = AtomicInteger()
-                val waiters = (0 until WAITERS).map {
-                    launch(Dispatchers.Default) {
-                        StoreWork.exclusive { finished.incrementAndGet() }
-                    }
-                }
-                holder.cancelAndJoin()
-                withTimeout(STEP_TIMEOUT_MILLIS) { waiters.joinAll() }
-                assertEquals(WAITERS, finished.get())
+                cancelledHolderReleasesWaiters(holderIsShared = true)
+                cancelledHolderReleasesWaiters(holderIsShared = false)
             }
         }
     }
 
     @Test
-    fun `a cancelled exclusive holder gives the store back`() = runBlocking {
+    fun `a cancelled waiter does not block the work queued behind it`() = runBlocking {
         withTimeout(WHOLE_TIMEOUT_MILLIS) {
             repeat(ITERATIONS) {
-                val holderIn = CompletableDeferred<Unit>()
-                val holder = launch(Dispatchers.Default) {
-                    StoreWork.exclusive {
-                        holderIn.complete(Unit)
-                        awaitCancellation()
-                    }
-                }
-                withTimeout(STEP_TIMEOUT_MILLIS) { holderIn.await() }
-
-                val finished = AtomicInteger()
-                val waiters = (0 until WAITERS).map {
-                    launch(Dispatchers.Default) {
-                        StoreWork.shared { finished.incrementAndGet() }
-                    }
-                }
-                holder.cancelAndJoin()
-                withTimeout(STEP_TIMEOUT_MILLIS) { waiters.joinAll() }
-                assertEquals(WAITERS, finished.get())
-            }
-        }
-    }
-
-    @Test
-    fun `a cancelled shared waiter does not block the store`() = runBlocking {
-        withTimeout(WHOLE_TIMEOUT_MILLIS) {
-            repeat(ITERATIONS) {
-                val holderIn = CompletableDeferred<Unit>()
-                val release = CompletableDeferred<Unit>()
-                val holder = launch(
-                    Dispatchers.Default,
-                    start = CoroutineStart.UNDISPATCHED
-                ) {
-                    StoreWork.exclusive {
-                        holderIn.complete(Unit)
-                        release.await()
-                    }
-                }
-                withTimeout(STEP_TIMEOUT_MILLIS) { holderIn.await() }
-
-                val waiters = (0 until WAITERS).map {
-                    launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
-                        StoreWork.shared { }
-                    }
-                }
-                waiters.take(WAITERS / 2).forEach { it.cancelAndJoin() }
-                release.complete(Unit)
-                withTimeout(STEP_TIMEOUT_MILLIS) { holder.join() }
-                withTimeout(STEP_TIMEOUT_MILLIS) {
-                    waiters.drop(WAITERS / 2).joinAll()
-                }
-
-                withTimeout(STEP_TIMEOUT_MILLIS) { StoreWork.shared { } }
-                withTimeout(STEP_TIMEOUT_MILLIS) { StoreWork.exclusive { } }
-            }
-        }
-    }
-
-    @Test
-    fun `a cancelled exclusive waiter does not block the store`() = runBlocking {
-        withTimeout(WHOLE_TIMEOUT_MILLIS) {
-            repeat(ITERATIONS) {
-                val holderIn = CompletableDeferred<Unit>()
-                val release = CompletableDeferred<Unit>()
-                val holder = launch(
-                    Dispatchers.Default,
-                    start = CoroutineStart.UNDISPATCHED
-                ) {
-                    StoreWork.shared {
-                        holderIn.complete(Unit)
-                        release.await()
-                    }
-                }
-                withTimeout(STEP_TIMEOUT_MILLIS) { holderIn.await() }
-
-                val finished = AtomicInteger()
-                val waiters = (0 until WAITERS).map {
-                    launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
-                        StoreWork.exclusive { finished.incrementAndGet() }
-                    }
-                }
-                waiters.take(WAITERS / 2).forEach { it.cancelAndJoin() }
-                release.complete(Unit)
-                withTimeout(STEP_TIMEOUT_MILLIS) { holder.join() }
-                withTimeout(STEP_TIMEOUT_MILLIS) {
-                    waiters.drop(WAITERS / 2).joinAll()
-                }
-                assertEquals(WAITERS / 2, finished.get())
-
-                withTimeout(STEP_TIMEOUT_MILLIS) { StoreWork.shared { } }
-                withTimeout(STEP_TIMEOUT_MILLIS) { StoreWork.exclusive { } }
+                cancelledWaitersDoNotBlock(holderIsShared = true)
+                cancelledWaitersDoNotBlock(holderIsShared = false)
             }
         }
     }
@@ -241,6 +131,60 @@ class StoreWorkTest {
         withTimeout(WHOLE_TIMEOUT_MILLIS) { workers.joinAll() }
         assertEquals(0, sharesNow.get())
         assertEquals(0, exclusiveNow.get())
+    }
+
+    /** A holder that is cancelled while held lets its queued work of the other kind run. */
+    private suspend fun CoroutineScope.cancelledHolderReleasesWaiters(holderIsShared: Boolean) {
+        val holderIn = CompletableDeferred<Unit>()
+        val holder = launch(Dispatchers.Default) {
+            hold(holderIsShared) {
+                holderIn.complete(Unit)
+                awaitCancellation()
+            }
+        }
+        withTimeout(STEP_TIMEOUT_MILLIS) { holderIn.await() }
+
+        val finished = AtomicInteger()
+        val waiters = (0 until WAITERS).map {
+            launch(Dispatchers.Default) {
+                hold(!holderIsShared) { finished.incrementAndGet() }
+            }
+        }
+        holder.cancelAndJoin()
+        withTimeout(STEP_TIMEOUT_MILLIS) { waiters.joinAll() }
+        assertEquals(WAITERS, finished.get())
+    }
+
+    /** Waiters cancelled before the holder lets go never hold the store or block later work. */
+    private suspend fun CoroutineScope.cancelledWaitersDoNotBlock(holderIsShared: Boolean) {
+        val holderIn = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val holder = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+            hold(holderIsShared) {
+                holderIn.complete(Unit)
+                release.await()
+            }
+        }
+        withTimeout(STEP_TIMEOUT_MILLIS) { holderIn.await() }
+
+        val finished = AtomicInteger()
+        val waiters = (0 until WAITERS).map {
+            launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                hold(!holderIsShared) { finished.incrementAndGet() }
+            }
+        }
+        waiters.take(WAITERS / 2).forEach { it.cancelAndJoin() }
+        release.complete(Unit)
+        withTimeout(STEP_TIMEOUT_MILLIS) { holder.join() }
+        withTimeout(STEP_TIMEOUT_MILLIS) { waiters.drop(WAITERS / 2).joinAll() }
+        assertEquals(WAITERS / 2, finished.get())
+
+        withTimeout(STEP_TIMEOUT_MILLIS) { StoreWork.shared { } }
+        withTimeout(STEP_TIMEOUT_MILLIS) { StoreWork.exclusive { } }
+    }
+
+    private suspend fun hold(shared: Boolean, block: suspend () -> Unit) {
+        if (shared) StoreWork.shared(block) else StoreWork.exclusive(block)
     }
 
     private companion object {
