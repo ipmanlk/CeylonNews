@@ -41,6 +41,7 @@ class FeedHandle internal constructor(
     internal var currentRequest: FeedRequest = initial.request
     internal var footerBeforeBlock: FooterState? = null
     internal var autoRetryAvailable = true
+    internal var lastWalkMoved = false
     internal var pausedAtMillis: Long? = null
 
     @Volatile
@@ -378,6 +379,9 @@ class FeedHandle internal constructor(
 
     internal fun blockedByFooter(footer: FooterState): Boolean = when (footer) {
         FooterState.None, FooterState.Loading -> false
+
+        // The other sources carry on while one is named, as long as they still add stories.
+        is FooterState.SomeSetAside -> !lastWalkMoved
         else -> true
     }
 

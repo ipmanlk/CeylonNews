@@ -20,6 +20,8 @@ import xyz.navinda.ceylonnews.data.catalog.CatalogInstall
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.store.CoverageStore
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
+import xyz.navinda.ceylonnews.ingest.engine.FailureKind
+import xyz.navinda.ceylonnews.ingest.engine.ListResult
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeJson
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
@@ -773,5 +775,56 @@ internal class FeedSessionCaseExtraTest : FeedTestBase() {
         assertTrue(older in home.visibleIds())
         assertTrue(older in source.visibleIds())
         assertEquals(home.visibleIds(), source.visibleIds())
+    }
+
+    @Test
+    fun `scrolling goes on by itself while one source is set aside`() = runTest {
+        val catalog = loadCatalogPipelines(
+            mapOf(
+                "ada/en" to ownRecipe(covers = listOf("main")),
+                "bee/en" to ownRecipe(covers = listOf("main"))
+            )
+        )
+        val lists = StubLists(
+            latestAnswer = { call ->
+                pageAnswer(
+                    (0 until 12).map { index ->
+                        storyItem(
+                            "https://${call.sourceId}.example/new-$index",
+                            at = TEST_NOW.minusSeconds(600L + index * 600L)
+                        )
+                    }
+                )
+            },
+            historyAnswer = { call ->
+                if (call.sourceId == "bee") {
+                    ListResult.Failed(FailureKind.HTTP, detail = "status_500")
+                } else {
+                    val start = TEST_NOW.minusSeconds(7_200L + call.attempt * 12_000L)
+                    pageAnswer(
+                        (0 until 20).map { index ->
+                            storyItem(
+                                "https://ada.example/old-${call.attempt}-$index",
+                                at = start.minusSeconds(index * 600L)
+                            )
+                        }
+                    )
+                }
+            }
+        )
+        val rig = SessionRig(database, clock, catalog, lists)
+        rig.refresh.refresh(RefreshRequest(force = true))
+        val handle = rig.sessions(
+            backgroundScope,
+            limits = WalkLimits(want = 10, rounds = 2, requests = 4)
+        ).open(feedRequest())
+
+        handle.loadOlder()
+        val first = handle.state.value
+        assertTrue("${first.footer}", first.footer is FooterState.SomeSetAside)
+        handle.loadOlder()
+
+        assertTrue(handle.state.value.totalVisible > first.totalVisible)
+        handle.close()
     }
 }

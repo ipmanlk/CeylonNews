@@ -9,7 +9,7 @@ import xyz.navinda.ceylonnews.data.model.ArticleEntity
 
 class ArticleTimeDisplayTest {
     @Test
-    fun `missing and low confidence dates fall back to the ingest time`() {
+    fun `a missing date falls back to the ingest time and a doubtful one shows its day`() {
         val publishedAt = Instant.parse("2026-11-29T17:00:00Z").toEpochMilli()
 
         val missing = article(timeStatus = "missing").timeDisplay()
@@ -21,7 +21,8 @@ class ArticleTimeDisplayTest {
             timeStatus = "lowconfidence",
             timeConfidence = 1
         ).timeDisplay()
-        assertEquals(1_000L, lowConfidence.timestamp)
+        assertEquals(publishedAt, lowConfidence.timestamp)
+        assertTrue(lowConfidence.dateOnly)
     }
 
     @Test

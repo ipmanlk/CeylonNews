@@ -101,6 +101,7 @@ internal suspend fun FeedHandle.applyWalkOutcomeLocked(
     outcome: WalkOutcome,
     token: WalkToken
 ): Boolean {
+    lastWalkMoved = outcome.horizon < session.view.horizon
     var next = session.afterWalk(outcome, sessions.stories)
     val nextFooter = outcome.footer
     if (mutableState.value.atTop && next.view.held.isNotEmpty()) {

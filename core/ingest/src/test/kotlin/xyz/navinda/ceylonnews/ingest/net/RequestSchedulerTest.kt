@@ -336,4 +336,22 @@ class RequestSchedulerTest {
 
         assertEquals(listOf(500L, 10_000L, 500L), wait.waits)
     }
+
+    @Test
+    fun `requests raised while running give their lower slot back`() = runBlocking {
+        val clock = MutableClock(0L)
+        val scheduler = scheduler(clock, RecordingWait(clock))
+        repeat(4) { index ->
+            val request = RequestScheduler.LaneRequest(Lane.REFRESH)
+            scheduler.withPermit(HostScope.of("host-$index", "s$index"), request) {
+                scheduler.raiseLane(request, Lane.SCROLL)
+            }
+        }
+
+        val ran = withTimeoutOrNull(2_000L) {
+            scheduler.withPermit(HostScope.of("next", "next"), Lane.REFRESH) { true }
+        }
+
+        assertEquals(true, ran)
+    }
 }
