@@ -807,7 +807,15 @@ internal class FeedSessionLifecycleTest : FeedTestBase() {
         assertEquals(FooterState.Blocked(NetworkState.OFFLINE), handle.state.value.footer)
         clock.advance(2)
         dropped = false
+        val callsBeforeResume = lists.historyCalls.size
         handle.onNetworkChanged(NetworkState.READY)
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) {
+                while (lists.historyCalls.size == callsBeforeResume || handle.walking) {
+                    delay(10)
+                }
+            }
+        }
         assertFalse(handle.state.value.footer is FooterState.Failed)
         assertFalse(handle.state.value.blocked)
 

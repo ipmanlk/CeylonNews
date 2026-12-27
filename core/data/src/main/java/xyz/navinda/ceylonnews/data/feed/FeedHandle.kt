@@ -5,6 +5,7 @@ import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -217,7 +218,7 @@ class FeedHandle internal constructor(
         if (isClosed) return
         work {
             val walk = action.withLock { networkChangedLocked(network) }
-            if (walk) runWalk(force = true)
+            if (walk) worker.launch(start = CoroutineStart.UNDISPATCHED) { runWalk(force = true) }
         }
     }
 

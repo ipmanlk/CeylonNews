@@ -529,11 +529,10 @@ internal class FeedSessionReviewTest : FeedTestBase() {
         assertTrue(handle.walking)
         immediate { handle.onNetworkChanged(NetworkState.OFFLINE) }
         assertFalse(handle.walking)
-        immediate { handle.onNetworkChanged(NetworkState.READY) }
-
         started = CompletableDeferred()
-        collectHundred()
+        immediate { handle.onNetworkChanged(NetworkState.READY) }
         awaitWalk()
+        collectHundred()
         assertTrue(handle.walking)
         immediate { handle.reconfigure(feedRequest(hideRead = true)) }
         assertFalse(handle.walking)

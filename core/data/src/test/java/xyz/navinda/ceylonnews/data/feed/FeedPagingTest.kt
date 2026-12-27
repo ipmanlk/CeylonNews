@@ -204,10 +204,10 @@ internal class FeedPagingTest : FeedTestBase() {
                 }
             },
             historyAnswer = { call ->
+                walkStarted.complete(Unit)
                 val gate = walkGate
                 if (gate != null) {
                     walkGate = null
-                    walkStarted.complete(Unit)
                     gate.await()
                 }
                 val start = TEST_NOW.minusSeconds(7_200 + call.attempt * 4 * 3_600L)
@@ -266,7 +266,16 @@ internal class FeedPagingTest : FeedTestBase() {
                     FooterState.Blocked(NetworkState.OFFLINE),
                     handle.state.value.footer
                 )
+                walkStarted = CompletableDeferred()
+                val callsBeforeResume = lists.historyCalls.size
                 handle.onNetworkChanged(NetworkState.READY)
+                withContext(Dispatchers.Default) {
+                    withTimeout(5_000) {
+                        while (lists.historyCalls.size == callsBeforeResume) delay(10)
+                    }
+                    withTimeout(5_000) { while (handle.walking) delay(10) }
+                }
+                assertTrue(lists.historyCalls.size > callsBeforeResume)
                 assertEquals(footerBeforeWalk, handle.state.value.footer)
                 gate.complete(Unit)
                 running.join()
