@@ -188,6 +188,7 @@ class HttpFetcher(
         expected: ExpectedContent,
         resource: FetchResource
     ): FetchResult {
+        val requestedHost = template.url.host
         var current = template
         var redirects = 0
         while (true) {
@@ -274,7 +275,9 @@ class HttpFetcher(
                     val contentType = outcome.headers["Content-Type"]
                     val body = outcome.body
                     if (botCheckMatches(body, contentType, site)) {
-                        checkedHosts[current.url.host] = clock.millis()
+                        val now = clock.millis()
+                        checkedHosts[current.url.host] = now
+                        checkedHosts[requestedHost] = now
                         return FetchResult.Failed(FailureKind.BOT_CHECK, detail = "bot_check")
                     }
                     if (status !in 200..299) {
@@ -289,6 +292,7 @@ class HttpFetcher(
                         return FetchResult.Failed(FailureKind.WRONG_TYPE, detail = "content_type")
                     }
                     checkedHosts.remove(current.url.host)
+                    checkedHosts.remove(requestedHost)
                     return FetchResult.Success(
                         url = current.url.toString(),
                         status = status,

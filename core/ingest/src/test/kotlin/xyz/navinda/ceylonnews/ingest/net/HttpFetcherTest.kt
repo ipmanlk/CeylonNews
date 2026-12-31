@@ -452,6 +452,43 @@ class HttpFetcherTest {
     }
 
     @Test
+    fun `a security check after a redirect is remembered for the asked host`() = runBlocking {
+        val server = startServer()
+        val port = server.port
+        val check = "<html><head><title>Just a moment...</title></head><body></body></html>"
+        server.enqueue(
+            MockResponse.Builder()
+                .code(302)
+                .addHeader("Location", "https://other.localhost:$port/story")
+                .build()
+        )
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .addHeader("Content-Type", "text/html")
+                .body(check)
+                .build()
+        )
+        val site = testSite(robots = Robots(ignore = true))
+        val fetcher = testFetcher(
+            botChecks = BotChecks(title = listOf(RecipePattern("(?i)just a moment")))
+        )
+        val url = "https://localhost:$port/news"
+
+        val result = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = url),
+            Lane.REFRESH,
+            RunBudget.unlimited()
+        )
+
+        assertTrue(result is FetchResult.Failed)
+        assertEquals(FailureKind.BOT_CHECK, (result as FetchResult.Failed).kind)
+        assertTrue(fetcher.expectsBotCheck(url, site))
+    }
+
+    @Test
     fun `a redirect without an address is read for a bot check`() = runBlocking {
         val server = startServer()
         repeat(2) {

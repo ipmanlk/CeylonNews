@@ -25,7 +25,7 @@ private const val DEEPEST_WRITE_INTERVAL_MILLIS = 2_000L
 private const val MAX_STALLED_WALKS = 3
 
 /** Identifies one running walk so a replaced session can discard its result. */
-internal class WalkToken(val footerBefore: FooterState) {
+internal class WalkToken(val footerBefore: FooterState, val epoch: Long) {
     var stalledWalks = 0
 }
 
@@ -37,13 +37,13 @@ internal data class PendingDeepest(
 )
 
 internal suspend fun FeedHandle.runWalk(force: Boolean) {
-    val job = coroutineContext[Job]
-    val token = action.withLock { startWalkLocked(force, job) } ?: return
     val epoch = StoreWork.epoch
+    val job = coroutineContext[Job]
+    val token = action.withLock { startWalkLocked(force, job, epoch) } ?: return
     try {
         while (true) {
             val request = action.withLock {
-                if (activeWalk !== token || isClosed || StoreWork.epoch != epoch) return
+                if (activeWalk !== token || isClosed || StoreWork.epoch != token.epoch) return
                 walkRequestLocked()
             }
             // The walk writes stories and coverage, so it shares the store with refresh and
@@ -51,7 +51,7 @@ internal suspend fun FeedHandle.runWalk(force: Boolean) {
             // starts while the walk waits or runs retires it before another step begins.
             val outcome = try {
                 StoreWork.shared {
-                    if (StoreWork.epoch != epoch) {
+                    if (StoreWork.epoch != token.epoch) {
                         null
                     } else {
                         sessions.hub.load(request)
@@ -69,9 +69,14 @@ internal suspend fun FeedHandle.runWalk(force: Boolean) {
                 return
             }
             if (outcome == null) return
-            val again = action.withLock {
-                if (activeWalk !== token || isClosed || StoreWork.epoch != epoch) return
-                applyWalkOutcomeLocked(outcome, token)
+            val again = StoreWork.shared {
+                action.withLock {
+                    if (activeWalk !== token || isClosed || StoreWork.epoch != token.epoch) {
+                        false
+                    } else {
+                        applyWalkOutcomeLocked(outcome, token)
+                    }
+                }
             }
             if (!again) return
         }
@@ -91,7 +96,11 @@ internal suspend fun FeedHandle.runWalk(force: Boolean) {
     }
 }
 
-internal suspend fun FeedHandle.startWalkLocked(force: Boolean, job: Job?): WalkToken? {
+internal suspend fun FeedHandle.startWalkLocked(
+    force: Boolean,
+    job: Job?,
+    epoch: Long
+): WalkToken? {
     if (mutableState.value.savedMode) return null
     val network = mutableState.value.network
     if (network != NetworkState.READY) {
@@ -106,7 +115,7 @@ internal suspend fun FeedHandle.startWalkLocked(force: Boolean, job: Job?): Walk
         mutableState.update { it.copy(heldLimitReached = true) }
         return null
     }
-    val token = WalkToken(mutableState.value.footer)
+    val token = WalkToken(mutableState.value.footer, epoch)
     activeWalk = token
     walkingJob = job
     setFooter(FooterState.Loading)

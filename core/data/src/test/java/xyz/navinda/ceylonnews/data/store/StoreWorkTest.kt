@@ -14,6 +14,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Shared store work runs beside itself; exclusive work waits and never overlaps it. */
@@ -42,6 +43,13 @@ class StoreWorkTest {
         }
         release.complete(Unit)
         withTimeout(STEP_TIMEOUT_MILLIS) { listOf(one, two).joinAll() }
+    }
+
+    @Test
+    fun `beginning a reset changes the epoch`() {
+        val before = StoreWork.epoch
+        StoreWork.beginReset()
+        assertTrue(StoreWork.epoch > before)
     }
 
     @Test

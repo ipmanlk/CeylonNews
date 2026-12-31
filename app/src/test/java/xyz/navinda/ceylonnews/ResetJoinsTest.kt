@@ -20,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.store.ResetReport
+import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.testing.FakeStories
 import xyz.navinda.ceylonnews.testing.GraphSetup
 import xyz.navinda.ceylonnews.testing.PublisherCall
@@ -82,6 +83,7 @@ class ResetJoinsTest {
 
         walking.await()
         resetting.await()
+        assertEquals(FooterState.None, feed.state.value.footer)
         feed.close()
         assertEmptyStore(graph, pipeline.language, pipeline.sourceId)
     }
