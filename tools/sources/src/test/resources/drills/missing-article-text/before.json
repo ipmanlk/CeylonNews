@@ -1,0 +1,48 @@
+{
+  "id": "drill-missing-article-text",
+  "name": "Drill missing article text",
+  "homepage": "https://missing-article-text.example",
+  "site": {
+    "domains": [
+      "missing-article-text.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          },
+          "excerpt": {
+            "css": ".summary"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      },
+      "article": {
+        "body": [
+          {
+            "css": ".article-body",
+            "text": "html"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "siyatha-news",
+  "name": "Siyatha News",
+  "homepage": "https://siyathanews.lk",
+  "site": {
+    "domains": [
+      "siyathanews.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ]
+    }
+  }
+}

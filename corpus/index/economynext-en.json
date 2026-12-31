@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "economynext/en",
+    "captured_at": "2026-12-31T12:21:18.568399083Z",
+    "clock": "2026-12-31T12:21:18.568399083Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://economynext.com/robots.txt",
+            "file": "economynext-en/0001.txt",
+            "sha256": "9d30f65f76dddba7fe9d748aed58fffba93004352c834d4a9c78d7803c632f15",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 84,
+            "headers": {
+                "age": "7153",
+                "content-type": "text/plain",
+                "date": "Thu, 31 Dec 2026 12:21:19 GMT",
+                "last-modified": "Thu, 31 Dec 2026 10:22:05 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "economynext-en/0002.json",
+            "sha256": "5fb2c06cc66d400964eaec3b222cb62bb311d794c3c11244d2e0b80d8e90048d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 76539,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:29 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:19.568Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "economynext-en/0003.json",
+            "sha256": "20a16ec108a18a5a00a6f6d4c06787db22271cee25f41a6c6428f7883672f91c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 190986,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:39 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A21%3A19.568Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T05:24:28Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "economynext-en/0004.json",
+            "sha256": "6cf90095af50e0970d14377e2f1dc157b82e3723050c3ebae12029d5bfabff28",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 198524,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:49 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T05%3A24%3A28Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T14:09:56Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "economynext-en/0005.json",
+            "sha256": "b340a3feda18580af669c66d1599fd4973eb3512b080f986c1a009d8a81d204d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 194618,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:59 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T14%3A09%3A56Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-09T10:17:39Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "economynext-en/0006.json",
+            "sha256": "083ce697160a7e7382d8fef5869f0b9de08a46c9cb3bcec2807ca62f14c70223",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 187525,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:09 GMT",
+                "link": "<https://economynext.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-09T10%3A17%3A39Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/294286?_fields=id,link,title,content",
+            "file": "economynext-en/0007.json",
+            "sha256": "637cf9e22078fa2f8f48ef06c264463d186d998aa11ce2f0188a3c8818bcfa11",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1382,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "link": "<https://economynext.com/sri-lanka-rupee-closes-weaker-at-334-15-35-to-us-dollar-spot-bond-yields-steady-294286/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/294283?_fields=id,link,title,content",
+            "file": "economynext-en/0008.json",
+            "sha256": "d225f01e897b03399ff0f0473ebb4562c4b2740da24f831db1353086398e0c78",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2047,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:20 GMT",
+                "link": "<https://economynext.com/sri-lanka-inflation-slows-from-41-month-high-in-december-index-at-record-high-294283/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/294162?_fields=id,link,title,content",
+            "file": "economynext-en/0009.json",
+            "sha256": "aa50a6827f69a55f46d8ae015329f25931752653f89b10b26b98efdb2fcd2238",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2221,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:20 GMT",
+                "link": "<https://economynext.com/sri-lanka-stocks-close-higher-aspi-gains-38-points-294162/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/294236?_fields=id,link,title,content",
+            "file": "economynext-en/0010.json",
+            "sha256": "84c4c5a818cedfb26309c83e630b5108207973d237970e2ba4fffaee2a439975",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1997,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:30 GMT",
+                "link": "<https://economynext.com/sri-lanka-stocks-gain-on-final-trading-day-end-2026-down-8-17-pct-294236/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://economynext.com/wp-json/wp/v2/posts/294268?_fields=id,link,title,content",
+            "file": "economynext-en/0011.json",
+            "sha256": "d6a0697599f2fa2aaa31da47338eb2898cb376668be0c5cde8deabc0319377a3",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2273,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:31 GMT",
+                "link": "<https://economynext.com/sri-lankas-singer-buys-browns-developments-for-rs4-29bn-securing-head-office-property-294268/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "fdb063e0687dc01593a52c93d6eb627290c984ca1f9e087f946acfdde16d9726"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3372dacdf7631e3fbc0e6695dd8ce255d4f079c250792b00a75833b9889b84dd"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2a054c1b2d9be66c610febba471f4dec92d676b63d7657d02e9901560bf26aae"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "37ec6191bb5b0b9c8fa495986d607512dc4270497d4cc715b93d3644451639ba"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6246e8118a936b38a93d6648e555f1b6dcba2bb922f6bc1e387bd76e4fe114bc"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://economynext.com/sri-lanka-rupee-closes-weaker-at-334-15-35-to-us-dollar-spot-bond-yields-steady-294286/",
+                "text_length": 823,
+                "sha256": "8ad4dab93a0e19eb656bcf1583c9bec57e007b8cd0af2b11f4a1f5e28e8b8e92"
+            },
+            {
+                "section": "article:2",
+                "url": "https://economynext.com/sri-lanka-inflation-slows-from-41-month-high-in-december-index-at-record-high-294283/",
+                "text_length": 1614,
+                "sha256": "4453a23eaa0e8a90307b2cadb10a020f78c2945f0613f11ab4281530a988004a"
+            },
+            {
+                "section": "article:3",
+                "url": "https://economynext.com/sri-lanka-stocks-close-higher-aspi-gains-38-points-294162/",
+                "text_length": 1801,
+                "sha256": "36c56d6ad988677b48996384b51ee5947954873c97f502a57283ee11bafb721f"
+            },
+            {
+                "section": "article:4",
+                "url": "https://economynext.com/sri-lanka-stocks-gain-on-final-trading-day-end-2026-down-8-17-pct-294236/",
+                "text_length": 1640,
+                "sha256": "81748afe28f39ccdf650e04ab78b2ba352946a703a779f58524e5d9ec571ccd5"
+            },
+            {
+                "section": "article:5",
+                "url": "https://economynext.com/sri-lankas-singer-buys-browns-developments-for-rs4-29bn-securing-head-office-property-294268/",
+                "text_length": 1485,
+                "sha256": "cba7af294d9ee13a8a78af1b29f9db2d044c507d8ea199d64b9c2cb6dfebf174"
+            }
+        ]
+    }
+}

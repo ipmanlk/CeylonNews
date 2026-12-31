@@ -1,0 +1,235 @@
+{
+    "version": 1,
+    "pipeline": "sri-lanka-mirror/en",
+    "captured_at": "2026-12-31T12:22:36.161039865Z",
+    "clock": "2026-12-31T12:22:36.161039865Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://srilankamirror.com/robots.txt",
+            "file": "sri-lanka-mirror-en/0001.txt",
+            "sha256": "6670f9e96d67d75f727c808283c65685552ce1c1e7105a78565d433fddc254d0",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 2781,
+            "headers": {
+                "age": "2959",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:36 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=1",
+            "file": "sri-lanka-mirror-en/0002.html",
+            "sha256": "59f73516839087ff6b6d87dfcc6bc22c37a0b94b280037df38a5c664e5468254",
+            "status": 301,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 50,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT",
+                "location": "/archives"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives",
+            "file": "sri-lanka-mirror-en/0003.html",
+            "sha256": "ff3686ab04ca862ba599f6bf15b5917f4465f98055cbb24d67e6a3382b46f387",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89617,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=2",
+            "file": "sri-lanka-mirror-en/0004.html",
+            "sha256": "0c6826a28d093f52f3669f5cbc3b2b1326066967125c4460e15a8ffd99b20fb6",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89400,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:41 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=3",
+            "file": "sri-lanka-mirror-en/0005.html",
+            "sha256": "ef8a31bf0f80cbbe4df2ad717066c4b24f8665840c0920348bfb24b4bf35709d",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89086,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://srilankamirror.com/archives?page=4",
+            "file": "sri-lanka-mirror-en/0006.html",
+            "sha256": "06686fc5a28209d8d6046cf9b67d011c95a536d3e40c397bdceed91a98f61ac7",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 89124,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:43 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/31/news/hayeshikas-husband-arrested-with-forged-driving-licence",
+            "file": "sri-lanka-mirror-en/0007.html",
+            "sha256": "bc48003b69ec8f4b5f26762d80b4444e67b2393e7082236109de553e482f45d2",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 73317,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/31/news/navy-seizes-2-illegal-immigrants-facilitator-in-talaimannar",
+            "file": "sri-lanka-mirror-en/0008.html",
+            "sha256": "ff863c764ef8f5d990545a9abea989661eae018a0f477c1a57036e5c980d3a7b",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72983,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/30/news/new-air-force-commander-appointed",
+            "file": "sri-lanka-mirror-en/0009.html",
+            "sha256": "2ba3bc6f2a23acebc6ec59925cc165a1e6864b439fc4c75eb9b5883e2bdf3432",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72571,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/31/news/dont-give-fireworks-to-children-during-new-year-celebrations-dr-deepal",
+            "file": "sri-lanka-mirror-en/0010.html",
+            "sha256": "6aa115da880e1035a6736f62e9066344e1c5cf16d0d810adb08790d8ef793113",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72466,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://srilankamirror.com/2026/12/31/news/senior-attorney-at-law-kalyananda-thiranagama-no-more",
+            "file": "sri-lanka-mirror-en/0011.html",
+            "sha256": "b5570e3fd48e39ea478b4424e9907c45fddef42a6cb4cf5cf89fea9aee8e60e7",
+            "status": 200,
+            "content_type": "text/html",
+            "bytes": 72455,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "c238acaae5c1f33c7624acd342773319dabdb0a5ffe7237f6fb54e1e29c03a4d"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "8464e5c2d765de50dad6c4e24e716a3512208e26081f62df9aeb6eb59a80bb69"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "5ce436bc975e6a9ca37be60dbb06c8df861f27bbdd88ed6b4f4e1a7b8f3c4b34"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "1ecf40a81fca85e19aec1a319590a6adb41cb1d2bb10362eabaef5114af200ef"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 24,
+                "items": 24,
+                "rejected": 0,
+                "sha256": "4d609a45c39a61eb5c0e315484dbe4df99fdc6d2b5ee46f7cca84b1f915f8434"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://srilankamirror.com/2026/12/31/news/hayeshikas-husband-arrested-with-forged-driving-licence",
+                "text_length": 1166,
+                "sha256": "400964e749eb6bf3f47c8480fd48b5465285649c4280fab570297f407a2b5358"
+            },
+            {
+                "section": "article:2",
+                "url": "https://srilankamirror.com/2026/12/31/news/navy-seizes-2-illegal-immigrants-facilitator-in-talaimannar",
+                "text_length": 837,
+                "sha256": "038386f916fa6159de9597e582f58faeb3f33a093ab57fbe73aa9a6c53f2e917"
+            },
+            {
+                "section": "article:3",
+                "url": "https://srilankamirror.com/2026/12/30/news/new-air-force-commander-appointed",
+                "text_length": 691,
+                "sha256": "fc3777ffe0d4c658251e35427fcddc1864dda89671b1b31aa8fd66427f3d1a24"
+            },
+            {
+                "section": "article:4",
+                "url": "https://srilankamirror.com/2026/12/31/news/dont-give-fireworks-to-children-during-new-year-celebrations-dr-deepal",
+                "text_length": 407,
+                "sha256": "3a74f8ccb6b251fe78d176cdcad2335d29c37d0bea0e57326e9fe13695471aae"
+            },
+            {
+                "section": "article:5",
+                "url": "https://srilankamirror.com/2026/12/31/news/senior-attorney-at-law-kalyananda-thiranagama-no-more",
+                "text_length": 375,
+                "sha256": "98f8333e9e5804439fe989460100837f7a162da14401dec03edc46672ca9e635"
+            }
+        ]
+    }
+}

@@ -1,0 +1,320 @@
+{
+    "version": 1,
+    "pipeline": "colombo-telegraph/en",
+    "captured_at": "2026-12-31T12:20:45.044934604Z",
+    "clock": "2026-12-31T12:20:45.044934604Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/robots.txt",
+            "file": "colombo-telegraph-en/0001.txt",
+            "sha256": "c72cefc606ac0372b192646d26ef495b9cfd745043f5900ff0618da2b8c65313",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 139,
+            "headers": {
+                "content-type": "text/plain",
+                "date": "Thu, 31 Dec 2026 12:20:47 GMT",
+                "etag": "\"8b-59ff283795f25\"",
+                "last-modified": "Tue, 03 Mar 2020 12:33:40 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=20&_fields=id,date_gmt,link,title",
+            "file": "colombo-telegraph-en/0002.json",
+            "sha256": "baaae0149c5cc620ca86eff48fb8313b58e69104ffc169399da6219420e9d6e5",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6192,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:48 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=20&_fields=id%2Cdate_gmt%2Clink%2Ctitle&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=20&_fields=link,jetpack_featured_media_url",
+            "file": "colombo-telegraph-en/0003.json",
+            "sha256": "37be7e8320d5ed1b907fcd980f5407fc9871220cbffeb1962754d60d6935f30c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4820,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:50 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=20&_fields=link%2Cjetpack_featured_media_url&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:20:46.044Z&_fields=id,date_gmt,link,title",
+            "file": "colombo-telegraph-en/0004.json",
+            "sha256": "31bc55e1cb9c5be043a5cd442e123af33990ed9341f07ff4fc944f8f360a8154",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 14402,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:50 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A20%3A46.044Z&_fields=id%2Cdate_gmt%2Clink%2Ctitle&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:20:46.044Z&_fields=link,jetpack_featured_media_url",
+            "file": "colombo-telegraph-en/0005.json",
+            "sha256": "81f422be0eaa63e75db42195b13f5add038a9c192074926ff1cd419aa3bc66d9",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 12039,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:51 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A20%3A46.044Z&_fields=link%2Cjetpack_featured_media_url&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-12T20:13:12Z&_fields=id,date_gmt,link,title",
+            "file": "colombo-telegraph-en/0006.json",
+            "sha256": "a2eefe859e74374547c551dbf8bbb42c58fbd301730dfdccdd147f63d29f7426",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 13412,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:53 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-12T20%3A13%3A12Z&_fields=id%2Cdate_gmt%2Clink%2Ctitle&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-12T20:13:12Z&_fields=link,jetpack_featured_media_url",
+            "file": "colombo-telegraph-en/0007.json",
+            "sha256": "9b920367c7f042a78d799548d08e2156555d83ec43b73f811822000d977db1ff",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 12173,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:53 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-12-12T20%3A13%3A12Z&_fields=link%2Cjetpack_featured_media_url&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-22T19:21:27Z&_fields=id,date_gmt,link,title",
+            "file": "colombo-telegraph-en/0008.json",
+            "sha256": "b776698c252fe773e1f0b57c8db471035854d210986c4da9653ce2e223181571",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 14541,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:54 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-22T19%3A21%3A27Z&_fields=id%2Cdate_gmt%2Clink%2Ctitle&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-22T19:21:27Z&_fields=link,jetpack_featured_media_url",
+            "file": "colombo-telegraph-en/0009.json",
+            "sha256": "cfbd065c35bd7bcc6450195b6f338e0e41c871af81cec3404ffe988b7fc15443",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 12314,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:55 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-22T19%3A21%3A27Z&_fields=link%2Cjetpack_featured_media_url&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-11T23:06:31Z&_fields=id,date_gmt,link,title",
+            "file": "colombo-telegraph-en/0010.json",
+            "sha256": "01f8ad269b53e64d2f88e6d753884a48969bbf3a502965c2f30f4f8b9203f24f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 13641,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:56 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-11T23%3A06%3A31Z&_fields=id%2Cdate_gmt%2Clink%2Ctitle&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-11T23:06:31Z&_fields=link,jetpack_featured_media_url",
+            "file": "colombo-telegraph-en/0011.json",
+            "sha256": "36da944037aad130e3f2d1253c587f6db9d5cccb2a8de20248a8286ab7a65d4d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 12528,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:59 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before=2026-11-11T23%3A06%3A31Z&_fields=link%2Cjetpack_featured_media_url&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts/250675?_fields=id,link,title,content",
+            "file": "colombo-telegraph-en/0012.json",
+            "sha256": "13bb306a779b870bbe327f2bcd67a29be0277961daa88d604cd632db38cf17f2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 11374,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:00 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/wijeweera-prabhakaran-akd-the-anatomy-of-political-power/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts/250669?_fields=id,link,title,content",
+            "file": "colombo-telegraph-en/0013.json",
+            "sha256": "5e92b256d22ecdc556f24de491d7d534fee5db31edf859ffa071518f3013e9be",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 15915,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:01 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/prescription-in-sri-lanka-a-155-year-old-relic-that-now-breeds-injustice/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts/250667?_fields=id,link,title,content",
+            "file": "colombo-telegraph-en/0014.json",
+            "sha256": "8e3a34cd33bc14b834069d59821e3582ff6ab4124a4608fa16210b000bd34013",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 40831,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:02 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/jehan-perera-december-30-2026/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts/250664?_fields=id,link,title,content",
+            "file": "colombo-telegraph-en/0015.json",
+            "sha256": "4d57e3da916e52bd217604b691901b22728010ae7ce9fed042bdc2429d583b53",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 11354,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:05 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/envoys-or-courtiers-a-map-a-machine-a-mind/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts/250656?_fields=id,link,title,content",
+            "file": "colombo-telegraph-en/0016.json",
+            "sha256": "5206252a83d0d037073b695462a59a671775a8edbc68ad399a15c604d2953f00",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 10253,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:06 GMT",
+                "link": "<https://www.colombotelegraph.com/index.php/building-confidence-at-home-with-india/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "7911efde55f96094e5490a06c26932a88db24a47b7eb8bfb4a98d1bc1dbe192a"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "4346d00eccec77ca43bcb352ab83c61b332ea7ef8a2ee5b65975c27e8807c9eb"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2ab5c0d2cad74c6ee1ec4d51f8e06e4a4ad8f49158031393eb84fd618a2091a3"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "a1ec749abe8e75d37b76675498492f2064cff5213e8e59d0ae91e794fee58af7"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "8737be7f92944638b79e3985e65b08923a62c9c442c0a3c67dd148b5ee804492"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.colombotelegraph.com/index.php/wijeweera-prabhakaran-akd-the-anatomy-of-political-power/",
+                "text_length": 9310,
+                "sha256": "5173f43f2ba41801c05d3759c7ad74d10c2a5d5bfcfe0850d0dfbe3b468c2c97"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.colombotelegraph.com/index.php/prescription-in-sri-lanka-a-155-year-old-relic-that-now-breeds-injustice/",
+                "text_length": 11061,
+                "sha256": "dbd26b552a699a704c1e14ce8e76278dff6f3e2854833dddb2a39ed42ab7fe43"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.colombotelegraph.com/index.php/jehan-perera-december-30-2026/",
+                "text_length": 7645,
+                "sha256": "7274ca036a07eea86185b88e431dd902b79f18053d005d5875413e938023b81c"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.colombotelegraph.com/index.php/envoys-or-courtiers-a-map-a-machine-a-mind/",
+                "text_length": 9215,
+                "sha256": "aaacf3209f555c383e8690980be0bc1cb7d8184798788a8148a0cfa857687ed3"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.colombotelegraph.com/index.php/building-confidence-at-home-with-india/",
+                "text_length": 8408,
+                "sha256": "abee808a659abee898a533bb3636e629907c280ecb5e10eb9f1e8c398df87721"
+            }
+        ]
+    }
+}

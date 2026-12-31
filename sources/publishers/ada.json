@@ -1,0 +1,77 @@
+{
+  "id": "ada",
+  "name": "Ada",
+  "homepage": "https://www.ada.lk",
+  "site": {
+    "domains": [
+      "ada.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "offset-listing"
+      ],
+      "history": {
+        "parse": {
+          "as": "html",
+          "items": "div.cat-b-row",
+          "url": {
+            "css": "h5 a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h5 a"
+          },
+          "time": {
+            "css": "h6"
+          },
+          "image": {
+            "css": ".cat-image img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "latest",
+            "vars": {
+              "section": "latest-news/11"
+            }
+          }
+        ],
+        "time": "exact"
+      },
+      "dates": {
+        "formats": [
+          "d M yyyy HH:mm:ss"
+        ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".single-body-wrap",
+              "text": "html"
+            }
+          ]
+        },
+        "published": {
+          "$add": [
+            {
+              "css": "meta[itemprop=datePublished]",
+              "attr": "content"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".addthis_inline_share_toolbox",
+              ".social-media-icons"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

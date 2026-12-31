@@ -1,0 +1,76 @@
+{
+  "id": "colombo-telegraph",
+  "name": "Colombo Telegraph",
+  "homepage": "https://www.colombotelegraph.com",
+  "site": {
+    "domains": [
+      "colombotelegraph.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "vars": {
+        "api": "{{site}}/index.php/wp-json/wp/v2",
+        "list": "&_fields=id,date_gmt,link,title"
+      },
+      "note": "More than four fields returns a web page, so the pictures come from a second short list.",
+      "article": {
+        "image": {
+          "from": [
+            "card",
+            "body"
+          ]
+        }
+      },
+      "latest": {
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{api}}/posts?per_page=20&_fields=link,jetpack_featured_media_url"
+            },
+            "parse": {
+              "as": "json",
+              "items": "[*]",
+              "url": {
+                "json": "link"
+              },
+              "image": {
+                "json": "jetpack_featured_media_url"
+              }
+            }
+          }
+        ]
+      },
+      "history": {
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{api}}/posts?per_page=50&before={before}&_fields=link,jetpack_featured_media_url"
+            },
+            "parse": {
+              "as": "json",
+              "items": "[*]",
+              "url": {
+                "json": "link"
+              },
+              "image": {
+                "json": "jetpack_featured_media_url"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

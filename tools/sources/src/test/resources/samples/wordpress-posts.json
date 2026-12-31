@@ -1,0 +1,26 @@
+[
+  {
+    "id": 101,
+    "date_gmt": "2026-12-04T09:00:00",
+    "link": "https://www.newswire.lk/2026/12/04/harbour-report/",
+    "title": {"rendered": "Harbour report"},
+    "excerpt": {"rendered": "<p>A short summary of the harbour report.</p>"},
+    "_embedded": {
+      "wp:featuredmedia": [
+        {"source_url": "https://www.newswire.lk/media/harbour.jpg"}
+      ]
+    }
+  },
+  {
+    "id": 102,
+    "date_gmt": "2026-12-04T08:00:00",
+    "link": "https://www.newswire.lk/2026/12/04/terminal-report/",
+    "title": {"rendered": "Terminal report"},
+    "excerpt": {"rendered": "<p>A short summary of the terminal report.</p>"},
+    "_embedded": {
+      "wp:featuredmedia": [
+        {"source_url": "https://www.newswire.lk/media/terminal.jpg"}
+      ]
+    }
+  }
+]

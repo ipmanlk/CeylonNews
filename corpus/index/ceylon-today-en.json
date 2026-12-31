@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "ceylon-today/en",
+    "captured_at": "2026-12-31T12:20:40.939322171Z",
+    "clock": "2026-12-31T12:20:40.939322171Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/robots.txt",
+            "file": "ceylon-today-en/0001.txt",
+            "sha256": "8ddacc16b7065082cc35f3cb8117d1dcea695983d4425daf76c8e927d944d225",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 172,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:41 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:41 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "ceylon-today-en/0002.json",
+            "sha256": "87851d1680a155fd2d7f64b7857b8af3f58f438f7be6668f18cef376eeabce44",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 94556,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:43 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:20:41.939Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "ceylon-today-en/0003.json",
+            "sha256": "e68e3b9dfe74702aed3440a5eab1951409e5bd0dc365f20befbffe48b06fec12",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 240940,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:44 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A20%3A41.939Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T07:03:06Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "ceylon-today-en/0004.json",
+            "sha256": "c363b50fe797b8348d48aa27a935103cb142ff0eb07b6725981b817dc8ab647d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 253274,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:45 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-15T07%3A03%3A06Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-25T03:23:25Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "ceylon-today-en/0005.json",
+            "sha256": "757fd262e01a73115831f11aef4588229543c37e73744197bcfcf39603746283",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 247797,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:46 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-25T03%3A23%3A25Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-13T06:52:59Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "ceylon-today-en/0006.json",
+            "sha256": "d6594066eccca9c85b9cdee982e43879c2f745251e9f05f82023ff994dc19ec1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 245812,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:47 GMT",
+                "link": "<https://ceylontoday.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-13T06%3A52%3A59Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222829?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0007.json",
+            "sha256": "72b700b1eadd6b1086e7b930b6a99fbf9a24776e1a3c0c270c446db307e15020",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 576,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:47 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/30/gazette-issued-revising-colombo-city-parking-fees-effective-january-1/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222826?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0008.json",
+            "sha256": "fe7d63c087ab4d801f08d52403a707f915fb87943b3023529238e8919c09965a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1552,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:48 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/30/china-strongly-backs-cuba-condemns-us-military-strikes-at-un-security-council/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222823?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0009.json",
+            "sha256": "1b5096ca3b577146cf5db2b9902034c95b79791269ea851d1ce25d2262a8ecf9",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 558,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:49 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/30/kaduwela-mayor-ranjan-jayalal-resigns-from-post/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222820?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0010.json",
+            "sha256": "b4a8d0ef5a370cda8573afe623b8e7c68ea859e49b0fbee6b5ff4c779ae19a5a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1165,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:49 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/30/sri-lanka-names-15-member-odi-squad-for-new-zealand-tour-2027/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://ceylontoday.lk/wp-json/wp/v2/posts/222817?_fields=id,link,title,content",
+            "file": "ceylon-today-en/0011.json",
+            "sha256": "979a70c7a20fe5f8160bb20756a51342a79e80d776c24635687a35fb69f8aed2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1645,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:50 GMT",
+                "link": "<https://ceylontoday.lk/2026/12/30/socialist-youth-union-meets-cuban-ambassador-to-pledge-support/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "d514870ffd71756d7fe4a554c26922d76509405312c3a004c531ad31dfa52df2"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "96f2b9644ac7f33aea3199f5a30c185e0584fe51249447201263ef2e561901a4"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e1aa25d6a4b1d11da006a10b6d997bd162d9cd2385b6dfa928ba7a3c1f1dc9e4"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "08f6433c818996ac661310bd89bba0eb1ecdaa5e57037539e36bf4348d2c5afc"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "22cea71a28830094af50648c19a4af0502e390cb62f1d4327dceee28ed622f99"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://ceylontoday.lk/2026/12/30/gazette-issued-revising-colombo-city-parking-fees-effective-january-1/",
+                "text_length": 197,
+                "sha256": "c6007b21c21303e3de282b9ac2bb56de9579e52dae6234362d5d2effdd381448"
+            },
+            {
+                "section": "article:2",
+                "url": "https://ceylontoday.lk/2026/12/30/china-strongly-backs-cuba-condemns-us-military-strikes-at-un-security-council/",
+                "text_length": 1004,
+                "sha256": "de3bfb9413a1bdfd5b7da0431a47ae16a35738bd9c4812f38b0a4204499f02a6"
+            },
+            {
+                "section": "article:3",
+                "url": "https://ceylontoday.lk/2026/12/30/kaduwela-mayor-ranjan-jayalal-resigns-from-post/",
+                "text_length": 223,
+                "sha256": "67b63f3541542c351e8cc973852d86719f2e5ba11b815afc43fa98db1fb70486"
+            },
+            {
+                "section": "article:4",
+                "url": "https://ceylontoday.lk/2026/12/30/sri-lanka-names-15-member-odi-squad-for-new-zealand-tour-2027/",
+                "text_length": 758,
+                "sha256": "04ce806a3afef0d9f999e4d9a4a1b7f4826a5b84ef0f3260abc09eb003940eba"
+            },
+            {
+                "section": "article:5",
+                "url": "https://ceylontoday.lk/2026/12/30/socialist-youth-union-meets-cuban-ambassador-to-pledge-support/",
+                "text_length": 1148,
+                "sha256": "a818216d0ed2b30786f4d91b74457dc83570af6b24ca9ba026ba7afba9daeb09"
+            }
+        ]
+    }
+}

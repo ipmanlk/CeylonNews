@@ -1,0 +1,80 @@
+{
+  "site": {
+    "domains": [
+      "newsfirst.lk"
+    ]
+  },
+  "latest": {
+    "same_as": "history"
+  },
+  "history": {
+    "fetch": {
+      "url": "{{api}}/post/PostPagination/{page}/50/"
+    },
+    "parse": {
+      "as": "json",
+      "items": "postResponseDto[*]",
+      "base": "{{web}}/",
+      "ref": {
+        "json": "id"
+      },
+      "url": {
+        "json": "post_url"
+      },
+      "title": {
+        "json": "title.rendered"
+      },
+      "excerpt": {
+        "json": "excerpt.rendered"
+      },
+      "time": {
+        "json": "date_gmt"
+      },
+      "image": [
+        {
+          "json": "images.news_detail_image"
+        },
+        {
+          "json": "images.post_thumb"
+        }
+      ],
+      "body": {
+        "json": "content.rendered"
+      }
+    },
+    "lists": [
+      {
+        "id": "main"
+      }
+    ],
+    "pager": {
+      "by": "page",
+      "first": 0
+    },
+    "time": "exact"
+  },
+  "article": {
+    "from": [
+      {
+        "as": "inline"
+      },
+      {
+        "as": "page",
+        "fetch": {
+          "url": "{url}"
+        }
+      },
+      {
+        "as": "excerpt"
+      }
+    ],
+    "body": {
+      "$first": [
+        {
+          "css": ".new_details",
+          "text": "html"
+        }
+      ]
+    }
+  }
+}

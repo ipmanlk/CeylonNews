@@ -1,0 +1,154 @@
+{
+    "version": 1,
+    "pipeline": "newsfirst/en",
+    "captured_at": "2026-12-31T12:22:13.504993518Z",
+    "clock": "2026-12-31T12:22:13.504993518Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/robots.txt",
+            "file": "newsfirst-en/0001.json",
+            "sha256": "bef2e5fa5376f6162bccb1cca0ad09afb3482d02ea3fa601f74da369743eaf7e",
+            "status": 404,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 73,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:14 GMT",
+                "etag": "W/\"49-LQ6jrkKbXNUnJjwH5Y0OOd1c53M\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/0/50/",
+            "file": "newsfirst-en/0002.json",
+            "sha256": "1757657c06d2e39d61b70d32f1572e95cab60aa197df5b8ceb2d773def9bba3c",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 240692,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:16 GMT",
+                "etag": "W/\"3ac34-SCvXhKe4VP/Ep3wlZvs/Sjfpw4M\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/1/50/",
+            "file": "newsfirst-en/0003.json",
+            "sha256": "302e7bbb8eb62b6194f9479128c69cbaee9c8d33f8d65115f7af5aa3760c10a3",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 241814,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:19 GMT",
+                "etag": "W/\"3b096-qgk1Io+79TSgBhqr1FEQHBHzxhk\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/2/50/",
+            "file": "newsfirst-en/0004.json",
+            "sha256": "8eafa5624d59d40fefabdce1c5ab51135140ce1daf3a9bea5e85bacdc78edce9",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 212765,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:22 GMT",
+                "etag": "W/\"33f1d-AQyl42gfpolL0HQvU2omZJpkJuI\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://apienglish.newsfirst.lk/post/PostPagination/3/50/",
+            "file": "newsfirst-en/0005.json",
+            "sha256": "191da3ab8440087799b6dfbf08f88db889068d5593b4ac17f80d48a6f2f9580c",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 242993,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:24 GMT",
+                "etag": "W/\"3b531-aafulHBdyc5+aHZcmK1YystJXTo\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2f55b1f5ac303cd1558ac2d420ee79f958f41601d3bc52892a0b3164fab8376e"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "84445b2ca5d8eff6d8bb6beac20ebfdbf4a5c32de18ebdd9e5699920f19bdcf5"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "aa4881e09a0cf3859c6d0ca8d60a2fc95b8f53353b753f01afdd3e4349007cf5"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "d2fad14b8354fafc5ee031bb029a3611fd77537c771c7ed8cfe41429638c2131"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e24dbc42a7e3155d4bf1fdc0ac709c19d4ac15099945c113ec80c9fe3dbaaf8a"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://english.newsfirst.lk/2026/12/31/sri-lanka-remands-214-foreigners-including-chinese-accused-of-blackmailing-us-women",
+                "text_length": 1313,
+                "sha256": "ac5499634548c4abdeb786e3c2b2a2f5e4423e5d6a7e4dcedce2872d879016b4"
+            },
+            {
+                "section": "article:2",
+                "url": "https://english.newsfirst.lk/2026/12/31/jaffna-drug-trafficker-remanded-after-rs-443-mn-asset-freeze",
+                "text_length": 1206,
+                "sha256": "aee580e3cc6b27fe08dcd2cae3ad2f3a092d4ab79995e02d5f59a08775c10916"
+            },
+            {
+                "section": "article:3",
+                "url": "https://english.newsfirst.lk/2026/12/30/tourists-join-beach-clean-up-around-galle-fort",
+                "text_length": 933,
+                "sha256": "a4bafdfca180d4850e7012fd3f415f9e8b4fe7e71218ba71628ba2a438daa9e0"
+            },
+            {
+                "section": "article:4",
+                "url": "https://english.newsfirst.lk/2026/12/31/d-v-chanaka%e2%80%99s-elder-brother-remanded-over-4-000-detonators-supplied-without-proper-authorisation",
+                "text_length": 1074,
+                "sha256": "73601f6c1ab639642f08ca7ddae9f28f33a1f407cf976c044f4094eb2799ef70"
+            },
+            {
+                "section": "article:5",
+                "url": "https://english.newsfirst.lk/2026/12/31/gun-licence-renewal-deadline-extended-to-january-31-2027",
+                "text_length": 665,
+                "sha256": "55be1087f166fa759879c426ac1dea7a0b54ac9dbe8d6651c5d5e2399fd3921d"
+            }
+        ]
+    }
+}

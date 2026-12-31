@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "jj-news/ta",
+    "captured_at": "2026-12-31T12:21:37.973644247Z",
+    "clock": "2026-12-31T12:21:37.973644247Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://jj-news.com/robots.txt",
+            "file": "jj-news-ta/0001.txt",
+            "sha256": "0755865595479a50e8cb53819f6e21dba4f324eccc39fe5fb402840c319cc347",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 76,
+            "headers": {
+                "content-type": "text/plain",
+                "date": "Thu, 31 Dec 2026 12:21:38 GMT",
+                "etag": "\"4c-63922a10-5deeb9b8c44b1a46;;;\"",
+                "last-modified": "Thu, 08 Dec 2022 18:16:48 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "jj-news-ta/0002.json",
+            "sha256": "17833441d0eda60ce64d5c4aaf5b9e2bc3c15fe811b50a1d11f8154e68e9d942",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 145090,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:41 GMT",
+                "link": "<https://jj-news.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:38.973Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "jj-news-ta/0003.json",
+            "sha256": "90c56be07c916d42d349ea387615bd37b0d24f8b564a3d6be1199027245959ff",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 368735,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:44 GMT",
+                "link": "<https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A21%3A38.973Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T10:00:35Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "jj-news-ta/0004.json",
+            "sha256": "4eddbe45b75f43d822e0e956768285f20a1f6b79dcb8e4f7bc5e8a32303fd16f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 367703,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:47 GMT",
+                "link": "<https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T10%3A00%3A35Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T12:31:40Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "jj-news-ta/0005.json",
+            "sha256": "cc4eae971c8758cc0c930bea1d53d2a6b41a2516ee17c3617b06ff7dce51a5df",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 380789,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:51 GMT",
+                "link": "<https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-24T12%3A31%3A40Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-16T17:38:09Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "jj-news-ta/0006.json",
+            "sha256": "3d4ea0e81a231cbd7bc79077996072aad1a6ac0f6bac130eff269888d32febb0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 381084,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:54 GMT",
+                "link": "<https://jj-news.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-16T17%3A38%3A09Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts/3789295?_fields=id,link,title,content",
+            "file": "jj-news-ta/0007.json",
+            "sha256": "16d26a765ea887d3b191857c5bcacbaad0392302f8ca2113d57b3a9330ed2696",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4574,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:54 GMT",
+                "link": "<https://jj-news.com/sri-lanka-tamil-news/3789295/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts/3789280?_fields=id,link,title,content",
+            "file": "jj-news-ta/0008.json",
+            "sha256": "a8233e491ae8d0d482b671065b8800234e579bd4fd9fc6c648f8f151805d490f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 7223,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:57 GMT",
+                "link": "<https://jj-news.com/sri-lanka-tamil-news/3789280/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts/3789254?_fields=id,link,title,content",
+            "file": "jj-news-ta/0009.json",
+            "sha256": "81af5ae57912534217d3043fae13c9b39f05034791825950c75c3dee8bb0c957",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 9597,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:58 GMT",
+                "link": "<https://jj-news.com/sri-lanka-tamil-news/3789254/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts/3789242?_fields=id,link,title,content",
+            "file": "jj-news-ta/0010.json",
+            "sha256": "614cf869277da21ee4c403a2cfded8954ef24114c0ff3b5a3207c75cbcbc0412",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6726,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:01 GMT",
+                "link": "<https://jj-news.com/sri-lanka-tamil-news/3789242/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://jj-news.com/wp-json/wp/v2/posts/3789213?_fields=id,link,title,content",
+            "file": "jj-news-ta/0011.json",
+            "sha256": "d633a46ed494135c43e2b9219de3ba3b91ea934e9a8139af31bb971274abe2be",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5847,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:02 GMT",
+                "link": "<https://jj-news.com/sri-lanka-tamil-news/3789213/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "305841caa44be10ff4c4e124e23060450ae78ff35d5ffaf26e455cc08a38dece"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "7b687d0690cfb1454bd1ee90e16cf3d78d7060242433fc4c5678cf18c29aaaa3"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "ea3977d70b7e342393d6fbd69012940558af8cf87e5e2ed096af1adf654db244"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b5084425b5a844239fcfd3c182d8f2132f81d7c7640c0a8c88c3f41fa9988e51"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6fb18b30fcf8b5caddf1c2a3daac338b9c633e08a387d7002e9904f311f1c9c9"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://jj-news.com/sri-lanka-tamil-news/3789295/",
+                "text_length": 734,
+                "sha256": "70d03612d529c9b6edc80826790b0eefbffe8eb5eb523f6f73853d36bbed73be"
+            },
+            {
+                "section": "article:2",
+                "url": "https://jj-news.com/sri-lanka-tamil-news/3789280/",
+                "text_length": 1203,
+                "sha256": "a1f17c04ae0d08edc879f78495bfb9c872401bdb5e03170f6065631733280002"
+            },
+            {
+                "section": "article:3",
+                "url": "https://jj-news.com/sri-lanka-tamil-news/3789254/",
+                "text_length": 1617,
+                "sha256": "84658c02297265d03eba2af832149ae3bd2982442f9bdf3702555eb9da807f84"
+            },
+            {
+                "section": "article:4",
+                "url": "https://jj-news.com/sri-lanka-tamil-news/3789242/",
+                "text_length": 1117,
+                "sha256": "3374ed7c8bf90da9bb9e6b7223b5c26e4707c0fa1dedb848c7469fe55ec0b34f"
+            },
+            {
+                "section": "article:5",
+                "url": "https://jj-news.com/sri-lanka-tamil-news/3789213/",
+                "text_length": 936,
+                "sha256": "406b1f552468ac4ff5ef8c21cec19c6a1fd4a82c76f82a015dda3f88c0af168a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,5 @@
+[
+  { "id": 201, "date_gmt": "2026-12-24T03:00:00", "link": "https://new-source.example/2026/12/24/harbour-road/", "title": { "rendered": "Harbour road reopens after repairs" }, "excerpt": { "rendered": "<p>Crews finished the repairs on the harbour road.</p>" } },
+  { "id": 202, "date_gmt": "2026-12-24T01:40:00", "link": "https://new-source.example/2026/12/24/bus-lanes/", "title": { "rendered": "City council approves new bus lanes" }, "excerpt": { "rendered": "<p>The lanes start on the first working day of January.</p>" } },
+  { "id": 203, "date_gmt": "2026-12-23T12:05:00", "link": "https://new-source.example/2026/12/23/port-week/", "title": { "rendered": "Port reports record week for containers" }, "excerpt": { "rendered": "<p>Container traffic rose for the fifth week in a row.</p>" } }
+]

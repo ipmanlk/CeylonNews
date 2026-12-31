@@ -1,0 +1,286 @@
+{
+  "site": {
+    "timezone": "Asia/Colombo",
+    "domains": [
+      "bbc.com",
+      "bbc.co.uk"
+    ]
+  },
+  "dates": {
+    "formats": [],
+    "zones": {},
+    "order": "dmy"
+  },
+  "card": {
+    "title": [
+      {
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
+      {
+        "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      },
+      {
+        "cut_end": "\\s*-\\s*BBC News.*$"
+      }
+    ],
+    "excerpt": [
+      {
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
+      {
+        "cut_from": "(?i)the post .{1,300}? appeared first on"
+      }
+    ]
+  },
+  "article": {
+    "from": [
+      {
+        "as": "page",
+        "fetch": {
+          "url": "{url}",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        }
+      },
+      {
+        "as": "excerpt",
+        "quality": {
+          "min_chars": 1,
+          "min_chars_selected": 1,
+          "needs_sentence": false
+        }
+      }
+    ],
+    "title": [
+      {
+        "meta": "og:title"
+      },
+      {
+        "ld": "headline"
+      },
+      {
+        "css": "h1"
+      }
+    ],
+    "published": [
+      {
+        "ld": "datePublished"
+      },
+      {
+        "meta": "article:published_time"
+      },
+      {
+        "css": "time[itemprop=datePublished]",
+        "attr": "datetime"
+      }
+    ],
+    "updated": [
+      {
+        "ld": "dateModified"
+      },
+      {
+        "meta": "article:modified_time"
+      }
+    ],
+    "image": {
+      "from": [
+        {
+          "meta": "og:image"
+        },
+        {
+          "meta": "twitter:image"
+        },
+        "card",
+        "body"
+      ],
+      "reject": [
+        "(?i)/(?:logo|placeholder|blank|spacer|pixel|1x1)[^/]*\\.\\w+$"
+      ],
+      "min_width": 64,
+      "referer": "article",
+      "lazy_attributes": [
+        "data-src",
+        "data-original",
+        "data-lazy-src"
+      ]
+    },
+    "clean": {
+      "remove": [
+        ".sharedaddy",
+        ".jp-relatedposts",
+        ".addtoany_share_save_container",
+        "ins.adsbygoogle",
+        "figure p",
+        "section[data-testid=\"byline\"]",
+        "[data-e2e$=\"-heading\"]",
+        "[data-e2e=\"podcast-promo\"]",
+        "[data-e2e=\"advertisement\"]",
+        "[data-e2e=\"article-lite-site-link\"]",
+        "[data-testid=\"portrait-video-carousel\"]",
+        "[data-testid=\"most-read\"]",
+        "[data-testid=\"top-stories\"]",
+        "[data-testid=\"features\"]",
+        "[data-testid=\"topic-discovery\"]",
+        "[data-testid=\"promo-link\"]",
+        "[data-testid=\"promo-button\"]",
+        "[data-testid=\"frosted-promo-0\"]",
+        "[data-testid=\"read-time\"]",
+        "p:has(> time), div:has(> time)",
+        "[data-component=headline-block]",
+        "[data-component=byline-block]",
+        "[data-component=links-block]",
+        "[data-component=tag-list-block]"
+      ],
+      "remove_words": [
+        "advert",
+        "advertisement",
+        "ad-banner",
+        "also-read",
+        "banner-ad",
+        "banner-ads",
+        "breadcrumb",
+        "comment",
+        "comments",
+        "cookie",
+        "follow-us",
+        "hit-count",
+        "jp-relatedposts",
+        "more-link",
+        "most-read",
+        "newsletter",
+        "outbrain",
+        "popular-posts",
+        "post-sharing",
+        "post-tags",
+        "post_tags",
+        "print-button",
+        "print-btn",
+        "print-icon",
+        "print-link",
+        "print-this",
+        "read-more",
+        "recommend",
+        "related",
+        "screen-reader",
+        "share-buttons",
+        "share-icons",
+        "share-links",
+        "sidebar-area",
+        "sidebar-widget",
+        "social-icons",
+        "social-links",
+        "social-share",
+        "social-sharing",
+        "subscribe",
+        "taboola",
+        "trending-now",
+        "trending-posts",
+        "view-count",
+        "whatsapp",
+        "widget-area"
+      ],
+      "leading": [],
+      "trailing": [
+        {
+          "drop_if": "(?i)^the post .{1,300}? appeared first on"
+        },
+        {
+          "drop_words": "promo"
+        },
+        {
+          "drop_words": "tags"
+        }
+      ],
+      "anywhere": [
+        {
+          "cut": "\\{\\{[^{}]*\\}\\}"
+        },
+        {
+          "drop_words": "read_more"
+        }
+      ],
+      "tidy": {
+        "repeated_title": true,
+        "section_label": true,
+        "trailing_links": true,
+        "date_lines": true,
+        "legal_footer": true
+      }
+    },
+    "quality": {
+      "min_chars": 200,
+      "min_chars_selected": 60,
+      "max_link_share": 0.5,
+      "needs_sentence": true,
+      "image_credit": 50,
+      "embed_credit": 200,
+      "max_phrases": {
+        "list": "related",
+        "max": 1
+      }
+    },
+    "body": [
+      {
+        "css": "article",
+        "text": "html"
+      },
+      {
+        "readable": true
+      }
+    ]
+  },
+  "words": "en",
+  "latest": {
+    "fetch": {
+      "url": "https://www.bbc.com/news",
+      "via": [
+        "http"
+      ],
+      "method": "GET"
+    },
+    "parse": {
+      "as": "html",
+      "items": "a[href^='/news/articles/']",
+      "url": {
+        "css": ":self",
+        "attr": "href"
+      },
+      "title": {
+        "css": "[data-testid=card-headline]"
+      },
+      "image": {
+        "css": "img[src*='ichef']",
+        "attr": "src"
+      }
+    },
+    "fill": [
+      {
+        "from": "page",
+        "fields": [
+          "time"
+        ],
+        "max": 10
+      }
+    ],
+    "every_minutes": 60,
+    "covers": [],
+    "limit": 50
+  },
+  "history": {
+    "none": "BBC offers no older stories that apps may use"
+  },
+  "browser": {
+    "quiet_ms": 1500,
+    "max_ms": 20000,
+    "scroll": false,
+    "images": false,
+    "styles": false,
+    "scripts": true,
+    "allow_scripts": [],
+    "allow_xhr": [],
+    "dismiss": [],
+    "capture": "dom"
+  }
+}

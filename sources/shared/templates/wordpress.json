@@ -1,0 +1,77 @@
+{
+  "note": "Any WordPress site with its JSON API open. Needs vars.api.",
+  "vars": {
+    "api": "{{site}}/wp-json/wp/v2",
+    "list": "&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded"
+  },
+  "latest": {
+    "fetch": {
+      "url": "{{api}}/posts?per_page=20{{list}}"
+    },
+    "parse": {
+      "as": "json",
+      "items": "[*]",
+      "ref": {
+        "json": "id"
+      },
+      "url": {
+        "json": "link"
+      },
+      "title": {
+        "json": "title.rendered"
+      },
+      "excerpt": {
+        "json": "excerpt.rendered"
+      },
+      "time": {
+        "json": "date_gmt",
+        "zone": "UTC"
+      },
+      "image": [
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.medium_large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].source_url"
+        }
+      ]
+    },
+    "covers": [
+      "main"
+    ]
+  },
+  "history": {
+    "fetch": {
+      "url": "{{api}}/posts?per_page=50&before={before}{{list}}"
+    },
+    "parse": "latest",
+    "lists": [
+      {
+        "id": "main"
+      }
+    ],
+    "pager": {
+      "by": "time",
+      "ties": "page"
+    },
+    "time": "exact"
+  },
+  "article": {
+    "from": {
+      "$first": [
+        {
+          "as": "json",
+          "fetch": {
+            "url": "{{api}}/posts/{ref}?_fields=id,link,title,content"
+          },
+          "body": {
+            "json": "content.rendered"
+          }
+        }
+      ]
+    }
+  }
+}

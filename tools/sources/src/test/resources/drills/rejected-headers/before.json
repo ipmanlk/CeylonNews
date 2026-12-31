@@ -1,0 +1,21 @@
+{
+  "id": "drill-rejected-headers",
+  "name": "Drill rejected headers",
+  "homepage": "https://header-news.example",
+  "site": { "domains": ["header-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/api/stories?limit=20" },
+        "parse": {
+          "as": "json",
+          "items": "stories[*]",
+          "url": { "json": "link" },
+          "title": { "json": "title" },
+          "time": { "json": "published", "zone": "Asia/Colombo" }
+        }
+      },
+      "history": { "none": "The API has no older-story list yet" }
+    }
+  }
+}

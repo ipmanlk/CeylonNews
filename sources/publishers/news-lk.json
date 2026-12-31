@@ -1,0 +1,263 @@
+{
+  "id": "news-lk",
+  "name": "News.lk",
+  "homepage": "https://news.lk",
+  "site": {
+    "domains": [
+      "news.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "vars": {
+        "site": "https://sinhala.news.lk"
+      },
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news?format=feed"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "covers": [
+          "main"
+        ],
+        "checks": [
+          {
+            "field": "url",
+            "not_matches": "(?i)-test-\\d+$"
+          }
+        ],
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
+        ]
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/news?format=feed&start={offset}"
+        },
+        "parse": "latest",
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "offset",
+          "step": 10
+        },
+        "time": "exact",
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news?start={offset}"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
+        ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": "[itemprop=articleBody]",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    },
+    "ta": {
+      "vars": {
+        "site": "https://tamil.news.lk"
+      },
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news?format=feed"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "covers": [
+          "main"
+        ],
+        "checks": [
+          {
+            "field": "url",
+            "not_matches": "(?i)-test-\\d+$"
+          }
+        ],
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
+        ]
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/news?format=feed&start={offset}"
+        },
+        "parse": "latest",
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "offset",
+          "step": 10
+        },
+        "time": "exact",
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news?start={offset}"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
+        ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": "[itemprop=articleBody]",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    },
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/",
+          "via": [
+            "http",
+            "browser"
+          ],
+          "browser": {
+            "wait_for": "article.item",
+            "scripts": false
+          }
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.item",
+          "url": {
+            "css": "h2 a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2 a"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          },
+          "time": {
+            "css": "img",
+            "attr": "src",
+            "match": "/images/(\\d{4}/\\d{2}/\\d{2})/",
+            "format": "yyyy/MM/dd"
+          }
+        }
+      },
+      "history": {
+        "none": "The list of older stories has no dates"
+      },
+      "article": {
+        "from": {
+          "$first": [
+            {
+              "as": "page",
+              "fetch": {
+                "url": "{url}",
+                "via": [
+                  "http",
+                  "browser"
+                ],
+                "browser": {
+                  "wait_for": "[itemprop=articleBody]",
+                  "scripts": false
+                }
+              },
+              "body": {
+                "css": "[itemprop=articleBody]",
+                "text": "html"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Drill WordPress</title>
+    <link>https://wordpress-blocked.example</link>
+    <item>
+      <title>Harbour road reopens after repairs</title>
+      <link>https://wordpress-blocked.example/2026/12/24/harbour-road/</link>
+      <pubDate>Thu, 24 Dec 2026 03:00:00 +0000</pubDate>
+      <description>Crews finished the repairs on the harbour road.</description>
+      <content:encoded><![CDATA[<p>Crews finished the repairs on the harbour road on Thursday morning, and traffic from the port returned to its normal route after nearly three weeks of diversions.</p><p>The city council said the new surface would carry heavy lorries for the first time.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>City council approves new bus lanes</title>
+      <link>https://wordpress-blocked.example/2026/12/24/bus-lanes/</link>
+      <pubDate>Thu, 24 Dec 2026 01:40:00 +0000</pubDate>
+      <description>The lanes start on the first working day of January.</description>
+      <content:encoded><![CDATA[<p>The city council approved new bus lanes on the main avenues, and the lanes start on the first working day of January.</p><p>Drivers who turn across the lanes will be fined, the council said, and the signs will be fixed before the lanes open.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Port reports record week for containers</title>
+      <link>https://wordpress-blocked.example/2026/12/23/port-week/</link>
+      <pubDate>Wed, 23 Dec 2026 12:05:00 +0000</pubDate>
+      <description>Container traffic rose for the fifth week in a row.</description>
+      <content:encoded><![CDATA[<p>Container traffic at the port rose for the fifth week in a row, the port authority said on Wednesday.</p><p>Officials expect the holiday season to bring a short pause before the next busy period begins.</p>]]></content:encoded>
+    </item>
+  </channel>
+</rss>

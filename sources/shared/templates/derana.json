@@ -1,0 +1,90 @@
+{
+  "site": {
+    "identity": [
+      "/news/(\\d+)"
+    ]
+  },
+  "latest": {
+    "fetch": {
+      "url": "{{site}}/rss.xml"
+    },
+    "parse": {
+      "as": "rss"
+    },
+    "fill": [
+      {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "{{site}}/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "a[href^='/news/']:has(img)",
+          "url": {
+            "css": ":self",
+            "attr": "href"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src",
+            "replace": [
+              [
+                "([?&])w=1280\\b",
+                "$1w=768"
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "history": {
+    "parse": {
+      "as": "html",
+      "url": {
+        "css": ":self",
+        "attr": "href"
+      },
+      "title": [
+        {
+          "css": "p.font-medium"
+        },
+        {
+          "css": "p"
+        }
+      ],
+      "time": {
+        "css": "time",
+        "attr": "datetime"
+      },
+      "image": {
+        "css": "img",
+        "attr": "src",
+        "replace": [
+          [
+            "([?&])w=1280\\b",
+            "$1w=768"
+          ]
+        ]
+      },
+      "items": "article a[href^='/news/']"
+    },
+    "pager": {
+      "by": "page"
+    },
+    "time": "exact"
+  },
+  "article": {
+    "body": {
+      "$first": [
+        {
+          "css": "article .prose, article .ck-content",
+          "text": "html"
+        }
+      ]
+    }
+  }
+}

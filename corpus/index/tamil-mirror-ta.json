@@ -1,0 +1,229 @@
+{
+    "version": 1,
+    "pipeline": "tamil-mirror/ta",
+    "captured_at": "2026-12-31T12:22:41.265626716Z",
+    "clock": "2026-12-31T12:22:41.265626716Z",
+    "pages": [
+        {
+            "phase": "latest:news",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/robots.txt",
+            "file": "tamil-mirror-ta/0001.txt",
+            "sha256": "5a97ff277c4ebf258098bfd2d9f2385d6420ee29bfb14f235bab758f4e477106",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 2852,
+            "headers": {
+                "age": "633234",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:41 GMT"
+            }
+        },
+        {
+            "phase": "latest:news",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/news/175/0",
+            "file": "tamil-mirror-ta/0002.html",
+            "sha256": "1bd7eeac4416341f3fc552c7a073a3b26d0d2f5af29e82fc751adc95f0c12fe7",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 87393,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:42 GMT"
+            }
+        },
+        {
+            "phase": "history:news:2",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/news/175/30",
+            "file": "tamil-mirror-ta/0003.html",
+            "sha256": "66105333854b2a3a619eb4054959dbb0a870862f8360599367447d013c9457b8",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 88049,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:44 GMT"
+            }
+        },
+        {
+            "phase": "history:news:3",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/news/175/60",
+            "file": "tamil-mirror-ta/0004.html",
+            "sha256": "02e23f2e57685af3523115ee5d3f99c33d82d5b078be6966dac9c25bc6b48670",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 87418,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:45 GMT"
+            }
+        },
+        {
+            "phase": "history:news:4",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/news/175/90",
+            "file": "tamil-mirror-ta/0005.html",
+            "sha256": "c86f8cb8da9561ac544e4b204f9702bff8da49ff5bb2bdf35457b2faad171e4b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 88208,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:46 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/%E0%AE%AE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%B3%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AF%81/%E0%AE%AF%E0%AF%81%E0%AE%B5%E0%AE%A4%E0%AE%BF-%E0%AE%95%E0%AE%9F%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%B2%E0%AF%8D-%E0%AE%95%E0%AE%BE%E0%AE%A4%E0%AE%B2%E0%AE%A9%E0%AF%8D-%E0%AE%89%E0%AE%9F%E0%AF%8D%E0%AE%AA%E0%AE%9F-%E0%AE%AE%E0%AF%82%E0%AE%B5%E0%AE%B0%E0%AF%8D-%E0%AE%95%E0%AF%88%E0%AE%A4%E0%AF%81/73-387004",
+            "file": "tamil-mirror-ta/0006.html",
+            "sha256": "ed1c88726cb77f1e6d2c40a1e1dd0ad0be9b25defeff3bd5c2997b2a542cfeb1",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 109859,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:47 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:47 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/%E0%AE%9A%E0%AF%86%E0%AE%AF%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%95%E0%AE%B3%E0%AF%8D/%E0%AE%89%E0%AE%AF%E0%AE%B0%E0%AF%8D%E0%AE%A4%E0%AE%B0-%E0%AE%A4%E0%AF%8A%E0%AE%B4%E0%AE%BF%E0%AE%B1%E0%AF%8D%E0%AE%95%E0%AE%B2%E0%AF%8D%E0%AE%B5%E0%AE%BF-%E0%AE%9C%E0%AE%A9%E0%AE%B5%E0%AE%B0%E0%AE%BF-20-%E0%AE%B5%E0%AE%B0%E0%AF%88-%E0%AE%B5%E0%AE%BF%E0%AE%A3%E0%AF%8D%E0%AE%A3%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%BF%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%B2%E0%AE%BE%E0%AE%AE%E0%AF%8D/175-387000",
+            "file": "tamil-mirror-ta/0007.html",
+            "sha256": "70d3fa0ded97bd70f1ed7583d1e4f382574a926a0bef5c4d152533f7a51df269",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 102855,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:47 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:47 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/%E0%AE%AA%E0%AE%BF%E0%AE%B0%E0%AE%A4%E0%AE%BE%E0%AE%A9-%E0%AE%B5%E0%AE%BF%E0%AE%B3%E0%AF%88%E0%AE%AF%E0%AE%BE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AF%81/2026-%E0%AE%9A%E0%AE%AE%E0%AF%8D%E0%AE%AA%E0%AE%B5%E0%AE%99%E0%AF%8D%E0%AE%95%E0%AE%B3%E0%AF%8D/44-386986",
+            "file": "tamil-mirror-ta/0008.html",
+            "sha256": "449f1ac6e9fd45258c38395cc08fdc3bced2ee713c73985fcec2d22c3a19f064",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 100103,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:47 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/%E0%AE%9A%E0%AF%86%E0%AE%AF%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%95%E0%AE%B3%E0%AF%8D/2027%E0%AE%86%E0%AE%AE%E0%AF%8D-%E0%AE%86%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AF%88-%E0%AE%AE%E0%AF%81%E0%AE%A4%E0%AE%B2%E0%AE%BF%E0%AE%B2%E0%AF%8D-%E0%AE%B5%E0%AE%B0%E0%AE%B5%E0%AF%87%E0%AE%B1%E0%AF%8D%E0%AE%B1-%E0%AE%95%E0%AE%BF%E0%AE%B0%E0%AE%BF%E0%AE%AA%E0%AE%BE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BF/175-386998",
+            "file": "tamil-mirror-ta/0009.html",
+            "sha256": "37422dd8d2f0083662ca519bdf69fa8a06a572d7639c42adfdfeefffd2e99559",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 97410,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:48 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.tamilmirror.lk/%E0%AE%9A%E0%AF%86%E0%AE%AF%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%95%E0%AE%B3%E0%AF%8D/%E0%AE%95%E0%AF%81%E0%AE%B4%E0%AE%A8%E0%AF%8D%E0%AE%A4%E0%AF%88%E0%AE%95%E0%AE%B3%E0%AF%81%E0%AE%9F%E0%AE%A9%E0%AF%8D-%E0%AE%AA%E0%AE%AF%E0%AE%A3%E0%AE%BF%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%A4%E0%AF%88%E0%AE%A4%E0%AF%8D-%E0%AE%A4%E0%AE%B5%E0%AE%BF%E0%AE%B0%E0%AF%8D%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%81%E0%AE%AE%E0%AE%BE%E0%AE%B1%E0%AF%81-%E0%AE%8E%E0%AE%9A%E0%AF%8D%E0%AE%9A%E0%AE%B0%E0%AE%BF%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%88/175-386996",
+            "file": "tamil-mirror-ta/0010.html",
+            "sha256": "c3b91499f611380ec3a128513dacc63c4f19cf9ff6c869279d5a541a1e2dccf7",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 100842,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:49 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:48 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:news",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "130720a01c61fabdf9fea6f8f52a606826d57131e49f0f98da4836d1badf981c"
+            },
+            {
+                "section": "history:news:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "a016f4a4974ebaf6198051614bfb6f7beaa82a144db0f637c2436dac6ffec800"
+            },
+            {
+                "section": "history:news:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "d1a10b31341da72389ebda4c3366060d67619edab82265c2747c0e2727464cc7"
+            },
+            {
+                "section": "history:news:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "65201ea657ddc0b24685494235703f5d20e789b8f3b17bddad6bd83e444bdeb2"
+            },
+            {
+                "section": "history:news:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "add859d186128e08897006a8dc80428a4e557c1280c3bac43902239f671deb92"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.tamilmirror.lk/%E0%AE%AE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%B3%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AF%81/%E0%AE%AF%E0%AF%81%E0%AE%B5%E0%AE%A4%E0%AE%BF-%E0%AE%95%E0%AE%9F%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%B2%E0%AF%8D-%E0%AE%95%E0%AE%BE%E0%AE%A4%E0%AE%B2%E0%AE%A9%E0%AF%8D-%E0%AE%89%E0%AE%9F%E0%AF%8D%E0%AE%AA%E0%AE%9F-%E0%AE%AE%E0%AF%82%E0%AE%B5%E0%AE%B0%E0%AF%8D-%E0%AE%95%E0%AF%88%E0%AE%A4%E0%AF%81/73-387004",
+                "text_length": 1358,
+                "sha256": "a1ec2765392cc9dc3280be4c99ac43279d5368b3f2c3ce83714a3515862ce374"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.tamilmirror.lk/%E0%AE%9A%E0%AF%86%E0%AE%AF%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%95%E0%AE%B3%E0%AF%8D/%E0%AE%89%E0%AE%AF%E0%AE%B0%E0%AF%8D%E0%AE%A4%E0%AE%B0-%E0%AE%A4%E0%AF%8A%E0%AE%B4%E0%AE%BF%E0%AE%B1%E0%AF%8D%E0%AE%95%E0%AE%B2%E0%AF%8D%E0%AE%B5%E0%AE%BF-%E0%AE%9C%E0%AE%A9%E0%AE%B5%E0%AE%B0%E0%AE%BF-20-%E0%AE%B5%E0%AE%B0%E0%AF%88-%E0%AE%B5%E0%AE%BF%E0%AE%A3%E0%AF%8D%E0%AE%A3%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%BF%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%B2%E0%AE%BE%E0%AE%AE%E0%AF%8D/175-387000",
+                "text_length": 2661,
+                "sha256": "80e091808303505cae905c9ceecf597781e3acb95e22e2c77a137da2e7791025"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.tamilmirror.lk/%E0%AE%AA%E0%AE%BF%E0%AE%B0%E0%AE%A4%E0%AE%BE%E0%AE%A9-%E0%AE%B5%E0%AE%BF%E0%AE%B3%E0%AF%88%E0%AE%AF%E0%AE%BE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AF%81/2026-%E0%AE%9A%E0%AE%AE%E0%AF%8D%E0%AE%AA%E0%AE%B5%E0%AE%99%E0%AF%8D%E0%AE%95%E0%AE%B3%E0%AF%8D/44-386986",
+                "text_length": 1697,
+                "sha256": "5e32ccb87a88584ac873930fb37fc200404f2d164dd8859d6f0e1a3a1d9febb0"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.tamilmirror.lk/%E0%AE%9A%E0%AF%86%E0%AE%AF%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%95%E0%AE%B3%E0%AF%8D/2027%E0%AE%86%E0%AE%AE%E0%AF%8D-%E0%AE%86%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AF%88-%E0%AE%AE%E0%AF%81%E0%AE%A4%E0%AE%B2%E0%AE%BF%E0%AE%B2%E0%AF%8D-%E0%AE%B5%E0%AE%B0%E0%AE%B5%E0%AF%87%E0%AE%B1%E0%AF%8D%E0%AE%B1-%E0%AE%95%E0%AE%BF%E0%AE%B0%E0%AE%BF%E0%AE%AA%E0%AE%BE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BF/175-386998",
+                "text_length": 841,
+                "sha256": "841db65fe41487c2f0163e51e7e58c038595202024ae6d1360710ba9279be205"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.tamilmirror.lk/%E0%AE%9A%E0%AF%86%E0%AE%AF%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%95%E0%AE%B3%E0%AF%8D/%E0%AE%95%E0%AF%81%E0%AE%B4%E0%AE%A8%E0%AF%8D%E0%AE%A4%E0%AF%88%E0%AE%95%E0%AE%B3%E0%AF%81%E0%AE%9F%E0%AE%A9%E0%AF%8D-%E0%AE%AA%E0%AE%AF%E0%AE%A3%E0%AE%BF%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%A4%E0%AF%88%E0%AE%A4%E0%AF%8D-%E0%AE%A4%E0%AE%B5%E0%AE%BF%E0%AE%B0%E0%AF%8D%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%81%E0%AE%AE%E0%AE%BE%E0%AE%B1%E0%AF%81-%E0%AE%8E%E0%AE%9A%E0%AF%8D%E0%AE%9A%E0%AE%B0%E0%AE%BF%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%88/175-386996",
+                "text_length": 1865,
+                "sha256": "91a666238e42f60e6f34f2d424d6913b0166f3962b98ccbe8efe648134b089b2"
+            }
+        ]
+    }
+}

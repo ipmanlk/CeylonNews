@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-frame surface in light mode, matching the light theme background. -->
+    <color name="window_background">#FAFAFA</color>
+    <color name="window_background_light">#FAFAFA</color>
+    <color name="window_background_dark">#0A0A0A</color>
+    <color name="window_background_black">#000000</color>
+    <!-- Surface behind the lion artwork in the adaptive launcher icon. -->
+    <color name="ic_launcher_background">#280014</color>
+    <!-- Splash surface in light mode; see values-night for dark mode. -->
+    <color name="splash_background">#FAFAFA</color>
+    <color name="splash_background_light">#FAFAFA</color>
+    <color name="splash_background_dark">#0A0A0A</color>
+    <color name="splash_background_black">#000000</color>
+</resources>

@@ -1,36 +1,134 @@
-.PHONY: api-build api-dev api-test help android-build android-platform android-release android-run
+.PHONY: help sources-build sources-recipes sources-release sources-verify sources-keygen sources-robots sources-engine-level sources-show sources-try sources-capture sources-test sources-read sources-diff sources-walk sources-check sources-nightly sources-drill android-build android-build-serial android-compile android-check android-test android-lint android-format android-release android-release-apk android-run android-device-test release-check
+
+# Normal targets reuse the Gradle daemon and its default worker count. The
+# serial targets keep the old low-memory behaviour for constrained machines.
+GRADLE_ARGS ?= --console=plain
+SERIAL_GRADLE_ARGS ?= --no-daemon --max-workers=1 --console=plain
 
 help:
 	@echo "Ceylon News - Available Commands"
-	@echo "  make api-build           - Build production binary"
-	@echo "  make api-dev             - Run development server"
-	@echo "  make api-test            - Run all tests"
-	@echo "  make android-build       - Build Android debug APK"
-	@echo "  make android-platform    - Refresh Android platform (remove/add)"
-	@echo "  make android-release     - Build Android release APK (requires mobile/build.json)"
-	@echo "  make android-run         - Run Android app on device/emulator"
+	@echo "  make sources-build        - Build and sign a recipe bundle preview under build/sources-preview/"
+	@echo "  make sources-recipes      - Test the recipe tools, build a preview bundle and verify any published bundle in sources/dist/"
+	@echo "  make sources-release      - Run robots and tests, sign the next version and write sources/dist/ (FORCE=1, DRY_RUN=1, REASON=, URL=, FROM=)"
+	@echo "  make sources-verify       - Download and check a published bundle exactly as the app would (URL=, LOCAL=1 for a loopback test)"
+	@echo "  make sources-keygen       - Make an Ed25519 key pair and print only the public half (KEY_FILE=, KEY_ID=)"
+	@echo "  make sources-robots       - Check every recipe address against robots.txt (optional ID=)"
+	@echo "  make sources-engine-level - Record an app version's engine level (VERSION=, optional LEVEL=)"
+	@echo "  make sources-show        - Print one merged recipe with the file each value came from (ID=publisher/language)"
+	@echo "  make sources-try         - Run one recipe live and print every phase (ID=publisher/language, optional URL=)"
+	@echo "  make sources-capture     - Save the pages a pipeline reads in SOURCES_CORPUS or this checkout's corpus/ (ID=publisher/language)"
+	@echo "  make sources-test        - Compare saved pages with expected results (optional ID=, ACCEPT=1)"
+	@echo "  make sources-read        - Print the saved articles' text, dates and images (ID=publisher/language)"
+	@echo "  make sources-diff        - List pipelines whose output changed since the last bundle or commit"
+	@echo "  make sources-walk        - Walk older pages and check order, dates, repeats, the end and covers (ID=publisher/language, PAGES=)"
+	@echo "  make sources-check       - Run latest, one history page and two articles for every pipeline that needs no browser (optional ID=, FRESH=1)"
+	@echo "  make sources-nightly     - Run the daily check, compare with recent clean runs, alert after two bad nights and keep 60 daily reports"
+	@echo "  make sources-drill       - Run every break drill: each old recipe must fail and its edited recipe must pass (report: tools/sources/build/drills/report.md)"
+	@echo "  make android-build       - Build the Android debug APK"
+	@echo "  make android-build-serial - Build the debug APK without a daemon or worker pool"
+	@echo "  make android-compile     - Compile the app Kotlin without packaging"
+	@echo "  make android-check       - Run formatting and source-rule checks only"
+	@echo "  make android-test        - Run JVM and Android unit tests"
+	@echo "  make android-lint        - Run formatting, lint and source-rule gates"
+	@echo "  make android-format      - Apply Android formatting"
+	@echo "  make android-release     - Build the Android release bundle (AAB)"
+	@echo "  make android-release-apk - Build the installable release APK (same refusals as the bundle)"
+	@echo "  make android-run         - Install the debug app on a device"
+	@echo "  make android-device-test - Run Android instrumentation tests on a device"
+	@echo "  make release-check       - Validate sources, lint, test and build the release bundle"
 
-api-build:
-	cd api && go build --tags "fts5" -o build/cnapi ./cmd/server
+sources-build:
+	./gradlew :tools:sources:publishRecipeBundle -PsourceDistDirectory=build/sources-preview $(GRADLE_ARGS)
 
-api-dev:
-	cd api && go run --tags "fts5" cmd/server/main.go
+sources-recipes:
+	./gradlew :tools:sources:test :tools:sources:buildPreviewRecipeBundle :tools:sources:verifyReleaseBundleSignature $(GRADLE_ARGS)
 
-api-test:
-	cd api && go test -v --tags "fts5" ./...
+sources-release:
+	@tools/sources/run.sh release $(if $(filter 1,$(FORCE)),--force) $(if $(filter 1,$(DRY_RUN)),--dry-run) $(if $(REASON),--reason="$(REASON)") $(if $(URL),--url=$(URL)) $(if $(FROM),--from="$(FROM)")
+
+sources-verify:
+	@test -n "$(URL)" || { echo "URL is required, for example URL=https://your-host.example/recipes"; exit 1; }
+	@tools/sources/run.sh verify "$(URL)" $(if $(filter 1,$(LOCAL)),--local)
+
+sources-keygen:
+	@test -n "$(KEY_FILE)" || { echo "KEY_FILE is required, for example KEY_FILE=$$HOME/offline/spare-key.pem"; exit 1; }
+	@test -n "$(KEY_ID)" || { echo "KEY_ID is required, for example KEY_ID=ceylonnews-sources-spare-ed25519-v1"; exit 1; }
+	@tools/sources/run.sh keygen "$(KEY_FILE)" "$(KEY_ID)"
+
+sources-robots:
+	@tools/sources/run.sh robots $(ID)
+
+sources-engine-level:
+	@test -n "$(VERSION)" || { echo "VERSION is required, for example VERSION=11.0.1"; exit 1; }
+	@tools/sources/run.sh engine-level "$(VERSION)" $(LEVEL)
+
+sources-show:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	./gradlew :tools:sources:showRecipe -PsourceId=$(ID) $(GRADLE_ARGS)
+
+sources-try:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	@tools/sources/run.sh try "$(ID)" $(URL)
+
+sources-capture:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	@tools/sources/run.sh capture "$(ID)"
+
+sources-test:
+	@tools/sources/run.sh test $(ID) $(if $(filter 1,$(ACCEPT)),--accept)
+
+sources-read:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=hiru-news/si"; exit 1; }
+	@tools/sources/run.sh read "$(ID)"
+
+sources-diff:
+	@tools/sources/run.sh diff
+
+sources-walk:
+	@test -n "$(ID)" || { echo "ID is required, for example ID=newswire/en"; exit 1; }
+	@tools/sources/run.sh walk "$(ID)" $(if $(PAGES),$(PAGES),3)
+
+sources-check:
+	@tools/sources/run.sh check $(ID) $(if $(filter 1,$(FRESH)),--fresh)
+
+sources-nightly:
+	@tools/sources/run.sh check --nightly
+
+sources-drill:
+	./gradlew :tools:sources:cleanTest :tools:sources:test --tests 'xyz.navinda.ceylonnews.sources.drills.*' $(GRADLE_ARGS)
+	@cat tools/sources/build/drills/report.md
 
 android-build:
-	cd mobile && cordova build android --debug
+	./gradlew :app:assembleDebug $(GRADLE_ARGS)
 
-android-platform:
-	cd mobile && cordova platform remove android && cordova platform add android
+android-build-serial:
+	./gradlew :app:assembleDebug $(SERIAL_GRADLE_ARGS)
+
+android-compile:
+	./gradlew :app:compileDebugKotlin $(GRADLE_ARGS)
+
+android-check:
+	./gradlew spotlessCheck verifySourceRules $(GRADLE_ARGS)
+
+android-test:
+	./gradlew test testDebugUnitTest $(GRADLE_ARGS)
+
+android-lint:
+	./gradlew spotlessCheck lint verifySourceRules $(GRADLE_ARGS)
+
+android-format:
+	./gradlew spotlessApply $(GRADLE_ARGS)
 
 android-release:
-	@if [ ! -f mobile/build.json ]; then \
-		echo "Error: Missing mobile/build.json. Copy mobile/build.json.example to mobile/build.json and fill in values"; \
-		exit 1; \
-	fi
-	cd mobile && cordova build android --release
+	./gradlew :app:bundleRelease $(GRADLE_ARGS)
+
+android-release-apk:
+	./gradlew :app:assembleRelease $(GRADLE_ARGS)
 
 android-run:
-	cd mobile && cordova run android
+	./gradlew :app:installDebug $(GRADLE_ARGS)
+
+android-device-test:
+	./gradlew :app:connectedDebugAndroidTest $(GRADLE_ARGS)
+
+release-check: sources-recipes android-lint android-test android-release

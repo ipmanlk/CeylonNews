@@ -1,109 +1,79 @@
-# AGENTS.md - Ceylon News
+# AGENTS.md
 
-## Project Structure
+Ceylon News aggregates Sri Lankan news in a native Android app. The app reads a
+bundled source catalog, fetches and extracts publisher pages on device, and
+stores feed, article and reading state locally.
 
-- `api/` - Go backend API (module: `ipmanlk/cnapi`)
-- `mobile/` - Apache Cordova Android app
+- `app/` — Kotlin and Jetpack Compose app: screens, view models, navigation,
+  widget, background work and Hilt.
+- `core/designsystem/` — tokens and reusable Compose components.
+- `core/data/` — Room store, catalog updates, feed sessions, article service and
+  cleanup.
+- `core/ingest/` — pure Kotlin recipe loading and checks, the list and article
+  engine, timelines and network policy.
+- `tools/sources/` — recipe authoring and release tools: show, try, walk, check,
+  bundle, sign and verify.
+- `build-logic/` — typed convention plugins shared by the Gradle modules.
+- `sources/` — publisher recipes, shared tables, the recipe schemas and the
+  publish log.
 
-## Build Commands
+Package `xyz.navinda.ceylonnews`; minSdk 28, targetSdk 36, compileSdk 37; AGP 9,
+Kotlin 2, Gradle 9 and JDK 21 (pinned in `mise.toml`).
 
-All builds use the Makefile at repo root:
+`ArchitectureTest` enforces the module boundaries. View models expose state;
+repositories own data sources. `core/designsystem` never imports `core:data` or
+app code, and `core:data` never imports Compose.
 
-```bash
-# Backend API
-make api-build      # Production binary (requires fts5 build tag)
-make api-dev        # Run development server
-make api-test       # Run tests
+## Commands
 
-# Mobile App
-make android-build      # Debug APK
-make android-release    # Release APK (requires mobile/build.json)
-make android-platform   # Refresh Android platform
-make android-run        # Run on device/emulator
-```
-
-## API (Go)
-
-### Critical Build Tag
-
-All Go builds MUST include `--tags "fts5"` for SQLite FTS5 support:
-
-```bash
-go build --tags "fts5" -o build/cnapi ./cmd/server
-go test -v --tags "fts5" ./...
-```
-
-### Development
-
-**Local dev (requires browser-api service):**
-```bash
-cd api
-# Copy and configure env
-cp .env.example .env
-# Start browser-api first (Docker)
-docker compose -f docker-compose.dev.yml up browser-api -d
-# Run dev server
-make api-dev
-```
-
-**Docker dev (full stack):**
-```bash
-cd api
-docker compose -f docker-compose.dev.yml up
-# API on :8080, browser-api on :8000
-```
-
-**Hot reload with Air:**
-```bash
-cd api
-air  # uses .air.toml config
-```
-
-### Entry Point
-
-- `api/cmd/server/main.go` - Server entry point
-- `api/internal/app/app.go` - Application initialization
-
-### Dependencies
-
-- SQLite with FTS5 (via mattn/go-sqlite3)
-- Goose for migrations
-- Browser API service for JS-rendered pages
-
-## Mobile (Cordova)
-
-### Prerequisites
-
-- Android Studio
-- Node.js v18+
-- Apache Cordova CLI
-
-### Setup
+Everything runs through the Makefile at the repo root. `make help` lists the
+targets.
 
 ```bash
-cd mobile
-npm install
-cordova platform add android  # if needed
+make sources-build      # build a recipe bundle preview under build/sources-preview/
+make sources-release    # increment once and verify a signed catalog release locally
+make android-build      # debug APK
+make android-compile    # compile the app Kotlin without packaging
+make android-check      # formatting and source-rule checks
+make android-test       # JVM unit tests
+make android-lint       # formatting, lint and source-rule gates
+make android-format     # apply formatting
+make android-release    # release bundle (AAB)
+make android-run        # install the debug app on a device
+make android-device-test # instrumentation tests on a connected device
 ```
 
-### Dependencies
+## Browser rendering
 
-- **Vanilla JavaScript** - No frontend framework
-- **Phosphor Icons** - Icon library via CDN (`https://unpkg.com/@phosphor-icons/web`)
-- `cordova-plugin-network-information` - Network state detection
+The Activity-hosted source renderer is the only extraction path that imports
+`android.webkit`. It keeps the browser offscreen, applies `ResourcePolicy`, and
+stops work when the Activity backgrounds. The existing provider embed player
+uses official IFrame pages for video sources. Both exceptions need reasons in
+`source-rules.allow`.
 
-### Release Builds
+## Source rules
 
-Requires `mobile/build.json` (see `build.json.example`). Never commit keystore credentials.
+`verifySourceRules` is a hard gate over Kotlin sources. It bans unfinished work
+markers, ticket/date/author references in comments, `!!`, `lateinit` outside
+tests and destructive Room migrations. WebView use is restricted to the source
+renderer and the existing provider embed player. Fix the code; never weaken the
+gate.
 
-### Config
+Comments describe the present code in plain language, with no plan numbers,
+ticket references, author names or dates. Keep a change inside the module it
+belongs to.
 
-- `mobile/config.xml` - App config, permissions, icons
-- `mobile/www/` - Web assets (HTML/JS/CSS)
+## Release
 
-## Key Conventions
+Signing material and credentials live outside the repository and are never committed.
+Without signing material the bundle builds unsigned. The version comes from
+`version.properties`; the version code is `major * 10000 + minor * 100 + patch`.
 
-- API uses structured logging (slog) with JSON format in production
-- Database migrations run automatically on startup
-- Scheduler handles periodic news scraping (configurable via env)
-- Browser API service required for scraping JS-heavy sites
+Release builds run R8 with resource shrinking. AGP's default rules and the
+dependencies' consumer rules cover the keep requirements, so
+`proguard-rules.pro` stays empty until a narrow rule is needed.
+
+## Git ignore
+
+Never commit `.gradle/`, `.kotlin/`, `build/`, `local.properties`,
+`keystore.properties`, `*.jks`, `*.keystore` or `*.pem`.

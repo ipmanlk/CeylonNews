@@ -1,0 +1,37 @@
+{
+  "id": "drill-categories-split",
+  "name": "Drill categories split",
+  "homepage": "https://categories.example",
+  "site": {
+    "domains": [
+      "categories.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      }
+    }
+  }
+}

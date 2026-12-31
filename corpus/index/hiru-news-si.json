@@ -1,0 +1,221 @@
+{
+    "version": 1,
+    "pipeline": "hiru-news/si",
+    "captured_at": "2026-12-31T12:21:32.499244373Z",
+    "clock": "2026-12-31T12:21:32.499244373Z",
+    "pages": [
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/robots.txt",
+            "file": "hiru-news-si/0001.txt",
+            "sha256": "e7871237c5d2a41dad7390e67737d422f017b6b4530d9d1858d3686f904107de",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 223,
+            "headers": {
+                "age": "1",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:33 GMT",
+                "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=1&category=General",
+            "file": "hiru-news-si/0002.json",
+            "sha256": "19b7053abf22c53a39f41ddfa396cb50465e2601dc04e08c9bdb2649b27d3f7b",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 69704,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:34 GMT"
+            }
+        },
+        {
+            "phase": "history:general:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=2&category=General",
+            "file": "hiru-news-si/0003.json",
+            "sha256": "82cd8b5b7926672533a80a510bd50c12831e8ed4e0db66920396068826060129",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 74111,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:35 GMT"
+            }
+        },
+        {
+            "phase": "history:general:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=3&category=General",
+            "file": "hiru-news-si/0004.json",
+            "sha256": "2512f719b4994277388dc9d15c40e061f83b8b8b378f5f647f042121ecdf079e",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 61247,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:36 GMT"
+            }
+        },
+        {
+            "phase": "history:general:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_news.php?page=4&category=General",
+            "file": "hiru-news-si/0005.json",
+            "sha256": "cc4b0527e692f280aca5f128a1d8f16ef4a3d3fd340fcdddbba88deb3ffd17f6",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 52702,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:37 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/510653/294758-drug-raids-this-year-over-20-tons-of-drugs-seized-in-ratam-ekata-operation",
+            "file": "hiru-news-si/0006.html",
+            "sha256": "3a4165b6c4282483eaa2cc49173e4ac6e0c5451f12c65b38fe2342b18261e558",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 104418,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:38 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/business/510650/construction-sector-pmi-rises-further-in-november",
+            "file": "hiru-news-si/0007.html",
+            "sha256": "5b327fb609e7b4d24f8a79ad35cd14a63b28a5ccd97422bf5ef16145128e9bef",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 79202,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:39 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/business/510618/inflation-drops-to-9-percent-in-december",
+            "file": "hiru-news-si/0008.html",
+            "sha256": "9304103b05e521ecd0fe07f18511e1f6d4a77ed3d4b585e20e0b60b0d79d9336",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 78791,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:39 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/510644/incident-of-allegedly-operating-an-explosives-warehouse-without-a-license-mp-d-v-chanakas-brother-and-two-others-remanded-until-the-13th",
+            "file": "hiru-news-si/0009.html",
+            "sha256": "52b241a94090dfd2682da88748381936039ab635cfb2f68736e07ca89344fe60",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 90784,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:40 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/510641/crude-oil-prices-rise-again-on-the-world-market-as-war-heats-up-in-the-middle-east",
+            "file": "hiru-news-si/0010.html",
+            "sha256": "f6765b7b3297b3106963fe77083eb31d0b5496edc5b62ac2f1a679a7e6c5e5c9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 88101,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:40 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:general",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "4f1f879d1bc40c2567a7244ada8fce687be0512c96066d457f689519ebc70953"
+            },
+            {
+                "section": "history:general:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "67796a371558686f12bdd2a14e0443299422470607ca3ec1550f30ffa5c5e35d"
+            },
+            {
+                "section": "history:general:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "e076a93fca4e5a59b219f5dca14d8d8f0830c87b97085a8bc3a27a3bdbb4f651"
+            },
+            {
+                "section": "history:general:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "d08f33b11e378b3daadb4842ebdea06ece917d5aa185fe53557cdeeecd50e642"
+            },
+            {
+                "section": "history:general:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "f615b7dbd9f0031e4053d2b50b464d699e6ba33a1ff55527068d42fd4358b861"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.hirunews.lk/510653/294758-drug-raids-this-year-over-20-tons-of-drugs-seized-in-ratam-ekata-operation",
+                "text_length": 2618,
+                "sha256": "807660e93c1dd32ab16754ae8a719d8814266a29764032d222c7cb35fad338fb"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.hirunews.lk/business/510650/construction-sector-pmi-rises-further-in-november",
+                "text_length": 740,
+                "sha256": "2c60a26b676d5ebc5de3b7b9fd99b14a0c06d2735c4a4b0ea6d396debacf829b"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.hirunews.lk/business/510618/inflation-drops-to-9-percent-in-december",
+                "text_length": 357,
+                "sha256": "de8c8d71bfbc552fd37db10c42c624fe6015e48ff0706a411441862cc7c522fe"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.hirunews.lk/510644/incident-of-allegedly-operating-an-explosives-warehouse-without-a-license-mp-d-v-chanakas-brother-and-two-others-remanded-until-the-13th",
+                "text_length": 718,
+                "sha256": "949e5d5fa7de739d149353dc7a1760690956b7966e38a9a7c8c1e4df1563bb6c"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.hirunews.lk/510641/crude-oil-prices-rise-again-on-the-world-market-as-war-heats-up-in-the-middle-east",
+                "text_length": 602,
+                "sha256": "7990136c1a7182fc7f3bffa0c85c178a833dcddd76b764a8d4884bb7bc90be5f"
+            }
+        ]
+    }
+}

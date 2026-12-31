@@ -1,0 +1,246 @@
+{
+    "version": 1,
+    "pipeline": "dasatha-lanka/si",
+    "captured_at": "2026-12-31T12:21:02.776209181Z",
+    "clock": "2026-12-31T12:21:02.776209181Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/robots.txt",
+            "file": "dasatha-lanka-si/0001.txt",
+            "sha256": "03a74bd20e96a718c12664d213ecbf5646584ad959e70f8f11a1b9db39310713",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 124,
+            "headers": {
+                "age": "6198",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:04 GMT",
+                "last-modified": "Thu, 31 Dec 2026 10:37:46 GMT",
+                "link": "<https://dasathalankanews.com/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "dasatha-lanka-si/0002.json",
+            "sha256": "792d60cbe457620dd26302d401135223827c77b3e07cf226ec2e0ac2df68d78f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 120476,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:05 GMT",
+                "link": "<https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:03.776Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "dasatha-lanka-si/0003.json",
+            "sha256": "cb66e437e865272ffe51f631f1d7b57968dabff9fb94fec807b042a36086f8fe",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 301433,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:06 GMT",
+                "link": "<https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A21%3A03.776Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T04:30:17Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "dasatha-lanka-si/0004.json",
+            "sha256": "c6a711f4e405fedc4e351afaeb72c64d081d4f4841a143332e320dbbe3b09153",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 306120,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:07 GMT",
+                "link": "<https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T04%3A30%3A17Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T11:52:44Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "dasatha-lanka-si/0005.json",
+            "sha256": "1fd1d1792d59d3d964cbde2d38a97cd092716ca79b149d7529a9949ddbc411de",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 309275,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT",
+                "link": "<https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T11%3A52%3A44Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T12:39:17Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "dasatha-lanka-si/0006.json",
+            "sha256": "21c64a2348bbaeab5719191f2d588d14a7f9b4d6ecabcc359166b20f69438cfc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 305245,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "link": "<https://dasathalankanews.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T12%3A39%3A17Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts/333032?_fields=id,link,title,content",
+            "file": "dasatha-lanka-si/0007.json",
+            "sha256": "a37e1c89b5b55605e1179f93534ded5c141d4b1a1937bfc3a0ff11a32503ac51",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4939,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "link": "<https://dasathalankanews.com/%e0%b7%83%e0%b6%b6%e0%b7%8a%e0%b6%b8%e0%b7%90%e0%b6%bb%e0%b7%93%e0%b6%b1-%e0%b6%85%e0%b6%b1%e0%b6%ad%e0%b7%94%e0%b6%bb%e0%b7%94-%e0%b6%9c%e0%b6%bd%e0%b7%80%e0%b7%8f%e0%b6%9c%e0%b7%90%e0%b6%b1%e0%b7%93/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts/333027?_fields=id,link,title,content",
+            "file": "dasatha-lanka-si/0008.json",
+            "sha256": "6541c9df74dfc0d8da2989fb0d75f2de5b2deeacb6f16f02aa81b0d37fd64f34",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6298,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:11 GMT",
+                "link": "<https://dasathalankanews.com/%e0%b6%bd%e0%b7%9c%e0%b7%80-%e0%b7%83%e0%b7%92%e0%b7%80%e0%b7%8a%e0%b7%80%e0%b7%90%e0%b6%b1%e0%b7%92-%e0%b7%80%e0%b7%92%e0%b7%81%e0%b7%8f%e0%b6%bd%e0%b6%ad%e0%b6%b8-%e0%b6%86%e0%b6%bb%e0%b7%8a/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts/333012?_fields=id,link,title,content",
+            "file": "dasatha-lanka-si/0009.json",
+            "sha256": "058c24ab616e579c7c60f87edf6ceb913400b521a4ab60fc12bd3899e35dda6f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2144,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:12 GMT",
+                "link": "<https://dasathalankanews.com/%e0%b6%9a%e0%b7%92%e0%b6%bb%e0%b7%92%e0%b6%b6%e0%b7%8f%e0%b6%ad%e0%b7%92-%e0%b6%af%e0%b7%92%e0%b7%80%e0%b6%ba%e0%b7%92%e0%b6%b1-%e0%b6%9a%e0%b7%8f%e0%b6%a7%e0%b6%ad%e0%b7%8a-%e0%b6%9a%e0%b6%bd/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts/333022?_fields=id,link,title,content",
+            "file": "dasatha-lanka-si/0010.json",
+            "sha256": "8eb041f6f0043a713e64468847dfafd7a7dfa5621df772b1e0d6ee00431138e1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5925,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:13 GMT",
+                "link": "<https://dasathalankanews.com/%e0%b6%ad%e0%b6%bd%e0%b7%9a%e0%b6%b6%e0%b7%8f%e0%b6%b1%e0%b7%8a-%e0%b6%b4%e0%b7%8f%e0%b6%bd%e0%b6%b1%e0%b6%ba-%e0%b6%87%e0%b6%bb%e0%b6%b9%e0%b7%93%e0%b6%b8%e0%b7%99%e0%b6%b1%e0%b7%8a-%e0%b6%b4/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://dasathalankanews.com/wp-json/wp/v2/posts/333019?_fields=id,link,title,content",
+            "file": "dasatha-lanka-si/0011.json",
+            "sha256": "4e892bb8434de33a6e3775583df0f27876dbed77f3a26727d423e0d3e7bfa3fa",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4755,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:13 GMT",
+                "link": "<https://dasathalankanews.com/%e0%b6%b4%e0%b7%94%e0%b6%b4%e0%b7%94%e0%b6%bb%e0%b6%ab-%e0%b6%af%e0%b7%8a%e0%b6%bb%e0%b7%80%e0%b7%8a%e0%b6%ba-%e0%b6%9c%e0%b6%b6%e0%b6%a9%e0%b7%8f%e0%b7%80%e0%b7%9a-%e0%b7%83/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "0c8d57291a2896530a24a2a4d94aa89e0b1b0f3464fea333fbc1f08bcee06895"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e86bcc72c6a80528339f80af3a13a2095b709f347530a294f4f94fb9dbf1e409"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "cf1d833b91084a4b0c31ba8ce998f5e17c96d1bd79e3c130eba3087e818600ea"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "f2a21e0ced08b8cfc1e60012b1bdbade524534932666a84a4fd04eaf628cd34d"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "01e477d828f24b761a12cc5d6b88de0e4f61844f32925c834dc32a534d1a489c"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://dasathalankanews.com/%e0%b7%83%e0%b6%b6%e0%b7%8a%e0%b6%b8%e0%b7%90%e0%b6%bb%e0%b7%93%e0%b6%b1-%e0%b6%85%e0%b6%b1%e0%b6%ad%e0%b7%94%e0%b6%bb%e0%b7%94-%e0%b6%9c%e0%b6%bd%e0%b7%80%e0%b7%8f%e0%b6%9c%e0%b7%90%e0%b6%b1%e0%b7%93/",
+                "text_length": 748,
+                "sha256": "559e5d16ac225eb25674adc3d527db6e837b56149c1e5835f33bcc5a1a38b075"
+            },
+            {
+                "section": "article:2",
+                "url": "https://dasathalankanews.com/%e0%b6%bd%e0%b7%9c%e0%b7%80-%e0%b7%83%e0%b7%92%e0%b7%80%e0%b7%8a%e0%b7%80%e0%b7%90%e0%b6%b1%e0%b7%92-%e0%b7%80%e0%b7%92%e0%b7%81%e0%b7%8f%e0%b6%bd%e0%b6%ad%e0%b6%b8-%e0%b6%86%e0%b6%bb%e0%b7%8a/",
+                "text_length": 1025,
+                "sha256": "319d8d35d4f92c0e433f55334c356457f59d37acce9601dad800689611f87b1d"
+            },
+            {
+                "section": "article:3",
+                "url": "https://dasathalankanews.com/%e0%b6%9a%e0%b7%92%e0%b6%bb%e0%b7%92%e0%b6%b6%e0%b7%8f%e0%b6%ad%e0%b7%92-%e0%b6%af%e0%b7%92%e0%b7%80%e0%b6%ba%e0%b7%92%e0%b6%b1-%e0%b6%9a%e0%b7%8f%e0%b6%a7%e0%b6%ad%e0%b7%8a-%e0%b6%9a%e0%b6%bd/",
+                "text_length": 304,
+                "sha256": "80678b754abbf2d6202328bc50695ec776834b3ef4086ebc5cd942f16a86d56f"
+            },
+            {
+                "section": "article:4",
+                "url": "https://dasathalankanews.com/%e0%b6%ad%e0%b6%bd%e0%b7%9a%e0%b6%b6%e0%b7%8f%e0%b6%b1%e0%b7%8a-%e0%b6%b4%e0%b7%8f%e0%b6%bd%e0%b6%b1%e0%b6%ba-%e0%b6%87%e0%b6%bb%e0%b6%b9%e0%b7%93%e0%b6%b8%e0%b7%99%e0%b6%b1%e0%b7%8a-%e0%b6%b4/",
+                "text_length": 1000,
+                "sha256": "f58f0497d2629a59bb15db7056ff8c799b78fbc7f6f0b1b2b3836c656ac7cf60"
+            },
+            {
+                "section": "article:5",
+                "url": "https://dasathalankanews.com/%e0%b6%b4%e0%b7%94%e0%b6%b4%e0%b7%94%e0%b6%bb%e0%b6%ab-%e0%b6%af%e0%b7%8a%e0%b6%bb%e0%b7%80%e0%b7%8a%e0%b6%ba-%e0%b6%9c%e0%b6%b6%e0%b6%a9%e0%b7%8f%e0%b7%80%e0%b7%9a-%e0%b7%83/",
+                "text_length": 774,
+                "sha256": "295763d21e60638cf37dda538e82a89f5e9e12d493a0dc063287813f3188e81a"
+            }
+        ]
+    }
+}

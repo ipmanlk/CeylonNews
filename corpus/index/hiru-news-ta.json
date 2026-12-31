@@ -1,0 +1,221 @@
+{
+    "version": 1,
+    "pipeline": "hiru-news/ta",
+    "captured_at": "2026-12-31T12:21:34.629735024Z",
+    "clock": "2026-12-31T12:21:34.629735024Z",
+    "pages": [
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/robots.txt",
+            "file": "hiru-news-ta/0001.txt",
+            "sha256": "e7871237c5d2a41dad7390e67737d422f017b6b4530d9d1858d3686f904107de",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 223,
+            "headers": {
+                "age": "4",
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:35 GMT",
+                "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=1&category=General",
+            "file": "hiru-news-ta/0002.json",
+            "sha256": "172e6db7b8ae97d1640cc5986cbe41fe1f9fc2d0caa9ba5dcce60d0bbc0032cb",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 82035,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:36 GMT"
+            }
+        },
+        {
+            "phase": "history:general:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=2&category=General",
+            "file": "hiru-news-ta/0003.json",
+            "sha256": "32fd813f43f50fb0d778937802e5bf88068f016afaddf6b4f408ec8297d849ab",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 112793,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:38 GMT"
+            }
+        },
+        {
+            "phase": "history:general:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=3&category=General",
+            "file": "hiru-news-ta/0004.json",
+            "sha256": "4568069c53dcb3660a8f824430d8f77e3efe5a64bd768976387f20d101a636a6",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 57734,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:39 GMT"
+            }
+        },
+        {
+            "phase": "history:general:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_tm_news.php?page=4&category=General",
+            "file": "hiru-news-ta/0005.json",
+            "sha256": "55fe09fe234ebac60247d187f7a1b7f551e20f18da95b4e1db2ae1bf7ddbaa72",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 106143,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:40 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/510635/dont-travel-with-children-after-drinking-alcohol-warning-to-parents",
+            "file": "hiru-news-ta/0006.html",
+            "sha256": "320619529755c2673556094a0acd691935a92838954d33cd4be7fc1cae38bd68",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 103404,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:40 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/510624/fishermen-arrested-by-sri-lankan-navy-vijays-urgent-appeal-to-jaishankar",
+            "file": "hiru-news-ta/0007.html",
+            "sha256": "9bc740696366e1ebeadd41e42ae52b2f29d27707c60f0fc681c1b301b7478dd3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 98401,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:41 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/510607/gold-prices-plunge-on-the-last-day-of-the-year",
+            "file": "hiru-news-ta/0008.html",
+            "sha256": "3c5f07309a77102f96c22d3d29d06bcd9f3e22db75ea8d05c6ece5ca403a5adc",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 86413,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:41 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/510613/11-people-including-4-women-arrested-for-gambling",
+            "file": "hiru-news-ta/0009.html",
+            "sha256": "caf62b5db57d891ce8d39a7252081e85ede578a8dd6d002d81529bdc67195059",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 94465,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:42 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/tm/510605/action-will-be-taken-against-those-spreading-defamation-on-social-media-minister-ananda-wijepala-warns",
+            "file": "hiru-news-ta/0010.html",
+            "sha256": "31e343151069ca10dfda74af4b6dad12ba46e3cd3b777f9ffab1b057e1901335",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 102147,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:42 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:general",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "0b22368d82b76bb381cce14e96dd06262398bad8c51d4ec104b1d2ece0911579"
+            },
+            {
+                "section": "history:general:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "879e949c9ea49a8cd8ca015cd4cea61d0afe0a7b408fe926639585c0901c96d7"
+            },
+            {
+                "section": "history:general:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "298f8f702811d486ee23eb629d5130c788b44e5afefc05a58b8114684d2e6602"
+            },
+            {
+                "section": "history:general:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "7d0034e19f1af18b0bb2aaa145d376a9dce3b3743f05290fef8534ab1cd4b89d"
+            },
+            {
+                "section": "history:general:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "c166ec8f17741a7e062b54af686aa3e6eb25e4f479ede341cad65c7b887a0e2e"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.hirunews.lk/tm/510635/dont-travel-with-children-after-drinking-alcohol-warning-to-parents",
+                "text_length": 2262,
+                "sha256": "b32cbbfc06e0eeca885f5b3e318ea06848d7e0e7b1f1567ff9aafe441d464fc0"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.hirunews.lk/tm/510624/fishermen-arrested-by-sri-lankan-navy-vijays-urgent-appeal-to-jaishankar",
+                "text_length": 1776,
+                "sha256": "1c81b1ad8c1dcb249afd504c494650b64651b9199852a2cc0c39bc53190e2c5d"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.hirunews.lk/tm/510607/gold-prices-plunge-on-the-last-day-of-the-year",
+                "text_length": 440,
+                "sha256": "7afaad2e141a3ec80c785e4b5e7108b85fe64325ed3d09da038af1bce663c4e2"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.hirunews.lk/tm/510613/11-people-including-4-women-arrested-for-gambling",
+                "text_length": 1322,
+                "sha256": "e7014d140949d29e9c12b998cad4f1af2524a024dd8e85539894d9f7763823a8"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.hirunews.lk/tm/510605/action-will-be-taken-against-those-spreading-defamation-on-social-media-minister-ananda-wijepala-warns",
+                "text_length": 1944,
+                "sha256": "42fe46446871b488ba64a5a70d3a2e258d454e8922010895bb4d01e730b63f19"
+            }
+        ]
+    }
+}

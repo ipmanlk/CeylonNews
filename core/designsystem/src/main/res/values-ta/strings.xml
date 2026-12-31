@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Components shared across screens. -->
+    <string name="cn_dialog_close">மூடு</string>
+    <string name="cn_dialog_cancel">ரத்து செய்</string>
+    <string name="cn_search_clear">தேடலை அழி</string>
+    <string name="cn_placeholder_image">படம் இல்லை</string>
+</resources>

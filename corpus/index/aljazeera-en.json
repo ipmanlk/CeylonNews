@@ -1,0 +1,705 @@
+{
+    "version": 1,
+    "pipeline": "aljazeera/en",
+    "captured_at": "2026-12-31T12:20:30.180795947Z",
+    "clock": "2026-12-31T12:20:30.180795947Z",
+    "pages": [
+        {
+            "phase": "latest:news",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/robots.txt",
+            "file": "aljazeera-en/0001.txt",
+            "sha256": "b4f731a7d94ce146b199ecd20417a5f7e618534818d4d68909bdb5ec595b7f3a",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 1842,
+            "headers": {
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:31 GMT",
+                "etag": "W/\"732-1a182839968\"",
+                "last-modified": "Wed, 28 Oct 2026 12:37:05 GMT"
+            }
+        },
+        {
+            "phase": "latest:news",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22news%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A0%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0002.json",
+            "sha256": "d7d88923415be7acc3896ae7377c27e84867e893fc5bbf2e48de8bccb176c788",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 52591,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:32 GMT",
+                "etag": "W/\"cd6f-b0dN9nzYGsCyGpfG5wCDZnvYseE\""
+            }
+        },
+        {
+            "phase": "latest:economy",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22economy%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A0%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0003.json",
+            "sha256": "77d60f299569af102054f90bdeb69b8f212383d5d9a03b57d075071b53c122c6",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 45886,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:34 GMT",
+                "etag": "W/\"b33e-0JuuSDBCVzyp6wO6RDynjlnUhWw\""
+            }
+        },
+        {
+            "phase": "latest:sports",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22sports%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A0%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0004.json",
+            "sha256": "e06ed3b1837eb58f6c14ed821cfe4601a89d7d2204b8099405c0634d29eb54fa",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 40309,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:35 GMT",
+                "etag": "W/\"9d75-NQ9g6Ab7S607J7yJR86ygu8qnfE\""
+            }
+        },
+        {
+            "phase": "latest:features",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22features%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A0%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0005.json",
+            "sha256": "c71240d98af5a89515f4c6572258d83ab0b195a17efc2f0a810d9693e42d2b05",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 45434,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:36 GMT",
+                "etag": "W/\"b17a-vtK9ByWOlz2bficDyTloq+soSkc\""
+            }
+        },
+        {
+            "phase": "latest:opinion",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22opinion%22%2C%22categoryType%22%3A%22post_type%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A0%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0006.json",
+            "sha256": "fbfb8308571155508720b40eca69abff0e62e6c2e4e48ceec1b20310c3aab316",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 45196,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:37 GMT",
+                "etag": "W/\"b08c-Mn/tWUiQx3pn+8OzLP0pYtcZS90\""
+            }
+        },
+        {
+            "phase": "latest:newsfeed",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22newsfeed%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A0%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0007.json",
+            "sha256": "c0779a8b847c65ab61b52e40b92e57afafa0c11697ef894c8573ec36d7fc36d3",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 21085,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:38 GMT",
+                "etag": "W/\"525d-QT8hgDT5hafpXRxANqep7z1S6aQ\""
+            }
+        },
+        {
+            "phase": "history:news:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22news%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A14%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0008.json",
+            "sha256": "b933938ceab406e8df0291c07cb052c83c8eb2181eb834fcdfffca7d40260277",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 40640,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:41 GMT",
+                "etag": "W/\"9ec0-DnvOa54MeiPAHfTBNijy+PBJGLA\""
+            }
+        },
+        {
+            "phase": "history:news:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22news%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A28%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0009.json",
+            "sha256": "a1401ff7014e380b0a2f7faef9ef2d278766b618c89ef74da58e059e777e5cea",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 49362,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:42 GMT",
+                "etag": "W/\"c0d2-i6VtW3icby11aTcF/yxTnT/VN8Q\""
+            }
+        },
+        {
+            "phase": "history:news:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22news%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A42%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0010.json",
+            "sha256": "6ed3a711e03a18f507c78a4af06986347a986315ba5c7343527c6e911b698714",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 46292,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:44 GMT",
+                "etag": "W/\"b4d4-GfNOtL8d4Mrfovcglve7WqAFcBY\""
+            }
+        },
+        {
+            "phase": "history:economy:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22economy%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A14%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0011.json",
+            "sha256": "2b45630616c2d1a7cbafd5fb1a896d054b708f95314013c57a784b1d60c6f9c8",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 47418,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:46 GMT",
+                "etag": "W/\"b93a-uG4Btlgpy2+rxtewFYlMwXwicZA\""
+            }
+        },
+        {
+            "phase": "history:economy:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22economy%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A28%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0012.json",
+            "sha256": "b90a4f6727497e493c52237915fe4243982ab12b685de2ea1890f24bf12d57c7",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 47022,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:47 GMT",
+                "etag": "W/\"b7ae-w1b90jNXH/AixWRsiLFHKKW3k2c\""
+            }
+        },
+        {
+            "phase": "history:economy:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22economy%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A42%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0013.json",
+            "sha256": "6627afa2d97ac4c18732b04628764352af989c476e68ce1f56bed3deda951d7a",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 45289,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:48 GMT",
+                "etag": "W/\"b0e9-fGVsDmQy3Am9wCHZ8HmpJZ5PoYo\""
+            }
+        },
+        {
+            "phase": "history:sports:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22sports%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A14%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0014.json",
+            "sha256": "41b771993f70f80b9f0973cd350f4c0c22c195b769b0142d5a283c5a33b46889",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 41213,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:51 GMT",
+                "etag": "W/\"a0fd-YCfwESulQqIMAHxwo2P0SoJZSSI\""
+            }
+        },
+        {
+            "phase": "history:sports:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22sports%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A28%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0015.json",
+            "sha256": "3689db8c7b58c9421c8167c60cf2ffa4a323cfb8832ab8a49f8f3037af9b0d77",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 39145,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:52 GMT",
+                "etag": "W/\"98e9-4LcudJAYngDuBWehYelcmP8Hd3Y\""
+            }
+        },
+        {
+            "phase": "history:sports:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22sports%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A42%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0016.json",
+            "sha256": "442787164a5116c44035eb346bdec37788c56817c7ba433ec138da1b9b70c847",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 35861,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:54 GMT",
+                "etag": "W/\"8c15-ijA/AtVx06sqMvYh1377Xe5Pe8Y\""
+            }
+        },
+        {
+            "phase": "history:features:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22features%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A14%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0017.json",
+            "sha256": "ecabc233db135e9eb2d53aa856c72e8b81a766a5dcb424a4b5f2794cdfc7e2d2",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 47707,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:56 GMT",
+                "etag": "W/\"ba5b-yvEL4PSHB/Fhw1IAQf9BuIyFSkc\""
+            }
+        },
+        {
+            "phase": "history:features:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22features%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A28%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0018.json",
+            "sha256": "5933d336c55f895deaa85272c55cd55bfebd70a0ef2ab88ee77caafa655432d4",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 45972,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:57 GMT",
+                "etag": "W/\"b394-6nxfzYJDkqoevmDY2Bmv9WzL53g\""
+            }
+        },
+        {
+            "phase": "history:features:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22features%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A42%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0019.json",
+            "sha256": "8ed33fc74961c17b123209cd57469c504311fe80c4c977079962ac673fd6fa3e",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 42898,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:58 GMT",
+                "etag": "W/\"a792-LsrLk7UXJYMvfoP1T5c2sK3T5DI\""
+            }
+        },
+        {
+            "phase": "history:opinion:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22opinion%22%2C%22categoryType%22%3A%22post_type%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A14%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0020.json",
+            "sha256": "3fa1a0dad5f146ccbed196fd560f550004caa8a234b2582dfaa63efa7e136b8f",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 46707,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:01 GMT",
+                "etag": "W/\"b673-D1VQJs/cGNu9e3tk/LJktAIdXcM\""
+            }
+        },
+        {
+            "phase": "history:opinion:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22opinion%22%2C%22categoryType%22%3A%22post_type%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A28%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0021.json",
+            "sha256": "707205db830cd1d9184c7eea9699141277d86a828337192d27f30fb4cb93d39d",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 51979,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:02 GMT",
+                "etag": "W/\"cb0b-zP/b4Y3LL0byk09+8hXYN4G/cb0\""
+            }
+        },
+        {
+            "phase": "history:opinion:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22opinion%22%2C%22categoryType%22%3A%22post_type%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A42%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0022.json",
+            "sha256": "865bf51d896952201cd00eda3139a06770f83aea6b9c5a1d53ee080e2e8d73e4",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 47425,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:04 GMT",
+                "etag": "W/\"b941-xUmRLjtqNyT2xT+jn8Vuz2wGdLk\""
+            }
+        },
+        {
+            "phase": "history:newsfeed:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22newsfeed%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A14%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0023.json",
+            "sha256": "77c7048bf341fd60afb9f446c61605c0c426f8080af559ae2528719447770982",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 21082,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:06 GMT",
+                "etag": "W/\"525a-U3P00Gl+hV8YIfQJ0JUD3WD7LZw\""
+            }
+        },
+        {
+            "phase": "history:newsfeed:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22newsfeed%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A28%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0024.json",
+            "sha256": "cd11ad7850b0c7a7d8a6b6009d1a783e5fd4ab0b6ac57013978f7e061d6a8536",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 20014,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:07 GMT",
+                "etag": "W/\"4e2e-/dEOit7hHNiZMRXJYKsKmnJfDwY\""
+            }
+        },
+        {
+            "phase": "history:newsfeed:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/graphql?wp-site=aje&operationName=ArchipelagoAjeSectionPostsQuery&variables=%7B%22category%22%3A%22newsfeed%22%2C%22categoryType%22%3A%22categories%22%2C%22postTypes%22%3A%5B%22blog%22%2C%22episode%22%2C%22opinion%22%2C%22post%22%2C%22video%22%2C%22external-article%22%2C%22gallery%22%2C%22podcast%22%2C%22longform%22%2C%22liveblog%22%5D%2C%22quantity%22%3A14%2C%22offset%22%3A42%7D&extensions=%7B%7D",
+            "file": "aljazeera-en/0025.json",
+            "sha256": "06f698637bc0313cbdbf268cccdd5ae16f91521b4b27b90af4246d8ee07a9ce8",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 19752,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT",
+                "etag": "W/\"4d28-xrhcBWDh4lAo2NQX0DbQsHXhDk4\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/news/2026/12/31/iran-says-scientists-assassinated-how-israel-carried-out-killings-in-iran",
+            "file": "aljazeera-en/0026.html",
+            "sha256": "54d656d4aea27dd881be851da0cde6a3ba7ed4ca9d2dc96469376d5566c6f347",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 229276,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT",
+                "etag": "W/\"37f9c-HEVaBBhnmJ4PvuoFYbEoa2GvL8c\""
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/news/2026/12/31/turkiye-expects-return-to-f-35-programme-after-removal-of-s-400s",
+            "file": "aljazeera-en/0027.html",
+            "sha256": "226a119dcac0453d91631c4ca49129462acfc6a797d9094d93ee082e8c5ec4f2",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 208136,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "etag": "W/\"32d08-Bca/or9KMHeWEz8KkgE1bCKK774\""
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/gallery/2026/12/31/photos-new-year-2027-celebrations-around-the-world",
+            "file": "aljazeera-en/0028.html",
+            "sha256": "c4433456ba7e294dee2a5a7d19a32ba8c0db189e9cd65ea490734fc03edfa8ba",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 233827,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "etag": "W/\"39163-XtwzN98p3GFwSMUyvpBzxXJ6vyI\""
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/video/newsfeed/2026/12/31/palestinians-hope-2027-finally-brings-peace-after-years-of-israels-war",
+            "file": "aljazeera-en/0029.html",
+            "sha256": "8cc30b6af454a3cc6cf8889924892864a5b111ac9e31d3f0c1dc792c4622dfa0",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 210244,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "etag": "W/\"33544-rKSmha1++uJqkSzTzlXM2BbQ+40\""
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.aljazeera.com/news/2026/12/31/man-kills-9-year-old-roma-girl-in-hungary-after-alleged-racist-threats",
+            "file": "aljazeera-en/0030.html",
+            "sha256": "ccc2cb0bef7932a2db61060d6583f397c1481e1c0a297c1585fb9195d6672340",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 222096,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "etag": "W/\"36390-6OTVw5FEQBzz8txlc0UZJiA7Zmw\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:news",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "bc96de002355037c6aef3ed9b8e9c5fa0ed539c72f7a3605502910ecd4f77d13"
+            },
+            {
+                "section": "latest:economy",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "d8b9ce64e9d19b9d5a94c78e9babbba0ed6a1bf09f04efd9d13cdf8d9349ee12"
+            },
+            {
+                "section": "latest:sports",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "1d8b270709a745d8eba854b26bf92514288518a0bc037bcc8d2f3a7619913e14"
+            },
+            {
+                "section": "latest:features",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "7bc3e33d38734ead5dd51f0f410b66cb19e3f151aa2658e671699f78fe10150b"
+            },
+            {
+                "section": "latest:opinion",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "de115dd03aacff9af706c3edf045a67c3251fc0b6d545ad8f5edcdf0b5ba7493"
+            },
+            {
+                "section": "latest:newsfeed",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "d9c8e0c898be46f5e5b008a843265b43ac8f2bf3125878156672dfbb8b5778e1"
+            },
+            {
+                "section": "history:news:1",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "3499977d6df53619bc6cced369f781f1b769a8ecee317765d690e77ddd6e9809"
+            },
+            {
+                "section": "history:news:2",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "c4b46f674b07e1d7841ef9957874b6c359260ace1b4c1cbe05e168b5fb2db7ca"
+            },
+            {
+                "section": "history:news:3",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "fec3237b8ecb8b0ae2f65de75cb12bbd807998a8c80cec30696ffbb8a8c1c680"
+            },
+            {
+                "section": "history:news:4",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "1d99a013f3a21d7c31f74589bcb342f042da4a92054bbf7373c89aa79612af5c"
+            },
+            {
+                "section": "history:economy:1",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "4e71ad70f382e00a9790463cf9d518a4fb61925eb305f3474e21a60264b5c935"
+            },
+            {
+                "section": "history:economy:2",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "946f772a0ff05c9ef44bb491198324a4ee87e42c4e004fcacf66daaaa40953f5"
+            },
+            {
+                "section": "history:economy:3",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "e87d8f0126c256c4c011814e381e06081cda085917c3d00ee849de9daf64ad00"
+            },
+            {
+                "section": "history:economy:4",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "c3328c7babb748f7711d1ceccc7fd7b4c374b8dfb76c166b50704449b49846cc"
+            },
+            {
+                "section": "history:sports:1",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "8f369aa2b863158dc408256ac9292d7de905542ab9f82c7d2d5ad5d8d5bdac59"
+            },
+            {
+                "section": "history:sports:2",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "701dcd60942caeb62cc913806988d85cac2e2d6fd447482d0e04ef1e0747deee"
+            },
+            {
+                "section": "history:sports:3",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "d51784b5f819f83c9081666e7f6f4dfe4aaf914099b9e8eedcdc778368e56e29"
+            },
+            {
+                "section": "history:sports:4",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "8f4245728f3a35cee2e4608d8c8b8080c9dade6fa721977f43e5a4f407d600b9"
+            },
+            {
+                "section": "history:features:1",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "1c1ba8ad941eefe137e06137060b5039c4fa3d09e151f7e6f77fbbfbfd0f0b14"
+            },
+            {
+                "section": "history:features:2",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "c9f770d21a52573df431412dcc55fd2870e0734e6cac621e273a9db0024a28d1"
+            },
+            {
+                "section": "history:features:3",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "13c5c57ad5e89fbfb844fb84c855759c036a3255a057b3e96cb0955593a76f2e"
+            },
+            {
+                "section": "history:features:4",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "a26b2a09c519c204cdc9647d9c7b55d242d21d4a3272ce8c35e2c7495c085267"
+            },
+            {
+                "section": "history:opinion:1",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "ea02c8eb2eddbe78664f84bc51e39d8a848fbe306c1c40d7507ab794a86ad74c"
+            },
+            {
+                "section": "history:opinion:2",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "7378a51a15d757cdd97437d3cd2edb6c6c9b2cd6e3349a8657bc8d1ed303b507"
+            },
+            {
+                "section": "history:opinion:3",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "f4dab1fef8d68a3db21039bceb77328e63fb814f3b4bca7efd20e9bd20e02e0d"
+            },
+            {
+                "section": "history:opinion:4",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "d1e22dfd7090befc4374dff890e31ce774b7a49507bcd599321d0c5e0b09acf2"
+            },
+            {
+                "section": "history:newsfeed:1",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "42bbd90e2f6455d1e60e392a35577cf32eedaccff400de565d11a9aecb9787ef"
+            },
+            {
+                "section": "history:newsfeed:2",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "ad05f109038e2e6ce3889b808a1122b74dd4f23537ada97afa240d25cdcda5c5"
+            },
+            {
+                "section": "history:newsfeed:3",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "2d7a0316826df89f72124484862d54c84c930be0ac8daa190f08d04930dc8415"
+            },
+            {
+                "section": "history:newsfeed:4",
+                "answer_items": 14,
+                "items": 14,
+                "rejected": 0,
+                "sha256": "26725a8381211013f977597750b053b1927d09f0c3ce5edbd45af8c48265c690"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.aljazeera.com/news/2026/12/31/iran-says-scientists-assassinated-how-israel-carried-out-killings-in-iran",
+                "text_length": 5734,
+                "sha256": "71d8ed1445255447452b5c71d158bd961e81018f1e52cd6daae5766d9e71f676"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.aljazeera.com/news/2026/12/31/turkiye-expects-return-to-f-35-programme-after-removal-of-s-400s",
+                "text_length": 2137,
+                "sha256": "515fe6decd8ab819c6c27e78ce6c36a37450cde70f8e4221c358c487a9d62a9b"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.aljazeera.com/gallery/2026/12/31/photos-new-year-2027-celebrations-around-the-world",
+                "text_length": 549,
+                "sha256": "529762ad1a93c234491f7de98787c5cd875797487d0efac7c03b543c76f612f3"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.aljazeera.com/video/newsfeed/2026/12/31/palestinians-hope-2027-finally-brings-peace-after-years-of-israels-war",
+                "text_length": 189,
+                "sha256": "feffb1067cdcc4bde17816f6bb9d9455095887423dd1f1d28ac01381fb506e4f"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.aljazeera.com/news/2026/12/31/man-kills-9-year-old-roma-girl-in-hungary-after-alleged-racist-threats",
+                "text_length": 2130,
+                "sha256": "e23c641181187092d7589bf37f342de299167c2b38bd416aa1d3f9c3f0f14607"
+            }
+        ]
+    }
+}

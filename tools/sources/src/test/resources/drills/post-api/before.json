@@ -1,0 +1,21 @@
+{
+  "id": "drill-post-api",
+  "name": "Drill POST API",
+  "homepage": "https://post-api.example",
+  "site": { "domains": ["post-api.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/api/stories?limit=20" },
+        "parse": {
+          "as": "json",
+          "items": "stories[*]",
+          "url": { "json": "link" },
+          "title": { "json": "title" },
+          "time": { "json": "published", "zone": "Asia/Colombo" }
+        }
+      },
+      "history": { "none": "The API has no older-story list yet" }
+    }
+  }
+}

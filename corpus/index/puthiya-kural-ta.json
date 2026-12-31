@@ -1,0 +1,674 @@
+{
+    "version": 1,
+    "pipeline": "puthiya-kural/ta",
+    "captured_at": "2026-12-31T12:22:30.081218591Z",
+    "clock": "2026-12-31T12:22:30.081218591Z",
+    "pages": [
+        {
+            "phase": "latest:news",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/robots.txt",
+            "file": "puthiya-kural-ta/0001.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html",
+            "bytes": 1251,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:30 GMT"
+            }
+        },
+        {
+            "phase": "latest:news",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/page/1",
+            "file": "puthiya-kural-ta/0002.html",
+            "sha256": "e1d21d33310d900599180b7a090867d648adc40c73d76aa813049b37fe4bebc6",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65015,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:31 GMT"
+            }
+        },
+        {
+            "phase": "latest:international",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/international/page/1",
+            "file": "puthiya-kural-ta/0003.html",
+            "sha256": "2d3eeff0425395e57b3615292ebe647bbaa22ac79de36cd58195d3175cd63c83",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 66191,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:32 GMT"
+            }
+        },
+        {
+            "phase": "latest:sports",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/sports/page/1",
+            "file": "puthiya-kural-ta/0004.html",
+            "sha256": "46b3a7dea66e439187b5e11493de19d9d0adeb48ac8e53d8a42fd1af5a2617cc",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 66195,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:33 GMT"
+            }
+        },
+        {
+            "phase": "latest:articles",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/articles/page/1",
+            "file": "puthiya-kural-ta/0005.html",
+            "sha256": "b646ed62ae5db863e9afd1aa7bbf849743d5b2890c2f8a41259656529dd11d68",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 69545,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:34 GMT"
+            }
+        },
+        {
+            "phase": "latest:crime",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/crime/page/1",
+            "file": "puthiya-kural-ta/0006.html",
+            "sha256": "bca9fcb9e5acdcbc63584e1e0383e1b000737d4faf58a5244b926fa140d2004c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65844,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:35 GMT"
+            }
+        },
+        {
+            "phase": "latest:regionals",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/regionals/page/1",
+            "file": "puthiya-kural-ta/0007.html",
+            "sha256": "8ae199cd3bc13063a4420faa348da9284d3dedeba31e4585ef7e9106a6f895a5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 68135,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:36 GMT"
+            }
+        },
+        {
+            "phase": "history:news:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/page/2",
+            "file": "puthiya-kural-ta/0008.html",
+            "sha256": "11ea4dfdee64fba89eb4d6bc073bb58adc0c0c1a238fee95954dba6592344dbb",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 66992,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT"
+            }
+        },
+        {
+            "phase": "history:news:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/page/3",
+            "file": "puthiya-kural-ta/0009.html",
+            "sha256": "422dcc6bc85592a3fe864dbfb4b29cda62cc85c989f86d11b84f8fa223b798af",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 67372,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:39 GMT"
+            }
+        },
+        {
+            "phase": "history:news:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/page/4",
+            "file": "puthiya-kural-ta/0010.html",
+            "sha256": "8de3b8b4d9135c63500b6471250fb56e04839a643d195d194d79a581ec5c3920",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65777,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:40 GMT"
+            }
+        },
+        {
+            "phase": "history:international:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/international/page/2",
+            "file": "puthiya-kural-ta/0011.html",
+            "sha256": "0be828f9ce391fff431fcd3ec608f68a7ad8ab330823ccdaf6ecf02e926219e9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 64782,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT"
+            }
+        },
+        {
+            "phase": "history:international:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/international/page/3",
+            "file": "puthiya-kural-ta/0012.html",
+            "sha256": "e9c25c2457e94d0b10f7cb03854201cc9309fe1a3999e28ec0a1eb444354218f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 66114,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:43 GMT"
+            }
+        },
+        {
+            "phase": "history:international:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/international/page/4",
+            "file": "puthiya-kural-ta/0013.html",
+            "sha256": "1804a7b671526080814bd41b4e49e80f8e076476c30fe2dee94a6c98dd5f3bea",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 66603,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/sports/page/2",
+            "file": "puthiya-kural-ta/0014.html",
+            "sha256": "8e31b3abc03ac8907e79daf88f0ea7579ae1fe9e0f989cfdad492eefc1dd0e1b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65802,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/sports/page/3",
+            "file": "puthiya-kural-ta/0015.html",
+            "sha256": "3e6930d812305dcec00730472068c7cd9b0c9cbad86b1150cdcc30375d6802c8",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65892,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:47 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/news/sports/page/4",
+            "file": "puthiya-kural-ta/0016.html",
+            "sha256": "af6c6238cbe6e6b097db0222c8fefd860bfa6412e7b6558565fb60760afaafd6",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 49431,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT"
+            }
+        },
+        {
+            "phase": "history:articles:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/articles/page/2",
+            "file": "puthiya-kural-ta/0017.html",
+            "sha256": "8c3418e089fd07fb7786a84f66fe2b06cef08885c146e5f26e4762416cf271f5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 67358,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:50 GMT"
+            }
+        },
+        {
+            "phase": "history:articles:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/articles/page/3",
+            "file": "puthiya-kural-ta/0018.html",
+            "sha256": "3f1880d64b3c5ecb6d043368324706969a2a081c712f9c565b18f89ac5d21d74",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 69140,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:51 GMT"
+            }
+        },
+        {
+            "phase": "history:articles:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/articles/page/4",
+            "file": "puthiya-kural-ta/0019.html",
+            "sha256": "f8d018cb10882d03ef5e8499855e6fa32daad7d4daa84c3c0ed4d8ae33e8ade5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 60776,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:52 GMT"
+            }
+        },
+        {
+            "phase": "history:crime:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/crime/page/2",
+            "file": "puthiya-kural-ta/0020.html",
+            "sha256": "29a5c8a130f49912620531c8b73299783705d2d9964ac27f902e66923e082ab8",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65805,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:54 GMT"
+            }
+        },
+        {
+            "phase": "history:crime:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/crime/page/3",
+            "file": "puthiya-kural-ta/0021.html",
+            "sha256": "89d661ced21956d9d1c9552c99aeb0d853ebb6184d607baa4242f93bfca006d3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 66541,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:55 GMT"
+            }
+        },
+        {
+            "phase": "history:crime:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/crime/page/4",
+            "file": "puthiya-kural-ta/0022.html",
+            "sha256": "4f1f1b341af814f768baa15a53942475641f048b4729f5c66029ad502769ce25",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 65638,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:56 GMT"
+            }
+        },
+        {
+            "phase": "history:regionals:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/regionals/page/2",
+            "file": "puthiya-kural-ta/0023.html",
+            "sha256": "ff0eed9934cd12ffc774847ba4a5c8436d429dc4ad7c7b35d6a78eae5047d646",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 67702,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:58 GMT"
+            }
+        },
+        {
+            "phase": "history:regionals:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/regionals/page/3",
+            "file": "puthiya-kural-ta/0024.html",
+            "sha256": "080a6da9c0a2d11f395ad9da127efb8c5479c3d01a4d39450f0c089901e32ec4",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 67704,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:59 GMT"
+            }
+        },
+        {
+            "phase": "history:regionals:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/segment/regionals/page/4",
+            "file": "puthiya-kural-ta/0025.html",
+            "sha256": "c0be3543eff8233fadf24300e19fa5979e4be6073b83c1f9c1b5595bdcdf3cf3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 67807,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:00 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/2026/12/31/arrested-for-posting-videos-of-bullying-his-three-daughters-on-tiktok-8087",
+            "file": "puthiya-kural-ta/0026.html",
+            "sha256": "e0cbe1a425f8b41670957d777fbddd7cb73bb38af0b962088ce3f4e31ab687c2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 48214,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:00 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/2026/12/31/will-the-indonesian-earthquake-affect-sri-lanka-8086",
+            "file": "puthiya-kural-ta/0027.html",
+            "sha256": "c912aa7c8952ddbe35379f809289013525fc0c87017bf28503338cae94609aa2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 43892,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:01 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/2026/12/30/is-this-what-fate-means-8077",
+            "file": "puthiya-kural-ta/0028.html",
+            "sha256": "53437143e701701ef4c9bf62aff1944932f6a88bfd9804e4458e44ae21384009",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 47876,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:01 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/2026/12/31/189-kg-of-ice-drug-caught-in-homagama-8085",
+            "file": "puthiya-kural-ta/0029.html",
+            "sha256": "5312a0a7b5a5f140a7a54d7dfc205e7269d4fe289030f97159ccf38b894b9d7b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 43588,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:02 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://puthiyakural.lk/2026/12/31/a-retired-police-officer-and-his-wife-were-kidnapped-and-killed-8084",
+            "file": "puthiya-kural-ta/0030.html",
+            "sha256": "6b2f29d328ce5c0369070ac3c13f2f80a607ddb968fd715e549d87d41db9b2e8",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 44974,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:02 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:news",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "3d225d8b2004468342317f6af47bc5083fb5b8bcc674cbf433cb865bc0131469"
+            },
+            {
+                "section": "latest:international",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "59d97fdcb9e2877abd68169c6e0b9df8e3cb3f9b9ca74558300ad3140dec337a"
+            },
+            {
+                "section": "latest:sports",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "8540dcb16d42fc4496a2effcb0e8d9c4b74d63e0d4ffb273a82e34c1c9e5bae9"
+            },
+            {
+                "section": "latest:articles",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "816d1732e835c1f456320216d746b128b649355c956da36e9e41412971a94fef"
+            },
+            {
+                "section": "latest:crime",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "c62f389d99b8c9ad549f278be5e70d6fcf45e4f99c3b5e2aea02918b22662251"
+            },
+            {
+                "section": "latest:regionals",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "22467eca7ff37f8c6875987f37f9f5fd1bb2df65ffed2c8225c161bb611ec38c"
+            },
+            {
+                "section": "history:news:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "c9819c028368b6ebca790e24b0664f7e74a8c294fb6e3c0ce64f301c52ef56a7"
+            },
+            {
+                "section": "history:news:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "579999c5d03db4a4c4a90ce84e5b7e549a3cc27b760f59cab0ff9fc7cef66a1d"
+            },
+            {
+                "section": "history:news:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "0a3aa02f29a0e1b7ca9fe94d3c59460e04a7e0bce201ed694ddabe0d1819b4ad"
+            },
+            {
+                "section": "history:news:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "012d01b43891b0ace1b4506f8806b0f4ce4fda5844569ca0b26f8d8a18e92fe0"
+            },
+            {
+                "section": "history:international:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "8b7d1073b221105fdcf68809d84b13a5c54bd71dc6af1bed3cba8ba9b2afe00a"
+            },
+            {
+                "section": "history:international:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "98343467eefd864b93fb99321e6be190475d563ccfce68e29f401d7e63b00d85"
+            },
+            {
+                "section": "history:international:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "ecad42a81e78a674f240b163963bda4129d6405b315d9b87f18f09ab70584ee7"
+            },
+            {
+                "section": "history:international:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "a35e51c406c1920b88795d65750b72fd5a79760dac54b258a6b3af836959dc63"
+            },
+            {
+                "section": "history:sports:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "b9d04f066a7e7bc85708237658282a39da448c7aee39c68f37365f4a1e2ec256"
+            },
+            {
+                "section": "history:sports:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "f1b562217c0daec81caf41f068310127b02c10561345417ee6a0c25fd96986f9"
+            },
+            {
+                "section": "history:sports:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "0672a9a9bd76c301df7c96fce763807c0f73a278221ff7c6c67f24b879d55ee7"
+            },
+            {
+                "section": "history:sports:4",
+                "answer_items": 8,
+                "items": 8,
+                "rejected": 0,
+                "sha256": "707600d4ccdbd1dbdd412e707103c96d8a143cd4abbaf3af3b06990b7b88781c"
+            },
+            {
+                "section": "history:articles:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "78d4463968a90d53750b19b207a7da73f5a1040712742ba4f68400362c7b1a65"
+            },
+            {
+                "section": "history:articles:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "03e091d1aafdbe0d2a9283f0ae2e86a7242c7e1e32dade2d7f14acebd61bec6c"
+            },
+            {
+                "section": "history:articles:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "e80725a0d1c12b3e82dfb875d0825599ae6498ec3105001793bf040de9ad3646"
+            },
+            {
+                "section": "history:articles:4",
+                "answer_items": 19,
+                "items": 19,
+                "rejected": 0,
+                "sha256": "f6fae60635f8f26ca31ae91ed65ffc0381f8e4a47a8fb3ef72b57b77ca23d018"
+            },
+            {
+                "section": "history:crime:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "413270e52c11810e6d372d2dfe8a7fbb9cd44a5ab2bcb64cefd60b3b2ad41c6d"
+            },
+            {
+                "section": "history:crime:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "b412b986c2ab441b13bc8a2c8bcfb4066129792a4e50d9939701938b33ef2aaf"
+            },
+            {
+                "section": "history:crime:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "20b7bfc6a9082245ec88f70eb4018bc9265374fb2dc5ff5c3b95a9f7f0183826"
+            },
+            {
+                "section": "history:crime:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "40fcf755ab3a3560d53a5c502c7801405ff31af8dddae6ad0a287844b6504ce7"
+            },
+            {
+                "section": "history:regionals:1",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "3fa54943afcc42bac9276bcb8db704cc782f89f078174552dcbd6ab2c06323bf"
+            },
+            {
+                "section": "history:regionals:2",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "ddaf5fc0aac2099bda306a468db243aee21ffe3b323c45973a75817e65089969"
+            },
+            {
+                "section": "history:regionals:3",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "d5b49950b9e32f5bdeb37fe700e0588ca6c65595af064ec5b2f76837d30a8193"
+            },
+            {
+                "section": "history:regionals:4",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "70cd6a0736bf90f7f6e46bd62bb848d608d84c010f3e975b87d9d676fe0c51be"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://puthiyakural.lk/2026/12/31/arrested-for-posting-videos-of-bullying-his-three-daughters-on-tiktok-8087",
+                "text_length": 1893,
+                "sha256": "fcabce1113af603734b546a966db7b28ef0eb59e07f7a9695bd1677b535bba97"
+            },
+            {
+                "section": "article:2",
+                "url": "https://puthiyakural.lk/2026/12/31/will-the-indonesian-earthquake-affect-sri-lanka-8086",
+                "text_length": 451,
+                "sha256": "f3234b16c9936992f7bdc7774237a8aa1a5a0826fad7705fc539e4820aba7838"
+            },
+            {
+                "section": "article:3",
+                "url": "https://puthiyakural.lk/2026/12/30/is-this-what-fate-means-8077",
+                "text_length": 2014,
+                "sha256": "00d867393518e0a287f5add5ec16b08f1f610ffce3bff2da587cca4ac5585f23"
+            },
+            {
+                "section": "article:4",
+                "url": "https://puthiyakural.lk/2026/12/31/189-kg-of-ice-drug-caught-in-homagama-8085",
+                "text_length": 378,
+                "sha256": "3f5bd038f3a7a6153ed5b0c6fd576e3956d89b80ac45c7320c8c810ee4dfa53a"
+            },
+            {
+                "section": "article:5",
+                "url": "https://puthiyakural.lk/2026/12/31/a-retired-police-officer-and-his-wife-were-kidnapped-and-killed-8084",
+                "text_length": 786,
+                "sha256": "49ff57ea4f5f996af5f3040fa742eade543c41ff65552ee96053a7bcafa42494"
+            }
+        ]
+    }
+}

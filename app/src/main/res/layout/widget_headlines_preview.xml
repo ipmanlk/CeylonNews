@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker preview: the same header and rows with sample stories, drawn
+     with day/night colour resources instead of the runtime palette. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cn_widget_preview_background"
+    android:orientation="vertical"
+    android:padding="@dimen/cn_widget_padding"
+    tools:ignore="Overdraw">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/app_name"
+        android:textColor="@color/cn_widget_preview_title"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/cn_widget_item_padding"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/widget_preview_coast_title"
+        android:textColor="@color/cn_widget_preview_title"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_preview_coast_meta"
+        android:textColor="@color/cn_widget_preview_meta"
+        android:textSize="12sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/cn_widget_divider"
+        android:layout_marginTop="@dimen/cn_widget_item_padding"
+        android:layout_marginBottom="@dimen/cn_widget_item_padding"
+        android:background="@color/cn_widget_preview_divider" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/widget_preview_cricket_title"
+        android:textColor="@color/cn_widget_preview_title"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_preview_cricket_meta"
+        android:textColor="@color/cn_widget_preview_meta"
+        android:textSize="12sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/cn_widget_divider"
+        android:layout_marginTop="@dimen/cn_widget_item_padding"
+        android:layout_marginBottom="@dimen/cn_widget_item_padding"
+        android:background="@color/cn_widget_preview_divider" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/widget_preview_weather_title"
+        android:textColor="@color/cn_widget_preview_title"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_preview_weather_meta"
+        android:textColor="@color/cn_widget_preview_meta"
+        android:textSize="12sp" />
+</LinearLayout>

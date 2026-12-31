@@ -1,0 +1,42 @@
+[
+  {
+    "document": {
+      "name": "projects/the-morning-39270/databases/(default)/documents/articles/morning-harbour",
+      "fields": {
+        "title": {"stringValue": "Harbour report"},
+        "meta": {
+          "mapValue": {
+            "fields": {
+              "excerpt": {"stringValue": "A short summary of the harbour report."},
+              "createdAt": {"timestampValue": "2026-12-04T09:00:00Z"}
+            }
+          }
+        },
+        "media": {"stringValue": "https://firebasestorage.googleapis.com/harbour.jpg"},
+        "content": {
+          "stringValue": "<p>First paragraph of the invented harbour report.</p><p>Second paragraph of the invented harbour report.</p>"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/the-morning-39270/databases/(default)/documents/articles/morning-terminal",
+      "fields": {
+        "title": {"stringValue": "Terminal report"},
+        "meta": {
+          "mapValue": {
+            "fields": {
+              "excerpt": {"stringValue": "A short summary of the terminal report."},
+              "createdAt": {"timestampValue": "2026-12-04T08:00:00Z"}
+            }
+          }
+        },
+        "media": {"stringValue": "https://firebasestorage.googleapis.com/terminal.jpg"},
+        "content": {
+          "stringValue": "<p>First paragraph of the invented terminal report.</p>"
+        }
+      }
+    }
+  }
+]

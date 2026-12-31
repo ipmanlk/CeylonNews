@@ -1,0 +1,27 @@
+{
+  "id": "drill-token-request",
+  "name": "Drill token request",
+  "homepage": "https://token-api.example",
+  "site": { "domains": ["token-api.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/api/list?limit=20&key={token}",
+          "prepare": {
+            "fetch": { "url": "{{site}}/" },
+            "take": { "token": { "css": "meta[name=api-key]", "attr": "content" } }
+          }
+        },
+        "parse": {
+          "as": "json",
+          "items": "items[*]",
+          "url": { "json": "url" },
+          "title": { "json": "title" },
+          "time": { "json": "published", "zone": "Asia/Colombo" }
+        }
+      },
+      "history": { "none": "The API has no older-story list yet" }
+    }
+  }
+}

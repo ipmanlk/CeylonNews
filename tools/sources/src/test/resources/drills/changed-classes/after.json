@@ -1,0 +1,37 @@
+{
+  "id": "drill-changed-classes",
+  "name": "Drill changed classes",
+  "homepage": "https://changed-classes.example",
+  "site": {
+    "domains": [
+      "changed-classes.example"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": {
+          "url": "{{site}}/news/"
+        },
+        "parse": {
+          "as": "html",
+          "items": "div.news-card",
+          "url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h3.news-card__title"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "history": {
+        "none": "The news page has no older stories"
+      }
+    }
+  }
+}

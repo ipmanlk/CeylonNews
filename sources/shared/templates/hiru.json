@@ -1,0 +1,81 @@
+{
+  "latest": {
+    "same_as": "history"
+  },
+  "history": {
+    "fetch": {
+      "url": "{{site}}/api/{{file}}?page={page}&category={{cat}}"
+    },
+    "parse": {
+      "as": "json",
+      "items": "[*]",
+      "ref": {
+        "json": "{{f}}_art_id"
+      },
+      "url": {
+        "json": "seourltitle",
+        "replace": [
+          [
+            "^(english|tamil)/",
+            ""
+          ]
+        ]
+      },
+      "base": "{{home}}/",
+      "title": {
+        "json": "{{f}}_title"
+      },
+      "time": {
+        "json": "{{f}}_added_date"
+      },
+      "image": {
+        "json": "{{img}}",
+        "replace": [
+          [
+            "^",
+            "https://cdn.hirunews.lk/Data/News_Images/"
+          ]
+        ]
+      },
+      "body": {
+        "json": "{{f}}_story"
+      }
+    },
+    "lists": [
+      {
+        "id": "general",
+        "vars": {
+          "cat": "General"
+        }
+      }
+    ],
+    "pager": {
+      "by": "page"
+    },
+    "time": "exact"
+  },
+  "article": {
+    "from": [
+      {
+        "as": "page",
+        "fetch": {
+          "url": "{url}"
+        }
+      },
+      {
+        "as": "inline"
+      },
+      {
+        "as": "excerpt"
+      }
+    ],
+    "body": {
+      "$first": [
+        {
+          "css": "div#this-article",
+          "text": "html"
+        }
+      ]
+    }
+  }
+}

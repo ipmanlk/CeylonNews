@@ -1,0 +1,143 @@
+{
+  "id": "aljazeera",
+  "name": "Al Jazeera",
+  "homepage": "https://www.aljazeera.com",
+  "site": {
+    "domains": [
+      "aljazeera.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".wysiwyg--all-content",
+              "text": "html"
+            },
+            {
+              "css": "p.article__subhead",
+              "text": "html"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".more-on",
+              ".in-article-ads",
+              ".container--ads"
+            ]
+          }
+        }
+      },
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/graphql",
+          "headers": {
+            "wp-site": "aje"
+          },
+          "query": {
+            "wp-site": "aje",
+            "operationName": "ArchipelagoAjeSectionPostsQuery",
+            "variables": {
+              "category": "{{cat}}",
+              "categoryType": "{{type}}",
+              "postTypes": [
+                "blog",
+                "episode",
+                "opinion",
+                "post",
+                "video",
+                "external-article",
+                "gallery",
+                "podcast",
+                "longform",
+                "liveblog"
+              ],
+              "quantity": 14,
+              "offset": "{offset:number}"
+            },
+            "extensions": {}
+          }
+        },
+        "parse": {
+          "as": "json",
+          "items": "data.articles[*]",
+          "ref": {
+            "json": "id"
+          },
+          "url": {
+            "json": "link"
+          },
+          "title": {
+            "json": "title"
+          },
+          "excerpt": {
+            "json": "excerpt"
+          },
+          "time": {
+            "json": "date",
+            "zone": "UTC"
+          },
+          "image": {
+            "json": "featuredImage.sourceUrl"
+          }
+        },
+        "lists": [
+          {
+            "id": "news",
+            "vars": {
+              "cat": "news",
+              "type": "categories"
+            }
+          },
+          {
+            "id": "economy",
+            "vars": {
+              "cat": "economy",
+              "type": "categories"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "cat": "sports",
+              "type": "categories"
+            }
+          },
+          {
+            "id": "features",
+            "vars": {
+              "cat": "features",
+              "type": "categories"
+            }
+          },
+          {
+            "id": "opinion",
+            "vars": {
+              "cat": "opinion",
+              "type": "post_type"
+            }
+          },
+          {
+            "id": "newsfeed",
+            "vars": {
+              "cat": "newsfeed",
+              "type": "categories"
+            }
+          }
+        ],
+        "pager": {
+          "by": "offset",
+          "step": 14
+        },
+        "time": "exact"
+      }
+    }
+  }
+}

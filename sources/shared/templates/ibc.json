@@ -1,0 +1,40 @@
+{
+  "note": "Tamilwin and Gagana. The link ends with the publish time.",
+  "site": {
+    "identity": [
+      "-(\\d{10})$"
+    ]
+  },
+  "latest": {
+    "same_as": "history"
+  },
+  "history": {
+    "parse": {
+      "as": "html",
+      "url": {
+        "css": "h4 > a",
+        "attr": "href"
+      },
+      "title": {
+        "css": "h4 > a"
+      },
+      "time": {
+        "url": "-(\\d{10})$",
+        "format": "epoch_s"
+      },
+      "image": {
+        "css": "img",
+        "attr": "data-src"
+      }
+    },
+    "lists": [
+      {
+        "id": "main"
+      }
+    ],
+    "pager": {
+      "by": "page"
+    },
+    "time": "exact"
+  }
+}

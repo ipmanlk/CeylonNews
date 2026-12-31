@@ -1,0 +1,23 @@
+{
+  "id": "drill-source-paused",
+  "name": "Drill paused source",
+  "homepage": "https://paused-news.example",
+  "site": { "domains": ["paused-news.example"] },
+  "pipelines": {
+    "en": {
+      "state": "paused",
+      "reason": "The publisher asked us to stop while its site is rebuilt",
+      "latest": {
+        "fetch": { "url": "{{site}}/news/" },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": { "css": "a", "attr": "href" },
+          "title": { "css": "h2" },
+          "time": { "css": "time", "attr": "datetime" }
+        }
+      },
+      "history": { "none": "The news page has no older stories" }
+    }
+  }
+}

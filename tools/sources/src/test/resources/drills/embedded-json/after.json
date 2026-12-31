@@ -1,0 +1,23 @@
+{
+  "id": "drill-embedded-json",
+  "name": "Drill embedded JSON",
+  "homepage": "https://embedded-news.example",
+  "site": { "domains": ["embedded-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/news/" },
+        "parse": {
+          "as": "json",
+          "embedded": { "find": { "css": "script#__NEXT_DATA__", "text": "html" } },
+          "items": "props.pageProps.items[*]",
+          "url": { "json": "url" },
+          "title": { "json": "headline" },
+          "time": { "json": "published", "zone": "Asia/Colombo" },
+          "excerpt": { "json": "summary" }
+        }
+      },
+      "history": { "none": "The news page has no older stories" }
+    }
+  }
+}

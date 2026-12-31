@@ -1,0 +1,24 @@
+{
+  "id": "thinakaran",
+  "name": "Thinakaran",
+  "homepage": "https://www.thinakaran.lk",
+  "site": {
+    "domains": [
+      "thinakaran.lk"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "clean": {
+          "remove": [
+            "p:has(a[href*='whatsapp.com/channel/0029Va9s0WK6buMRz0Iu8V1N'])"
+          ]
+        }
+      }
+    }
+  }
+}

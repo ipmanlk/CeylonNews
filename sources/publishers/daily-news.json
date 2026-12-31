@@ -1,0 +1,27 @@
+{
+  "id": "daily-news",
+  "name": "Daily News",
+  "homepage": "https://www.dailynews.lk",
+  "site": {
+    "domains": [
+      "dailynews.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".inner-post-entry",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

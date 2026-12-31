@@ -1,0 +1,219 @@
+{
+    "version": 1,
+    "pipeline": "gagana/si",
+    "captured_at": "2026-12-31T12:21:24.760144065Z",
+    "clock": "2026-12-31T12:21:24.760144065Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://gagana.lk/robots.txt",
+            "file": "gagana-si/0001.txt",
+            "sha256": "a04d0b8f486f538e5757beccebb4e19d478bf536049bbec265421b1f18472a56",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 132,
+            "headers": {
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:25 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=1",
+            "file": "gagana-si/0002.html",
+            "sha256": "44474f8cc9d3da8b6473390b31adf55a84ac98d0939e5693d7f01be5b793eb7e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 42725,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:26 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=2",
+            "file": "gagana-si/0003.html",
+            "sha256": "f575fb9e4c52f308ad5ed81e747699ac6a3eaf6ad7c377733079db842729ca7f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 41220,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:29 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=3",
+            "file": "gagana-si/0004.html",
+            "sha256": "9ab9d1cd87b7cd5a17514bbfc02a59f801846f6fbb2e11607819fb17eff175a2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 43152,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://gagana.lk/news/srilanka/feed?page=4",
+            "file": "gagana-si/0005.html",
+            "sha256": "276177e10a5e0dff22df508ded7ce85777ee7cef9e193c8752c7190e85115146",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 42832,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:33 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://gagana.lk/article/colombo-inflation-falls-nine-percent-in-december-1798714409",
+            "file": "gagana-si/0006.html",
+            "sha256": "6da4e1a9b86344b74c100e2dffc34f3f3647d232637e375fdad59abc9586c756",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 190941,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:33 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://gagana.lk/article/sri-lanka-introduces-online-environmental-permits-1798709318",
+            "file": "gagana-si/0007.html",
+            "sha256": "31e3948f215075b9bef08664647aee101f16e491e8b78edb5192f6295bf6f28e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 191508,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:34 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://gagana.lk/article/woman-killed-in-galle-shooting-1798639284",
+            "file": "gagana-si/0008.html",
+            "sha256": "0a767e274d1d71bb250865483853e7ebf768dfd7e64eb96d9b9c46b4d08bbcd2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 191003,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:35 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://gagana.lk/article/over-10000-victims-of-online-financial-scams-1798708445",
+            "file": "gagana-si/0009.html",
+            "sha256": "fb578c60cc2868f0902594e7c4f33435fbeb8d6f2b8293ec2dd2fdf355c6c69e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 196234,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:36 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://gagana.lk/article/strong-lightning-warning-issued-until-11-59-pm-1798707743",
+            "file": "gagana-si/0010.html",
+            "sha256": "1e579f9925579b49243c2b6d2ea88e600d3f308367edea3366b035759708f38a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 197036,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:37 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "695ca53c40f78a618ea3359446309fd570639fd44ef9024c088a99edfc34037a"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "f5ed0f8723e80e5fe5ab1f83d890982f439c208743706526e3b6869570c483b8"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "78fae5556d9b571d57246f8ccba15d512b77ee52d65e98dcb2d5b2420f6b4b3f"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "fd98180146462a0ef7fab83729b563b898801bcf957d85e1d05a30856b7e0e01"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 36,
+                "items": 36,
+                "rejected": 0,
+                "sha256": "bde8c6c12574b11fbb95fdeb05fe8a5d7075398a754e772b18c4a76e0a10837d"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://gagana.lk/article/colombo-inflation-falls-nine-percent-in-december-1798714409",
+                "text_length": 557,
+                "sha256": "eafbfffc4a3f95eeb0345e693e1ffc3b3904891ae86b15bd75808be9372d7b2a"
+            },
+            {
+                "section": "article:2",
+                "url": "https://gagana.lk/article/sri-lanka-introduces-online-environmental-permits-1798709318",
+                "text_length": 373,
+                "sha256": "61b1bee29985f041215a1530fe5c8d448537c05d0717b910562ad3870a9ac661"
+            },
+            {
+                "section": "article:3",
+                "url": "https://gagana.lk/article/woman-killed-in-galle-shooting-1798639284",
+                "text_length": 227,
+                "sha256": "347979f6e0f676edd7d38c94cf092325096d81443eed6c46e352aa19d17414ab"
+            },
+            {
+                "section": "article:4",
+                "url": "https://gagana.lk/article/over-10000-victims-of-online-financial-scams-1798708445",
+                "text_length": 1120,
+                "sha256": "3feeac339f7fcf2cff51b749d8afb8348f6f64eac43480c87d4f9b2b9bd5c26a"
+            },
+            {
+                "section": "article:5",
+                "url": "https://gagana.lk/article/strong-lightning-warning-issued-until-11-59-pm-1798707743",
+                "text_length": 538,
+                "sha256": "c006c9724be7bae5433ca82c7ab715be7247d667c3378f73c0512001de449912"
+            }
+        ]
+    }
+}

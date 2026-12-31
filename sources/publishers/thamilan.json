@@ -1,0 +1,31 @@
+{
+  "id": "thamilan",
+  "name": "Thamilan",
+  "homepage": "https://www.thamilan.lk",
+  "site": {
+    "domains": [
+      "thamilan.lk"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "use": [
+        "firestore-news"
+      ],
+      "vars": {
+        "project": "thamilan-d410a"
+      },
+      "article": {
+        "clean": {
+          "trailing": {
+            "$add": [
+              {
+                "drop_if": "^-[^\\n-]{2,40}-$"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sample stories for the widget picker; they are not app copy. -->
+    <string name="widget_preview_coast_title" translatable="false">Sri Lanka unveils new coastal protection plan</string>
+    <string name="widget_preview_coast_meta" translatable="false">Daily News • 2h ago</string>
+    <string name="widget_preview_cricket_title" translatable="false">Cricket team names squad for home series</string>
+    <string name="widget_preview_cricket_meta" translatable="false">The Island • 4h ago</string>
+    <string name="widget_preview_weather_title" translatable="false">Heavy showers expected across the western province</string>
+    <string name="widget_preview_weather_meta" translatable="false">Ada Derana • 6h ago</string>
+</resources>

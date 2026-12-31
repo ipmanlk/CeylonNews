@@ -1,0 +1,21 @@
+{
+  "id": "drill-embedded-json",
+  "name": "Drill embedded JSON",
+  "homepage": "https://embedded-news.example",
+  "site": { "domains": ["embedded-news.example"] },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "fetch": { "url": "{{site}}/news/" },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": { "css": "a", "attr": "href" },
+          "title": { "css": "h2" },
+          "time": { "css": "time", "attr": "datetime" }
+        }
+      },
+      "history": { "none": "The news page has no older stories" }
+    }
+  }
+}

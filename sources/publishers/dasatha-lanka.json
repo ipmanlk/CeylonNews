@@ -1,0 +1,27 @@
+{
+  "id": "dasatha-lanka",
+  "name": "Dasatha Lanka News",
+  "homepage": "https://dasathalankanews.com",
+  "site": {
+    "domains": [
+      "dasathalankanews.com"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".td-post-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

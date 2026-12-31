@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Mawrata News</title>
+    <link>https://mawratanews.lk/</link>
+    <description>Invented stories with unusable page images.</description>
+    <item>
+      <title>Logo report</title>
+      <link>https://mawratanews.lk/news/logo-report/</link>
+      <pubDate>Fri, 25 Dec 2026 13:30:27 +0000</pubDate>
+      <description><![CDATA[<p>A short summary of the logo report.</p>]]></description>
+      <content:encoded><![CDATA[
+        <p>First paragraph of the invented logo report. The publisher logo appeared in the page header instead of the story image.</p>
+        <p>Second paragraph of the invented logo report. The reporter said the story would still appear in the feed without a picture.</p>
+        <p>Third paragraph of the invented logo report. Sri Lanka Latest News</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Default share report</title>
+      <link>https://mawratanews.lk/news/default-share-report/</link>
+      <pubDate>Fri, 25 Dec 2026 13:00:00 +0000</pubDate>
+      <description><![CDATA[<p>A short summary of the default share report.</p>]]></description>
+      <content:encoded><![CDATA[
+        <p>First paragraph of the invented default share report. The page carried the publisher's default share image for the story.</p>
+        <p>Second paragraph of the invented default share report. The reporter said the story would still appear in the feed without a picture.</p>
+        <p>Third paragraph of the invented default share report. Sri Lanka Latest News</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Failed fill report</title>
+      <link>https://mawratanews.lk/news/failed-fill-report/</link>
+      <pubDate>Fri, 25 Dec 2026 12:30:00 +0000</pubDate>
+      <description><![CDATA[<p>A short summary of the failed fill report.</p>]]></description>
+      <content:encoded><![CDATA[
+        <p>First paragraph of the invented failed fill report. The page could not be downloaded while the list was read.</p>
+        <p>Second paragraph of the invented failed fill report. The reporter said the story would still appear in the feed without a picture.</p>
+        <p>Third paragraph of the invented failed fill report. Sri Lanka Latest News</p>
+      ]]></content:encoded>
+    </item>
+  </channel>
+</rss>

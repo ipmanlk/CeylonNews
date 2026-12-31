@@ -1,0 +1,80 @@
+{
+  "id": "lankadeepa",
+  "name": "Lankadeepa",
+  "homepage": "https://www.lankadeepa.lk",
+  "site": {
+    "domains": [
+      "lankadeepa.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "offset-listing"
+      ],
+      "history": {
+        "parse": {
+          "as": "html",
+          "items": "article.cat-list-item",
+          "url": {
+            "css": ".cat-list-text a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h3"
+          },
+          "excerpt": {
+            "css": "p.cat-item-teaser"
+          },
+          "time": {
+            "css": ".story-meta span"
+          },
+          "image": {
+            "css": "img.cat-thumb-img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "latest",
+            "vars": {
+              "section": "latest-news/1"
+            }
+          }
+        ],
+        "time": "day"
+      },
+      "site": {
+        "charset": "UTF-8"
+      },
+      "latest": {
+        "$unset": true,
+        "fetch": {
+          "url": "{{site}}/rss/latest_news/1"
+        },
+        "parse": {
+          "as": "rss"
+        },
+        "covers": [
+          "latest"
+        ]
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".article-body",
+              "text": "html"
+            }
+          ]
+        },
+        "image": {
+          "from": [
+            "body",
+            "card"
+          ]
+        }
+      }
+    }
+  }
+}

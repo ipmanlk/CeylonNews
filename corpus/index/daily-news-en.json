@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "daily-news/en",
+    "captured_at": "2026-12-31T12:20:50.666095119Z",
+    "clock": "2026-12-31T12:20:50.666095119Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/robots.txt",
+            "file": "daily-news-en/0001.txt",
+            "sha256": "52ebf8b83b26dd77e5b9967b3247b987ed1920476b2d1797f6a6fc63d3bcc290",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 183,
+            "headers": {
+                "content-type": "text/plain",
+                "date": "Thu, 31 Dec 2026 12:20:51 GMT",
+                "etag": "W/\"6b09189e-b7\"",
+                "last-modified": "Fri, 27 Nov 2026 05:43:58 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "daily-news-en/0002.json",
+            "sha256": "31b6a01131365e3b9fde4fd32fae3888412a80a4735a6b87117fd9f49c7af3b0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 76805,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:52 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:20:51.666Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "daily-news-en/0003.json",
+            "sha256": "502d4b42ae9f7226d568449d532f242a366b0d7411b3e10d645d981ffd02254f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 194154,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:54 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A20%3A51.666Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T19:32:52Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "daily-news-en/0004.json",
+            "sha256": "f1486cdb8bf740236f526a35b94b6db44980e405fac8e933f4250126549b8f0e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 186484,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:55 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T19%3A32%3A52Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T19:34:29Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "daily-news-en/0005.json",
+            "sha256": "60be41e1c3bf778f992fec814c99cca2e2b2b2e35f9e50e2e569ed657f5f97ab",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 167109,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:57 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T19%3A34%3A29Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T03:32:27Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "daily-news-en/0006.json",
+            "sha256": "dbd62fb5def8230fd464bd8669888b7276e1fe0383cf9f86c11a959429069f1a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 180420,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:59 GMT",
+                "link": "<https://dailynews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T03%3A32%3A27Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1060296?_fields=id,link,title,content",
+            "file": "daily-news-en/0007.json",
+            "sha256": "882e7cd835242f4399060d730256724777062e4f4bf655178c14536fc231e67f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2257,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:00 GMT",
+                "link": "<https://dailynews.lk/2026/12/31/breaking-news/1060296/mp-chanakas-brother-arrested/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1060265?_fields=id,link,title,content",
+            "file": "daily-news-en/0008.json",
+            "sha256": "114841a9efc9b921c06ea481a7080319b893093c3426bcd745e78a44f06cfe63",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3981,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:00 GMT",
+                "link": "<https://dailynews.lk/2026/12/31/sports/1060265/selectors-axe-two-regular-spinners-for-kiwi-tour/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1060196?_fields=id,link,title,content",
+            "file": "daily-news-en/0009.json",
+            "sha256": "073942e3aac7ca3c0dfd165b4109024e8a0f0f1d6893d0447b40c6d815108171",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6566,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:01 GMT",
+                "link": "<https://dailynews.lk/2026/12/31/general-opinion/1060196/buduruwakanda-days/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1060179?_fields=id,link,title,content",
+            "file": "daily-news-en/0010.json",
+            "sha256": "495b528d2780d5f401f79580308bf188cc175ef1aa4725110d9fec5ab6e5d049",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3622,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:01 GMT",
+                "link": "<https://dailynews.lk/2026/12/31/business/1060179/new-product-development-vital-to-strengthen-manufacturing-economy-prof-bandara/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.dailynews.lk/wp-json/wp/v2/posts/1060274?_fields=id,link,title,content",
+            "file": "daily-news-en/0011.json",
+            "sha256": "20791042aed2db37f3139cee722db375fea3eca868cead50b9270bc30e06a2b0",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5157,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:02 GMT",
+                "link": "<https://dailynews.lk/2026/12/31/sports/1060274/lakshan-and-sanoj-lead-colts-to-third-successive-victory/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "aa457e44868ae5a9cde47f5d789500a3859a7a1a5762d259606aed2776960999"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "44060676a77e0cc1ea8185646cd03eecacfa7e94a8676105451a5bcb975d4341"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "2e12547a8f26a964d51607bf1b09a8332664d0f9a4deea1cbb7b0e115403d4f5"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6835f203b4359b061918f160f16f5f6e87b0f0ae3e4650b0ed4969ae0b661e42"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "27a9568546dcae1ef2aae659eb09fad0e837f1a92f71339ec85ca49d7cb61f84"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://dailynews.lk/2026/12/31/breaking-news/1060296/mp-chanakas-brother-arrested/",
+                "text_length": 1978,
+                "sha256": "72137eb6d09d31ef97e7bb049a1da8ff062b5f1cba6a427ba4f396b1cc7a8e9c"
+            },
+            {
+                "section": "article:2",
+                "url": "https://dailynews.lk/2026/12/31/sports/1060265/selectors-axe-two-regular-spinners-for-kiwi-tour/",
+                "text_length": 3553,
+                "sha256": "0ba1df48d2b83da5e671713c3963e7f72298f3844202d53f33875937b87ebdfe"
+            },
+            {
+                "section": "article:3",
+                "url": "https://dailynews.lk/2026/12/31/general-opinion/1060196/buduruwakanda-days/",
+                "text_length": 5846,
+                "sha256": "d3d0b375daaa29f94abfc6c8a157d21db2fedd482636d4d0f51888a34973aeac"
+            },
+            {
+                "section": "article:4",
+                "url": "https://dailynews.lk/2026/12/31/business/1060179/new-product-development-vital-to-strengthen-manufacturing-economy-prof-bandara/",
+                "text_length": 3247,
+                "sha256": "a0eb0ceb014c050ea60a48d2d2b843f26dad62e3df4bc429ed70ab46a9659178"
+            },
+            {
+                "section": "article:5",
+                "url": "https://dailynews.lk/2026/12/31/sports/1060274/lakshan-and-sanoj-lead-colts-to-third-successive-victory/",
+                "text_length": 4527,
+                "sha256": "51489c75701d864ad0ba490db8623bca2f3b18019cdf2a582f3e3c4d82529395"
+            }
+        ]
+    }
+}

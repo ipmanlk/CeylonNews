@@ -1,0 +1,126 @@
+{
+  "id": "sunday-times",
+  "name": "The Sunday Times",
+  "homepage": "https://www.sundaytimes.lk",
+  "site": {
+    "domains": [
+      "sundaytimes.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "site": {
+        "identity": [
+          "-(\\d{5,})\\.html$"
+        ]
+      },
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/{yy}{MM}{dd}/{{sec}}"
+        },
+        "parse": {
+          "as": "html",
+          "items": "div.post",
+          "url": {
+            "css": "h2.entry_title a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h2.entry_title"
+          },
+          "excerpt": {
+            "css": "p:not(.postmeta)"
+          },
+          "time": {
+            "url": "/(\\d{6})/",
+            "format": "yyMMdd"
+          },
+          "image": {
+            "css": "a > img",
+            "attr": "src",
+            "replace": [
+              [
+                "-\\d+_\\d+(\\.\\w+)$",
+                "$1"
+              ]
+            ]
+          }
+        },
+        "lists": [
+          {
+            "id": "news",
+            "vars": {
+              "sec": "news"
+            }
+          },
+          {
+            "id": "columns",
+            "vars": {
+              "sec": "columns"
+            }
+          },
+          {
+            "id": "plus",
+            "vars": {
+              "sec": "plus"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "sec": "sports"
+            }
+          },
+          {
+            "id": "business-times",
+            "vars": {
+              "sec": "business-times"
+            }
+          }
+        ],
+        "pager": {
+          "by": "date",
+          "step": "week",
+          "weekday": "sunday"
+        },
+        "time": "day"
+      },
+      "article": {
+        "clean": {
+          "remove": {
+            "$add": [
+              "h1",
+              ".subnav",
+              ".single-default",
+              ".hitAddBlock",
+              "#gab_share_widget-4",
+              ".gab_share_widget",
+              ".clear",
+              ".related",
+              ".comments",
+              ".advertisement"
+            ]
+          },
+          "leading": {
+            "$add": [
+              {
+                "drop_if": "(?i)^By [A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+){0,5}$"
+              }
+            ]
+          }
+        },
+        "body": {
+          "$first": [
+            {
+              "css": "#content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

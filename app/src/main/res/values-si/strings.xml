@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ceylon News</string>
+    <string name="widget_name">නවතම ප්‍රධාන පුවත්</string>
+    <string name="widget_desc">පුවත විවෘත කිරීමට සිරස්තලයක් තට්ටු කරන්න</string>
+    <string name="widget_empty">ශීර්ෂ පුවත් සඳහා Ceylon News විවෘත කරන්න</string>
+    <string name="shortcut_search">සොයන්න</string>
+    <string name="shortcut_search_long">ලිපි සොයන්න</string>
+    <string name="shortcut_saved">සුරකින ලද</string>
+    <string name="shortcut_saved_long">සුරකින ලද ලිපි</string>
+    <string name="shortcut_new_stories">නව පුවත්</string>
+    <string name="shortcut_new_stories_long">නවතම පුවත්</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_home">මුල් පිටුව</string>
+    <string name="tab_search">සොයන්න</string>
+    <string name="tab_saved">සුරකින ලද</string>
+    <string name="tab_settings">සැකසීම්</string>
+
+    <!-- Global feedback -->
+    <string name="offline_banner">ඔබ නොබැඳි ය. බාගත කළ පුවත් පෙන්වයි.</string>
+    <string name="feed_refresh_failed">පුවත් යාවත්කාලීන කළ නොහැකි විය. බාගත කළ පුවත් පෙන්වයි.</string>
+
+    <!-- Language select -->
+    <string name="language_subtitle">ඔබේ භාෂාවෙන් ශ්‍රී ලාංකික පුවත්</string>
+    <string name="language_choose_heading">ඔබේ භාෂාව තෝරන්න</string>
+    <string name="language_choose_hint">භාෂාව තෝරන්න · மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="language_news_english">News in English</string>
+    <string name="language_news_sinhala">සිංහලෙන් පුවත්</string>
+    <string name="language_news_tamil">தமிழில் செய்திகள்</string>
+    <string name="language_footer">ඔබට ඕනෑම වෙලාවක සැකසීම් තුළින් භාෂාව වෙනස් කළ හැක.</string>
+    <string name="language_legal_footer">ප්‍රසිද්ධ ප්‍රභවවලින් අන්තර්ගතය; සියලු හිමිකම් අදාළ මූලාශ්‍ර සතුය.</string>
+
+    <!-- Home -->
+    <string name="home_resume_percent">දිගටම කියවන්න · %1$d%%</string>
+    <string name="home_continue_reading">දිගටම කියවන්න</string>
+    <plurals name="home_percent_read">
+        <item quantity="one">%d%% කියවා ඇත</item>
+        <item quantity="other">%d%% කියවා ඇත</item>
+    </plurals>
+    <string name="home_latest">නවතම</string>
+    <string name="home_loading_more">තවත් පූරණය වෙමින්…</string>
+    <string name="feed_session_divider">පහත සමහර පුවත් අඩු විය හැක</string>
+    <string name="feed_session_keep_looking">තවත් සොයන්න</string>
+    <string name="feed_empty_offline">ඔබ නොබැඳිව සිටී. නැවත සම්බන්ධ වූ විට පුවත් පූරණය වේ.</string>
+    <string name="feed_empty_mobile_off">මෙම යෙදුම සඳහා ජංගම දත්ත අක්‍රියයි. Wi-Fi වෙත සම්බන්ධ වන්න, නැතහොත් සැකසීම් තුළ ජංගම දත්තවලට ඉඩ දෙන්න.</string>
+    <string name="feed_empty_data_saver">දත්ත සුරැකුම සක්‍රියයි. පුවත් පූරණය කිරීමට Wi-Fi වෙත සම්බන්ධ වන්න.</string>
+    <string name="feed_session_loading">පැරණි පුවත් ලබා ගනිමින්…</string>
+    <string name="feed_session_set_aside">%1$s වෙතින් මේ මොහොතේ පුවත් ලබාගත නොහැක</string>
+    <string name="feed_session_offline">ඔබ නොබැඳිය. සුරැකි පුවත් තවමත් ලබාගත හැක.</string>
+    <string name="feed_session_mobile_off">ජංගම දත්ත අක්‍රියයි. සුරැකි පුවත් තවමත් ලබාගත හැක.</string>
+    <string name="feed_session_data_saver">දත්ත සුරැකුම ක්‍රියාත්මකයි. සුරැකි පුවත් තවමත් ලබාගත හැක.</string>
+    <string name="feed_session_back_online">ඔබ නැවත සබැඳියි</string>
+    <string name="feed_session_failed">පැරණි පුවත් ලබාගත නොහැකි විය</string>
+    <string name="feed_session_daily_limit">අදට සීමාව අවසන්</string>
+    <string name="feed_session_nothing_unread">මෙම කොටසේ නොකියවූ පුවත් නැත</string>
+    <string name="feed_session_end">ඔබ අවසානයට පැමිණ ඇත</string>
+    <string name="feed_session_end_without_history">%1$s වෙතින් පැරණි පුවත් ලබාගත නොහැක</string>
+    <string name="home_error_title">පුවත් සංග්‍රහය පූරණය කළ නොහැකි විය</string>
+    <string name="home_error_body">ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න</string>
+    <string name="home_try_again">නැවත උත්සාහ කරන්න</string>
+    <string name="home_error_more">තවත් පූරණය කළ නොහැකි විය</string>
+    <string name="home_retry">යළි උත්සාහ</string>
+    <string name="home_source_all">සියල්ල</string>
+    <string name="home_read">කියවූ</string>
+    <string name="home_no_source_stories_title">මෙම මූලාශ්‍රවලින් පුවත් නැත</string>
+    <string name="home_no_source_stories_body">වෙනත් මූලාශ්‍රයක් උත්සාහ කරන්න හෝ සියලු මූලාශ්‍ර පෙන්වන්න.</string>
+    <string name="home_show_all_sources">සියලු මූලාශ්‍ර පෙන්වන්න</string>
+    <string name="home_all_read_title">නොකියවූ පුවත් නැත</string>
+    <string name="home_all_read_body">මෙහි ඇති සියල්ල දැනටමත් කියවා ඇත. සම්පූර්ණ සංග්‍රහය බැලීමට කියවූ ඒවා සඟවන්න අක්‍රිය කරන්න.</string>
+    <string name="home_show_read">කියවූ පුවත් පෙන්වන්න</string>
+    <string name="ptr_pull">නැවුම් කිරීමට ඇදගන්න</string>
+    <string name="ptr_release">නැවුම් කිරීමට මුදා හරින්න</string>
+    <string name="ptr_refreshing">නැවුම් වෙමින්…</string>
+
+    <!-- Relative times and sizes -->
+    <string name="time_just_now">දැන්</string>
+    <string name="time_minutes_ago">විනාඩි %d කට පෙර</string>
+    <plurals name="time_hours_ago">
+        <item quantity="one">පැය %d කට පෙර</item>
+        <item quantity="other">පැය %d කට පෙර</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">දින %d කට පෙර</item>
+        <item quantity="other">දින %d කට පෙර</item>
+    </plurals>
+    <string name="cache_size_zero">0 MB</string>
+    <string name="cache_size_value">%1$.2f MB</string>
+    <plurals name="home_new_stories">
+        <item quantity="one">නව පුවත් %d ක්</item>
+        <item quantity="other">නව පුවත් %d ක්</item>
+    </plurals>
+    <plurals name="read_time_minutes">
+        <item quantity="one">මිනිත්තු %d කියවීම</item>
+        <item quantity="other">මිනිත්තු %d කියවීම</item>
+    </plurals>
+
+    <!-- Article -->
+    <string name="article_loading">ලිපිය පූරණය වෙමින්…</string>
+    <string name="article_failed">ලිපිය පූරණය අසාර්ථක විය</string>
+    <string name="article_unavailable">මෙම ලිපිය තවදුරටත් නොමැත</string>
+    <string name="article_go_back">ආපසු</string>
+    <string name="article_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="article_open_publisher">ප්‍රකාශකයාගේ අඩවියේ අරින්න</string>
+    <string name="article_checking">යාවත්කාලීන සඳහා පරීක්ෂා කරමින්</string>
+    <string name="article_failure_offline">ඔබ නොබැඳිව සිටී. සුරකින ලද පිටපත පෙන්වයි.</string>
+    <string name="article_failure_timeout">ප්‍රකාශකයා ප්‍රතිචාර දැක්වීමට ඉතා ප්‍රමාද විය.</string>
+    <string name="article_failure_network">ප්‍රකාශකයා වෙත ළඟා විය නොහැකි විය.</string>
+    <string name="article_failure_rate_limited">ප්‍රකාශකයා දැනට පිවිසුම් සීමා කර ඇත.</string>
+    <string name="article_failure_robots">මෙම පිටුව ලබාගැනීමට ප්‍රකාශකයා අවසර නොදේ.</string>
+    <string name="article_failure_bot_check">ප්‍රකාශකයාට බ්‍රව්සර් පරීක්ෂාවක් අවශ්‍ය වේ.</string>
+    <string name="article_failure_needs_foreground">මෙම ලිපිය පූරණය සම්පූර්ණ කිරීමට යෙදුම නැවත විවෘත කරන්න.</string>
+    <string name="article_failure_too_large">ප්‍රකාශකයාගේ පිටුව මෙහි පූරණය කිරීමට ඉතා විශාලය.</string>
+    <string name="article_failure_other_domain">ලිපිය වෙනත් වෙබ් අඩවියකට ගියේය.</string>
+    <string name="article_failure_wrong_type">ප්‍රකාශකයාගේ පිටුව කියවිය හැකි ලිපියක් නොවේ.</string>
+    <string name="article_failure_no_items">ප්‍රකාශකයාගේ පිටුවේ ලිපි පෙළක් හමු නොවීය.</string>
+    <string name="article_failure_no_body">ප්‍රකාශකයාගේ පිටුවේ කියවිය හැකි ලිපි අන්තර්ගතයක් නැත.</string>
+    <string name="article_failure_checks_failed">මෙම මූලාශ්‍රය තවදුරටත් ප්‍රකාශකයාගේ පිටුවට ගැළපෙන්නේ නැත.</string>
+    <string name="article_failure_refetch">ලිපිය නැවත ලබාගැනීම අවශ්‍යයි.</string>
+    <string name="article_failure_removed_by_publisher">ප්‍රකාශකයා මෙම ලිපිය ඉවත් කර ඇත.</string>
+    <string name="article_failure_publisher_error">ප්‍රකාශකයා සේවාදායක දෝෂයක් වාර්තා කළේය.</string>
+    <string name="article_failure_recipe_missing">මෙම මූලාශ්‍රය කියවීමට ලබා නොගත හැක.</string>
+    <string name="article_failure_unknown">මෙම ලිපිය පූරණය කිරීමේදී යම් දෝෂයක් සිදුවිය.</string>
+    <string name="article_read_original">%s හි කියවන්න</string>
+    <string name="article_related">ආශ්‍රිත පුවත්</string>
+    <string name="article_share">ලිපිය බෙදාගන්න</string>
+    <string name="article_back">ආපසු</string>
+    <string name="article_save">ලිපිය සුරකින්න</string>
+    <string name="article_remove_saved">සුරකින ලද ඒවායින් ඉවත් කරන්න</string>
+    <string name="article_copy_link">සබැඳිය පිටපත් කරන්න</string>
+    <string name="article_open_original">මුල් පිටපත අරින්න</string>
+    <string name="viewer_close">නරඹනය වසන්න</string>
+    <string name="viewer_save">පින්තූරය සුරකින්න</string>
+    <string name="viewer_open">පින්තූර නරඹනය අරින්න</string>
+    <string name="viewer_place">පින්තූර %1$d / %2$d</string>
+    <string name="toast_link_copied">සබැඳිය පිටපත් කරන ලදී</string>
+    <string name="toast_gallery_saved">පින්තූරය ගැලරියට සුරකින ලදී</string>
+    <string name="toast_gallery_failed">පින්තූරය සුරැකිය නොහැකි විය</string>
+    <string name="toast_gallery_denied">ගැලරි අවසරය ප්‍රතික්ෂේප විය</string>
+    <string name="article_text_size">අකුරු ප්‍රමාණය</string>
+    <string name="text_size_preview">ලිපි පෙනෙන ආකාරය මෙයයි.</string>
+    <string name="article_listen">සවන් දෙන්න</string>
+    <string name="article_pause">විරාමය</string>
+    <string name="article_resume">දිගටම සවන් දෙන්න</string>
+    <string name="article_stop">නවත්වන්න</string>
+    <string name="listen_install_voice_message">ලිපියට සවන් දීමට මෙම භාෂාවේ හඬක් ස්ථාපනය කරන්න.</string>
+    <string name="listen_unsupported_voice_message">මෙම කථන එන්ජිමට මෙම භාෂාව කථා කළ නොහැක. වෙනත් එන්ජිමක හඬක් තිබිය හැක.</string>
+    <string name="listen_install_voice_action">හඬ ස්ථාපනය කරන්න</string>
+    <string name="listen_voice_settings_action">පෙළ-කථන සැකසුම්</string>
+    <string name="toast_listen_settings_unavailable">පෙළ-කථන සැකසුම් විවෘත කළ නොහැකි විය.</string>
+    <string name="toast_listen_failed">සවන්දීම ආරම්භ කළ නොහැකි විය. හඬ තවමත් බාගත වෙමින් ඇති විය හැක; මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="toast_listen_unavailable">සවන්දීම තවම සූදානම් නැත</string>
+    <string name="toast_listen_no_text">ලිපියේ පෙළ නොමැත</string>
+    <string name="play_video">වීඩියෝව නරඹන්න</string>
+    <string name="toast_no_browser">බ්‍රවුසරයක් නොමැත</string>
+    <string name="toast_nothing_to_share">බෙදාගැනීමට කිසිවක් නැත</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">ලිපි සොයන්න…</string>
+    <string name="search_label">ලිපි සොයන්න</string>
+    <string name="search_language_title">සෙවුම් භාෂාව</string>
+    <string name="search_language_all">සියලු භාෂා</string>
+    <string name="search_language_en">ඉංග්‍රීසි</string>
+    <string name="search_language_si">සිංහල</string>
+    <string name="search_language_ta">දෙමළ</string>
+    <string name="search_browse_sources">මූලාශ්‍ර බලන්න</string>
+    <string name="search_no_results_body">සෙවුම මෙම උපාංගයේ ගබඩා කළ පුවත් ආවරණය කරයි. පෙරහන් අඩු කර හෝ වෙනත් වචනයක් උත්සාහ කරන්න.</string>
+    <string name="search_recent_title">මෑත සෙවුම්</string>
+    <string name="search_clear">මකන්න</string>
+    <string name="search_hint">සෙවීමට අක්ෂර 3 ක් වත් ටයිප් කරන්න</string>
+    <string name="search_loading">සොයමින්…</string>
+    <string name="search_empty">ගබඩා කළ පුවත් ගැලපෙන්නේ නැත</string>
+    <string name="search_error">බාගත කළ ලිපි සෙවීමට නොහැකි විය</string>
+    <string name="search_retry">යළි උත්සාහ</string>
+    <string name="search_remove_recent">%s ඉවත් කරන්න</string>
+    <string name="search_clear_recent">මෑත සෙවුම් මකන්න</string>
+
+    <!-- Saved -->
+    <string name="saved_title">සුරකින ලද ලිපි</string>
+    <string name="saved_time">සුරකින ලදී %1$s</string>
+    <string name="saved_select_all_failed">සුරකින ලද ලිපි තෝරා ගත නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="saved_load_failed_title">සුරකින ලද ලිපි පූරණය කළ නොහැකි විය</string>
+    <string name="saved_load_failed_body">ඔබේ සුරකින ලද ලිපි තවමත් මෙම උපාංගයේ ඇත. නැවත උත්සාහ කරන්න.</string>
+    <string name="history_load_failed_title">කියවීමේ ඉතිහාසය පූරණය කළ නොහැකි විය</string>
+    <string name="history_load_failed_body">ඔබේ ඉතිහාසය තවමත් මෙම උපාංගයේ ඇත. නැවත උත්සාහ කරන්න.</string>
+    <string name="library_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="saved_empty_title">තවම සුරකින ලද ලිපි නැත</string>
+    <string name="saved_empty_body">ලිපියක් සුරැකීමට එහි පිටු සලකුණු නිරූපකය තට්ටු කරන්න</string>
+    <string name="saved_browse">පුවත් බලන්න</string>
+    <string name="saved_search_placeholder">සුරකින ලද ලිපි සොයන්න…</string>
+    <string name="saved_search_label">සුරකින ලද ලිපි සොයන්න</string>
+    <string name="saved_no_match_title">සුරකින ලද ඒවායේ ගැළපීම් නැත</string>
+    <string name="saved_no_match_body">වෙනත් මාතෘකාවක් හෝ මූලාශ්‍ර නමක් උත්සාහ කරන්න</string>
+    <string name="saved_clear_search">සෙවුම මකන්න</string>
+    <string name="saved_removed">ඉවත් කරන ලදී</string>
+    <string name="saved_undo">අහෝසි කරන්න</string>
+    <string name="saved_sort">පිළිවෙළ</string>
+    <string name="saved_sort_newest">මෑතකදී සුරකින ලද</string>
+    <string name="saved_sort_oldest">පැරණිම සුරකින ලද</string>
+    <string name="saved_sort_published">අලුත්ම ප්‍රකාශන</string>
+    <string name="saved_folders_all">සියල්ල</string>
+    <string name="saved_new_folder">නව ෆෝල්ඩරය</string>
+    <string name="saved_create">සාදන්න</string>
+    <string name="saved_move_to">වෙත ගෙන යන්න</string>
+    <string name="saved_no_folder">ෆෝල්ඩරයක් නැත</string>
+    <string name="saved_folder_empty_title">මෙම ෆෝල්ඩරයේ කිසිවක් නැත</string>
+    <string name="saved_folder_empty_body">ලිපි මෙහි සුරකින්න හෝ සියලු සුරකින ලද ලිපි පෙන්වන්න.</string>
+    <string name="saved_folder_show_all">සියලු සුරකින ලද දේ පෙන්වන්න</string>
+    <string name="saved_delete_folder">ෆෝල්ඩරය මකන්න</string>
+    <string name="saved_delete_folder_body">ලිපි ෆෝල්ඩරයෙන් පිටත සුරැකී පවතී.</string>
+    <string name="saved_rename_folder">ෆෝල්ඩරය නම වෙනස් කරන්න</string>
+    <string name="saved_rename">නම වෙනස් කරන්න</string>
+    <string name="saved_delete">මකන්න</string>
+    <string name="saved_select_all">සියල්ල තෝරන්න</string>
+    <string name="saved_remove">ඉවත් කරන්න</string>
+    <string name="saved_move">ගෙන යන්න</string>
+    <string name="saved_close_selection">තේරීම වසන්න</string>
+    <plurals name="saved_selected">
+        <item quantity="one">%d තෝරා ඇත</item>
+        <item quantity="other">%d තෝරා ඇත</item>
+    </plurals>
+
+    <!-- Card menu -->
+    <string name="menu_save">සුරකින්න</string>
+    <string name="menu_unsave">සුරැකීම ඉවත් කරන්න</string>
+    <string name="menu_share">බෙදාගන්න</string>
+    <string name="menu_mark_read">කියවූ ලෙස සලකුණු කරන්න</string>
+    <string name="menu_mark_unread">නොකියවූ ලෙස සලකුණු කරන්න</string>
+    <string name="menu_actions_label">ක්‍රියා පෙන්වන්න</string>
+    <string name="menu_source_label">මූලාශ්‍ර සංග්‍රහය පෙන්වන්න</string>
+    <string name="toast_saved">සුරකින ලදී</string>
+    <string name="toast_unsaved">සුරකින ලද ඒවායින් ඉවත් කරන ලදී</string>
+    <string name="toast_marked_read">කියවූ ලෙස සලකුණු කරන ලදී</string>
+    <string name="toast_marked_unread">නොකියවූ ලෙස සලකුණු කරන ලදී</string>
+
+    <!-- Source feed -->
+    <string name="source_feed_empty_title">තවම පුවත් නැත</string>
+    <string name="source_feed_empty_body">මෙම මූලාශ්‍රයේ නව ලිපි මෙහි දිස්වේ</string>
+    <string name="feed_empty_body">නව පුවත් මෙහි දිස්වනු ඇත</string>
+    <string name="feed_empty_refresh">යාවත්කාලීන කරන්න</string>
+
+    <!-- Read history -->
+    <string name="history_title">කියවීමේ ඉතිහාසය</string>
+    <string name="history_empty_title">තවම කියවූ ලිපි නැත</string>
+    <string name="history_empty_body">ඔබ කියවන ලිපි මෙහි දිස්වේ</string>
+    <string name="history_clear_action">කියවීමේ ඉතිහාසය ඉවත් කරන්න</string>
+    <string name="history_clear_title">කියවීමේ ඉතිහාසය ඉවත් කරන්නද?</string>
+    <string name="history_clear_message">ඔබ කියවූ ලිපි ලැයිස්තුව ඉවත් වේ. සුරකින ලද ලිපි රැඳේ.</string>
+    <string name="history_clear">මකන්න</string>
+    <string name="history_remove_entry">ඉතිහාසයෙන් ඉවත් කරන්න</string>
+    <string name="history_marked_unread">නොකියවූ ලෙස සලකුණු කරන ලදී</string>
+    <string name="history_removed_entry">ඉතිහාසයෙන් ඉවත් කරන ලදී</string>
+    <string name="history_cleared">ඉතිහාසය මකා දමන ලදී</string>
+    <string name="history_undo">අහෝසි කරන්න</string>
+
+    <!-- Settings -->
+    <string name="settings_title">සැකසීම්</string>
+    <string name="settings_preferences">මනාප</string>
+    <string name="settings_theme">තේමාව</string>
+    <string name="theme_system">පද්ධති පෙරනිමිය</string>
+    <string name="theme_light">ආලෝක</string>
+    <string name="theme_dark">අඳුරු</string>
+    <string name="theme_black">සම්පූර්ණ කළු</string>
+    <string name="settings_content_language">පුවත් භාෂාව</string>
+    <string name="settings_display">දර්ශනය</string>
+    <string name="settings_script_font">සිංහල සහ දෙමළ අකුරු</string>
+    <string name="settings_article_text_size">ලිපි පෙළ ප්‍රමාණය</string>
+    <string name="settings_feed">පුවත් සංග්‍රහය</string>
+    <string name="settings_feed_density">පුවත් සැකැස්ම</string>
+    <string name="settings_refresh_interval">පුවත් යාවත්කාලීන කරන්න</string>
+    <string name="settings_refresh_30">සෑම මිනිත්තු 30කට වරක්</string>
+    <string name="settings_refresh_60">සෑම පැයකට වරක්</string>
+    <string name="settings_refresh_120">සෑම පැය 2කට වරක්</string>
+    <string name="settings_refresh_180">සෑම පැය 3කට වරක්</string>
+    <string name="settings_mobile_data">ජංගම දත්ත හරහා යාවත්කාලීන කරන්න</string>
+    <string name="settings_data_media">දත්ත භාවිතය</string>
+    <string name="settings_images">පින්තූර පූරණය කරන්න</string>
+    <string name="settings_image_always">සැමවිටම</string>
+    <string name="settings_image_unmetered">Wi-Fi පමණි</string>
+    <string name="settings_image_never">කිසිවිටෙකත් නැත</string>
+    <string name="settings_video_players">වීඩියෝ පූරණය කරන්න</string>
+    <string name="settings_video_with_article">මම ලිපියක් විවෘත කරන විට</string>
+    <string name="settings_video_tap">ටැප් කර පූරණය කරන්න</string>
+    <string name="settings_preload_articles">ලිපි කලින් පූරණය කරන්න</string>
+    <string name="settings_data_media_note">ලිපි සහ පින්තූර කලින් පූරණය කිරීම වැඩි දත්ත භාවිතයක් ගනී.</string>
+    <string name="settings_notifications">දැනුම්දීම්</string>
+    <string name="settings_new_story_alerts">නව පුවත් දැනුම්දීම්</string>
+    <string name="settings_alert_interval">කොපමණ වාරයක්</string>
+    <string name="settings_alert_every_refresh">සෑම නැවුම් කිරීමකදීම</string>
+    <string name="settings_alert_1_hour">පැය 1</string>
+    <string name="settings_alert_2_hours">පැය 2</string>
+    <string name="settings_alert_4_hours">පැය 4</string>
+    <string name="settings_notifications_note">ඔබ තෝරාගත් මූලාශ්‍රවල නව පුවත් සඳහා දැනුම්දීම් ලබාගන්න.</string>
+    <string name="notifications_permission_denied">දැනුම්දීම් අවසරය ලබා නොදුන්නේය. පද්ධති සැකසුම්වලින් සබල කරන්න.</string>
+    <string name="notification_channel_name">නව පුවත්</string>
+    <string name="notification_channel_description">තෝරාගත් මූලාශ්‍රවල නව පුවත් ඇති විට දැනුම්දීම්</string>
+    <string name="notification_new_stories_text">ඔබ තෝරාගත් මූලාශ්‍රවලින්</string>
+    <string name="data_saver_load_image">පින්තූරය පූරණය කරන්න</string>
+    <string name="video_tap_to_load">වීඩියෝව වාදනය කිරීමට ටැප් කරන්න</string>
+    <plurals name="notification_new_stories_title">
+        <item quantity="one">%1$d නව පුවතක්</item>
+        <item quantity="other">%1$d නව පුවත්</item>
+    </plurals>
+    <string name="settings_hide_read">මම කියවූ ලිපි සඟවන්න</string>
+    <string name="feed_density_comfortable">සාමාන්‍ය</string>
+    <string name="feed_density_compact">සංක්ෂිප්ත</string>
+    <string name="settings_library">පුස්තකාලය</string>
+    <string name="settings_saved_articles">සුරකින ලද ලිපි</string>
+    <string name="settings_read_history">කියවීමේ ඉතිහාසය</string>
+    <string name="settings_source_status">පුවත් මූලාශ්‍ර</string>
+    <string name="settings_choose_sources">මූලාශ්‍ර තෝරන්න</string>
+    <string name="settings_choose_sources_description">ඔබ තෝරන මූලාශ්‍රවල පුවත් පමණක් ඔබේ පුවත් පිටුවේ දිස් වේ.</string>
+    <string name="settings_sources_all">සියලු මූලාශ්‍ර</string>
+    <string name="settings_sources_done">සිදු කරන්න</string>
+    <plurals name="settings_sources_selected_value">
+        <item quantity="one">මූලාශ්‍ර %1$dක් තෝරාගෙන ඇත</item>
+        <item quantity="other">මූලාශ්‍ර %1$dක් තෝරාගෙන ඇත</item>
+    </plurals>
+    <string name="settings_sources_included">දැන් ලබා ගත හැකි</string>
+    <plurals name="settings_source_status_value">
+        <item quantity="one">මූලාශ්‍ර %1$dක්</item>
+        <item quantity="other">මූලාශ්‍ර %1$dක්</item>
+    </plurals>
+    <string name="settings_reset_source_list">පෙරනිමි මූලාශ්‍ර ප්‍රතිසාධනය කරන්න</string>
+    <string name="settings_source_update_failed">යාවත්කාලීන පරීක්ෂා කළ නොහැකි විය</string>
+    <string name="settings_source_reset_complete">මූලාශ්‍ර ප්‍රතිසාධනය විය</string>
+    <string name="settings_source_reset_failed">මූලාශ්‍ර ප්‍රතිසාධනය කළ නොහැකි විය</string>
+    <string name="settings_share_diagnostics">ගැටලු විසඳුම් වාර්තාවක් බෙදාගන්න</string>
+    <string name="settings_share_diagnostics_title">Ceylon News රෝග විනිශ්චය</string>
+    <string name="settings_share_diagnostics_failed">රෝග විනිශ්චය තොරතුරු සකස් කර බෙදාගත නොහැකි විය</string>
+    <string name="settings_source_bundle">මූලාශ්‍ර කාණ්ඩය</string>
+    <string name="settings_bundle_version">කාණ්ඩ අනුවාදය</string>
+    <string name="settings_bundle_packaged_version">යෙදුමේ ඇති අනුවාදය</string>
+    <string name="settings_bundle_downloaded_version">බාගත කළ අනුවාදය</string>
+    <string name="settings_last_checked">අවසන් වරට පරීක්ෂා කළේ</string>
+    <string name="settings_last_updated">අවසන් වරට යාවත්කාලීන වූයේ</string>
+    <string name="settings_last_error">අවසන් දෝෂය</string>
+    <string name="settings_never">කිසිදා නැත</string>
+    <string name="settings_no_error">දෝෂ නැත</string>
+    <string name="settings_check_now">දැන් පරීක්ෂා කරන්න</string>
+    <string name="settings_checking">පරීක්ෂා කරමින්…</string>
+    <string name="settings_check_now_current">දැනටමත් යාවත්කාලීනයි</string>
+    <string name="settings_check_now_updated">අනුවාදය %1$d ට යාවත්කාලීන විය</string>
+    <string name="settings_source_health">මූලාශ්‍ර තත්ත්වය</string>
+    <string name="settings_source_health_note">මෙම උපාංගයේ එක් එක් මූලාශ්‍රයේ අවසන් නැවුම් කිරීම අනුව තත්ත්වය තීරණය වේ.</string>
+    <string name="settings_source_health_empty">තවම මූලාශ්‍ර නොමැත.</string>
+    <string name="source_health_healthy">හොඳින්</string>
+    <string name="source_health_stale">යල් පැන ඇත</string>
+    <string name="source_health_failing">අසාර්ථක</string>
+    <string name="source_health_paused">විරාමිත</string>
+    <string name="source_health_needs_app_open">යෙදුම විවෘත විය යුතුය</string>
+    <string name="source_health_needs_update">යෙදුම යාවත්කාලීන විය යුතුය</string>
+    <string name="settings_storage">ගබඩා</string>
+    <string name="settings_cache_details">තාවකාලික ගොනු</string>
+    <string name="settings_calculating">ගණනය කරමින්…</string>
+    <string name="settings_not_available">නොමැත</string>
+    <string name="settings_storage_articles">ලිපි පෙළ</string>
+    <string name="settings_storage_images">පෙන්වූ රූප</string>
+    <string name="settings_storage_saved_images">සුරැකි රූප</string>
+    <string name="settings_cache_note">ඉවත් කිරීමෙන් තාවකාලික ලිපි පෙළ සහ බාගත කළ පිටු ඉවත් වේ. සුරකින ලද ලිපි සහ පින්තූර රැඳේ.</string>
+    <string name="settings_clear_cache">තාවකාලික ගොනු ඉවත් කරන්න</string>
+    <string name="settings_clear_cache_message">තාවකාලික ලිපි පෙළ සහ බාගත කළ පිටු ඉවත් කරන්නද? සුරකින ලද ලිපි සහ පින්තූර රැඳේ.</string>
+    <string name="settings_clear">මකන්න</string>
+    <string name="settings_about">පිළිබඳ</string>
+    <string name="settings_version">අනුවාදය</string>
+    <string name="settings_developed_by">සංවර්ධක</string>
+    <string name="settings_developed_by_value">Navinda Dissanayake</string>
+    <string name="settings_web">වෙබ් අඩවිය</string>
+    <string name="settings_mail">ඊමේල්</string>
+    <string name="settings_contact">සම්බන්ධ වන්න</string>
+    <string name="settings_reset">යළි සකසන්න</string>
+    <string name="settings_reset_title">යෙදුම යළි සකසන්න</string>
+    <string name="settings_reset_message">මෙය ඔබේ සුරකින ලද ලිපි, කියවීමේ ඉතිහාසය, බාගත කළ පුවත් සහ සියලු සැකසුම් ඉවත් කරයි.</string>
+    <string name="settings_reset_confirm">යළි සකසන්න</string>
+    <string name="settings_privacy">රහස්‍යතා ප්‍රතිපත්තිය</string>
+    <string name="settings_licenses">බලපත්‍ර</string>
+    <string name="settings_legal">නීතිමය</string>
+    <string name="settings_text_size_small">කුඩා</string>
+    <string name="settings_text_size_medium">මධ්‍යම</string>
+    <string name="settings_text_size_large">විශාල</string>
+    <string name="settings_text_size_extra_large">ඉතා විශාල</string>
+    <string name="toast_cache_cleared">තාවකාලික ගොනු ඉවත් කළා</string>
+    <string name="toast_cache_failed">තාවකාලික ගොනු ඉවත් කළ නොහැකි විය</string>
+
+    <!-- Licenses -->
+    <string name="licenses_title">බලපත්‍ර</string>
+</resources>

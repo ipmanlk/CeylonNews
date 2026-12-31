@@ -1,0 +1,26 @@
+[
+  {
+    "host": "older-stories-gone.example",
+    "path": "/news/archive",
+    "query": "page=2",
+    "status": 410,
+    "type": "text/plain; charset=utf-8",
+    "text": "Gone"
+  },
+  {
+    "host": "older-stories-gone.example",
+    "path": "/news/archive",
+    "file": "archive.html"
+  },
+  {
+    "host": "older-stories-gone.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "older-stories-gone.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

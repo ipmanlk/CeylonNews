@@ -1,0 +1,243 @@
+{
+    "version": 1,
+    "pipeline": "sunday-observer/en",
+    "captured_at": "2026-12-31T12:22:39.795236315Z",
+    "clock": "2026-12-31T12:22:39.795236315Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/robots.txt",
+            "file": "sunday-observer-en/0001.html",
+            "sha256": "340c8464c2007ce3f80682e15dfafa4180b641d53c14201b929906b7b0284d87",
+            "status": 404,
+            "content_type": "text/html",
+            "bytes": 162,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:40 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "sunday-observer-en/0002.json",
+            "sha256": "5ccdc7268844670cc16765eff740dba1aefdd4a281429e59fd1160bf0f70034b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 89225,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:41 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:22:40.795Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "sunday-observer-en/0003.json",
+            "sha256": "da65f30d5fc256e160ac7f121d050a330d34c1b6233f8e38b1aa221a225cab32",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 196840,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A22%3A40.795Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T19:00:37Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "sunday-observer-en/0004.json",
+            "sha256": "0ffbc472b3461298710b7ec2047e2fe57d0f650be90ad0333b4ba08b28d1e57a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 230981,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T19%3A00%3A37Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19:47:39Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "sunday-observer-en/0005.json",
+            "sha256": "279f50375aa1f2223d3dc94f38208c325a42d670349f47b10207b1c649ba6adc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 220989,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19%3A47%3A39Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19:34:43Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "sunday-observer-en/0006.json",
+            "sha256": "69ac51ae4d4573f666877885b48db4bdc0a4e54033b0f5087c0e2c73d202258b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 212454,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT",
+                "link": "<https://www.sundayobserver.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-19T19%3A34%3A43Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/90319?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0007.json",
+            "sha256": "13089ae59e823a02f8d96591f92874171056c8ba38bb34d912f05db66b453ebe",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2314,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:47 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/27/news/90319/record-response-to-ciaboc-online-platform/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/90316?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0008.json",
+            "sha256": "fc52d63fc7edace4b5af166721b63a91109d37628f9b88e5c522a48487c619d7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1301,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:47 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/27/news/90316/sri-pada-pilgrims-asked-to-follow-regulations/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/90156?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0009.json",
+            "sha256": "fbf9f269e26e11264c46ef1c75f48283e17809c55f8d4896986fb26e2931067d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6841,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/27/spectrum/90156/2004-tsunami/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/90324?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0010.json",
+            "sha256": "13f13773f25af83af683ac349351fc07f6805264e6fe212749a131b0d34a9281",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1504,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/27/news/90324/vehicle-registrations-decline-sharply/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.sundayobserver.lk/wp-json/wp/v2/posts/90328?_fields=id,link,title,content",
+            "file": "sunday-observer-en/0011.json",
+            "sha256": "a0976601e23bc859cd0aa3ac863114bc48b1349f8cdaf4a2cb7bfcca6bfa4843",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1082,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:49 GMT",
+                "link": "<https://www.sundayobserver.lk/2026/12/27/news/90328/possible-links-among-pre-easter-killings-in-east-cid/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "7434ec847eb157dba2e8551c280d197f739aa8f153d3764c6908c51003d0c68e"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "c860da2687dc54bc57c86fe85904a374fb307545081dc7631f0ad79713e9f700"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "6bbbd088c677821ad70694205d6bf084bb850066b76f26855c5ff77c3e6c5ab2"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "66e8042651887c9b2a4193d7aff4fa3969ea11dbbcaa89f9418ad29797659543"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "4fffbab6ad529234c28646f1dc286bc99de8e0cbcdef3e9634b41d34c6b95b33"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.sundayobserver.lk/2026/12/27/news/90319/record-response-to-ciaboc-online-platform/",
+                "text_length": 1972,
+                "sha256": "e3d147f8d0b23c448a97e90e3e0ebe6cdc9d8f8637abffe27f9c2e2740cb24dc"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.sundayobserver.lk/2026/12/27/news/90316/sri-pada-pilgrims-asked-to-follow-regulations/",
+                "text_length": 1031,
+                "sha256": "f2cecfece0fba404018f86fe9308691657f6a8b7680fd42482c847805a3b6078"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.sundayobserver.lk/2026/12/27/spectrum/90156/2004-tsunami/",
+                "text_length": 6156,
+                "sha256": "85f0459ccdf227a2ed497ba40da87aa55a97ef583772883cf13b6ba2c7bc3a7c"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.sundayobserver.lk/2026/12/27/news/90324/vehicle-registrations-decline-sharply/",
+                "text_length": 1241,
+                "sha256": "b4ea09d1add283bf3db4907efef7a7ca264422865a6e1fb22987fce8e5cc1be0"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.sundayobserver.lk/2026/12/27/news/90328/possible-links-among-pre-easter-killings-in-east-cid/",
+                "text_length": 790,
+                "sha256": "35d5d4bba145015e90c9ff752ef20903aa76695ee2d010f50478c3530bd8c8bc"
+            }
+        ]
+    }
+}

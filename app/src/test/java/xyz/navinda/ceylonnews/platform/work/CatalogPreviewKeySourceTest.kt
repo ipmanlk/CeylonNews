@@ -1,0 +1,27 @@
+package xyz.navinda.ceylonnews.platform.work
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import xyz.navinda.ceylonnews.ingest.recipe.BundleSignatureKeys
+
+class CatalogPreviewKeySourceTest {
+    @Test
+    fun `the release provider trusts only the production and spare keys`() {
+        val source = ReleaseCatalogPreviewKeySource
+        assertNull(source.read())
+
+        val configuration = CatalogUpdateConfiguration.fromBuild(
+            urlsText = "https://updates.example/bundles",
+            allowLocalHttp = false,
+            spareKeyId = "spare-ed25519-v1",
+            sparePublicKey = "spare-public-key",
+            previewKey = source.read()
+        )
+
+        assertEquals(
+            setOf(BundleSignatureKeys.PRODUCTION_KEY_ID, "spare-ed25519-v1"),
+            configuration.trustedKeys.keys
+        )
+    }
+}

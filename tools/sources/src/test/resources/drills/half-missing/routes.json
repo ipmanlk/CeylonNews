@@ -1,0 +1,19 @@
+[
+  {
+    "host": "half-missing.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "half-missing.example",
+    "path": "/news/",
+    "prefix": true,
+    "file": "article.html"
+  },
+  {
+    "host": "half-missing.example",
+    "path": "/live/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

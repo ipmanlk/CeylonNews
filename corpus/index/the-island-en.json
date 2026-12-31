@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "the-island/en",
+    "captured_at": "2026-12-31T12:22:49.843059019Z",
+    "clock": "2026-12-31T12:22:49.843059019Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://island.lk/robots.txt",
+            "file": "the-island-en/0001.txt",
+            "sha256": "a54ddd995845d3d93843a9609f9aa5bbd0c34a0822517a45309c0238cb871f4f",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 3446,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:50 GMT",
+                "link": "<http://island.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "the-island-en/0002.json",
+            "sha256": "74be226564ca911786eae902424bdc53f389ae5eb92258716453be20800235f7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 81617,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:53 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:22:50.843Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "the-island-en/0003.json",
+            "sha256": "d942d566670000c331509fd7a42e89570edcacbf11c2282f157e0914bab0274f",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 197802,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:56 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A22%3A50.843Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T22:33:44Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "the-island-en/0004.json",
+            "sha256": "ec4ce08237c6f295e28ca1a93122f3facf256cea4afecee7fa87444ff5cbc58d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 195657,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:59 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T22%3A33%3A44Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T22:27:03Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "the-island-en/0005.json",
+            "sha256": "e7d4b8db7343cc7e50183f3aee1c99cc87c949f983e4c63672ea4d5028c3b0a6",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 195934,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:01 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T22%3A27%3A03Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T23:45:58Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "the-island-en/0006.json",
+            "sha256": "f95a1921f1cea48aa7bbc765b69530775dccce651d47e88b9da3630118213b7a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 162912,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:04 GMT",
+                "link": "<http://island.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T23%3A45%3A58Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/303594?_fields=id,link,title,content",
+            "file": "the-island-en/0007.json",
+            "sha256": "bb19680ee10862be702afe9b29205c68dd1fa9e5c3f50ab53917cb2202d19b35",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 862,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:05 GMT",
+                "link": "<http://island.lk/at-least-28-people-dead-as-avalanche-hits-india-administered-kashmir/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/303586?_fields=id,link,title,content",
+            "file": "the-island-en/0008.json",
+            "sha256": "20553f3b538e97c9b4bb442035b26a85600abdfe1ff921d64ba7036634b07ead",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 5778,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:06 GMT",
+                "link": "<http://island.lk/sekhukhune-wolvaardt-and-luus-lead-south-africa-to-victory-in-decider-against-india/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/303495?_fields=id,link,title,content",
+            "file": "the-island-en/0009.json",
+            "sha256": "cc1c423443e83bff3309cbf2a1f2c0a5576e5d662960ce7687a021694a8a966a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6533,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:07 GMT",
+                "link": "<http://island.lk/shameful-brutality/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/303581?_fields=id,link,title,content",
+            "file": "the-island-en/0010.json",
+            "sha256": "f68e60d44fbae59f338e44cb6404f7baeb725d9998d28e2e58d75f6ed8cdafac",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1968,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:09 GMT",
+                "link": "<http://island.lk/navy-boxers-dominate-at-basl-clifford-cup-2026/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://island.lk/wp-json/wp/v2/posts/303578?_fields=id,link,title,content",
+            "file": "the-island-en/0011.json",
+            "sha256": "9b8e6884c23556207bc9ca90410d7c6d75ff88479bfeb5c5e05afdb2b876ccb4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 11161,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:10 GMT",
+                "link": "<http://island.lk/snapchat-owner-agrees-to-pay-up-to-500m-in-us-child-safety-settlement/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "40abb923225404ec6cf4ace6ba88dcc4bf21110064ccb8d7023a163e787f3fa2"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "e4ece2960e56cc432b8aa9366c458735a8667579416dc3f13770948585c0f9b4"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "de88a0b24a991ae36d2357315f3cc99f79c73736535c2b6e53eec0b96fee65d5"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "a1794e2667c2cc4e37b07a85c445e7cc145b71e22259a0b80d8e22d78ebe7905"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "831417c7287a634b682902c550dced8574366d789d0c348893a31f54adf07f0b"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "http://island.lk/at-least-28-people-dead-as-avalanche-hits-india-administered-kashmir/",
+                "text_length": 507,
+                "sha256": "71dce6e9c5d7175a0588461edfafc9e1022ee7f2b06bbf6084ca9dfc8ac17f85"
+            },
+            {
+                "section": "article:2",
+                "url": "http://island.lk/sekhukhune-wolvaardt-and-luus-lead-south-africa-to-victory-in-decider-against-india/",
+                "text_length": 4019,
+                "sha256": "91de2b1d3e2e595a04361413426f1b12dfdee097598f3784009e1adc8830d8c8"
+            },
+            {
+                "section": "article:3",
+                "url": "http://island.lk/shameful-brutality/",
+                "text_length": 6038,
+                "sha256": "96670fd32318a1e3adbeb02575ebc7dac5d6675416a86c16b8770453ec884e59"
+            },
+            {
+                "section": "article:4",
+                "url": "http://island.lk/navy-boxers-dominate-at-basl-clifford-cup-2026/",
+                "text_length": 1616,
+                "sha256": "855334129488ec283514056f1d2a4cca8cb307679984beb3151d0ca0831b22f2"
+            },
+            {
+                "section": "article:5",
+                "url": "http://island.lk/snapchat-owner-agrees-to-pay-up-to-500m-in-us-child-safety-settlement/",
+                "text_length": 3378,
+                "sha256": "80f2d9eeeec32461e777f1a5ef2a4c9a33e4e137d426143b34b82130ee8c6799"
+            }
+        ]
+    }
+}

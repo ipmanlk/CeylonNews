@@ -1,0 +1,611 @@
+{
+    "version": 1,
+    "pipeline": "derana/si",
+    "captured_at": "2026-12-31T12:21:07.001155307Z",
+    "clock": "2026-12-31T12:21:07.001155307Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/robots.txt",
+            "file": "derana-si/0001.txt",
+            "sha256": "9ab12bf90c8981572544f2ad7f8826c5320e45feaed2aeac1a57ae69f23012d7",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 188,
+            "headers": {
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT",
+                "etag": "W/\"bc-1a2c7936398\"",
+                "last-modified": "Wed, 30 Dec 2026 15:30:55 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/rss.xml",
+            "file": "derana-si/0002.xml",
+            "sha256": "f2fcbfeea716b0f58a887243c0509debda3c7440baa324b564176040bf6d92d7",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 15240,
+            "headers": {
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/",
+            "file": "derana-si/0003.html",
+            "sha256": "cdb53cf7ae3d3d36600b9c7d4414a0a21d612071fb9e0e972953529cf4d178fb",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 945460,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "etag": "\"oel4ebzlqdi0a2\""
+            }
+        },
+        {
+            "phase": "history:hot-news:1",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/hot-news?page=1",
+            "file": "derana-si/0004.html",
+            "sha256": "c15a7c6b5d9693a018c926c4fa312bd28e96400fb7dcbe69e7fed7b90c130bce",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 368762,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:hot-news:2",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/hot-news?page=2",
+            "file": "derana-si/0005.html",
+            "sha256": "622785934c46ad2d46b63b6e93e4e0dbe6d12d3f0b29e037b01480271f3c7c01",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 370890,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:11 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:hot-news:3",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/hot-news?page=3",
+            "file": "derana-si/0006.html",
+            "sha256": "6a02eda7a49b9c3e9b9d3a99f19a96e6462ffd3a38131ee2dd0e9259d36a8174",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 375616,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:12 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:hot-news:4",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/hot-news?page=4",
+            "file": "derana-si/0007.html",
+            "sha256": "c29142f00446914cff7bd75a56c8b961167ef519d5852c8be786e1ce2ed38439",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 368461,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:13 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:international-news:1",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/international-news?page=1",
+            "file": "derana-si/0008.html",
+            "sha256": "82b84ff97cb608e0c1177f96d86d3967a00f7e8d97e38dab268e77f984b0c2e2",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 366654,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:14 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:international-news:2",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/international-news?page=2",
+            "file": "derana-si/0009.html",
+            "sha256": "5f16d128fafac49d389d0919b176248d6bf98a0909eff9794207ccb0122e7f31",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 361492,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:15 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:international-news:3",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/international-news?page=3",
+            "file": "derana-si/0010.html",
+            "sha256": "4bab51d2060336bf752632aaf39f40af428c748a4aae341fb5a0cf5f955a1b31",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 363464,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:16 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:international-news:4",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/international-news?page=4",
+            "file": "derana-si/0011.html",
+            "sha256": "5c0a7b57267114e66b7c30e6bd4bcb80b6d44320940c1aa43d1331a8b5828e30",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 364826,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:17 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports-news:1",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/sports-news?page=1",
+            "file": "derana-si/0012.html",
+            "sha256": "e7a2a27cae0f05887147be80706043277c285e0ee79181b79143c4012d0aa2d5",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 364885,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:18 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports-news:2",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/sports-news?page=2",
+            "file": "derana-si/0013.html",
+            "sha256": "49a8fdf3b557ae6e603495b15cc37c1a8bce4296e9517de1b9d907eb3dcbb776",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 362209,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:19 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports-news:3",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/sports-news?page=3",
+            "file": "derana-si/0014.html",
+            "sha256": "8c64c13b339fc8c78042d23912e556a51f73e1df9e2414469e6e1cb808cc755b",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 364832,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:20 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:sports-news:4",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/sports-news?page=4",
+            "file": "derana-si/0015.html",
+            "sha256": "d230cd06ffe50dd7bf8ae9ff28f97791418d88c485db367b861a1f84e21cad97",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 362674,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:21 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:feature-news:1",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/feature-news?page=1",
+            "file": "derana-si/0016.html",
+            "sha256": "00153e035071aecb827732cf2c06172fdc79679a414ec7fbcc073a3b983e5255",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 367330,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:22 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:feature-news:2",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/feature-news?page=2",
+            "file": "derana-si/0017.html",
+            "sha256": "57ad992ee96785078b752d8ef16fd8d21802ff2ce14c84686120f02b90785a99",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 372628,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:23 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:feature-news:3",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/feature-news?page=3",
+            "file": "derana-si/0018.html",
+            "sha256": "6a47282ecc4cdd819e2502fdaf6f9b2436eefd8668f3d48869af51ad4a5ac418",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 371698,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:24 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:feature-news:4",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/feature-news?page=4",
+            "file": "derana-si/0019.html",
+            "sha256": "6c0c609e4c5b2ee40d8cad3ba33679080deadf337411a3135bc4b5756c52ce5a",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 370891,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:25 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other-news:1",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/other-news?page=1",
+            "file": "derana-si/0020.html",
+            "sha256": "9b84d9a46d2f26dbf68c107f42d6099baee1ea4b307c1c0a26a16a3d664a3bc1",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 370444,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:26 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other-news:2",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/other-news?page=2",
+            "file": "derana-si/0021.html",
+            "sha256": "67c183493d7763060d48c623c614447cb734f16e0f74ec5c07cb1c477b3ec921",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 368659,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:27 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other-news:3",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/other-news?page=3",
+            "file": "derana-si/0022.html",
+            "sha256": "c9ad0b42f7b27faeae0c26609593767279e38919ef63950b6e35231279d81c5c",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 368790,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:28 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "history:other-news:4",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/categories/other-news?page=4",
+            "file": "derana-si/0023.html",
+            "sha256": "a79cca00f5ca8a2bfb93e29b2223994cd0287db0d4af470cbed759d30ee34f39",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 364519,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:29 GMT",
+                "link": "</_next/static/media/38ea68cda644f667-s.p.ttf>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/ttf\", </_next/static/css/54968d0bc2769f0c.css>; rel=preload; as=\"style\", </_next/static/css/04874c95e041a9e1.css>; rel=preload; as=\"style\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/news/256957",
+            "file": "derana-si/0024.html",
+            "sha256": "54d55652b6c98f052754d8365c113fb8d099f544de6b6205a16b23c56f64ce46",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 313653,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:29 GMT",
+                "etag": "\"iiv7c5ora761nk\""
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/news/256956",
+            "file": "derana-si/0025.html",
+            "sha256": "3a0ef405bc1878a7418c3b862756924da9001c3c795359e743edeee9370f1a73",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 306866,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:30 GMT",
+                "etag": "\"12xyhrbd4rp5zn1\""
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/news/256885",
+            "file": "derana-si/0026.html",
+            "sha256": "51933d73a2743fb1c0cb7329e60ac89411f749d986e1959aed9f60ec60757742",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 301519,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:30 GMT",
+                "etag": "\"7552wudzsx5xw4\""
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/news/256954",
+            "file": "derana-si/0027.html",
+            "sha256": "0c41ab95afafc75ea4f87f29a62c8a8a98a74116841bbf20af51e4963807ecc7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 311970,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT",
+                "etag": "\"m2vbrr6ile616z\""
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://sinhala.adaderana.lk/news/256955",
+            "file": "derana-si/0028.html",
+            "sha256": "e1acd21300a2d320fd670f2db69652768b3294a30cec14786954d18e92577586",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 313455,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT",
+                "etag": "\"vlsmaxanq0623m\""
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 25,
+                "items": 25,
+                "rejected": 0,
+                "sha256": "180ec3a79ff9c80f4f5b21992fde5baa3b00fcab5fc9bed0af9741bfbcd18ee0"
+            },
+            {
+                "section": "history:hot-news:1",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "e7baf6a4ba8cdfee60db62d2fc960f3f856d04b809244fab9bb60b96dbfcf42c"
+            },
+            {
+                "section": "history:hot-news:2",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "1307edb1d137db90788eff3f0824edfa156766eda7dfc695751911e54d0920d2"
+            },
+            {
+                "section": "history:hot-news:3",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "bc5c6aeeb20ec593b3cd1a3f1ff6dcb98314c0ff6265cf50f81c81d23e91db1c"
+            },
+            {
+                "section": "history:hot-news:4",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "660e59e8984a6a78164b8ec92eeb062271880bf8c15bf0c994eefbcad43fd70a"
+            },
+            {
+                "section": "history:international-news:1",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "07ad46f34d106d7d272601203736aa04d16851bec4c44505f866d1f4f08f7ebd"
+            },
+            {
+                "section": "history:international-news:2",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "008051ed4e240c09b909aae26e027227a3d5d5fee4ffd0f36ae0abe87df4e0fb"
+            },
+            {
+                "section": "history:international-news:3",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "68b6812832c301df58054e115a39d1fe5f9a83ad873912b3d5fd9cbb1c48b6a6"
+            },
+            {
+                "section": "history:international-news:4",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "9087c9beff59943ec21b55cc51141089a636455ee2f83b0092c84f0915681ca6"
+            },
+            {
+                "section": "history:sports-news:1",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "55503da15d87d6e915b5a578ff8d9bf893652b7fc436720b5b03f59265eda093"
+            },
+            {
+                "section": "history:sports-news:2",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "1f81badff824e1efb67f3b6946858cb986e7c791910fe096f5313ff6162a8418"
+            },
+            {
+                "section": "history:sports-news:3",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "306359f22a7a75c2f5f4cbcf2b877024ee476de202d2caa2d5d659aed0461b07"
+            },
+            {
+                "section": "history:sports-news:4",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "684215f3e1c2b3ee0f3d305e59b706777daad04d78a7731a9bf0507807656966"
+            },
+            {
+                "section": "history:feature-news:1",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "a4edb6b99bc092ad0b764f8eee41d2f34cc7dbe238f16c5dfbac590b39cc44eb"
+            },
+            {
+                "section": "history:feature-news:2",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "d38e1f7c332d8969abf14be881b57cf57c12afb01deead4619d6c9047a2320d4"
+            },
+            {
+                "section": "history:feature-news:3",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "6253efa4e82bb16a3b08c298902f85d9f83fba8b76d44e6ed4a33c9836f23771"
+            },
+            {
+                "section": "history:feature-news:4",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "74080ff20633939c67da4974b015dc003c8af5f6c34fc3bad5ac37c715efb11a"
+            },
+            {
+                "section": "history:other-news:1",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "d63f711a5c07a0335fb0f567cfb22871bf05be9e765569bef436308af5f07f5d"
+            },
+            {
+                "section": "history:other-news:2",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "62e896da13e5ae121f21594b20d6a1261dce2556e50a06bb1e542a74397e8043"
+            },
+            {
+                "section": "history:other-news:3",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "3e94bd17ffae05222f0877b9244c60290687d4f0ac789040607e06a0db03ca1c"
+            },
+            {
+                "section": "history:other-news:4",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "5633aa5d5439dd4c79b062b5289016de42acfe3dfa058618f8134abce1f4773d"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://sinhala.adaderana.lk/news/256957",
+                "text_length": 1931,
+                "sha256": "1baa7477ca4dbf9b6f9330dc98562421f1fa3023274f20badd0fde12b57639c0"
+            },
+            {
+                "section": "article:2",
+                "url": "https://sinhala.adaderana.lk/news/256956",
+                "text_length": 954,
+                "sha256": "9b1b5e9b3a174e87039a7cfd4371d80283449e5de526590a71b1d878dd877ca4"
+            },
+            {
+                "section": "article:3",
+                "url": "https://sinhala.adaderana.lk/news/256885",
+                "text_length": 419,
+                "sha256": "e04e660c0ff5635694d8e7bdbda49e655a4720c3f99cade170cf1eddf2cb46f3"
+            },
+            {
+                "section": "article:4",
+                "url": "https://sinhala.adaderana.lk/news/256954",
+                "text_length": 2020,
+                "sha256": "750d0e91c1a2e3b0ee5325386a80859ba06daeaaa90922261e9fb8763dfe6dd6"
+            },
+            {
+                "section": "article:5",
+                "url": "https://sinhala.adaderana.lk/news/256955",
+                "text_length": 2162,
+                "sha256": "1deb35474ef9dce839553cd2a4643f7f0be4708009858eaf226f32da54c6bed2"
+            }
+        ]
+    }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "host": "wrong-title.example",
+    "path": "/news/",
+    "file": "news.html"
+  },
+  {
+    "host": "wrong-title.example",
+    "path": "/story/",
+    "prefix": true,
+    "file": "article.html"
+  }
+]

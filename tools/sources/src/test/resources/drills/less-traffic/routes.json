@@ -1,0 +1,5 @@
+[
+  { "path": "/news/", "min_gap_ms": 1500, "file": "news.html" },
+  { "path": "/news/archive", "min_gap_ms": 1500, "file": "news.html" },
+  { "path": "/stories/", "prefix": true, "file": "article.html" }
+]

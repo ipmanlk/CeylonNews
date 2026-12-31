@@ -1,0 +1,686 @@
+{
+    "version": 1,
+    "pipeline": "daily-mirror/en",
+    "captured_at": "2026-12-31T12:20:47.978414020Z",
+    "clock": "2026-12-31T12:20:47.978414020Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/robots.txt",
+            "file": "daily-mirror-en/0001.txt",
+            "sha256": "e57e138f84a37957d777cf8f0514fc4a45c1690c1b89f813455393148e8c50be",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 184,
+            "headers": {
+                "age": "579004",
+                "content-type": "text/plain",
+                "date": "Thu, 31 Dec 2026 12:20:48 GMT",
+                "etag": "W/\"60cee252-b8\"",
+                "last-modified": "Sun, 20 Jun 2021 06:38:10 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/rss/todays_headlines/419",
+            "file": "daily-mirror-en/0002.xml",
+            "sha256": "48a11f41524a749059cfd1935e7709a61272d590df263338cc9c0e157e9c879a",
+            "status": 200,
+            "content_type": "application/rss+xml",
+            "bytes": 18257,
+            "headers": {
+                "content-type": "application/rss+xml",
+                "date": "Thu, 31 Dec 2026 12:20:49 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:49 GMT"
+            }
+        },
+        {
+            "phase": "history:breaking:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/108/0",
+            "file": "daily-mirror-en/0003.html",
+            "sha256": "dd0af7b90511e7c5132cc0261e305e0d548856257eceaa22d2eeb9a786daf698",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177008,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:50 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:50 GMT"
+            }
+        },
+        {
+            "phase": "history:breaking:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/108/30",
+            "file": "daily-mirror-en/0004.html",
+            "sha256": "ba6d6203f3e07cdeee40d4584331493140d80f5c1895002b416d6e8db0bc7627",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177190,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:51 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:51 GMT"
+            }
+        },
+        {
+            "phase": "history:breaking:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/108/60",
+            "file": "daily-mirror-en/0005.html",
+            "sha256": "654823f15db6cb4def254eb251a862f5988f140c6ccb3f1e57667975caf77f6e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177320,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:52 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:52 GMT"
+            }
+        },
+        {
+            "phase": "history:breaking:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/108/90",
+            "file": "daily-mirror-en/0006.html",
+            "sha256": "030cbbbd8b64926e8ae3559bf12bc9ea0e42fa72e24de00aecce48137c8af6c7",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 178293,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:53 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:53 GMT"
+            }
+        },
+        {
+            "phase": "history:features:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/features/131/0",
+            "file": "daily-mirror-en/0007.html",
+            "sha256": "37d922e4b99caf72ba04415711b22e74fc0fda183e9c2ac213c00518c35a6102",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 178755,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:54 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:54 GMT"
+            }
+        },
+        {
+            "phase": "history:features:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/features/131/30",
+            "file": "daily-mirror-en/0008.html",
+            "sha256": "9d73c376cedd9984605d2a24b8d3349ede40137da57e25c2fc6bb11c5d1a178c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 180700,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:55 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:55 GMT"
+            }
+        },
+        {
+            "phase": "history:features:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/features/131/60",
+            "file": "daily-mirror-en/0009.html",
+            "sha256": "9d89ceb04f27a89d24e302506a92e582764fe07dac3dcd89d140860e981981e9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 179915,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:56 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:56 GMT"
+            }
+        },
+        {
+            "phase": "history:features:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/features/131/90",
+            "file": "daily-mirror-en/0010.html",
+            "sha256": "b94d5b97e4e2897c769ec4d787800fd92acab8ff65d7975b9bb12d0d47d1af42",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 181204,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:57 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:57 GMT"
+            }
+        },
+        {
+            "phase": "history:opinion:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/opinion/231/0",
+            "file": "daily-mirror-en/0011.html",
+            "sha256": "c42ec9b29279529af582864be8236af3ddf3d8e2c39ca608da80789018fc80df",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177065,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:58 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:58 GMT"
+            }
+        },
+        {
+            "phase": "history:opinion:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/opinion/231/30",
+            "file": "daily-mirror-en/0012.html",
+            "sha256": "b4cbc4b2c4f3eb95a5190d17b3ccb130d272ba088a63a9301c16de4b54ab216b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177328,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:59 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:59 GMT"
+            }
+        },
+        {
+            "phase": "history:opinion:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/opinion/231/60",
+            "file": "daily-mirror-en/0013.html",
+            "sha256": "1fe369bf264181b25bde6437dd2e81e8808080e4cac33c77603f6d0b76a9011f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177899,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:00 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:19 GMT"
+            }
+        },
+        {
+            "phase": "history:opinion:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/opinion/231/90",
+            "file": "daily-mirror-en/0014.html",
+            "sha256": "1b965d75c4e8c4f5f856a397fb973c36e3627f10a4128f55f261ca0a02400c42",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177822,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:01 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:01 GMT"
+            }
+        },
+        {
+            "phase": "history:world:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/world-news/213/0",
+            "file": "daily-mirror-en/0015.html",
+            "sha256": "5f4816daefd0c8660dae55e5927ac9ba2748ab5aa264f9a56c1fe6491d88db8f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 177883,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:03 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:03 GMT"
+            }
+        },
+        {
+            "phase": "history:world:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/world-news/213/30",
+            "file": "daily-mirror-en/0016.html",
+            "sha256": "0278554b9103115ac3b65785755079b368dc6689260016c77b41bc3db48a3d3a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 178397,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:04 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:04 GMT"
+            }
+        },
+        {
+            "phase": "history:world:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/world-news/213/60",
+            "file": "daily-mirror-en/0017.html",
+            "sha256": "ef2f763b1cc31d21a67d67ac3551397b88b5d941b80b45ff200965c4cae9f952",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 179592,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:05 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:05 GMT"
+            }
+        },
+        {
+            "phase": "history:world:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/world-news/213/90",
+            "file": "daily-mirror-en/0018.html",
+            "sha256": "579de2b5133ce6d272f54b5de739b3507a6e0fc4bcc749b2d86a26ce83420af3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 178749,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:06 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:06 GMT"
+            }
+        },
+        {
+            "phase": "history:business:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/business/215/0",
+            "file": "daily-mirror-en/0019.html",
+            "sha256": "3ed1157b163d90962d38714c662902769e2a0a372035f4d0741cf6bdd2cf4ce5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 179344,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:07 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:07 GMT"
+            }
+        },
+        {
+            "phase": "history:business:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/business/215/30",
+            "file": "daily-mirror-en/0020.html",
+            "sha256": "641af1f6ad17221dc763202bb0791c214d9626f2e75fe93025d5beead355647e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 180963,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:08 GMT"
+            }
+        },
+        {
+            "phase": "history:business:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/business/215/60",
+            "file": "daily-mirror-en/0021.html",
+            "sha256": "248948b56ab423c48a4bf721e63e9f77030f50bde1fc2b3560f0df8d728d87e9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 179880,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:09 GMT"
+            }
+        },
+        {
+            "phase": "history:business:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/business/215/90",
+            "file": "daily-mirror-en/0022.html",
+            "sha256": "279d0d218d41ad3f7297158440d6d42c0cace91dc9b0f6b23f8b8c7935bc49c2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 180471,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:10 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/sports/323/0",
+            "file": "daily-mirror-en/0023.html",
+            "sha256": "3a306d86981142a8fbb804694efbfc4daf8ba2cd75e4b70aa31ac085a8dad242",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 172981,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:11 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:11 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/sports/323/30",
+            "file": "daily-mirror-en/0024.html",
+            "sha256": "5db430a13e3e7c11d6d0d4086f6a721a00d8ca70c1bf29e50928f3e76ebfe561",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 174576,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:12 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:12 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/sports/323/60",
+            "file": "daily-mirror-en/0025.html",
+            "sha256": "90262ea2720e3805d4d59e8d4f758f617e2955bd9266932f12154b654813c603",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 173699,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:13 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:13 GMT"
+            }
+        },
+        {
+            "phase": "history:sports:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/sports/323/90",
+            "file": "daily-mirror-en/0026.html",
+            "sha256": "ea384fde677fa7402f5dff8424a9295be2b72ce0082385f527eb5c90da397170",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 174451,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:14 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:14 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/Agarkar-backs-three-India-changes-for-final-T20I/108-358053",
+            "file": "daily-mirror-en/0027.html",
+            "sha256": "d8f0120b3ef54d7dbf282bdabab80eddd2ab48065bec069184f984c6ea4b93c1",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 160417,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:15 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/India-eye-2-0-lead-as-Sri-Lanka-seek-comeback-in-Cuttack/108-357992",
+            "file": "daily-mirror-en/0028.html",
+            "sha256": "260e9369596f0fdb3be4e770f509f1a382612c46e94fb2b5fa0dbef66336a202",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 156890,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:15 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/Sri-Lanka-chase-history-in-Ahmedabad-decider/108-357643",
+            "file": "daily-mirror-en/0029.html",
+            "sha256": "69fe27f613626c6e55b37872314dfda37b81a87c34f7fbd38e0b097f2e038327",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 164193,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:16 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:16 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/Spanish-Supreme-Court-upholds-ex-football-chief-Rubiales-%E2%80%98kiss%E2%80%99-conviction/108-357927",
+            "file": "daily-mirror-en/0030.html",
+            "sha256": "2d5c559fbbc6c01395e521ea3e9fb9c17db7a735493fa35245c2be14df7c12a6",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 156889,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:16 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:16 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.dailymirror.lk/breaking-news/Six-members-of-Maradona%E2%80%99s-medical-team-guilty-of-contributing-to-his-death/108-357926",
+            "file": "daily-mirror-en/0031.html",
+            "sha256": "5da53c493cfeacfda5fbb1d69b74b20e3cccdadc779a171291e302e27fb1508a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 165147,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:17 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:17 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "b7cbf684c3c1d0bba73453045a4abb548fbea0574afb925648336e22af86d1a6"
+            },
+            {
+                "section": "history:breaking:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "26f8124765b8200dfcc8bc04c6006a16498026aae781bf7716f7ec4bc676818a"
+            },
+            {
+                "section": "history:breaking:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "b09973f5f749e30630ec18f2790b26bc952acf9ad72834b34cf5cf84837ae263"
+            },
+            {
+                "section": "history:breaking:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "1636791634377415592518ecc9335df24025a0fcf3ff3d4e019eb2645e9251da"
+            },
+            {
+                "section": "history:breaking:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "46808b2d51bb47344c9d53c345690d16906ec8ab36db2ce19fa2f30e27bd4700"
+            },
+            {
+                "section": "history:features:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "928cf05347b31a45a66623775c4e4d247008d5e5d703ec70f64d4f0b835e53f5"
+            },
+            {
+                "section": "history:features:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "6f0378d7e2a2a6e3566e7fba1bcf3194d02117a6b5972a2800d043df585e05c8"
+            },
+            {
+                "section": "history:features:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "a08199c2e7533cce8331f1a52139baafbc224160df8121e5fa1744b954bf6ea6"
+            },
+            {
+                "section": "history:features:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "2c51b17af8f2bceea0e93ab16b4408f980d6175e256a78e7399a0d5477246972"
+            },
+            {
+                "section": "history:opinion:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "a4753b37b34281e306fea5d7e84e957ae4f412af07f394c5d71edb7f759b41c3"
+            },
+            {
+                "section": "history:opinion:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "586191045ab18223234d5c0722bea33a127fc3e412d12d25f1b1812058633d00"
+            },
+            {
+                "section": "history:opinion:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "36f66f9ea1a3c9be1a7e0fda90d5c02ceb5388341c2af820de51ba862c2d53fc"
+            },
+            {
+                "section": "history:opinion:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "6f4fc9ace59ed41af35f18cb5ba9a90a6da53005a89453356491aef51c2a8829"
+            },
+            {
+                "section": "history:world:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "28de9f880037907dea681bf2a839baebd1881ee990191c820182221c872c45f1"
+            },
+            {
+                "section": "history:world:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "66ed889508ddec6fe33bb7915d8056719792e4839682f85ea7e729f30e0c3575"
+            },
+            {
+                "section": "history:world:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "6608a1e5e4297a9ebe6b0c5738589bff0ef13b65e56a706a35c7b7326ad62016"
+            },
+            {
+                "section": "history:world:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "2a02bbcd50c92bbf419d055f25e90872ec46dceb917f8271c27c47e07108018f"
+            },
+            {
+                "section": "history:business:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "554892e90adcef729487fcaab16187341571d54f19ed1b0b578c21e2c2929df3"
+            },
+            {
+                "section": "history:business:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "b3a802a2d24e1e33896ab9436a07d065449d56dcc820ad0624e160bdf2881485"
+            },
+            {
+                "section": "history:business:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "d35a5d9452fca4e204dbb05ed084e34f829984c0d53039647bd049ee891ae7d2"
+            },
+            {
+                "section": "history:business:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "d3cf5094e216e6668f827fd3f83a660232f2fade41014cf7cb8062d067d3da59"
+            },
+            {
+                "section": "history:sports:1",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "7b270c2d0982f3455983d7fbc0d24def3086d0ee7fd9fca07f0f0e35598d79dc"
+            },
+            {
+                "section": "history:sports:2",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "5928973afa6ea9561ec4988d5ddf8aec3bc698864c9f5db765819df05fa4c3c5"
+            },
+            {
+                "section": "history:sports:3",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "32587a5a292f0f896a1234ffd612facb16eee4923740d6fb5ae95cc9fcc7e765"
+            },
+            {
+                "section": "history:sports:4",
+                "answer_items": 30,
+                "items": 30,
+                "rejected": 0,
+                "sha256": "491e2bdb0f6a34fac9a87b2e4d0a2c595260051b357ced63ff942aadfa7eb44e"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.dailymirror.lk/breaking-news/Agarkar-backs-three-India-changes-for-final-T20I/108-358053",
+                "text_length": 1663,
+                "sha256": "c3e37b84504abc832a8a4407f5c8e7e42e5e45ff585197fe2b3afd2559f9efb8"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.dailymirror.lk/breaking-news/India-eye-2-0-lead-as-Sri-Lanka-seek-comeback-in-Cuttack/108-357992",
+                "text_length": 1755,
+                "sha256": "2383fb2b4f48558fab2a73fd8c7a53d3865f47da70b058ed9e84e2bff2638d80"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.dailymirror.lk/breaking-news/Sri-Lanka-chase-history-in-Ahmedabad-decider/108-357643",
+                "text_length": 2463,
+                "sha256": "08db766ef4a913ff0910d06e08273ffba7ee1bcbf09d7dfcfe5da1c3d22d9788"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.dailymirror.lk/breaking-news/Spanish-Supreme-Court-upholds-ex-football-chief-Rubiales-%E2%80%98kiss%E2%80%99-conviction/108-357927",
+                "text_length": 2147,
+                "sha256": "91c8d5b3f4bad1b01e954efabb5ffab4bc64446ead3d100cf94406b642c4c148"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.dailymirror.lk/breaking-news/Six-members-of-Maradona%E2%80%99s-medical-team-guilty-of-contributing-to-his-death/108-357926",
+                "text_length": 3741,
+                "sha256": "745b9ecb26b08cbb9c73764650116545888101fb99cf7f7b36ef7aa5f60a8799"
+            }
+        ]
+    }
+}

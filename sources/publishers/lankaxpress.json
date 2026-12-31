@@ -1,0 +1,17 @@
+{
+  "id": "lankaxpress",
+  "name": "LankaXpress",
+  "homepage": "https://www.lankaxpress.com",
+  "site": {
+    "domains": [
+      "lankaxpress.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ]
+    }
+  }
+}

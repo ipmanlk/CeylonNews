@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "neth-news/si",
+    "captured_at": "2026-12-31T12:22:02.725320306Z",
+    "clock": "2026-12-31T12:22:02.725320306Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/robots.txt",
+            "file": "neth-news-si/0001.txt",
+            "sha256": "39b9c557e3be8d1db52456028af2ccd52603ec0d009f2b0c4629300736202b1f",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 172,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:03 GMT",
+                "link": "<https://www.nethnews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://www.nethnews.lk/1eml>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "neth-news-si/0002.json",
+            "sha256": "2b06f951b3335f5925c0307ffbbb336a4908d1d367bfe555606b142d391cfb2e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 59164,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:04 GMT",
+                "link": "<https://www.nethnews.lk/wp-json/wp/v2/posts?is_argsper_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:22:03.725Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "neth-news-si/0003.json",
+            "sha256": "2b06f951b3335f5925c0307ffbbb336a4908d1d367bfe555606b142d391cfb2e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 59164,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:05 GMT",
+                "link": "<https://www.nethnews.lk/wp-json/wp/v2/posts?is_argsper_page=50&before=2026-12-31T12%3A22%3A03.725Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T04:10:55Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "neth-news-si/0004.json",
+            "sha256": "60d1caa447130d0f04f46114a75698cd86a86ab24181860e8ef44b1129f96e2b",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 58427,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:06 GMT",
+                "link": "<https://www.nethnews.lk/wp-json/wp/v2/posts?is_argsper_page=50&before=2026-12-31T04%3A10%3A55Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T23:50:07Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "neth-news-si/0005.json",
+            "sha256": "2cad7e46fbc17d251380a33c9439618111478801351c195901d7c28f04dc1b7a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 56151,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:07 GMT",
+                "link": "<https://www.nethnews.lk/wp-json/wp/v2/posts?is_argsper_page=50&before=2026-12-30T23%3A50%3A07Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T09:40:44Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "neth-news-si/0006.json",
+            "sha256": "1b726513b6dcf8e1cff48daaca9982a9f26796c30f14a8a2eb28d5824f1dc93e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 55409,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:08 GMT",
+                "link": "<https://www.nethnews.lk/wp-json/wp/v2/posts?is_argsper_page=50&before=2026-12-30T09%3A40%3A44Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts/46928?_fields=id,link,title,content",
+            "file": "neth-news-si/0007.json",
+            "sha256": "95ed6cc84f13ac91c1ed92a3b27c27baf97dbc7eccc087ad76813a8b1162f165",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 30890,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:09 GMT",
+                "link": "<https://www.nethnews.lk/breaking-news/local-news/%e0%b6%a2%e0%b6%b1%e0%b7%80%e0%b7%8f%e0%b6%bb%e0%b7%92%e0%b6%ba%e0%b7%9a-%e0%b6%89%e0%b6%b1%e0%b7%8a%e0%b6%b0%e0%b6%b1-%e0%b6%b8%e0%b7%92%e0%b6%bd%e0%b7%9a-%e0%b7%80%e0%b7%99%e0%b6%b1%e0%b7%83/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts/46925?_fields=id,link,title,content",
+            "file": "neth-news-si/0008.json",
+            "sha256": "a90224d969505f373125f2681f4605f8c4aca59e401a8d988b0d8f4be8f117cd",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 40253,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:09 GMT",
+                "link": "<https://www.nethnews.lk/breaking-news/local-news/%e0%b7%83%e0%b6%82%e0%b7%80%e0%b6%bb%e0%b7%8a%e0%b6%b0%e0%b6%b1-%e0%b6%bd%e0%b7%9c%e0%b6%ad%e0%b6%bb%e0%b7%90%e0%b6%ba%e0%b7%92-%e0%b6%b8%e0%b6%ab%e0%b7%8a%e0%b6%a9%e0%b6%bd%e0%b6%ba-%e0%b6%b6-2/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts/46906?_fields=id,link,title,content",
+            "file": "neth-news-si/0009.json",
+            "sha256": "9170c717aaa6e17349ab2fa3866471f1fa2dedabe9d33e159c4a8d3cf01ebeb1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 25039,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "link": "<https://www.nethnews.lk/breaking-news/local-news/46906/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts/46923?_fields=id,link,title,content",
+            "file": "neth-news-si/0010.json",
+            "sha256": "88afb888ab0e864e9fdb3b485eafeada88174e13bb81dfd24f165b55afd02a22",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 33457,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "link": "<https://www.nethnews.lk/breaking-news/foreign-news/%e0%b6%a0%e0%b7%93%e0%b6%b1-%e0%b6%b8%e0%b7%9d%e0%b6%a7%e0%b6%bb%e0%b7%8a-%e0%b6%bb%e0%b6%ae-2042-%e0%b6%ad%e0%b7%99%e0%b6%9a%e0%b7%8a-%e0%b6%87%e0%b6%b8%e0%b6%bb%e0%b7%92%e0%b6%9a%e0%b7%8f%e0%b7%80/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.nethnews.lk/wp-json/wp/v2/posts/46921?_fields=id,link,title,content",
+            "file": "neth-news-si/0011.json",
+            "sha256": "aa9db2a9afd43306cfc7958f8c5ef1aa5609f5c5f7417cfa3b0a82f0f5fe2f6c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 29031,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:11 GMT",
+                "link": "<https://www.nethnews.lk/breaking-news/local-news/%e0%b6%b1%e0%b7%92%e0%b6%ad%e0%b7%92%e0%b7%80%e0%b7%92%e0%b6%bb%e0%b7%9d%e0%b6%b0%e0%b7%93%e0%b7%80-%e0%b6%91%e0%b6%9a%e0%b6%bd%e0%b7%83%e0%b7%8a-%e0%b6%9a%e0%b7%85-%e0%b6%bd%e0%b7%9c%e0%b6%bb/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "c7fe2d285673cbce721e89b2bfc22d116d4e309117d2c233bcaab7d03b969a57"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "049060fec0d8e525cd895e666ebcfee1661c71fb77d730ba7143e33be5315d34"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "5d0726aa1137acab0893fe9ae34c8067bbd90fad2323cb672fccfa049122b5f1"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "df7ef8a7e10141cf58a7d381f15f6bc8b89459fcd803584bc17495b64fc3aeaa"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 10,
+                "items": 10,
+                "rejected": 0,
+                "sha256": "9e30e090ac2a21bf196c4a7ef2d8dafb5398c7d9309ad2597e3c1bba81a9dc0f"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.nethnews.lk/breaking-news/local-news/%e0%b6%a2%e0%b6%b1%e0%b7%80%e0%b7%8f%e0%b6%bb%e0%b7%92%e0%b6%ba%e0%b7%9a-%e0%b6%89%e0%b6%b1%e0%b7%8a%e0%b6%b0%e0%b6%b1-%e0%b6%b8%e0%b7%92%e0%b6%bd%e0%b7%9a-%e0%b7%80%e0%b7%99%e0%b6%b1%e0%b7%83/",
+                "text_length": 455,
+                "sha256": "6ba839a26fea3184ccbad0243364b97a94ddc725f7c12bf6c76b7dd3316865db"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.nethnews.lk/breaking-news/local-news/%e0%b7%83%e0%b6%82%e0%b7%80%e0%b6%bb%e0%b7%8a%e0%b6%b0%e0%b6%b1-%e0%b6%bd%e0%b7%9c%e0%b6%ad%e0%b6%bb%e0%b7%90%e0%b6%ba%e0%b7%92-%e0%b6%b8%e0%b6%ab%e0%b7%8a%e0%b6%a9%e0%b6%bd%e0%b6%ba-%e0%b6%b6-2/",
+                "text_length": 1301,
+                "sha256": "1b7f267164fa530dcc9f6ee06a137acfd0e246c3f8ae299196cda9fbe0d20a51"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.nethnews.lk/breaking-news/local-news/46906/",
+                "text_length": 541,
+                "sha256": "a3b8e3d7b00b7677057a263806c379b2b595eaf2f6ffa642f8fdeca2374d810f"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.nethnews.lk/breaking-news/foreign-news/%e0%b6%a0%e0%b7%93%e0%b6%b1-%e0%b6%b8%e0%b7%9d%e0%b6%a7%e0%b6%bb%e0%b7%8a-%e0%b6%bb%e0%b6%ae-2042-%e0%b6%ad%e0%b7%99%e0%b6%9a%e0%b7%8a-%e0%b6%87%e0%b6%b8%e0%b6%bb%e0%b7%92%e0%b6%9a%e0%b7%8f%e0%b7%80/",
+                "text_length": 1123,
+                "sha256": "3480a42701648f8b11e740e0f266d054e6dbbd59fa8e273a9fd37f53f109fc9f"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.nethnews.lk/breaking-news/local-news/%e0%b6%b1%e0%b7%92%e0%b6%ad%e0%b7%92%e0%b7%80%e0%b7%92%e0%b6%bb%e0%b7%9d%e0%b6%b0%e0%b7%93%e0%b7%80-%e0%b6%91%e0%b6%9a%e0%b6%bd%e0%b7%83%e0%b7%8a-%e0%b6%9a%e0%b7%85-%e0%b6%bd%e0%b7%9c%e0%b6%bb/",
+                "text_length": 344,
+                "sha256": "0d4257abf4407e2eefa111a3eb6a22ffe3b943e5717be03960254db2e8041727"
+            }
+        ]
+    }
+}

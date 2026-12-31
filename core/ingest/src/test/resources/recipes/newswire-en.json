@@ -1,0 +1,303 @@
+{
+  "site": {
+    "timezone": "Asia/Colombo",
+    "domains": [
+      "newswire.lk"
+    ]
+  },
+  "dates": {
+    "formats": [],
+    "zones": {},
+    "order": "dmy"
+  },
+  "card": {
+    "title": [
+      {
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
+      {
+        "cut_end": "(?i)\\s*(?:[-–—:|·]\\s*|\\(\\s*)\\d[\\d,]*\\s*(?:views?|hits?|comments?)\\s*\\)?"
+      }
+    ],
+    "excerpt": [
+      {
+        "cut": "\\{\\{[^{}]*\\}\\}"
+      },
+      {
+        "cut_from": "(?i)the post .{1,300}? appeared first on"
+      }
+    ]
+  },
+  "article": {
+    "from": [
+      {
+        "as": "json",
+        "fetch": {
+          "url": "https://www.newswire.lk/wp-json/wp/v2/posts/{ref}?_fields=id,link,title,content",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "body": {
+          "json": "content.rendered"
+        }
+      },
+      {
+        "as": "page",
+        "fetch": {
+          "url": "{url}",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        }
+      },
+      {
+        "as": "excerpt",
+        "quality": {
+          "min_chars": 1,
+          "min_chars_selected": 1,
+          "needs_sentence": false
+        }
+      }
+    ],
+    "title": [
+      {
+        "meta": "og:title"
+      },
+      {
+        "ld": "headline"
+      },
+      {
+        "css": "h1"
+      }
+    ],
+    "published": [
+      {
+        "ld": "datePublished"
+      },
+      {
+        "meta": "article:published_time"
+      },
+      {
+        "css": "time[itemprop=datePublished]",
+        "attr": "datetime"
+      }
+    ],
+    "updated": [
+      {
+        "ld": "dateModified"
+      },
+      {
+        "meta": "article:modified_time"
+      }
+    ],
+    "image": {
+      "from": [
+        {
+          "meta": "og:image"
+        },
+        {
+          "meta": "twitter:image"
+        },
+        "card",
+        "body"
+      ],
+      "reject": [
+        "(?i)/(?:logo|placeholder|blank|spacer|pixel|1x1)[^/]*\\.\\w+$"
+      ],
+      "min_width": 64,
+      "referer": "article",
+      "lazy_attributes": [
+        "data-src",
+        "data-original",
+        "data-lazy-src"
+      ]
+    },
+    "clean": {
+      "remove": [
+        ".sharedaddy",
+        ".jp-relatedposts",
+        ".addtoany_share_save_container",
+        "ins.adsbygoogle"
+      ],
+      "remove_words": [
+        "advert",
+        "advertisement",
+        "ad-banner",
+        "also-read",
+        "banner-ad",
+        "banner-ads",
+        "breadcrumb",
+        "comment",
+        "comments",
+        "cookie",
+        "follow-us",
+        "hit-count",
+        "jp-relatedposts",
+        "more-link",
+        "most-read",
+        "newsletter",
+        "outbrain",
+        "popular-posts",
+        "post-sharing",
+        "post-tags",
+        "post_tags",
+        "print-button",
+        "print-btn",
+        "print-icon",
+        "print-link",
+        "print-this",
+        "read-more",
+        "recommend",
+        "related",
+        "screen-reader",
+        "share-buttons",
+        "share-icons",
+        "share-links",
+        "sidebar-area",
+        "sidebar-widget",
+        "social-icons",
+        "social-links",
+        "social-share",
+        "social-sharing",
+        "subscribe",
+        "taboola",
+        "trending-now",
+        "trending-posts",
+        "view-count",
+        "whatsapp",
+        "widget-area"
+      ],
+      "leading": [],
+      "trailing": [
+        {
+          "drop_if": "(?i)^the post .{1,300}? appeared first on"
+        },
+        {
+          "drop_words": "promo"
+        },
+        {
+          "drop_words": "tags"
+        }
+      ],
+      "anywhere": [
+        {
+          "cut": "\\{\\{[^{}]*\\}\\}"
+        },
+        {
+          "drop_words": "read_more"
+        }
+      ],
+      "tidy": {
+        "repeated_title": true,
+        "section_label": true,
+        "trailing_links": true,
+        "date_lines": true,
+        "legal_footer": true
+      }
+    },
+    "quality": {
+      "min_chars": 200,
+      "min_chars_selected": 60,
+      "max_link_share": 0.5,
+      "needs_sentence": true,
+      "image_credit": 50,
+      "embed_credit": 200,
+      "max_phrases": {
+        "list": "related",
+        "max": 1
+      }
+    },
+    "body": [
+      {
+        "readable": true
+      }
+    ]
+  },
+  "words": "en",
+  "latest": {
+    "fetch": {
+      "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+      "via": [
+        "http"
+      ],
+      "method": "GET"
+    },
+    "parse": {
+      "as": "json",
+      "items": "[*]",
+      "ref": {
+        "json": "id"
+      },
+      "url": {
+        "json": "link"
+      },
+      "title": {
+        "json": "title.rendered"
+      },
+      "excerpt": {
+        "json": "excerpt.rendered"
+      },
+      "time": {
+        "json": "date_gmt",
+        "zone": "UTC"
+      },
+      "image": [
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.medium_large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].source_url"
+        }
+      ]
+    },
+    "covers": [
+      "main"
+    ],
+    "every_minutes": 60,
+    "limit": 50
+  },
+  "history": {
+    "fetch": {
+      "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before={before}&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+      "via": [
+        "http"
+      ],
+      "method": "GET"
+    },
+    "parse": "latest",
+    "lists": [
+      {
+        "id": "main"
+      }
+    ],
+    "pager": {
+      "by": "time",
+      "ties": "page",
+      "format": "iso_utc",
+      "overlap_ms": 1000
+    },
+    "time": "exact",
+    "order_slack_minutes": 0,
+    "joins_home": true,
+    "max_age_days": 365,
+    "recheck_days": 3
+  },
+  "browser": {
+    "quiet_ms": 1500,
+    "max_ms": 20000,
+    "scroll": false,
+    "images": false,
+    "styles": false,
+    "scripts": true,
+    "allow_scripts": [],
+    "allow_xhr": [],
+    "dismiss": [],
+    "capture": "dom"
+  }
+}

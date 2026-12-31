@@ -1,0 +1,6 @@
+[
+  { "path": "/news/archive", "query": "offset=20", "file": "archive-2.html" },
+  { "path": "/news/archive", "query": "offset=40", "file": "archive-3.html" },
+  { "path": "/news/archive", "query": "offset=60", "file": "archive-4.html" },
+  { "path": "/news/archive", "file": "archive-1.html" }
+]

@@ -1,0 +1,17 @@
+{
+  "id": "newswire",
+  "name": "Newswire",
+  "homepage": "https://www.newswire.lk",
+  "site": {
+    "domains": [
+      "newswire.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ]
+    }
+  }
+}

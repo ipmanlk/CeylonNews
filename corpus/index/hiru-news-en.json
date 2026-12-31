@@ -1,0 +1,220 @@
+{
+    "version": 1,
+    "pipeline": "hiru-news/en",
+    "captured_at": "2026-12-31T12:21:29.801711237Z",
+    "clock": "2026-12-31T12:21:29.801711237Z",
+    "pages": [
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/robots.txt",
+            "file": "hiru-news-en/0001.txt",
+            "sha256": "e7871237c5d2a41dad7390e67737d422f017b6b4530d9d1858d3686f904107de",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 223,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT",
+                "last-modified": "Fri, 12 Jun 2020 07:33:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:general",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=1&category=General",
+            "file": "hiru-news-en/0002.json",
+            "sha256": "743c1615092bc0f4f016c6d3ca1f11ebf3e5d57978128bfecb61783622a96af4",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 26115,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT"
+            }
+        },
+        {
+            "phase": "history:general:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=2&category=General",
+            "file": "hiru-news-en/0003.json",
+            "sha256": "d3ea5bd7d7029154a88bfc9b99d28c41b60a8d1e91de773b90b35c86c856084b",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 18455,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:33 GMT"
+            }
+        },
+        {
+            "phase": "history:general:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=3&category=General",
+            "file": "hiru-news-en/0004.json",
+            "sha256": "36f5884a0ec1e8f3d4cbc225208cafe627a8e48944a60e6ba29b4d48766fc547",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 17405,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:34 GMT"
+            }
+        },
+        {
+            "phase": "history:general:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/api/fetch_en_news.php?page=4&category=General",
+            "file": "hiru-news-en/0005.json",
+            "sha256": "15d531d84b07b01ae57facf81188c3e3bd701ef6af259aa211b115ef7b55d1d2",
+            "status": 200,
+            "content_type": "application/json; charset=utf-8",
+            "bytes": 20199,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:35 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/510651/sri-lanka-records-nearly-3000-fewer-road-collision-in-2026-but-fatalities-rise",
+            "file": "hiru-news-en/0006.html",
+            "sha256": "cf7ebff1bdf9bec4fc630cb89b1630f03f683637eda63d24e4a18434828eacc9",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 81285,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:35 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/510647/sri-lanka-moves-to-strengthen-cybersecurity-across-banking-and-financial-sectors",
+            "file": "hiru-news-en/0007.html",
+            "sha256": "898c4e7fe6136e974f18b989af3b3666391b31b271ab78a2910e8a44283ee107",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 80332,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:36 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/510618/colombo-consumer-price-index-edges-up-in-december-2026",
+            "file": "hiru-news-en/0008.html",
+            "sha256": "87ec0aa37d333795478b10beb1fce98cf85e7678c6063fdc479451f685cec9c1",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 79950,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:36 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/510645/sri-lanka-explores-new-opportunities-to-attract-more-tourists-from-the-middle-east",
+            "file": "hiru-news-en/0009.html",
+            "sha256": "d8678070fb3d2e789599dc4a661c1a3772b9e2199bf480caecd56d4b6115137d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 79261,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:37 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.hirunews.lk/en/510643/over-10000-sri-lankans-lose-money-to-online-scams-with-rs-1-875-billion-stolen-in-colombo",
+            "file": "hiru-news-en/0010.html",
+            "sha256": "084a2b12242c1531521987a5a3b96a55e27fa394ccf94b9f71d755a78284b29b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 79883,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:37 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:general",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "2e1cb5ca96054be182cfabdff68cc731882276467f836eeca25b60acd48ebf6a"
+            },
+            {
+                "section": "history:general:1",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "2f13f6fbc428adc6a78a8b9b37c917cec638ec0aa23de3b0b94a02551b176e0a"
+            },
+            {
+                "section": "history:general:2",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "3ac12def3932f3651d9e84257e4efc5169feebf3acabff34985fd98f63a50c2b"
+            },
+            {
+                "section": "history:general:3",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "dca85f468c8d81acd60354a6cf7c859fd7080321db41415642a55097eccb6236"
+            },
+            {
+                "section": "history:general:4",
+                "answer_items": 12,
+                "items": 12,
+                "rejected": 0,
+                "sha256": "e9e324c4bdc0393d9d3d7491a627cd7acb2da988a94d3c0aa2245c72f0574d1d"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.hirunews.lk/en/510651/sri-lanka-records-nearly-3000-fewer-road-collision-in-2026-but-fatalities-rise",
+                "text_length": 1581,
+                "sha256": "e53b624a2ee9992cd0ed6fbc528c65aa6b6adc5e9b0365d956d660f475cfc0e9"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.hirunews.lk/en/510647/sri-lanka-moves-to-strengthen-cybersecurity-across-banking-and-financial-sectors",
+                "text_length": 1143,
+                "sha256": "108047c80fc0bb893aef837e3da6b780b3af013f99186d53ee38b6f0fa4352f4"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.hirunews.lk/en/510618/colombo-consumer-price-index-edges-up-in-december-2026",
+                "text_length": 1155,
+                "sha256": "b09d18350b1b95a8ddd4b0cc99d94c09174440eeff1f3109468560b59566aa48"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.hirunews.lk/en/510645/sri-lanka-explores-new-opportunities-to-attract-more-tourists-from-the-middle-east",
+                "text_length": 760,
+                "sha256": "148b39dad7ac8bfe848141319a156cc75af37189db2886af38383c107b9a9d88"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.hirunews.lk/en/510643/over-10000-sri-lankans-lose-money-to-online-scams-with-rs-1-875-billion-stolen-in-colombo",
+                "text_length": 971,
+                "sha256": "99de977943cb103e2fd74434e6e70289fb0e6ca6f0a607ba2c1c7b53602ba735"
+            }
+        ]
+    }
+}

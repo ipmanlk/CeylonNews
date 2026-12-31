@@ -1,0 +1,319 @@
+{
+    "version": 1,
+    "pipeline": "news-lk/ta",
+    "captured_at": "2026-12-31T12:22:11.720772670Z",
+    "clock": "2026-12-31T12:22:11.720772670Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://tamil.news.lk/robots.txt",
+            "file": "news-lk-ta/0001.txt",
+            "sha256": "53e62cee7429a71c03ea93caeab3b6e5911b0183c525c03cd19b7a0886fb82e3",
+            "status": 200,
+            "content_type": "text/plain; charset=UTF-8",
+            "bytes": 851,
+            "headers": {
+                "content-type": "text/plain; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:12 GMT",
+                "last-modified": "Tue, 24 Jun 2025 11:03:43 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?format=feed",
+            "file": "news-lk-ta/0002.xml",
+            "sha256": "49eb3e1c4f24197dd766dad9eb4b903b877d76f09d7b805ca158c3e2412b2c92",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 26910,
+            "headers": {
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:13 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:13 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news",
+            "file": "news-lk-ta/0003.html",
+            "sha256": "ddef9b5a7770bc3e36017388c8e166ac3c51d7e30cc3593736838c922406a3c9",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 102452,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:14 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:19:11 GMT"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?format=feed&start=0",
+            "file": "news-lk-ta/0004.xml",
+            "sha256": "08596a20a14e4f10e4820711bcd731f73ebb9190054657dc50eec1bad77c9eda",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 26922,
+            "headers": {
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:15 GMT"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?start=0",
+            "file": "news-lk-ta/0005.html",
+            "sha256": "964420f9a996089b843e87998b8fcb0014a755e0cecf74a3c3d8d006abfe3b2b",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 102564,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:17 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:16 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?format=feed&start=10",
+            "file": "news-lk-ta/0006.xml",
+            "sha256": "9f41fe7158f9facf79989d4ffc5c79c089990c567362250ad95a8859fcc129b3",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 28530,
+            "headers": {
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:17 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:17 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?start=10",
+            "file": "news-lk-ta/0007.html",
+            "sha256": "fd674cd9ef87ba0b9017a6ddb489113a016e36222e7cf3ad1e8d32930af6f059",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 104612,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:19 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:19 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?format=feed&start=20",
+            "file": "news-lk-ta/0008.xml",
+            "sha256": "16ec4b97fa30d70cdeb613be8f1979580e23fc36fc578571b18d5ef6a3dcfbe4",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 32188,
+            "headers": {
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:20 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:20 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?start=20",
+            "file": "news-lk-ta/0009.html",
+            "sha256": "8a34bcf2006bc0338474b07758fc76b77e5a3b63c9ed5ce415e1c9b30c68ccec",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 107964,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:22 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:21 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?format=feed&start=30",
+            "file": "news-lk-ta/0010.xml",
+            "sha256": "02520ee7f6eaf107aa5509111ca2cdeae606ca32b2992b7f49ff72727e424a87",
+            "status": 200,
+            "content_type": "application/rss+xml; charset=utf-8",
+            "bytes": 37790,
+            "headers": {
+                "content-type": "application/rss+xml; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:22 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:22 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news?start=30",
+            "file": "news-lk-ta/0011.html",
+            "sha256": "9ea879eac382c6a8cf326c9d5d228cedc26ad11bd489d2f7d1c2d49f149f3ee7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 113964,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:24 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:24 GMT"
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news/kolumpu-pokkuvarattu-nericalaik-kuraittal-marrum-viti-utkattamaippu-vacatikalai-apivirutti-ceytal-totarpil-turaicar-merparvaik-kuluvil-kavanam",
+            "file": "news-lk-ta/0012.html",
+            "sha256": "cb1bc2424cc354abca479ce2c08af404ce39bf009a3f8e939dbbd17fec8dd421",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 76279,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:25 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:25 GMT"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news/amaiccaravaik-kuttattil-etukkappatta-tirmanankal-3",
+            "file": "news-lk-ta/0013.html",
+            "sha256": "bcc194a78bce2fe8365029a0104769166118df76476f58d605f5b334a030c3a9",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 68165,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:27 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:26 GMT"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news/inraiya-vanilai-munnarivippu-17",
+            "file": "news-lk-ta/0014.html",
+            "sha256": "4437b0260f57701813025a7c070b8c1b5a7efe3ce1973dfe60c7e18dec110a7a",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 70625,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:28 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:28 GMT"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news/nattaic-culavulla-katarparappirkana-vanilai-munnarivippu-13",
+            "file": "news-lk-ta/0015.html",
+            "sha256": "64de7788f9693e35d01b53aba407af6b41e3689e3734e4bf803428c969e0b41a",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 73791,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:29 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:29 GMT"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://tamil.news.lk/news/cipetko-eriporul-cillarai-vilai-tiruttam",
+            "file": "news-lk-ta/0016.html",
+            "sha256": "97e10f88ebf11a79c35ec58189011777bd7eba091dd3878040bd976d13f3a281",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 70843,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:30 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:30 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 17,
+                "items": 17,
+                "rejected": 0,
+                "sha256": "038bbf284ebe3ba35a7fff07385533378bc248ab750f23df75fd8b17debf8819"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 17,
+                "items": 17,
+                "rejected": 0,
+                "sha256": "34214542cab372a79ce9beb3a8382e19447de577ebc0e06e845dea341c16592b"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 17,
+                "items": 17,
+                "rejected": 0,
+                "sha256": "680ef430f3f81b4428061ec8ad4036227c81f54478bd6af16bc80b7eac01d25b"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 17,
+                "items": 17,
+                "rejected": 0,
+                "sha256": "00b6e3dff06b90c8a594d631d4b68e325b267863cdc6d9fc368846df59cb7852"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 17,
+                "items": 17,
+                "rejected": 0,
+                "sha256": "89f3b8baeb76f28e9042eecd55db2533a823c3918dc8af0f9c1d89df75f814b9"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://tamil.news.lk/news/kolumpu-pokkuvarattu-nericalaik-kuraittal-marrum-viti-utkattamaippu-vacatikalai-apivirutti-ceytal-totarpil-turaicar-merparvaik-kuluvil-kavanam",
+                "text_length": 1931,
+                "sha256": "4e4e16e1c548821a9122c20e9731444b399f71d009e0832a4056caf4fbac7644"
+            },
+            {
+                "section": "article:2",
+                "url": "https://tamil.news.lk/news/amaiccaravaik-kuttattil-etukkappatta-tirmanankal-3",
+                "text_length": 75,
+                "sha256": "c24f0eea66f9e39dabedcd10d628cede6d9ac8e4079585a91bc105394230fa0e"
+            },
+            {
+                "section": "article:3",
+                "url": "https://tamil.news.lk/news/inraiya-vanilai-munnarivippu-17",
+                "text_length": 723,
+                "sha256": "0c013852d43b9495c08d47747289422b7a9d60d67e2115e3309d77a4a9e1eb48"
+            },
+            {
+                "section": "article:4",
+                "url": "https://tamil.news.lk/news/nattaic-culavulla-katarparappirkana-vanilai-munnarivippu-13",
+                "text_length": 1615,
+                "sha256": "41186ecd71dee312242539133bf621eb3a7ac5f9990cd78eb8ebbe98503a58b1"
+            },
+            {
+                "section": "article:5",
+                "url": "https://tamil.news.lk/news/cipetko-eriporul-cillarai-vilai-tiruttam",
+                "text_length": 889,
+                "sha256": "d15ee54f7a5e241b2a09ff9ebb4740808f395aa77b886f23da80e66e891a7897"
+            }
+        ]
+    }
+}

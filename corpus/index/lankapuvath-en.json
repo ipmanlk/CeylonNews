@@ -1,0 +1,243 @@
+{
+    "version": 1,
+    "pipeline": "lankapuvath/en",
+    "captured_at": "2026-12-31T12:21:43.318055636Z",
+    "clock": "2026-12-31T12:21:43.318055636Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/robots.txt",
+            "file": "lankapuvath-en/0001.txt",
+            "sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 1248,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:43 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankapuvath-en/0002.json",
+            "sha256": "623ec1b1f5ae3aae387653676da80704e49b64ebe619296195697d54e426de15",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 80459,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:45 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:44.318Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankapuvath-en/0003.json",
+            "sha256": "baf8e61bcffc05e55c83241b4267790337d8774ef77a81877036a14f1924d506",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 194888,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:46 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A21%3A44.318Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-12T07:26:59Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankapuvath-en/0004.json",
+            "sha256": "13bebf0c96370c0d967a2a1fd2ca14c3d3ee573d6282aadf6de0c491f4aa0958",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 203624,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:47 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-12T07%3A26%3A59Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-08-20T03:31:56Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankapuvath-en/0005.json",
+            "sha256": "f7827c39846ad0b73c8f6057f2197d2b868d170145c2fd29c5afaf70ec03e779",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 207115,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:48 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-08-20T03%3A31%3A56Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-07T00:00:04Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankapuvath-en/0006.json",
+            "sha256": "13d5f44740cf0f99405ce4405ef5944f409c415120318cb9b888d917390d14cb",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 203918,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:49 GMT",
+                "link": "<https://english.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-07T00%3A00%3A04Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46759?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0007.json",
+            "sha256": "42431c0801122ead8cb48938b8756130446d88e0ae81e51c0d2d6bafa95fd01e",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2203,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:50 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/28/sri-lanka-removes-pal-on-newsprint-and-selected-batteries-from-january-2027/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46753?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0008.json",
+            "sha256": "2660110616578975865ec93861eaa13f8c60bc6a0e9729b1e79e710ee6696c38",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1638,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:51 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/28/sri-lanka-breaks-all-time-annual-tourist-arrivals-record/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46744?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0009.json",
+            "sha256": "655ba65841a2822822a3bc75aa90f36bbade3e46d2202d942b8dbd40f0003fe7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2667,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:52 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/18/iihs-foundation-in-biological-sciences/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46750?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0010.json",
+            "sha256": "e068076122938b740771de7b05c7e27dfb6efba7d782adcab7efff7130cb5a3d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2103,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:53 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/28/sri-lanka-begins-rs-1-2-billion-project-to-revive-kurunchathivu-saltern/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://english.lankapuvath.lk/wp-json/wp/v2/posts/46756?_fields=id,link,title,content",
+            "file": "lankapuvath-en/0011.json",
+            "sha256": "2a7ed03435854eb8c174bc7581d52b8867fe3986d8b26c9c7eec06ddf5a3f5c9",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 1602,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:21:54 GMT",
+                "link": "<https://english.lankapuvath.lk/2026/12/28/no-political-protection-for-drug-traffickers-sri-lanka-pm/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "b973a95856a9b06615141bf7698b8b979cccfd797b71d7316e866ab98b1e55f8"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "790d1ec679dabca096354b9a9e49019db130b82ad3f0369f61941eb79d8e8616"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "f28fe0561665f431b1832e8f4bc9588865599fdcc6c8588fae743cdd02935fb3"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b84b50227a6f0599d3df3cb8b73ce80f527538032c4a27b40bb3304555a4f9a6"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "28e909746b5ce5bb92d739e52b07038fe19c2e7a5e03a05bdb35ddc1f14f1e07"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://english.lankapuvath.lk/2026/12/28/sri-lanka-removes-pal-on-newsprint-and-selected-batteries-from-january-2027/",
+                "text_length": 1781,
+                "sha256": "96fe6e25b0d9929208576fcc0a0fa9d478c8678b654cd64375f5a40c26716dc5"
+            },
+            {
+                "section": "article:2",
+                "url": "https://english.lankapuvath.lk/2026/12/28/sri-lanka-breaks-all-time-annual-tourist-arrivals-record/",
+                "text_length": 1245,
+                "sha256": "f8762fcae147ac8252a6de48ad9d7447b88d878f41b59da0aa67350fc75da235"
+            },
+            {
+                "section": "article:3",
+                "url": "https://english.lankapuvath.lk/2026/12/18/iihs-foundation-in-biological-sciences/",
+                "text_length": 2363,
+                "sha256": "05de5ff0de005634b87d340839e3ffa47cb4d158ea679a2c1717ad7caa6256d0"
+            },
+            {
+                "section": "article:4",
+                "url": "https://english.lankapuvath.lk/2026/12/28/sri-lanka-begins-rs-1-2-billion-project-to-revive-kurunchathivu-saltern/",
+                "text_length": 1705,
+                "sha256": "34fd727f404ec15d337f3ef92c812b9f325557046c3359a7f797fd6fa802630e"
+            },
+            {
+                "section": "article:5",
+                "url": "https://english.lankapuvath.lk/2026/12/28/no-political-protection-for-drug-traffickers-sri-lanka-pm/",
+                "text_length": 1205,
+                "sha256": "f57e1d35f1ea97115fabd0a6807addd600d03b8c3006cac76f6eb6da975e841e"
+            }
+        ]
+    }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Components shared across screens. -->
+    <string name="cn_dialog_close">වසන්න</string>
+    <string name="cn_dialog_cancel">අවලංගු කරන්න</string>
+    <string name="cn_search_clear">සෙවුම මකන්න</string>
+    <string name="cn_placeholder_image">පින්තූරය නොමැත</string>
+</resources>

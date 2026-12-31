@@ -1,0 +1,10 @@
+{
+  "update_urls": [
+    "https://ceylon-news.navinda.me"
+  ],
+  "policy": {
+    "min_refresh_minutes": 30,
+    "prefetch": true,
+    "history_per_day": 60
+  }
+}

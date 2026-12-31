@@ -1,0 +1,31 @@
+{
+  "id": "gagana",
+  "name": "Gagana",
+  "homepage": "https://gagana.lk",
+  "site": {
+    "domains": [
+      "gagana.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "ibc"
+      ],
+      "history": {
+        "fetch": {
+          "url": "{{site}}/news/srilanka/feed?page={page}",
+          "note": "The feed answers 404 unless the request looks like the site's AJAX call.",
+          "headers": {
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "*/*"
+          }
+        },
+        "parse": {
+          "items": "div.a-item"
+        },
+        "order_slack_minutes": 240
+      }
+    }
+  }
+}

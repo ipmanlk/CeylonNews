@@ -1,0 +1,33 @@
+# Local agent workspace (transient)
+.pi-subagents/
+.pi/
+tmp/
+
+# Local scratch and planning files
+.scratch/
+planning/
+
+# Room schema export lock file (created at build time)
+*.lck
+
+# Gradle and Android build output
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+
+# Release signing material
+keystore.properties
+*.jks
+*.keystore
+*.pem
+
+# Saved publisher pages; only the per-pipeline index files under corpus/index are committed
+/corpus/*
+!/corpus/index/
+!/corpus/index/**

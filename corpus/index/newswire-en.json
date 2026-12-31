@@ -1,0 +1,245 @@
+{
+    "version": 1,
+    "pipeline": "newswire/en",
+    "captured_at": "2026-12-31T12:22:28.445142619Z",
+    "clock": "2026-12-31T12:22:28.445142619Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.newswire.lk/robots.txt",
+            "file": "newswire-en/0001.txt",
+            "sha256": "7cacaa956d61f0325917b26b6c35ba73f15a2ec15fe9bb61cb8a247595dfa445",
+            "status": 200,
+            "content_type": "text/plain",
+            "bytes": 105,
+            "headers": {
+                "content-type": "text/plain",
+                "date": "Thu, 31 Dec 2026 12:22:29 GMT",
+                "etag": "\"6838c766-69\"",
+                "last-modified": "Thu, 29 May 2025 20:45:26 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "newswire-en/0002.json",
+            "sha256": "8a675bbf7d417fa3084c07344ad0934e2497ceec6db597425f4d167f9306a912",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 81873,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:30 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:22:29.445Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "newswire-en/0003.json",
+            "sha256": "2f01b05acdaa0d0c9a735003df6a57cb96ffcb94c66f752a7464273bf88579e7",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 206733,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:32 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A22%3A29.445Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T15:51:45Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "newswire-en/0004.json",
+            "sha256": "d4e0ea3c74d8a62bfbdf710bf3d8cd64ff6fd07367a20a61a7095a627526335d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 209558,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:33 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T15%3A51%3A45Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T03:38:25Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "newswire-en/0005.json",
+            "sha256": "00283f24d9b662fb7739f6c4887bf31327b8088b39f5f0b4f0e09d352adc118a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 206894,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:35 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T03%3A38%3A25Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T06:04:05Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "newswire-en/0006.json",
+            "sha256": "210ab79a63e78f29454c29b1f99cd3ed3def2c4db25d4fb40aa72fffc4c49308",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 206493,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:37 GMT",
+                "link": "<https://www.newswire.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-29T06%3A04%3A05Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/275792?_fields=id,link,title,content",
+            "file": "newswire-en/0007.json",
+            "sha256": "278431ba28ca2a06166bad925509ef4e3dc59e7948c2313547409cac05d3e682",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2893,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT",
+                "link": "<https://www.newswire.lk/2026/12/31/new-vehicle-excise-duty-rates-gazetted-from-january-1/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/275789?_fields=id,link,title,content",
+            "file": "newswire-en/0008.json",
+            "sha256": "97494440a657ad0e1846d49448f200b144fd077d16aa671e8147f7e485d62c21",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3261,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT",
+                "link": "<https://www.newswire.lk/2026/12/31/digitruck-mobile-learning-project-to-be-launched-in-sri-lanka-on-january-1/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/275736?_fields=id,link,title,content",
+            "file": "newswire-en/0009.json",
+            "sha256": "2a2475fc9c67f934eae15e42bad661ee0bdd52ea082318ac95fd6c3454ffc274",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2812,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:39 GMT",
+                "link": "<https://www.newswire.lk/2026/12/31/why-trump-has-banned-chinese-cars-until-2042/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/275786?_fields=id,link,title,content",
+            "file": "newswire-en/0010.json",
+            "sha256": "f60865a58e5417b02e30f9a96462adaa5238a7c70ff0c167397a0c4792ec92c4",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 2888,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:39 GMT",
+                "link": "<https://www.newswire.lk/2026/12/31/man-arrested-over-disorderly-behaviour-at-kandy-national-hospital-remanded/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.newswire.lk/wp-json/wp/v2/posts/275783?_fields=id,link,title,content",
+            "file": "newswire-en/0011.json",
+            "sha256": "6aae2d73c961144c8549e37cc738f2cd377edcc3d438720d5b138739c39eb5cb",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3422,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:40 GMT",
+                "link": "<https://www.newswire.lk/2026/12/31/construction-begins-on-renewable-energy-training-centre-in-sooriyawewa/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "93168ae6243565cb72fe028b7194d775784f3f6fd517292d0965e54e729d8b98"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "aea24c82d419afef827df845ed567d0e8c6be9dce71ae7d68be14fe115d4af67"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "63d160ca7d6a547a3c17a39d442f4e7cccf732e56e9d361f3eedf6880947339d"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "9bfb55670ba2eafe020a853aaf9b3849259ba7964ffc66d55127c2738ad12038"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "05dfa5f6a45b94b34a7450bf5289cead92caa7b3478339ef90fa43cf5a540d4e"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.newswire.lk/2026/12/31/new-vehicle-excise-duty-rates-gazetted-from-january-1/",
+                "text_length": 1354,
+                "sha256": "6767d407f14ad299116f9ac3eca77cc8df2e8c67d84108851115d7379a887e86"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.newswire.lk/2026/12/31/digitruck-mobile-learning-project-to-be-launched-in-sri-lanka-on-january-1/",
+                "text_length": 1751,
+                "sha256": "230b2b0aca2817503e0b1b34527404e17ed0a588dca20a7b2f66ded6756cd14c"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.newswire.lk/2026/12/31/why-trump-has-banned-chinese-cars-until-2042/",
+                "text_length": 1397,
+                "sha256": "e6403ba8850f649856086d0d177149a91b0859d32ed5f734f40c01107ffe055a"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.newswire.lk/2026/12/31/man-arrested-over-disorderly-behaviour-at-kandy-national-hospital-remanded/",
+                "text_length": 1379,
+                "sha256": "e8e135a7bffff238d0ee81e3d6e83f1fa07f8998e6bfdd125079e53170365bbc"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.newswire.lk/2026/12/31/construction-begins-on-renewable-energy-training-centre-in-sooriyawewa/",
+                "text_length": 1804,
+                "sha256": "e27a6ada432f3b3abb1a5a7c3efd8c2f1eec94a513ee30ea123f799e5eb50e95"
+            }
+        ]
+    }
+}

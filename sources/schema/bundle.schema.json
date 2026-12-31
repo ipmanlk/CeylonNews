@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ceylon-news.navinda.me/schemas/bundle.schema.json",
+  "title": "Ceylon News bundle",
+  "description": "The signed envelope the app reads. Each recipe inside is checked separately against recipe.schema.json and each word table against words.schema.json, so one bad pipeline can be dropped without losing the others.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "published_at",
+    "key_id",
+    "policy",
+    "tables",
+    "pipelines"
+  ],
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "update_urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://[^/?#\\s]+"
+      },
+      "minItems": 1
+    },
+    "policy": {
+      "$ref": "#/$defs/policy"
+    },
+    "tables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "pipelines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pipeline"
+      },
+      "minItems": 1,
+      "maxItems": 200
+    },
+    "retired": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/retired"
+      }
+    }
+  },
+  "$defs": {
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_refresh_minutes",
+        "prefetch",
+        "history_per_day"
+      ],
+      "properties": {
+        "min_refresh_minutes": {
+          "type": "integer",
+          "minimum": 30
+        },
+        "prefetch": {
+          "type": "boolean"
+        },
+        "history_per_day": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        }
+      }
+    },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "language",
+        "state",
+        "recipes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/[a-z]{2}$"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "paused"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/revision"
+          },
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "paused"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "homepage"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/?#\\s]+"
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_engine",
+        "hashes",
+        "recipe"
+      ],
+      "properties": {
+        "min_engine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hashes": {
+          "$ref": "#/$defs/hashes"
+        },
+        "recipe": {
+          "type": "object",
+          "description": "A finished recipe, checked separately against recipe.schema.json."
+        }
+      }
+    },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "latest",
+        "history",
+        "article"
+      ],
+      "properties": {
+        "card": {
+          "type": "string",
+          "minLength": 1
+        },
+        "latest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history": {
+          "type": "string",
+          "minLength": 1
+        },
+        "article": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "retired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/[a-z]{2}$"
+        },
+        "replaced_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/[a-z]{2}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "id": "puthiya-kural",
+  "name": "Puthiya Kural",
+  "homepage": "https://puthiyakural.lk",
+  "site": {
+    "domains": [
+      "puthiyakural.lk"
+    ]
+  },
+  "card": {
+    "title": {
+      "$add": [
+        {
+          "cut_end": "\\s*\\|\\s*புதிய குரல்\\s*$"
+        }
+      ]
+    }
+  },
+  "pipelines": {
+    "ta": {
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/segment/{{seg}}/page/{page}"
+        },
+        "parse": {
+          "as": "html",
+          "items": ".lsba-sec div.a-item",
+          "base": "{{site}}/",
+          "url": {
+            "css": "h4 > a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h4 > a"
+          },
+          "time": {
+            "css": "span.ap-at"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "news",
+            "vars": {
+              "seg": "news"
+            }
+          },
+          {
+            "id": "international",
+            "vars": {
+              "seg": "news/international"
+            }
+          },
+          {
+            "id": "sports",
+            "vars": {
+              "seg": "news/sports"
+            }
+          },
+          {
+            "id": "articles",
+            "vars": {
+              "seg": "articles"
+            }
+          },
+          {
+            "id": "crime",
+            "vars": {
+              "seg": "crime"
+            }
+          },
+          {
+            "id": "regionals",
+            "vars": {
+              "seg": "regionals"
+            }
+          }
+        ],
+        "pager": {
+          "by": "page"
+        },
+        "time": "exact"
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".ds-content article",
+              "text": "html"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".share",
+              ".social",
+              ".related",
+              ".comments",
+              ".advert",
+              ".advertisement",
+              ".newsletter"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

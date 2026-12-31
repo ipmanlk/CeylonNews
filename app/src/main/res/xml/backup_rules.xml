@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What Android may back up. The Room database and the stored preferences are
+  included so a reinstall keeps saved articles, history and settings. The whole
+  database directory is included so the write-ahead log and shared-memory files
+  are captured with the database. Raw page copies live in noBackupFilesDir and
+  stored bundle files live under files/, which this allowlist leaves out, and so
+  does every cache directory. Saved images travel only on a device transfer; see
+  data_extraction_rules.xml.
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="file" path="datastore" />
+</full-backup-content>

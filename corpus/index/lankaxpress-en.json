@@ -1,0 +1,69 @@
+{
+    "version": 1,
+    "pipeline": "lankaxpress/en",
+    "captured_at": "2026-12-31T12:21:49.634867696Z",
+    "clock": "2026-12-31T12:21:49.634867696Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.lankaxpress.com/robots.txt",
+            "file": "lankaxpress-en/0001.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 1251,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:50 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankaxpress-en/0002.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 1251,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:50 GMT"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:50.634Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankaxpress-en/0003.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 1251,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:51 GMT"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 0,
+                "items": 0,
+                "rejected": 0,
+                "sha256": "a4d7eef2bbfe3ff84330aff48930e13dc33b222a518c80d7fc8bcb613da63026"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 0,
+                "items": 0,
+                "rejected": 0,
+                "sha256": "a4d7eef2bbfe3ff84330aff48930e13dc33b222a518c80d7fc8bcb613da63026"
+            }
+        ],
+        "articles": []
+    }
+}

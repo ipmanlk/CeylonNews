@@ -1,0 +1,259 @@
+{
+    "version": 1,
+    "pipeline": "thinakaran/ta",
+    "captured_at": "2026-12-31T12:22:52.997857888Z",
+    "clock": "2026-12-31T12:22:52.997857888Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/robots.txt",
+            "file": "thinakaran-ta/0001.html",
+            "sha256": "340c8464c2007ce3f80682e15dfafa4180b641d53c14201b929906b7b0284d87",
+            "status": 404,
+            "content_type": "text/html",
+            "bytes": 162,
+            "headers": {
+                "content-type": "text/html",
+                "date": "Thu, 31 Dec 2026 12:22:53 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "thinakaran-ta/0002.json",
+            "sha256": "98be646fc0255f616bd2d5d012ca476255a5b1e27cae442741ea7ef19632b7a2",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 124908,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:55 GMT",
+                "link": "<https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:22:53.997Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "thinakaran-ta/0003.json",
+            "sha256": "e5de776dab8fd70f5fea91901df2082d8fa00b3ca812a0a20c9f41162fd802d6",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 272776,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:56 GMT",
+                "link": "<https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A22%3A53.997Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T01:08:58Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "thinakaran-ta/0004.json",
+            "sha256": "1e467361b3194734f10816959160cb15e2d64aedb03b645cb0898d54a061a710",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 275605,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:57 GMT",
+                "link": "<https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-30T01%3A08%3A58Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T03:01:45Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "thinakaran-ta/0005.json",
+            "sha256": "cad6669a25df24b5d1e68da13ffd7cf646caac015f096e3de0a7ce2c41753170",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 266671,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:58 GMT",
+                "link": "<https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-28T03%3A01%3A45Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T04:08:36Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "thinakaran-ta/0006.json",
+            "sha256": "a716cb511a2a74c822c77f01d25c60b7436264b1d0deab962653fb85d32836df",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 273158,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:00 GMT",
+                "link": "<https://www.thinakaran.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-23T04%3A08%3A36Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts/213125?_fields=id,link,title,content",
+            "file": "thinakaran-ta/0007.json",
+            "sha256": "ea6c9c80c69899706491a599a8e5f64339b1c1b462ddfa77b2531bacc4ba77c5",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 9643,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:00 GMT",
+                "link": "<https://www.thinakaran.lk/2026/12/31/world/213125/%e0%ae%9a%e0%af%80%e0%ae%a9%e0%ae%aa%e0%af%8d-%e0%ae%aa%e0%af%8a%e0%ae%b0%e0%af%81%e0%ae%b3%e0%ae%be%e0%ae%a4%e0%ae%be%e0%ae%b0-%e0%ae%b5%e0%ae%b3%e0%ae%b0%e0%af%8d%e0%ae%9a%e0%af%8d%e0%ae%9a%e0%ae%bf/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts/213122?_fields=id,link,title,content",
+            "file": "thinakaran-ta/0008.json",
+            "sha256": "da1efc5c6f52de10e7d9b1a89c1b8aa9b4aa86631b7b12531abde25352d9461a",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4839,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:00 GMT",
+                "link": "<https://www.thinakaran.lk/2026/12/31/breaking-news/213122/%e0%ae%a4%e0%ae%ae%e0%ae%bf%e0%ae%b4%e0%ae%95-%e0%ae%95%e0%ae%be%e0%ae%b5%e0%ae%b2%e0%af%8d%e0%ae%a4%e0%af%81%e0%ae%b1%e0%af%88-%e0%ae%a4%e0%ae%9f%e0%ae%af%e0%ae%b5%e0%ae%bf%e0%ae%af%e0%ae%b2/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts/213078?_fields=id,link,title,content",
+            "file": "thinakaran-ta/0009.json",
+            "sha256": "62ff6a19ccdab31bc4410c76b7d723a6f9e17fcfec68cb6831af8f4b842615aa",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 307,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:01 GMT",
+                "link": "<https://www.thinakaran.lk/2026/12/31/cartoon/213078/%e0%ae%95%e0%ae%be%e0%ae%b0%e0%af%8d%e0%ae%9f%e0%af%8d%e0%ae%9f%e0%af%82%e0%ae%a9%e0%af%8d-231/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/2026/12/31/cartoon/213078/%e0%ae%95%e0%ae%be%e0%ae%b0%e0%af%8d%e0%ae%9f%e0%af%8d%e0%ae%9f%e0%af%82%e0%ae%a9%e0%af%8d-231/",
+            "file": "thinakaran-ta/0010.html",
+            "sha256": "9002d59d169a1e8763877cd3c3ecc7f8bf251686f68a1536ab55a70be556eb07",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 256482,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:03 GMT",
+                "link": "<https://www.thinakaran.lk/wp-json/>; rel=\"https://api.w.org/\", <https://www.thinakaran.lk/wp-json/wp/v2/posts/213078>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://www.thinakaran.lk/?p=213078>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts/213117?_fields=id,link,title,content",
+            "file": "thinakaran-ta/0011.json",
+            "sha256": "5c23dbfaac43b78e88203553cb893cc97ad3750faf901b3deb78bfba0dd486cd",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 10101,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:04 GMT",
+                "link": "<https://www.thinakaran.lk/2026/12/31/world/213117/%e0%ae%aa%e0%ae%be%e0%ae%95%e0%ae%bf%e0%ae%b8%e0%af%8d%e0%ae%a4%e0%ae%be%e0%ae%a9%e0%ae%bf%e0%ae%b2%e0%af%8d-%e0%ae%85%e0%ae%b2%e0%af%8d-%e0%ae%9c%e0%ae%9a%e0%af%80%e0%ae%b0%e0%ae%be%e0%ae%b5%e0%af%81/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.thinakaran.lk/wp-json/wp/v2/posts/213115?_fields=id,link,title,content",
+            "file": "thinakaran-ta/0012.json",
+            "sha256": "67a18c95753801ae6633cf6c871b7272cfc96776b57319593a02ea39bda87e0d",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 6600,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:23:04 GMT",
+                "link": "<https://www.thinakaran.lk/2026/12/31/breaking-news/213115/2027-%e0%ae%b5%e0%ae%be%e0%ae%95%e0%af%8d%e0%ae%95%e0%ae%be%e0%ae%b3%e0%ae%b0%e0%af%8d-%e0%ae%aa%e0%af%86%e0%ae%af%e0%ae%b0%e0%af%8d%e0%ae%aa%e0%af%8d%e0%ae%aa%e0%ae%9f%e0%af%8d%e0%ae%9f%e0%ae%bf/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "bbe724e89de4b1bdb60c5783a14bf527deee2f33b8e3c6f51d7fafd772afda94"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "8d0e1c69bf5dc3013ba85182fbf2f9e8072e4ea008a2c0c32fd57c51bbede289"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "b1bf79fb1d73bc1688c45e707a04e0fff8a25269aef281e5fb4fe37c4e0418bd"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "3c735c2e4553a529761f8292c7197a4c6fd40a75d1360c4e8e7bec329ee3909f"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "5c83af743da0d657b1843c0c23930e1eb53ac4e6d51c3cc965e9bef46c572367"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.thinakaran.lk/2026/12/31/world/213125/%e0%ae%9a%e0%af%80%e0%ae%a9%e0%ae%aa%e0%af%8d-%e0%ae%aa%e0%af%8a%e0%ae%b0%e0%af%81%e0%ae%b3%e0%ae%be%e0%ae%a4%e0%ae%be%e0%ae%b0-%e0%ae%b5%e0%ae%b3%e0%ae%b0%e0%af%8d%e0%ae%9a%e0%af%8d%e0%ae%9a%e0%ae%bf/",
+                "text_length": 1137,
+                "sha256": "6131684d85e62bb3240dee05d22eb474eaeca937804c86be261d8ec840953ec2"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.thinakaran.lk/2026/12/31/breaking-news/213122/%e0%ae%a4%e0%ae%ae%e0%ae%bf%e0%ae%b4%e0%ae%95-%e0%ae%95%e0%ae%be%e0%ae%b5%e0%ae%b2%e0%af%8d%e0%ae%a4%e0%af%81%e0%ae%b1%e0%af%88-%e0%ae%a4%e0%ae%9f%e0%ae%af%e0%ae%b5%e0%ae%bf%e0%ae%af%e0%ae%b2/",
+                "text_length": 268,
+                "sha256": "c85430afd8bbc9c3d273f938d8714d2e130fb48371623b939758b6b65357aaf1"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.thinakaran.lk/2026/12/31/cartoon/213078/%e0%ae%95%e0%ae%be%e0%ae%b0%e0%af%8d%e0%ae%9f%e0%af%8d%e0%ae%9f%e0%af%82%e0%ae%a9%e0%af%8d-231/",
+                "failure": "NO_BODY",
+                "text_length": 0,
+                "sha256": "f9c5b5275540dca8a255102fbd177f798d4349dfee8a8182b3b3a96760f60a6e"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.thinakaran.lk/2026/12/31/world/213117/%e0%ae%aa%e0%ae%be%e0%ae%95%e0%ae%bf%e0%ae%b8%e0%af%8d%e0%ae%a4%e0%ae%be%e0%ae%a9%e0%ae%bf%e0%ae%b2%e0%af%8d-%e0%ae%85%e0%ae%b2%e0%af%8d-%e0%ae%9c%e0%ae%9a%e0%af%80%e0%ae%b0%e0%ae%be%e0%ae%b5%e0%af%81/",
+                "text_length": 1196,
+                "sha256": "1672246aa20051bc538b117e9677ecb614155783c323ad17c544f93e62fa24a2"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.thinakaran.lk/2026/12/31/breaking-news/213115/2027-%e0%ae%b5%e0%ae%be%e0%ae%95%e0%af%8d%e0%ae%95%e0%ae%be%e0%ae%b3%e0%ae%b0%e0%af%8d-%e0%ae%aa%e0%af%86%e0%ae%af%e0%ae%b0%e0%af%8d%e0%ae%aa%e0%af%8d%e0%ae%aa%e0%ae%9f%e0%af%8d%e0%ae%9f%e0%ae%bf/",
+                "text_length": 583,
+                "sha256": "cfc916f079a1b46c8e92d86ca2c4b606494594e2d5375be415cc84197b750b2a"
+            }
+        ]
+    }
+}

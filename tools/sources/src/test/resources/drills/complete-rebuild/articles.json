@@ -1,0 +1,9 @@
+{
+  "data": {
+    "articles": [
+      { "slug": "harbour-road", "canonical_url": "https://rebuilt-news.example/stories/harbour-road", "headline": "Harbour road reopens after repairs", "published_at": "2026-12-24T08:30:00", "lead": "Crews finished the repairs on the harbour road." },
+      { "slug": "bus-lanes", "canonical_url": "https://rebuilt-news.example/stories/bus-lanes", "headline": "City council approves new bus lanes", "published_at": "2026-12-24T07:10:00", "lead": "The lanes start on the first working day of January." },
+      { "slug": "port-week", "canonical_url": "https://rebuilt-news.example/stories/port-week", "headline": "Port reports record week for containers", "published_at": "2026-12-23T18:05:00", "lead": "Container traffic rose for the fifth week in a row." }
+    ]
+  }
+}

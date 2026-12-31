@@ -1,0 +1,22 @@
+{
+  "id": "silumina",
+  "name": "Silumina",
+  "homepage": "https://www.silumina.lk",
+  "site": {
+    "domains": [
+      "silumina.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "latest": {
+        "covers": {
+          "$unset": true
+        }
+      }
+    }
+  }
+}

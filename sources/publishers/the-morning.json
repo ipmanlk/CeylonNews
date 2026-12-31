@@ -1,0 +1,20 @@
+{
+  "id": "the-morning",
+  "name": "The Morning",
+  "homepage": "https://www.themorning.lk",
+  "site": {
+    "domains": [
+      "themorning.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "firestore-news"
+      ],
+      "vars": {
+        "project": "the-morning-39270"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "ceylon-today",
+  "name": "Ceylon Today",
+  "homepage": "https://ceylontoday.lk",
+  "site": {
+    "domains": [
+      "ceylontoday.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".td-post-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "sri-lanka-mirror",
+  "name": "Sri Lanka Mirror",
+  "homepage": "https://srilankamirror.com",
+  "site": {
+    "domains": [
+      "srilankamirror.com"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "latest": {
+        "same_as": "history"
+      },
+      "history": {
+        "fetch": {
+          "url": "{{site}}/archives?page={page}"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.story",
+          "url": {
+            "css": "h3.story-title a",
+            "attr": "href"
+          },
+          "title": {
+            "css": "h3.story-title"
+          },
+          "time": {
+            "css": "time",
+            "attr": "datetime"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        },
+        "lists": [
+          {
+            "id": "main"
+          }
+        ],
+        "pager": {
+          "by": "page"
+        },
+        "time": "exact"
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".article-body",
+              "text": "html"
+            }
+          ]
+        },
+        "clean": {
+          "remove": {
+            "$add": [
+              ".story-share",
+              ".related",
+              ".comments",
+              ".newsletter",
+              ".advert",
+              ".advertisement"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

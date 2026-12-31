@@ -1,0 +1,30 @@
+{
+  "id": "athavan-news",
+  "name": "Athavan News",
+  "homepage": "https://www.athavannews.com",
+  "site": {
+    "domains": [
+      "athavannews.com"
+    ]
+  },
+  "pipelines": {
+    "ta": {
+      "use": [
+        "wordpress"
+      ],
+      "vars": {
+        "site": "https://athavannews.com"
+      },
+      "article": {
+        "body": {
+          "$first": [
+            {
+              "css": ".entry-content",
+              "text": "html"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark preview colours matching the widget's dark design tokens. -->
+    <color name="cn_widget_preview_background">#FF161616</color>
+    <color name="cn_widget_preview_title">#FFFFFFFF</color>
+    <color name="cn_widget_preview_meta">#FFA0A0A0</color>
+    <color name="cn_widget_preview_divider">#FF222222</color>
+</resources>

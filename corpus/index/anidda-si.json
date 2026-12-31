@@ -1,0 +1,244 @@
+{
+    "version": 1,
+    "pipeline": "anidda/si",
+    "captured_at": "2026-12-31T12:20:30.127528045Z",
+    "clock": "2026-12-31T12:20:30.127528045Z",
+    "pages": [
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.anidda.lk/robots.txt",
+            "file": "anidda-si/0001.txt",
+            "sha256": "8a84a5661541ec10a625ca130a9ba2b44b72e5ce1b2c6da4d00753281fe3c4c0",
+            "status": 200,
+            "content_type": "text/plain; charset=utf-8",
+            "bytes": 114,
+            "headers": {
+                "content-type": "text/plain; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:20:32 GMT",
+                "link": "<https://www.anidda.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "anidda-si/0002.json",
+            "sha256": "7606f8e97c48fbf418c62b53b04dd42bc5ed562c35f6d30c7042c143cd8950b1",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 159611,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:32 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:20:31.127Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "anidda-si/0003.json",
+            "sha256": "807bbf3c7b6c2396f68b16033a4954c94badc69798aff3497bf809955afddeed",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 384595,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:34 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A20%3A31.127Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-17T08:40:23Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "anidda-si/0004.json",
+            "sha256": "0faea9d7216be475d4f6b798ea5c622f298cd79591352eb36fb16dbdb4d2d305",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 372367,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:35 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-17T08%3A40%3A23Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-09T04:55:07Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "anidda-si/0005.json",
+            "sha256": "126aa39c032d902143bb1e78297a5c2f52764e7f07a9fdc0cf181cdd87084177",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 358568,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:36 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-09T04%3A55%3A07Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-29T15:09:33Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "anidda-si/0006.json",
+            "sha256": "8739a2813c55aa7ad1fc58383f999870c363b9a35e70f5bcae2857aa374669fe",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 364562,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:37 GMT",
+                "link": "<https://www.anidda.lk/wp-json/wp/v2/posts?per_page=50&before=2026-11-29T15%3A09%3A33Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
+            }
+        },
+        {
+            "phase": "article:1",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34823?_fields=id,link,title,content",
+            "file": "anidda-si/0007.json",
+            "sha256": "25c3264ee24c123aa9f9992871ecc994150840ae262387db88c0f3a6efb6306c",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 39448,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:38 GMT",
+                "link": "<https://www.anidda.lk/2026/12/31/sri-lanka-stability-won-relief-awaited/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:2",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34820?_fields=id,link,title,content",
+            "file": "anidda-si/0008.json",
+            "sha256": "7b2faf79639eae36fc36665fbb1cf42a6bb416e42ed63ac552294d958fb6b5de",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 23706,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:38 GMT",
+                "link": "<https://www.anidda.lk/2026/12/31/ranjan-jayalal/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:3",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34756?_fields=id,link,title,content",
+            "file": "anidda-si/0009.json",
+            "sha256": "69c8945565e070a8400b81ac55a322b8cd162b9db5ce8a7fb5e02ca08f4e82cc",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 4462,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:39 GMT",
+                "link": "<https://www.anidda.lk/2026/12/29/ormer-siriliya-saviya-treasurer-granted-bail/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:4",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34817?_fields=id,link,title,content",
+            "file": "anidda-si/0010.json",
+            "sha256": "8aed5a8f2bfc942b738f2a342fb5c1fdcfd7134a0dee815d5e14f461611b35ba",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 3343,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:39 GMT",
+                "link": "<https://www.anidda.lk/2026/12/31/easter-attack-suspect-seeks-court-approval-to-make-confidential-statement/>; rel=\"alternate\"; type=text/html"
+            }
+        },
+        {
+            "phase": "article:5",
+            "method": "GET",
+            "url": "https://www.anidda.lk/wp-json/wp/v2/posts/34815?_fields=id,link,title,content",
+            "file": "anidda-si/0011.json",
+            "sha256": "7264b47ddc373696766f438a0081c501d21de0f83cc6c6afceff69175a13ccd3",
+            "status": 200,
+            "content_type": "application/json; charset=UTF-8",
+            "bytes": 7253,
+            "headers": {
+                "content-type": "application/json; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:20:40 GMT",
+                "link": "<https://www.anidda.lk/2026/12/31/2027-electoral-register-revision-begins-tomorrow/>; rel=\"alternate\"; type=text/html"
+            }
+        }
+    ],
+    "expected": {
+        "lists": [
+            {
+                "section": "latest:main",
+                "answer_items": 20,
+                "items": 20,
+                "rejected": 0,
+                "sha256": "72c5319d5e0a4495077a34a0068c2934362006bfd34c6be3ea8cc8be6b1db449"
+            },
+            {
+                "section": "history:main:1",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "46b9d930518425e0a7199b85d486e9e6c1c3a57a48d3ecece7251f9aac8ac061"
+            },
+            {
+                "section": "history:main:2",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "006d5e7e137ff548c0f23fefb398f283769b35015d19e045abc5f3c624bb9419"
+            },
+            {
+                "section": "history:main:3",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "4bd3e68189d5a47159bf20e73a2fd34575eeb3c5645b736f94c9fc5b3cebe7d1"
+            },
+            {
+                "section": "history:main:4",
+                "answer_items": 50,
+                "items": 50,
+                "rejected": 0,
+                "sha256": "0143a444b4b514ae3c5a87ea614715705e7e9e84d9394faf4dcfb11ba2863aa7"
+            }
+        ],
+        "articles": [
+            {
+                "section": "article:1",
+                "url": "https://www.anidda.lk/2026/12/31/sri-lanka-stability-won-relief-awaited/",
+                "text_length": 7881,
+                "sha256": "2d2ed718f62cf80fc72422b5751a2386b500879acabafa34e7f969be01a6af96"
+            },
+            {
+                "section": "article:2",
+                "url": "https://www.anidda.lk/2026/12/31/ranjan-jayalal/",
+                "text_length": 4501,
+                "sha256": "32f6addd815b802f8ba45edb64c22b6e7ddb89de117267e2e0df421376a1cc95"
+            },
+            {
+                "section": "article:3",
+                "url": "https://www.anidda.lk/2026/12/29/ormer-siriliya-saviya-treasurer-granted-bail/",
+                "text_length": 783,
+                "sha256": "dca4573f281df2d36655569fd85f58646fb174a3c3215d75eb826982c8beba7d"
+            },
+            {
+                "section": "article:4",
+                "url": "https://www.anidda.lk/2026/12/31/easter-attack-suspect-seeks-court-approval-to-make-confidential-statement/",
+                "text_length": 497,
+                "sha256": "fe06ae17340a76ff07d623fd0aad6ba909b7b59c1700f9b3b66cea20c0c1fbd0"
+            },
+            {
+                "section": "article:5",
+                "url": "https://www.anidda.lk/2026/12/31/2027-electoral-register-revision-begins-tomorrow/",
+                "text_length": 1340,
+                "sha256": "010f270611943465d185655f2ea4d9e3f04dd91dd39f12802d6ae4581f26e0ef"
+            }
+        ]
+    }
+}

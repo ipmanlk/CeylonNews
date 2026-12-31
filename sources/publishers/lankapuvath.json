@@ -1,0 +1,43 @@
+{
+  "id": "lankapuvath",
+  "name": "Lankapuvath",
+  "homepage": "https://english.lankapuvath.lk",
+  "site": {
+    "domains": [
+      "lankapuvath.lk"
+    ]
+  },
+  "pipelines": {
+    "en": {
+      "use": [
+        "wordpress"
+      ],
+      "article": {
+        "clean": {
+          "leading": [
+            {
+              "cut": "(?i)^\\(LANKAPUVATH\\s*\\|\\s*COLOMBO\\)\\s*[–—-]\\s*"
+            }
+          ]
+        }
+      }
+    },
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "vars": {
+        "site": "https://sinhala.lankapuvath.lk"
+      },
+      "article": {
+        "clean": {
+          "leading": [
+            {
+              "cut": "^\\(කොළඹ\\s*\\|\\s*ලංකාපුවත්\\)\\s*[–—-]\\s*"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

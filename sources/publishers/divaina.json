@@ -1,0 +1,31 @@
+{
+  "id": "divaina",
+  "name": "Divaina",
+  "homepage": "https://www.divaina.lk",
+  "site": {
+    "domains": [
+      "divaina.lk"
+    ]
+  },
+  "pipelines": {
+    "si": {
+      "use": [
+        "wordpress"
+      ],
+      "latest": {
+        "covers": {
+          "$unset": true
+        }
+      },
+      "article": {
+        "clean": {
+          "leading": [
+            {
+              "cut": "(?i)^\\([^)]+\\)\\s+"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
