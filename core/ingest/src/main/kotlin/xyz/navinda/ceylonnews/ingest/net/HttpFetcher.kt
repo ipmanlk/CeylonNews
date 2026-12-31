@@ -48,6 +48,21 @@ class HttpFetcher(
 
     private val inFlight = ConcurrentHashMap<String, SharedFlight>()
 
+    /** When each host last answered with a security check, by the clock's milliseconds. */
+    private val checkedHosts = ConcurrentHashMap<String, Long>()
+
+    /**
+     * Whether the host answered a plain request with a security check a short while ago.
+     * Asking it again would only add another refused request to its log.
+     */
+    fun expectsBotCheck(url: String, site: Site): Boolean {
+        val host = prepareUrl(url, site)?.host ?: return false
+        val seenAt = checkedHosts[host] ?: return false
+        if (clock.millis() - seenAt in 0 until BOT_CHECK_MEMORY_MILLIS) return true
+        checkedHosts.remove(host, seenAt)
+        return false
+    }
+
     suspend fun fetch(
         sourceId: String,
         site: Site,
@@ -259,6 +274,7 @@ class HttpFetcher(
                     val contentType = outcome.headers["Content-Type"]
                     val body = outcome.body
                     if (botCheckMatches(body, contentType, site)) {
+                        checkedHosts[current.url.host] = clock.millis()
                         return FetchResult.Failed(FailureKind.BOT_CHECK, detail = "bot_check")
                     }
                     if (status !in 200..299) {
@@ -272,6 +288,7 @@ class HttpFetcher(
                     if (!contentTypeMatches(expected, contentType, body, site.charset)) {
                         return FetchResult.Failed(FailureKind.WRONG_TYPE, detail = "content_type")
                     }
+                    checkedHosts.remove(current.url.host)
                     return FetchResult.Success(
                         url = current.url.toString(),
                         status = status,
@@ -307,5 +324,6 @@ class HttpFetcher(
         private const val WRONG_TYPE_ATTEMPTS = 2
         private const val WRONG_TYPE_RETRY_MILLIS = 2_000L
         private const val MAX_REDIRECTS = 10
+        private const val BOT_CHECK_MEMORY_MILLIS = 6L * 60 * 60 * 1_000
     }
 }

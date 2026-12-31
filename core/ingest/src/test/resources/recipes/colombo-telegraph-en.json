@@ -95,6 +95,7 @@
     ],
     "image": {
       "from": [
+        "card",
         "body"
       ],
       "reject": [
@@ -237,12 +238,45 @@
         "json": "date_gmt",
         "zone": "UTC"
       },
-      "image": {
-        "json": "_embedded['wp:featuredmedia'][0].source_url"
-      }
+      "image": [
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.medium_large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].source_url"
+        }
+      ]
     },
     "covers": [
       "main"
+    ],
+    "fill": [
+      {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=20&_fields=link,jetpack_featured_media_url",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "parse": {
+          "as": "json",
+          "items": "[*]",
+          "url": {
+            "json": "link"
+          },
+          "image": {
+            "json": "jetpack_featured_media_url"
+          }
+        }
+      }
     ],
     "every_minutes": 60,
     "limit": 50
@@ -268,6 +302,31 @@
       "overlap_ms": 1000
     },
     "time": "exact",
+    "fill": [
+      {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "https://www.colombotelegraph.com/index.php/wp-json/wp/v2/posts?per_page=50&before={before}&_fields=link,jetpack_featured_media_url",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "parse": {
+          "as": "json",
+          "items": "[*]",
+          "url": {
+            "json": "link"
+          },
+          "image": {
+            "json": "jetpack_featured_media_url"
+          }
+        }
+      }
+    ],
     "order_slack_minutes": 0,
     "joins_home": true,
     "max_age_days": 365,
@@ -278,6 +337,8 @@
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

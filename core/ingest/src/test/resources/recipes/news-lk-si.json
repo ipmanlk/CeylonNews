@@ -228,6 +228,33 @@
         "not_matches": "(?i)-test-\\d+$"
       }
     ],
+    "fill": [
+      {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "https://sinhala.news.lk/news",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.item:has(img)",
+          "url": {
+            "css": "h2 a",
+            "attr": "href"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        }
+      }
+    ],
     "every_minutes": 60,
     "limit": 50
   },
@@ -251,6 +278,33 @@
       "first": 0
     },
     "time": "exact",
+    "fill": [
+      {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "https://sinhala.news.lk/news?start={offset}",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.item:has(img)",
+          "url": {
+            "css": "h2 a",
+            "attr": "href"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        }
+      }
+    ],
     "order_slack_minutes": 0,
     "joins_home": true,
     "max_age_days": 365,
@@ -267,6 +321,8 @@
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

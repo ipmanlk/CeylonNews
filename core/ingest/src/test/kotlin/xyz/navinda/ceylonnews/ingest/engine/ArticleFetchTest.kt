@@ -355,6 +355,15 @@ class ArticleFetchTest {
         assertEquals(1, server.requestCount)
         assertEquals(1, renderer.requests.size)
         assertTrue(renderer.requests.single().url.startsWith("$origin/story/3"))
+        val again = runner.fetch(
+            recipe,
+            "test-source",
+            ArticleRef(url = "$origin/story/5", ref = "5"),
+            Lane.TAP
+        )
+        assertEquals(ArticleAs.PAGE, again.kind)
+        assertEquals("the checked host is not asked again", 1, server.requestCount)
+        assertEquals(2, renderer.requests.size)
         val processed = runner.process(recipe, fetched)
         assertTrue(processed is ArticleResult.Success)
 

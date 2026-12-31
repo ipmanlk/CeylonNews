@@ -34,8 +34,9 @@ import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 
 /**
- * An article image. It requests the bitmap at the slot's measured pixel size,
- * so a feed card never decodes a hero-sized photo for a thumbnail. A quiet
+ * An article image. The loader takes the pixel size from the slot itself, so a
+ * feed card never decodes a hero-sized photo for a thumbnail. Only a scaled
+ * request, for zooming, has to wait for the measured size first. A quiet
  * crossfade brings the photograph in over its placeholder surface, and the
  * artwork appears only when the article has no image or the load fails.
  */
@@ -67,6 +68,7 @@ fun ArticleImage(
     var loaded by remember(url) { mutableStateOf(false) }
     var manualLoad by remember(url) { mutableStateOf(false) }
     val networkAllowed = policy.canLoadImages || manualLoad
+    val scaled = requestScale > 1f
     val request = remember(
         context,
         url,
@@ -76,17 +78,19 @@ fun ArticleImage(
         crossfadeOnLoad,
         networkAllowed
     ) {
-        if (containerSize.width <= 0 || containerSize.height <= 0) {
+        if (scaled && (containerSize.width <= 0 || containerSize.height <= 0)) {
             null
         } else {
-            val scale = requestScale.coerceAtLeast(1f)
-            val widthPixels = (containerSize.width * scale).roundToInt()
-                .coerceIn(1, MAX_IMAGE_REQUEST_SIDE)
-            val heightPixels = (containerSize.height * scale).roundToInt()
-                .coerceIn(1, MAX_IMAGE_REQUEST_SIDE)
             ImageRequest.Builder(context)
                 .data(url)
-                .size(widthPixels, heightPixels)
+                .apply {
+                    if (scaled) {
+                        size(
+                            scaledSide(containerSize.width, requestScale),
+                            scaledSide(containerSize.height, requestScale)
+                        )
+                    }
+                }
                 .apply {
                     if (crossfadeOnLoad) crossfade(220)
                 }
@@ -104,7 +108,7 @@ fun ArticleImage(
     val blocked = !networkAllowed
     Box(
         modifier = modifier
-            .onSizeChanged { containerSize = it }
+            .then(if (scaled) Modifier.onSizeChanged { containerSize = it } else Modifier)
             .background(LocalCnColors.current.borderLight)
     ) {
         if (request != null && networkAllowed) {
@@ -165,5 +169,8 @@ fun ArticleImage(
         }
     }
 }
+
+private fun scaledSide(pixels: Int, scale: Float): Int =
+    (pixels * scale).roundToInt().coerceIn(1, MAX_IMAGE_REQUEST_SIDE)
 
 private const val MAX_IMAGE_REQUEST_SIDE = 4_096

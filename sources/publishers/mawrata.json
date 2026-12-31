@@ -45,6 +45,33 @@
   "latest": {
     "fill": [
       {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "{{home}}"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.jeg_post:has(img[data-src])",
+          "url": {
+            "css": ".jeg_thumb a",
+            "attr": "href"
+          },
+          "image": {
+            "css": "img[data-src]",
+            "attr": "data-src",
+            "replace": [
+              [
+                "-\\d+x\\d+(\\.\\w+)$",
+                "$1"
+              ]
+            ]
+          }
+        }
+      },
+      {
         "from": "page",
         "fields": [
           "image"
@@ -53,18 +80,33 @@
       }
     ]
   },
+  "history": {
+    "fill": [
+      {
+        "from": "page",
+        "fields": [
+          "image"
+        ],
+        "max": 6
+      }
+    ]
+  },
   "pipelines": {
     "en": {
       "use": [
         "wordpress-feed"
-      ]
+      ],
+      "vars": {
+        "home": "https://mawratanews.lk/"
+      }
     },
     "si": {
       "use": [
         "wordpress-feed"
       ],
       "vars": {
-        "feed": "https://sinhala.mawratanews.lk/feed/"
+        "feed": "https://sinhala.mawratanews.lk/feed/",
+        "home": "https://sinhala.mawratanews.lk/"
       }
     }
   }

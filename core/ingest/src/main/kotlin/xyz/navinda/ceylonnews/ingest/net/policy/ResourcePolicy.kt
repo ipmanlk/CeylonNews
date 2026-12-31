@@ -33,7 +33,9 @@ sealed interface ResourceDecision {
 /**
  * The extraction renderer's network policy. The reader never sees the page, so
  * only first-party resources and configured third-party scripts or XHR are allowed.
- * Everything else is blocked or answered with a 1x1 placeholder.
+ * Everything else is blocked or answered with a 1x1 placeholder. The publisher's own
+ * style sheets and scripts are answered empty when they are not wanted, because a page
+ * treats a failed one as an error and may ask for it again.
  *
  * This is deliberately not a full ad-block filter engine: the expensive part
  * of a page is the image, media, font, iframe and third-party-script waterfall,
@@ -46,6 +48,9 @@ class ResourcePolicy(
     /** The article's top private domain, such as example.com. */
     siteHost: String,
     private val allowImages: Boolean = false,
+    private val allowStyles: Boolean = false,
+    /** Whether the publisher's own script files load; [allowedScriptHosts] always do. */
+    private val allowSiteScripts: Boolean = true,
     private val onDecision: ((ResourceType, ResourceDecision) -> Unit)? = null
 ) {
     val siteHost: String = requireNotNull(
@@ -80,10 +85,18 @@ class ResourcePolicy(
         return when (request.type) {
             ResourceType.Document -> firstPartyOnly
 
-            ResourceType.Script ->
-                if (firstParty || scriptAllowed) ResourceDecision.Allow else ResourceDecision.Block
+            ResourceType.Script -> when {
+                scriptAllowed -> ResourceDecision.Allow
+                !firstParty -> ResourceDecision.Block
+                allowSiteScripts -> ResourceDecision.Allow
+                else -> empty("text/javascript")
+            }
 
-            ResourceType.StyleSheet -> firstPartyOnly
+            ResourceType.StyleSheet -> when {
+                !firstParty -> ResourceDecision.Block
+                allowStyles -> ResourceDecision.Allow
+                else -> empty("text/css")
+            }
 
             ResourceType.Xhr ->
                 if (firstParty || xhrAllowed) ResourceDecision.Allow else ResourceDecision.Block
@@ -119,6 +132,9 @@ class ResourcePolicy(
             current = current.substring(dot + 1)
         }
     }
+
+    private fun empty(mimeType: String): ResourceDecision.Placeholder =
+        ResourceDecision.Placeholder(mimeType, ByteArray(0))
 
     private fun transparentPng(): ResourceDecision.Placeholder =
         ResourceDecision.Placeholder("image/png", TRANSPARENT_PNG)

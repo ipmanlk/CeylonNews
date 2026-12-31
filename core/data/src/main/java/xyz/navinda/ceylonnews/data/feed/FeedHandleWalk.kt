@@ -39,16 +39,24 @@ internal data class PendingDeepest(
 internal suspend fun FeedHandle.runWalk(force: Boolean) {
     val job = coroutineContext[Job]
     val token = action.withLock { startWalkLocked(force, job) } ?: return
+    val epoch = StoreWork.epoch
     try {
         while (true) {
             val request = action.withLock {
-                if (activeWalk !== token || isClosed) return
+                if (activeWalk !== token || isClosed || StoreWork.epoch != epoch) return
                 walkRequestLocked()
             }
             // The walk writes stories and coverage, so it shares the store with refresh and
-            // waits out a reset or cleanup. It runs outside the handle's lock.
+            // waits out a reset or cleanup. It runs outside the handle's lock. A reset that
+            // starts while the walk waits or runs retires it before another step begins.
             val outcome = try {
-                StoreWork.shared { sessions.hub.load(request) }
+                StoreWork.shared {
+                    if (StoreWork.epoch != epoch) {
+                        null
+                    } else {
+                        sessions.hub.load(request)
+                    }
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
@@ -60,8 +68,9 @@ internal suspend fun FeedHandle.runWalk(force: Boolean) {
                 }
                 return
             }
+            if (outcome == null) return
             val again = action.withLock {
-                if (activeWalk !== token || isClosed) return
+                if (activeWalk !== token || isClosed || StoreWork.epoch != epoch) return
                 applyWalkOutcomeLocked(outcome, token)
             }
             if (!again) return

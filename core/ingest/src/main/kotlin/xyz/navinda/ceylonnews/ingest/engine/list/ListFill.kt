@@ -250,6 +250,8 @@ internal class ListFill(
         request: ListPageRequest,
         blocked: BooleanArray
     ): List<Item> {
+        // A second listing costs a whole download, so it is read only when a story needs it.
+        if (items.none { it.rejected == null && misses(it, step.fields) }) return items
         val recipe = request.recipe
         val outcome = network.fetch(
             fetch = step.fetch,

@@ -194,6 +194,7 @@ value is a build error.
 | `{before}` | `history` with `pager.by: time` |
 | `{page}`, `{offset}`, `{next}` | `history` with that pager |
 | `{yyyy}` `{yy}` `{MM}` `{dd}` | `history` with `pager.by: date`. Always padded |
+| The pager's own placeholder | Also a `listing` step in `history.fill`, to read the matching page of the other list |
 | `{url}`, `{ref}` | `article`: the story address, and its id at the publisher |
 | Names from `prepare.take` | The same `fetch` |
 
@@ -244,7 +245,8 @@ a free list of commands. Fixed parts can be merged, checked and understood at a 
 | `browser` | None | Settings over the recipe's `browser`, for this request |
 
 - `["http", "browser"]` uses the browser only after a security check, and only while the app is
-  open. `["browser"]` always needs it. `POST` cannot use the browser.
+  open. `["browser"]` always needs it. `POST` cannot use the browser. After a security check the
+  app goes straight to the browser for that host for six hours, without repeating the plain request.
 - `prepare` is `{ "fetch": {…}, "take": { "token": <value> } }`. The names in `take` become
   placeholders. The answer is kept for 10 minutes. `prepare` cannot contain another `prepare`.
 
@@ -399,7 +401,7 @@ At most three steps, run in order, each only for stories still missing one of it
 | `from` | Works like this |
 | --- | --- |
 | `page` | Opens the story and uses the values in `article` (`title`, `published`, `image`). At most `max` stories each time: default 6, never above 10. Only stories still missing one of its fields open a page and count towards `max`; a story already stored or one skipped as tried uses no budget. A page that answered but still left a requested field empty is remembered: it is not opened again for 7 days, and is left alone after 3 such tries. A failed download is not remembered and is tried again on the next refresh. Rejected, gone and read stories keep their state. The page is kept, so opening the article later needs no second download |
-| `listing` | Reads one other list with its own `fetch` and `parse`, and matches by story key |
+| `listing` | Reads one other list with its own `fetch` and `parse`, and matches by story key. It is requested only when a story still misses one of its fields |
 
 `fields` is any of `title`, `time`, `image`, and with `listing` also `excerpt`.
 
@@ -702,12 +704,14 @@ For pages that only work in a real browser. Avoid it: it is slow and needs the a
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `wait_for` | None | Ready when this selector exists |
+| `wait_for` | None | Ready as soon as the page text has arrived and this selector exists. The rest of the page is then dropped |
 | `quiet_ms` | 1500 | Otherwise ready after this long without network traffic |
 | `max_ms` | 20000 | Give up. 20000 is also the most allowed |
 | `scroll` | `false` | Scroll down once |
 | `images` | `false` | Load images |
-| `allow_scripts`, `allow_xhr` | None | Extra hosts for scripts and data. The publisher's own are always allowed |
+| `styles` | `false` | Load the publisher's style sheets. Only `capture: text` can need them |
+| `scripts` | `true` | Load the publisher's script files. Set `false` when the page already has the stories in it. Scripts written in the page always run |
+| `allow_scripts`, `allow_xhr` | None | Extra hosts for scripts and data. The publisher's own data is always allowed |
 | `dismiss` | None | Selectors to remove, such as a cookie notice |
 | `capture` | `dom` | `dom` is the page. `text` is the plain content, for a feed or JSON |
 
@@ -1173,6 +1177,8 @@ with titles from the pages (`the-examiner`), JSON query parameters (`aljazeera`)
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

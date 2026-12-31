@@ -68,6 +68,8 @@ data class BrowserOverride(
     val maxMs: Int? = null,
     val scroll: Boolean? = null,
     val images: Boolean? = null,
+    val styles: Boolean? = null,
+    val scripts: Boolean? = null,
     @SerialName("allow_scripts")
     val allowScripts: List<String>? = null,
     @SerialName("allow_xhr")
@@ -129,6 +131,8 @@ fun Browser.mergeOverride(override: BrowserOverride?): Browser {
         maxMs = override.maxMs ?: maxMs,
         scroll = override.scroll ?: scroll,
         images = override.images ?: images,
+        styles = override.styles ?: styles,
+        scripts = override.scripts ?: scripts,
         allowScripts = override.allowScripts ?: allowScripts,
         allowXhr = override.allowXhr ?: allowXhr,
         dismiss = override.dismiss ?: dismiss,

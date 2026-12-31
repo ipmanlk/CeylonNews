@@ -38,6 +38,8 @@ internal fun renderResourcePolicy(
             allowedXhrHosts = normalizeHosts(browser.allowXhr),
             siteHost = parsed.host,
             allowImages = browser.images,
+            allowStyles = browser.styles,
+            allowSiteScripts = browser.scripts,
             onDecision = onDecision
         )
     } catch (_: IllegalArgumentException) {
@@ -50,7 +52,3 @@ private fun normalizeHosts(hosts: Collection<String>): Set<String> =
     hosts.map { it.lowercase(Locale.ROOT).trimEnd('.') }
         .filter { it.isNotEmpty() }
         .toSet()
-
-/** The origins the page scripts may run on: the publisher's host and everything under it. */
-internal fun originRules(host: String): Set<String> =
-    setOf("https://$host", "https://*.$host")

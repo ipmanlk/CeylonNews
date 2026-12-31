@@ -203,6 +203,8 @@ internal object RecipeFinish {
         "max_ms" to JsonPrimitive(20_000),
         "scroll" to JsonPrimitive(false),
         "images" to JsonPrimitive(false),
+        "styles" to JsonPrimitive(false),
+        "scripts" to JsonPrimitive(true),
         "allow_scripts" to JsonArray(emptyList()),
         "allow_xhr" to JsonArray(emptyList()),
         "dismiss" to JsonArray(emptyList()),

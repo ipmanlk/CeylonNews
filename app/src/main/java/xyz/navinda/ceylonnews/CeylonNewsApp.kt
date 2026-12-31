@@ -7,6 +7,7 @@ import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -21,6 +22,7 @@ import okio.Path.Companion.toOkioPath
 import xyz.navinda.ceylonnews.platform.AppForegroundTracker
 import xyz.navinda.ceylonnews.platform.AppStartup
 import xyz.navinda.ceylonnews.platform.CoilImageCache
+import xyz.navinda.ceylonnews.platform.imageClient
 
 /**
  * The application object. Hilt builds the dependency graph here, so nothing else
@@ -59,6 +61,7 @@ class CeylonNewsApp :
             .build()
 
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = ::imageClient)) }
         .diskCache {
             DiskCache.Builder()
                 .directory(context.cacheDir.resolve("image_cache").toOkioPath())

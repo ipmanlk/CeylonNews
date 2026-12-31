@@ -11,10 +11,7 @@
     "en": {
       "use": [
         "wordpress"
-      ],
-      "vars": {
-        "list": "&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded"
-      }
+      ]
     }
   }
 }

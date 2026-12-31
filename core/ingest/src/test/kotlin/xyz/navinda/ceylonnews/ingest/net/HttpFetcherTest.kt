@@ -413,6 +413,45 @@ class HttpFetcherTest {
     }
 
     @Test
+    fun `a security check is remembered for six hours or until the host answers`() = runBlocking {
+        val server = startServer()
+        val check = "<html><head><title>Just a moment...</title></head><body></body></html>"
+        listOf(check, "<html><body>News</body></html>", check).forEach { body ->
+            server.enqueue(
+                MockResponse.Builder()
+                    .code(200)
+                    .addHeader("Content-Type", "text/html")
+                    .body(body)
+                    .build()
+            )
+        }
+        val clock = MutableClock()
+        val site = testSite(robots = Robots(ignore = true))
+        val fetcher = testFetcher(
+            clock = clock,
+            botChecks = BotChecks(title = listOf(RecipePattern("(?i)just a moment")))
+        )
+        val url = server.url("/news").toString()
+        suspend fun ask() = fetcher.fetch(
+            "source",
+            site,
+            Fetch(url = url),
+            Lane.REFRESH,
+            RunBudget.unlimited()
+        )
+
+        assertFalse(fetcher.expectsBotCheck(url, site))
+        ask()
+        assertTrue(fetcher.expectsBotCheck(url, site))
+        ask()
+        assertFalse(fetcher.expectsBotCheck(url, site))
+        ask()
+        assertTrue(fetcher.expectsBotCheck(url, site))
+        clock.nowMillis += 6L * 60 * 60 * 1_000
+        assertFalse(fetcher.expectsBotCheck(url, site))
+    }
+
+    @Test
     fun `a redirect without an address is read for a bot check`() = runBlocking {
         val server = startServer()
         repeat(2) {

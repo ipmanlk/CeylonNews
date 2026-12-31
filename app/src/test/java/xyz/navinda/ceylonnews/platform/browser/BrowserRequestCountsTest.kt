@@ -31,7 +31,7 @@ class BrowserRequestCountsTest {
 
         assertEquals(
             listOf(
-                BrowserRequestCount("ada", "", "StyleSheet", 1, 0, 0),
+                BrowserRequestCount("ada", "", "StyleSheet", 0, 0, 1),
                 BrowserRequestCount("ada", "", "Script", 0, 1, 0)
             ),
             diagnostics.snapshot().browserRequestCounts()

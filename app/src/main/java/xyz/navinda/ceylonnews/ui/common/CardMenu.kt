@@ -17,6 +17,8 @@ import xyz.navinda.ceylonnews.designsystem.components.CnSheet
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentText
+import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 
 /**
  * The long-press menu for one article: saving, sharing and the read flag.
@@ -60,7 +62,7 @@ fun CardMenu(
         Column(modifier = Modifier.padding(horizontal = 12.dp)) {
             CnText(
                 text = article.title,
-                style = CnType.standardTitle,
+                style = CnType.standardTitle.withContentFont(LocalCnContentText.current),
                 color = LocalCnColors.current.textMain,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

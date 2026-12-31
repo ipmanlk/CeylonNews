@@ -2,7 +2,7 @@
   "note": "Any WordPress site with its JSON API open. Needs vars.api.",
   "vars": {
     "api": "{{site}}/wp-json/wp/v2",
-    "list": "&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded"
+    "list": "&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded"
   },
   "latest": {
     "fetch": {
@@ -27,9 +27,17 @@
         "json": "date_gmt",
         "zone": "UTC"
       },
-      "image": {
-        "json": "_embedded['wp:featuredmedia'][0].source_url"
-      }
+      "image": [
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.medium_large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].source_url"
+        }
+      ]
     },
     "covers": [
       "main"

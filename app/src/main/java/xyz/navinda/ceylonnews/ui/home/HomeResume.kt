@@ -26,6 +26,8 @@ import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentText
+import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 import xyz.navinda.ceylonnews.ui.common.feed.HomeRule
 
 /** The smallest progress worth offering a resume for. */
@@ -77,7 +79,7 @@ internal fun ResumeStrip(entry: ResumeEntry, onOpen: () -> Unit) {
                 Spacer(modifier = Modifier.height(4.dp))
                 CnText(
                     text = article.title,
-                    style = CnType.latestTitle,
+                    style = CnType.latestTitle.withContentFont(LocalCnContentText.current),
                     color = palette.textMain,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis

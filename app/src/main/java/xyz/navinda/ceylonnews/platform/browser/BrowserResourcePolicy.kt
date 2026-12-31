@@ -6,7 +6,12 @@ import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 import xyz.navinda.ceylonnews.ingest.net.policy.ResourceType
 
 internal fun WebResourceRequest.resourceType(): ResourceType =
-    resourceType(method, url?.encodedPath.orEmpty(), requestHeaders)
+    // A page request accepts images too, so its headers alone can read as an image.
+    if (isForMainFrame) {
+        ResourceType.Document
+    } else {
+        resourceType(method, url?.encodedPath.orEmpty(), requestHeaders)
+    }
 
 internal fun resourceType(
     method: String,

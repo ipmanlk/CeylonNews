@@ -49,44 +49,15 @@ internal object PageScripts {
     fun listLiteral(values: List<String>): String =
         values.joinToString(",", "[", "]") { stringLiteral(it) }
 
-    val NETWORK_HOOK = """
-        (() => {
-          const state = { last: Date.now() };
-          window.__cnPageQuiet = state;
-          const mark = () => { state.last = Date.now(); };
-          mark();
-          const open = XMLHttpRequest.prototype.open;
-          XMLHttpRequest.prototype.open = function() {
-            this.addEventListener('loadend', mark, {once: true});
-            mark();
-            return open.apply(this, arguments);
-          };
-          const fetcher = window.fetch;
-          if (fetcher) {
-            window.fetch = function() {
-              mark();
-              return fetcher.apply(this, arguments).finally(mark);
-            };
-          }
-        })();
-    """.trimIndent()
-
-    fun quietCheck(quietMs: Int): String {
-        val millis = quietMs.coerceIn(0, MAX_QUIET_MS)
-        return """
-            (() => {
-              if (document.readyState !== 'complete') return false;
-              const state = window.__cnPageQuiet;
-              if (!state || typeof state.last !== 'number') return false;
-              return Date.now() - state.last >= $millis;
-            })()
-        """.trimIndent()
-    }
-
+    /**
+     * True once the page's own text has arrived and the selector matches. A page still
+     * being read may hold only part of its list.
+     */
     fun waitCheck(selector: String): String = """
         (() => {
           try {
-            return document.querySelector(${stringLiteral(selector)}) !== null;
+            return document.readyState !== 'loading' &&
+              document.querySelector(${stringLiteral(selector)}) !== null;
           } catch (_) {
             return false;
           }
@@ -115,10 +86,11 @@ internal object PageScripts {
         """.trimIndent()
     }
 
-    val CAPTURE = """
+    /** Reads the page. Its plain text needs a full layout, so only [withText] asks for it. */
+    fun capture(withText: Boolean): String = """
         (() => {
           const title = document.title || '';
-          const text = document.body ? document.body.innerText : '';
+          const text = $withText && document.body ? document.body.innerText : '';
           const html = document.documentElement ? document.documentElement.outerHTML : '';
           const url = window.location ? window.location.href : '';
           return JSON.stringify({title, text, html, url});
@@ -139,6 +111,4 @@ internal object PageScripts {
           return JSON.stringify({title, text, scripts});
         })()
     """.trimIndent()
-
-    const val MAX_QUIET_MS = 10_000
 }

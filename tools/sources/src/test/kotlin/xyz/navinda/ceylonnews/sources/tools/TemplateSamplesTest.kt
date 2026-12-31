@@ -109,7 +109,13 @@ class TemplateSamplesTest {
 
         val history = readable(engine.list.history(pipeline.recipe, "mawrata"))
         assertEquals(2, history.items.size)
-        assertTrue(history.items.all { it.image == null })
+        assertEquals(
+            listOf(
+                "https://mawratanews.lk/wp-content/uploads/2026/12/harbour.jpg",
+                "https://mawratanews.lk/wp-content/uploads/2026/12/terminal-report.jpg"
+            ),
+            history.items.map { it.image?.url }
+        )
 
         val inline = engine.article.fetch(
             pipeline.recipe,

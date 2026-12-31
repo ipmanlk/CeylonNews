@@ -34,6 +34,8 @@ class AndroidApplicationPlugin : Plugin<Project> {
                 testOptions {
                     unitTests {
                         isIncludeAndroidResources = true
+                        // The screen tests share one JVM and outgrow its default 512 MB.
+                        all { it.maxHeapSize = "1536m" }
                     }
                 }
                 lint {

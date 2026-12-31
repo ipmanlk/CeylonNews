@@ -371,6 +371,32 @@ class ListRunnerTest {
     }
 
     @Test
+    fun `a listing fill is not downloaded when every story has its fields`() = runBlocking {
+        val seen = mutableListOf<String>()
+        val server = start(object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                seen += request.url.encodedPath
+                return jsonAnswer("""[{"link":"/story/1","title":"One"}]""")
+            }
+        })
+        val other = jsonList(server, "/other")
+        val latest = jsonList(server).copy(
+            fill = listOf(Fill.FromListing(listOf(FillField.TITLE), other.fetch, other.parse))
+        )
+
+        val clock = Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC)
+
+        val result = listRunner(fetcher(clock)).latest(
+            recipe(latest = latest),
+            "source",
+            lane = Lane.BACKGROUND
+        )
+
+        assertEquals("One", (result as ListResult.Page).items.single().title)
+        assertFalse(seen.contains("/other"))
+    }
+
+    @Test
     fun `prepare captures a value once and expands the list request`() = runBlocking {
         val requests = mutableListOf<RecordedRequest>()
         val server = start(object : Dispatcher() {

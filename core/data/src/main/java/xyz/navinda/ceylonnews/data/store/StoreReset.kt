@@ -52,6 +52,7 @@ class StoreReset(
     private val space = StoreSpace(database, storage, clock, vacuumCooldownMillis)
 
     suspend fun run(): ResetReport {
+        StoreWork.beginReset()
         val raised = generation.raise()
         return withContext(dispatcher) {
             // Stop the jobs first: a worker that already holds the store finishes quickly

@@ -108,8 +108,8 @@ class ListRunnerRecipesTest {
                 val origin = server.url("").toString().removeSuffix("/")
                 if (request.method == "POST") return jsonAnswer(arunaDocuments(origin))
                 return when {
-                    request.url.encodedPath == "/xml/rss/all.xml" ->
-                        xmlAnswer(aljazeeraFeed(origin))
+                    request.url.encodedPath == "/graphql" ->
+                        jsonAnswer(aljazeeraStories(origin))
 
                     request.url.encodedPath == "/wp-json/wp/v2/posts" &&
                         request.url.queryParameter("per_page") == "50" ->
@@ -141,24 +141,24 @@ class ListRunnerRecipesTest {
         return server
     }
 
-    private fun aljazeeraFeed(origin: String): String = """
-        <rss xmlns:media="http://search.yahoo.com/mrss/">
-          <channel>
-            <item>
-              <title>Story one - 1,000 views</title>
-              <link>$origin/news/2026/12/one?traffic_source=feed</link>
-              <description><![CDATA[<p>Excerpt one</p>]]></description>
-              <pubDate>Fri, 04 Dec 2026 10:00:00 GMT</pubDate>
-              <media:content url="$origin/img/one.jpg" medium="image"/>
-            </item>
-            <item>
-              <title>Story two</title>
-              <link>$origin/news/2026/12/two?traffic_source=feed</link>
-              <description><![CDATA[<p>Excerpt two</p>]]></description>
-              <pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
-            </item>
-          </channel>
-        </rss>
+    private fun aljazeeraStories(origin: String): String = """
+        {"data": {"articles": [
+          {
+            "id": "1",
+            "link": "/news/2026/12/one",
+            "title": "Story one - 1,000 views",
+            "excerpt": "<p>Excerpt one</p>",
+            "date": "2026-12-04T10:00:00Z",
+            "featuredImage": {"sourceUrl": "$origin/img/one.jpg"}
+          },
+          {
+            "id": "2",
+            "link": "/news/2026/12/two",
+            "title": "Story two",
+            "excerpt": "<p>Excerpt two</p>",
+            "date": "2026-12-04T09:00:00Z"
+          }
+        ]}}
     """.trimIndent()
 
     private fun newswireLatest(origin: String): String = """

@@ -27,6 +27,29 @@
             "field": "url",
             "not_matches": "(?i)-test-\\d+$"
           }
+        ],
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
         ]
       },
       "history": {
@@ -43,7 +66,30 @@
           "by": "offset",
           "step": 10
         },
-        "time": "exact"
+        "time": "exact",
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news?start={offset}"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
+        ]
       },
       "article": {
         "body": {
@@ -75,6 +121,29 @@
             "field": "url",
             "not_matches": "(?i)-test-\\d+$"
           }
+        ],
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
         ]
       },
       "history": {
@@ -91,7 +160,30 @@
           "by": "offset",
           "step": 10
         },
-        "time": "exact"
+        "time": "exact",
+        "fill": [
+          {
+            "from": "listing",
+            "fields": [
+              "image"
+            ],
+            "fetch": {
+              "url": "{{site}}/news?start={offset}"
+            },
+            "parse": {
+              "as": "html",
+              "items": "article.item:has(img)",
+              "url": {
+                "css": "h2 a",
+                "attr": "href"
+              },
+              "image": {
+                "css": "img",
+                "attr": "src"
+              }
+            }
+          }
+        ]
       },
       "article": {
         "body": {
@@ -113,7 +205,8 @@
             "browser"
           ],
           "browser": {
-            "wait_for": "article.item"
+            "wait_for": "article.item",
+            "scripts": false
           }
         },
         "parse": {
@@ -153,7 +246,8 @@
                   "browser"
                 ],
                 "browser": {
-                  "wait_for": "[itemprop=articleBody]"
+                  "wait_for": "[itemprop=articleBody]",
+                  "scripts": false
                 }
               },
               "body": {

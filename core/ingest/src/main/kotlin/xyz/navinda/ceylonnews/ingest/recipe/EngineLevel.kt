@@ -35,6 +35,8 @@ object EngineLevel {
             "browser.max_ms",
             "browser.scroll",
             "browser.images",
+            "browser.styles",
+            "browser.scripts",
             "browser.allow_scripts",
             "browser.allow_xhr",
             "browser.dismiss",

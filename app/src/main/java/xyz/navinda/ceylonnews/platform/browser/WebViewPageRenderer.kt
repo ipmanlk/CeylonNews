@@ -22,9 +22,6 @@ import android.widget.FrameLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
-import androidx.webkit.ScriptHandler
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +41,7 @@ import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnostics
 import xyz.navinda.ceylonnews.ingest.net.policy.ResourceDiagnosticsSnapshot
 import xyz.navinda.ceylonnews.ingest.net.policy.ResourcePolicy
 import xyz.navinda.ceylonnews.ingest.net.policy.ResourceRequest
+import xyz.navinda.ceylonnews.ingest.recipe.BrowserCapture
 
 internal fun interface PageLoader {
     fun load(view: WebView, url: String)
@@ -110,8 +108,7 @@ class WebViewPageRenderer internal constructor(
     private var lifecycle: Lifecycle? = null
     private var container: FrameLayout? = null
     private var pageView: WebView? = null
-    private var scriptHandler: ScriptHandler? = null
-    private var publisherHost: String? = null
+    private var storageOwner: BrowserStorageOwner? = null
 
     /** Replaces the bundle-driven bot-check markers and extra blocked hosts. */
     fun updateTables(tables: Map<String, JsonElement>) {
@@ -268,8 +265,11 @@ class WebViewPageRenderer internal constructor(
         }
         operation.policy = policy
         val host = renderPublisherHost(operation.request.url)
-        if (host != publisherHost) clearStorageThen(entry) else loadOperation(entry)
+        if (host != storageOwner()?.host) clearStorageThen(entry) else loadOperation(entry)
     }
+
+    private fun storageOwner(): BrowserStorageOwner? =
+        storageOwner ?: context?.let(::BrowserStorageOwner)?.also { storageOwner = it }
 
     private fun clearStorageThen(entry: RenderQueue.Entry<RenderOperation>) {
         val operation = entry.value
@@ -326,13 +326,14 @@ class WebViewPageRenderer internal constructor(
             complete(operation, RenderResult.Failed(FailureKind.OTHER_DOMAIN, detail = "no_policy"))
             return
         }
-        publisherHost = renderPublisherHost(operation.request.url)
+        renderPublisherHost(operation.request.url).let { publisher ->
+            val owner = storageOwner()
+            if (owner != null && owner.host != publisher) owner.host = publisher
+        }
         operation.view = view
         pageView = view
         host.addView(view)
         interceptState = InterceptState(view, policy)
-        installQuietHook(view, policy)
-        operation.startedAt = SystemClock.elapsedRealtime()
         val timeout = Runnable {
             if (!operation.done && queue.active() === entry) {
                 complete(
@@ -357,7 +358,13 @@ class WebViewPageRenderer internal constructor(
     @SuppressLint("SetJavaScriptEnabled")
     private fun createView(context: Context, request: RenderRequest): WebView {
         val view = WebView(context)
-        view.layoutParams = FrameLayout.LayoutParams(1, 1)
+        // The one pixel host clips the view, so the page can have the size of a phone. A page
+        // laid out one pixel wide breaks every word onto its own line, which is slow to do.
+        val density = context.resources.displayMetrics.density
+        view.layoutParams = FrameLayout.LayoutParams(
+            (PAGE_WIDTH_DP * density).toInt(),
+            (PAGE_HEIGHT_DP * density).toInt()
+        )
         view.setBackgroundColor(Color.TRANSPARENT)
         view.alpha = 0f
         view.settings.apply {
@@ -379,19 +386,6 @@ class WebViewPageRenderer internal constructor(
         }
         view.webViewClient = client
         return view
-    }
-
-    private fun installQuietHook(view: WebView, policy: ResourcePolicy) {
-        scriptHandler?.remove()
-        scriptHandler = null
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
-        scriptHandler = runCatching {
-            WebViewCompat.addDocumentStartJavaScript(
-                view,
-                PageScripts.NETWORK_HOOK,
-                originRules(policy.siteHost)
-            )
-        }.getOrNull()
     }
 
     private val client = object : WebViewClient() {
@@ -418,6 +412,7 @@ class WebViewPageRenderer internal constructor(
         ): WebResourceResponse? {
             val state = interceptState?.takeIf { it.view === view }
                 ?: return blockedResponse()
+            state.lastRequestAt = SystemClock.elapsedRealtime()
             val decision = state.policy.decide(
                 ResourceRequest(
                     url = request.url.toString(),
@@ -463,20 +458,22 @@ class WebViewPageRenderer internal constructor(
                     operation,
                     RenderResult.Failed(FailureKind.BOT_CHECK, detail = "reload_storm")
                 )
+                return
+            }
+            if (operation.request.browser.waitFor != null && !operation.capturing) {
+                postStep(operation) { pollReady(operation) }
             }
         }
 
         override fun onPageFinished(view: WebView, url: String) {
             super.onPageFinished(view, url)
             val operation = currentOperation(view) ?: return
-            if (operation.settling) return
+            if (operation.settling || operation.capturing) return
             operation.settling = true
             operation.pageFinishedAt = SystemClock.elapsedRealtime()
             val checks = botChecks
             view.evaluateJavascript(PageScripts.CHALLENGE_PROBE) { encoded ->
-                if (operation.done ||
-                    currentOperation(view) !== operation
-                ) {
+                if (operation.capturing || currentOperation(view) !== operation) {
                     return@evaluateJavascript
                 }
                 val probe = RenderPayloads.parseProbe(encoded)
@@ -531,26 +528,20 @@ class WebViewPageRenderer internal constructor(
         val entry = operation.entry ?: return
         val view = operation.view ?: return
         if (operation.done || queue.active() !== entry) return
-        val browser = operation.request.browser
-        val waitFor = browser.waitFor
-        val script = if (waitFor != null) {
-            PageScripts.waitCheck(waitFor)
-        } else {
-            PageScripts.quietCheck(browser.quietMs)
+        val waitFor = operation.request.browser.waitFor
+        if (waitFor == null) {
+            if (quiet(operation)) {
+                prepareAndCapture(operation, entry, view)
+            } else {
+                postStep(operation, POLL_MILLIS) { pollReady(operation) }
+            }
+            return
         }
-        view.evaluateJavascript(script) { result ->
-            if (operation.done || queue.active() !== entry || operation.view !== view) {
+        view.evaluateJavascript(PageScripts.waitCheck(waitFor)) { result ->
+            if (operation.capturing || currentOperation(view) !== operation) {
                 return@evaluateJavascript
             }
-            val ready = if (waitFor != null) {
-                result == "true"
-            } else {
-                val quiet = browser.quietMs.coerceIn(0, PageScripts.MAX_QUIET_MS)
-                val since = operation.pageFinishedAt ?: operation.startedAt
-                result == "true" ||
-                    SystemClock.elapsedRealtime() - since >= quiet.toLong()
-            }
-            if (ready) {
+            if (result == "true") {
                 prepareAndCapture(operation, entry, view)
             } else {
                 postStep(operation, POLL_MILLIS) { pollReady(operation) }
@@ -558,11 +549,26 @@ class WebViewPageRenderer internal constructor(
         }
     }
 
+    /**
+     * Whether the finished page has asked for nothing for the recipe's quiet time. A page
+     * that never stops asking counts as quiet after [MAX_QUIET_MILLIS]. The requests are
+     * seen from the app, so the page's own functions stay untouched.
+     */
+    private fun quiet(operation: RenderOperation): Boolean {
+        val finishedAt = operation.pageFinishedAt ?: return false
+        val now = SystemClock.elapsedRealtime()
+        val lastRequestAt = interceptState?.lastRequestAt ?: finishedAt
+        val quietMillis = operation.request.browser.quietMs.toLong().coerceIn(0, MAX_QUIET_MILLIS)
+        return now - maxOf(finishedAt, lastRequestAt) >= quietMillis ||
+            now - finishedAt >= MAX_QUIET_MILLIS
+    }
+
     private fun prepareAndCapture(
         operation: RenderOperation,
         entry: RenderQueue.Entry<RenderOperation>,
         view: WebView
     ) {
+        operation.capturing = true
         val browser = operation.request.browser
         view.evaluateJavascript(PageScripts.actions(browser.dismiss, browser.scroll)) {
             if (operation.done || queue.active() !== entry || operation.view !== view) {
@@ -588,7 +594,8 @@ class WebViewPageRenderer internal constructor(
         view: WebView
     ) {
         val checks = botChecks
-        view.evaluateJavascript(PageScripts.CAPTURE) { encoded ->
+        val withText = operation.request.browser.capture == BrowserCapture.TEXT
+        view.evaluateJavascript(PageScripts.capture(withText)) { encoded ->
             if (operation.done || queue.active() !== entry || operation.view !== view) {
                 return@evaluateJavascript
             }
@@ -687,8 +694,6 @@ class WebViewPageRenderer internal constructor(
     }
 
     private fun destroyView(dead: Boolean = false) {
-        scriptHandler?.remove()
-        scriptHandler = null
         val view = pageView ?: return
         pageView = null
         discardView(view, dead)
@@ -726,20 +731,25 @@ class WebViewPageRenderer internal constructor(
         var entry: RenderQueue.Entry<RenderOperation>? = null
         var policy: ResourcePolicy? = null
         var view: WebView? = null
-        var startedAt = 0L
         var pageFinishedAt: Long? = null
         var timeout: Runnable? = null
         var step: Runnable? = null
         var settling = false
+        var capturing = false
         var done = false
         val reloadTracker = MainFrameReloadTracker()
     }
 
-    private data class InterceptState(val view: WebView, val policy: ResourcePolicy)
+    private class InterceptState(val view: WebView, val policy: ResourcePolicy) {
+        @Volatile var lastRequestAt = 0L
+    }
 
     private companion object {
         const val MIN_WEBVIEW_MAJOR = 100
         const val MAX_BROWSER_MS = 20_000
+        const val MAX_QUIET_MILLIS = 10_000L
+        const val PAGE_WIDTH_DP = 360
+        const val PAGE_HEIGHT_DP = 640
         const val POLL_MILLIS = 100L
         const val SCROLL_SETTLE_MILLIS = 250L
         const val CLEAR_SETTLE_MILLIS = 50L

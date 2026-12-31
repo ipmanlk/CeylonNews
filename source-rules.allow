@@ -1,6 +1,5 @@
 # Source-rule scanner exceptions. Each entry needs a reason after #.
 app/src/main/java/xyz/navinda/ceylonnews/ui/article/ProviderEmbedPlayer.kt  # Facebook and Vimeo embeds use their official IFrame pages
-app/build.gradle.kts  # The app declares AndroidX WebKit for source rendering
 app/src/main/java/xyz/navinda/ceylonnews/platform/browser/BrowserResourcePolicy.kt  # Resource request classification belongs to the renderer
 app/src/main/java/xyz/navinda/ceylonnews/platform/browser/BrowserStorage.kt  # Clearing WebView cookies and site storage belongs to the renderer
 app/src/main/java/xyz/navinda/ceylonnews/platform/browser/WebViewPageRenderer.kt  # This activity-hosted renderer loads recipe pages in WebView and returns typed failures

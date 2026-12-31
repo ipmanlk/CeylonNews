@@ -234,6 +234,37 @@
     ],
     "fill": [
       {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "https://mawratanews.lk/",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "parse": {
+          "as": "html",
+          "items": "article.jeg_post:has(img[data-src])",
+          "url": {
+            "css": ".jeg_thumb a",
+            "attr": "href"
+          },
+          "image": {
+            "css": "img[data-src]",
+            "attr": "data-src",
+            "replace": [
+              [
+                "-\\d+x\\d+(\\.\\w+)$",
+                "$1"
+              ]
+            ]
+          }
+        }
+      },
+      {
         "from": "page",
         "fields": [
           "image"
@@ -263,6 +294,15 @@
       "first": 1
     },
     "time": "exact",
+    "fill": [
+      {
+        "from": "page",
+        "fields": [
+          "image"
+        ],
+        "max": 6
+      }
+    ],
     "order_slack_minutes": 0,
     "joins_home": true,
     "max_age_days": 365,
@@ -273,6 +313,8 @@
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

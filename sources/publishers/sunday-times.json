@@ -37,6 +37,16 @@
           "time": {
             "url": "/(\\d{6})/",
             "format": "yyMMdd"
+          },
+          "image": {
+            "css": "a > img",
+            "attr": "src",
+            "replace": [
+              [
+                "-\\d+_\\d+(\\.\\w+)$",
+                "$1"
+              ]
+            ]
           }
         },
         "lists": [

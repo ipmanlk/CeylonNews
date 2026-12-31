@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.designsystem.tokens
 
+import androidx.annotation.FontRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
@@ -17,19 +18,16 @@ import xyz.navinda.ceylonnews.designsystem.R
  * script-font faces, one per content language, chosen by that setting rather
  * than by the language of an individual article.
  *
- * The Sinhala face is Noto Sans Sinhala, the family Android's system fallback
- * renders with, so complex Sinhala shaping behaves the same on and off the
- * setting. Tamil uses Noto Sans Tamil for the same reason.
+ * Android's system fallback already draws Sinhala and Tamil with Noto Sans, so
+ * the script faces are different families: Yaldevi for Sinhala and Catamaran
+ * for Tamil. Bundling Noto again would make the setting change nothing.
  */
 object CnFonts {
-    val Inter = variableInter()
+    val Inter = variable(R.font.inter_variable)
 
-    val Sinhala = FontFamily(
-        Font(R.font.noto_sans_sinhala, FontWeight.W400),
-        Font(R.font.noto_sans_sinhala_bold, FontWeight.W700)
-    )
+    val Sinhala = variable(R.font.yaldevi_variable, heaviest = 700)
 
-    val Tamil = FontFamily(Font(R.font.noto_sans_tamil))
+    val Tamil = variable(R.font.catamaran_variable)
 
     /**
      * The family content text renders in. Only an explicit script-font choice
@@ -46,27 +44,33 @@ object CnFonts {
     }
 
     /**
-     * Instantiates the variable Inter file once per weight the type tokens
-     * use. A bare variable entry always renders its default instance, so
-     * without this every weight reads the same and bolder tokens change
-     * nothing on screen.
+     * Instantiates a variable file once per weight the type tokens use. A bare
+     * variable entry always renders its default instance, so without this
+     * every weight reads the same and bolder tokens change nothing on screen.
+     * Weights past [heaviest], the end of the file's own range, draw at it.
      */
-    private fun variableInter(): FontFamily = FontFamily(
-        interAt(FontWeight.W400),
-        interAt(FontWeight.W500),
-        interAt(FontWeight.W600),
-        interAt(FontWeight.W700),
-        interAt(FontWeight.W800),
-        interAt(FontWeight.W900)
-    )
-
-    private fun interAt(weight: FontWeight): Font = Font(
-        R.font.inter_variable,
-        weight,
-        FontStyle.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
+    private fun variable(@FontRes file: Int, heaviest: Int = 900): FontFamily = FontFamily(
+        WEIGHTS.map { weight ->
+            Font(
+                file,
+                weight,
+                FontStyle.Normal,
+                variationSettings = FontVariation.Settings(
+                    FontVariation.weight(weight.weight.coerceAtMost(heaviest))
+                )
+            )
+        }
     )
 }
+
+private val WEIGHTS = listOf(
+    FontWeight.W400,
+    FontWeight.W500,
+    FontWeight.W600,
+    FontWeight.W700,
+    FontWeight.W800,
+    FontWeight.W900
+)
 
 /**
  * How content-language text renders: the family, and whether the language's

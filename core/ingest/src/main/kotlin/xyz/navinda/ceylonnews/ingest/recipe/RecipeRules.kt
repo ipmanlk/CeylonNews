@@ -181,7 +181,7 @@ object RecipeRules {
             val allowed = pagerPlaceholders(pager)
             val used = fetchRules.check(history.fetch, "history.fetch", allowed)
             history.fill?.forEachIndexed { index, fill ->
-                fetchRules.check(fill, "history.fill[$index]", emptySet())
+                fetchRules.check(fill, "history.fill[$index]", allowed)
             }
             val required = requiredPlaceholders(pager)
             if (required.isNotEmpty() && used.none { it in required }) {

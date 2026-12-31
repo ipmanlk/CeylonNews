@@ -223,6 +223,39 @@
     "parse": {
       "as": "rss"
     },
+    "fill": [
+      {
+        "from": "listing",
+        "fields": [
+          "image"
+        ],
+        "fetch": {
+          "url": "https://adaderanatamil.lk/",
+          "via": [
+            "http"
+          ],
+          "method": "GET"
+        },
+        "parse": {
+          "as": "html",
+          "items": "a[href^='/news/']:has(img)",
+          "url": {
+            "css": ":self",
+            "attr": "href"
+          },
+          "image": {
+            "css": "img",
+            "attr": "src",
+            "replace": [
+              [
+                "([?&])w=1280\\b",
+                "$1w=768"
+              ]
+            ]
+          }
+        }
+      }
+    ],
     "every_minutes": 60,
     "covers": [],
     "limit": 50
@@ -267,7 +300,13 @@
       ],
       "image": {
         "css": "img",
-        "attr": "src"
+        "attr": "src",
+        "replace": [
+          [
+            "([?&])w=1280\\b",
+            "$1w=768"
+          ]
+        ]
       },
       "items": "article a[href^='/news/']"
     },
@@ -331,6 +370,8 @@
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

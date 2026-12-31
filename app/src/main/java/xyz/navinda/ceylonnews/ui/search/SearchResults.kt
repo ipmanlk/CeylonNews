@@ -37,7 +37,9 @@ import xyz.navinda.ceylonnews.designsystem.components.cnClickable
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnContentText
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
+import xyz.navinda.ceylonnews.designsystem.tokens.withContentFont
 import xyz.navinda.ceylonnews.ui.common.ArticleImage
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.OnScrollRequest
@@ -143,6 +145,7 @@ private fun SearchResultCard(
     val article = result.article
     val recency = articleTimeLabel(article.timeDisplay(), now)
     val palette = LocalCnColors.current
+    val content = LocalCnContentText.current
     val excerpt = result.snippet?.takeIf { it.isNotBlank() }?.let { snippet ->
         highlightedText(
             text = snippet,
@@ -171,7 +174,7 @@ private fun SearchResultCard(
             Column(modifier = Modifier.weight(1f)) {
                 CnText(
                     text = article.title,
-                    style = CnType.latestTitle,
+                    style = CnType.latestTitle.withContentFont(content),
                     color = palette.textMain,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
@@ -180,7 +183,7 @@ private fun SearchResultCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     CnText(
                         text = excerpt,
-                        style = CnType.textSm,
+                        style = CnType.textSm.withContentFont(content),
                         color = palette.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis

@@ -336,7 +336,10 @@ internal class CheckCommand(
         val latest = line.latest.sumOf { it.items }
         val history = line.history.sumOf { it.items }
         val articles = line.articles.count { it.ok }
-        return "latest $latest, history $history, articles $articles"
+        val latestImages = line.latest.sumOf { it.images }
+        val historyImages = line.history.sumOf { it.images }
+        return "latest $latest ($latestImages with images), " +
+            "history $history ($historyImages with images), articles $articles"
     }
 
     private fun prepareReport(fresh: Boolean) {

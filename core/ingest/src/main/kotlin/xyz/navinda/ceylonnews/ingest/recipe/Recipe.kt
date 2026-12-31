@@ -121,6 +121,10 @@ data class Browser(
     val maxMs: Int = RecipeDefaults.BROWSER_MAX_MS,
     val scroll: Boolean = false,
     val images: Boolean = false,
+    /** Whether the publisher's style sheets load. */
+    val styles: Boolean = false,
+    /** Whether the publisher's script files load. Scripts written in the page always run. */
+    val scripts: Boolean = true,
     @SerialName("allow_scripts")
     val allowScripts: List<String> = emptyList(),
     @SerialName("allow_xhr")

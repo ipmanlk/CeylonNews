@@ -223,7 +223,7 @@
   "words": "ta",
   "latest": {
     "fetch": {
-      "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+      "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
       "via": [
         "http"
       ],
@@ -248,9 +248,17 @@
         "json": "date_gmt",
         "zone": "UTC"
       },
-      "image": {
-        "json": "_embedded['wp:featuredmedia'][0].source_url"
-      }
+      "image": [
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].media_details.sizes.medium_large.source_url"
+        },
+        {
+          "json": "_embedded['wp:featuredmedia'][0].source_url"
+        }
+      ]
     },
     "covers": [
       "main"
@@ -260,7 +268,7 @@
   },
   "history": {
     "fetch": {
-      "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before={before}&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+      "url": "https://athavannews.com/wp-json/wp/v2/posts?per_page=50&before={before}&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
       "via": [
         "http"
       ],
@@ -289,6 +297,8 @@
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

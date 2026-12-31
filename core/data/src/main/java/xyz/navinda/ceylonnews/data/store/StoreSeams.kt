@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.store
 
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.currentCoroutineContext
@@ -19,6 +20,7 @@ object StoreWork {
 
     private val lock = Any()
     private val state = MutableStateFlow(State())
+    private val epochValue = AtomicLong(0)
 
     private val exclusiveKey = object : CoroutineContext.Key<ExclusiveHold> {}
 
@@ -34,6 +36,14 @@ object StoreWork {
         } finally {
             giveShareBack()
         }
+    }
+
+    /** Changes when a reset invalidates work that was already running. */
+    val epoch: Long get() = epochValue.get()
+
+    /** Marks running work stale, so it stops before starting another store step. */
+    fun beginReset() {
+        epochValue.incrementAndGet()
     }
 
     suspend fun <T> exclusive(block: suspend () -> T): T {

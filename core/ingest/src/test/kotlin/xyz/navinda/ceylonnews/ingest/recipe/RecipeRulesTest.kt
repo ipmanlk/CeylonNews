@@ -73,6 +73,18 @@ class RecipeRulesTest {
     }
 
     @Test
+    fun `a history fill may read the same page of another list`() {
+        val fill = """{"from":"listing","fields":["image"],""" +
+            """"fetch":{"via":["http"],"url":"https://example.lk/html?page={page}"},""" +
+            """"parse":{"as":"html","items":"article","url":{"css":"a","attr":"href"}}}"""
+        val history = base().with("history", pages().with("fill", arr(obj(fill))))
+        assertGood(history)
+
+        val latest = base().with("latest/fill", arr(obj(fill)))
+        assertBad(latest, "latest.fill[0].fetch.url", "unknown placeholder {page}")
+    }
+
+    @Test
     fun `a pager whose placeholder is not used is refused`() {
         val recipe = base().with(
             "history",

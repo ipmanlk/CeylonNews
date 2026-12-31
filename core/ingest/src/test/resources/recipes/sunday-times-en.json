@@ -253,6 +253,16 @@
       "time": {
         "url": "/(\\d{6})/",
         "format": "yyMMdd"
+      },
+      "image": {
+        "css": "a > img",
+        "attr": "src",
+        "replace": [
+          [
+            "-\\d+_\\d+(\\.\\w+)$",
+            "$1"
+          ]
+        ]
       }
     },
     "lists": [
@@ -303,6 +313,8 @@
     "max_ms": 20000,
     "scroll": false,
     "images": false,
+    "styles": false,
+    "scripts": true,
     "allow_scripts": [],
     "allow_xhr": [],
     "dismiss": [],

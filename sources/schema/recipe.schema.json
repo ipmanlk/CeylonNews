@@ -411,6 +411,12 @@
         "images": {
           "type": "boolean"
         },
+        "styles": {
+          "type": "boolean"
+        },
+        "scripts": {
+          "type": "boolean"
+        },
         "allow_scripts": {
           "type": "array",
           "items": {

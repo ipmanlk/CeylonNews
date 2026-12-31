@@ -60,6 +60,32 @@ class ResourcePolicyTest {
     }
 
     @Test
+    fun `site styles and scripts are answered empty when they are not wanted`() {
+        val style = ResourceRequest("https://www.bbc.com/site.css", ResourceType.StyleSheet)
+        val script = ResourceRequest("https://www.bbc.com/app.js", ResourceType.Script)
+        val answer = policy.decide(style) as ResourceDecision.Placeholder
+        assertEquals("text/css", answer.mimeType)
+        assertEquals(0, answer.bytes.size)
+
+        val still = ResourcePolicy(
+            blockedHosts = emptySet(),
+            allowedScriptHosts = setOf("cdn.example.net"),
+            siteHost = "bbc.com",
+            allowStyles = true,
+            allowSiteScripts = false
+        )
+        assertEquals(ResourceDecision.Allow, still.decide(style))
+        assertEquals(
+            "text/javascript",
+            (still.decide(script) as ResourceDecision.Placeholder).mimeType
+        )
+        assertEquals(
+            ResourceDecision.Allow,
+            still.decide(ResourceRequest("https://cdn.example.net/app.js", ResourceType.Script))
+        )
+    }
+
+    @Test
     fun `images are placeholders unless explicitly allowed`() {
         assertTrue(
             policy.decide(ResourceRequest("https://www.bbc.com/photo.jpg", ResourceType.Image))

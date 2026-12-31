@@ -1,9 +1,16 @@
 package xyz.navinda.ceylonnews.platform.browser
 
+import android.graphics.Bitmap
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.ByteArrayInputStream
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -111,6 +118,39 @@ class WebViewPageRendererDeviceTest {
             val plain = (text as RenderResult.Data).text
             assertTrue(plain.contains("Story text"))
             assertFalse(plain.contains("<div"))
+        }
+    }
+
+    @Test
+    fun unwantedStylesAndScriptFilesLoadEmptyWhilePageScriptsRun() {
+        val html = """
+            <!doctype html>
+            <html><head><title>Light page</title>
+              <link rel="stylesheet" href="/site.css" onerror="this.dataset.failed = 'yes'">
+              <script src="/site.js" onerror="this.dataset.failed = 'yes'"></script>
+            </head><body>
+              <script>
+                const node = document.createElement('div');
+                node.id = 'ready';
+                document.body.appendChild(node);
+              </script>
+            </body></html>
+        """.trimIndent()
+        withRenderer({ html }) { renderer ->
+            val result = render(
+                renderer,
+                RenderRequest(
+                    "https://news.lk/light",
+                    Browser(quietMs = 200, scripts = false, maxMs = 5000)
+                )
+            )
+            assertTrue(result.toString(), result is RenderResult.Data)
+            val text = (result as RenderResult.Data).text
+            assertTrue(text.contains("id=\"ready\""))
+            assertFalse(text.contains("data-failed"))
+            val counts = renderer.browserCounts().associateBy { it.kind }
+            assertEquals(1, counts.getValue("StyleSheet").placeholders)
+            assertEquals(1, counts.getValue("Script").placeholders)
         }
     }
 
@@ -515,7 +555,8 @@ class WebViewPageRendererDeviceTest {
             BotChecks(),
             emptySet(),
             PageLoader { view: WebView, url: String ->
-                view.loadDataWithBaseURL(url, page(url), "text/html", "UTF-8", null)
+                view.webViewClient = ServedPages(view.webViewClient, page)
+                view.loadUrl(url)
             },
             { WebView.getCurrentWebViewPackage()?.versionName }
         )
@@ -541,4 +582,40 @@ class WebViewPageRendererDeviceTest {
     private fun runOnMain(block: () -> Unit) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
     }
+}
+
+/**
+ * Answers each page address from the test and hands everything else to the renderer's
+ * own client, so a page loads the way a publisher's does without any network.
+ */
+private class ServedPages(
+    private val renderer: WebViewClient,
+    private val page: (String) -> String
+) : WebViewClient() {
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+        renderer.shouldOverrideUrlLoading(view, request)
+
+    override fun shouldInterceptRequest(
+        view: WebView,
+        request: WebResourceRequest
+    ): WebResourceResponse? {
+        val answer = renderer.shouldInterceptRequest(view, request)
+        if (answer != null || !request.isForMainFrame) return answer
+        val body = page(request.url.toString()).toByteArray()
+        return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(body))
+    }
+
+    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) =
+        renderer.onPageStarted(view, url, favicon)
+
+    override fun onPageFinished(view: WebView, url: String) = renderer.onPageFinished(view, url)
+
+    override fun onReceivedError(
+        view: WebView,
+        request: WebResourceRequest,
+        error: WebResourceError
+    ) = renderer.onReceivedError(view, request, error)
+
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean =
+        renderer.onRenderProcessGone(view, detail)
 }

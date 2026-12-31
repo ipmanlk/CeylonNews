@@ -33,19 +33,7 @@
         }
       },
       "latest": {
-        "fetch": {
-          "url": "{{site}}/xml/rss/all.xml"
-        },
-        "parse": {
-          "as": "rss"
-        },
-        "links": [
-          {
-            "strip_params": [
-              "traffic_source"
-            ]
-          }
-        ]
+        "same_as": "history"
       },
       "history": {
         "fetch": {

@@ -126,6 +126,10 @@ internal class ListFetcher(
                             FailureKind.NETWORK,
                             detail = "no_fetcher"
                         )
+                    if (Via.BROWSER in ways && client.expectsBotCheck(fetch.url, site)) {
+                        botCheck = FetchOutcome.Failed(FailureKind.BOT_CHECK, detail = "bot_check")
+                        return@forEach
+                    }
                     val result = client.fetch(
                         sourceId = sourceId,
                         site = site,

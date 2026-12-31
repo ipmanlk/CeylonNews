@@ -59,9 +59,13 @@ class PageScriptsTest {
     }
 
     @Test
-    fun `quiet check clamps the wait to the allowed range`() {
-        assertTrue(PageScripts.quietCheck(50_000).contains(">= 10000"))
-        assertTrue(PageScripts.quietCheck(-1).contains(">= 0"))
-        assertTrue(PageScripts.quietCheck(1500).contains(">= 1500"))
+    fun `the wait check holds until the page text has arrived`() {
+        assertTrue(PageScripts.waitCheck("#a").contains("document.readyState !== 'loading'"))
+    }
+
+    @Test
+    fun `plain text is read only when it is wanted`() {
+        assertTrue(PageScripts.capture(withText = true).contains("const text = true &&"))
+        assertTrue(PageScripts.capture(withText = false).contains("const text = false &&"))
     }
 }
