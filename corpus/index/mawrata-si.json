@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "mawrata/si",
-    "captured_at": "2026-12-26T06:57:19.305300702Z",
-    "clock": "2026-12-26T06:57:19.305300702Z",
+    "captured_at": "2026-12-31T12:21:59.455261943Z",
+    "clock": "2026-12-31T12:21:59.455261943Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -14,10 +14,9 @@
             "content_type": "text/plain; charset=utf-8",
             "bytes": 178,
             "headers": {
-                "age": "3049",
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 06:57:19 GMT",
-                "last-modified": "Sat, 26 Dec 2026 06:15:24 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:00 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:00 GMT",
                 "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
             }
         },
@@ -26,159 +25,459 @@
             "method": "GET",
             "url": "https://sinhala.mawratanews.lk/feed/",
             "file": "mawrata-si/0002.xml",
-            "sha256": "e31fd12afab34304016dc1d9b8b5bfc9b84283b33f16fda21c85de7ef307bf51",
+            "sha256": "80102a12b489ab6f1e4da86d516b4a07594913b09d653b4d8c4b2d20ed5af4a6",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 94821,
+            "bytes": 53677,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:22 GMT",
-                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
-                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:01 GMT",
+                "etag": "W/\"53b452d61740ec47dce779ac2a080d30\"",
+                "last-modified": "Thu, 31 Dec 2026 12:05:00 GMT",
                 "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
             }
         },
         {
             "phase": "latest:main",
             "method": "GET",
-            "url": "https://sinhala.mawratanews.lk/exclusive/5000-government-vehicles-that-had-gone-missing-in-the-past-remain-missing-even-two-years-into-the-malima-governments-tenure/",
+            "url": "https://sinhala.mawratanews.lk/",
             "file": "mawrata-si/0003.html",
-            "sha256": "ea66238abc1ffc5663285cf61a98b2e18726c761ca2023f4d2c879bbb3a2f2bf",
+            "sha256": "bba8057b1f246c917801972c65f8a1ab340688623adb96e3b1f78eeac63844ec",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 175863,
+            "bytes": 451338,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:24 GMT",
-                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243138>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243138>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://sinhala.mawratanews.lk/exclusive/what-is-this-arisimale-where-80-muslim-families-engaged-in-cultivation/",
-            "file": "mawrata-si/0004.html",
-            "sha256": "4111068c8bdb8b05c2065d5b69d3e35cf1d3ffa0812d3d84e88ba9c401e1299c",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 226457,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:25 GMT",
-                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/242907>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=242907>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://sinhala.mawratanews.lk/news/%e0%b6%b4%e0%b7%8f%e0%b7%83%e0%b7%8a%e0%b6%9a%e0%b7%94-%e0%b6%b4%e0%b6%bb%e0%b7%93%e0%b6%9a%e0%b7%8a%e0%b7%82%e0%b6%ab%e0%b6%ba-%e0%b6%b8%e0%b7%8f%e0%b6%bd%e0%b7%92%e0%b6%b8%e0%b7%8f%e0%b7%80/",
-            "file": "mawrata-si/0005.html",
-            "sha256": "f65b0726da65374730b1535189062eddeab1c7c8b8fde2c7dae74a62fd0215a3",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 180356,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:26 GMT",
-                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243031>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243031>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://sinhala.mawratanews.lk/news/patients-face-severe-hardship-due-to-the-removal-of-the-joint-clinic-at-the-national-hospital/",
-            "file": "mawrata-si/0006.html",
-            "sha256": "00d8b01c85be72946b3b057eef6a78d102fb01ccaf68fb001edaff8c9ab31cbd",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 162113,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:27 GMT",
-                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243033>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243033>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://sinhala.mawratanews.lk/exclusive/the-ground-shakes-again-as-the-tsunami-marks-its-22nd-anniversary/",
-            "file": "mawrata-si/0007.html",
-            "sha256": "b428bd4e2808dbc56fc5d6a81ddb834082c2ef815bf0648cdee2bace81ca6167",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 152593,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:28 GMT",
-                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243130>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243130>; rel=shortlink"
+                "date": "Thu, 31 Dec 2026 12:22:03 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/pages/47595>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:1",
             "method": "GET",
             "url": "https://sinhala.mawratanews.lk/feed/?paged=1",
-            "file": "mawrata-si/0008.xml",
+            "file": "mawrata-si/0004.xml",
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
             "status": 301,
             "content_type": "application/rss+xml; charset=UTF-8",
             "bytes": 0,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:29 GMT",
-                "etag": "\"acd7e7595f84a06b21ed97b658ff6ed2\"",
-                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:04 GMT",
+                "etag": "\"53b452d61740ec47dce779ac2a080d30\"",
+                "last-modified": "Thu, 31 Dec 2026 12:05:00 GMT",
                 "location": "https://sinhala.mawratanews.lk/feed/"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/police-have-discovered-a-factory-producing-narcotic-pills/",
+            "file": "mawrata-si/0005.html",
+            "sha256": "57bbbddf59b030c8aa20e2b6c23f7a2a184b6324189e27a679fde3f19be7704c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 158318,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:06 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243688>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243688>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/historic-minipe-inscription-hidden-from-tourists/",
+            "file": "mawrata-si/0006.html",
+            "sha256": "cb117a2922c4b81d7c1d117949937f9fef8f74dab57715ed84162f130919d990",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 160481,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:07 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243682>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243682>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/bodies-of-abducted-retired-police-sergeant-and-his-wife-found/",
+            "file": "mawrata-si/0007.html",
+            "sha256": "37c9d50778f2f148a81cfe4093ae79f9633bea4b6192ee84ae7e9427b524febd",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 162545,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:08 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243641>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243641>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/the-mayor-of-kaduwela-even-had-to-go-home-after-demanding-hampers/",
+            "file": "mawrata-si/0008.html",
+            "sha256": "907003c3d5a281b48a7ee31aeff4f11c42d338618681776ed87ae2ba69e1ff7f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 163904,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:09 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243637>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243637>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/the-tourist-boat-service-established-at-the-nalanda-reservoir-has-come-to-an-end-after-just-two-months/",
+            "file": "mawrata-si/0009.html",
+            "sha256": "1f4bc80c4a6621b177b7d503644fbc92df9036710d8bb81e49603b910c06f1ff",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 170466,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243635>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243635>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/which-nationalities-are-most-inclined-to-commit-rape-and-sexual-crimes/",
+            "file": "mawrata-si/0010.html",
+            "sha256": "77afa38e98b16435a777d243a8f6df8c946aff75a63fcc57f0be55f7d8da18e7",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 169275,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:11 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243628>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243628>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:2",
             "method": "GET",
             "url": "https://sinhala.mawratanews.lk/feed/?paged=2",
-            "file": "mawrata-si/0009.xml",
-            "sha256": "49300d6d4080a3cab22718a224821501777fb3e613f0e86fc9eed5eb5a50b574",
+            "file": "mawrata-si/0011.xml",
+            "sha256": "0658c3b8d4a121a4c33265c9fff6f2db1ab945615712bf7ae0a87c7c9c02f7a1",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 76742,
+            "bytes": 52081,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:31 GMT",
-                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
-                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:12 GMT",
+                "etag": "W/\"53b452d61740ec47dce779ac2a080d30\"",
+                "last-modified": "Thu, 31 Dec 2026 12:05:00 GMT",
                 "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/a-strong-earthquake-in-the-java-islands/",
+            "file": "mawrata-si/0012.html",
+            "sha256": "56642a6e3552a30ce744c5134bb11e06852219a2d169971b1212237cc68fd886",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 153429,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:14 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243617>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243617>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/%e0%b6%af%e0%b6%9a%e0%b7%94%e0%b6%ab%e0%b7%9a-%e0%b7%80%e0%b7%92%e0%b6%ad%e0%b6%bb%e0%b6%9a%e0%b7%8a-%e0%b6%b1%e0%b7%99%e0%b6%b8%e0%b7%99%e0%b6%ba%e0%b7%92-%e0%b6%8b%e0%b6%ad%e0%b7%94%e0%b6%bb/",
+            "file": "mawrata-si/0013.html",
+            "sha256": "16048ec1d32e1af33121aa1a22d99a271180830eff15c8a15aee998b77b9afd3",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 167266,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:15 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243614>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243614>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/opposition-leader-sajith-also-intervenes-to-secure-the-galle-face-green-for-the-concluding-ceremony-of-the-1400-kilometer-nationwide-foot-march-undertaken-by-hanthane-himi-to-build-a-drug-free-nation/",
+            "file": "mawrata-si/0014.html",
+            "sha256": "69d79efbd3850fe3aed0a61118f4dc1e492bacd199f5862a585238be3fb79b97",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 171754,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:16 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243632>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243632>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/thalapathy-vijay-is-gearing-up-for-a-major-move/",
+            "file": "mawrata-si/0015.html",
+            "sha256": "a71af3c04960502d70ad7980bfd95da86f97e44e685e6cbd4e16fdfc8edc0e4a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 162449,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:17 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243610>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243610>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/hanthane-hamuduruwo-who-walked-across-sri-lanka-wins-the-battle-against-substance-abuse/",
+            "file": "mawrata-si/0016.html",
+            "sha256": "612fe342c2b73009d1e9d9b2ecb4d6d4588619f290a8247941ab6594e3b6d872",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 161560,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:18 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243607>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243607>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/new-air-force-commander/",
+            "file": "mawrata-si/0017.html",
+            "sha256": "3f84d787ab72d79be1b02b8d7611ee49609283d06295a2e43b13bffda1791327",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 150418,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:19 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243604>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243604>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:3",
             "method": "GET",
             "url": "https://sinhala.mawratanews.lk/feed/?paged=3",
-            "file": "mawrata-si/0010.xml",
-            "sha256": "88f0ab7df9649853aafba974f05ef99e050dbb4cb93a4b77012e05c6f5526235",
+            "file": "mawrata-si/0018.xml",
+            "sha256": "aad6044adf32e6bdd0fe155b31c71542ebf50de50e0c95933836a76b9ce0029e",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 81885,
+            "bytes": 67833,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:33 GMT",
-                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
-                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:20 GMT",
+                "etag": "W/\"53b452d61740ec47dce779ac2a080d30\"",
+                "last-modified": "Thu, 31 Dec 2026 12:05:00 GMT",
                 "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/200-chinese-nationals-arrested-at-katunayake-on-suspicion-of-involvement-in-cybercrimes/",
+            "file": "mawrata-si/0019.html",
+            "sha256": "a62754c8f6fa083b26c0554e42393f4b2cd11318022d69aee728ee307751a96a",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 153609,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:22 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243578>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243578>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/to-eliminate-gas-queues-the-government-invites-the-former-omani-gas-company-to-return/",
+            "file": "mawrata-si/0020.html",
+            "sha256": "292bf8606a666924f99e84a48739755bc4df398a3a67484f287bfa0575ac740d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 162224,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:23 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243576>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243576>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/uncategorized/badowita-asanka-a-prominent-underworld-figure-arrested-in-dubai/",
+            "file": "mawrata-si/0021.html",
+            "sha256": "c2a2619b6932c7de84f6754ebb580a2a558f7ae72971a732b3a7f997ce2cbf09",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 160923,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:24 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243573>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243573>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/with-just-one-day-left-until-the-end-of-the-year-the-underworld-in-the-south-has-claimed-another-victim/",
+            "file": "mawrata-si/0022.html",
+            "sha256": "9d218213370fe3bc7df190b317f812f76581e513c54c157f41a8ee853fcd3c1c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 155511,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:26 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243571>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243571>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/india-is-on-the-verge-of-a-giant-leap/",
+            "file": "mawrata-si/0023.html",
+            "sha256": "103b9c0c799d8f3da361958a604f3449b08b2df5fde498ff442a982aa390dbbb",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 157568,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:28 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243538>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243538>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/the-maha-sangha-expresses-gratitude-to-the-police-for-conducting-anti-narcotics-raids-during-a-musical-concert-in-nuwara-eliya/",
+            "file": "mawrata-si/0024.html",
+            "sha256": "7d88507655a446a2d8f1c469736689d4264ecf1139c024cbcea83491e1e78692",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 182171,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:30 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243515>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243515>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:4",
             "method": "GET",
             "url": "https://sinhala.mawratanews.lk/feed/?paged=4",
-            "file": "mawrata-si/0011.xml",
-            "sha256": "fbdf48035ce8d958056fbe75ab7219ee76d697b9169bbc6683380cb329dccea7",
+            "file": "mawrata-si/0025.xml",
+            "sha256": "bec75913aaabdaf703b77efe560c51f95299162648dc4445d542683266f5d862",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 62974,
+            "bytes": 44780,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:33 GMT",
-                "etag": "W/\"acd7e7595f84a06b21ed97b658ff6ed2\"",
-                "last-modified": "Sat, 26 Dec 2026 06:06:00 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:30 GMT",
+                "etag": "W/\"53b452d61740ec47dce779ac2a080d30\"",
+                "last-modified": "Thu, 31 Dec 2026 12:05:00 GMT",
                 "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/something-that-happened-to-people/",
+            "file": "mawrata-si/0026.html",
+            "sha256": "22e12482430abe2ebb77a3ef43e0f327d8c54f66ad9936570559d7113a09f711",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 151060,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:32 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243549>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243549>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/uncategorized/colombo-parking-fees-increased/",
+            "file": "mawrata-si/0027.html",
+            "sha256": "91c5ecb61de18b22fdb03b2eb153ea3420b97916d0c36b03a0f986d7347dcbc5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 155433,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:33 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243546>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243546>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/economic-growth-slows-inflation-rises-sri-lanka-joins-a-list-of-26-countries-worldwide/",
+            "file": "mawrata-si/0028.html",
+            "sha256": "fbb39807e37efc50fb93c1f46f1824bd32e08f4c354dec708957fcfc354be7fa",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 163811,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:34 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243544>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243544>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/despite-his-embarrassed-denials-ranjan-jayalal-has-submitted-his-resignation-letter/",
+            "file": "mawrata-si/0029.html",
+            "sha256": "abdedcb4717c4d956ed1e8ac32a711b9eed94c598a854b9000d503c2e1c0d747",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 164405,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:36 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243536>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243536>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/netanyahu-afraid-to-go-home/",
+            "file": "mawrata-si/0030.html",
+            "sha256": "ae8279fcc9d38d6381ef7f1697d87951b70e046e0ee6d3e57ac60386a82227ff",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 168541,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:37 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243533>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243533>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.mawratanews.lk/exclusive/the-response-given-by-the-mayor-of-kaduwela-when-asked-by-a-journalist-about-his-resignation-delivered-in-a-much-more-subdued-tone-than-usual/",
+            "file": "mawrata-si/0031.html",
+            "sha256": "4b5daef7ad0d69740bb63cd6c43b348336a23d76ea927d4a5c0485adea0cb96f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 168594,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:39 GMT",
+                "link": "<https://sinhala.mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://sinhala.mawratanews.lk/wp-json/wp/v2/posts/243528>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://sinhala.mawratanews.lk/?p=243528>; rel=shortlink"
             }
         }
     ],
@@ -189,67 +488,67 @@
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "9fab2faeffade5cdb6c9c270a9a210691ab60d4383093d2f339b776a71967703"
+                "sha256": "2968a5c1c492c7fea8fb8ba275abdac3d9b1fb6a1bc486d67c0956fec5f9e644"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "763402998966f1a131c7ffb4f81ad2c3b3ffef7cbf155ab607c5b290ebbe79fb"
+                "sha256": "3a15dba3adb52b6b28bc1e14ebff5c2212786aecddd2c3ff8d19e53f9e6b2b93"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "2d3b2b3b2be542d46d94bad214fc4f31d05448c8e2af665ca1f43c2a8be81cb5"
+                "sha256": "bb782daa529fa491c83694f04fd77ba511ceabb53a6b5dd8d90f907946b071d2"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "ec60862091261f8946ca417c02a4b46b3b36ca7089830831d8d18c7c5956dc26"
+                "sha256": "a8e7b7afd0d11af8af30226bcb2e5cc9a944bfaebe6b098832f3e70b65bd5f7a"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "57fb00f53fea7b412244e426e0311e1831bfb4af74ac22dbb11bf49a48a20ec9"
+                "sha256": "b3570191c81d396ab38940e4ae5ea5487c3a296dffd17f5bea2add63ed78af82"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://sinhala.mawratanews.lk/exclusive/5000-government-vehicles-that-had-gone-missing-in-the-past-remain-missing-even-two-years-into-the-malima-governments-tenure/",
-                "text_length": 2106,
-                "sha256": "5c6e49298051cc9edeefa607087710176c6c80b4bc5f89934caf2d2d35152723"
+                "url": "https://sinhala.mawratanews.lk/exclusive/police-have-discovered-a-factory-producing-narcotic-pills/",
+                "text_length": 143,
+                "sha256": "0b8ccf49b01fa0412572088d17b498609e626fef8f95bbf609e64cf4a8eef4fd"
             },
             {
                 "section": "article:2",
-                "url": "https://sinhala.mawratanews.lk/exclusive/dr-dayan-addresses-a-youth-convention-at-the-sjb-party-office/",
-                "text_length": 1710,
-                "sha256": "cdded2c8084b1d28151041c08821edbcdbf7e1724abe2bb30c16ac81686313c8"
+                "url": "https://sinhala.mawratanews.lk/exclusive/historic-minipe-inscription-hidden-from-tourists/",
+                "text_length": 1317,
+                "sha256": "8f5da2ac663d602908ce26fc6a12da7c479270ff8a057f1bc84d8758dbe052e3"
             },
             {
                 "section": "article:3",
-                "url": "https://sinhala.mawratanews.lk/exclusive/it-has-been-22-years-today-since-925-am-when-40000-people-died/",
-                "text_length": 941,
-                "sha256": "2157ab8c437598c6fdcfb5c4a0d8d2e4cf8c8386f8a5156de788e0e06feda475"
+                "url": "https://sinhala.mawratanews.lk/exclusive/crude-oil-prices-are-falling-in-the-global-market/",
+                "text_length": 552,
+                "sha256": "37d3a3d6e87f621c3eb714161e0cca018b27a897c5905fdbad0ef56f8f2622da"
             },
             {
                 "section": "article:4",
-                "url": "https://sinhala.mawratanews.lk/exclusive/what-is-this-arisimale-where-80-muslim-families-engaged-in-cultivation/",
-                "text_length": 7484,
-                "sha256": "d3664bf1bd93f8cec088e120929ec3f2f63e8d9ce27990189090b5ab660af30b"
+                "url": "https://sinhala.mawratanews.lk/exclusive/bodies-of-abducted-retired-police-sergeant-and-his-wife-found/",
+                "text_length": 1230,
+                "sha256": "73987941a4fba07fd923ea62fb315b888de586be32ebd15d5ef8ee0d187cd4b7"
             },
             {
                 "section": "article:5",
-                "url": "https://sinhala.mawratanews.lk/news/%e0%b6%b4%e0%b7%8f%e0%b7%83%e0%b7%8a%e0%b6%9a%e0%b7%94-%e0%b6%b4%e0%b6%bb%e0%b7%93%e0%b6%9a%e0%b7%8a%e0%b7%82%e0%b6%ab%e0%b6%ba-%e0%b6%b8%e0%b7%8f%e0%b6%bd%e0%b7%92%e0%b6%b8%e0%b7%8f%e0%b7%80/",
-                "text_length": 2597,
-                "sha256": "40f551b4c592791c7e098eab735db2bc036dbfc003fbe828c7ff17046315c914"
+                "url": "https://sinhala.mawratanews.lk/exclusive/the-mayor-of-kaduwela-even-had-to-go-home-after-demanding-hampers/",
+                "text_length": 1167,
+                "sha256": "e6df09e00fa0ca280a897f26928f2ef9a2758a48334a044530a331c05d780db1"
             }
         ]
     }

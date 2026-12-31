@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "news-lk/si",
-    "captured_at": "2026-12-26T05:55:23.253176129Z",
-    "clock": "2026-12-26T05:55:23.253176129Z",
+    "captured_at": "2026-12-31T12:22:03.049025060Z",
+    "clock": "2026-12-31T12:22:03.049025060Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -14,8 +14,9 @@
             "content_type": "text/plain; charset=UTF-8",
             "bytes": 851,
             "headers": {
+                "age": "6246",
                 "content-type": "text/plain; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:55:25 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:03 GMT",
                 "last-modified": "Tue, 24 Jun 2025 11:03:37 GMT"
             }
         },
@@ -24,149 +25,224 @@
             "method": "GET",
             "url": "https://sinhala.news.lk/news?format=feed",
             "file": "news-lk-si/0002.xml",
-            "sha256": "b1ec75207cf12bf1f94e3178b0ff0f334ff4348bc34e636f2867ad1e29836732",
+            "sha256": "d13384a4b2ce0e6d39733cf579740fda2e3aa6e2094103d97d479afe6ae3a457",
             "status": 200,
             "content_type": "application/rss+xml; charset=utf-8",
-            "bytes": 21694,
+            "bytes": 20921,
             "headers": {
                 "content-type": "application/rss+xml; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:26 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:55:25 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:05 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:04 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://sinhala.news.lk/news",
+            "file": "news-lk-si/0003.html",
+            "sha256": "09c6a65d1de6aeef4849cb5b53eb6cdd4a58ff9abe60ac06d113e5142d8e4030",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 95870,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:05 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:10 GMT"
             }
         },
         {
             "phase": "history:main:1",
             "method": "GET",
             "url": "https://sinhala.news.lk/news?format=feed&start=0",
-            "file": "news-lk-si/0003.xml",
-            "sha256": "981b8df8298334fd45e7c3e631dddf5ed32e663a464b3d455dd620a916d5b57a",
+            "file": "news-lk-si/0004.xml",
+            "sha256": "162596828b05633cd328ec1f90030e101a77475e26f1a7d85bce4d7b7f1bc6f2",
             "status": 200,
             "content_type": "application/rss+xml; charset=utf-8",
-            "bytes": 21706,
+            "bytes": 20933,
             "headers": {
                 "content-type": "application/rss+xml; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:26 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:55:26 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:06 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:06 GMT"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://sinhala.news.lk/news?start=0",
+            "file": "news-lk-si/0005.html",
+            "sha256": "2ce03f7bee04a5f4c2ba351aaddb6654c0397aefdb8778598d1ac6c8b8560845",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 95982,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:08 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:07 GMT"
             }
         },
         {
             "phase": "history:main:2",
             "method": "GET",
             "url": "https://sinhala.news.lk/news?format=feed&start=10",
-            "file": "news-lk-si/0004.xml",
-            "sha256": "2a53ed98a1a3783214f2307aa64f4939775c33b76bb2230acf1e18224e7b9ba7",
+            "file": "news-lk-si/0006.xml",
+            "sha256": "1b94a61e6ed9bfba182a54c866bbcdc20156c2e89a25ba486b1c68cc39321299",
             "status": 200,
             "content_type": "application/rss+xml; charset=utf-8",
-            "bytes": 18001,
+            "bytes": 20177,
             "headers": {
                 "content-type": "application/rss+xml; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:27 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:55:27 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:08 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:08 GMT"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://sinhala.news.lk/news?start=10",
+            "file": "news-lk-si/0007.html",
+            "sha256": "ff125c96bee3a9c47226e94c0ee49f833a16cae2bb054e0f81ce95941eeb8b18",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 95172,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:09 GMT"
             }
         },
         {
             "phase": "history:main:3",
             "method": "GET",
             "url": "https://sinhala.news.lk/news?format=feed&start=20",
-            "file": "news-lk-si/0005.xml",
-            "sha256": "3e1a8b6b8532bda4fb0055dcc1ed9e64b10c927761590c49ba8b3e190c0d9d47",
+            "file": "news-lk-si/0008.xml",
+            "sha256": "e7c42befabba6111e0d52fefdd3a76ec83d5b099c70e1eb9c96b67e022d87eff",
             "status": 200,
             "content_type": "application/rss+xml; charset=utf-8",
-            "bytes": 17686,
+            "bytes": 17605,
             "headers": {
                 "content-type": "application/rss+xml; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:28 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:55:28 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:10 GMT"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://sinhala.news.lk/news?start=20",
+            "file": "news-lk-si/0009.html",
+            "sha256": "dba837f6767e5c67be9c1da20f8015881637fe4a242d0903fcf3300da4526f46",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 91586,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:12 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:11 GMT"
             }
         },
         {
             "phase": "history:main:4",
             "method": "GET",
             "url": "https://sinhala.news.lk/news?format=feed&start=30",
-            "file": "news-lk-si/0006.xml",
-            "sha256": "332ef73c2b849bf024038f85f806f6d3f5de9d0eb1eeafaba2683c7ee55625f1",
+            "file": "news-lk-si/0010.xml",
+            "sha256": "a6033fd3b8e2c1641a65937a0518e6fb6dbe5a533b3e8e141b9cae70fba57ac3",
             "status": 200,
             "content_type": "application/rss+xml; charset=utf-8",
-            "bytes": 20869,
+            "bytes": 18247,
             "headers": {
                 "content-type": "application/rss+xml; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:29 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:55:29 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:12 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:12 GMT"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://sinhala.news.lk/news?start=30",
+            "file": "news-lk-si/0011.html",
+            "sha256": "156206b3999827c4bf0018b52e3325bfaab1fdc84fa361fd0f384d342f6b0ef4",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 93572,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:22:14 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:13 GMT"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://sinhala.news.lk/news/9529-2026-12-23-02-41-46",
-            "file": "news-lk-si/0007.html",
-            "sha256": "a5234af279a4936e6b9d47e45590b8925ca540de52ec70012642f2641b4820db",
+            "url": "https://sinhala.news.lk/news/9622-80",
+            "file": "news-lk-si/0012.html",
+            "sha256": "02ce48b400c9b5fa1ffbf57153f0d9ed7c7dc547b5604ef83c5d336bdf199ba2",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 59322,
+            "bytes": 67305,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:30 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:41:04 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:14 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:07 GMT"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://sinhala.news.lk/news/9526-724",
-            "file": "news-lk-si/0008.html",
-            "sha256": "f78c6c983ad430004855d23bb7d3a4e80c2d8c1503e5aeb9a49d7629c23a117c",
+            "url": "https://sinhala.news.lk/news/9618-2027-3",
+            "file": "news-lk-si/0013.html",
+            "sha256": "8e1218369329cd62594df9d54a1ec93e947f77db7a2b3bbb99a70c103ca05ae1",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 68254,
+            "bytes": 66894,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:30 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:41:12 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:15 GMT"
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://sinhala.news.lk/news/9461-2026-12-19-04-23-35",
-            "file": "news-lk-si/0009.html",
-            "sha256": "a37817ec7e6e516fe248ba8c9d3f1852d4b3509dbe0b5ecd6def009ce23384da",
+            "url": "https://sinhala.news.lk/news/9529-2026-12-23-02-41-46",
+            "file": "news-lk-si/0014.html",
+            "sha256": "5c9d7d3f08c1768f044a924ec6ed141613f193dcad577963de8984b4cd7f8dd5",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 61191,
+            "bytes": 60409,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:31 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:55:31 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:15 GMT"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://sinhala.news.lk/news/9457-2026-12-18-17-24-38",
-            "file": "news-lk-si/0010.html",
-            "sha256": "59475a75e660bebb2dec10b2a8bf23f9d695a77d45cec6d1d6d398c819283da2",
+            "url": "https://sinhala.news.lk/news/9572-2-027-01",
+            "file": "news-lk-si/0015.html",
+            "sha256": "39442858b1d503ca9146c3f91997e838b7eecde16f45ca4bbe6bbf419620b4ad",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 65629,
+            "bytes": 62468,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:32 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:45:55 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:16 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:16 GMT"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://sinhala.news.lk/news/9388-2027-2",
-            "file": "news-lk-si/0011.html",
-            "sha256": "016d23c464922c855f4420a8aadf2b2cc2d84c59297d78f8569a21413ebfa605",
+            "url": "https://sinhala.news.lk/news/9526-724",
+            "file": "news-lk-si/0016.html",
+            "sha256": "d5dcda69d4badeaa8bfcde4940df1f0e90516f33d249130f8f77d13370d24e52",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 63831,
+            "bytes": 68913,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:55:32 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:46:08 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:17 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:22:17 GMT"
             }
         }
     ],
@@ -177,67 +253,67 @@
                 "answer_items": 17,
                 "items": 17,
                 "rejected": 0,
-                "sha256": "a931fbb025bacd40868461a9164a095c11c98f616680e3af87edb47b44acb929"
+                "sha256": "043d451e6b25d9a6b93a925fbef46fb647303633f50a00a9a9f7ff4ec81a06b4"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 17,
                 "items": 17,
                 "rejected": 0,
-                "sha256": "9a83d97ce94ce1fc85ac672489f334c902bd786fb857f1749114e8b43ce60b3e"
+                "sha256": "23b27cc02e29447f08a78931329cd3abf93b083006b2a8b63f802617c3fa055f"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 17,
                 "items": 17,
                 "rejected": 1,
-                "sha256": "7e48054d002033b30e75e19168d83d0de13088121eb15904713b785348e6cec3"
+                "sha256": "8f02501f81fa7e0e73056b37616a86618ff8f89b0558c9b6287672420f3d60c0"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 17,
                 "items": 17,
                 "rejected": 1,
-                "sha256": "dbe37ff3281f36240a4767b1b58ede82283765cd5c4282ef63fc9f285138d8ff"
+                "sha256": "2de019bde8dd0c18ddf71a2b20a6914d39dc4016558b0a41a162f8132961b9cf"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 17,
                 "items": 17,
                 "rejected": 0,
-                "sha256": "5d0453b2f622a152b0cc66175aabf1d8901a2b424dd7074782eb1d592690144a"
+                "sha256": "de60190d9eb608b375a80c3ab666f2824348f31a58ccfdca4f8c3216bfb5716d"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
+                "url": "https://sinhala.news.lk/news/9622-80",
+                "text_length": 2886,
+                "sha256": "662ece8ddd2c4adf0a1c3c6a33c44560b040aa862d3c226bb30bce26c95e52dc"
+            },
+            {
+                "section": "article:2",
+                "url": "https://sinhala.news.lk/news/9618-2027-3",
+                "text_length": 2324,
+                "sha256": "4994e6513c94740761f33478c163fe38fda8045e98f90482c4c1de42198c3f90"
+            },
+            {
+                "section": "article:3",
                 "url": "https://sinhala.news.lk/news/9529-2026-12-23-02-41-46",
                 "text_length": 544,
                 "sha256": "bf8506768b39ac48e7d42cab172a6ac417841b067e52d4a5170bde7ed88656e5"
             },
             {
-                "section": "article:2",
-                "url": "https://sinhala.news.lk/news/9526-724",
-                "text_length": 3141,
-                "sha256": "6dca9e7ab8325620a932f30a55cd28342738512d5523bb639b7fef2f4f3d9714"
-            },
-            {
-                "section": "article:3",
-                "url": "https://sinhala.news.lk/news/9461-2026-12-19-04-23-35",
-                "text_length": 446,
-                "sha256": "920fd5910ea12b95fcc04020427e0ae6234b4ec50a7dea3a21bc1ddfbef3c605"
-            },
-            {
                 "section": "article:4",
-                "url": "https://sinhala.news.lk/news/9457-2026-12-18-17-24-38",
-                "text_length": 1249,
-                "sha256": "0e617370a80b3f4b3d2164265d7e315a1ba6021447c6e2c052c63b215fd70c47"
+                "url": "https://sinhala.news.lk/news/9572-2-027-01",
+                "text_length": 839,
+                "sha256": "3425462ba440e7c35bbf420e7de89aceb099f81a0e8521d68288287ea4b61e3e"
             },
             {
                 "section": "article:5",
-                "url": "https://sinhala.news.lk/news/9388-2027-2",
-                "text_length": 1502,
-                "sha256": "a17aeddb46ab82512c5dd97c767cdd626e977a461d8b6cdd1912505a7ed590cf"
+                "url": "https://sinhala.news.lk/news/9526-724",
+                "text_length": 3141,
+                "sha256": "6dca9e7ab8325620a932f30a55cd28342738512d5523bb639b7fef2f4f3d9714"
             }
         ]
     }

@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "lankadeepa/si",
-    "captured_at": "2026-12-26T05:04:04.303919074Z",
-    "clock": "2026-12-26T05:04:04.303919074Z",
+    "captured_at": "2026-12-31T12:21:41.254040636Z",
+    "clock": "2026-12-31T12:21:41.254040636Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -15,7 +15,7 @@
             "bytes": 183,
             "headers": {
                 "content-type": "text/plain",
-                "date": "Sat, 26 Dec 2026 05:04:05 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:41 GMT",
                 "etag": "W/\"60cdfd8a-b7\"",
                 "last-modified": "Sat, 19 Jun 2021 14:22:02 GMT"
             }
@@ -25,14 +25,14 @@
             "method": "GET",
             "url": "https://www.lankadeepa.lk/rss/latest_news/1",
             "file": "lankadeepa-si/0002.html",
-            "sha256": "1f6f1a5217875e3baee9e8ff18f7f7ea50bb5ade80e14741df9dd39d0a0796f3",
+            "sha256": "d106186686cc4a38ba24ab00bbd07cfaa3e6456ef875df6020c6e796e50a2522",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 25216,
+            "bytes": 26094,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:05 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:03:49 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:42 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:01 GMT"
             }
         },
         {
@@ -40,14 +40,14 @@
             "method": "GET",
             "url": "https://www.lankadeepa.lk/latest-news/1/0",
             "file": "lankadeepa-si/0003.html",
-            "sha256": "7ae24bfd164c6e5cb348708aadc4d787e08d4b8909b546b2539b88185c222b30",
+            "sha256": "2ac5be145eab969cf13fd1c15f0182d718c4acd4ba291b49203d0a93514a3611",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 126405,
+            "bytes": 127949,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:06 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:04:06 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:43 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:43 GMT"
             }
         },
         {
@@ -55,14 +55,14 @@
             "method": "GET",
             "url": "https://www.lankadeepa.lk/latest-news/1/30",
             "file": "lankadeepa-si/0004.html",
-            "sha256": "4cb3c949b2ca92c9d78f521d1424d63086123437d1bdd62706992ba291d2b390",
+            "sha256": "3e59f3e4bfd706e3f786e999e6151ec320d1e2679bb323c67e87825e603ec814",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 127271,
+            "bytes": 130438,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:07 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:04:07 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:44 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:44 GMT"
             }
         },
         {
@@ -70,14 +70,14 @@
             "method": "GET",
             "url": "https://www.lankadeepa.lk/latest-news/1/60",
             "file": "lankadeepa-si/0005.html",
-            "sha256": "496f9ab2415050b25389860bd01c05708948755be99728c9711ee3e409f39bd4",
+            "sha256": "b1f4105fa7f53a2d6036289c58f50fdf4d4ad93040ebf60da1a9efa4ec1f59ad",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 129358,
+            "bytes": 130923,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:08 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:04:08 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:45 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:45 GMT"
             }
         },
         {
@@ -85,89 +85,89 @@
             "method": "GET",
             "url": "https://www.lankadeepa.lk/latest-news/1/90",
             "file": "lankadeepa-si/0006.html",
-            "sha256": "0d9dcf7771bed1bb4963583c510ee95295212cc35408fabac52b59f5ffcc7731",
+            "sha256": "3a5d81436a92fcffaba525f954e75f755995986771362d35769f71b0bfd5aca7",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 126934,
+            "bytes": 127549,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:09 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:04:09 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:46 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:46 GMT"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%89%E0%B6%B1%E0%B7%8A%E0%B6%AF%E0%B7%94%E0%B6%B1%E0%B7%93%E0%B7%83%E0%B7%92%E0%B6%BA%E0%B7%8F%E0%B7%80%E0%B7%9A-%E0%B7%83%E0%B7%94%E0%B6%BD%E0%B7%80%E0%B7%9A%E0%B6%BD%E0%B7%92-%E0%B6%AF%E0%B7%96%E0%B6%B4%E0%B6%AD-%E0%B6%86%E0%B7%83%E0%B6%B1%E0%B7%8A%E0%B6%B1%E0%B6%BA%E0%B7%9A-%E0%B6%B7%E0%B7%96-%E0%B6%9A%E0%B6%B8%E0%B7%8A%E0%B6%B4%E0%B6%B1%E0%B6%BA%E0%B6%9A%E0%B7%8A/1-702603",
+            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%B4%E0%B7%99%E0%B7%8F%E0%B6%BD%E0%B7%93%E0%B7%83%E0%B7%92%E0%B6%BA%E0%B7%99%E0%B7%8A-%E0%B6%BD%E0%B7%99%E0%B7%8F%E0%B6%9A%E0%B7%8A%E0%B6%9A%E0%B6%B1%E0%B7%8A%E0%B6%A7-%E0%B6%AD%E0%B7%94%E0%B6%A7%E0%B7%94-%E0%B6%B4%E0%B6%AC%E0%B7%94%E0%B6%BB%E0%B7%94-%E0%B6%AD%E0%B7%84%E0%B6%B1%E0%B6%B8%E0%B7%8A/1-702960",
             "file": "lankadeepa-si/0007.html",
-            "sha256": "61060970f7fe48d7f3c6588eb92aa33e68c4a6cdc289640a09753810d2791df5",
+            "sha256": "7f505431a5b6a93e26e45fd6549454e55ad0ccb78d7bd2eb784dbf2e5c806b6e",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 87330,
+            "bytes": 92268,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:10 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:00:51 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:47 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:46 GMT"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://www.lankadeepa.lk/latest_news/%E0%B7%83%E0%B7%94%E0%B6%B1%E0%B7%8F%E0%B6%B8%E0%B7%92-%E0%B6%AF%E0%B7%94%E0%B6%B8%E0%B7%8A%E0%B6%BB%E0%B7%92%E0%B6%BA-%E0%B6%B8%E0%B7%8F%E0%B6%AD%E0%B6%BB-%E0%B6%BA%E0%B6%BA%E0%B7%92/1-702601",
+            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%B1%E0%B7%80-%E0%B6%9C%E0%B7%94%E0%B7%80%E0%B6%B1%E0%B7%8A-%E0%B7%84%E0%B6%B8%E0%B7%94%E0%B6%AF%E0%B7%8F%E0%B6%B4%E0%B6%AD%E0%B7%92%E0%B6%A7-%E0%B6%BA%E0%B7%82%E0%B7%8A%E0%B6%A7%E0%B7%92%E0%B6%BA-%E0%B6%B6%E0%B7%8F%E0%B6%BB-%E0%B6%AF%E0%B7%99%E0%B6%BA%E0%B7%92/1-702959",
             "file": "lankadeepa-si/0008.html",
-            "sha256": "9a6f464d062289080c098a8e53898facf8161eca0d6b84500820b81c882de2ea",
+            "sha256": "e44b6c68458adc9e51afd026338c5cddfde592ad50fe4cc95fa9e8cf7b332e12",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 88128,
+            "bytes": 91561,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:10 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:01:04 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:47 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:31 GMT"
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%9A%E0%B7%80%E0%B7%94%E0%B7%83%E0%B6%BD%E0%B7%92%E0%B6%BA%E0%B7%8F-%E0%B6%91%E0%B6%B1%E0%B7%8A%E0%B6%B1-%E0%B6%B6%E0%B7%91-%E0%B6%9A%E0%B7%92%E0%B6%BA%E0%B6%BA%E0%B7%92/1-702596",
+            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%A2%E0%B6%B1%E0%B7%80%E0%B7%8F%E0%B6%BB%E0%B7%92%E0%B6%BA%E0%B7%9A-%E0%B6%89%E0%B6%B1%E0%B7%8A%E0%B6%B0%E0%B6%B1-%E0%B6%B8%E0%B7%92%E0%B6%BD%E0%B7%9A-%E0%B7%80%E0%B7%99%E0%B6%B1%E0%B7%83%E0%B6%9A%E0%B7%8A-%E0%B6%B1%E0%B7%91/1-702934",
             "file": "lankadeepa-si/0009.html",
-            "sha256": "31a12eaf3b00fa883ba874ba0d5eaeb9c43b1684d7d17661300304b1675035ef",
+            "sha256": "46c660c15aa39efbf4043137f4c9ec5e2e937302396a88376bd945833eb00d02",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 90465,
+            "bytes": 92839,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:11 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:04:11 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:48 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:48 GMT"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%89%E0%B6%B1%E0%B7%8A%E0%B6%AF%E0%B7%94%E0%B6%B1%E0%B7%93%E0%B7%83%E0%B7%92%E0%B6%BA%E0%B7%8F%E0%B7%80%E0%B7%9A-%E0%B7%83%E0%B7%94%E0%B6%BD%E0%B7%80%E0%B7%9A%E0%B7%83%E0%B7%92-%E0%B6%AF%E0%B7%96%E0%B6%B4%E0%B6%AD-%E0%B6%86%E0%B7%81%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%92%E0%B6%AD%E0%B7%80-%E0%B6%B7%E0%B7%96-%E0%B6%9A%E0%B6%B8%E0%B7%8A%E0%B6%B4%E0%B6%B1%E0%B6%BA%E0%B6%9A%E0%B7%8A/1-702600",
+            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%BB%E0%B6%B1%E0%B7%8A%E0%B6%A2%E0%B6%B1%E0%B7%8A-%E0%B6%A2%E0%B6%BA%E0%B6%BD%E0%B7%8F%E0%B6%BD%E0%B7%8A-%E0%B6%89%E0%B6%BD%E0%B7%8A%E0%B6%BD%E0%B7%8F-%E0%B6%85%E0%B7%83%E0%B7%8A%E0%B7%80%E0%B7%93%E0%B6%B8-%E0%B6%B4%E0%B7%92%E0%B6%A7%E0%B7%92%E0%B6%B4%E0%B7%83%E0%B7%8A%E0%B7%83%E0%B7%9A-%E0%B6%AD%E0%B7%92%E0%B6%BA%E0%B7%99%E0%B6%B1%E0%B7%8A%E0%B6%B1%E0%B7%9A-%E0%B7%80%E0%B7%99%E0%B6%B1-%E0%B6%9A%E0%B6%AD%E0%B7%8F%E0%B7%80%E0%B6%9A%E0%B7%8A/1-702955",
             "file": "lankadeepa-si/0010.html",
-            "sha256": "1734b2fe5431618ef683f821511b83576f40aa7c916928e30403501e6660c0dc",
+            "sha256": "da9cb47a388053125c8f82fbd05646d0a417b9a3d4676243776ed14d08f76ab1",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 88203,
+            "bytes": 92847,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:11 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:01:04 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:48 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:48 GMT"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%BB%E0%B6%A7%E0%B6%B4%E0%B7%94%E0%B6%BB%E0%B7%8F-%E0%B6%AD%E0%B7%90%E0%B6%B1-%E0%B6%AD%E0%B7%90%E0%B6%B1-%E0%B7%83%E0%B7%94%E0%B6%B1%E0%B7%8F%E0%B6%B8%E0%B7%92-%E0%B7%83%E0%B6%B8%E0%B6%BB%E0%B7%94%E0%B6%B8%E0%B7%8A/1-702599",
+            "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%AD%E0%B6%BB%E0%B7%94%E0%B6%AB-%E0%B7%80%E0%B7%8A%E2%80%8D%E0%B6%BA%E0%B7%8F%E0%B6%B4%E0%B7%8F%E0%B6%BB%E0%B7%92%E0%B6%9A%E0%B6%BA%E0%B6%B1%E0%B7%8A%E0%B6%A7-%E0%B6%BD%E0%B6%9A%E0%B7%8A%E0%B7%82-50-%E0%B6%AB%E0%B6%BA%E0%B6%9A%E0%B7%8A/1-702956",
             "file": "lankadeepa-si/0011.html",
-            "sha256": "86ab1d414a649008247db69d1cb661c9b42e07f1bc519db29d0340d23f9309a8",
+            "sha256": "246c9ac6ee72ea00d2b977b837d6e1bec6fdc61d691396dff4e3b45e2aea5f3e",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 89593,
+            "bytes": 93798,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:04:12 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:00:39 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:49 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:48 GMT"
             }
         }
     ],
@@ -178,67 +178,67 @@
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "9406bd2baa1287c23df6cb6a47a5a1a5a1e39a5eaae43dae7d685bb35587d2be"
+                "sha256": "e49e6bfd2943e28e9f0321cdfd04ebcfcfec83558a36cb830bf5f7948de1acb7"
             },
             {
                 "section": "history:latest:1",
                 "answer_items": 28,
                 "items": 28,
                 "rejected": 0,
-                "sha256": "628cf17e0e60f04058d7c37de60548ffb8e28ec52ecc0e18a14543c5f01967a6"
+                "sha256": "9d478db79d8d3dc9a5c6600dc4dfae2c95922105080ae862405be311b46efbdf"
             },
             {
                 "section": "history:latest:2",
                 "answer_items": 28,
                 "items": 28,
                 "rejected": 0,
-                "sha256": "8c7fcf195618856a5b82d6bb324087b00d8f5bbb1c56f265d006a47d722d837c"
+                "sha256": "113e3eef654a9875de4ae6bb89a0e3f3db233c51203ecc8f83fe5b3dc55b74ab"
             },
             {
                 "section": "history:latest:3",
                 "answer_items": 28,
                 "items": 28,
                 "rejected": 0,
-                "sha256": "712867d6742321bc5b8119da8abd5e795bf7c29960d28967bcbbd02bedc28259"
+                "sha256": "e2f3c85e3ce864c4a10b033246893c01d4c0e3cd5c01e90a8aef2d4a0edf2454"
             },
             {
                 "section": "history:latest:4",
                 "answer_items": 28,
                 "items": 28,
                 "rejected": 0,
-                "sha256": "10668af6d3a04aef541897fb9ff7f71c6be5b86371cc1f96982617bdd4f5d39d"
+                "sha256": "e16642663655ad695d4356c45350f504e8051eb1bb76bb582f79afec4416445c"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%89%E0%B6%B1%E0%B7%8A%E0%B6%AF%E0%B7%94%E0%B6%B1%E0%B7%93%E0%B7%83%E0%B7%92%E0%B6%BA%E0%B7%8F%E0%B7%80%E0%B7%9A-%E0%B7%83%E0%B7%94%E0%B6%BD%E0%B7%80%E0%B7%9A%E0%B6%BD%E0%B7%92-%E0%B6%AF%E0%B7%96%E0%B6%B4%E0%B6%AD-%E0%B6%86%E0%B7%83%E0%B6%B1%E0%B7%8A%E0%B6%B1%E0%B6%BA%E0%B7%9A-%E0%B6%B7%E0%B7%96-%E0%B6%9A%E0%B6%B8%E0%B7%8A%E0%B6%B4%E0%B6%B1%E0%B6%BA%E0%B6%9A%E0%B7%8A/1-702603",
-                "text_length": 111,
-                "sha256": "d4665c3af0e7f3db944ad6ee06eb361ea2eabb9ed485ba62d4cc22a885d6b213"
+                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%B4%E0%B7%99%E0%B7%8F%E0%B6%BD%E0%B7%93%E0%B7%83%E0%B7%92%E0%B6%BA%E0%B7%99%E0%B7%8A-%E0%B6%BD%E0%B7%99%E0%B7%8F%E0%B6%9A%E0%B7%8A%E0%B6%9A%E0%B6%B1%E0%B7%8A%E0%B6%A7-%E0%B6%AD%E0%B7%94%E0%B6%A7%E0%B7%94-%E0%B6%B4%E0%B6%AC%E0%B7%94%E0%B6%BB%E0%B7%94-%E0%B6%AD%E0%B7%84%E0%B6%B1%E0%B6%B8%E0%B7%8A/1-702960",
+                "text_length": 179,
+                "sha256": "30385de96ee580789c9a5b5b725f70f34f2658a49adb7837bf47b811d36e0fc9"
             },
             {
                 "section": "article:2",
-                "url": "https://www.lankadeepa.lk/latest_news/%E0%B7%83%E0%B7%94%E0%B6%B1%E0%B7%8F%E0%B6%B8%E0%B7%92-%E0%B6%AF%E0%B7%94%E0%B6%B8%E0%B7%8A%E0%B6%BB%E0%B7%92%E0%B6%BA-%E0%B6%B8%E0%B7%8F%E0%B6%AD%E0%B6%BB-%E0%B6%BA%E0%B6%BA%E0%B7%92/1-702601",
-                "text_length": 482,
-                "sha256": "93b223aa921b942ad437296ca469df3b08f828bafcbd08aca8adcfaf15969e63"
+                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%B1%E0%B7%80-%E0%B6%9C%E0%B7%94%E0%B7%80%E0%B6%B1%E0%B7%8A-%E0%B7%84%E0%B6%B8%E0%B7%94%E0%B6%AF%E0%B7%8F%E0%B6%B4%E0%B6%AD%E0%B7%92%E0%B6%A7-%E0%B6%BA%E0%B7%82%E0%B7%8A%E0%B6%A7%E0%B7%92%E0%B6%BA-%E0%B6%B6%E0%B7%8F%E0%B6%BB-%E0%B6%AF%E0%B7%99%E0%B6%BA%E0%B7%92/1-702959",
+                "text_length": 436,
+                "sha256": "21448ee75128ccb83b752efa23a5b9b676918dce88c22739782371d172f9f4e7"
             },
             {
                 "section": "article:3",
-                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%9A%E0%B7%80%E0%B7%94%E0%B7%83%E0%B6%BD%E0%B7%92%E0%B6%BA%E0%B7%8F-%E0%B6%91%E0%B6%B1%E0%B7%8A%E0%B6%B1-%E0%B6%B6%E0%B7%91-%E0%B6%9A%E0%B7%92%E0%B6%BA%E0%B6%BA%E0%B7%92/1-702596",
-                "text_length": 1114,
-                "sha256": "131eca89729c276f4912037b509766b10ccf705201db007e976a861dad7b5b21"
+                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%A2%E0%B6%B1%E0%B7%80%E0%B7%8F%E0%B6%BB%E0%B7%92%E0%B6%BA%E0%B7%9A-%E0%B6%89%E0%B6%B1%E0%B7%8A%E0%B6%B0%E0%B6%B1-%E0%B6%B8%E0%B7%92%E0%B6%BD%E0%B7%9A-%E0%B7%80%E0%B7%99%E0%B6%B1%E0%B7%83%E0%B6%9A%E0%B7%8A-%E0%B6%B1%E0%B7%91/1-702934",
+                "text_length": 371,
+                "sha256": "642cb8d84dc14671a3e26bd4a157cfb9e68af412b8f849695d80781d73de1bfe"
             },
             {
                 "section": "article:4",
-                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%89%E0%B6%B1%E0%B7%8A%E0%B6%AF%E0%B7%94%E0%B6%B1%E0%B7%93%E0%B7%83%E0%B7%92%E0%B6%BA%E0%B7%8F%E0%B7%80%E0%B7%9A-%E0%B7%83%E0%B7%94%E0%B6%BD%E0%B7%80%E0%B7%9A%E0%B7%83%E0%B7%92-%E0%B6%AF%E0%B7%96%E0%B6%B4%E0%B6%AD-%E0%B6%86%E0%B7%81%E0%B7%8A%E2%80%8D%E0%B6%BB%E0%B7%92%E0%B6%AD%E0%B7%80-%E0%B6%B7%E0%B7%96-%E0%B6%9A%E0%B6%B8%E0%B7%8A%E0%B6%B4%E0%B6%B1%E0%B6%BA%E0%B6%9A%E0%B7%8A/1-702600",
-                "text_length": 463,
-                "sha256": "9e11965a85e2045c39fe21e0a847ff577aba1f71fbdd39c57fdfb7419132bd65"
+                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%BB%E0%B6%B1%E0%B7%8A%E0%B6%A2%E0%B6%B1%E0%B7%8A-%E0%B6%A2%E0%B6%BA%E0%B6%BD%E0%B7%8F%E0%B6%BD%E0%B7%8A-%E0%B6%89%E0%B6%BD%E0%B7%8A%E0%B6%BD%E0%B7%8F-%E0%B6%85%E0%B7%83%E0%B7%8A%E0%B7%80%E0%B7%93%E0%B6%B8-%E0%B6%B4%E0%B7%92%E0%B6%A7%E0%B7%92%E0%B6%B4%E0%B7%83%E0%B7%8A%E0%B7%83%E0%B7%9A-%E0%B6%AD%E0%B7%92%E0%B6%BA%E0%B7%99%E0%B6%B1%E0%B7%8A%E0%B6%B1%E0%B7%9A-%E0%B7%80%E0%B7%99%E0%B6%B1-%E0%B6%9A%E0%B6%AD%E0%B7%8F%E0%B7%80%E0%B6%9A%E0%B7%8A/1-702955",
+                "text_length": 696,
+                "sha256": "5306d0789aab0f854338714ee3644873b8f477541c617b62c888b363e3d58dcf"
             },
             {
                 "section": "article:5",
-                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%BB%E0%B6%A7%E0%B6%B4%E0%B7%94%E0%B6%BB%E0%B7%8F-%E0%B6%AD%E0%B7%90%E0%B6%B1-%E0%B6%AD%E0%B7%90%E0%B6%B1-%E0%B7%83%E0%B7%94%E0%B6%B1%E0%B7%8F%E0%B6%B8%E0%B7%92-%E0%B7%83%E0%B6%B8%E0%B6%BB%E0%B7%94%E0%B6%B8%E0%B7%8A/1-702599",
-                "text_length": 719,
-                "sha256": "25a89abafc2573bad5981a117f072a015d68d7335445f062b31de1ef6a652337"
+                "url": "https://www.lankadeepa.lk/latest_news/%E0%B6%AD%E0%B6%BB%E0%B7%94%E0%B6%AB-%E0%B7%80%E0%B7%8A%E2%80%8D%E0%B6%BA%E0%B7%8F%E0%B6%B4%E0%B7%8F%E0%B6%BB%E0%B7%92%E0%B6%9A%E0%B6%BA%E0%B6%B1%E0%B7%8A%E0%B6%A7-%E0%B6%BD%E0%B6%9A%E0%B7%8A%E0%B7%82-50-%E0%B6%AB%E0%B6%BA%E0%B6%9A%E0%B7%8A/1-702956",
+                "text_length": 1063,
+                "sha256": "d52495e195c134268917d39e4d1d7a78cbf4ede5a53543cab3c2055420c047d0"
             }
         ]
     }

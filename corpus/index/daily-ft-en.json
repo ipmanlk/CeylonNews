@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "daily-ft/en",
-    "captured_at": "2026-12-26T05:37:22.262019117Z",
-    "clock": "2026-12-26T05:37:22.262019117Z",
+    "captured_at": "2026-12-31T12:20:45.087332590Z",
+    "clock": "2026-12-31T12:20:45.087332590Z",
     "pages": [
         {
             "phase": "latest:news",
@@ -14,9 +14,9 @@
             "content_type": "text/plain",
             "bytes": 400,
             "headers": {
-                "age": "1679",
+                "age": "1077",
                 "content-type": "text/plain",
-                "date": "Sat, 26 Dec 2026 05:37:23 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:45 GMT",
                 "etag": "W/\"6ab818bf-190\"",
                 "last-modified": "Sat, 26 Sep 2026 19:10:55 GMT"
             }
@@ -26,14 +26,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/news/56/0",
             "file": "daily-ft-en/0002.html",
-            "sha256": "83e0a7184a7577b344a12fe86a958382a3e38d9da237a1bb0f16d355eed6d536",
+            "sha256": "ec2984417254611ac6b2373856f631e254b44f6e8b5d2d22cb41b7df7d7098d7",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72807,
+            "bytes": 72411,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:23 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:23 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:46 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:46 GMT"
             }
         },
         {
@@ -41,14 +41,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/front-page/44/0",
             "file": "daily-ft-en/0003.html",
-            "sha256": "9da28c8c666a4349e5646483915aff0c1c9c93af5ca48f591d844fab2f05f7bd",
+            "sha256": "3f6f6ca2dc5e9663a9438fab1568d53b28c0aaf95b5536dd97dbe64239f62a45",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 70511,
+            "bytes": 70676,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:24 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:24 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:47 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:47 GMT"
             }
         },
         {
@@ -56,14 +56,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/opinion/14/0",
             "file": "daily-ft-en/0004.html",
-            "sha256": "66b634af4ce36fb51536b96c9d411cd9423c6effbecdbf6fff25d254e61dcbe2",
+            "sha256": "e8edd26c96961d7c1f404e08f5b2bdc30673ef2ffb53f7c300b312bedfb09e41",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72982,
+            "bytes": 72685,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:26 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:25 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:48 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:48 GMT"
             }
         },
         {
@@ -71,14 +71,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/business/34/0",
             "file": "daily-ft-en/0005.html",
-            "sha256": "7308f060daab53bc87688b3b8c29fe4db96876984d33cfd789c23206f91332e8",
+            "sha256": "f7e2dc411274246fa1ff0f8008d4c3317d9718d182cba77e9f22371e748c7f34",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72893,
+            "bytes": 73663,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:26 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:26 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:49 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:49 GMT"
             }
         },
         {
@@ -86,14 +86,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/editorial/58/0",
             "file": "daily-ft-en/0006.html",
-            "sha256": "bfb7837abba85fbdb843553a9d3df411f8d7e0e97c1a74e9f408de3dbdcb3a10",
+            "sha256": "7b147bf17cf329cdea921d6717df00ac655e869b50b486669ec56a31110a31c2",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 66513,
+            "bytes": 66550,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:27 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:27 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:50 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:50 GMT"
             }
         },
         {
@@ -101,14 +101,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/financial-services/42/0",
             "file": "daily-ft-en/0007.html",
-            "sha256": "3a3d22c2c8556652b10b8829fff991cdb02cbd5fc1478673a3227a7299bb76d6",
+            "sha256": "6a3116498f1d2e606bd125d5f9eac3f395ce9ede15388a261867897c415dbba0",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 73382,
+            "bytes": 72357,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:29 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:28 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:51 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:51 GMT"
             }
         },
         {
@@ -116,14 +116,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/news/56/30",
             "file": "daily-ft-en/0008.html",
-            "sha256": "b54347f5e1eebc567bc5aa75216ce9410a01bc60d83e858cadc925a0f475f2e9",
+            "sha256": "ec43482820a87e4d56f3d96118ecb07b858b24f13a4309193271892804a956f7",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72207,
+            "bytes": 72381,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:31 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:30 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:53 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:53 GMT"
             }
         },
         {
@@ -131,14 +131,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/news/56/60",
             "file": "daily-ft-en/0009.html",
-            "sha256": "a268712c6893ce9a03b70ccffb03939dabfc3cf2f8e791135ebe4fc3130e232d",
+            "sha256": "53b8677da5076aad7913a26410c9b6414645c4faf1b86769fe259897817d674a",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72216,
+            "bytes": 71946,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:31 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:31 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:54 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:54 GMT"
             }
         },
         {
@@ -146,14 +146,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/news/56/90",
             "file": "daily-ft-en/0010.html",
-            "sha256": "819ee1733944d0cb4daf8a53718f779c083798e3119adb22e87b9209e630ca0b",
+            "sha256": "ea6aa5982d01a40b705c83c086ebc5ce0df11cf2b2cf179306b51be602f1c76b",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72767,
+            "bytes": 72727,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:33 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:32 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:56 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:55 GMT"
             }
         },
         {
@@ -161,14 +161,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/front-page/44/30",
             "file": "daily-ft-en/0011.html",
-            "sha256": "f147eb5f54fed824494f5c8b8f8e753681649557f05a3fc3a68f8e5f7d2f9835",
+            "sha256": "8a40c80916a28bdfe7bd3c08609d8c082d1bee15d4a30f625686db9361007a9f",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 70959,
+            "bytes": 70469,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:35 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:34 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:57 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:57 GMT"
             }
         },
         {
@@ -176,14 +176,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/front-page/44/60",
             "file": "daily-ft-en/0012.html",
-            "sha256": "b7b34c307f6023f806a55b2da9af35e8984bdda3738cec0b1a81ead23981ed37",
+            "sha256": "400f7fe10a3bcbd3e189baaa17257d674aabece4b7613b41d7899373a2cc01be",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 70959,
+            "bytes": 71958,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:36 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:35 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:58 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:58 GMT"
             }
         },
         {
@@ -191,14 +191,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/front-page/44/90",
             "file": "daily-ft-en/0013.html",
-            "sha256": "a710da185e07fec756c665f2d9da21fa43aaeb2efa7be7efbcba7525611b740a",
+            "sha256": "21a9d64044a01c2114b5bce6bacbb19b76a279801f805334e0d742e1bdcb9432",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 71039,
+            "bytes": 70629,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:37 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:36 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:59 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:20:59 GMT"
             }
         },
         {
@@ -206,14 +206,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/opinion/14/30",
             "file": "daily-ft-en/0014.html",
-            "sha256": "05d16267f074a783e532925e3927b87e6dae3072fe42813ab9c99197394c114e",
+            "sha256": "65c298828395298b75a9a0308cde4de5da051534111ab751891282c9d0cfcc3d",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 73429,
+            "bytes": 73178,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:39 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:38 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:01 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:01 GMT"
             }
         },
         {
@@ -221,14 +221,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/opinion/14/60",
             "file": "daily-ft-en/0015.html",
-            "sha256": "0334d5cc1ea0824a67d30f888ff586a657f19cb4466e2f38a93aa8eca8525c48",
+            "sha256": "1cf15931eaa00d78759448622092eb353b55cc9ed27a7f75a50a72a18c7e1054",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72972,
+            "bytes": 73164,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:40 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:39 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:02 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:02 GMT"
             }
         },
         {
@@ -236,14 +236,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/opinion/14/90",
             "file": "daily-ft-en/0016.html",
-            "sha256": "9d2b27b7e818bd7c172727ffe452ec7bfd5bb293a6ba07e5947bff5d59650f30",
+            "sha256": "54a3a3f4fbc74d3f63b78224db0ba444508f2c4fb9eb69478e3305521d17c45e",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 73611,
+            "bytes": 73825,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:41 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:40 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:03 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:03 GMT"
             }
         },
         {
@@ -251,14 +251,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/business/34/30",
             "file": "daily-ft-en/0017.html",
-            "sha256": "0272145dd817f84efac7c56d7db8a36a5f44739ac672f91a26f649ec80ba80af",
+            "sha256": "a6ff7f09e0d745480058a0dcb2b0ed2ef206db56a3330126c06bd8fea46206c5",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 73913,
+            "bytes": 72981,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:43 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:42 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:05 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:05 GMT"
             }
         },
         {
@@ -266,14 +266,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/business/34/60",
             "file": "daily-ft-en/0018.html",
-            "sha256": "6266804accd83a5316dacf2c6996842ba3b3a7a67f2a78a1f957a2de0c3ea515",
+            "sha256": "9735b4324e21b07cdda8a958647a45a934d4493178d4ac223ccd4649ace21715",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 73929,
+            "bytes": 74818,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:44 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:43 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:06 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:06 GMT"
             }
         },
         {
@@ -281,14 +281,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/business/34/90",
             "file": "daily-ft-en/0019.html",
-            "sha256": "28aefa929d27445231c41cd4c8a8998d3397786d8548efa4fe90948615bcc999",
+            "sha256": "d84000c7e2ac3c841cb6b3a4f88baaca7beb0e03cee70d081f6115876f316f8a",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 74910,
+            "bytes": 74165,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:45 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:44 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:07 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:07 GMT"
             }
         },
         {
@@ -296,14 +296,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/editorial/58/30",
             "file": "daily-ft-en/0020.html",
-            "sha256": "b5603df0a2692ad4a1106ae61bff000a0a613e26a0203863bcc31f877c49757c",
+            "sha256": "a7352d4accabc7aac06af0ecb5b4e4b17e6987f89f0753bf578101aae54d2275",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 66164,
+            "bytes": 66287,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:46 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:46 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:09 GMT"
             }
         },
         {
@@ -311,14 +311,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/editorial/58/60",
             "file": "daily-ft-en/0021.html",
-            "sha256": "96029a181ec5f30e27cf7b1a76241fa84681f4557afe42dc4c7a31775c8f1e05",
+            "sha256": "1656e5870a7f9da83ea0a39af6846c97805a72deff48285e76db1a670513ddd8",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 66072,
+            "bytes": 66022,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:47 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:47 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:10 GMT"
             }
         },
         {
@@ -326,14 +326,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/editorial/58/90",
             "file": "daily-ft-en/0022.html",
-            "sha256": "488e875c175cc18aa50222721517ca6112603ed2710c25f157236784f52a5f9b",
+            "sha256": "459b7752b03669342428c7393003dd613637296a9c33818e75c5b2eb95f82411",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 66424,
+            "bytes": 66490,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:48 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:48 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:11 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:11 GMT"
             }
         },
         {
@@ -341,14 +341,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/financial-services/42/30",
             "file": "daily-ft-en/0023.html",
-            "sha256": "f0a0c5b174b250e55e6e1b5a05fedf300d35af45fefbf1f974d5044d9c778559",
+            "sha256": "13919b6959341e5eb888b559b74bbd600ea61616cba1134c308464d8846b9a4b",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 73364,
+            "bytes": 73340,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:51 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:50 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:13 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:13 GMT"
             }
         },
         {
@@ -356,14 +356,14 @@
             "method": "GET",
             "url": "https://www.ft.lk/financial-services/42/60",
             "file": "daily-ft-en/0024.html",
-            "sha256": "7caea4211e1835858f23d0558d62dd6f8b8cc09f9522e815af1def37e6f84fa4",
+            "sha256": "6bf43bf2b0056a51cf73470ee153e47bb81f53ccb341770c14183858e27df5e7",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72257,
+            "bytes": 73811,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:52 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:51 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:14 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:14 GMT"
             }
         },
         {
@@ -371,89 +371,89 @@
             "method": "GET",
             "url": "https://www.ft.lk/financial-services/42/90",
             "file": "daily-ft-en/0025.html",
-            "sha256": "ca18836e7299a83e9ac3d9604ce23f8316e827ad66466558f81c37a8638975b9",
+            "sha256": "f097015b67a0539ba421e1f9f12a25db3fd7dd7fa3ff3ae49714e4a6f9f6ae26",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 72879,
+            "bytes": 72016,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:53 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:52 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:15 GMT"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://www.ft.lk/news/New-credit-property-and-depot-laws-find-ministries-as-eight-business-entities-drop-off-lists/56-801991",
+            "url": "https://www.ft.lk/news/Court-finds-Police-assault-caused-Homagama-suspect-s-death/56-802226",
             "file": "daily-ft-en/0026.html",
-            "sha256": "42d1e0076a66541a583243c2403c640504af88338bd6fea8950ef518458080bf",
+            "sha256": "d70fe353b831727491c47bf66e9315d2f621c31dcc880fcf5578f722378c814f",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 88329,
+            "bytes": 83888,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:53 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:53 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:15 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:15 GMT"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://www.ft.lk/news/UNICEF-urges-stronger-partnerships-to-safeguard-child-wellbeing-in-Sri-Lanka/56-801990",
+            "url": "https://www.ft.lk/news/President-names-Air-Vice-Marshal-Sumanaweera-21st-Air-Force-Commander/56-802225",
             "file": "daily-ft-en/0027.html",
-            "sha256": "b13bb599775a640d88977d17feabc18d8562ee1633db493c24d1cf3510839366",
+            "sha256": "2f74779e2f42dc6ff12ebea5339a8ece8b7c30ce9853f221400f1e402800cc82",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 87261,
+            "bytes": 83715,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:53 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:53 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:16 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:16 GMT"
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://www.ft.lk/opinion/Protecting-Sri-Lanka-s-water-tower/14-801751",
+            "url": "https://www.ft.lk/news/US-launches-targeted-strikes-against-Cuba/56-802109",
             "file": "daily-ft-en/0028.html",
-            "sha256": "367eabb7a642a3b0b7d4e7a9980d516efc3aaff34c36524c3c8d7042edb28a65",
+            "sha256": "46cbfc4e6eb634a8ed5bff87153c7879400715cb92f1381514f16c3250726f7b",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 88835,
+            "bytes": 88601,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:54 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:54 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:16 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:16 GMT"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://www.ft.lk/news/CEJ-seeks-to-scrap-350-MW-Sahasdhanavi-LNG-power-deal/56-801968",
+            "url": "https://www.ft.lk/news/Presidential-Secretariat-opens-online-channel-for-public-grievances/56-802224",
             "file": "daily-ft-en/0029.html",
-            "sha256": "36b41c7b9d54cb7706fff3da67a4fa4e6d53d615865b3e206353638dcab1afc0",
+            "sha256": "a16b2a0d4a828b89f567dbe06d0e97a47e5d8f0b5acc2b906f8de06c562c423f",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 81353,
+            "bytes": 83928,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:55 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:54 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:17 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:17 GMT"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://www.ft.lk/news/NMSJ-says-steps-must-be-taken-to-further-safeguard-independence-of-RTI-Commission/56-801967",
+            "url": "https://www.ft.lk/news/Sri-Lanka-Netherlands-celebrate-75-years-of-formal-diplomatic-ties-with-A-Taste-of-Heritage/56-802223",
             "file": "daily-ft-en/0030.html",
-            "sha256": "4378b30b1485e1554d068701f1ebf1087594cc786187add3e5f59f3367d0ea49",
+            "sha256": "07b982fc6cfe768c5627fed86b2e3597d8995c4c4fd614e9ed019a9ed9e6fd0d",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 82060,
+            "bytes": 90099,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:37:55 GMT",
-                "last-modified": "Sat, 26 Dec 2026 05:37:55 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:17 GMT",
+                "last-modified": "Thu, 31 Dec 2026 12:21:17 GMT"
             }
         }
     ],
@@ -464,242 +464,242 @@
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "39be098b4c912f0f3cbb8db2c8539170c2e3a1632c4d9d74c8c0e0454cdea96d"
+                "sha256": "035f708d02227f8659ac0408122459980e48a9a9e88a25324218fe72d33b82e5"
             },
             {
                 "section": "latest:front-page",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "b02eb7941c230356594a3a800133e417010ada33c6f300e3a2961031e8e9df0a"
+                "sha256": "d3af7a136d737d4345e1e7c79ed3899bdf5aee8d53a3ab8ae29f0f4ac880fb42"
             },
             {
                 "section": "latest:opinion",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "5fe5789782b448d30107937a5f122bfb62101a81a8a2833eb91564f4bb4dd417"
+                "sha256": "ee60bc61a2738d735f2014736728caafa7ad47b3c8b4fe5ee4379ef86c790d40"
             },
             {
                 "section": "latest:business",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "5c47e75286149721ab38f4900be7efa5a658b734baec7d9d50657409c3764580"
+                "sha256": "3d02d6bf44d2f1441e48129fb0a37a6a27d011b71d8c8f9fc21ccc77958de089"
             },
             {
                 "section": "latest:editorial",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "ba68579b6980044fec45688e9b6fed88a35baf9d1ada05242024d2b5df8ed60e"
+                "sha256": "d59b42aa21a82834e910baf551ec7ed8b20ef0f417baea5d2c156af3bbd72dac"
             },
             {
                 "section": "latest:financial-services",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "3baacc0c60de08651fef10528f4feffed7f8025ef2d9636e17de15e2b5d34e0e"
+                "sha256": "46f0eefde8977bcb93083b37c9160e9fe1c9f0d36813f50dc15fceab5171c5b0"
             },
             {
                 "section": "history:news:1",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "731722883f26ff2fd730034bec5c34531585a59da2999a47a0d1f29c14e4a161"
+                "sha256": "673c7c85d467a2d717dd3aa1db901cc942a94d8b5b1392521c23b0a9f0b76471"
             },
             {
                 "section": "history:news:2",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "713bfd15b9b17a345f34ef2bb3ef2032a3bf79d73fa4a7c86a0d485e04a846b3"
+                "sha256": "4208eeef867fc34c7fc10006378a335d019b8cabf8881a17579aa80cfab5595f"
             },
             {
                 "section": "history:news:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "de62919a5fcd185774d4330411d3e46cf7879a3737beb7e858894ca8a2d3cd69"
+                "sha256": "282137c0618e92b192b71168292305ef5db3e9a484d9de298e9b7f2eefd52b94"
             },
             {
                 "section": "history:news:4",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "7598468f06e4669ab1d73db7f5eb582af9d1f7321e62c80a2c51c81113f3051d"
+                "sha256": "6875c94681a9cca9cb2bed9030ae0d951c0df79c92057fe07672e0bf7c400ff0"
             },
             {
                 "section": "history:front-page:1",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "582e688b93ab5eff6fce76cf16dba02d5ba1eec0b7945f8c1f961780910f0099"
+                "sha256": "97a5ac0bf30f7b6890b99ac9fbd24ab3f22e4f09829413e85abfd28982eabf7b"
             },
             {
                 "section": "history:front-page:2",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "3a181981caf8a5fbacb31cc852fb546d6dfd17ce547959f4554cee06c46ee363"
+                "sha256": "1d036dd58e44c3517e8eb06337698de3c485da11671c9625b51e659cec587886"
             },
             {
                 "section": "history:front-page:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "ee1e1f1785f716de3bb704d9faaa8d5fe4fb3641f9482c3bf3565697dee53012"
+                "sha256": "c233ea6c0c66ee9383941ee187d80c5a252a6689c2b8f13b1cf28699147dfeb1"
             },
             {
                 "section": "history:front-page:4",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "2de7c6b1de718b5dafbe0e7fe4afa4d04232dc42cdea61ab416248ff2fbeafd0"
+                "sha256": "95b8f5623399939459c3f68a06ddfe560ff30410bc82aafbffeb514bc7d78ebc"
             },
             {
                 "section": "history:opinion:1",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "0212d453959638909e0e21241ca2a1096702f8be44f428309b66a07850ff0ac5"
+                "sha256": "fba8a23e767d685a2d8828b966c00b2780db63429180369a87fd9f83547f4560"
             },
             {
                 "section": "history:opinion:2",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "a9e4cdbd7c03c06da833017c04b26c055d63b3f49000cca5af7a3471544456bc"
+                "sha256": "51a882cf406ba51ac1f0dc1cc4269e8770f7a79b45373edb555c151b9c9ae82e"
             },
             {
                 "section": "history:opinion:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "808e603d92f16e497c66f616be97f7b3fa77383cb9321312fd7fb042871dae74"
+                "sha256": "e3a3fc086474885590658a3acb8ea7b106f81960e59e4d9fb7005e2562fcacdb"
             },
             {
                 "section": "history:opinion:4",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "17d3728331e18d9c4404f9405053f86e535bd7629086035bbcc83e591b3775b0"
+                "sha256": "6b959ec0d9a9a55c44b2246e559b2164372cc77bb3dd1eae4796c424ae6ac08e"
             },
             {
                 "section": "history:business:1",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "31debb0a15156230d3e22bfa3a98802f5b59510ad7ac50d89539a45227a2e9d8"
+                "sha256": "72b27d793b066f00cd06a659096413928a622a01cf2105d4003699dbf9b8e51e"
             },
             {
                 "section": "history:business:2",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "ac3bc0455d32542a2c7464ce941c08bd6b25ae05ab9930df8b3091f865a3f70b"
+                "sha256": "8066d4da84b563d7b6ee4c7b44849f394e41d6635ee4c222ca9a7cb82d0df4ee"
             },
             {
                 "section": "history:business:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "8d2ccbb210c4242b9937d1f90cdf92de597853b103454384f9ad39fbda100d9b"
+                "sha256": "72e6d987f1337f51b0a2acf93069db98f61f229fe1f6b6afe92e9ec2da98753e"
             },
             {
                 "section": "history:business:4",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "c0945d067b05261cf4ad330965a0dfc598cb3463fb66449816e01ce0aa54d5b1"
+                "sha256": "b506d29bd6e8cae81a1fa7e76c783bde8c5ebcf68cb97165427709f5b92f729b"
             },
             {
                 "section": "history:editorial:1",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "8b6aa1556a5013c7bb12ffc5052d8cc768cd1841b7432d20f6d1b8a15e0ff2c9"
+                "sha256": "ac6b6a74e34a602e5d29cc71869866b79f8d60c60e8b86e8df575cb47d729213"
             },
             {
                 "section": "history:editorial:2",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "d0b5ab101239258c1ef9de3efe341a372d95298bc8d3953ca5f01a30de9c3b36"
+                "sha256": "a9bc4db8acb095715de0229ca17a78e0e6f0d2f6dad460c734db1c93c1adbae8"
             },
             {
                 "section": "history:editorial:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "bbdc9a3a4e4b1f357a51e60d8718c600537ba07f56f2f5b6cdc5340fb6b09efa"
+                "sha256": "d59748948835aa6252dbf14e55209bc69ff90a73bdb4790315d399c2e90dd6ab"
             },
             {
                 "section": "history:editorial:4",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "511c6a7cad587ac28b6c95f9589b504b90421e3d0ff954342fde8f2f43811663"
+                "sha256": "db45b3a6240016ff91d8bf0ab44d2932f9b48b4df5b8c8647bbfaafa9f6e4043"
             },
             {
                 "section": "history:financial-services:1",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "f68e8b08a04d085c94f958db644e15b80b1bb5f2012bf19556c1ca9023edd1c8"
+                "sha256": "c5a02135199e5718d1a500e567574f31186bdc474df9184878d8cefc062e1d4e"
             },
             {
                 "section": "history:financial-services:2",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "db8b935f0ed7c97f8880520269cd2a1aa40ac1cf5257fbc8057d8ade58714eb7"
+                "sha256": "f03cc10f33dfa62dee1dcb1bc88f3f5f6fd494383bfcc8a759c0ec01678e2fa5"
             },
             {
                 "section": "history:financial-services:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "7e4d3502ee6b9857a6c6a3863607c89cb06342f08388fac5c8cd280b5a757d2e"
+                "sha256": "6b71b7e157d24f1a20eafa934e0a5dac6a65e921f2a0d880f222992a863f22d8"
             },
             {
                 "section": "history:financial-services:4",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
-                "sha256": "a1e2c88cca961e17823b52a1cb2d7e1b2db435ae5e35c4fb40f4af3be1e631b5"
+                "sha256": "29bb596aee75cab164f10f279ee082574f5a87725d90794f096f2bf1c95bb52f"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.ft.lk/news/New-credit-property-and-depot-laws-find-ministries-as-eight-business-entities-drop-off-lists/56-801991",
-                "text_length": 4105,
-                "sha256": "ec455997ff2f8af7a8f9b968424c8ba06c823b14942753aeb6c16e894d59bbfe"
+                "url": "https://www.ft.lk/news/Court-finds-Police-assault-caused-Homagama-suspect-s-death/56-802226",
+                "text_length": 1411,
+                "sha256": "1ecbbe2974e750b2a476ca6ad0531085e9615590ed888eacd1a26a8b771ce12d"
             },
             {
                 "section": "article:2",
-                "url": "https://www.ft.lk/news/UNICEF-urges-stronger-partnerships-to-safeguard-child-wellbeing-in-Sri-Lanka/56-801990",
-                "text_length": 3092,
-                "sha256": "6b1fda4073efc24e9cf789054ed2750396de0207acb7e1ab7b440aac0fd56a79"
+                "url": "https://www.ft.lk/news/President-names-Air-Vice-Marshal-Sumanaweera-21st-Air-Force-Commander/56-802225",
+                "text_length": 758,
+                "sha256": "1e972b7f064b031a45a71b452f0726003f86647613ebe4cde0d6577a56bcd4e2"
             },
             {
                 "section": "article:3",
-                "url": "https://www.ft.lk/opinion/Protecting-Sri-Lanka-s-water-tower/14-801751",
-                "text_length": 4076,
-                "sha256": "87c2df0605e8fd98127fbaaa07430950cf5e0c16a39c710cf0c5533806d5a30f"
+                "url": "https://www.ft.lk/news/US-launches-targeted-strikes-against-Cuba/56-802109",
+                "text_length": 2955,
+                "sha256": "59735ef3079b8d2c26e031414c27fb98f6071b21466ffc623c05fc514d2f3205"
             },
             {
                 "section": "article:4",
-                "url": "https://www.ft.lk/news/CEJ-seeks-to-scrap-350-MW-Sahasdhanavi-LNG-power-deal/56-801968",
-                "text_length": 1308,
-                "sha256": "c6b726009964eea1daa9ca6f9f752288f641c4d2a0ff1c3b80945d2e3f0868c0"
+                "url": "https://www.ft.lk/news/Presidential-Secretariat-opens-online-channel-for-public-grievances/56-802224",
+                "text_length": 1449,
+                "sha256": "cd56a1e72d7d925de5e4c53fb5c355e2fe35c70cacdd25a1fc13a6a30854a6db"
             },
             {
                 "section": "article:5",
-                "url": "https://www.ft.lk/news/NMSJ-says-steps-must-be-taken-to-further-safeguard-independence-of-RTI-Commission/56-801967",
-                "text_length": 1929,
-                "sha256": "2aee83cca2c3b7733227b5d5d9bab7a86d757f5b6133755befccc863cd2899cb"
+                "url": "https://www.ft.lk/news/Sri-Lanka-Netherlands-celebrate-75-years-of-formal-diplomatic-ties-with-A-Taste-of-Heritage/56-802223",
+                "text_length": 3557,
+                "sha256": "4dda21a96bfe0f77e976f559d755e5597fcd444319f80348742cbfb4548264c4"
             }
         ]
     }

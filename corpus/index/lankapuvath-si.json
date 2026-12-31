@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "lankapuvath/si",
-    "captured_at": "2026-12-26T05:32:13.711518864Z",
-    "clock": "2026-12-26T05:32:13.711518864Z",
+    "captured_at": "2026-12-31T12:21:47.290530065Z",
+    "clock": "2026-12-31T12:21:47.290530065Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -15,82 +15,82 @@
             "bytes": 1248,
             "headers": {
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:32:14 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:47 GMT"
             }
         },
         {
             "phase": "latest:main",
             "method": "GET",
-            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
             "file": "lankapuvath-si/0002.json",
-            "sha256": "b0244e9d1932bade6385c7827a4347196c2fb1a75896b6a0e46a2e05b9a75082",
+            "sha256": "cac0fa71d736431d37b7b6428c4ce33fb4676f075bca6c9b083a79820fb19404",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 137318,
+            "bytes": 113918,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:15 GMT",
-                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+                "date": "Thu, 31 Dec 2026 12:21:49 GMT",
+                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
             }
         },
         {
             "phase": "history:main:1",
             "method": "GET",
-            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:32:14.711Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:48.290Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
             "file": "lankapuvath-si/0003.json",
-            "sha256": "d365fbdb288a626bea6ae52abd6ba9bae9ebd4e1735e21ce159afe818363a426",
+            "sha256": "648c38a984b24d274b96684870db04f7d1552e0d618eadda1591e4fa58adfc01",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 351266,
+            "bytes": 292766,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:17 GMT",
-                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A32%3A14.711Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+                "date": "Thu, 31 Dec 2026 12:21:51 GMT",
+                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12%3A21%3A48.290Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
             }
         },
         {
             "phase": "history:main:2",
             "method": "GET",
-            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-28T09:18:44Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-28T09:18:44Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
             "file": "lankapuvath-si/0004.json",
-            "sha256": "6a630b9ee539b565a0c484de9e084c715f23320ff6925e8b1c931d678734ef9f",
+            "sha256": "bc2d497862f5f35b798a6833dce960a4c1b60cdeb8c9450778aa80d57d55c82c",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 360063,
+            "bytes": 301563,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:18 GMT",
-                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-28T09%3A18%3A44Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+                "date": "Thu, 31 Dec 2026 12:21:52 GMT",
+                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-10-28T09%3A18%3A44Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
             }
         },
         {
             "phase": "history:main:3",
             "method": "GET",
-            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-09-05T03:41:28Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-09-05T03:41:28Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
             "file": "lankapuvath-si/0005.json",
-            "sha256": "c493463c2b7152d4fda5a33dd7a35564863bca784e0c3e1135b9eae26c12e04f",
+            "sha256": "ea3646edad920ad62a7241c9dc996affac04cbc5591bb7991e689f2981f52a90",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 360263,
+            "bytes": 301763,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:20 GMT",
-                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-09-05T03%3A41%3A28Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+                "date": "Thu, 31 Dec 2026 12:21:53 GMT",
+                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-09-05T03%3A41%3A28Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
             }
         },
         {
             "phase": "history:main:4",
             "method": "GET",
-            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-27T05:07:38Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links,_embedded",
+            "url": "https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-27T05:07:38Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
             "file": "lankapuvath-si/0006.json",
-            "sha256": "16eb584a982bbb379c73ab3d9de347465ca94f34f8fc880c3d79ed97076f720f",
+            "sha256": "10865b4f5885b17fb65b6bd1d7983d266d4922105baffcbbb40047097cea3e19",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 364334,
+            "bytes": 305834,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:21 GMT",
-                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-27T05%3A07%3A38Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links%2C_embedded&page=2>; rel=\"next\""
+                "date": "Thu, 31 Dec 2026 12:21:54 GMT",
+                "link": "<https://sinhala.lankapuvath.lk/wp-json/wp/v2/posts?per_page=50&before=2026-07-27T05%3A07%3A38Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_links.wp%3Afeaturedmedia%2C_embedded&page=2>; rel=\"next\""
             }
         },
         {
@@ -104,7 +104,7 @@
             "bytes": 11412,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:22 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:55 GMT",
                 "link": "<https://sinhala.lankapuvath.lk/2026/12/18/%e0%b6%9a%e0%b7%9c%e0%b7%85%e0%b6%b9-%e0%b6%b4%e0%b7%92%e0%b7%84%e0%b7%92%e0%b6%a7%e0%b7%92-hafele-%e0%b6%b1%e0%b7%92%e0%b6%bb%e0%b7%8a%e0%b6%b8%e0%b7%8f%e0%b6%ab-%e0%b6%b4%e0%b7%8a%e0%b6%bb%e0%b6%af/>; rel=\"alternate\"; type=text/html"
             }
         },
@@ -119,7 +119,7 @@
             "bytes": 6179,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:23 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:56 GMT",
                 "link": "<https://sinhala.lankapuvath.lk/2026/12/18/%e0%b6%a2%e0%b7%9c%e0%b7%84%e0%b7%8f%e0%b6%b1%e0%b7%8a-%e0%b6%b4%e0%b7%93%e0%b6%bb%e0%b7%92%e0%b7%83%e0%b7%8a-%e0%b6%ba%e0%b7%85%e0%b7%92%e0%b6%ad%e0%b7%8a-%e0%b6%89%e0%b6%ad%e0%b7%92%e0%b7%84/>; rel=\"alternate\"; type=text/html"
             }
         },
@@ -134,7 +134,7 @@
             "bytes": 5444,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:24 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:57 GMT",
                 "link": "<https://sinhala.lankapuvath.lk/2026/12/18/%e0%b7%84%e0%b7%92%e0%b6%a7%e0%b6%b4%e0%b7%94-%e0%b6%87%e0%b6%b8%e0%b7%90%e0%b6%ad%e0%b7%92-%e0%b6%a9%e0%b6%ba%e0%b6%b1%e0%b7%8f-%e0%b7%80%e0%b7%83%e0%b6%bb%e0%b6%9a%e0%b6%a7-%e0%b7%84%e0%b7%92/>; rel=\"alternate\"; type=text/html"
             }
         },
@@ -149,7 +149,7 @@
             "bytes": 12819,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:25 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:57 GMT",
                 "link": "<https://sinhala.lankapuvath.lk/2026/12/18/%e0%b6%bb%e0%b7%94%e0%b7%83%e0%b7%92%e0%b6%ba%e0%b7%8f%e0%b6%b1%e0%b7%94-%e0%b6%bb%e0%b7%90%e0%b6%9a%e0%b7%92%e0%b6%ba%e0%b7%8f-%e0%b6%bd%e0%b7%8f%e0%b6%b7%e0%b7%93%e0%b6%b1%e0%b7%8a%e0%b6%a7/>; rel=\"alternate\"; type=text/html"
             }
         },
@@ -164,7 +164,7 @@
             "bytes": 6084,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:32:26 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:58 GMT",
                 "link": "<https://sinhala.lankapuvath.lk/2026/12/18/%e0%b6%9a%e0%b7%90%e0%b6%b1%e0%b6%a9%e0%b7%8f%e0%b7%80%e0%b7%9a-%e0%b7%80%e0%b7%99%e0%b7%83%e0%b7%99%e0%b6%b1-%e0%b6%bd%e0%b7%8f%e0%b6%82%e0%b6%9a%e0%b7%92%e0%b6%9a-%e0%b6%b4%e0%b7%8a/>; rel=\"alternate\"; type=text/html"
             }
         }

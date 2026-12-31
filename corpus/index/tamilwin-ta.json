@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "tamilwin/ta",
-    "captured_at": "2026-12-26T05:45:09.478468077Z",
-    "clock": "2026-12-26T05:45:09.478468077Z",
+    "captured_at": "2026-12-31T12:22:41.468249927Z",
+    "clock": "2026-12-31T12:22:41.468249927Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -15,7 +15,7 @@
             "bytes": 138,
             "headers": {
                 "content-type": "text/plain; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:11 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT"
             }
         },
         {
@@ -23,13 +23,13 @@
             "method": "GET",
             "url": "https://tamilwin.com/srilanka?page=1",
             "file": "tamilwin-ta/0002.html",
-            "sha256": "6087554bccddb1b6cc5ce97ac1988b3b2a3bd6c0be82c858f87eadadc62eb337",
+            "sha256": "b9836d8a45022c66a3ade30ef604363284fc272f44ecd89da2d31b8290d7f995",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 313705,
+            "bytes": 317065,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:11 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:43 GMT"
             }
         },
         {
@@ -37,13 +37,13 @@
             "method": "GET",
             "url": "https://tamilwin.com/srilanka?page=2",
             "file": "tamilwin-ta/0003.html",
-            "sha256": "738668bba63ea1def9d56a969e3dc56815ca682a2c0bf580e25439aa9a6641dc",
+            "sha256": "5503aecba00ee8d98bdddc91a374dc8a1aa5776202d0bb90ada7a74983e87c8a",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 287110,
+            "bytes": 288445,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:14 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT"
             }
         },
         {
@@ -51,13 +51,13 @@
             "method": "GET",
             "url": "https://tamilwin.com/srilanka?page=3",
             "file": "tamilwin-ta/0004.html",
-            "sha256": "25fa72abdbfd74b4a87f2e8424cd39df6d716093c627f3a6a7578cdc0cf34a43",
+            "sha256": "8263b4c866ddcb0db0f06493d17f858fc2a1d079aac38ea57f9b5bb90c986291",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 286718,
+            "bytes": 288216,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:16 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT"
             }
         },
         {
@@ -65,84 +65,85 @@
             "method": "GET",
             "url": "https://tamilwin.com/srilanka?page=4",
             "file": "tamilwin-ta/0005.html",
-            "sha256": "81e8715f416e27ca35243116b1a10fc2885652a65dba06ff0fa32b6886761887",
+            "sha256": "17472e81c1880e74fa3c7be2e7da000712941711b8fbebd4e0130edac2b77beb",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 285775,
+            "bytes": 289064,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:18 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://tamilwin.com/article/earthquake-in-indonesia-no-risk-to-sri-lanka-1798262116",
+            "url": "https://tamilwin.com/article/k-v-thavarasa-back-at-tamil-political-leaders-1798718625",
             "file": "tamilwin-ta/0006.html",
-            "sha256": "f6eb84e211c42780e3c2eec737f2b236b0a91f5fdd1859a07c0d58ad1d824a11",
+            "sha256": "8b5bb66e3e8a001920cfd3b9bf3a2a0e688486f4c9bf6a7ea90d6ebb5d14c92a",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 271522,
+            "bytes": 277510,
             "headers": {
+                "age": "35",
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:18 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:13 GMT"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://tamilwin.com/article/india-sri-lanka-health-pact-threat-to-citizens-1798262168",
+            "url": "https://tamilwin.com/article/dispute-between-jvp-and-the-presidential-office-1798717531",
             "file": "tamilwin-ta/0007.html",
-            "sha256": "f6b6f01ac19a09c617940aca75a94bfb751abb68aff151a10f0b6cb219e42d28",
+            "sha256": "000a58f82e0b34b20f951a1dc66e9f7eaa8f81aa3439f9aa020685127e4280bc",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 271546,
+            "bytes": 277005,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:20 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:49 GMT"
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://tamilwin.com/article/horrific-accident-3-years-baby-death-1798250869",
+            "url": "https://tamilwin.com/article/igp-bans-police-gift-hampers-vouchers-1798708046",
             "file": "tamilwin-ta/0008.html",
-            "sha256": "b251c5fe4592cef84f64b69b7551087136c29c7543e5eb637be95a2166173671",
+            "sha256": "ca323920dccd8587c1028d985d7eea8fbf0f6be93cb2c7c4d12e66a24b4418cc",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 270494,
+            "bytes": 275014,
             "headers": {
+                "age": "84",
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:21 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:24 GMT"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://tamilwin.com/article/anura-kumara-dissanayake-invited-to-pakistan-1798261463",
+            "url": "https://tamilwin.com/article/hindu-coll-boy-nava-ramanan-receives-uk-obe-honour-1798717670",
             "file": "tamilwin-ta/0009.html",
-            "sha256": "b0ec87fb7c8694d5e40c9ac914c6bf7ed63ac351d0d164e1d2e5ad1d6a789c13",
+            "sha256": "fb4b784e7479efc27754418970b6629497d8b74397e28374c2c19b6fb5c3004f",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 271669,
+            "bytes": 285716,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:45:22 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:51 GMT"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://tamilwin.com/article/five-senanayake-samudraya-spill-gates-open-today-1798254984",
+            "url": "https://tamilwin.com/article/severe-drought-lasting-10-months-in-sri-lanka-1798708247",
             "file": "tamilwin-ta/0010.html",
-            "sha256": "689fdf8074fcae2b42eb434d1f377c6764a224530109f2958b568866f28dead2",
+            "sha256": "79a94e4d3c2bf9c5924d1c0db63d3dcbe98933869e0da892d0653a353920c021",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 272368,
+            "bytes": 278688,
             "headers": {
-                "age": "24",
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:44:58 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:52 GMT"
             }
         }
     ],
@@ -153,67 +154,67 @@
                 "answer_items": 34,
                 "items": 34,
                 "rejected": 0,
-                "sha256": "81d7739865b28a25b0ab7665f83f9a1f5ee7fe1e56eac7c7306d856b8c3c10ff"
+                "sha256": "fda0514bdfa2c3a61c5cdbb3a0c9c073d991e76c8593391840e89bce556a2973"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 34,
                 "items": 34,
                 "rejected": 0,
-                "sha256": "def920b72490700945286ffe3fdaf9f03163300e204570d5a4a2d02184b0af5d"
+                "sha256": "8a58471fea3e7d63089a24374485bf99fba08c858b58d4969e5f2a2ad983c860"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 25,
                 "items": 25,
                 "rejected": 0,
-                "sha256": "b682f441543aecca3f46a89c0cca95a31f2943763b1b6c443c8c7ebbc8ee57cd"
+                "sha256": "89ee3aaadd731a3eddad3ec021cdae5601282505c777317a618e03b7f8097faf"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 25,
                 "items": 25,
                 "rejected": 0,
-                "sha256": "9b0001b981351daf00ecaaf335048a10896f20ade91ff287486a15a19021c3fc"
+                "sha256": "338d75e25b10c7cc8174fe8081edd3b2abb199479ef304bbdb70b345b2be33eb"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 25,
                 "items": 25,
                 "rejected": 0,
-                "sha256": "7733f387812a95390637ff99e138312f8be141dceccd33cbd8884db4a54dc851"
+                "sha256": "1991b8fa2bcdb0594d4cc617744345b4b51fce0e71a778d349bbcdf7af79e5c0"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://tamilwin.com/article/earthquake-in-indonesia-no-risk-to-sri-lanka-1798262116",
-                "text_length": 781,
-                "sha256": "a23d51ef67e246b440e892ded50a914e07fa83e4604dea39518034f24a2226be"
+                "url": "https://tamilwin.com/article/k-v-thavarasa-back-at-tamil-political-leaders-1798718625",
+                "text_length": 1191,
+                "sha256": "a972fb16dd6c8d2e88082a683e2fb6cae460ce8ff77cf25ebd372941d23fd19a"
             },
             {
                 "section": "article:2",
-                "url": "https://tamilwin.com/article/india-sri-lanka-health-pact-threat-to-citizens-1798262168",
-                "text_length": 1407,
-                "sha256": "718b10a7bdcb3bf1b40bc9bb8aa89afebad9a167068c8015970563bb06b1b4e0"
+                "url": "https://tamilwin.com/article/dispute-between-jvp-and-the-presidential-office-1798717531",
+                "text_length": 1136,
+                "sha256": "19537858959d9a978e4ec5174a976fa67f082b43225ab277e08b5cd811c05bc6"
             },
             {
                 "section": "article:3",
-                "url": "https://tamilwin.com/article/horrific-accident-3-years-baby-death-1798250869",
-                "text_length": 736,
-                "sha256": "4d3362e6dd18b54fb4c67734d2e89ae5b052f5b823fa0b6067c9995cf6b9761f"
+                "url": "https://tamilwin.com/article/igp-bans-police-gift-hampers-vouchers-1798708046",
+                "text_length": 1630,
+                "sha256": "edaf667486ffd735e0aa20c9b09a3070c806abaff8fe4c5b93ef22d077fda5eb"
             },
             {
                 "section": "article:4",
-                "url": "https://tamilwin.com/article/anura-kumara-dissanayake-invited-to-pakistan-1798261463",
-                "text_length": 902,
-                "sha256": "92786a0f1ed099d35ebc73d20c972a769250fc01367d1a39d1b96f4d97c858cc"
+                "url": "https://tamilwin.com/article/hindu-coll-boy-nava-ramanan-receives-uk-obe-honour-1798717670",
+                "text_length": 4557,
+                "sha256": "173290594eed0efb5b2009f59b4a28f14fdbd134541b7c880998efa5e24253c0"
             },
             {
                 "section": "article:5",
-                "url": "https://tamilwin.com/article/five-senanayake-samudraya-spill-gates-open-today-1798254984",
-                "text_length": 1090,
-                "sha256": "13f4a09a5ba4024db84888821c9c5226c446d58f0922e18e22750a447e68731e"
+                "url": "https://tamilwin.com/article/severe-drought-lasting-10-months-in-sri-lanka-1798708247",
+                "text_length": 1978,
+                "sha256": "0a146a2646969afe95202901db0085a5a0978226544fb76b07965bf5b23ef476"
             }
         ]
     }

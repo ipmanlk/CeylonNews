@@ -1,172 +1,49 @@
 {
     "version": 1,
     "pipeline": "lankaxpress/en",
-    "captured_at": "2026-12-26T05:33:16.765696468Z",
-    "clock": "2026-12-26T05:33:16.765696468Z",
+    "captured_at": "2026-12-31T12:21:49.634867696Z",
+    "clock": "2026-12-31T12:21:49.634867696Z",
     "pages": [
         {
             "phase": "latest:main",
             "method": "GET",
             "url": "https://www.lankaxpress.com/robots.txt",
-            "file": "lankaxpress-en/0001.txt",
-            "sha256": "dc1a6b15b26a3a156ad69456ea7d04b8b0d33c588d65e1de3fe011de125425c3",
-            "status": 200,
-            "content_type": "text/plain; charset=utf-8",
-            "bytes": 122,
+            "file": "lankaxpress-en/0001.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 1251,
             "headers": {
-                "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:33:18 GMT",
-                "last-modified": "Thu, 29 Jan 2026 08:44:50 GMT"
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:50 GMT"
             }
         },
         {
             "phase": "latest:main",
             "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
-            "file": "lankaxpress-en/0002.json",
-            "sha256": "204c1d4ef03daadf81f85b7163c37307ae35a5fff8e325408f8906a1da1a8108",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 9185,
+            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=20&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankaxpress-en/0002.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 1251,
             "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:19 GMT",
-                "link": "<https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=20&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:50 GMT"
             }
         },
         {
             "phase": "history:main:1",
             "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05:33:17.765Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
-            "file": "lankaxpress-en/0003.json",
-            "sha256": "7a1857f431c54cb1f43f6da01b4dad5b79dd92da8a8c5cdc19b9935f7a29d669",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 22301,
+            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-31T12:21:50.634Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_links.wp:featuredmedia,_embedded",
+            "file": "lankaxpress-en/0003.html",
+            "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+            "status": 404,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 1251,
             "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:20 GMT",
-                "link": "<https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-12-26T05%3A33%3A17.765Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
-            }
-        },
-        {
-            "phase": "history:main:2",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-10-18T06:54:05Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
-            "file": "lankaxpress-en/0004.json",
-            "sha256": "9038de514e9da153b5c2b60754f0eb97904a9d903b7cd7668eb9d4f12f52b0ec",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 22121,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:21 GMT",
-                "link": "<https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-10-18T06%3A54%3A05Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
-            }
-        },
-        {
-            "phase": "history:main:3",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-09-15T04:23:38Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
-            "file": "lankaxpress-en/0005.json",
-            "sha256": "ab31909d2f1b59d40781a5b38be39e4353dba7393c2e443df2d6828bf55ce542",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 22617,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:23 GMT",
-                "link": "<https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2026-09-15T04%3A23%3A38Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
-            }
-        },
-        {
-            "phase": "history:main:4",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2025-09-28T06:26:03Z&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,_embedded",
-            "file": "lankaxpress-en/0006.json",
-            "sha256": "103149488400d1ed1361d4fdbd67fd7d13d28a676486212ca7605b7f9e780ae5",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 20591,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:24 GMT",
-                "link": "<https://www.lankaxpress.com/wp-json/wp/v2/posts?per_page=50&before=2025-09-28T06%3A26%3A03Z&_embed=wp%3Afeaturedmedia&_fields=id%2Cdate_gmt%2Clink%2Ctitle%2Cexcerpt%2C_embedded&page=2>; rel=\"next\""
-            }
-        },
-        {
-            "phase": "article:1",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts/96241205?_fields=id,link,title,content",
-            "file": "lankaxpress-en/0007.json",
-            "sha256": "e092cbdf87ee9db726bcefadef260e76db73e1198872ca55ccec8a2fc65b30d6",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 4492,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:25 GMT",
-                "link": "<https://www.lankaxpress.com/sri-lanka-aswesuma-december-2026-payments-extra-relief/>; rel=\"alternate\"; type=text/html"
-            }
-        },
-        {
-            "phase": "article:2",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts/96241201?_fields=id,link,title,content",
-            "file": "lankaxpress-en/0008.json",
-            "sha256": "bd237b8abc1b7bcaa8e20ec1331818f8bcf3dc70549f64fa0a41b6d6a5a265ba",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 10604,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:26 GMT",
-                "link": "<https://www.lankaxpress.com/best-free-ai-tools-for-students/>; rel=\"alternate\"; type=text/html"
-            }
-        },
-        {
-            "phase": "article:3",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts/58549?_fields=id,link,title,content",
-            "file": "lankaxpress-en/0009.json",
-            "sha256": "0c0b4a716c47e26fe4a43643452d76c165c58130a7f88cc1e03c71baf47b29a5",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 758,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:27 GMT",
-                "link": "<https://www.lankaxpress.com/uae-commemoration-day-colombo/>; rel=\"alternate\"; type=text/html"
-            }
-        },
-        {
-            "phase": "article:4",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts/58614?_fields=id,link,title,content",
-            "file": "lankaxpress-en/0010.json",
-            "sha256": "10bba6a0c3391fcdc7413c83a9369507ab9abc9ce12ae694f23ab6eba39b3da1",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 3862,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:27 GMT",
-                "link": "<https://www.lankaxpress.com/sri-lanka-al-results-2026-island-first-rank-holders/>; rel=\"alternate\"; type=text/html"
-            }
-        },
-        {
-            "phase": "article:5",
-            "method": "GET",
-            "url": "https://www.lankaxpress.com/wp-json/wp/v2/posts/58610?_fields=id,link,title,content",
-            "file": "lankaxpress-en/0011.json",
-            "sha256": "27b040c355e9c4ea8e8ec2d032720512f46e6d02f676566f56e6d0cb56a96832",
-            "status": 200,
-            "content_type": "application/json; charset=UTF-8",
-            "bytes": 6883,
-            "headers": {
-                "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 05:33:28 GMT",
-                "link": "<https://www.lankaxpress.com/sri-lanka-weather-cyclone-ngamann-depression-december/>; rel=\"alternate\"; type=text/html"
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:51 GMT"
             }
         }
     ],
@@ -174,71 +51,19 @@
         "lists": [
             {
                 "section": "latest:main",
-                "answer_items": 20,
-                "items": 20,
+                "answer_items": 0,
+                "items": 0,
                 "rejected": 0,
-                "sha256": "fcbadc1d1f4c00b7619b46aa4d37d88a4fb0e25a5bd825e53b84e30c358cdedb"
+                "sha256": "a4d7eef2bbfe3ff84330aff48930e13dc33b222a518c80d7fc8bcb613da63026"
             },
             {
                 "section": "history:main:1",
-                "answer_items": 50,
-                "items": 50,
+                "answer_items": 0,
+                "items": 0,
                 "rejected": 0,
-                "sha256": "2091a5aae8b419def8d357af9e37e8b12ed4db6e5058d2c7102d90faa2b671fc"
-            },
-            {
-                "section": "history:main:2",
-                "answer_items": 50,
-                "items": 50,
-                "rejected": 0,
-                "sha256": "36876dcd9ef45d8b5d4ca7894b50fa2b32c6cd93fad2434a60a23ff1934010cc"
-            },
-            {
-                "section": "history:main:3",
-                "answer_items": 50,
-                "items": 50,
-                "rejected": 0,
-                "sha256": "ecc9d907b3d14f29a8f1e5474ec0918827bbd60d99a29c21a1fe85ef2c7c16c1"
-            },
-            {
-                "section": "history:main:4",
-                "answer_items": 50,
-                "items": 50,
-                "rejected": 0,
-                "sha256": "3a474b4c626010ee9accad6104990a19de3f14d7d7db2f371854d9111f9d0819"
+                "sha256": "a4d7eef2bbfe3ff84330aff48930e13dc33b222a518c80d7fc8bcb613da63026"
             }
         ],
-        "articles": [
-            {
-                "section": "article:1",
-                "url": "https://www.lankaxpress.com/sri-lanka-aswesuma-december-2026-payments-extra-relief/",
-                "text_length": 2750,
-                "sha256": "9ffb8ceb8be5ee3057b1a0e4d24575cc43e7541a39071bd92f326472df5e95ac"
-            },
-            {
-                "section": "article:2",
-                "url": "https://www.lankaxpress.com/best-free-ai-tools-for-students/",
-                "text_length": 8951,
-                "sha256": "67c787bbe88ca78c0b694dee032b9c7a848ffb184dc7f736e26b1780d4c698a0"
-            },
-            {
-                "section": "article:3",
-                "url": "https://www.lankaxpress.com/uae-commemoration-day-colombo/",
-                "text_length": 421,
-                "sha256": "087a15e0c8f4a69295f4325fe1e4684006afeda5e47a3e1efb38145cca4e0932"
-            },
-            {
-                "section": "article:4",
-                "url": "https://www.lankaxpress.com/sri-lanka-al-results-2026-island-first-rank-holders/",
-                "text_length": 2156,
-                "sha256": "123db23207a0643f3c67bd7f610a5ed48ac4f9118e7478e26ed7dda7104ace5c"
-            },
-            {
-                "section": "article:5",
-                "url": "https://www.lankaxpress.com/sri-lanka-weather-cyclone-ngamann-depression-december/",
-                "text_length": 4605,
-                "sha256": "792bffa912cdd6242d0edfcf67d720ef7d934c144de25249e52c1986e28286fd"
-            }
-        ]
+        "articles": []
     }
 }

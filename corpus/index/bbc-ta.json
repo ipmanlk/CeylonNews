@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "bbc/ta",
-    "captured_at": "2026-12-26T05:12:19.143162890Z",
-    "clock": "2026-12-26T05:12:19.143162890Z",
+    "captured_at": "2026-12-31T12:20:38.997657414Z",
+    "clock": "2026-12-31T12:20:38.997657414Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -15,7 +15,7 @@
             "bytes": 6302,
             "headers": {
                 "content-type": "text/plain",
-                "date": "Sat, 26 Dec 2026 05:12:20 GMT"
+                "date": "Thu, 31 Dec 2026 12:20:39 GMT"
             }
         },
         {
@@ -23,13 +23,13 @@
             "method": "GET",
             "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t?page=1",
             "file": "bbc-ta/0002.html",
-            "sha256": "fb4938914fc5b0e24dd0518407c739e729055c074ddf632494278d329bac3d66",
+            "sha256": "cf310d902fb263e0bf61d14dfbbd4f67065ca79120429237366e5520db97c60e",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 240924,
+            "bytes": 241017,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:21 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:40 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
@@ -38,13 +38,13 @@
             "method": "GET",
             "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t?page=2",
             "file": "bbc-ta/0003.html",
-            "sha256": "4c209f4dcaedf963480319d2054bba1a087eb369e95c1bd63b968219bdee7eef",
+            "sha256": "63483b0123e7072aed89cd25f046870e9467fa188c8af9b559b96ec8b222eea4",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 240589,
+            "bytes": 240765,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:23 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:42 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
@@ -53,13 +53,13 @@
             "method": "GET",
             "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t?page=3",
             "file": "bbc-ta/0004.html",
-            "sha256": "77c7d487734f6b013950092eddadba2d77228541746427a7727610668d486e61",
+            "sha256": "13de05124604bd7a45345bfa1d3c117a1a82c9fb657dbc12114e0613471c6f9f",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 239451,
+            "bytes": 239230,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:24 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:43 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
@@ -68,43 +68,43 @@
             "method": "GET",
             "url": "https://www.bbc.com/tamil/topics/cz74k7p3qw7t?page=4",
             "file": "bbc-ta/0005.html",
-            "sha256": "db66f01c98049706efb22c293a4cf631d24124fec448cd6d07b3e4dc0fc23df2",
+            "sha256": "d38d083aa0f4b3f655d2d8e0da2c57fe006edaf93e9ee02088c75bdde4e5bdcb",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 242430,
+            "bytes": 243055,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:25 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:44 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://www.bbc.com/tamil/articles/cxj00j12n5pmo",
+            "url": "https://www.bbc.com/tamil/articles/cr7886v8qgx4o",
             "file": "bbc-ta/0006.html",
-            "sha256": "242ae7c933f9b0a93503805cbe4d65bd98903ee7cb87ea23a7ec19e2746ce425",
+            "sha256": "ca47fc4bd4af24670fb2bf4f118f644dcd2babf2262917671c5c083ca58e2d9b",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 489362,
+            "bytes": 511038,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:25 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:44 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://www.bbc.com/tamil/articles/c6y994z93gzpo",
+            "url": "https://www.bbc.com/tamil/articles/cxj00j12n5pmo",
             "file": "bbc-ta/0007.html",
-            "sha256": "eb4ecf5741bbe66db9c3ae2c6a3ec8ca257e13505056a64236c7a8276fd479d1",
+            "sha256": "41dee691e9064a45007244ce852b03a6d02660c4bba0331ee25edf58bfb6f85a",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 465749,
+            "bytes": 479932,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:26 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:45 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
@@ -113,43 +113,43 @@
             "method": "GET",
             "url": "https://www.bbc.com/tamil/articles/cq9vwkm0pvdzo",
             "file": "bbc-ta/0008.html",
-            "sha256": "3007b8866cebbdb6e700b049befd6fc1d8d747d8cc464ae285fed3698f9f7ae2",
+            "sha256": "2efe25786830b35e4febc9c09bda4bbb67b4d42f4f0af43234c0ac9f8afea09c",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 432148,
+            "bytes": 422996,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:28 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:46 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://www.bbc.com/tamil/articles/cqp833j268jko",
+            "url": "https://www.bbc.com/tamil/articles/c6y994z93gzpo",
             "file": "bbc-ta/0009.html",
-            "sha256": "cecacec26d369aeceb0c3fb7ce814962721b0d4234912f9c819209acba99fbc0",
+            "sha256": "b1124ec168007eded4ae91d4cb3809288d2dc890a03a1618c8b8781877a27af2",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 570695,
+            "bytes": 456291,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:29 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:46 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://www.bbc.com/tamil/articles/cv5y1j4r8022o",
+            "url": "https://www.bbc.com/tamil/articles/cqp833j268jko",
             "file": "bbc-ta/0010.html",
-            "sha256": "c4381239c3b92726adb7cbb4d1c2e3d82e81b8a0a1c43f45d80d1872add41247",
+            "sha256": "9add564f680233e195b0085e04d8c7d9bb6d40f1d52450528eba807f8143d15a",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 513591,
+            "bytes": 563187,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:12:30 GMT",
+                "date": "Thu, 31 Dec 2026 12:20:47 GMT",
                 "link": "<https://a1.api.bbc.co.uk>; rel=\"dns-prefetch\",<https://ping.chartbeat.net>; rel=\"dns-prefetch\",<https://mybbc-analytics.files.bbci.co.uk>; rel=\"dns-prefetch\",<https://ichef.bbci.co.uk>; rel=\"preconnect\"; crossorigin,<https://static.files.bbci.co.uk>; rel=\"preconnect\"; crossorigin"
             }
         }
@@ -161,49 +161,49 @@
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 5,
-                "sha256": "d1bb80ceaf3da8a61efb1bfb84e7498dc2b89c0c206bf2d877613582e90c2850"
+                "sha256": "0d51acb90042af5af8b64192ddfc8f2c10f1ff4f4d5c50ab61ada1816a510f21"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 5,
-                "sha256": "7a2f28eac8803514ef983431846b62584a09c7cceafec1572ab3b7950832a0c7"
+                "sha256": "368624f52c4d22c7aad22bf30a3ab97bfb6363050592c4bb3bc5996118be7c50"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 1,
-                "sha256": "35ffde889ff4c6651421015c5698f343b7b94266731278b7e895c0619959dca6"
+                "sha256": "8ecf3b8e037ca0b8bbf3ab517638bdac5bcd8c6bb02daad8f87b900a43c562df"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 2,
-                "sha256": "e1b7aecced958547dc8b15a5270cf999a28f2300e7f01ea5d8b00ffeefbe36cf"
+                "sha256": "6789488a8e7daff9418cc982783efa9ec79270c67163911597cb2823d05c50f0"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
-                "sha256": "656948442378b3be79ac3d334906074c525bbe252fe8945ae78a79b94ef6c40a"
+                "sha256": "2579b2037d4c94b2fb0659792e0b036724a060cca829b5338cc5f34ba35a0648"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.bbc.com/tamil/articles/cxj00j12n5pmo",
-                "text_length": 7845,
-                "sha256": "0d2d4d311b1f3803a56f89d4e6b784b07cac9d1793c42df5368f97c01f1a2f0e"
+                "url": "https://www.bbc.com/tamil/articles/cr7886v8qgx4o",
+                "text_length": 10009,
+                "sha256": "1507a41fe3ba5b32fbf41945ceaceb0616c185dd07f386fb73d7d975b1635f4f"
             },
             {
                 "section": "article:2",
-                "url": "https://www.bbc.com/tamil/articles/c6y994z93gzpo",
-                "text_length": 5814,
-                "sha256": "bafe1dd57ba950909c49c96e10478b98294dd25ae5164ada0d6c2e503cad64fa"
+                "url": "https://www.bbc.com/tamil/articles/cxj00j12n5pmo",
+                "text_length": 7845,
+                "sha256": "0d2d4d311b1f3803a56f89d4e6b784b07cac9d1793c42df5368f97c01f1a2f0e"
             },
             {
                 "section": "article:3",
@@ -213,15 +213,15 @@
             },
             {
                 "section": "article:4",
-                "url": "https://www.bbc.com/tamil/articles/cqp833j268jko",
-                "text_length": 12737,
-                "sha256": "267c29792ec18e88acb12b34c045efe7e7b19988708a2a9f3e21dc02b1b4e8b2"
+                "url": "https://www.bbc.com/tamil/articles/c6y994z93gzpo",
+                "text_length": 5814,
+                "sha256": "bafe1dd57ba950909c49c96e10478b98294dd25ae5164ada0d6c2e503cad64fa"
             },
             {
                 "section": "article:5",
-                "url": "https://www.bbc.com/tamil/articles/cv5y1j4r8022o",
-                "text_length": 10038,
-                "sha256": "dcbe12e8069a80ab3ab4bf64839dd4f9713cf834b0818e2cc705a483e27fab9a"
+                "url": "https://www.bbc.com/tamil/articles/cqp833j268jko",
+                "text_length": 12737,
+                "sha256": "267c29792ec18e88acb12b34c045efe7e7b19988708a2a9f3e21dc02b1b4e8b2"
             }
         ]
     }

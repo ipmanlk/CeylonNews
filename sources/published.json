@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "version": 1,
+    "sha256": "a97e8415adc1998ee6144e6f2e700a061d41d32ee41befd7a390e7d9e4082ec4",
+    "published_at": "2026-12-31T12:24:59Z",
+    "reason": "Initial hosted source bundle"
+  }
+]

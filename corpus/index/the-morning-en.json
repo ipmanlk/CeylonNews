@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "the-morning/en",
-    "captured_at": "2026-12-26T03:48:20.862995470Z",
-    "clock": "2026-12-26T03:48:20.862995470Z",
+    "captured_at": "2026-12-31T12:22:52.768327873Z",
+    "clock": "2026-12-31T12:22:52.768327873Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -15,67 +15,67 @@
             "bytes": 1571,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 03:48:21 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:53 GMT"
             }
         },
         {
             "phase": "latest:main",
             "method": "POST",
             "url": "https://firestore.googleapis.com/v1/projects/the-morning-39270/databases/(default)/documents:runQuery",
-            "request_sha256": "4f54aadeaebb6c13ddb35c7b605e9cc5b12a7e69134cc357c8eae73f84c4672b",
+            "request_sha256": "ee17a81550d13c7fdb0b82c40d3cfa24b94b69d6565a82a7f85320ce23e3ee5a",
             "file": "the-morning-en/0002.json",
-            "sha256": "a1c2f150671dd2948b463e9a6e40cbbbad3341745303ff9baf66867b88a972bc",
+            "sha256": "bbe7d802ddd91e3ff5b477260056ff999ff476a0f0d7b76a8c9a2c27018f3673",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 39195,
+            "bytes": 44033,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 03:48:22 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:54 GMT"
             }
         },
         {
             "phase": "history:main:2",
             "method": "POST",
             "url": "https://firestore.googleapis.com/v1/projects/the-morning-39270/databases/(default)/documents:runQuery",
-            "request_sha256": "1861ba4e216aa9c89a02be4f459f32d22630ac45119a2197d61b9ad45979ca06",
+            "request_sha256": "b6c50d0b2c14d650a03aab83d2ee36ebccd3481a084e28bf6ee92501e78addee",
             "file": "the-morning-en/0003.json",
-            "sha256": "9c2f973f1de9136de923ff9e9fd89f944d0db32f539250d6ca29034723bcc82a",
+            "sha256": "b5b6e54039895a400ca960fe89c8d4901742151e8f1b4a7b09c64b4cb2f0a19c",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 95819,
+            "bytes": 52264,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 03:48:24 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:55 GMT"
             }
         },
         {
             "phase": "history:main:3",
             "method": "POST",
             "url": "https://firestore.googleapis.com/v1/projects/the-morning-39270/databases/(default)/documents:runQuery",
-            "request_sha256": "928892c4f5cad534a920fc41c3f54e45dd7bb95e0ce8269974f28872227f7b4f",
+            "request_sha256": "793b47ff54359f90c6cbb458f06d72c6dec45626d306ed7b956e1af06a9521b3",
             "file": "the-morning-en/0004.json",
-            "sha256": "f4eec35e60a9b6a48f61aeb1fad9233de2e0e7fed9815a7c3fa62227416d9e9e",
+            "sha256": "18e110aeeef4a718385fb803e5f57a48a4e7cc521bec705efd496ba618dd3caf",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 70797,
+            "bytes": 104675,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 03:48:25 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:56 GMT"
             }
         },
         {
             "phase": "history:main:4",
             "method": "POST",
             "url": "https://firestore.googleapis.com/v1/projects/the-morning-39270/databases/(default)/documents:runQuery",
-            "request_sha256": "e3285ca2207bc1ef7c3eba32632138fbfc28c89873c33ea447abdb5c93ed1008",
+            "request_sha256": "15588c88eb9fa9e6fa54818a20adc5a2e42ca2d1d7efc6f06e21afdd37162d0b",
             "file": "the-morning-en/0005.json",
-            "sha256": "921660c731955be9980e72eddbd2ce284252144420e7467f6d7a6f035cec1424",
+            "sha256": "ea629adaacf187df7dbc028c4a9d98741ec15be12ce0ad5b6c8bb6b288de631f",
             "status": 200,
             "content_type": "application/json; charset=UTF-8",
-            "bytes": 45672,
+            "bytes": 58463,
             "headers": {
                 "content-type": "application/json; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 03:48:26 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:57 GMT"
             }
         }
     ],
@@ -86,67 +86,67 @@
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "ab224115b55965bfc52b17041b23198d748cb08f6e91897ff1c0033ee1590e39"
+                "sha256": "121370e9d105506e4798e6f77601b7c39d970a0fc80705be1bdbbd34a1603f22"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "50684664729d27b882fe1db989ba0b6f86b44a5ee65c4ffd7c7b8078cc5c85cf"
+                "sha256": "d5329d484b75352590f75bc09f598e32d792e6eb0afb7e617851c54bf20f812f"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "8109a9e04b5bb462b0f298c3c5dfb8150ff8eedac5039ee3c6d40dd567cab985"
+                "sha256": "8e12444e8031856c8715e17a2b70dc4a64a6f8167df682d8bbbee8d472c711a5"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "37fc39d11ae17e69217adbe2a57f7c6ab201e486562add803958c2c5fc92e8ce"
+                "sha256": "a2b6a71c8d6a30563f546c5df90ecb77874b37581f066b87f2c300512878b981"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 12,
                 "items": 12,
                 "rejected": 0,
-                "sha256": "371a4f036c71fe85e2aec1a1fab3c8543415bda452f106804245b0a97ffdcf04"
+                "sha256": "e338223ac54a6e588dfa329a2bad22638ea85f1de8b3293754fe64e6ecd14ede"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.themorning.lk/articles/0cUr0Z5tfx76Hjq07WLp",
-                "text_length": 556,
-                "sha256": "395cc687dcaca16adeba499855fa0ac6653ca5dd46a2ab21ad62e0d95fe6bbe0"
+                "url": "https://www.themorning.lk/articles/uGj8klYVMftk0DKjqmeC",
+                "text_length": 347,
+                "sha256": "4c369a473d73d0d9595791de27e3bd88fd5111193818cf51238fe2ec42826d7b"
             },
             {
                 "section": "article:2",
-                "url": "https://www.themorning.lk/articles/dF0eY93A15QnZsiIyQzk",
-                "text_length": 1104,
-                "sha256": "2d528dc347dd5bfffc4ad8d209cc7c3031c39a8598b0a1a4c861411875c7e0cd"
+                "url": "https://www.themorning.lk/articles/VZM3ItY2qaGqCZNfPkn1",
+                "text_length": 638,
+                "sha256": "1846e29114aa3ab9584f6fd6de8f4754ae0dbb4913a1cb09de72f76f0ac6768c"
             },
             {
                 "section": "article:3",
-                "url": "https://www.themorning.lk/articles/PRnOHlm21MRpWXTQFDhe",
-                "text_length": 646,
-                "sha256": "8ffc6fd33ef3c8eca467e252d553a9f480ea3601ead4792c2b649fe8d9b4b9d9"
+                "url": "https://www.themorning.lk/articles/0NuiFgHB7aC8FvwpElDq",
+                "text_length": 5049,
+                "sha256": "d9cf163ee14a3401b78cfc590031d290e4c342f742bc3838d43c2601e0e5f52b"
             },
             {
                 "section": "article:4",
-                "url": "https://www.themorning.lk/articles/EAjDuWoNe4zEBIZpwuOO",
-                "text_length": 1896,
-                "sha256": "5f99c1e93a45bfd9d925021d935ab2a1127c3e3626b25f1424a50e01fd3d8141"
+                "url": "https://www.themorning.lk/articles/nfluYGvNBA1iC9gRWcfI",
+                "text_length": 3291,
+                "sha256": "af4a1ba4064bf4689da460044fa7b3814281d4f5534f05c9a3f16aa0cc95c188"
             },
             {
                 "section": "article:5",
-                "url": "https://www.themorning.lk/articles/5VLqgAZ9DhKSFJOwqcMq",
-                "text_length": 649,
-                "sha256": "7191bb51f09b98a825c1daa59db0e1c3a21fffce0ea87858068a8f1b2f4c1745"
+                "url": "https://www.themorning.lk/articles/QCveQUJgGpjwNJHTRaeU",
+                "text_length": 414,
+                "sha256": "acccdeefa1593d60ce293fe623a53b0cdb776b997e5a8acdc0b040b6dd9318f3"
             }
         ]
     }

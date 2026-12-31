@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "sunday-times/en",
-    "captured_at": "2026-12-26T05:33:18.141019356Z",
-    "clock": "2026-12-26T05:33:18.141019356Z",
+    "captured_at": "2026-12-31T12:22:40.700627224Z",
+    "clock": "2026-12-31T12:22:40.700627224Z",
     "pages": [
         {
             "phase": "latest:news",
@@ -15,13 +15,13 @@
             "bytes": 2676,
             "headers": {
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:33:19 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:41 GMT"
             }
         },
         {
             "phase": "latest:news",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news",
+            "url": "https://www.sundaytimes.lk/261227/news",
             "file": "sunday-times-en/0002.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -29,29 +29,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:19 GMT",
-                "location": "https://www.sundaytimes.lk/261220/news/"
+                "date": "Thu, 31 Dec 2026 12:22:41 GMT",
+                "location": "https://www.sundaytimes.lk/261227/news/"
             }
         },
         {
             "phase": "latest:news",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news/",
+            "url": "https://www.sundaytimes.lk/261227/news/",
             "file": "sunday-times-en/0003.html",
-            "sha256": "12a3c221a5709dd7bb89744321b8ab8958a70868e85b03985b0379c78a412aad",
+            "sha256": "6e6093eb61c39cef21110738ba166585354ef5a47e9986fdfc866f7954e2cd62",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 62978,
+            "bytes": 46568,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:20 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:07 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT",
+                "last-modified": "Sun, 27 Dec 2026 11:25:10 GMT"
             }
         },
         {
             "phase": "latest:columns",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/columns",
+            "url": "https://www.sundaytimes.lk/261227/columns",
             "file": "sunday-times-en/0004.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -59,29 +59,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:21 GMT",
-                "location": "https://www.sundaytimes.lk/261220/columns/"
+                "date": "Thu, 31 Dec 2026 12:22:43 GMT",
+                "location": "https://www.sundaytimes.lk/261227/columns/"
             }
         },
         {
             "phase": "latest:columns",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/columns/",
+            "url": "https://www.sundaytimes.lk/261227/columns/",
             "file": "sunday-times-en/0005.html",
-            "sha256": "057c856bf0d05634711c21b823e9ac8fb71184933c7cbb52b62dc2f8c675facd",
+            "sha256": "4abb22ed979cc11c771aa60812ba728972150fd4911c086bd6ab892ae02798bf",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 27568,
+            "bytes": 22859,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:22 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:00 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT",
+                "last-modified": "Sat, 26 Dec 2026 10:04:23 GMT"
             }
         },
         {
             "phase": "latest:plus",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/plus",
+            "url": "https://www.sundaytimes.lk/261227/plus",
             "file": "sunday-times-en/0006.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -89,29 +89,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:23 GMT",
-                "location": "https://www.sundaytimes.lk/261220/plus/"
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT",
+                "location": "https://www.sundaytimes.lk/261227/plus/"
             }
         },
         {
             "phase": "latest:plus",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/plus/",
+            "url": "https://www.sundaytimes.lk/261227/plus/",
             "file": "sunday-times-en/0007.html",
-            "sha256": "23738634b609e4de8ec5cc91f15f9348fff6033c6775b22df37e6b579d28dce1",
+            "sha256": "c6cd02b13a8bdc7d6205e8a045482292995026a196cf3d790822e1b72115c2ab",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 36220,
+            "bytes": 35073,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:24 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:11 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT",
+                "last-modified": "Sat, 26 Dec 2026 10:04:34 GMT"
             }
         },
         {
             "phase": "latest:sports",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/sports",
+            "url": "https://www.sundaytimes.lk/261227/sports",
             "file": "sunday-times-en/0008.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -119,29 +119,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:25 GMT",
-                "location": "https://www.sundaytimes.lk/261220/sports/"
+                "date": "Thu, 31 Dec 2026 12:22:47 GMT",
+                "location": "https://www.sundaytimes.lk/261227/sports/"
             }
         },
         {
             "phase": "latest:sports",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/sports/",
+            "url": "https://www.sundaytimes.lk/261227/sports/",
             "file": "sunday-times-en/0009.html",
-            "sha256": "f0af4a3e63b5432bef85b898a777c60b1e6f76d960f3c1798e150869cd56c484",
+            "sha256": "bd9bf6e463e618c2362e8e80bad0e6ee65055fcc4d3717ec09a1da078d55e738",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 46216,
+            "bytes": 31823,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:26 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:14 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:48 GMT",
+                "last-modified": "Sat, 26 Dec 2026 10:04:37 GMT"
             }
         },
         {
             "phase": "latest:business-times",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/business-times",
+            "url": "https://www.sundaytimes.lk/261227/business-times",
             "file": "sunday-times-en/0010.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -149,29 +149,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:27 GMT",
-                "location": "https://www.sundaytimes.lk/261220/business-times/"
+                "date": "Thu, 31 Dec 2026 12:22:49 GMT",
+                "location": "https://www.sundaytimes.lk/261227/business-times/"
             }
         },
         {
             "phase": "latest:business-times",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/business-times/",
+            "url": "https://www.sundaytimes.lk/261227/business-times/",
             "file": "sunday-times-en/0011.html",
-            "sha256": "dbdc2909e6b9917d2aaa9527de134fc3b2e30087ae4368cfcb322e5d4acada63",
+            "sha256": "76833afe83c247e171167c9e7d8bca803f81954b39dec4fe85192f9f38f8aaac",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 55245,
+            "bytes": 52798,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:28 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:22:57 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:50 GMT",
+                "last-modified": "Sat, 26 Dec 2026 10:04:21 GMT"
             }
         },
         {
             "phase": "history:news:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/news",
+            "url": "https://www.sundaytimes.lk/261220/news",
             "file": "sunday-times-en/0012.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -179,29 +179,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:31 GMT",
-                "location": "https://www.sundaytimes.lk/261213/news/"
+                "date": "Thu, 31 Dec 2026 12:22:53 GMT",
+                "location": "https://www.sundaytimes.lk/261220/news/"
             }
         },
         {
             "phase": "history:news:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/news/",
+            "url": "https://www.sundaytimes.lk/261220/news/",
             "file": "sunday-times-en/0013.html",
-            "sha256": "0fd301ae0c217ece2e6b9e9092fb27c825525aa9c933fb3bf09e4f9a7d34e4f0",
+            "sha256": "12a3c221a5709dd7bb89744321b8ab8958a70868e85b03985b0379c78a412aad",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 63692,
+            "bytes": 62978,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:32 GMT",
-                "last-modified": "Sun, 13 Dec 2026 06:48:42 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:54 GMT",
+                "last-modified": "Sun, 20 Dec 2026 02:23:07 GMT"
             }
         },
         {
             "phase": "history:news:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/news",
+            "url": "https://www.sundaytimes.lk/261213/news",
             "file": "sunday-times-en/0014.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -209,29 +209,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:33 GMT",
-                "location": "https://www.sundaytimes.lk/261206/news/"
+                "date": "Thu, 31 Dec 2026 12:22:55 GMT",
+                "location": "https://www.sundaytimes.lk/261213/news/"
             }
         },
         {
             "phase": "history:news:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/news/",
+            "url": "https://www.sundaytimes.lk/261213/news/",
             "file": "sunday-times-en/0015.html",
-            "sha256": "204a775a4fae7ce94564f093aad7ffbf3d24fb306890971b83e321bbb65995a0",
+            "sha256": "0fd301ae0c217ece2e6b9e9092fb27c825525aa9c933fb3bf09e4f9a7d34e4f0",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 67764,
+            "bytes": 63692,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:34 GMT",
-                "last-modified": "Sun, 06 Dec 2026 08:45:46 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:56 GMT",
+                "last-modified": "Sun, 13 Dec 2026 06:48:42 GMT"
             }
         },
         {
             "phase": "history:news:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/news",
+            "url": "https://www.sundaytimes.lk/261206/news",
             "file": "sunday-times-en/0016.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -239,29 +239,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:35 GMT",
-                "location": "https://www.sundaytimes.lk/261129/news/"
+                "date": "Thu, 31 Dec 2026 12:22:57 GMT",
+                "location": "https://www.sundaytimes.lk/261206/news/"
             }
         },
         {
             "phase": "history:news:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/news/",
+            "url": "https://www.sundaytimes.lk/261206/news/",
             "file": "sunday-times-en/0017.html",
-            "sha256": "5acf2863d4c1d6fcdd2b4f8df9ca64c58a074455c0e2c2621b355f29f5b408bc",
+            "sha256": "204a775a4fae7ce94564f093aad7ffbf3d24fb306890971b83e321bbb65995a0",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 75147,
+            "bytes": 67764,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:36 GMT",
-                "last-modified": "Sun, 29 Nov 2026 04:09:03 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:58 GMT",
+                "last-modified": "Sun, 06 Dec 2026 08:45:46 GMT"
             }
         },
         {
             "phase": "history:columns:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/columns",
+            "url": "https://www.sundaytimes.lk/261220/columns",
             "file": "sunday-times-en/0018.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -269,29 +269,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:39 GMT",
-                "location": "https://www.sundaytimes.lk/261213/columns/"
+                "date": "Thu, 31 Dec 2026 12:23:01 GMT",
+                "location": "https://www.sundaytimes.lk/261220/columns/"
             }
         },
         {
             "phase": "history:columns:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/columns/",
+            "url": "https://www.sundaytimes.lk/261220/columns/",
             "file": "sunday-times-en/0019.html",
-            "sha256": "6944c508471f486be0db664c88b0c19eb51c9905c7446e583faee4565f90dbf2",
+            "sha256": "057c856bf0d05634711c21b823e9ac8fb71184933c7cbb52b62dc2f8c675facd",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 28936,
+            "bytes": 27568,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:40 GMT",
-                "last-modified": "Sun, 13 Dec 2026 02:12:15 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:02 GMT",
+                "last-modified": "Sun, 20 Dec 2026 02:23:00 GMT"
             }
         },
         {
             "phase": "history:columns:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/columns",
+            "url": "https://www.sundaytimes.lk/261213/columns",
             "file": "sunday-times-en/0020.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -299,29 +299,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:41 GMT",
-                "location": "https://www.sundaytimes.lk/261206/columns/"
+                "date": "Thu, 31 Dec 2026 12:23:03 GMT",
+                "location": "https://www.sundaytimes.lk/261213/columns/"
             }
         },
         {
             "phase": "history:columns:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/columns/",
+            "url": "https://www.sundaytimes.lk/261213/columns/",
             "file": "sunday-times-en/0021.html",
-            "sha256": "c420d244e6535a6b1ddc09d696b3dfe501d3757abd7178f3dd25da974d2bd757",
+            "sha256": "6944c508471f486be0db664c88b0c19eb51c9905c7446e583faee4565f90dbf2",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 29834,
+            "bytes": 28936,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:42 GMT",
-                "last-modified": "Sun, 06 Dec 2026 08:45:33 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:04 GMT",
+                "last-modified": "Sun, 13 Dec 2026 02:12:15 GMT"
             }
         },
         {
             "phase": "history:columns:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/columns",
+            "url": "https://www.sundaytimes.lk/261206/columns",
             "file": "sunday-times-en/0022.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -329,29 +329,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:43 GMT",
-                "location": "https://www.sundaytimes.lk/261129/columns/"
+                "date": "Thu, 31 Dec 2026 12:23:05 GMT",
+                "location": "https://www.sundaytimes.lk/261206/columns/"
             }
         },
         {
             "phase": "history:columns:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/columns/",
+            "url": "https://www.sundaytimes.lk/261206/columns/",
             "file": "sunday-times-en/0023.html",
-            "sha256": "393853d8a2abd47e5531f1e31c35c0f05345f46639d6377042b551ad2c1639ab",
+            "sha256": "c420d244e6535a6b1ddc09d696b3dfe501d3757abd7178f3dd25da974d2bd757",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 28776,
+            "bytes": 29834,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:44 GMT",
-                "last-modified": "Sun, 29 Nov 2026 01:25:29 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:06 GMT",
+                "last-modified": "Sun, 06 Dec 2026 08:45:33 GMT"
             }
         },
         {
             "phase": "history:plus:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/plus",
+            "url": "https://www.sundaytimes.lk/261220/plus",
             "file": "sunday-times-en/0024.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -359,29 +359,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:47 GMT",
-                "location": "https://www.sundaytimes.lk/261213/plus/"
+                "date": "Thu, 31 Dec 2026 12:23:09 GMT",
+                "location": "https://www.sundaytimes.lk/261220/plus/"
             }
         },
         {
             "phase": "history:plus:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/plus/",
+            "url": "https://www.sundaytimes.lk/261220/plus/",
             "file": "sunday-times-en/0025.html",
-            "sha256": "d42becc7b27b674f0d55c6a6f07407728a5ae7e076ce6894a651000e52a98818",
+            "sha256": "23738634b609e4de8ec5cc91f15f9348fff6033c6775b22df37e6b579d28dce1",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 35414,
+            "bytes": 36220,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:48 GMT",
-                "last-modified": "Sun, 13 Dec 2026 02:12:28 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:10 GMT",
+                "last-modified": "Sun, 20 Dec 2026 02:23:11 GMT"
             }
         },
         {
             "phase": "history:plus:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/plus",
+            "url": "https://www.sundaytimes.lk/261213/plus",
             "file": "sunday-times-en/0026.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -389,29 +389,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:49 GMT",
-                "location": "https://www.sundaytimes.lk/261206/plus/"
+                "date": "Thu, 31 Dec 2026 12:23:11 GMT",
+                "location": "https://www.sundaytimes.lk/261213/plus/"
             }
         },
         {
             "phase": "history:plus:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/plus/",
+            "url": "https://www.sundaytimes.lk/261213/plus/",
             "file": "sunday-times-en/0027.html",
-            "sha256": "43408267bb2caaf0442550aa2a7768c4057d958392b66ddf09438e684ef4bac7",
+            "sha256": "d42becc7b27b674f0d55c6a6f07407728a5ae7e076ce6894a651000e52a98818",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 36684,
+            "bytes": 35414,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:50 GMT",
-                "last-modified": "Sun, 06 Dec 2026 08:45:49 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:12 GMT",
+                "last-modified": "Sun, 13 Dec 2026 02:12:28 GMT"
             }
         },
         {
             "phase": "history:plus:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/plus",
+            "url": "https://www.sundaytimes.lk/261206/plus",
             "file": "sunday-times-en/0028.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -419,29 +419,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:51 GMT",
-                "location": "https://www.sundaytimes.lk/261129/plus/"
+                "date": "Thu, 31 Dec 2026 12:23:13 GMT",
+                "location": "https://www.sundaytimes.lk/261206/plus/"
             }
         },
         {
             "phase": "history:plus:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/plus/",
+            "url": "https://www.sundaytimes.lk/261206/plus/",
             "file": "sunday-times-en/0029.html",
-            "sha256": "0c25eb6b94d78517d3b095fdd434dd92c236b1c9a71a21249aa26be48a97f065",
+            "sha256": "43408267bb2caaf0442550aa2a7768c4057d958392b66ddf09438e684ef4bac7",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 36358,
+            "bytes": 36684,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:52 GMT",
-                "last-modified": "Sun, 29 Nov 2026 01:25:42 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:14 GMT",
+                "last-modified": "Sun, 06 Dec 2026 08:45:49 GMT"
             }
         },
         {
             "phase": "history:sports:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/sports",
+            "url": "https://www.sundaytimes.lk/261220/sports",
             "file": "sunday-times-en/0030.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -449,29 +449,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:55 GMT",
-                "location": "https://www.sundaytimes.lk/261213/sports/"
+                "date": "Thu, 31 Dec 2026 12:23:17 GMT",
+                "location": "https://www.sundaytimes.lk/261220/sports/"
             }
         },
         {
             "phase": "history:sports:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/sports/",
+            "url": "https://www.sundaytimes.lk/261220/sports/",
             "file": "sunday-times-en/0031.html",
-            "sha256": "e094ae2579bea0d9e437eba17734667d46e9e781e4ab5c74a8065d4ec544a828",
+            "sha256": "f0af4a3e63b5432bef85b898a777c60b1e6f76d960f3c1798e150869cd56c484",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 54995,
+            "bytes": 46216,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:56 GMT",
-                "last-modified": "Sun, 13 Dec 2026 02:12:30 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:18 GMT",
+                "last-modified": "Sun, 20 Dec 2026 02:23:14 GMT"
             }
         },
         {
             "phase": "history:sports:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/sports",
+            "url": "https://www.sundaytimes.lk/261213/sports",
             "file": "sunday-times-en/0032.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -479,29 +479,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:57 GMT",
-                "location": "https://www.sundaytimes.lk/261206/sports/"
+                "date": "Thu, 31 Dec 2026 12:23:19 GMT",
+                "location": "https://www.sundaytimes.lk/261213/sports/"
             }
         },
         {
             "phase": "history:sports:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/sports/",
+            "url": "https://www.sundaytimes.lk/261213/sports/",
             "file": "sunday-times-en/0033.html",
-            "sha256": "fa738006fa57567bbfe269edce3d74c05ddaa87faa9f7f51786857f38af38ff0",
+            "sha256": "e094ae2579bea0d9e437eba17734667d46e9e781e4ab5c74a8065d4ec544a828",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 64092,
+            "bytes": 54995,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:58 GMT",
-                "last-modified": "Sun, 06 Dec 2026 08:44:47 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:20 GMT",
+                "last-modified": "Sun, 13 Dec 2026 02:12:30 GMT"
             }
         },
         {
             "phase": "history:sports:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/sports",
+            "url": "https://www.sundaytimes.lk/261206/sports",
             "file": "sunday-times-en/0034.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -509,29 +509,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:33:59 GMT",
-                "location": "https://www.sundaytimes.lk/261129/sports/"
+                "date": "Thu, 31 Dec 2026 12:23:21 GMT",
+                "location": "https://www.sundaytimes.lk/261206/sports/"
             }
         },
         {
             "phase": "history:sports:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/sports/",
+            "url": "https://www.sundaytimes.lk/261206/sports/",
             "file": "sunday-times-en/0035.html",
-            "sha256": "80e488a1555c7d44a4caf2d1b0c60aff748c885d63812da5788ed9dcc2b500eb",
+            "sha256": "fa738006fa57567bbfe269edce3d74c05ddaa87faa9f7f51786857f38af38ff0",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 43173,
+            "bytes": 64092,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:00 GMT",
-                "last-modified": "Sun, 29 Nov 2026 01:25:44 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:22 GMT",
+                "last-modified": "Sun, 06 Dec 2026 08:44:47 GMT"
             }
         },
         {
             "phase": "history:business-times:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/business-times",
+            "url": "https://www.sundaytimes.lk/261220/business-times",
             "file": "sunday-times-en/0036.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -539,29 +539,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:03 GMT",
-                "location": "https://www.sundaytimes.lk/261213/business-times/"
+                "date": "Thu, 31 Dec 2026 12:23:25 GMT",
+                "location": "https://www.sundaytimes.lk/261220/business-times/"
             }
         },
         {
             "phase": "history:business-times:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261213/business-times/",
+            "url": "https://www.sundaytimes.lk/261220/business-times/",
             "file": "sunday-times-en/0037.html",
-            "sha256": "b54e60f6ec84b37066c2dfcae13b575b569ecb4840350bb0a943e3193103d3c3",
+            "sha256": "dbdc2909e6b9917d2aaa9527de134fc3b2e30087ae4368cfcb322e5d4acada63",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 73137,
+            "bytes": 55245,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:04 GMT",
-                "last-modified": "Sun, 13 Dec 2026 06:03:09 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:26 GMT",
+                "last-modified": "Sun, 20 Dec 2026 02:22:57 GMT"
             }
         },
         {
             "phase": "history:business-times:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/business-times",
+            "url": "https://www.sundaytimes.lk/261213/business-times",
             "file": "sunday-times-en/0038.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -569,29 +569,29 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:05 GMT",
-                "location": "https://www.sundaytimes.lk/261206/business-times/"
+                "date": "Thu, 31 Dec 2026 12:23:27 GMT",
+                "location": "https://www.sundaytimes.lk/261213/business-times/"
             }
         },
         {
             "phase": "history:business-times:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261206/business-times/",
+            "url": "https://www.sundaytimes.lk/261213/business-times/",
             "file": "sunday-times-en/0039.html",
-            "sha256": "0e12576c2b40d2c64bf04f474760d4bdd628767803fe505d27320fa4f6d581dc",
+            "sha256": "b54e60f6ec84b37066c2dfcae13b575b569ecb4840350bb0a943e3193103d3c3",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 73141,
+            "bytes": 73137,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:06 GMT",
-                "last-modified": "Sun, 06 Dec 2026 08:45:31 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:28 GMT",
+                "last-modified": "Sun, 13 Dec 2026 06:03:09 GMT"
             }
         },
         {
             "phase": "history:business-times:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/business-times",
+            "url": "https://www.sundaytimes.lk/261206/business-times",
             "file": "sunday-times-en/0040.html",
             "sha256": "8f008dae63c09f760b9622b5f9e58b714916553378205e4b99c812c340e35c28",
             "status": 301,
@@ -599,98 +599,98 @@
             "bytes": 545,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:07 GMT",
-                "location": "https://www.sundaytimes.lk/261129/business-times/"
+                "date": "Thu, 31 Dec 2026 12:23:29 GMT",
+                "location": "https://www.sundaytimes.lk/261206/business-times/"
             }
         },
         {
             "phase": "history:business-times:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261129/business-times/",
+            "url": "https://www.sundaytimes.lk/261206/business-times/",
             "file": "sunday-times-en/0041.html",
-            "sha256": "59389d54d8fdb965a3f9c78054924bd2e17466ce60878c0feaa273cd3ef33214",
+            "sha256": "0e12576c2b40d2c64bf04f474760d4bdd628767803fe505d27320fa4f6d581dc",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 51274,
+            "bytes": 73141,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:08 GMT",
-                "last-modified": "Sun, 29 Nov 2026 04:14:53 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:30 GMT",
+                "last-modified": "Sun, 06 Dec 2026 08:45:31 GMT"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news/the-nation-owes-them-more-than-a-gift-667495.html",
+            "url": "https://www.sundaytimes.lk/261227/news/pakistan-hopes-for-meeting-with-akd-667803.html",
             "file": "sunday-times-en/0042.html",
-            "sha256": "719965197669935a19f2e95ddd6259126268b987eb828d6e5ebb3ab925ae2915",
+            "sha256": "c62f2a464acf8f7c0e081c0f2dd805e3fc84c0aba2d90b539cbba0516b51e5d2",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 51590,
+            "bytes": 44494,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:09 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:09 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:31 GMT",
+                "last-modified": "Sun, 27 Dec 2026 11:25:11 GMT"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news/govt-outlines-rules-for-soe-employee-bonuses-667493.html",
+            "url": "https://www.sundaytimes.lk/261227/news/india-cracks-down-on-bid-to-revive-tamil-separatism-667801.html",
             "file": "sunday-times-en/0043.html",
-            "sha256": "af8a6c37b7594f7b27ae85f7f2608c8736a4e72c662ec729e20eb5fefb455eb7",
+            "sha256": "f3d48d9862fbd8d5ce5bcf7538b01b42abcef99361de7f689c2942ca1c7c9ff1",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 53505,
+            "bytes": 49290,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:09 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:07 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:31 GMT",
+                "last-modified": "Sun, 27 Dec 2026 11:25:10 GMT"
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news/multibillion-rupee-air-defence-beef-up-anti-drone-systems-uavs-for-armed-forces-667491.html",
+            "url": "https://www.sundaytimes.lk/261227/news/rtic-to-hold-crisis-meeting-on-monday-over-standoff-with-media-ministry-sec-667799.html",
             "file": "sunday-times-en/0044.html",
-            "sha256": "92b0e2b9aef5bfd5b327c9e8cce0d298e311a682f9983eb44f47eda7925d1ec4",
+            "sha256": "7cb3c6e7cf925ac6d9826828214d8b4008823eef6e433793ee517b681c9723e3",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 57765,
+            "bytes": 48391,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:10 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:08 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:32 GMT",
+                "last-modified": "Sun, 27 Dec 2026 11:25:12 GMT"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news/rs-137-mn-in-unpaid-police-reward-money-written-off-667489.html",
+            "url": "https://www.sundaytimes.lk/261227/news/public-sector-vacancies-soar-to-a-staggering-312000-667797.html",
             "file": "sunday-times-en/0045.html",
-            "sha256": "c45edfa3c4a9b98f5d159887dcb1572b6842089fd61acac8f8187bb4807474c8",
+            "sha256": "6d773248a97d21a03936a6a22555e6a7fb97c66da08555e172a563638fed3d34",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 54160,
+            "bytes": 46031,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:10 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:08 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:32 GMT",
+                "last-modified": "Sun, 27 Dec 2026 11:25:12 GMT"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://www.sundaytimes.lk/261220/news/commissioners-reject-media-ministry-secretarys-interference-in-rtic-appointment-667487.html",
+            "url": "https://www.sundaytimes.lk/261227/news/presidents-auditor-general-nominee-rtic-orders-cc-to-disclose-voting-pattern-667794.html",
             "file": "sunday-times-en/0046.html",
-            "sha256": "d9fd62a96eec2e40fb36b19ff15a8c80c420e0b073b8b2cf9cb6bc22a1b27b75",
+            "sha256": "9c891bfa3613a141e84344cb7dba9eb0fe50b2da93488d2d0c0ab8ff30fd849a",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 53967,
+            "bytes": 49560,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:34:11 GMT",
-                "last-modified": "Sun, 20 Dec 2026 02:23:07 GMT"
+                "date": "Thu, 31 Dec 2026 12:23:33 GMT",
+                "last-modified": "Sun, 27 Dec 2026 11:25:11 GMT"
             }
         }
     ],
@@ -698,210 +698,210 @@
         "lists": [
             {
                 "section": "latest:news",
-                "answer_items": 29,
-                "items": 29,
+                "answer_items": 17,
+                "items": 17,
                 "rejected": 0,
-                "sha256": "09f0f8ea4ba55454e645410f4b7555a7a70eadd61724d1da6815eb5c0be0a0f1"
+                "sha256": "9fc0fb61b21ce560ac58add396424283876fe47b698d9550fe47d9301b618a1c"
             },
             {
                 "section": "latest:columns",
-                "answer_items": 7,
-                "items": 7,
+                "answer_items": 5,
+                "items": 5,
                 "rejected": 0,
-                "sha256": "85dca949e8e787d969b3980b18e8e64716fb8ff42da6ca2e219c759995615875"
+                "sha256": "0980541801bc0ed8b8aba1c76b133d5dff2a3a56483454aa2cf04619203d3527"
             },
             {
                 "section": "latest:plus",
-                "answer_items": 10,
-                "items": 10,
+                "answer_items": 9,
+                "items": 9,
                 "rejected": 0,
-                "sha256": "6ca0aba9fc023d414b4f9fe50a14b3d05e579d4fb201ba9b94292ee6b4d7c5e3"
+                "sha256": "58e59197435ee96d2964af8d6e67e688dfc85ad2db6edeb29e1ea58a56f36b52"
             },
             {
                 "section": "latest:sports",
-                "answer_items": 16,
-                "items": 16,
+                "answer_items": 6,
+                "items": 6,
                 "rejected": 0,
-                "sha256": "09996e6a9979efdd34d9bd14db31bf81062cff6390a2e7a3298a0410050d0b0e"
+                "sha256": "e1ac2cd88e03fbd1a9f1d618f8eca1a8079194b301f3c15b433aa3c2ef57a6dc"
             },
             {
                 "section": "latest:business-times",
-                "answer_items": 24,
-                "items": 24,
+                "answer_items": 23,
+                "items": 23,
                 "rejected": 0,
-                "sha256": "d43548245d8bf53b3aba82f5dab6bdbd105e1fd41a8bf9bcb003a02a284bdc2c"
+                "sha256": "a0e1489b622d0b32f182b71a9ffafdade5f703c1586b63e63d7d4d00967fb273"
             },
             {
                 "section": "history:news:1",
+                "answer_items": 17,
+                "items": 17,
+                "rejected": 0,
+                "sha256": "e08fb53260a7834e6097736434f332d6d4f026be62bef47851543e5a80341bc8"
+            },
+            {
+                "section": "history:news:2",
                 "answer_items": 29,
                 "items": 29,
                 "rejected": 0,
                 "sha256": "2ee674e5ad43b3d7992530f0d119cd81c62f6992301d8489665d9b7168d84666"
             },
             {
-                "section": "history:news:2",
+                "section": "history:news:3",
                 "answer_items": 30,
                 "items": 30,
                 "rejected": 0,
                 "sha256": "5fc94ef5147c4930c7f7f566249ec361ab4f60ec46da38cb9c628fa5d5adfdbc"
             },
             {
-                "section": "history:news:3",
+                "section": "history:news:4",
                 "answer_items": 33,
                 "items": 33,
                 "rejected": 0,
                 "sha256": "82fe7b17e77d39d03bd3fdbf65e49b1286e2b6b0a3fe61176231af39274ac6e0"
             },
             {
-                "section": "history:news:4",
-                "answer_items": 37,
-                "items": 37,
+                "section": "history:columns:1",
+                "answer_items": 5,
+                "items": 5,
                 "rejected": 0,
-                "sha256": "8f5f781d740242668656ddefb380c99924d402c75e88fefef2f543da840c1861"
+                "sha256": "1d68f24831f284aa3e0a29377aa93e5a1251890a7c02a44a88297ffc8fc2b59f"
             },
             {
-                "section": "history:columns:1",
+                "section": "history:columns:2",
                 "answer_items": 7,
                 "items": 7,
                 "rejected": 0,
                 "sha256": "9a3a73137ab2c7e522fc51667a1cc96d49f89547732333777951fb3b2d03ed03"
             },
             {
-                "section": "history:columns:2",
+                "section": "history:columns:3",
                 "answer_items": 8,
                 "items": 8,
                 "rejected": 0,
                 "sha256": "93bcbc984dde7e3233dad401bf77114d06294cf020c12a37b0e405ed28f92763"
             },
             {
-                "section": "history:columns:3",
+                "section": "history:columns:4",
                 "answer_items": 8,
                 "items": 8,
                 "rejected": 0,
                 "sha256": "b90fdb31a5baf808fa2a225daae50494c3fc8422873472d812cb9d061e4244bb"
             },
             {
-                "section": "history:columns:4",
-                "answer_items": 8,
-                "items": 8,
+                "section": "history:plus:1",
+                "answer_items": 9,
+                "items": 9,
                 "rejected": 0,
-                "sha256": "8c15f9a804084de42e4e1c0a58cc4b6c75fbacceda9604d89f85c36f8e1a7342"
+                "sha256": "6bd3199acf2311412718a736cd134328c9df451cf592141bafad2f65145b9a5b"
             },
             {
-                "section": "history:plus:1",
+                "section": "history:plus:2",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
                 "sha256": "81c298aa110cc468612b20820719e21019976c05291d9297f3b3058ae7c1fd23"
             },
             {
-                "section": "history:plus:2",
+                "section": "history:plus:3",
                 "answer_items": 9,
                 "items": 9,
                 "rejected": 0,
                 "sha256": "334d5a1106432d1ddd9bba31f5dc93b03efa2a9bcf47db6e6ed3935742258de4"
             },
             {
-                "section": "history:plus:3",
+                "section": "history:plus:4",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
                 "sha256": "c0f643a1a96eef78b4001603b2e2edf260c7648a75c0633a88d9cccc95f55299"
             },
             {
-                "section": "history:plus:4",
-                "answer_items": 10,
-                "items": 10,
+                "section": "history:sports:1",
+                "answer_items": 6,
+                "items": 6,
                 "rejected": 0,
-                "sha256": "d7f03dcc4391a56467ba4d0271b03093af7caa89b046ff56aa58e03dbda309a2"
+                "sha256": "3bdf29674968ee4d34f45600e46716e77f94a1b268f2639f4cffc0f19d019206"
             },
             {
-                "section": "history:sports:1",
+                "section": "history:sports:2",
                 "answer_items": 16,
                 "items": 16,
                 "rejected": 0,
                 "sha256": "388ebfd5c5c83f3e575075e71d064d442e4ae6553d2484e28877ac0126a5315a"
             },
             {
-                "section": "history:sports:2",
+                "section": "history:sports:3",
                 "answer_items": 21,
                 "items": 21,
                 "rejected": 0,
                 "sha256": "e0007644440a6f0b0ddbc3d33521226a9c0ddfd96025cb554764677affd876db"
             },
             {
-                "section": "history:sports:3",
+                "section": "history:sports:4",
                 "answer_items": 27,
                 "items": 27,
                 "rejected": 0,
                 "sha256": "3ceb502ce7e058fbd4677fcfa113c6e7a592f6d0a79fd937c837a1f7a971a233"
             },
             {
-                "section": "history:sports:4",
-                "answer_items": 15,
-                "items": 15,
+                "section": "history:business-times:1",
+                "answer_items": 23,
+                "items": 23,
                 "rejected": 0,
-                "sha256": "d07bf02ea633d17e439052c7a02c0f18c6def1411e62ff769a6643b2a66c6cee"
+                "sha256": "f4c28b95f518806f2f60681e7295291d330dadf393b552d6365421af4eab5899"
             },
             {
-                "section": "history:business-times:1",
+                "section": "history:business-times:2",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
                 "sha256": "221af35642667143f971a3db044caa1803c54b0a57eb6a24bca42e2367e8986e"
             },
             {
-                "section": "history:business-times:2",
+                "section": "history:business-times:3",
                 "answer_items": 38,
                 "items": 38,
                 "rejected": 0,
                 "sha256": "bbd84ac7cef6693a0f15015e8acf9892ad3bfbd606137e0210c22c016cf62518"
             },
             {
-                "section": "history:business-times:3",
+                "section": "history:business-times:4",
                 "answer_items": 39,
                 "items": 39,
                 "rejected": 0,
                 "sha256": "01ba22679f90a2b1b480ff569e9846849fc9e6198a7aafd9b7c579aae8e8f9f3"
-            },
-            {
-                "section": "history:business-times:4",
-                "answer_items": 21,
-                "items": 21,
-                "rejected": 0,
-                "sha256": "062e54a52a81b2d2343e22d4ec9a8d7cb73d246f68a22588c769dc53405c3837"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://www.sundaytimes.lk/261220/news/the-nation-owes-them-more-than-a-gift-667495.html",
-                "text_length": 468,
-                "sha256": "7e2ef36ca4d0e514babb9b80284e8152f5983f5d6ede76e48771235141a7da14"
+                "url": "https://www.sundaytimes.lk/261227/news/pakistan-hopes-for-meeting-with-akd-667803.html",
+                "text_length": 573,
+                "sha256": "78a90f794f856dbc74d708a15bfb4b3e0b54545af640852298508c813a426b8f"
             },
             {
                 "section": "article:2",
-                "url": "https://www.sundaytimes.lk/261220/news/govt-outlines-rules-for-soe-employee-bonuses-667493.html",
-                "text_length": 2217,
-                "sha256": "a76fd9850962aabbe3882dc959a0a3453677c7f6b2acf8e2c96b8040b06f1580"
+                "url": "https://www.sundaytimes.lk/261227/news/india-cracks-down-on-bid-to-revive-tamil-separatism-667801.html",
+                "text_length": 4986,
+                "sha256": "3b854c85d63c0031fb24723ecf0536d8146c83baf29689fc217cdabbd8e14fa7"
             },
             {
                 "section": "article:3",
-                "url": "https://www.sundaytimes.lk/261220/news/multibillion-rupee-air-defence-beef-up-anti-drone-systems-uavs-for-armed-forces-667491.html",
-                "text_length": 5311,
-                "sha256": "3c7930dfcf81df8543ab248ace24e140d34efa13a6e430a1dbdb685f2a7b6ff4"
+                "url": "https://www.sundaytimes.lk/261227/news/rtic-to-hold-crisis-meeting-on-monday-over-standoff-with-media-ministry-sec-667799.html",
+                "text_length": 3479,
+                "sha256": "faf9943f6257e35513f1e6993a760eb754ba39a9dc0ff6140c2fdc90d880a045"
             },
             {
                 "section": "article:4",
-                "url": "https://www.sundaytimes.lk/261220/news/rs-137-mn-in-unpaid-police-reward-money-written-off-667489.html",
-                "text_length": 2599,
-                "sha256": "2ae0306d638d65f4217855333806d993ec382bda762d67866f8a8f7eaf9d4f26"
+                "url": "https://www.sundaytimes.lk/261227/news/public-sector-vacancies-soar-to-a-staggering-312000-667797.html",
+                "text_length": 1828,
+                "sha256": "ff5d61a3a19018496be2bcde9ad040afd36d48073d15ef52d14efb626c8fe7e6"
             },
             {
                 "section": "article:5",
-                "url": "https://www.sundaytimes.lk/261220/news/commissioners-reject-media-ministry-secretarys-interference-in-rtic-appointment-667487.html",
-                "text_length": 1669,
-                "sha256": "98af119daeffda856fe5848ab0b1ca01483d5a8bc8f49dfa3bd6f4bdff3a2ca2"
+                "url": "https://www.sundaytimes.lk/261227/news/presidents-auditor-general-nominee-rtic-orders-cc-to-disclose-voting-pattern-667794.html",
+                "text_length": 4396,
+                "sha256": "0ffbcd67330954d22d9ad67eefe45a6f44a03ecc1a71e93ef31f423a9d2cc99b"
             }
         ]
     }

@@ -1,0 +1,3 @@
+Ed25519
+ceylonnews-sources-prod-ed25519-v1
+V4ybhvSU0ERTQCcNyuhgfm+VgxiE1DtRlo2zbihs6XZdbcat3FppivQ6+cdHYAktG7EGLworlBlnwU/iuhYYCA==

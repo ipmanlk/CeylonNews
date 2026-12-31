@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "mawrata/en",
-    "captured_at": "2026-12-26T06:56:57.218954761Z",
-    "clock": "2026-12-26T06:56:57.218954761Z",
+    "captured_at": "2026-12-31T12:21:55.277958101Z",
+    "clock": "2026-12-31T12:21:55.277958101Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -14,10 +14,10 @@
             "content_type": "text/plain; charset=utf-8",
             "bytes": 262,
             "headers": {
-                "age": "5180",
+                "age": "5806",
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 06:56:58 GMT",
-                "last-modified": "Sat, 26 Dec 2026 06:15:10 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:55 GMT",
+                "last-modified": "Thu, 31 Dec 2026 10:45:30 GMT",
                 "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\""
             }
         },
@@ -26,159 +26,459 @@
             "method": "GET",
             "url": "https://mawratanews.lk/feed/",
             "file": "mawrata-en/0002.xml",
-            "sha256": "e28f3281fb7ff55239e8dff072252a7ceca3ad37fde97eacb17da23e26d9e7b8",
+            "sha256": "1cb41fea68f494ae703bfcb1e541d6af786d69606cff0f49db592f49d1031832",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 51604,
+            "bytes": 48430,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:56:59 GMT",
-                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
-                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:57 GMT",
+                "etag": "W/\"820f0e5295e7ec8c30dd4ff0ddf45eb2\"",
+                "last-modified": "Thu, 31 Dec 2026 09:03:21 GMT",
                 "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
             }
         },
         {
             "phase": "latest:main",
             "method": "GET",
-            "url": "https://mawratanews.lk/news/tsunami-threat-looms-over-mediterranean-sea-get-ready-unesco-issues-warning/",
+            "url": "https://mawratanews.lk/",
             "file": "mawrata-en/0003.html",
-            "sha256": "f65625602946fe2b40bec44ae9389d8155ba433d44c1205382f15ae392f27523",
+            "sha256": "d447265e72677682f026048cc697e7667135f4b36508c9b76d8c113a3c0b8268",
             "status": 200,
             "content_type": "text/html; charset=UTF-8",
-            "bytes": 121048,
+            "bytes": 402519,
             "headers": {
                 "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:00 GMT",
-                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91879>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91879>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://mawratanews.lk/business/peoples-bank-holds-48th-annual-christmas-carols/",
-            "file": "mawrata-en/0004.html",
-            "sha256": "73f7d189008a72bfdc8f5d4aecd19e0c4c818556865e2d6e033f2a4443950c7a",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 115645,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:02 GMT",
-                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91874>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91874>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://mawratanews.lk/business/union-assurance-recognises-exceptional-talent-at-centre-functions-annual-awards-2025/",
-            "file": "mawrata-en/0005.html",
-            "sha256": "c151657a16f4dd17fb3ba41d1b67e9b50851777f53e51dd23262c62379699d54",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 122740,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:04 GMT",
-                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91870>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91870>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://mawratanews.lk/news/india-sri-lanka-economic-dialogue-partnership-progress-prosperity/",
-            "file": "mawrata-en/0006.html",
-            "sha256": "5522dea88094413a49d85745635e8a30c5e82bacfe8225b4b04f73bca6bb438a",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 120547,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:06 GMT",
-                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91866>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91866>; rel=shortlink"
-            }
-        },
-        {
-            "phase": "latest:main",
-            "method": "GET",
-            "url": "https://mawratanews.lk/news/itak-urges-uk-to-support-international-efforts-for-accountability-and-a-federal-political-solution-in-sri-lanka/",
-            "file": "mawrata-en/0007.html",
-            "sha256": "c293f78fe86ae97bbd112801be746c53eefee7f01bc3b5ac70b5d0e853216d50",
-            "status": 200,
-            "content_type": "text/html; charset=UTF-8",
-            "bytes": 129760,
-            "headers": {
-                "content-type": "text/html; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:08 GMT",
-                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91857>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91857>; rel=shortlink"
+                "date": "Thu, 31 Dec 2026 12:21:59 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/pages/7>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:1",
             "method": "GET",
             "url": "https://mawratanews.lk/feed/?paged=1",
-            "file": "mawrata-en/0008.xml",
+            "file": "mawrata-en/0004.xml",
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
             "status": 301,
             "content_type": "application/rss+xml; charset=UTF-8",
             "bytes": 0,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:08 GMT",
-                "etag": "\"65e4edac1c4593ab2bae0982772ea9af\"",
-                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "date": "Thu, 31 Dec 2026 12:21:59 GMT",
+                "etag": "\"820f0e5295e7ec8c30dd4ff0ddf45eb2\"",
+                "last-modified": "Thu, 31 Dec 2026 09:03:21 GMT",
                 "location": "https://mawratanews.lk/feed/"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/retired-police-sergeant-and-wife-abducted-in-white-van-shot-dead/",
+            "file": "mawrata-en/0005.html",
+            "sha256": "a430fac99e31ea803bb92747b4c9a7a0635f3f689fdc33b16fb36960e247549b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 117865,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:02 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92051>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92051>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/massive-public-protest-against-the-united-states-video/",
+            "file": "mawrata-en/0006.html",
+            "sha256": "caa461e777a23c882b1c3e4bb57498927ffd18a2ac496aa79d26d91bd7b226cf",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 115339,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:03 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92048>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92048>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/the-drug-crackdown-is-intensifying-in-the-north-as-well-as-the-south-untouchable-jaffna-drug-kingpin-arrested-assets-worth-rs-450-million-seized-video/",
+            "file": "mawrata-en/0007.html",
+            "sha256": "e317d3fe100b40b8cfeaf13365b0e11e35a53b8c8eb02cfe7802b87728d301e6",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 121493,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:04 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92026>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92026>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/sajith-named-kawanthissa-34-years-ago-he-also-named-another-tusker-nalaka-what-happened-when-sajith-met-nalaka-in-the-wild-watch-the-video-video/",
+            "file": "mawrata-en/0008.html",
+            "sha256": "984761e2391438ca87496a89b987ebe04a59fc2216da18530ebbcd3b04c63f2c",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 121613,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:05 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92023>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92023>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/despite-earlier-denials-ranjan-jayalal-submits-resignation-letter-kaduwela-municipal-commissioner-confirms-video/",
+            "file": "mawrata-en/0009.html",
+            "sha256": "2a4f474084ff89e31068111a77b7193ae276e7c4f08838eb2c47ea5eff62c4d5",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 119037,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:06 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92019>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92019>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:1",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/sri-lanka-among-26-countries-facing-slower-economic-growth-and-higher-inflation/",
+            "file": "mawrata-en/0010.html",
+            "sha256": "0a44c8e0917f07fb3dcd365ca252d232ca84737b104a0d623d2ffb51e22e3625",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 119504,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:07 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92016>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92016>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:2",
             "method": "GET",
             "url": "https://mawratanews.lk/feed/?paged=2",
-            "file": "mawrata-en/0009.xml",
-            "sha256": "0000c817d25d9810c828063be62d1884f8cf04e1a880a788b8725d2e3db08197",
+            "file": "mawrata-en/0011.xml",
+            "sha256": "1f1bbe386fb7404447c840cc85b3f3b3675d501345441c3ea3543e4f195c7c60",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 56186,
+            "bytes": 42580,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:11 GMT",
-                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
-                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:08 GMT",
+                "etag": "W/\"820f0e5295e7ec8c30dd4ff0ddf45eb2\"",
+                "last-modified": "Thu, 31 Dec 2026 09:03:21 GMT",
                 "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/chinese-research-vessel-ban-expires-in-january-high-powered-chinese-delegation-to-visit-sl-in-january-is-sls-dilemma/",
+            "file": "mawrata-en/0012.html",
+            "sha256": "6a94b6a7d7ef908fb47e12b0f517e761064eec9f42c5722689c5848d7a6c4e72",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 125289,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/92002>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=92002>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/sri-lankas-passport-takes-a-major-hit-drops-13-places-to-172nd-globally-lowest-ranking-since-2020/",
+            "file": "mawrata-en/0013.html",
+            "sha256": "5e601d72e206d545860295b2d5cf011f6227dc00352d7bb90aa8257252f14d2d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 120031,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:10 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91998>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91998>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/business/astron-limited-wins-historic-gold-at-the-prestigious-national-quality-awards/",
+            "file": "mawrata-en/0014.html",
+            "sha256": "ade8a03eb26729fc5edb7fb8e89034b179b3039c0b50ceaacb7aa5849d46fd37",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 123993,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:11 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91995>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91995>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/former-president-maithripala-sirisena-reveals-untold-secret-claims-ranil-and-mahinda-blocked-his-bid-to-execute-four-major-drug-traffickers-video/",
+            "file": "mawrata-en/0015.html",
+            "sha256": "0c4db106ba201eda8cbb0dc2eeeda4824bbc9330658d4710a622928da01010b2",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 121480,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:12 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91992>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91992>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/namal-godahewa-and-janaki-to-remain-behind-bars-as-new-year-begins-over-krrish-deal/",
+            "file": "mawrata-en/0016.html",
+            "sha256": "f06592f0bf8265dbec2d4c61cddec2491d2c775ebf1165a0616102061842c5ef",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 118562,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:13 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91989>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91989>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:2",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/chamara-reveals-seven-independent-members-set-to-join-sri-lanka-cricket-board-eran-is-coming-that-former-cricketer-is-coming-two-women-also-among-them-video/",
+            "file": "mawrata-en/0017.html",
+            "sha256": "ccf5874ce08a4cb5e173a671b6f203ba6bbc3354f68d9d2cf71f3f4685ebc08e",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 122989,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:15 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91986>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91986>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:3",
             "method": "GET",
             "url": "https://mawratanews.lk/feed/?paged=3",
-            "file": "mawrata-en/0010.xml",
-            "sha256": "ba7941373ba03da8674171b13c06a7e4bc142cc7b33c305bab8c075e56c6311b",
+            "file": "mawrata-en/0018.xml",
+            "sha256": "0c27d391019308f293620713f9eca09b09013f7c373543a1eaebe3d4d97787ea",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 61987,
+            "bytes": 54212,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:12 GMT",
-                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
-                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:15 GMT",
+                "etag": "W/\"820f0e5295e7ec8c30dd4ff0ddf45eb2\"",
+                "last-modified": "Thu, 31 Dec 2026 09:03:21 GMT",
                 "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/90-of-hard-drug-users-started-with-alcohol-and-tobacco-adic-sounds-alarm-over-growing-drug-threat-in-sri-lanka/",
+            "file": "mawrata-en/0019.html",
+            "sha256": "b432cc8bb4c86b2b546591517adf9c83981bc6db5f78c426d6dc3bfe4c74a0a0",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 125778,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:17 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91971>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91971>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/frontline-socialist-party-condemns-alleged-us-attack-on-cuba-urges-sri-lanka-to-intervene/",
+            "file": "mawrata-en/0020.html",
+            "sha256": "aa672999b24c878677d716a34c689135df84ed8a6e070fef7ec5a0e37869714b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 122935,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:18 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91968>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91968>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/trump-bombs-cuba-russia-and-china-condemn-us-military-strike/",
+            "file": "mawrata-en/0021.html",
+            "sha256": "6640dcbadef76042e7afd762eb53bf09c5f85060ca51f4ef6b1d2653353c4f42",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 121719,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:19 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91960>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91960>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/business/asia-asset-finance-plc-strengthens-its-reputation-for-corporate-excellence-with-bronze-at-tags-awards-2026/",
+            "file": "mawrata-en/0022.html",
+            "sha256": "0af0f6a3f66c9d0b2b1d737dd5815db336c9b2ce58178a0f7cc779a4da76901b",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 124463,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:20 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91957>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91957>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/president-achieves-one-of-his-targets-sri-lanka-set-to-make-history-by-this-evening/",
+            "file": "mawrata-en/0023.html",
+            "sha256": "36fcb2d8490e20b54aee84eb27e60ba4121bbade17b64e9845812eaf9a9b1e8d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 117352,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:21 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91954>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91954>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:3",
+            "method": "GET",
+            "url": "https://mawratanews.lk/business/asia-asset-finance-celebrates-its-greatest-strength-its-people-at-night-of-the-stars-2026/",
+            "file": "mawrata-en/0024.html",
+            "sha256": "c5a626cd2ba2848866f4907aea5c107a386072c24c3842f1fa70f105fc16132d",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 123147,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:22 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91951>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91951>; rel=shortlink"
             }
         },
         {
             "phase": "history:main:4",
             "method": "GET",
             "url": "https://mawratanews.lk/feed/?paged=4",
-            "file": "mawrata-en/0011.xml",
-            "sha256": "d1967c010b8af29b630bba5294a3ac30b6e150d6cb420860ea74c3f73647929c",
+            "file": "mawrata-en/0025.xml",
+            "sha256": "a1bc83aa83b38b09a88d104042b7ec679fef6fc39e99a4b6b6195ae8117f78af",
             "status": 200,
             "content_type": "application/rss+xml; charset=UTF-8",
-            "bytes": 50875,
+            "bytes": 60366,
             "headers": {
                 "content-type": "application/rss+xml; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 06:57:13 GMT",
-                "etag": "W/\"65e4edac1c4593ab2bae0982772ea9af\"",
-                "last-modified": "Fri, 25 Dec 2026 13:30:33 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:22 GMT",
+                "etag": "W/\"820f0e5295e7ec8c30dd4ff0ddf45eb2\"",
+                "last-modified": "Thu, 31 Dec 2026 09:03:21 GMT",
                 "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/>; rel=\"canonical\""
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/bhutanese-pilgrim-dies-while-descending-sri-pada/",
+            "file": "mawrata-en/0026.html",
+            "sha256": "23abae1456b73442fc8afe84c8320b616ef351b7caa7ffe6df5cd12c89b56f35",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 116122,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:24 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91938>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91938>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/cybersecurity-concerns-rise-as-digital-banking-services-face-disruptions-in-sri-lanka/",
+            "file": "mawrata-en/0027.html",
+            "sha256": "154ca783e00134695cdcd151ff8f46f888eafc2af507a49448e3556a16730032",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 121285,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:25 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91937>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91937>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/will-electricity-bills-surge-at-the-start-of-the-new-year/",
+            "file": "mawrata-en/0028.html",
+            "sha256": "782c1ffa58b9ec0acc898e6c741d7926f36a65b58e12fa72d98c8cf1b309a4a0",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 116714,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:26 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91934>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91934>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/presidents-auditor-general-nominee-rtic-orders-constitutional-council-to-disclose-voting-details/",
+            "file": "mawrata-en/0029.html",
+            "sha256": "40193d469d4828a4ecb4f368b6068ab23f38699ae9d4e949216f150c811649af",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 126165,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:27 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91917>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91917>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/sri-lankas-apparel-industry-in-crisis-as-global-brands-cut-orders-and-export-earnings-decline/",
+            "file": "mawrata-en/0030.html",
+            "sha256": "bc1692179bad149a5dc045579652fcf9f84c461463f1684fef07aa079dc88f8f",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 124894,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:28 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91914>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91914>; rel=shortlink"
+            }
+        },
+        {
+            "phase": "history:main:4",
+            "method": "GET",
+            "url": "https://mawratanews.lk/news/new-imf-deal-looms-as-sri-lanka-faces-billion-dollar-debt-repayment-crisis/",
+            "file": "mawrata-en/0031.html",
+            "sha256": "1fa30fa5b98a3947734dbe93e02dfbd7fa523135db6ea6dfcc49c90bcecfef17",
+            "status": 200,
+            "content_type": "text/html; charset=UTF-8",
+            "bytes": 123181,
+            "headers": {
+                "content-type": "text/html; charset=UTF-8",
+                "date": "Thu, 31 Dec 2026 12:22:29 GMT",
+                "link": "<https://mawratanews.lk/wp-json/>; rel=\"https://api.w.org/\", <https://mawratanews.lk/wp-json/wp/v2/posts/91910>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://mawratanews.lk/?p=91910>; rel=shortlink"
             }
         }
     ],
@@ -189,67 +489,67 @@
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "3fda2e94e737f924aa0072d93b0b051dff3dcd29bb876922bf04b8c78203203c"
+                "sha256": "cd0423e4e9e41d32e8ae7c8adf3bf1009bebd259dbb51a0a77dd14b50b641ebf"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "c86d807af892a7d8d6abe1aed19806dcdd24b1bb37bd291ca5ccc682d8ddccea"
+                "sha256": "bb752ba72ad2e4ae2e6045b01598b883c12eb666ce1835205a2275cface9c0de"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "188efb0496e7ad15e3b45802270d3c026767f4fc985f46601e22ed251e3d5e3f"
+                "sha256": "454d3439f071e034e02d268050aeb187a40a2de28d467f8f2930b897feb52c71"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "a58541257e515cfb70df0196ff14e3cdb3a6b5d7af9b792312eb2cf173ff81e6"
+                "sha256": "90788e7c54a32ae234a83b877732a9bc7c096c9fb5d14d3c349d51c0ab59ae4e"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 10,
                 "items": 10,
                 "rejected": 0,
-                "sha256": "fae772265c11fc80b27f4b6692c502a95f57aa11e606979ad63b1b59cf773960"
+                "sha256": "430bcead30a171651cc310cf5533f733b61ad702185de123e13aff0f28feba26"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://mawratanews.lk/news/tsunami-threat-looms-over-mediterranean-sea-get-ready-unesco-issues-warning/",
-                "text_length": 2345,
-                "sha256": "4b945a74ca9fb1506e8677ae4d9c90a459ea4740a41dd51d028bd15742a49db9"
+                "url": "https://mawratanews.lk/news/retired-police-sergeant-and-wife-abducted-in-white-van-shot-dead/",
+                "text_length": 1404,
+                "sha256": "4633829f1bef13fcfa90990329fceb3038fb86c3dbe9b60eff35331f09988303"
             },
             {
                 "section": "article:2",
-                "url": "https://mawratanews.lk/business/peoples-bank-holds-48th-annual-christmas-carols/",
-                "text_length": 1046,
-                "sha256": "c2339de1538b60f6c534059c5cf3725881a81fe32923755461d95cf372c63c9b"
+                "url": "https://mawratanews.lk/news/massive-public-protest-against-the-united-states-video/",
+                "text_length": 97,
+                "sha256": "096c407bd688a40add2896eb6b9afed925d3949adfe8b20af9d7ae4237d04617"
             },
             {
                 "section": "article:3",
-                "url": "https://mawratanews.lk/news/they-promised-queues-would-only-be-outside-cinemas-after-coming-to-power-now-people-are-queuing-for-gas-during-the-festive-season-opposition-leader-makes-special-statement-video/",
-                "text_length": 3716,
-                "sha256": "923d444c0799c61a0dd48f2170315d98d01531bba8495ac9fe4da7bcfc9cb90c"
+                "url": "https://mawratanews.lk/news/president-takes-another-step-forward-in-fight-against-drugs-meets-western-province-police-chiefs-following-discussions-with-southern-police-officers-photos/",
+                "text_length": 3460,
+                "sha256": "edc2f214050166689851174802ae6cdff6677382d72519ec1e52791f1c222e3e"
             },
             {
                 "section": "article:4",
-                "url": "https://mawratanews.lk/news/another-section-of-digavapi-stupa-collapses/",
-                "text_length": 751,
-                "sha256": "c411e8567289ae5a0dc00c07aa555dea9af63163045d66379ca8b520293c0159"
+                "url": "https://mawratanews.lk/news/the-drug-crackdown-is-intensifying-in-the-north-as-well-as-the-south-untouchable-jaffna-drug-kingpin-arrested-assets-worth-rs-450-million-seized-video/",
+                "text_length": 142,
+                "sha256": "647393c9ecebab3997ce614a3b8d79bedde8d2cd6af321465087be3044b426b0"
             },
             {
                 "section": "article:5",
-                "url": "https://mawratanews.lk/business/union-assurance-recognises-exceptional-talent-at-centre-functions-annual-awards-2025/",
-                "text_length": 3533,
-                "sha256": "437ce58d457eb0126165d155fd1e28cd7c00c23b72672e301e2950c989794a96"
+                "url": "https://mawratanews.lk/news/sajith-named-kawanthissa-34-years-ago-he-also-named-another-tusker-nalaka-what-happened-when-sajith-met-nalaka-in-the-wild-watch-the-video-video/",
+                "text_length": 308,
+                "sha256": "781f03ecf3a210ff90d5cac4c60501ef443d104dbc923e313a37c29e20799c56"
             }
         ]
     }

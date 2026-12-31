@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "sri-lanka-mirror/en",
-    "captured_at": "2026-12-26T05:25:39.583305817Z",
-    "clock": "2026-12-26T05:25:39.583305817Z",
+    "captured_at": "2026-12-31T12:22:36.161039865Z",
+    "clock": "2026-12-31T12:22:36.161039865Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -14,9 +14,9 @@
             "content_type": "text/plain; charset=utf-8",
             "bytes": 2781,
             "headers": {
-                "age": "2940",
+                "age": "2959",
                 "content-type": "text/plain; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:25:40 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:36 GMT"
             }
         },
         {
@@ -30,7 +30,7 @@
             "bytes": 50,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 05:25:41 GMT",
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT",
                 "location": "/archives"
             }
         },
@@ -39,13 +39,13 @@
             "method": "GET",
             "url": "https://srilankamirror.com/archives",
             "file": "sri-lanka-mirror-en/0003.html",
-            "sha256": "706aaf4f5ebcea1ca8589af663a11a7d19b1045a53fba29d32f81e30e510d133",
+            "sha256": "ff3686ab04ca862ba599f6bf15b5917f4465f98055cbb24d67e6a3382b46f387",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 89220,
+            "bytes": 89617,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:42 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:38 GMT"
             }
         },
         {
@@ -53,13 +53,13 @@
             "method": "GET",
             "url": "https://srilankamirror.com/archives?page=2",
             "file": "sri-lanka-mirror-en/0004.html",
-            "sha256": "b6af960eccc0d01f3dfb908435da4bc51964af7c648b2a06385b95d6587fb6d0",
+            "sha256": "0c6826a28d093f52f3669f5cbc3b2b1326066967125c4460e15a8ffd99b20fb6",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 89694,
+            "bytes": 89400,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:45 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:41 GMT"
             }
         },
         {
@@ -67,13 +67,13 @@
             "method": "GET",
             "url": "https://srilankamirror.com/archives?page=3",
             "file": "sri-lanka-mirror-en/0005.html",
-            "sha256": "f8acb71501ed602e756874bfe71e16cc667b1eb63ecba4d5404052a4a920de62",
+            "sha256": "ef8a31bf0f80cbbe4df2ad717066c4b24f8665840c0920348bfb24b4bf35709d",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 89738,
+            "bytes": 89086,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:46 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:42 GMT"
             }
         },
         {
@@ -81,83 +81,83 @@
             "method": "GET",
             "url": "https://srilankamirror.com/archives?page=4",
             "file": "sri-lanka-mirror-en/0006.html",
-            "sha256": "3a79193a2657223ce28962c0a36de64234028c15966f3c24e31ba934afe3b1ae",
+            "sha256": "06686fc5a28209d8d6046cf9b67d011c95a536d3e40c397bdceed91a98f61ac7",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 89306,
+            "bytes": 89124,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:47 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:43 GMT"
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://srilankamirror.com/2026/12/26/news/showers-expected-in-several-provinces-today",
+            "url": "https://srilankamirror.com/2026/12/31/news/hayeshikas-husband-arrested-with-forged-driving-licence",
             "file": "sri-lanka-mirror-en/0007.html",
-            "sha256": "b67fac654704c6152e35b1b2fed55163543d2f3dd891fbc81e00f988954a81f7",
+            "sha256": "bc48003b69ec8f4b5f26762d80b4444e67b2393e7082236109de553e482f45d2",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 72106,
+            "bytes": 73317,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:47 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT"
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://srilankamirror.com/2026/12/26/news/22-years-since-devastating-tsunami-disaster",
+            "url": "https://srilankamirror.com/2026/12/31/news/navy-seizes-2-illegal-immigrants-facilitator-in-talaimannar",
             "file": "sri-lanka-mirror-en/0008.html",
-            "sha256": "e2bf70029b44a6b9b82682d136f20fdbf29b7013f198dbad2c769536ca445905",
+            "sha256": "ff863c764ef8f5d990545a9abea989661eae018a0f477c1a57036e5c980d3a7b",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 72217,
+            "bytes": 72983,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:48 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:44 GMT"
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://srilankamirror.com/2026/12/25/news/heavy-rains-forecast-for-tonight",
+            "url": "https://srilankamirror.com/2026/12/30/news/new-air-force-commander-appointed",
             "file": "sri-lanka-mirror-en/0009.html",
-            "sha256": "757bf0bf32c46ed9ac970770431cf3aa0ab484807c7d8fd73c4e1cbd4cc11ef2",
+            "sha256": "2ba3bc6f2a23acebc6ec59925cc165a1e6864b439fc4c75eb9b5883e2bdf3432",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 74247,
+            "bytes": 72571,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:48 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT"
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://srilankamirror.com/2026/12/25/news/probe-launched-over-fake-fb-posts-on-minister-ananda-wijepala",
+            "url": "https://srilankamirror.com/2026/12/31/news/dont-give-fireworks-to-children-during-new-year-celebrations-dr-deepal",
             "file": "sri-lanka-mirror-en/0010.html",
-            "sha256": "d0fc30a5f44b1dbded792581550e2f9afd1745789ae56da58aee108c58d8348e",
+            "sha256": "6aa115da880e1035a6736f62e9066344e1c5cf16d0d810adb08790d8ef793113",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 72803,
+            "bytes": 72466,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:49 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:45 GMT"
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://srilankamirror.com/2026/12/25/news/2-women-remanded-over-israel-job-scam",
+            "url": "https://srilankamirror.com/2026/12/31/news/senior-attorney-at-law-kalyananda-thiranagama-no-more",
             "file": "sri-lanka-mirror-en/0011.html",
-            "sha256": "5a588e6d4880db8e57de3607dddb9f02a473fc0b1f55c512b0d0d1f51773af7d",
+            "sha256": "b5570e3fd48e39ea478b4424e9907c45fddef42a6cb4cf5cf89fea9aee8e60e7",
             "status": 200,
             "content_type": "text/html",
-            "bytes": 72192,
+            "bytes": 72455,
             "headers": {
                 "content-type": "text/html",
-                "date": "Sat, 26 Dec 2026 05:25:49 GMT"
+                "date": "Thu, 31 Dec 2026 12:22:46 GMT"
             }
         }
     ],
@@ -168,67 +168,67 @@
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
-                "sha256": "8dc410cb1caa1b635e49f3294e5048867c64a5430825830db9636cf5c9c932d6"
+                "sha256": "c238acaae5c1f33c7624acd342773319dabdb0a5ffe7237f6fb54e1e29c03a4d"
             },
             {
                 "section": "history:main:1",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
-                "sha256": "dd6b9fc2b852066e13d1dc55b9e6b81d33a79539ba891834526a74214c9fadca"
+                "sha256": "8464e5c2d765de50dad6c4e24e716a3512208e26081f62df9aeb6eb59a80bb69"
             },
             {
                 "section": "history:main:2",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
-                "sha256": "80424224e1c6c25220d00d6865fdcce3196b275692c7c65a26a8a6a859cf72b8"
+                "sha256": "5ce436bc975e6a9ca37be60dbb06c8df861f27bbdd88ed6b4f4e1a7b8f3c4b34"
             },
             {
                 "section": "history:main:3",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
-                "sha256": "ffa83a52373d0dda502c1cb855baae30e7fc7db0701c78e49cfa2d4581addf28"
+                "sha256": "1ecf40a81fca85e19aec1a319590a6adb41cb1d2bb10362eabaef5114af200ef"
             },
             {
                 "section": "history:main:4",
                 "answer_items": 24,
                 "items": 24,
                 "rejected": 0,
-                "sha256": "b3bac98c0cb3b4b48d3a5bae5c58bae9511d6a8b0e68acf11551173b5bb7bc78"
+                "sha256": "4d609a45c39a61eb5c0e315484dbe4df99fdc6d2b5ee46f7cca84b1f915f8434"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://srilankamirror.com/2026/12/26/news/showers-expected-in-several-provinces-today",
-                "text_length": 835,
-                "sha256": "ef072cf39ba33731b42d5c0b388bb9be0ee8fb247ffb02f8ee61bef6cf73dd26"
+                "url": "https://srilankamirror.com/2026/12/31/news/hayeshikas-husband-arrested-with-forged-driving-licence",
+                "text_length": 1166,
+                "sha256": "400964e749eb6bf3f47c8480fd48b5465285649c4280fab570297f407a2b5358"
             },
             {
                 "section": "article:2",
-                "url": "https://srilankamirror.com/2026/12/26/news/22-years-since-devastating-tsunami-disaster",
-                "text_length": 1093,
-                "sha256": "a4a82328ebe7896394b3c80da1926cf1933b45ee2708a57ce45d92fd93fec2a1"
+                "url": "https://srilankamirror.com/2026/12/31/news/navy-seizes-2-illegal-immigrants-facilitator-in-talaimannar",
+                "text_length": 837,
+                "sha256": "038386f916fa6159de9597e582f58faeb3f33a093ab57fbe73aa9a6c53f2e917"
             },
             {
                 "section": "article:3",
-                "url": "https://srilankamirror.com/2026/12/25/news/heavy-rains-forecast-for-tonight",
-                "text_length": 1978,
-                "sha256": "3557bd2c1564305d70eee78e5576885418e950b752349f6902e82b0a985b29e5"
+                "url": "https://srilankamirror.com/2026/12/30/news/new-air-force-commander-appointed",
+                "text_length": 691,
+                "sha256": "fc3777ffe0d4c658251e35427fcddc1864dda89671b1b31aa8fd66427f3d1a24"
             },
             {
                 "section": "article:4",
-                "url": "https://srilankamirror.com/2026/12/25/news/probe-launched-over-fake-fb-posts-on-minister-ananda-wijepala",
-                "text_length": 1462,
-                "sha256": "6a4370c3aaa7abcba255f3619e6400fd1cc667d5bb42cc4b054c9002c8224c64"
+                "url": "https://srilankamirror.com/2026/12/31/news/dont-give-fireworks-to-children-during-new-year-celebrations-dr-deepal",
+                "text_length": 407,
+                "sha256": "3a74f8ccb6b251fe78d176cdcad2335d29c37d0bea0e57326e9fe13695471aae"
             },
             {
                 "section": "article:5",
-                "url": "https://srilankamirror.com/2026/12/25/news/2-women-remanded-over-israel-job-scam",
-                "text_length": 1032,
-                "sha256": "c73485c7fefe4d067b914144318804b9be5311b3cd8cb413eb3f549044ee6925"
+                "url": "https://srilankamirror.com/2026/12/31/news/senior-attorney-at-law-kalyananda-thiranagama-no-more",
+                "text_length": 375,
+                "sha256": "98f8333e9e5804439fe989460100837f7a162da14401dec03edc46672ca9e635"
             }
         ]
     }

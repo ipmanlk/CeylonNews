@@ -1,8 +1,8 @@
 {
     "version": 1,
     "pipeline": "derana/en",
-    "captured_at": "2026-12-26T03:48:32.807428133Z",
-    "clock": "2026-12-26T03:48:32.807428133Z",
+    "captured_at": "2026-12-31T12:21:04.128507606Z",
+    "clock": "2026-12-31T12:21:04.128507606Z",
     "pages": [
         {
             "phase": "latest:main",
@@ -15,9 +15,9 @@
             "bytes": 172,
             "headers": {
                 "content-type": "text/plain; charset=UTF-8",
-                "date": "Sat, 26 Dec 2026 03:48:33 GMT",
-                "etag": "W/\"ac-1a247596e48\"",
-                "last-modified": "Sat, 05 Dec 2026 17:56:13 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:04 GMT",
+                "etag": "W/\"ac-1a2c79386c0\"",
+                "last-modified": "Wed, 30 Dec 2026 15:31:04 GMT"
             }
         },
         {
@@ -25,28 +25,43 @@
             "method": "GET",
             "url": "https://adaderana.lk/rss.xml",
             "file": "derana-en/0002.xml",
-            "sha256": "cf7a75a07a8cc380e1d9dd67bbfc1dcf00fefe3e6afd586f6cf1070aa1de9243",
+            "sha256": "10cd6b7c479aeb158b7aac87321aa41e406635bd3126cbb5db52b2757df486ad",
             "status": 200,
             "content_type": "application/rss+xml; charset=utf-8",
-            "bytes": 10115,
+            "bytes": 10551,
             "headers": {
                 "content-type": "application/rss+xml; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:34 GMT"
+                "date": "Thu, 31 Dec 2026 12:21:05 GMT"
+            }
+        },
+        {
+            "phase": "latest:main",
+            "method": "GET",
+            "url": "https://adaderana.lk/",
+            "file": "derana-en/0003.html",
+            "sha256": "199383d53d2eb18de436250d22bf443c46681be5dffb39ffbccb52da1f0a61d7",
+            "status": 200,
+            "content_type": "text/html; charset=utf-8",
+            "bytes": 908228,
+            "headers": {
+                "content-type": "text/html; charset=utf-8",
+                "date": "Thu, 31 Dec 2026 12:21:06 GMT",
+                "etag": "\"hmfhvoezrtjgba\""
             }
         },
         {
             "phase": "history:latest:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/latest/page/1",
-            "file": "derana-en/0003.html",
-            "sha256": "a44f6e51fb6bae4ce68dbcf9ebe7802c7bbf00ee98ec0c351bc6884d32af36d1",
+            "file": "derana-en/0004.html",
+            "sha256": "243a61508aa534975a5a26930693808a7414839f972dadd0f8856452bacac056",
             "status": 307,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 115028,
+            "bytes": 121683,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:35 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\"",
+                "date": "Thu, 31 Dec 2026 12:21:07 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\"",
                 "location": "/categories/latest"
             }
         },
@@ -54,75 +69,75 @@
             "phase": "history:latest:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/latest",
-            "file": "derana-en/0004.html",
-            "sha256": "1effca3828bc941d56c063e3a46bef9aaaf0b24379f502ed91b8c3ab5f7f0292",
+            "file": "derana-en/0005.html",
+            "sha256": "8f58c0a449ee2908c1d29cd5b639e7c52c365b4de6f655ed4c02610151db2db0",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 370029,
+            "bytes": 381038,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:36 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:08 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:latest:2",
             "method": "GET",
             "url": "https://adaderana.lk/categories/latest/page/2",
-            "file": "derana-en/0005.html",
-            "sha256": "3c7e1dc36717b8e6f9a19110f72c2bbf92133d9c8ce6e2117305a52fc1f15a03",
+            "file": "derana-en/0006.html",
+            "sha256": "159721b53fb70ee26c439f3f1fa70158f1281ede97a50bd31fd61315af8e19f0",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 377353,
+            "bytes": 382404,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:37 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:09 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:latest:3",
             "method": "GET",
             "url": "https://adaderana.lk/categories/latest/page/3",
-            "file": "derana-en/0006.html",
-            "sha256": "9631a6630a8eac927113fc700cbeaab1626da61345f00cb71eab5d16940f3428",
+            "file": "derana-en/0007.html",
+            "sha256": "ea20516f167721ec5a08a20a02a3d0a39e2c87b7735d9a644fbfc92b313e65da",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 377825,
+            "bytes": 380322,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:38 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:10 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:latest:4",
             "method": "GET",
             "url": "https://adaderana.lk/categories/latest/page/4",
-            "file": "derana-en/0007.html",
-            "sha256": "d5fe94822d1355c775b4fe426add6c8a80d54c66a4d6588c8ec38411720a7089",
+            "file": "derana-en/0008.html",
+            "sha256": "e7f685019874afb2cceb79c2cdbf6bc31be172fdf2b39ac4930f4137d05dc757",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 371939,
+            "bytes": 380614,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:39 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:11 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:sports:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/sports/page/1",
-            "file": "derana-en/0008.html",
-            "sha256": "4dd7457d58368fbe74388d2ff4a9419eadcd19fd1cd31eaf392c76ba2a9cb149",
+            "file": "derana-en/0009.html",
+            "sha256": "ab93392bb98506dbf59d5cf9b6baa80beb38cc7e1069ca0233513384acb04720",
             "status": 307,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 115028,
+            "bytes": 121683,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:40 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\"",
+                "date": "Thu, 31 Dec 2026 12:21:12 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\"",
                 "location": "/categories/sports"
             }
         },
@@ -130,75 +145,75 @@
             "phase": "history:sports:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/sports",
-            "file": "derana-en/0009.html",
-            "sha256": "3eb0d3480b7db8987416364315bb98f257fa0622df10ffc7ed6385702c587aed",
+            "file": "derana-en/0010.html",
+            "sha256": "8375fee548d37e3cefda820e7773cd5acbdf0b6335c899d341830f3dcf3ba3ee",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 371209,
+            "bytes": 376219,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:43 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:13 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:sports:2",
             "method": "GET",
             "url": "https://adaderana.lk/categories/sports/page/2",
-            "file": "derana-en/0010.html",
-            "sha256": "94b0c6c85b5b061779f97d0c17f2a1e1610d344772e50256c6e889b297ad38ee",
+            "file": "derana-en/0011.html",
+            "sha256": "e02a95f69d61b0bb42a046c5d30d4e30ff633cf85783a9404d5cd9f0a3ff8d9b",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 371112,
+            "bytes": 379398,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:45 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:14 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:sports:3",
             "method": "GET",
             "url": "https://adaderana.lk/categories/sports/page/3",
-            "file": "derana-en/0011.html",
-            "sha256": "cb5e5b5cbea88caf194988ac48ba3eacbc640e714dafbcf83749cb1b35b638af",
+            "file": "derana-en/0012.html",
+            "sha256": "2eb1b0c9b243642c61f0b0bfd50ec904e344a2c2bc0bc0fb5b75765f8c5b28bd",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 369980,
+            "bytes": 378063,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:46 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:15 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:sports:4",
             "method": "GET",
             "url": "https://adaderana.lk/categories/sports/page/4",
-            "file": "derana-en/0012.html",
-            "sha256": "5bfbc5f78a17eeef8f14f6d9e69d963b520f3219eba5584ad1882953d6bf43bf",
+            "file": "derana-en/0013.html",
+            "sha256": "2caf0580a2450b559d9a7c5a2a5809114b3581fcb9ad7759c6ed5b860611f20c",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 370358,
+            "bytes": 377335,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:47 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:16 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:science-and-tech:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/science-and-tech/page/1",
-            "file": "derana-en/0013.html",
-            "sha256": "998d685ac0c46f0beb619fe65602e06b0b607598735dc006b896285dfab91e9f",
+            "file": "derana-en/0014.html",
+            "sha256": "217f3b9799cb2fef511f31368596a03ce8d637f9ae929ac9442279b98f4b5613",
             "status": 307,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 115188,
+            "bytes": 121843,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:48 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\"",
+                "date": "Thu, 31 Dec 2026 12:21:17 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\"",
                 "location": "/categories/science-and-tech"
             }
         },
@@ -206,75 +221,75 @@
             "phase": "history:science-and-tech:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/science-and-tech",
-            "file": "derana-en/0014.html",
-            "sha256": "94b00f6aceec9eaa1e1d11a45a2dd359a4dcbf28d765d8e3bb157f82e6a85bc4",
+            "file": "derana-en/0015.html",
+            "sha256": "7c825fd728862ac8ea200ee1269cd7de53ee0768848a9ce0c6bf712c087de2ac",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 368132,
+            "bytes": 374811,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:49 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:18 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:science-and-tech:2",
             "method": "GET",
             "url": "https://adaderana.lk/categories/science-and-tech/page/2",
-            "file": "derana-en/0015.html",
-            "sha256": "bda81b72e2e53531ea030c8d3b7fc345509f90b9759dfc9845605fce9a2db8e6",
+            "file": "derana-en/0016.html",
+            "sha256": "54bb05684c5d06b4295cc4b02baa70769d033655345c446c9d579041f2aadb29",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 371401,
+            "bytes": 378537,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:50 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:19 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:science-and-tech:3",
             "method": "GET",
             "url": "https://adaderana.lk/categories/science-and-tech/page/3",
-            "file": "derana-en/0016.html",
-            "sha256": "359ba039443227478542f88f58ab84f3662a0188a5b591bd5970a26143dbf43e",
+            "file": "derana-en/0017.html",
+            "sha256": "be758dea76bbfccb1eb07d87592f2fc36b873d7fc80484ecdaf4b16611f8e3f5",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 370990,
+            "bytes": 378703,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:51 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:20 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:science-and-tech:4",
             "method": "GET",
             "url": "https://adaderana.lk/categories/science-and-tech/page/4",
-            "file": "derana-en/0017.html",
-            "sha256": "07480e554f8f3a0c6b540f39261cb55fc1d6efd903fb0b84e6639504c85b1ae3",
+            "file": "derana-en/0018.html",
+            "sha256": "9f84e3072b93ea7b05fa209821aa0501e60a1307c5dbe8eae1056f749f309111",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 369700,
+            "bytes": 375660,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:52 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:21 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:entertainment:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/entertainment/page/1",
-            "file": "derana-en/0018.html",
-            "sha256": "da443cc67830bab57f5183406d1c2d9d27367cc924ecdd40dfc3cb5d76113e15",
+            "file": "derana-en/0019.html",
+            "sha256": "1e486937b8f3c35f5e41b25adf31c2748892449526c9a02a2d41eb62695009d7",
             "status": 307,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 115126,
+            "bytes": 121781,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:53 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\"",
+                "date": "Thu, 31 Dec 2026 12:21:22 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\"",
                 "location": "/categories/entertainment"
             }
         },
@@ -282,75 +297,75 @@
             "phase": "history:entertainment:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/entertainment",
-            "file": "derana-en/0019.html",
-            "sha256": "71aba6d7b92351de09e48ef063af56a1871b4aec906bd907d11b6d9b99fdac20",
+            "file": "derana-en/0020.html",
+            "sha256": "c9449b7895373b59b9b7b8df7f3e4d3f3bc5f2e0da7f67d980d37bc2a10c3fdc",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 367598,
+            "bytes": 375812,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:54 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:23 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:entertainment:2",
             "method": "GET",
             "url": "https://adaderana.lk/categories/entertainment/page/2",
-            "file": "derana-en/0020.html",
-            "sha256": "56b558db1b41e2caf0a4029193dc2dd0888dc2d60c5bf8ce62bb3d7bde4af573",
+            "file": "derana-en/0021.html",
+            "sha256": "dc95b945c333047f3d5093be1c6b0804e2d5c2227eedfb7245439da6188afe44",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 371276,
+            "bytes": 377628,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:55 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:24 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:entertainment:3",
             "method": "GET",
             "url": "https://adaderana.lk/categories/entertainment/page/3",
-            "file": "derana-en/0021.html",
-            "sha256": "8fb916659cad5c398065cb20648e4fdffbd8255f1bedf927be44dae781b5295a",
+            "file": "derana-en/0022.html",
+            "sha256": "45e2b60d1bd5490b28541fe3b0169dd90e634f82f67f56697377e2a2c3705121",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 368542,
+            "bytes": 375211,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:56 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:25 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:entertainment:4",
             "method": "GET",
             "url": "https://adaderana.lk/categories/entertainment/page/4",
-            "file": "derana-en/0022.html",
-            "sha256": "b05e0e578f237d23063228ef9a832c9c48c6d8d2ec69548a8ef39313ac617d0b",
+            "file": "derana-en/0023.html",
+            "sha256": "76849f2793e79310431d11b5c240407916ea5ac0519ee14ae4de49896c1ff2f1",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 370626,
+            "bytes": 378085,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:57 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:26 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:other:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/other/page/1",
-            "file": "derana-en/0023.html",
-            "sha256": "e00f91adf82f35baf905d2ee536877fc2ae9aad77e19b01aa1bda6a17677cdf0",
+            "file": "derana-en/0024.html",
+            "sha256": "8a1389df77d10c1f6787527cc3e020c214cf95f2b52b377cbb4dab30728b7fc1",
             "status": 307,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 115014,
+            "bytes": 121669,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:58 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\"",
+                "date": "Thu, 31 Dec 2026 12:21:27 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\"",
                 "location": "/categories/other"
             }
         },
@@ -358,135 +373,135 @@
             "phase": "history:other:1",
             "method": "GET",
             "url": "https://adaderana.lk/categories/other",
-            "file": "derana-en/0024.html",
-            "sha256": "e87506790762728fa3e485b7d2a58b98636e6b7785bffcfcdc93d0759867bc1f",
+            "file": "derana-en/0025.html",
+            "sha256": "62a9dcc199002a58b5de19213093f16ecd08d655856d35f97e1971510c2d12fb",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 369304,
+            "bytes": 376286,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:48:59 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:28 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:other:2",
             "method": "GET",
             "url": "https://adaderana.lk/categories/other/page/2",
-            "file": "derana-en/0025.html",
-            "sha256": "e7a0fe44aee2f94bfaab69842ef4df078877a5806458ab70a8bf19a49daeb3a2",
+            "file": "derana-en/0026.html",
+            "sha256": "60a39669074a204aa8483dffa6a5cbcdcae23bc2f6ad25231a28db010f0b17c9",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 370560,
+            "bytes": 377025,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:00 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:29 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:other:3",
             "method": "GET",
             "url": "https://adaderana.lk/categories/other/page/3",
-            "file": "derana-en/0026.html",
-            "sha256": "81833e755836fed2d137d01566b081188b63f4e5a436084ed8353c0b20f82fe1",
+            "file": "derana-en/0027.html",
+            "sha256": "d11361e311045f9166e911f0629ab4ddfb37e82b7c5ff587053ddd51024c6ad0",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 368823,
+            "bytes": 377918,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:01 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:30 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "history:other:4",
             "method": "GET",
             "url": "https://adaderana.lk/categories/other/page/4",
-            "file": "derana-en/0027.html",
-            "sha256": "1fb25aaa006e4f98b99ca202548b49e5502c7b105ab499ab6bf64adbe70eaf54",
+            "file": "derana-en/0028.html",
+            "sha256": "4fe4247191df7711c6ce6a96793f7c8b5306a3e1923880ffc8cb92275d8d3432",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 371186,
+            "bytes": 375821,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:02 GMT",
-                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/news/header-logo-news-snow-v4.png>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/5b5564b3cabcf68d.css>; rel=preload; as=\"style\""
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT",
+                "link": "</_next/static/media/87c308736349c32d-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/f7799446931c9fb6-s.p.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </images/logo/header-logo-news.webp>; rel=preload; as=\"image\", </_next/static/css/1a744d5c4888d920.css>; rel=preload; as=\"style\", </_next/static/css/948dd626fecb0429.css>; rel=preload; as=\"style\""
             }
         },
         {
             "phase": "article:1",
             "method": "GET",
-            "url": "https://adaderana.lk/news/253905",
-            "file": "derana-en/0028.html",
-            "sha256": "efaf69df138c2ce1c587f165e22cd2f4013c26760a4b7677e4df69123fa0798c",
+            "url": "https://adaderana.lk/news/254206",
+            "file": "derana-en/0029.html",
+            "sha256": "a98e937d968dbc06d7100ec2e8780d4a219a2d317cac384f30bb86a0890655f2",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 335774,
+            "bytes": 348427,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:02 GMT",
-                "etag": "\"4yuhz0ttm376uv\""
+                "date": "Thu, 31 Dec 2026 12:21:31 GMT",
+                "etag": "\"q5fpz4gvqd7gjs\""
             }
         },
         {
             "phase": "article:2",
             "method": "GET",
-            "url": "https://adaderana.lk/news/253904",
-            "file": "derana-en/0029.html",
-            "sha256": "544c50a2dfa1259081593d47d8d249e884d9797d4d6b2f2fe5ff987c696edc6e",
+            "url": "https://adaderana.lk/news/254205",
+            "file": "derana-en/0030.html",
+            "sha256": "564ec07ed29fbd33b97e3236243926ca821b2a648bc4fb4d8c7ca25287b5810c",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 335488,
+            "bytes": 344283,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:03 GMT",
-                "etag": "\"3wyk2t39w476mu\""
+                "date": "Thu, 31 Dec 2026 12:21:32 GMT",
+                "etag": "\"aqsbk25kro7dd3\""
             }
         },
         {
             "phase": "article:3",
             "method": "GET",
-            "url": "https://adaderana.lk/news/253788",
-            "file": "derana-en/0030.html",
-            "sha256": "2d016236d228b69d9cf3b902953d2becd904afe75fbcb8a7a9433e56626d2e67",
+            "url": "https://adaderana.lk/news/254202",
+            "file": "derana-en/0031.html",
+            "sha256": "9900adff30166d075aeb0d050081ee3d59d021eaab77b71d6f78f521a71889a1",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 331830,
+            "bytes": 361012,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:03 GMT",
-                "etag": "\"herri3hbha73t8\""
+                "date": "Thu, 31 Dec 2026 12:21:32 GMT",
+                "etag": "\"8gctj624ke7q86\""
             }
         },
         {
             "phase": "article:4",
             "method": "GET",
-            "url": "https://adaderana.lk/news/253903",
-            "file": "derana-en/0031.html",
-            "sha256": "372e8b4ec61033f437fc4bbe32e09f6c6d0dcb27f628e16db4dc9ff9b25245ee",
+            "url": "https://adaderana.lk/news/254204",
+            "file": "derana-en/0032.html",
+            "sha256": "6c4f4c4c0dbf0368b05a0c743dc1bfb35672ba794ef56bd8572c828da300adf2",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 335906,
+            "bytes": 341715,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:04 GMT",
-                "etag": "\"n2tsjkqgx876yk\""
+                "date": "Thu, 31 Dec 2026 12:21:33 GMT",
+                "etag": "\"893g8fqx9q7bdc\""
             }
         },
         {
             "phase": "article:5",
             "method": "GET",
-            "url": "https://adaderana.lk/news/253902",
-            "file": "derana-en/0032.html",
-            "sha256": "c2ada5dbe31bdb8d3467fd25d76dda249da845f168e7f092b425d2b74dca62e6",
+            "url": "https://adaderana.lk/news/254201",
+            "file": "derana-en/0033.html",
+            "sha256": "bb5e6bd5975999ac542a143744a4f82ddb21ddc7677136e71d90651e117d5893",
             "status": 200,
             "content_type": "text/html; charset=utf-8",
-            "bytes": 343489,
+            "bytes": 404677,
             "headers": {
                 "content-type": "text/html; charset=utf-8",
-                "date": "Sat, 26 Dec 2026 03:49:04 GMT",
-                "etag": "\"9uqq7h3ot17ct0\""
+                "date": "Thu, 31 Dec 2026 12:21:33 GMT",
+                "etag": "\"osk077r1gs8nyr\""
             }
         }
     ],
@@ -497,179 +512,179 @@
                 "answer_items": 25,
                 "items": 25,
                 "rejected": 0,
-                "sha256": "43363a9882e305412eb4a65c203fbc5e2587a4161dc555c2d3929a79682e8cce"
+                "sha256": "88677c16d90f36d0411b49ca82819afd521f01bc5dcbfb3ce9b6f25b968fb014"
             },
             {
                 "section": "history:latest:1",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "0aae261596306dd667f7a886031312189bb91cd0c640982e400f17f60dd5c0fe"
+                "sha256": "dce6a3cb8227cea303cfaa637763c0f86e645b6933e8e4a3ba6004c7cf12c611"
             },
             {
                 "section": "history:latest:2",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "1483eb5ee2738333354eebf0602cff7b6addede6423d4f45fb0fd0acb4edb99c"
+                "sha256": "5c230dfc2f33bbfddb2332cc733676b32c592f7ac249262bedcac44efb0ac8e4"
             },
             {
                 "section": "history:latest:3",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "5cb3f8514b3cd7eefffed4d399ab8d5cd86500c6e010ff43d8a5d077b44a8ecb"
+                "sha256": "4e9d5391442fed4b50c5434c7b6f2469f0f059c2196533b69aa66b42ac787ccf"
             },
             {
                 "section": "history:latest:4",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "f7248e7e1e53abf1258312e7a1fed72c5a7d8285c90287000c5f004fe5dbd4d6"
+                "sha256": "fb8bee51de59c70ab5a3d6ec41876350eb2c42b65002e446898980a4f47aed15"
             },
             {
                 "section": "history:sports:1",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "d33fd0f062bc3c9e59159014a237427a6e98178581703df4dad6452128ca1835"
+                "sha256": "27043804c59f88749632cedbc8a6a0a6dd63a74c21e617fe715a77eaee6cad4e"
             },
             {
                 "section": "history:sports:2",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "1fb9ae7bff23f53d6262eb30e23841288d0997507c5201d1db7c6bf4cfdfe07d"
+                "sha256": "a63c43f4ccc9a2788ca7cb2515022f64599c74cc71f79ced555e7634c22c68f6"
             },
             {
                 "section": "history:sports:3",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "8a3f1de1615fcca23325e713a93a46cf6be3743035154ff2ea0482b2a902f9ee"
+                "sha256": "3383219c8ff920ad99fe1186c826ad0b5d8a2c65bc3ea2055a21ef28a0303462"
             },
             {
                 "section": "history:sports:4",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "4d7652e6b2788c2c474c585cf606d517c89a5235d0041ecdea849703f6188f2e"
+                "sha256": "41ad550e3078f16114d6cb669150208230b1dd945b6e72c2389c1bc35fb84680"
             },
             {
                 "section": "history:science-and-tech:1",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "6180818e51c65672106f1857573d2515af76d28842e6cb0c63ef0ee0b426b52e"
+                "sha256": "a9f1b72675c6bb098efc06a6642e9da5f02750aa5c32c4f87d05e8292f577ed4"
             },
             {
                 "section": "history:science-and-tech:2",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "666d1a4bad7b2e75b6c10c512345bf95825088ada54a02dcea74c51a9c78611e"
+                "sha256": "7d01033980c0ca3196121e935c361a92051509e319dd69c7d1665e1fcd50aafd"
             },
             {
                 "section": "history:science-and-tech:3",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "babceeb60064aa306da7c7ee977e0087c0e5cee0105454193bf33181ea6a78ba"
+                "sha256": "0b0d90cadb1cad64f3bae99a9092ae788d81f1994f36adfb21bfe32e9a9909f7"
             },
             {
                 "section": "history:science-and-tech:4",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "335575c77a8e1a0df5574ae04ba0e10711f1958859d615cbc5a9068c36f097a2"
+                "sha256": "f8d2cfabc4d7807150998a7c5c7eb2a9845296b2bba288b4c8242500b6b96073"
             },
             {
                 "section": "history:entertainment:1",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "8347f08b1a146a21d5559dd6493d8df50fe2f760f6ea55202931fe3ba613bdd7"
+                "sha256": "cf9e7a883f736a2d5c3aab1c5055fc4e389980c353e1ea7ee49a286a7c2ee453"
             },
             {
                 "section": "history:entertainment:2",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "30cb8aa659518367d437b45726b764f5b8d7e8c82ebed696d76791c78ccf09a9"
+                "sha256": "5af82c2071ba6280f25a65a3acfb74d3777505fc3289792017d7ab031fc8d4f7"
             },
             {
                 "section": "history:entertainment:3",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "4607b8055e5686674400d3feccdffc156c133a0d50a137734b573223d2ad3caa"
+                "sha256": "70bffc96500b2a63ad9abfcc98cc57069b6d83e5eb173390328268b719cca6a2"
             },
             {
                 "section": "history:entertainment:4",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "7046adb2dcf475e4170f32694105530619c287afd623be2f95137790efe7c5fb"
+                "sha256": "4dd7bd4b4f77e1ca24b2660f38736006f533bfccdcb1ee58c03d54b8b7d87b00"
             },
             {
                 "section": "history:other:1",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "628694ffdac9b523e221a6f5372e7bd20859b6fb950946b422b1fe1ece18f773"
+                "sha256": "c777c35304264e7f09e2c68c449f604f6edf99083eaeb7eec884afe26dc16793"
             },
             {
                 "section": "history:other:2",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "74122e412a62ebab9404a446e3d88e1261a9587306b876e01d93add2c5b2c65c"
+                "sha256": "7dbe898d32f1e73d76f9a263a26cb2e9b193cc2e0f4b3cf98622c5d32766c30b"
             },
             {
                 "section": "history:other:3",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "8f24e1628d69189547648ae244c41639893334521eb9acc55d95c38f8317b4ca"
+                "sha256": "a783f862715b7c4265d391ce54e177be1fb1aeacc1b9e75a53bfdb2000745c90"
             },
             {
                 "section": "history:other:4",
                 "answer_items": 20,
                 "items": 20,
                 "rejected": 0,
-                "sha256": "c2dbb9bf543ae7f7008949476fcbe98218044f70c826b2e52505124bc8cf147f"
+                "sha256": "1c49131085ad7a2e30a632278619bc712f0eb97a6cb9945d4eb75d63aa74792e"
             }
         ],
         "articles": [
             {
                 "section": "article:1",
-                "url": "https://adaderana.lk/news/253905",
-                "text_length": 687,
-                "sha256": "51ea33fc5b3d467e7dd970ca6006c0f78d2c49df1f63ce118100b1028110d04f"
+                "url": "https://adaderana.lk/news/254206",
+                "text_length": 2333,
+                "sha256": "e63ce520ed310715349bc23797c37f411ab4baabcff60219cee94efdfebaac54"
             },
             {
                 "section": "article:2",
-                "url": "https://adaderana.lk/news/253904",
-                "text_length": 718,
-                "sha256": "2f5e9f41fb8c5dd1b8e537ad75d7abad84c56e2ea157fde321c681d566fc189b"
+                "url": "https://adaderana.lk/news/254205",
+                "text_length": 3165,
+                "sha256": "e1451ffd3a27619a1ae80c399123ba3be966c29703908e5939a7b7102c3747f6"
             },
             {
                 "section": "article:3",
-                "url": "https://adaderana.lk/news/253788",
-                "text_length": 1608,
-                "sha256": "778ed99fc03bda052f1254516d739cf06c6d0e1c46428a72aebf25134783c6ce"
+                "url": "https://adaderana.lk/news/254202",
+                "text_length": 1973,
+                "sha256": "2e5a041b1a5e6bf0ca8081594ffd78d61c42c274c3dfd3b8dd2408f10dcf53d5"
             },
             {
                 "section": "article:4",
-                "url": "https://adaderana.lk/news/253903",
-                "text_length": 755,
-                "sha256": "9fd2c60e26666a649626c3a64ea6e705fbee4dea82470d77d2143e53963d6c03"
+                "url": "https://adaderana.lk/news/254204",
+                "text_length": 2218,
+                "sha256": "860a7f550fc2a43fd59d92bee0953182216bf2d47e0305ae619c5d45d57a60cf"
             },
             {
                 "section": "article:5",
-                "url": "https://adaderana.lk/news/253902",
-                "text_length": 3854,
-                "sha256": "c9000736393359da79942d5a7c297b10f11fa544ccfc7422d005867a57fd2549"
+                "url": "https://adaderana.lk/news/254201",
+                "text_length": 1644,
+                "sha256": "592861c87d6462c444797bf58dd1de3d8db4b808ba9e006e77aadc3030c6e68e"
             }
         ]
     }

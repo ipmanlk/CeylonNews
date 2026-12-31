@@ -53,9 +53,8 @@ project rules and source configuration.
 ## Release
 
 Signing material stays outside the repository. See [`AGENTS.md`](AGENTS.md) and
-`version.properties`. Remote catalog updates are disabled in this release until
-the signed endpoint documented in [`sources/SPEC.md`](sources/SPEC.md) is hosted;
-the packaged catalog remains the source of truth.
+`version.properties`. Catalog updates are read from
+`https://ceylon-news.navinda.me`; the packaged catalog remains the fallback.
 
 ## Privacy
 
