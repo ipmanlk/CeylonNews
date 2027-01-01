@@ -185,19 +185,26 @@ class StoredHomeViewModelTest {
         handle.actions.clear()
         handle.reconfigurations.clear()
 
+        val pullsBeforeFilter = handle.pullRefreshCount
+        val syncsBeforeFilter = handle.syncArrivalsCount
         viewModel.toggleSource("derana")
         runCurrent()
         assertEquals(setOf("derana"), viewModel.state.value.selectedIds)
         assertEquals(setOf("derana"), viewModel.state.value.feedSourceIds)
         assertEquals(setOf("derana"), handle.reconfigurations.last().selectedSources)
         assertEquals(setOf("derana"), refresh.requests.last().sourceIds)
-        assertTrue(refresh.requests.last().force)
+        assertFalse(refresh.requests.last().force)
+        assertEquals(pullsBeforeFilter, handle.pullRefreshCount)
+        assertEquals(syncsBeforeFilter + 1, handle.syncArrivalsCount)
 
         viewModel.clearSources()
         runCurrent()
         assertTrue(viewModel.state.value.selectedIds.isEmpty())
         assertNull(handle.reconfigurations.last().selectedSources)
         assertNull(refresh.requests.last().sourceIds)
+        assertFalse(refresh.requests.last().force)
+        assertEquals(pullsBeforeFilter, handle.pullRefreshCount)
+        assertEquals(syncsBeforeFilter + 2, handle.syncArrivalsCount)
 
         val refreshCountBeforeHide = refresh.requests.size
         viewModel.setHideRead(true)
@@ -345,7 +352,8 @@ class StoredHomeViewModelTest {
         assertTrue(sourceIds.containsAll(listOf("bbc", "derana")))
         assertFalse(sourceIds.contains("aljazeera"))
         assertEquals("si", refresh.requests.last().language)
-        assertTrue(refresh.requests.last().force)
+        assertFalse(refresh.requests.last().force)
+        assertEquals(0, handle.pullRefreshCount)
     }
 
     @Test

@@ -211,7 +211,7 @@ class StoredHomeViewModel @Inject constructor(
                     }
                     if (languageChanged || sourcesChanged) {
                         configure()
-                        controller.pullRefresh()
+                        controller.refreshOnOpen()
                     } else if (hideChanged) {
                         configure()
                     }
@@ -225,7 +225,7 @@ class StoredHomeViewModel @Inject constructor(
                 if (pruned != current) {
                     selected.value = pruned
                     configure()
-                    controller.pullRefresh()
+                    controller.refreshOnOpen()
                 }
             }
         }
@@ -242,14 +242,14 @@ class StoredHomeViewModel @Inject constructor(
     fun toggleSource(id: String) {
         selected.value = HomeFilters.toggle(selected.value, state.value.sources, id)
         configure()
-        controller.pullRefresh()
+        controller.refreshOnOpen()
     }
 
     /** Shows all sources enabled for the current language. */
     fun clearSources() {
         selected.value = null
         configure()
-        controller.pullRefresh()
+        controller.refreshOnOpen()
     }
 
     fun openMenu(item: FeedItem) {

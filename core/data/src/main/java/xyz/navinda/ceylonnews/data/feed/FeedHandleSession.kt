@@ -171,10 +171,7 @@ internal suspend fun FeedHandle.syncArrivalsLocked() {
         pullRefreshLocked()
         return
     }
-    var next = session.holdArrivals(sessions.stories)
-    if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
-        next = next.release(sessions.stories)
-    }
+    val next = session.holdArrivals(sessions.stories)
     autoRetryAvailable = true
     applySessionChange(
         next,

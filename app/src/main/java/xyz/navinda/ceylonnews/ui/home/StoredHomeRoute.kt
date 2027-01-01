@@ -12,7 +12,6 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
-import xyz.navinda.ceylonnews.ui.common.OnScrollRequest
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
 
 /** Home on the stored feed. Articles open with this feed's slot so "next" follows it. */
@@ -40,8 +39,6 @@ fun StoredHomeRoute(
         viewModel.onResume()
         onPauseOrDispose { viewModel.onPause() }
     }
-    // Asking for the top, from the tab, a shortcut or an alert, also shows held stories.
-    OnScrollRequest(scrollTick) { viewModel.releaseHeld() }
     HomeScreen(
         state = state,
         items = items,

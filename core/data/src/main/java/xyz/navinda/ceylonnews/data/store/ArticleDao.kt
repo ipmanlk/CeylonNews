@@ -6,6 +6,7 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
 
 /** Stored stories and the keys that name them. */
 @Dao
@@ -33,6 +34,10 @@ interface ArticleDao {
 
     @Query("SELECT MAX(row_id) FROM articles")
     suspend fun maxRowId(): Long?
+
+    /** Emits whenever a new story row appears, so a waiting screen can reveal it. */
+    @Query("SELECT COALESCE(MAX(row_id), 0) FROM articles")
+    fun observeMaxRowId(): Flow<Long>
 
     @Query(
         "SELECT sort_at FROM articles WHERE pipeline_id = :pipelineId " +

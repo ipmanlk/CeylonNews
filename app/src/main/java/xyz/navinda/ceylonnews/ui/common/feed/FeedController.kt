@@ -13,14 +13,11 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -34,7 +31,6 @@ import kotlinx.coroutines.withContext
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.FeedState
-import xyz.navinda.ceylonnews.data.feed.RefreshPhase
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
 import xyz.navinda.ceylonnews.data.feed.toFeedItem
 import xyz.navinda.ceylonnews.data.model.FeedItem
@@ -51,7 +47,8 @@ class FeedController(
     private val reads: FeedReadLookup,
     private val network: FeedNetwork,
     scope: CoroutineScope,
-    private val closeScope: CoroutineScope
+    private val closeScope: CoroutineScope,
+    private val arrivalWindowMillis: Long = ARRIVAL_WINDOW_MILLIS
 ) {
     private val workScope =
         CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
@@ -59,6 +56,7 @@ class FeedController(
     private val handleState = MutableStateFlow<FeedState?>(null)
     private val activeHandle = MutableStateFlow<FeedScreenHandle?>(null)
     private val desired = MutableStateFlow<FeedRequest?>(null)
+    private val releasedTick = MutableStateFlow(0)
     private val signal = Channel<Unit>(Channel.CONFLATED)
     private val refreshMutex = Mutex()
     private val publishLock = Mutex()
@@ -71,15 +69,30 @@ class FeedController(
     private var closed = false
     private var pausedAtNanos: Long? = null
 
+    private val arrivalPasses = FeedArrivalPasses(
+        scope = workScope,
+        progress = refresh.progress,
+        arrivals = refresh.arrivals,
+        handle = { activeHandle.value },
+        refreshing = { local.value.refreshing },
+        onSyncing = { syncing ->
+            local.update {
+                when {
+                    it.refreshing -> it
+                    syncing -> it.copy(syncing = true)
+                    else -> it.copy(syncing = false, progress = null)
+                }
+            }
+        },
+        onPendingSync = { pendingArrivalSync.set(true) },
+        windowMillis = arrivalWindowMillis
+    )
+
     val state: StateFlow<FeedUiState> =
-        combine(handleState, local, network.state) { handle, localState, networkNow ->
-            feedUiState(handle, localState, networkNow, desired.value)
+        combine(handleState, local, network.state, releasedTick) { h, l, n, tick ->
+            feedUiState(h, l, n, desired.value, tick)
         }
-            .stateIn(
-                workScope,
-                SharingStarted.Eagerly,
-                FeedUiState(network = network.state.value)
-            )
+            .stateIn(workScope, SharingStarted.Eagerly, FeedUiState(network = network.state.value))
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val feed: Flow<PagingData<FeedItem>> =
@@ -109,7 +122,6 @@ class FeedController(
                 val before = local.value.network
                 local.update { it.copy(network = current) }
                 activeHandle.value?.onNetworkChanged(current)
-                // A first start without a connection fills itself once there is one.
                 val empty = handleState.value?.totalVisible == 0
                 if (before != NetworkState.READY && current == NetworkState.READY && empty) {
                     refreshOnOpen()
@@ -123,23 +135,7 @@ class FeedController(
                 }
             }
         }
-        workScope.launch { showArrivalsWhileRefreshing() }
-    }
-
-    /**
-     * Shows stories as each source answers instead of after the slowest one, whichever
-     * refresh fetched them. The pause keeps the list from being rebuilt for every source.
-     */
-    private suspend fun showArrivalsWhileRefreshing() {
-        refresh.progress
-            .map { it.phase to it.done }
-            .distinctUntilChanged()
-            .conflate()
-            .collect { (phase, done) ->
-                if (phase == RefreshPhase.STARTING || done == 0) return@collect
-                activeHandle.value?.let { handle -> runCatching { handle.syncArrivals() } }
-                delay(ARRIVALS_EVERY_MILLIS)
-            }
+        arrivalPasses.start()
     }
 
     /** Replaces the desired feed request. Rapid calls apply only the newest one. */
@@ -218,7 +214,18 @@ class FeedController(
 
     fun keepLooking() = onHandle { it.keepLooking() }
 
-    fun releaseHeld() = onHandle { it.releaseHeld() }
+    fun releaseHeld() {
+        if (closed) return
+        val handle = activeHandle.value
+        if (handle == null) {
+            releasedTick.update { it + 1 }
+            return
+        }
+        workScope.launch {
+            runCatching { handle.releaseHeld() }
+            releasedTick.update { it + 1 }
+        }
+    }
 
     fun showSaved() = onHandle { it.showSaved() }
 
@@ -270,31 +277,22 @@ class FeedController(
                         progress = refresh.progress.value
                     )
                 }
-                val firstLoad = (handleState.value?.totalVisible ?: 0) == 0
+                val pass = arrivalPasses.beginOwn()
                 var failed = true
                 try {
                     failed = refresh.refresh(
                         refreshRequest(request, foreground = foreground, force = false, networkNow)
                     ).completeFailure
+                    arrivalPasses.finishOwn(pass)
                 } catch (cancelled: CancellationException) {
+                    arrivalPasses.cancelOwn(pass)
                     throw cancelled
                 } catch (_: Exception) {
-                    return@withLock
+                    arrivalPasses.cancelOwn(pass)
                 } finally {
                     local.update {
                         it.copy(syncing = false, loadFailed = failed, progress = null)
                     }
-                }
-                val handle = activeHandle.value
-                when {
-                    handle == null -> pendingArrivalSync.set(true)
-
-                    // The session opened on the first sources to answer; now that all have,
-                    // it starts again so each one takes its place without another request.
-                    firstLoad && handle.state.value.let { it.atTop && it.totalVisible > 0 } ->
-                        handle.pullRefresh()
-
-                    else -> handle.syncArrivals()
                 }
             }
         }
@@ -316,6 +314,7 @@ class FeedController(
                         progress = refresh.progress.value
                     )
                 }
+                arrivalPasses.beginPull()
                 var failed = false
                 try {
                     val report = refresh.refresh(
@@ -323,6 +322,7 @@ class FeedController(
                     )
                     failed = report.completeFailure
                 } catch (cancelled: CancellationException) {
+                    arrivalPasses.endPull()
                     throw cancelled
                 } catch (_: Exception) {
                     failed = true
@@ -330,10 +330,12 @@ class FeedController(
                     local.update { it.copy(refreshing = false, progress = null) }
                 }
                 if (failed) {
+                    arrivalPasses.endPull()
                     local.update { it.copy(refreshFailed = true, loadFailed = true) }
                     return@withLock
                 }
                 activeHandle.value?.pullRefresh()
+                arrivalPasses.endPull()
             }
         }
     }
@@ -361,13 +363,7 @@ class FeedController(
 
             else -> null
         }
-        return RefreshRequest(
-            language = language,
-            sourceIds = sourceIds,
-            foreground = foreground,
-            force = force,
-            network = networkNow
-        )
+        return RefreshRequest(language, sourceIds, foreground, force, networkNow)
     }
 
     /** Closes the open handle in the outliving scope and stops this controller's work. */
@@ -394,7 +390,7 @@ class FeedController(
     }
 
     private companion object {
-        const val ARRIVALS_EVERY_MILLIS = 2_000L
-        const val REFRESH_AFTER_AWAY_NANOS = 5L * 60 * 1_000_000_000
+        const val ARRIVAL_WINDOW_MILLIS = 8_000L
+        const val REFRESH_AFTER_AWAY_NANOS = 5L * 60 * 1_000_000_000L
     }
 }

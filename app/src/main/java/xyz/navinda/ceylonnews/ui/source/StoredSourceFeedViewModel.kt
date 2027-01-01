@@ -200,7 +200,7 @@ class StoredSourceFeedViewModel @Inject constructor(
             }
             if (!feedConfigured || changed || refresh) {
                 configure()
-                controller.pullRefresh()
+                controller.refreshOnOpen()
             }
         }
     }
