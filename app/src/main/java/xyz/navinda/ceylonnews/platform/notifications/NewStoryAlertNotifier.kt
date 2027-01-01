@@ -21,6 +21,7 @@ import xyz.navinda.ceylonnews.data.alerts.AlertBatch
 import xyz.navinda.ceylonnews.data.alerts.AlertStory
 import xyz.navinda.ceylonnews.data.alerts.StoryAlerts
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.nav.SHORTCUT_SCHEME
 import xyz.navinda.ceylonnews.platform.AppForegroundTracker
@@ -64,16 +65,19 @@ class NewStoryAlertNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val alerts: StoryAlerts,
     private val settings: SettingsRepository,
+    private val catalog: SourceSettingsCatalog? = null,
     private val foreground: AppForegroundTracker,
     private val clock: Clock
 ) {
     suspend fun notify(language: String) {
         val current = settings.current()
+        val recommended = (catalog?.state?.value ?: catalog?.load())?.recommended
+            ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
         val now = clock.nowMillis()
         val cutoff = now - ALERT_WINDOW_MILLIS
         val batch = alerts.pending(
             language = language,
-            sourceIds = current.sourcesFor(language)?.toList(),
+            sourceIds = current.sourcesFor(language, recommended)?.toList(),
             cutoff = cutoff,
             limit = MAX_STORIES
         )
@@ -111,10 +115,12 @@ class NewStoryAlertNotifier @Inject constructor(
      */
     suspend fun claimPending(language: String) {
         val current = settings.current()
+        val recommended = (catalog?.state?.value ?: catalog?.load())?.recommended
+            ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
         alerts.claim(
             alerts.pending(
                 language = language,
-                sourceIds = current.sourcesFor(language)?.toList(),
+                sourceIds = current.sourcesFor(language, recommended)?.toList(),
                 cutoff = 0,
                 limit = MAX_STORIES
             )

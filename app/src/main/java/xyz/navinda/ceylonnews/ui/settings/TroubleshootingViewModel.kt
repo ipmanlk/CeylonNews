@@ -19,7 +19,6 @@ import xyz.navinda.ceylonnews.data.health.EnabledPipelines
 import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
 import xyz.navinda.ceylonnews.data.health.SourceHealthRules
 import xyz.navinda.ceylonnews.data.health.SourceHealthState
-import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsUpdateResult

@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.catalog
 
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
 import xyz.navinda.ceylonnews.ingest.recipe.OutputVersion
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
@@ -60,7 +61,8 @@ data class CatalogState(
     val highestSeen: Int,
     val policy: BundlePolicy,
     val updateUrls: List<String>,
-    val pipelines: List<CatalogPipeline>
+    val pipelines: List<CatalogPipeline>,
+    val recommended: RecommendedSources = RecommendedSources.None
 ) {
     /** One entry per publisher, ordered by name. */
     val sources: List<CatalogSource> = pipelines

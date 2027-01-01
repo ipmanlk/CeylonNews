@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.BuildConfig
 import xyz.navinda.ceylonnews.R
-import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
@@ -334,7 +333,7 @@ fun SettingsScreen(
         SourceSelectionDialog(
             sources = state.availableSources,
             choice = state.sourceChoice,
-            recommendedIds = RecommendedSources.idsFor(state.language),
+            recommendedIds = state.recommendedIds,
             outages = state.outages,
             onSave = actions.onSourceChoiceChange,
             onDismiss = { choosingSources = false }

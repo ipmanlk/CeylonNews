@@ -31,6 +31,7 @@ import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -58,6 +59,7 @@ class StoredHomeViewModel @Inject constructor(
     resumeSource: ResumeSource,
     private val settings: SettingsRepository,
     private val sourceCatalog: SourceCatalog,
+    private val catalog: SourceSettingsCatalog? = null,
     private val savedState: SavedStateHandle,
     appScope: CoroutineScope,
     library: StoredLibraryRepository,
@@ -130,7 +132,8 @@ class StoredHomeViewModel @Inject constructor(
         val language: Language,
         val choice: SourceChoice,
         val all: List<SourcePill>,
-        val visible: List<SourcePill>
+        val visible: List<SourcePill>,
+        val recommended: Set<String>
     )
 
     private val sourceView: Flow<HomeSourceView> =
@@ -140,7 +143,13 @@ class StoredHomeViewModel @Inject constructor(
                 all,
                 visible
             ->
-            HomeSourceView(lang, choice, all, visible)
+            HomeSourceView(
+                lang,
+                choice,
+                all,
+                visible,
+                catalog?.state?.value?.recommended?.idsFor(lang.code).orEmpty()
+            )
         }
 
     private val homeBase: Flow<HomeBase> =
@@ -158,6 +167,7 @@ class StoredHomeViewModel @Inject constructor(
                     allSources = view.all,
                     outages = sourceOutages,
                     sourceChoice = view.choice,
+                    recommendedIds = view.recommended,
                     selectedIds = chosen ?: emptySet(),
                     hideRead = hidden,
                     density = compact
@@ -199,7 +209,11 @@ class StoredHomeViewModel @Inject constructor(
                     .takeIf { it != Language.Unknown }
                     ?: Language.En
                 val storedSources = HomeFilters.normalize(
-                    stored.sourcesFor(storedLanguage.code)
+                    stored.sourcesFor(
+                        storedLanguage.code,
+                        (catalog?.state?.value ?: catalog?.load())?.recommended
+                            ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
+                    )
                 )
                 val languageChanged = initialized && language.value != storedLanguage
                 val sourcesChanged = initialized && configuredSources.value != storedSources

@@ -11,6 +11,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -23,6 +24,7 @@ import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.store.FolderEntity as StoredFolderEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.ReadHistoryEntity
@@ -46,11 +48,22 @@ fun interface StoredResumeFilterSource {
 /** Reads the resume scope from stored settings. */
 @Singleton
 internal class SettingsStoredResumeFilterSource @Inject constructor(
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val catalog: SourceSettingsCatalog? = null
 ) : StoredResumeFilterSource {
     override fun observe(): Flow<ResumeFilter> = settings.settings.map { stored ->
         val language = stored.language
-        ResumeFilter(language = language, sourceIds = language?.let(stored::sourcesFor))
+        val active = catalog?.state?.value ?: catalog?.load()
+        ResumeFilter(
+            language = language,
+            sourceIds = language?.let {
+                stored.sourcesFor(
+                    it,
+                    active?.recommended
+                        ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
+                )
+            }
+        )
     }
 }
 

@@ -24,6 +24,13 @@ import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 
 class SettingsRepositoryTest {
+    private val recommended = RecommendedSources(
+        mapOf(
+            "en" to setOf("daily"),
+            "si" to setOf("sinhala"),
+            "ta" to setOf("tamil")
+        )
+    )
     private lateinit var file: File
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var repository: SettingsRepository
@@ -196,10 +203,10 @@ class SettingsRepositoryTest {
 
         val settings = repository.current()
         assertEquals(SourceChoice.Only(setOf("a", "b")), settings.choiceFor("en"))
-        assertEquals(setOf("a", "b"), settings.sourcesFor("en"))
+        assertEquals(setOf("a", "b"), settings.sourcesFor("en", recommended))
         assertEquals(SourceChoice.Only(setOf("c")), settings.choiceFor("si"))
         assertEquals(SourceChoice.Recommended, settings.choiceFor("ta"))
-        assertEquals(RecommendedSources.idsFor("ta"), settings.sourcesFor("ta"))
+        assertEquals(setOf("tamil"), settings.sourcesFor("ta", recommended))
     }
 
     @Test
@@ -209,7 +216,7 @@ class SettingsRepositoryTest {
         val reopened = SettingsRepository(dataStore)
 
         assertEquals(SourceChoice.All, reopened.current().choiceFor("en"))
-        assertNull(reopened.current().sourcesFor("en"))
+        assertNull(reopened.current().sourcesFor("en", recommended))
         assertEquals(
             "all",
             dataStore.data.first()[stringPreferencesKey("source_choice_en")]
@@ -267,8 +274,8 @@ class SettingsRepositoryTest {
         mover.removed("beta/en")
         assertEquals(SourceChoice.Recommended, repository.current().choiceFor("en"))
         assertEquals(
-            RecommendedSources.idsFor("en"),
-            repository.current().sourcesFor("en")
+            setOf("daily"),
+            repository.current().sourcesFor("en", recommended)
         )
     }
 
@@ -307,8 +314,8 @@ class SettingsRepositoryTest {
         assertEquals(SourceChoice.Recommended, repository.current().choiceFor("en"))
         assertEquals(SourceChoice.Recommended, repository.current().choiceFor("si"))
         assertEquals(
-            RecommendedSources.idsFor("en"),
-            repository.current().sourcesFor("en")
+            setOf("daily"),
+            repository.current().sourcesFor("en", recommended)
         )
     }
 

@@ -10,6 +10,7 @@ import dagger.assisted.AssistedInject
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
 import xyz.navinda.ceylonnews.data.feed.RefreshService
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.store.StoreWork
 import xyz.navinda.ceylonnews.platform.DeviceConditions
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
@@ -26,11 +27,13 @@ class BackgroundRefreshWorker @AssistedInject constructor(
     @Assisted parameters: WorkerParameters,
     private val refresh: RefreshService,
     private val settings: SettingsRepository,
+    private val catalog: SourceSettingsCatalog,
     private val conditions: DeviceConditions,
     private val alerts: NewStoryAlertNotifier
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val current = settings.current()
+        val active = catalog.state.value ?: catalog.load()
         val language = current.language ?: return Result.success()
         if (!BackgroundJobRules.mayRun(
                 BackgroundJob.REFRESH,
@@ -43,7 +46,7 @@ class BackgroundRefreshWorker @AssistedInject constructor(
             refresh.refresh(
                 RefreshRequest(
                     language = language,
-                    sourceIds = current.sourcesFor(language),
+                    sourceIds = current.sourcesFor(language, active.recommended),
                     foreground = false
                 )
             )
