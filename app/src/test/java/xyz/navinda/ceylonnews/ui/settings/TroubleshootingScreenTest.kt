@@ -53,7 +53,7 @@ class TroubleshootingScreenTest {
 
         composeRule.onNodeWithText("Check for source updates").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Restore built-in source list").performClick()
-        composeRule.onNodeWithText("Share diagnostics").performClick()
+        composeRule.onNodeWithText("Share a troubleshooting report").performClick()
         composeRule.runOnIdle {
             assertTrue(checked)
             assertTrue(reset)
