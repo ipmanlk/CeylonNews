@@ -256,20 +256,20 @@ fun SettingsScreen(
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_developed_by),
-                        value = stringResource(R.string.settings_developed_by_value)
-                    )
-                    CnSettingRow(
-                        label = stringResource(R.string.troubleshooting_title),
-                        icon = PhosphorIcons.warningCircle,
-                        showCaret = true,
-                        showDivider = false,
-                        onClick = actions.onOpenTroubleshooting
+                        value = stringResource(R.string.settings_developed_by_value),
+                        showDivider = false
                     )
                 }
 
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_contact))
                 CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.troubleshooting_title),
+                        icon = PhosphorIcons.wrench,
+                        showCaret = true,
+                        onClick = actions.onOpenTroubleshooting
+                    )
                     CnSettingRow(
                         label = stringResource(R.string.settings_web),
                         icon = PhosphorIcons.globe,

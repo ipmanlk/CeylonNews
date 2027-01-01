@@ -173,6 +173,9 @@ object PhosphorIcons {
     /** A circled warning, used in error states. */
     val warningCircle = PhosphorIcon(R.drawable.ic_ph_warning_circle_regular)
 
+    /** A wrench, used on the troubleshooting row. */
+    val wrench = PhosphorIcon(R.drawable.ic_ph_wrench_regular)
+
     /** A crossed-out wifi mark, used on the offline banner. */
     val wifiSlash = PhosphorIcon(R.drawable.ic_ph_wifi_slash_regular)
 

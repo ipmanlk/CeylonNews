@@ -372,7 +372,7 @@
     <string name="settings_developed_by_value">Navinda Dissanayake</string>
     <string name="settings_web">Website</string>
     <string name="settings_mail">Email</string>
-    <string name="settings_contact">Contact</string>
+    <string name="settings_contact">Help and contact</string>
     <string name="settings_reset">Reset</string>
     <string name="settings_reset_title">Reset App</string>
     <string name="settings_reset_message">This clears your saved articles, reading history, downloaded stories and all settings.</string>
