@@ -97,7 +97,7 @@ class RefreshService(
         } else {
             System.nanoTime() + limits.backgroundMinutes * 60 * 1_000_000_000L
         }
-        publisher.publish(RefreshProgress(RefreshPhase.STARTING, 0, eligible.size))
+        publisher.begin(RefreshProgress(RefreshPhase.STARTING, 0, eligible.size))
         val pass = RefreshPass(publisher, inFlight, now, deadline, eligible.size, request)
         val results = pass.run(eligible, pipelines::byId) { pipeline, row, done ->
             try {

@@ -522,7 +522,7 @@ class FeedControllerTest {
             rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 1, 3)
             runCurrent()
 
-            advanceTimeBy(8_000)
+            advanceTimeBy(12_000)
             runCurrent()
             // The cap looks once, in case stories were stored before the screen opened.
             assertEquals(1, handle.syncArrivalsCount)
@@ -557,7 +557,7 @@ class FeedControllerTest {
 
         rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 1, 1)
         runCurrent()
-        advanceTimeBy(8_000)
+        advanceTimeBy(12_000)
         runCurrent()
         assertTrue(rig.controller.state.value.syncing)
 
@@ -565,6 +565,30 @@ class FeedControllerTest {
         runCurrent()
         assertFalse(rig.controller.state.value.syncing)
         assertEquals(2, handle.syncArrivalsCount)
+    }
+
+    @Test
+    fun `a first load reveals at sixty percent answered before the cap`() = runTest {
+        val rig = rig()
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        val handle = rig.gateway.handles.single()
+        rig.refresh.hold = CompletableDeferred()
+        rig.controller.refreshOnOpen()
+        runCurrent()
+        handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
+        rig.refresh.progress.value = RefreshProgress(
+            phase = RefreshPhase.FETCHING,
+            done = 1,
+            total = 5,
+            answered = 3
+        )
+        runCurrent()
+
+        assertEquals(1, handle.syncArrivalsCount)
+        advanceTimeBy(11_999)
+        runCurrent()
+        assertEquals(1, handle.syncArrivalsCount)
     }
 
     @Test

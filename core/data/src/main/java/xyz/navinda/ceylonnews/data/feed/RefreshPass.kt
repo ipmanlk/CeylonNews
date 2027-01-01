@@ -15,7 +15,8 @@ import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 
 /** How many pipelines may fetch at the same time in one pass. */
-private const val PARALLEL_PIPELINES = 4
+private const val FOREGROUND_PARALLEL_PIPELINES = 6
+private const val BACKGROUND_PARALLEL_PIPELINES = 4
 
 /**
  * The pipelines being fetched by any pass. The first start and an open screen can ask for
@@ -64,15 +65,21 @@ internal class RefreshPass(
         rowOf: suspend (String) -> PipelineEntity?,
         work: suspend (CatalogPipeline, PipelineEntity, Int) -> PipelineResult
     ): List<Pair<CatalogPipeline, PipelineResult>> = coroutineScope {
-        val permits = Semaphore(PARALLEL_PIPELINES)
+        val permits = Semaphore(
+            if (request.foreground) FOREGROUND_PARALLEL_PIPELINES else BACKGROUND_PARALLEL_PIPELINES
+        )
         eligible.map { pipeline ->
             async(Dispatchers.IO) {
-                permits.withPermit {
-                    inFlight.alone(pipeline.id) { waited ->
-                        // The row is read now, because another pass may have just fetched it.
-                        val row = if (waited && request.force) null else rowOf(pipeline.id)
-                        start(pipeline, row, work)
+                try {
+                    permits.withPermit {
+                        inFlight.alone(pipeline.id) { waited ->
+                            // The row is read now, because another pass may have just fetched it.
+                            val row = if (waited && request.force) null else rowOf(pipeline.id)
+                            start(pipeline, row, work)
+                        }
                     }
+                } finally {
+                    publisher.pipelineAnswered()
                 }
             }
         }.awaitAll()

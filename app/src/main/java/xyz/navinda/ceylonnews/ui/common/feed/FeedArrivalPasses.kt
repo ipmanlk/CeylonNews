@@ -13,6 +13,8 @@ import kotlinx.coroutines.sync.withLock
 import xyz.navinda.ceylonnews.data.feed.RefreshPhase
 import xyz.navinda.ceylonnews.data.feed.RefreshProgress
 
+private const val FIRST_LOAD_CAP_MILLIS = 12_000L
+
 /**
  * Publishes arrivals at most twice per refresh pass, whichever controller started it: once
  * when the pass finishes or when the window elapses, whichever is first, and once more at
@@ -46,10 +48,10 @@ internal class FeedArrivalPasses(
         pass?.let { previous ->
             if (previous.active) endPassLocked(previous)
         }
-        val next = ArrivalPass(owned = true)
+        val next = ArrivalPass(owned = true, firstLoad = hasNoStories())
         pass = next
         next.timer = scope.launch {
-            delay(windowMillis)
+            delay(if (next.firstLoad) FIRST_LOAD_CAP_MILLIS else windowMillis)
             onWindowReached(next)
         }
         next
@@ -90,14 +92,19 @@ internal class FeedArrivalPasses(
 
     private suspend fun track() {
         progress
-            .map { Triple(it.active, it.finished, it.phase) }
+            .map { it }
             .distinctUntilChanged()
-            .collect { (active, finished, phase) ->
+            .collect { update ->
                 if (pullRefreshing) return@collect
                 when {
-                    active && phase == RefreshPhase.STARTING -> startShared()
-                    active -> ensureShared()
-                    finished -> finishShared()
+                    update.active && update.phase == RefreshPhase.STARTING -> startShared()
+
+                    update.active -> {
+                        ensureShared()
+                        revealAtAnsweredThreshold(update)
+                    }
+
+                    update.finished -> finishShared()
                 }
             }
     }
@@ -143,13 +150,30 @@ internal class FeedArrivalPasses(
     }
 
     private fun beginLocked(owned: Boolean) {
-        val next = ArrivalPass(owned = owned)
+        val next = ArrivalPass(owned = owned, firstLoad = hasNoStories())
         pass = next
         next.timer = scope.launch {
-            delay(windowMillis)
+            delay(if (next.firstLoad) FIRST_LOAD_CAP_MILLIS else windowMillis)
             onWindowReached(next)
         }
     }
+
+    private suspend fun revealAtAnsweredThreshold(update: RefreshProgress) {
+        lock.withLock {
+            val target = pass ?: return@withLock
+            if (!target.active || !target.firstLoad || target.firstPublished || update.total <= 0) {
+                return@withLock
+            }
+            if (update.answered * 5 < update.total * 3) return@withLock
+            val current = handle() ?: return@withLock
+            if (current.state.value.totalVisible > 0) {
+                publishLocked()
+                target.firstPublished = true
+            }
+        }
+    }
+
+    private fun hasNoStories(): Boolean = handle()?.state?.value?.totalVisible == 0
 
     private suspend fun onWindowReached(target: ArrivalPass) {
         var watch = false
@@ -216,7 +240,7 @@ internal class FeedArrivalPasses(
 }
 
 /** One refresh pass's arrival publishing state. */
-internal class ArrivalPass(val owned: Boolean) {
+internal class ArrivalPass(val owned: Boolean, val firstLoad: Boolean) {
     var active: Boolean = true
     var awaitingStart: Boolean = owned
     var atWindow: Boolean = false

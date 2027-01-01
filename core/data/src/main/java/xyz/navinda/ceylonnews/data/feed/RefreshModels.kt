@@ -85,7 +85,9 @@ data class RefreshProgress(
     val done: Int = 0,
     val total: Int = 0,
     val pipelineId: String? = null,
-    val sourceName: String? = null
+    val sourceName: String? = null,
+    /** Pipelines in this pass that have finished, including skipped and failed pipelines. */
+    val answered: Int = 0
 ) {
     val finished: Boolean get() = phase == RefreshPhase.DONE
 
@@ -96,11 +98,23 @@ data class RefreshProgress(
 /** The writing surface a refresh uses to publish its progress. */
 internal class RefreshProgressPublisher {
     private val state = MutableStateFlow(RefreshProgress())
+    private val lock = Any()
+    private var answered = 0
 
     val flow: StateFlow<RefreshProgress> = state.asStateFlow()
 
-    fun publish(value: RefreshProgress) {
-        state.value = value
+    fun begin(value: RefreshProgress) = synchronized(lock) {
+        answered = 0
+        state.value = value.copy(answered = 0)
+    }
+
+    fun publish(value: RefreshProgress) = synchronized(lock) {
+        state.value = value.copy(answered = answered)
+    }
+
+    fun pipelineAnswered() = synchronized(lock) {
+        answered++
+        state.value = state.value.copy(answered = answered)
     }
 }
 
