@@ -17,6 +17,17 @@ import xyz.navinda.ceylonnews.ingest.net.policy.AdHostList
 /** Reading a signed bundle, the pipelines it refuses, and the envelope it rejects whole. */
 class BundleReaderTest {
     @Test
+    fun `an unknown extra table does not reject the bundle`() {
+        val tree = bundleTree(testBundle).testWith(
+            "tables/future-table",
+            JsonObject(mapOf("enabled" to JsonPrimitive(true)))
+        )
+        val result = accepted(testRead(tree.toString().toByteArray()))
+        assertTrue(result.refused.toString(), result.refused.isEmpty())
+        assertTrue(result.tables.containsKey("future-table"))
+    }
+
+    @Test
     fun `all finished pipelines read from one signed bundle`() {
         val bundle = testBundle.copy(
             retired = listOf(RetiredSource("old-source/en", "ada/si"))

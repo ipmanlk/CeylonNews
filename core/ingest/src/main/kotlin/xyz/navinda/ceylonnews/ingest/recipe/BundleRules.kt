@@ -1,8 +1,11 @@
 package xyz.navinda.ceylonnews.ingest.recipe
 
 import java.time.Instant
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * The checks a whole bundle must pass. A broken pipeline is reported by its own id,
@@ -28,6 +31,7 @@ object BundleRules {
         val problems = envelopeProblems(envelope, sizeBytes).toMutableList()
         val tableProblems = tableProblems(bundle.tables)
         problems += sharedTableProblems(bundle.tables)
+        problems += recommendedPipelineProblems(bundle)
         problems += duplicatePipelineProblems(envelope.pipelineIds).values
         bundle.pipelines.forEachIndexed { index, entry ->
             problems += pipelineProblems(
@@ -175,6 +179,40 @@ object BundleRules {
             .filter { (name, _) -> name in BundleTables.SPECIAL }
             .sortedBy { it.key }
             .flatMap { (name, value) -> SharedTableRules.problems(name, value) }
+
+    /** The recommendations and pipeline languages must agree in a source bundle. */
+    fun recommendedPipelineProblems(bundle: Bundle): List<RecipeProblem> {
+        val table = bundle.tables[BundleTables.RECOMMENDED] ?: return emptyList()
+        val pipelineIdsByLanguage = bundle.pipelines
+            .groupBy(PipelineEntry::language)
+            .mapValues { (_, pipelines) -> pipelines.map { it.source.id }.toSet() }
+        val problems = mutableListOf<RecipeProblem>()
+        for ((language, ids) in pipelineIdsByLanguage) {
+            if (language !in table) {
+                problems += RecipeProblem(
+                    "bundle",
+                    "tables/${BundleTables.RECOMMENDED}/$language",
+                    "$language has pipelines but no recommended publisher list"
+                )
+            }
+        }
+        for ((language, value) in table) {
+            val ids = (value as? JsonArray)
+                ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                .orEmpty()
+            val pipelineIds = pipelineIdsByLanguage[language].orEmpty()
+            for (id in ids) {
+                if (id !in pipelineIds) {
+                    problems += RecipeProblem(
+                        "bundle",
+                        "tables/${BundleTables.RECOMMENDED}/$language",
+                        "$id has no $language pipeline in this bundle"
+                    )
+                }
+            }
+        }
+        return problems
+    }
 
     /** A table's problems restated for the pipeline revision that names it. */
     fun tableProblemsFor(

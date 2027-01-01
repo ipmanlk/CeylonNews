@@ -10,7 +10,11 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Interceptor
@@ -68,11 +72,25 @@ internal object Drills {
         authoring.resolve("engine-levels.json").takeIf(File::isFile)
             ?.copyTo(target.resolve("engine-levels.json"))
         target.resolve("publishers").mkdirs()
+        val recommended = sortedMapOf<String, MutableSet<String>>()
         (listOfNotNull(publisher) + others).forEach { file ->
-            val id = Json.parseToJsonElement(file.readText(StandardCharsets.UTF_8))
-                .jsonObject.getValue("id").jsonPrimitive.content
+            val document = Json.parseToJsonElement(file.readText(StandardCharsets.UTF_8)).jsonObject
+            val id = document.getValue("id").jsonPrimitive.content
+            document["pipelines"]?.jsonObject?.keys?.forEach { language ->
+                recommended.getOrPut(language) { sortedSetOf() }.add(id)
+            }
             file.copyTo(target.resolve("publishers/$id.json"))
         }
+        target.resolve("shared/recommended.json").writeText(
+            Json.encodeToString(
+                JsonObject.serializer(),
+                JsonObject(
+                    recommended.mapValues { (_, ids) ->
+                        JsonArray(ids.map(::JsonPrimitive))
+                    }
+                )
+            )
+        )
         retired?.copyTo(target.resolve("retired.json"))
         return target
     }

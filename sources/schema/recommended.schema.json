@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ceylon-news.navinda.me/schemas/recommended.schema.json",
+  "title": "Recommended publishers",
+  "description": "Publisher ids grouped by language for the recommended source choice.",
+  "type": "object",
+  "propertyNames": { "pattern": "^[a-z]{2}$" },
+  "minProperties": 1,
+  "additionalProperties": {
+    "type": "array",
+    "minItems": 1,
+    "uniqueItems": true,
+    "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+  }
+}

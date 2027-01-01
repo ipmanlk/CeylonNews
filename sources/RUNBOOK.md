@@ -422,6 +422,13 @@ A warning about a long cache still passes, but fix it before the next release.
 
 ## Everyday changes
 
+### Change the recommended sources
+
+Edit `sources/shared/recommended.json`. Only apps with support for this table read it;
+older apps ignore it. Readers who chose their own sources are not affected. Update the
+list when a publisher is renamed or removed. The source build checks that every listed
+publisher has a pipeline in that language and that every pipeline language has a list.
+
 ### Add a source
 
 1. Copy the closest publisher file under `sources/publishers/` to a new file; use

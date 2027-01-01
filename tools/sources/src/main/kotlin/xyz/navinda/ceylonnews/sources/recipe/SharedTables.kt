@@ -16,7 +16,7 @@ internal class SharedTables(private val sourcesDirectory: File) {
         val origin: String
     )
 
-    fun tables(): List<Table> = listOf(botChecks(), adHosts())
+    fun tables(): List<Table> = listOf(botChecks(), adHosts(), recommended())
 
     private fun botChecks(): Table {
         val key = BundleTables.BOT_CHECKS
@@ -35,6 +35,14 @@ internal class SharedTables(private val sourcesDirectory: File) {
             ?: throw AuthoringException("$origin: expected a list")
         val wrapped = JsonObject(mapOf("hosts" to hosts))
         return Table(key, bundled = wrapped, fixture = hosts, origin = origin)
+    }
+
+    private fun recommended(): Table {
+        val key = BundleTables.RECOMMENDED
+        val origin = "shared/$key.json"
+        val table = stripNotes(readJson(origin)) as? JsonObject
+            ?: throw AuthoringException("$origin: expected an object")
+        return Table(key, bundled = table, fixture = table, origin = origin)
     }
 
     private fun readJson(origin: String): JsonElement {

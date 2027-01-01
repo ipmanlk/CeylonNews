@@ -191,6 +191,53 @@ class BundleRulesTest {
     }
 
     @Test
+    fun `recommended tables require publisher ids grouped by language`() {
+        val good = base().with(
+            "tables/recommended",
+            obj("""{"en":["example"]}""")
+        )
+        assertGood(good)
+        assertBad(
+            base().with("tables/recommended", obj("""{"english":["example"]}""")),
+            "tables/recommended/english",
+            "not a language code"
+        )
+        assertBad(
+            base().with("tables/recommended", obj("""{"en":["example","example"]}""")),
+            "tables/recommended/en",
+            "repeats a publisher"
+        )
+    }
+
+    @Test
+    fun `recommended sources must agree with bundle pipeline languages and ids`() {
+        val withSinhalaPipeline = base().with(
+            "pipelines",
+            JsonArray(listOf(pipeline("example/en"), pipeline("sinhala-source/si")))
+        )
+        val baseBundle = RecipeJson.format.decodeFromString(
+            Bundle.serializer(),
+            withSinhalaPipeline
+                .with("tables/recommended", obj("""{"en":["example"],"si":["sinhala-source"]}"""))
+                .toString()
+        )
+        assertTrue(BundleRules.recommendedPipelineProblems(baseBundle).isEmpty())
+        val bad = baseBundle.copy(
+            tables =
+                baseBundle.tables + ("recommended" to obj("""{"en":["missing"]}"""))
+        )
+        val problems = BundleRules.recommendedPipelineProblems(bad)
+        assertTrue(problems.toString(), problems.any { "missing has no en pipeline" in it.message })
+        assertTrue(
+            problems.toString(),
+            problems.any {
+                "si has pipelines but no recommended" in
+                    it.message
+            }
+        )
+    }
+
+    @Test
     fun `a recipe cannot name a shared table as its word table`() {
         val recipe = recipe().with("words", str("bot-checks"))
         assertBad(

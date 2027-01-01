@@ -54,11 +54,13 @@ sources/
   schema/publisher.schema.json   shape of a publisher file
   schema/recipe.schema.json      shape of a finished recipe
   schema/words.schema.json       shape of a word table
+  schema/recommended.schema.json shape of the recommended publishers table
   shared/defaults.json           applied to every pipeline
   shared/templates/<name>.json   shared by publishers on the same system
   shared/words/<language>.json   month names, "hours ago", phrases
   shared/bot-checks.json         how to recognise a security check
   shared/ad-hosts.json           hosts to block in the browser, added to the app's own list
+  shared/recommended.json       publisher ids offered by the recommended source choice
   publishers/<id>.json           one per publisher
   retired.json                   removed and renamed pipelines
   settings.json                  settings for the whole bundle
@@ -74,6 +76,7 @@ These are the source files used to build the recipe bundle.
 - `defaults.json` and templates hold any of the parts in section 6, plus `vars` for templates.
 - `bot-checks.json` is `{ "title": [], "text": [], "script": [] }`, each a list of patterns.
 - `ad-hosts.json` is a list of host names. It can add to the app's list, never remove from it.
+- `recommended.json` maps each language to a non-empty list of publisher ids, each with a pipeline in that language.
 - `settings.json` holds optional settings. `update_urls` is a list of addresses for catalog updates.
   `policy` can only make the app gentler:
 
@@ -1188,6 +1191,12 @@ with titles from the pages (`the-examiner`), JSON query parameters (`aljazeera`)
 ```
 
 ## 19. Common jobs
+
+### Change the recommended sources
+
+Edit `sources/shared/recommended.json`. Only apps with support for this table read it;
+older apps ignore it. Readers who chose their own sources are not affected. Update the
+list when a publisher is renamed or removed.
 
 | Job | Change |
 | --- | --- |
