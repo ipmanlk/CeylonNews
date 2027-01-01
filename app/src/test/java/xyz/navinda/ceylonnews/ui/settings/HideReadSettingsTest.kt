@@ -1,18 +1,15 @@
 package xyz.navinda.ceylonnews.ui.settings
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.flowOf
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,36 +96,6 @@ class HideReadSettingsTest {
         composeRule.onNodeWithText("Load articles in advance").performScrollTo().assertIsOff()
         composeRule.onNodeWithText("New story alerts").performScrollTo().assertIsOn()
         composeRule.onNodeWithText("2 hours").performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    fun `settings can share diagnostics`() {
-        var shared = false
-        composeRule.setContent {
-            CnTheme(darkTheme = false) {
-                androidx.compose.runtime.CompositionLocalProvider(
-                    LocalFeedback provides FeedbackController()
-                ) {
-                    SettingsScreen(
-                        state = SettingsUiState(),
-                        actions = settingsActions(),
-                        sources = {
-                            SourceSettingsScreen(
-                                state = SourceSettingsUiState(),
-                                actions = SourceSettingsActions(
-                                    onShareDiagnostics = { shared = true }
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-        }
-
-        composeRule.onNodeWithText("Share a troubleshooting report")
-            .performSemanticsAction(SemanticsActions.OnClick) { click -> click() }
-
-        composeRule.runOnIdle { assertTrue(shared) }
     }
 
     private fun feedSession() = FeedSessionUi(

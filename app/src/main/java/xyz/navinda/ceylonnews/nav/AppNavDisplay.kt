@@ -100,6 +100,7 @@ fun AppNavDisplay(
             entry<Settings>(metadata = TopLevelMetadata) { screen(it) }
             entry<ReadHistory> { screen(it) }
             entry<Licenses> { screen(it) }
+            entry<Troubleshooting> { screen(it) }
             entry<Article> { key -> screen(key) }
             entry<SourceFeed> { key -> screen(key) }
         }

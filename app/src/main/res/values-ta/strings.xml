@@ -320,18 +320,15 @@
         <item quantity="one">%1$d மூலம் தேர்ந்தெடுக்கப்பட்டது</item>
         <item quantity="other">%1$d மூலங்கள் தேர்ந்தெடுக்கப்பட்டுள்ளன</item>
     </plurals>
-    <string name="settings_sources_included">இப்போது கிடைக்கும்</string>
-    <plurals name="settings_source_status_value">
-        <item quantity="one">%1$d மூலம்</item>
-        <item quantity="other">%1$d மூலங்கள்</item>
-    </plurals>
-    <string name="settings_reset_source_list">இயல்புநிலை மூலங்களை மீட்டமைக்கவும்</string>
+    <string name="settings_reset_source_list">செயலியில் உள்ள மூல பட்டியலை மீட்டமைக்கவும்</string>
     <string name="settings_source_update_failed">புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை</string>
     <string name="settings_source_reset_complete">மூலங்கள் மீட்டமைக்கப்பட்டன</string>
     <string name="settings_source_reset_failed">மூலங்களை மீட்டமைக்க முடியவில்லை</string>
-    <string name="settings_share_diagnostics">சிக்கல் தீர்வு அறிக்கையைப் பகிரவும்</string>
+    <string name="settings_share_diagnostics">கண்டறிதல் விவரங்களைப் பகிரவும்</string>
     <string name="settings_share_diagnostics_title">Ceylon News கண்டறிதல்</string>
     <string name="settings_share_diagnostics_failed">கண்டறிதல் விவரங்களைத் தயாரிக்க அல்லது பகிர முடியவில்லை</string>
+    <string name="troubleshooting_title">சிக்கல் தீர்வு</string>
+    <string name="troubleshooting_actions">இவற்றை முதலில் முயற்சிக்கவும்</string>
     <string name="settings_source_bundle">மூல தொகுப்பு</string>
     <string name="settings_bundle_version">தொகுப்பு பதிப்பு</string>
     <string name="settings_bundle_packaged_version">செயலியில் உள்ள பதிப்பு</string>
@@ -341,7 +338,7 @@
     <string name="settings_last_error">கடைசி பிழை</string>
     <string name="settings_never">ஒருபோதும் இல்லை</string>
     <string name="settings_no_error">பிழை இல்லை</string>
-    <string name="settings_check_now">இப்போது சரிபார்க்கவும்</string>
+    <string name="settings_check_now">மூல புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
     <string name="settings_checking">சரிபார்க்கிறது…</string>
     <string name="settings_check_now_current">ஏற்கனவே புதுப்பித்துள்ளது</string>
     <string name="settings_check_now_updated">பதிப்பு %1$d ஆகப் புதுப்பிக்கப்பட்டது</string>

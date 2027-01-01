@@ -16,11 +16,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.BuildConfig
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
 import xyz.navinda.ceylonnews.designsystem.components.CnButtonVariant
@@ -34,6 +37,7 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
+import xyz.navinda.ceylonnews.ui.common.SourceSelectionDialog
 import xyz.navinda.ceylonnews.ui.common.fontSizeName
 import xyz.navinda.ceylonnews.ui.common.themeName
 
@@ -41,14 +45,14 @@ import xyz.navinda.ceylonnews.ui.common.themeName
 fun SettingsScreen(
     state: SettingsUiState,
     actions: SettingsActions,
-    modifier: Modifier = Modifier,
-    sources: @Composable () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalCnColors.current
     val insets = LocalCnInsets.current
     val openLink = rememberOpenLink()
     var headerHeight by rememberSaveable { mutableIntStateOf(0) }
     var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
+    var choosingSources by remember { mutableStateOf(false) }
     Box(modifier = modifier.fillMaxSize()) {
         CnContentColumn {
             Column(
@@ -103,6 +107,13 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_feed))
                 CnSettingsCard {
+                    CnSettingRow(
+                        label = stringResource(R.string.settings_source_status),
+                        icon = PhosphorIcons.broadcast,
+                        value = sourceChoiceValue(state.sourceChoice),
+                        showCaret = true,
+                        onClick = { choosingSources = true }
+                    )
                     CnSettingRow(
                         label = stringResource(R.string.settings_feed_density),
                         icon = PhosphorIcons.rows,
@@ -237,8 +248,6 @@ fun SettingsScreen(
                 )
 
                 Spacer(modifier = Modifier.height(CnSpacing.lg))
-                sources()
-                Spacer(modifier = Modifier.height(CnSpacing.lg))
                 CnSectionTitle(text = stringResource(R.string.settings_about))
                 CnSettingsCard {
                     CnSettingRow(
@@ -247,8 +256,14 @@ fun SettingsScreen(
                     )
                     CnSettingRow(
                         label = stringResource(R.string.settings_developed_by),
-                        value = stringResource(R.string.settings_developed_by_value),
-                        showDivider = false
+                        value = stringResource(R.string.settings_developed_by_value)
+                    )
+                    CnSettingRow(
+                        label = stringResource(R.string.troubleshooting_title),
+                        icon = PhosphorIcons.warningCircle,
+                        showCaret = true,
+                        showDivider = false,
+                        onClick = actions.onOpenTroubleshooting
                     )
                 }
 
@@ -314,5 +329,28 @@ fun SettingsScreen(
         state = state,
         actions = actions,
         onDismiss = { dialog = null }
+    )
+    if (choosingSources) {
+        SourceSelectionDialog(
+            sources = state.availableSources,
+            choice = state.sourceChoice,
+            recommendedIds = RecommendedSources.idsFor(state.language),
+            onSave = actions.onSourceChoiceChange,
+            onDismiss = { choosingSources = false }
+        )
+    }
+}
+
+/** The value on the News sources row: a strategy name or how many are chosen. */
+@Composable
+internal fun sourceChoiceValue(choice: SourceChoice): String = when (choice) {
+    SourceChoice.Recommended -> stringResource(R.string.settings_sources_recommended)
+
+    SourceChoice.All -> stringResource(R.string.settings_sources_all)
+
+    is SourceChoice.Only -> pluralStringResource(
+        R.plurals.settings_sources_selected_value,
+        choice.ids.size,
+        choice.ids.size
     )
 }

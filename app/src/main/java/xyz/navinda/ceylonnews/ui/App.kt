@@ -50,6 +50,7 @@ import xyz.navinda.ceylonnews.nav.Search
 import xyz.navinda.ceylonnews.nav.Settings
 import xyz.navinda.ceylonnews.nav.SourceFeed
 import xyz.navinda.ceylonnews.nav.TopLevelRoute
+import xyz.navinda.ceylonnews.nav.Troubleshooting
 import xyz.navinda.ceylonnews.nav.rememberNavigationState
 import xyz.navinda.ceylonnews.ui.article.ArticleRoute
 import xyz.navinda.ceylonnews.ui.common.FeedbackController
@@ -65,6 +66,7 @@ import xyz.navinda.ceylonnews.ui.licenses.LicensesRoute
 import xyz.navinda.ceylonnews.ui.saved.SavedRoute
 import xyz.navinda.ceylonnews.ui.search.SearchRoute
 import xyz.navinda.ceylonnews.ui.settings.SettingsRoute
+import xyz.navinda.ceylonnews.ui.settings.TroubleshootingRoute
 import xyz.navinda.ceylonnews.ui.source.StoredSourceFeedRoute
 
 /**
@@ -254,7 +256,8 @@ private fun NavigationHost(
                 Settings -> SettingsRoute(
                     onOpenSaved = { navigation.select(TopLevelRoute.Saved) },
                     onOpenHistory = { navigation.push(ReadHistory) },
-                    onOpenLicenses = { navigation.push(Licenses) }
+                    onOpenLicenses = { navigation.push(Licenses) },
+                    onOpenTroubleshooting = { navigation.push(Troubleshooting) }
                 )
 
                 ReadHistory -> HistoryRoute(
@@ -264,6 +267,10 @@ private fun NavigationHost(
                 )
 
                 Licenses -> LicensesRoute(
+                    onBack = { navigation.popOrExit(onExit) }
+                )
+
+                Troubleshooting -> TroubleshootingRoute(
                     onBack = { navigation.popOrExit(onExit) }
                 )
 

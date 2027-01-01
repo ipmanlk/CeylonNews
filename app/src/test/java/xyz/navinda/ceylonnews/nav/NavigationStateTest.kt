@@ -196,6 +196,19 @@ class NavigationStateTest {
     }
 
     @Test
+    fun `troubleshooting pushes from settings and back returns there`() {
+        val state = state()
+        state.select(TopLevelRoute.Settings)
+
+        state.push(Troubleshooting)
+
+        assertEquals(listOf<NavKey>(Settings, Troubleshooting), state.current)
+        assertTrue(state.pop())
+        assertEquals(listOf<NavKey>(Settings), state.current)
+        assertEquals(TopLevelRoute.Settings, state.active)
+    }
+
+    @Test
     fun `pushing another source feed stacks it`() {
         val state = state()
         state.push(SourceFeed("daily-news", "Daily News"))
