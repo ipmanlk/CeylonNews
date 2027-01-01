@@ -38,6 +38,7 @@ import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ui.common.HomeFilters
+import xyz.navinda.ceylonnews.ui.common.SourceChoiceRules
 import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.feed.FeedController
 import xyz.navinda.ceylonnews.ui.common.feed.FeedFirstLoad
@@ -49,7 +50,6 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedSavedKeys
 import xyz.navinda.ceylonnews.ui.common.feed.FeedUiState
 import xyz.navinda.ceylonnews.ui.common.feed.ResumeSource
 import xyz.navinda.ceylonnews.ui.common.feed.toMenuArticle
-import xyz.navinda.ceylonnews.ui.settings.SourceChoiceRules
 
 /** Owns the stored Home feed, its language, source filter and stale-content state. */
 @HiltViewModel
@@ -213,7 +213,7 @@ class StoredHomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            if (catalog.state.value == null) catalog.load()
+            if (catalog.state.value == null) runCatching { catalog.load() }
         }
         viewModelScope.launch {
             combine(settings.settings, activeCatalog.filterNotNull()) { stored, active ->

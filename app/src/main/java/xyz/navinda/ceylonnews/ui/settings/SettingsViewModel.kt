@@ -34,6 +34,7 @@ import xyz.navinda.ceylonnews.data.settings.StorageSettings
 import xyz.navinda.ceylonnews.platform.NetworkStatus
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
 import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
+import xyz.navinda.ceylonnews.ui.common.SourceChoiceRules
 import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.SourceSelectionRules
 

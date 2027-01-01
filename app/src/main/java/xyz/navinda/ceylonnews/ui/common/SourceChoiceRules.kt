@@ -1,8 +1,6 @@
-package xyz.navinda.ceylonnews.ui.settings
+package xyz.navinda.ceylonnews.ui.common
 
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
-import xyz.navinda.ceylonnews.ui.common.SourcePill
-import xyz.navinda.ceylonnews.ui.common.SourceSelectionRules
 
 /** Resolves a saved choice to what the source picker can actually show. */
 object SourceChoiceRules {
