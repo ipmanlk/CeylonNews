@@ -11,9 +11,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.health.EnabledPipelines
+import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
+import xyz.navinda.ceylonnews.data.health.SourceOutage
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.CacheUsage
 import xyz.navinda.ceylonnews.data.model.FeedDensity
@@ -26,6 +32,7 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.settings.StorageSettings
+import xyz.navinda.ceylonnews.platform.NetworkStatus
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
 import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
 import xyz.navinda.ceylonnews.ui.common.SourcePill
@@ -55,26 +62,40 @@ data class SettingsUiState(
     val newStoryAlerts: Boolean = false,
     val alertIntervalMinutes: Int = 60,
     val availableSources: List<SourcePill> = emptyList(),
-    val sourceChoice: SourceChoice = SourceChoice.Recommended
+    val sourceChoice: SourceChoice = SourceChoice.Recommended,
+    val outages: Map<String, SourceOutage> = emptyMap()
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
 @HiltViewModel
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val storage: StorageSettings,
     private val newStoryNotifier: NewStoryAlertNotifier,
     private val catalog: SourceSettingsCatalog,
     private val appScope: CoroutineScope,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    sourceHealth: SourceHealthRepository,
+    network: NetworkStatus
 ) : ViewModel() {
     private val cache = MutableStateFlow<CacheSizeState>(CacheSizeState.Loading)
+    private val outages = settings.settings
+        .map { EnabledPipelines.language(it) }
+        .distinctUntilChanged()
+        .flatMapLatest { language ->
+            network.isOnline.flatMapLatest { online ->
+                if (online) sourceHealth.outages(language) else flowOf(emptyMap())
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val state: StateFlow<SettingsUiState> = combine(
         settings.settings,
         cache,
-        catalog.state
-    ) { stored, size, active ->
+        catalog.state,
+        outages
+    ) { stored, size, active, sourceOutages ->
         val catalogState = active ?: guardedSettingsCall { catalog.load() }
         val language = EnabledPipelines.language(stored)
         val available = catalogState?.sourcesIn(language).orEmpty()
@@ -99,7 +120,8 @@ class SettingsViewModel @Inject constructor(
                 stored.choiceFor(language),
                 available,
                 RecommendedSources.idsFor(language)
-            )
+            ),
+            outages = sourceOutages
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 

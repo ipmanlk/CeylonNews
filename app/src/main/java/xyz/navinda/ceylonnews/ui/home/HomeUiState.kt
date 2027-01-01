@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.ui.home
 
+import xyz.navinda.ceylonnews.data.health.SourceOutage
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
@@ -11,6 +12,7 @@ data class HomeUiState(
     val language: Language = Language.En,
     val sources: List<SourcePill> = emptyList(),
     val allSources: List<SourcePill> = emptyList(),
+    val outages: Map<String, SourceOutage> = emptyMap(),
     val sourceChoice: SourceChoice = SourceChoice.Recommended,
     val selectedIds: Set<String> = emptySet(),
     val feedSourceIds: Set<String>? = null,
