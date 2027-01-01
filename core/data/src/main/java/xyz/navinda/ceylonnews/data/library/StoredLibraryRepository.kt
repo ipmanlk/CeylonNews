@@ -23,8 +23,9 @@ import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
+import xyz.navinda.ceylonnews.data.settings.CatalogReader
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.store.FolderEntity as StoredFolderEntity
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.ReadHistoryEntity
@@ -49,22 +50,17 @@ fun interface StoredResumeFilterSource {
 @Singleton
 internal class SettingsStoredResumeFilterSource @Inject constructor(
     private val settings: SettingsRepository,
-    private val catalog: SourceSettingsCatalog? = null
+    private val catalog: CatalogReader
 ) : StoredResumeFilterSource {
-    override fun observe(): Flow<ResumeFilter> = settings.settings.map { stored ->
-        val language = stored.language
-        val active = catalog?.state?.value ?: catalog?.load()
-        ResumeFilter(
-            language = language,
-            sourceIds = language?.let {
-                stored.sourcesFor(
-                    it,
-                    active?.recommended
-                        ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
-                )
-            }
-        )
-    }
+    override fun observe(): Flow<ResumeFilter> =
+        combine(settings.settings, catalog.state) { stored, catalogState ->
+            val active = catalogState ?: catalog.load()
+            val language = stored.language
+            ResumeFilter(
+                language = language,
+                sourceIds = language?.let { stored.sourcesFor(it, active.recommended) }
+            )
+        }
 }
 
 /** Binds the stored resume scope to the library. */
@@ -112,13 +108,14 @@ class StoredLibraryRepository @Inject internal constructor(
         database: NewsDatabase,
         clock: Clock,
         reader: ArticleReader,
-        settings: SettingsRepository
+        settings: SettingsRepository,
+        catalog: CatalogReader
     ) : this(
         database,
         clock,
         NoopSavedImageStore,
         reader,
-        SettingsStoredResumeFilterSource(settings)
+        SettingsStoredResumeFilterSource(settings, catalog)
     )
 
     fun isSaved(articleId: String): Flow<Boolean> =

@@ -15,6 +15,7 @@ import xyz.navinda.ceylonnews.data.catalog.markRecipeWorked
 import xyz.navinda.ceylonnews.data.catalog.recheckPages
 import xyz.navinda.ceylonnews.data.catalog.saveIfCurrent
 import xyz.navinda.ceylonnews.data.fetch.refreshBudget
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.CoverageStore
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
@@ -168,7 +169,7 @@ class RefreshService(
     private fun eligiblePipelines(
         pipelines: List<CatalogPipeline>,
         user: UserSettings,
-        recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources,
+        recommended: RecommendedSources,
         request: RefreshRequest
     ): List<CatalogPipeline> {
         val language = request.language

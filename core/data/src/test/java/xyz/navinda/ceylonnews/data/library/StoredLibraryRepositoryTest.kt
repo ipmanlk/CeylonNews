@@ -12,6 +12,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -29,10 +30,13 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.article.ArticleHandle
 import xyz.navinda.ceylonnews.data.article.ArticleReader
 import xyz.navinda.ceylonnews.data.cache.SavedImageStore
+import xyz.navinda.ceylonnews.data.catalog.CatalogState
 import xyz.navinda.ceylonnews.data.model.ArticleSummary
 import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
+import xyz.navinda.ceylonnews.data.settings.CatalogReader
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.store.ArticleWriter
@@ -40,6 +44,7 @@ import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
 
 /** Saved rows, folders, history and resume over the new store. */
 @RunWith(AndroidJUnit4::class)
@@ -346,11 +351,20 @@ class StoredLibraryRepositoryTest {
             val settings = SettingsRepository(
                 PreferenceDataStoreFactory.create(produceFile = { settingsFile })
             )
+            val catalogState = MutableStateFlow<CatalogState?>(
+                resumeCatalog(setOf("other-source"))
+            )
+            val catalog = object : CatalogReader {
+                override val state = catalogState
+
+                override suspend fun load(): CatalogState = checkNotNull(state.value)
+            }
             val resumeRepository = StoredLibraryRepository(
                 database,
                 Clock { now },
                 reader,
-                settings
+                settings,
+                catalog
             )
             store(article("sinhala").copy(language = "si"))
             store(article("english").copy(language = "en", sourceId = "en-source"))
@@ -372,10 +386,27 @@ class StoredLibraryRepositoryTest {
             settings.setSourceChoice("si", SourceChoice.All)
             settings.setLanguage("si")
             assertEquals("sinhala", resumeRepository.observeResume().first()?.article?.id)
+
+            settings.setLanguage("en")
+            settings.setSourceChoice("en", SourceChoice.Recommended)
+            assertNull(resumeRepository.observeResume().first())
+            catalogState.value = resumeCatalog(setOf("en-source"))
+            assertEquals("english", resumeRepository.observeResume().first()?.article?.id)
         } finally {
             settingsFile.delete()
         }
     }
+
+    private fun resumeCatalog(ids: Set<String>) = CatalogState(
+        version = 1,
+        packagedVersion = 1,
+        downloadedVersion = null,
+        highestSeen = 1,
+        policy = BundlePolicy(minRefreshMinutes = 30, prefetch = false, historyPerDay = 0),
+        updateUrls = emptyList(),
+        pipelines = emptyList(),
+        recommended = RecommendedSources(mapOf("en" to ids))
+    )
 
     private suspend fun saveRow(row: SavedArticleEntity) {
         database.savedArticleDao().save(row)

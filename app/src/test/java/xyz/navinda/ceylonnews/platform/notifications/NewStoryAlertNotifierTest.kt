@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,9 +23,13 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.alerts.AlertBatch
 import xyz.navinda.ceylonnews.data.alerts.AlertStory
 import xyz.navinda.ceylonnews.data.alerts.StoryAlerts
+import xyz.navinda.ceylonnews.data.catalog.CatalogState
+import xyz.navinda.ceylonnews.data.settings.CatalogReader
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.store.ScreenPresence
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
 import xyz.navinda.ceylonnews.platform.AppForegroundTracker
 
 /**
@@ -37,6 +42,22 @@ class NewStoryAlertNotifierTest {
     private val context: Application = ApplicationProvider.getApplicationContext()
     private lateinit var settingsFile: File
     private lateinit var settings: SettingsRepository
+    private val catalog = object : CatalogReader {
+        override val state = MutableStateFlow<CatalogState?>(
+            CatalogState(
+                version = 1,
+                packagedVersion = 1,
+                downloadedVersion = null,
+                highestSeen = 1,
+                policy = BundlePolicy(minRefreshMinutes = 30, prefetch = false, historyPerDay = 0),
+                updateUrls = emptyList(),
+                pipelines = emptyList(),
+                recommended = RecommendedSources.None
+            )
+        )
+
+        override suspend fun load(): CatalogState = checkNotNull(state.value)
+    }
     private val alerts = FakeAlerts()
     private lateinit var notifier: NewStoryAlertNotifier
     private var startedActivity: ActivityController<Activity>? = null
@@ -54,6 +75,7 @@ class NewStoryAlertNotifierTest {
             context = context,
             alerts = alerts,
             settings = settings,
+            catalog = catalog,
             foreground = AppForegroundTracker(),
             clock = Clock { NOW }
         )

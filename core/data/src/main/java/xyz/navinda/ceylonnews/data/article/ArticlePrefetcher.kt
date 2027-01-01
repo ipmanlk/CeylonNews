@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.data.article
 
 import java.time.Instant
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
@@ -165,7 +166,7 @@ internal class ArticlePrefetcher(private val service: ArticleService) {
     private fun selectedPipelines(
         pipelines: List<CatalogPipeline>,
         settings: UserSettings,
-        recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources,
+        recommended: RecommendedSources,
         reads: Map<String, Int>
     ): List<CatalogPipeline> = pipelines
         .filter { pipeline -> pipeline.fetches && allows(pipeline, settings, recommended) }
@@ -174,7 +175,7 @@ internal class ArticlePrefetcher(private val service: ArticleService) {
     private fun allows(
         pipeline: CatalogPipeline,
         settings: UserSettings,
-        recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources
+        recommended: RecommendedSources
     ): Boolean {
         if (settings.language != null && pipeline.language != settings.language) return false
         val selected = settings.sourcesFor(pipeline.language, recommended) ?: return true

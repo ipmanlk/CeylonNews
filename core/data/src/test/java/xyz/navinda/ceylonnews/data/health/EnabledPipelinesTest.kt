@@ -7,6 +7,7 @@ import xyz.navinda.ceylonnews.data.catalog.CatalogState
 import xyz.navinda.ceylonnews.data.catalog.CatalogStatus
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.catalogRecipe
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
@@ -68,6 +69,9 @@ class EnabledPipelinesTest {
             pipeline("beta/en"),
             pipeline("derana/en"),
             pipeline("gamma/si")
+        ),
+        recommended = RecommendedSources(
+            mapOf("en" to setOf("derana"), "si" to setOf("gamma"))
         )
     )
 

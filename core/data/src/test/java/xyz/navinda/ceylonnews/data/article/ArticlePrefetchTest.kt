@@ -1,6 +1,8 @@
 package xyz.navinda.ceylonnews.data.article
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -17,6 +19,7 @@ import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleAs
 import xyz.navinda.ceylonnews.ingest.recipe.ArticleSource
+import xyz.navinda.ceylonnews.ingest.recipe.BundleTables
 import xyz.navinda.ceylonnews.ingest.recipe.Fetch
 import xyz.navinda.ceylonnews.ingest.recipe.Recipe
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -233,8 +236,13 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
     @Test
     fun prefetchUsesTheRecommendedListWhenNoChoiceIsStored() = runBlocking {
         val catalog = loadPipelines(
-            listOf(PipelineSpec("derana/en"), PipelineSpec("ada/en"))
+            listOf(PipelineSpec("derana/en"), PipelineSpec("ada/en")),
+            tables = mapOf(
+                BundleTables.RECOMMENDED to
+                    Json.parseToJsonElement("""{"en":["derana"]}""").jsonObject
+            )
         )
+        assertEquals(setOf("derana"), catalog.state.value?.recommended?.idsFor("en"))
         storeStory("derana-story", pipelineId = "derana/en")
         storeStory("ada-story", pipelineId = "ada/en")
         val runner = ArticleRunnerStub(
@@ -247,6 +255,23 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         ).prefetch()
         assertEquals(1, report.stored)
         assertEquals(setOf("derana"), runner.fetchCalls.map { it.sourceId }.toSet())
+    }
+
+    @Test
+    fun prefetchUsesEverySourceWhenTheRecommendedTableIsMissing() = runBlocking {
+        val catalog = loadPipelines(
+            listOf(PipelineSpec("a/en"), PipelineSpec("b/en"))
+        )
+        storeStory("a-story", pipelineId = "a/en")
+        storeStory("b-story", pipelineId = "b/en")
+        val runner = ArticleRunnerStub(
+            onFetch = { _, ref, _, _ -> rawArticle(ref.url, content = "body") }
+        )
+
+        articleService(catalog = catalog, runner = runner, settings = UserSettings())
+            .prefetch()
+
+        assertEquals(setOf("a", "b"), runner.fetchCalls.map { it.sourceId }.toSet())
     }
 
     @Test
