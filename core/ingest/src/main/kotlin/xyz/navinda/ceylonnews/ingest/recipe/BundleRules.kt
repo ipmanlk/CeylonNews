@@ -187,7 +187,7 @@ object BundleRules {
             .groupBy(PipelineEntry::language)
             .mapValues { (_, pipelines) -> pipelines.map { it.source.id }.toSet() }
         val problems = mutableListOf<RecipeProblem>()
-        for ((language, ids) in pipelineIdsByLanguage) {
+        for (language in pipelineIdsByLanguage.keys) {
             if (language !in table) {
                 problems += RecipeProblem(
                     "bundle",
