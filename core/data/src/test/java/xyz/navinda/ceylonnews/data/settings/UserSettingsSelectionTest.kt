@@ -6,13 +6,16 @@ import org.junit.Test
 
 /** One shared rule turns every source choice into the ids a language shows. */
 class UserSettingsSelectionTest {
+    private val recommended =
+        RecommendedSources(mapOf("en" to setOf("news"), "ta" to setOf("tamil")))
+
     @Test
     fun `a missing language means the recommended list`() {
         val settings = UserSettings()
 
         assertEquals(
-            RecommendedSources.idsFor("en"),
-            settings.sourcesFor("en")
+            setOf("news"),
+            settings.sourcesFor("en", recommended)
         )
         assertEquals(SourceChoice.Recommended, settings.choiceFor("si"))
     }
@@ -26,12 +29,17 @@ class UserSettingsSelectionTest {
             )
         )
 
-        assertNull(settings.sourcesFor("en"))
-        assertEquals(setOf("ada"), settings.sourcesFor("si"))
+        assertNull(settings.sourcesFor("en", recommended))
+        assertEquals(setOf("ada"), settings.sourcesFor("si", recommended))
         assertEquals(
-            RecommendedSources.idsFor("ta"),
-            settings.sourcesFor("ta")
+            setOf("tamil"),
+            settings.sourcesFor("ta", recommended)
         )
+    }
+
+    @Test
+    fun `missing recommended list means all sources`() {
+        assertNull(UserSettings().sourcesFor("si", RecommendedSources.None))
     }
 
     @Test

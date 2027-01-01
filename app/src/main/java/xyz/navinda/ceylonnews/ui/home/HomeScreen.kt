@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
-import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.ui.common.Formatters
@@ -200,7 +199,7 @@ fun HomeScreen(
         SourceSelectionDialog(
             sources = state.allSources,
             choice = state.sourceChoice,
-            recommendedIds = RecommendedSources.idsFor(state.language.code),
+            recommendedIds = state.recommendedIds,
             outages = state.outages,
             onSave = actions.onSaveSourceChoice,
             onDismiss = { choosingSources = false }

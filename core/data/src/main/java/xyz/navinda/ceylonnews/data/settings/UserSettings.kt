@@ -6,6 +6,7 @@ import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 
 /** The refresh interval a fresh install uses, in minutes. */
 const val DEFAULT_REFRESH_INTERVAL_MINUTES = 30
@@ -39,11 +40,12 @@ data class UserSettings(
 
     /**
      * The source ids a language shows. null means every source; otherwise only these ids.
-     * Recommended resolves to the app's short list for the language.
+     * Recommended resolves to the active catalog list, or all sources if it is unavailable.
      */
-    fun sourcesFor(language: String): Set<String>? = when (val choice = choiceFor(language)) {
-        SourceChoice.Recommended -> RecommendedSources.idsFor(language)
-        SourceChoice.All -> null
-        is SourceChoice.Only -> choice.ids
-    }
+    fun sourcesFor(language: String, recommended: RecommendedSources): Set<String>? =
+        when (val choice = choiceFor(language)) {
+            SourceChoice.Recommended -> recommended.idsFor(language).takeIf { it.isNotEmpty() }
+            SourceChoice.All -> null
+            is SourceChoice.Only -> choice.ids
+        }
 }

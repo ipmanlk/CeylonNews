@@ -16,7 +16,7 @@ object EnabledPipelines {
 
     fun ids(catalog: CatalogState, stored: UserSettings): Set<String> {
         val language = language(stored)
-        val selected = stored.sourcesFor(language)
+        val selected = stored.sourcesFor(language, catalog.recommended)
         return catalog.pipelinesIn(language)
             .filter { selected == null || it.sourceId in selected }
             .mapTo(mutableSetOf(), CatalogPipeline::id)

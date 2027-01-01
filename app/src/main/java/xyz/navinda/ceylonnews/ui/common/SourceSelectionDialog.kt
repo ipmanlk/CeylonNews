@@ -97,18 +97,20 @@ fun SourceSelectionDialog(
             }
         }
     ) {
-        SourceChoiceRadioRow(
-            label = stringResource(R.string.settings_sources_recommended),
-            description = stringResource(R.string.settings_sources_recommended_description),
-            selected = resolved == SourceChoice.Recommended,
-            onClick = {
-                checked = SourceSelectionRules.checkedIds(
-                    SourceChoice.Recommended,
-                    sources,
-                    recommendedIds
-                )
-            }
-        )
+        if (recommendedIds.isNotEmpty()) {
+            SourceChoiceRadioRow(
+                label = stringResource(R.string.settings_sources_recommended),
+                description = stringResource(R.string.settings_sources_recommended_description),
+                selected = resolved == SourceChoice.Recommended,
+                onClick = {
+                    checked = SourceSelectionRules.checkedIds(
+                        SourceChoice.Recommended,
+                        sources,
+                        recommendedIds
+                    )
+                }
+            )
+        }
         SourceChoiceRadioRow(
             label = stringResource(R.string.settings_sources_all),
             selected = resolved == SourceChoice.All,

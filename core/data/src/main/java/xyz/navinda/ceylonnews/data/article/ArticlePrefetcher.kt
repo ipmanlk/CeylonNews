@@ -34,7 +34,7 @@ internal class ArticlePrefetcher(private val service: ArticleService) {
         val byteLimit = limits.bytes(environment.foreground).coerceAtLeast(0)
         val budget = RunBudget(Int.MAX_VALUE, byteLimit)
         val reads = articles.pipelineReadCounts().associate { it.pipelineId to it.reads }
-        val selected = selectedPipelines(state.pipelines, settings, reads)
+        val selected = selectedPipelines(state.pipelines, settings, state.recommended, reads)
         var considered = 0
         var fetched = 0
         var stored = 0
@@ -165,14 +165,19 @@ internal class ArticlePrefetcher(private val service: ArticleService) {
     private fun selectedPipelines(
         pipelines: List<CatalogPipeline>,
         settings: UserSettings,
+        recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources,
         reads: Map<String, Int>
     ): List<CatalogPipeline> = pipelines
-        .filter { pipeline -> pipeline.fetches && allows(pipeline, settings) }
+        .filter { pipeline -> pipeline.fetches && allows(pipeline, settings, recommended) }
         .sortedByDescending { pipeline -> reads[pipeline.id] ?: 0 }
 
-    private fun allows(pipeline: CatalogPipeline, settings: UserSettings): Boolean {
+    private fun allows(
+        pipeline: CatalogPipeline,
+        settings: UserSettings,
+        recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources
+    ): Boolean {
         if (settings.language != null && pipeline.language != settings.language) return false
-        val selected = settings.sourcesFor(pipeline.language) ?: return true
+        val selected = settings.sourcesFor(pipeline.language, recommended) ?: return true
         return pipeline.sourceId in selected
     }
 

@@ -27,7 +27,6 @@ import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
-import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
@@ -63,6 +62,7 @@ data class SettingsUiState(
     val alertIntervalMinutes: Int = 60,
     val availableSources: List<SourcePill> = emptyList(),
     val sourceChoice: SourceChoice = SourceChoice.Recommended,
+    val recommendedIds: Set<String> = emptySet(),
     val outages: Map<String, SourceOutage> = emptyMap()
 )
 
@@ -119,9 +119,10 @@ class SettingsViewModel @Inject constructor(
             sourceChoice = sourceChoiceFor(
                 stored.choiceFor(language),
                 available,
-                RecommendedSources.idsFor(language)
+                catalogState?.recommended?.idsFor(language).orEmpty()
             ),
-            outages = sourceOutages
+            outages = sourceOutages,
+            recommendedIds = catalogState?.recommended?.idsFor(language).orEmpty()
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -130,7 +131,9 @@ class SettingsViewModel @Inject constructor(
         available: List<SourcePill>,
         recommended: Set<String>
     ): SourceChoice = when (choice) {
-        SourceChoice.All, SourceChoice.Recommended -> choice
+        SourceChoice.All -> choice
+
+        SourceChoice.Recommended -> if (recommended.isEmpty()) SourceChoice.All else choice
 
         is SourceChoice.Only -> SourceSelectionRules.choiceFor(
             SourceSelectionRules.checkedIds(choice, available, recommended),

@@ -14,6 +14,7 @@ data class HomeUiState(
     val allSources: List<SourcePill> = emptyList(),
     val outages: Map<String, SourceOutage> = emptyMap(),
     val sourceChoice: SourceChoice = SourceChoice.Recommended,
+    val recommendedIds: Set<String> = emptySet(),
     val selectedIds: Set<String> = emptySet(),
     val feedSourceIds: Set<String>? = null,
     val hideRead: Boolean = false,

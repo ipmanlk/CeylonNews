@@ -43,7 +43,6 @@ import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
-import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
@@ -161,7 +160,7 @@ class StoredHomeViewModelTest {
         assertEquals(FeedRequest.DEFAULT_SLOT, request.slot)
         assertEquals(FeedScreen.HOME, request.screen)
         assertEquals("en", request.language)
-        assertEquals(RecommendedSources.idsFor("en"), request.selectedSources)
+        assertNull(request.selectedSources)
         assertEquals(false, request.hideRead)
         assertNull(request.restoreArticleId)
         assertEquals(1, gateway.handles.size)
@@ -169,7 +168,7 @@ class StoredHomeViewModelTest {
         assertEquals(1, refresh.requests.size)
         val refreshRequest = refresh.requests.single()
         assertEquals("en", refreshRequest.language)
-        assertEquals(RecommendedSources.idsFor("en"), refreshRequest.sourceIds)
+        assertNull(refreshRequest.sourceIds)
         assertTrue(refreshRequest.foreground)
         assertFalse(refreshRequest.force)
         assertEquals(NetworkState.READY, refreshRequest.network)
@@ -319,7 +318,7 @@ class StoredHomeViewModelTest {
         val viewModel = createHome()
         runCurrent()
         assertEquals(SourceChoice.Recommended, viewModel.state.value.sourceChoice)
-        assertEquals(RecommendedSources.idsFor("en"), viewModel.state.value.feedSourceIds)
+        assertNull(viewModel.state.value.feedSourceIds)
 
         val handle = gateway.handles.single()
         handle.reconfigurations.clear()
@@ -358,7 +357,7 @@ class StoredHomeViewModelTest {
 
         val reconfigured = handle.reconfigurations.last()
         assertEquals("si", reconfigured.language)
-        assertEquals(RecommendedSources.idsFor("si"), reconfigured.selectedSources)
+        assertNull(reconfigured.selectedSources)
         assertEquals(Language.Si, viewModel.state.value.language)
         val sourceIds = viewModel.state.value.sources.map { it.id }
         assertTrue(sourceIds.containsAll(listOf("bbc", "derana")))

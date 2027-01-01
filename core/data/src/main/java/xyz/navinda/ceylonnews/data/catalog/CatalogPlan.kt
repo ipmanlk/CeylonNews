@@ -102,7 +102,9 @@ internal data class CatalogPlan(
     val renames: List<PipelineRename>,
     val removals: List<String>,
     val changes: List<RecipeChange>,
-    val keepVersions: Set<Int>
+    val keepVersions: Set<Int>,
+    val recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources =
+        xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
 ) {
     fun toState(): CatalogState = CatalogState(
         version = baseVersion,
@@ -111,6 +113,7 @@ internal data class CatalogPlan(
         highestSeen = highestSeen,
         policy = policy,
         updateUrls = updateUrls,
+        recommended = recommended,
         pipelines = pipelines.map { planned ->
             CatalogPipeline(
                 id = planned.id,
@@ -288,7 +291,8 @@ internal fun planCatalog(input: CatalogPlanInput): CatalogPlan {
         renames = renames,
         removals = removals,
         changes = changes,
-        keepVersions = kept + listOfNotNull(recordedDownload)
+        keepVersions = kept + listOfNotNull(recordedDownload),
+        recommended = recommendedFor(base, planned)
     )
 }
 

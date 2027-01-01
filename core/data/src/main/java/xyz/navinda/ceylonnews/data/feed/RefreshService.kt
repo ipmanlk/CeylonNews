@@ -82,7 +82,7 @@ class RefreshService(
         val state = catalog.state.value ?: catalog.load()
         val user = settings()
         val now = Instant.ofEpochMilli(clock.nowMillis())
-        val eligible = eligiblePipelines(state.pipelines, user, request)
+        val eligible = eligiblePipelines(state.pipelines, user, state.recommended, request)
         val networkNow = if (request.network == NetworkState.READY) network() else request.network
         if (networkNow != NetworkState.READY) {
             return RefreshReport(
@@ -168,6 +168,7 @@ class RefreshService(
     private fun eligiblePipelines(
         pipelines: List<CatalogPipeline>,
         user: UserSettings,
+        recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources,
         request: RefreshRequest
     ): List<CatalogPipeline> {
         val language = request.language
@@ -178,14 +179,10 @@ class RefreshService(
                 if (sourceIds != null) {
                     pipeline.sourceId in sourceIds
                 } else {
-                    user.allows(pipeline)
+                    user.sourcesFor(pipeline.language, recommended)
+                        ?.let { pipeline.sourceId in it } ?: true
                 }
         }
-    }
-
-    private fun UserSettings.allows(pipeline: CatalogPipeline): Boolean {
-        val selected = sourcesFor(pipeline.language) ?: return true
-        return pipeline.sourceId in selected
     }
 
     private suspend fun refreshPipeline(
