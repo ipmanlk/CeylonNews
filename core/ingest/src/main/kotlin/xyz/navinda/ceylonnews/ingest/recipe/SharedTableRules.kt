@@ -13,6 +13,8 @@ import kotlinx.serialization.json.JsonPrimitive
 object SharedTableRules {
     private val HOSTNAME =
         Regex("^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$")
+    private val LANGUAGE = Regex("^[a-z]{2}$")
+    private val PUBLISHER = Regex("^[a-z0-9]+(?:-[a-z0-9]+)*$")
     private val BOT_FIELDS = setOf("title", "text", "script")
 
     /** Problems in one shared table. `name` is the bundle's table key. */
@@ -29,6 +31,7 @@ object SharedTableRules {
         when (name) {
             BundleTables.BOT_CHECKS -> botChecks(element, ::bad)
             BundleTables.AD_HOSTS -> adHosts(element, ::bad)
+            BundleTables.RECOMMENDED -> recommended(element, ::bad)
             else -> bad("", "unknown shared table")
         }
         return problems
@@ -109,6 +112,28 @@ object SharedTableRules {
             when {
                 text == null -> bad(path, "a host must be text")
                 !HOSTNAME.matches(text) -> bad(path, "$text is not a host name")
+            }
+        }
+    }
+
+    private fun recommended(element: JsonElement, bad: (String, String) -> Unit) {
+        val root = element as? JsonObject
+        if (root == null) {
+            bad("", "the table must be an object")
+            return
+        }
+        for ((language, value) in root) {
+            if (!LANGUAGE.matches(language)) bad(language, "$language is not a language code")
+            val ids = (value as? JsonArray)?.map { item ->
+                (item as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content
+            }
+            when {
+                ids.isNullOrEmpty() -> bad(language, "$language must list publisher ids")
+
+                ids.any { it == null || !PUBLISHER.matches(it) } ->
+                    bad(language, "$language holds something that is not a publisher id")
+
+                ids.toSet().size != ids.size -> bad(language, "$language repeats a publisher")
             }
         }
     }
