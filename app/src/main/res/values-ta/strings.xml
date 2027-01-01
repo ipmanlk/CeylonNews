@@ -39,6 +39,7 @@
         <item quantity="other">%d%% வாசிக்கப்பட்டது</item>
     </plurals>
     <string name="home_checking_new_stories">புதிய செய்திகளைச் சரிபார்க்கிறது…</string>
+    <string name="home_getting_latest_news">சமீபத்திய செய்திகளைப் பெறுகிறது…</string>
     <string name="home_latest">சமீபத்தியவை</string>
     <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
     <string name="feed_session_divider">கீழே சில செய்திகள் விடுபட்டிருக்கலாம்</string>
@@ -92,6 +93,7 @@
         <item quantity="one">%d புதிய கதை</item>
         <item quantity="other">%d புதிய கதைகள்</item>
     </plurals>
+    <string name="home_new_stories_overflow">99+ புதிய கதைகள்</string>
     <plurals name="read_time_minutes">
         <item quantity="one">%d நிமி வாசிப்பு</item>
         <item quantity="other">%d நிமி வாசிப்பு</item>

@@ -16,21 +16,22 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 
 /**
- * The date line above the title. While a quiet refresh runs over a list with stories, the
- * same line says that new stories are being checked for, so the header never changes size.
+ * The date line above the title. While a quiet refresh runs over a list with stories, or the
+ * first stories are still loading, the same line reports it so the header never changes size.
  */
 @Composable
 internal fun HomeHeader(
     scrolled: Boolean,
     date: String,
     checking: Boolean,
+    loading: Boolean,
     onHeight: (Int) -> Unit
 ) {
     val palette = LocalCnColors.current
-    val line = if (checking) {
-        stringResource(R.string.home_checking_new_stories)
-    } else {
-        date
+    val line = when {
+        checking -> stringResource(R.string.home_checking_new_stories)
+        loading -> stringResource(R.string.home_getting_latest_news)
+        else -> date
     }
     GlassHeader(scrolled = scrolled, onHeight = onHeight) {
         Box(modifier = Modifier.fillMaxWidth()) {

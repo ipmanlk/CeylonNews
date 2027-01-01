@@ -180,6 +180,7 @@ fun HomeScreen(
             date = Formatters.headerDate(now),
             checking = state.syncing && session.state.totalVisible > 0 &&
                 !state.refreshing && !session.state.savedMode,
+            loading = state.syncing && session.state.totalVisible == 0,
             onHeight = { headerHeight = it }
         )
         if (newCount > 0) {

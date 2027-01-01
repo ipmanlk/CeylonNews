@@ -39,6 +39,7 @@
         <item quantity="other">%d%% කියවා ඇත</item>
     </plurals>
     <string name="home_checking_new_stories">නව පුවත් සොයමින්…</string>
+    <string name="home_getting_latest_news">නවතම පුවත් ලබා ගනිමින්…</string>
     <string name="home_latest">නවතම</string>
     <string name="home_loading_more">තවත් පූරණය වෙමින්…</string>
     <string name="feed_session_divider">පහත සමහර පුවත් අඩු විය හැක</string>
@@ -92,6 +93,7 @@
         <item quantity="one">නව පුවත් %d ක්</item>
         <item quantity="other">නව පුවත් %d ක්</item>
     </plurals>
+    <string name="home_new_stories_overflow">නව පුවත් 99+ ක්</string>
     <plurals name="read_time_minutes">
         <item quantity="one">මිනිත්තු %d කියවීම</item>
         <item quantity="other">මිනිත්තු %d කියවීම</item>

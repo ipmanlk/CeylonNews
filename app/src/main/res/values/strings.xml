@@ -39,6 +39,7 @@
         <item quantity="other">%d%% read</item>
     </plurals>
     <string name="home_checking_new_stories">Checking for new stories…</string>
+    <string name="home_getting_latest_news">Getting the latest news…</string>
     <string name="home_latest">Latest</string>
     <string name="home_loading_more">Loading more…</string>
     <string name="feed_session_divider">Some stories may be missing below</string>
@@ -92,6 +93,7 @@
         <item quantity="one">%d new story</item>
         <item quantity="other">%d new stories</item>
     </plurals>
+    <string name="home_new_stories_overflow">99+ new stories</string>
     <plurals name="read_time_minutes">
         <item quantity="one">%d min read</item>
         <item quantity="other">%d min read</item>

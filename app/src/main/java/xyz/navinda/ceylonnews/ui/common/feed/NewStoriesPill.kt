@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -49,7 +50,11 @@ fun NewStoriesPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifie
             tint = palette.card
         )
         CnText(
-            text = pluralStringResource(R.plurals.home_new_stories, count, count),
+            text = if (count > 99) {
+                stringResource(R.string.home_new_stories_overflow)
+            } else {
+                pluralStringResource(R.plurals.home_new_stories, count, count)
+            },
             modifier = Modifier.testTag("newStories.label"),
             style = CnType.pill,
             color = palette.card
