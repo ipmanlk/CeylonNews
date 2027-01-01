@@ -116,7 +116,7 @@ class SettingsViewModel @Inject constructor(
             newStoryAlerts = stored.newStoryAlerts,
             alertIntervalMinutes = stored.alertIntervalMinutes,
             availableSources = available,
-            sourceChoice = sourceChoiceFor(
+            sourceChoice = SourceChoiceRules.effectiveChoice(
                 stored.choiceFor(language),
                 available,
                 catalogState?.recommended?.idsFor(language).orEmpty()
@@ -125,22 +125,6 @@ class SettingsViewModel @Inject constructor(
             recommendedIds = catalogState?.recommended?.idsFor(language).orEmpty()
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
-
-    private fun sourceChoiceFor(
-        choice: SourceChoice,
-        available: List<SourcePill>,
-        recommended: Set<String>
-    ): SourceChoice = when (choice) {
-        SourceChoice.All -> choice
-
-        SourceChoice.Recommended -> if (recommended.isEmpty()) SourceChoice.All else choice
-
-        is SourceChoice.Only -> SourceSelectionRules.choiceFor(
-            SourceSelectionRules.checkedIds(choice, available, recommended),
-            available,
-            recommended
-        ) ?: SourceChoice.Recommended
-    }
 
     init {
         refreshCacheSize()

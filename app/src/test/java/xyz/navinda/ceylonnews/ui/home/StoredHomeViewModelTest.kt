@@ -11,6 +11,10 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.security.KeyPair
+import java.security.KeyPairGenerator
+import java.security.Signature
+import java.util.Base64
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,6 +24,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,8 +39,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.MainDispatcherRule
+import xyz.navinda.ceylonnews.data.catalog.CatalogInstall
 import xyz.navinda.ceylonnews.data.catalog.CatalogStore
+import xyz.navinda.ceylonnews.data.catalog.CatalogUpdater
 import xyz.navinda.ceylonnews.data.catalog.PackagedBundle
+import xyz.navinda.ceylonnews.data.catalog.SignedBundle
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
@@ -45,11 +56,14 @@ import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
+import xyz.navinda.ceylonnews.ingest.recipe.BundleReader
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
+import xyz.navinda.ceylonnews.platform.work.CatalogPackagedBundle
 import xyz.navinda.ceylonnews.testing.StoredTestReader
 import xyz.navinda.ceylonnews.testing.TestImageStore
 import xyz.navinda.ceylonnews.ui.common.feed.FakeFeedGateway
@@ -74,6 +88,10 @@ class StoredHomeViewModelTest {
     private lateinit var settingsScope: CoroutineScope
     private lateinit var settings: SettingsRepository
     private val sourceCatalog = FakeSourceCatalog()
+    private lateinit var settingsCatalog: SourceSettingsCatalog
+    private lateinit var settingsCatalogStore: CatalogStore
+    private lateinit var catalogReader: BundleReader
+    private lateinit var catalogKey: KeyPair
     private lateinit var library: StoredLibraryRepository
     private lateinit var network: FakeFeedNetwork
     private lateinit var gateway: FakeFeedGateway
@@ -98,6 +116,28 @@ class StoredHomeViewModelTest {
             )
         )
         runBlocking(Dispatchers.IO) { settings.current() }
+        catalogKey = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
+        catalogReader = BundleReader(
+            mapOf(
+                TEST_CATALOG_KEY to
+                    Base64.getEncoder().encodeToString(catalogKey.public.encoded)
+            )
+        )
+        settingsCatalogStore = CatalogStore(
+            database,
+            File(settingsFile.parent, "source-settings-catalog-test"),
+            PackagedBundle { signedBundle(setOf("derana"), 1) },
+            reader = catalogReader
+        )
+        runBlocking(Dispatchers.IO) { settingsCatalogStore.load() }
+        settingsCatalog = SourceSettingsCatalog(
+            settingsCatalogStore,
+            CatalogUpdater(
+                settingsCatalogStore,
+                catalogReader,
+                emptyList()
+            )
+        )
         val clock = Clock { NOW }
         library = StoredLibraryRepository(
             database,
@@ -132,6 +172,7 @@ class StoredHomeViewModelTest {
             resumeSource = resumeSource,
             settings = settings,
             sourceCatalog = sourceCatalog,
+            catalog = settingsCatalog,
             savedState = savedState,
             appScope = appScope,
             library = library,
@@ -149,8 +190,40 @@ class StoredHomeViewModelTest {
         return viewModel
     }
 
+    private fun signedBundle(recommended: Set<String>, version: Int): SignedBundle {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val packaged = requireNotNull(CatalogPackagedBundle(context.assets).read())
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(
+            packaged.bytes.toString(Charsets.UTF_8)
+        ).jsonObject
+        val tables = JsonObject(
+            root.getValue("tables").jsonObject +
+                (
+                    "recommended" to JsonObject(
+                        mapOf("en" to JsonArray(recommended.map(::JsonPrimitive)))
+                    )
+                    )
+        )
+        val bytes = JsonObject(
+            root + mapOf(
+                "key_id" to JsonPrimitive(TEST_CATALOG_KEY),
+                "version" to JsonPrimitive(version),
+                "tables" to tables
+            )
+        ).toString().toByteArray(Charsets.UTF_8)
+        val signer = Signature.getInstance("Ed25519")
+        signer.initSign(catalogKey.private)
+        signer.update(bytes)
+        val signature = Base64.getEncoder().encodeToString(signer.sign())
+        return SignedBundle(
+            bytes,
+            "Ed25519\n$TEST_CATALOG_KEY\n$signature\n".toByteArray(Charsets.US_ASCII)
+        )
+    }
+
     @Test
     fun `first start opens home and refreshes all sources once quietly`() = runTest {
+        settings.setSourceChoice("en", SourceChoice.All)
         val entry = ResumeEntry(testStoredStory("resume-1").toArticleEntity(), 0.4f)
         val viewModel = createHome(resumeSource = ResumeSource { flowOf(entry) })
         runCurrent()
@@ -177,7 +250,7 @@ class StoredHomeViewModelTest {
         val state = viewModel.state.value
         assertEquals(Language.En, state.language)
         assertTrue(state.sources.any { it.id == "derana" })
-        assertEquals(SourceChoice.Recommended, state.sourceChoice)
+        assertEquals(SourceChoice.All, state.sourceChoice)
         assertTrue(state.selectedIds.isEmpty())
         assertFalse(state.hideRead)
         assertEquals(FeedDensity.Comfortable, state.density)
@@ -318,7 +391,7 @@ class StoredHomeViewModelTest {
         val viewModel = createHome()
         runCurrent()
         assertEquals(SourceChoice.Recommended, viewModel.state.value.sourceChoice)
-        assertNull(viewModel.state.value.feedSourceIds)
+        assertEquals(setOf("derana"), viewModel.state.value.feedSourceIds)
 
         val handle = gateway.handles.single()
         handle.reconfigurations.clear()
@@ -342,6 +415,79 @@ class StoredHomeViewModelTest {
         assertEquals(setOf("bbc", "derana"), viewModel.state.value.feedSourceIds)
         assertEquals(setOf("bbc", "derana"), handle.reconfigurations.last().selectedSources)
         assertEquals(setOf("bbc", "derana"), refresh.requests.last().sourceIds)
+    }
+
+    @Test
+    fun `a changed recommendation reconfigures and quietly refreshes Recommended exactly once`() =
+        runTest {
+            val viewModel = createHome()
+            runCurrent()
+            val handle = gateway.handles.single()
+            handle.reconfigurations.clear()
+            refresh.requests.clear()
+
+            assertTrue(
+                runBlocking(Dispatchers.IO) {
+                    settingsCatalogStore.install(signedBundle(setOf("bbc"), 2))
+                } is CatalogInstall.Activated
+            )
+            runCurrent()
+
+            assertEquals(setOf("bbc"), viewModel.state.value.recommendedIds)
+            assertEquals(1, handle.reconfigurations.size)
+            assertEquals(setOf("bbc"), handle.reconfigurations.single().selectedSources)
+            assertEquals(1, refresh.requests.size)
+            assertEquals(setOf("bbc"), refresh.requests.single().sourceIds)
+            assertFalse(refresh.requests.single().force)
+        }
+
+    @Test
+    fun `a changed recommendation does not refresh All or Only`() = runTest {
+        settings.setSourceChoice("en", SourceChoice.All)
+        val allViewModel = createHome()
+        runCurrent()
+        val allHandle = gateway.handles.single()
+        allHandle.reconfigurations.clear()
+        refresh.requests.clear()
+        runBlocking(Dispatchers.IO) {
+            settingsCatalogStore.install(signedBundle(setOf("bbc"), 2))
+        }
+        runCurrent()
+        assertTrue(allHandle.reconfigurations.isEmpty())
+        assertTrue(refresh.requests.isEmpty())
+
+        settings.setSourceChoice("en", SourceChoice.Only(setOf("bbc")))
+        val onlyViewModel = createHome()
+        runCurrent()
+        val onlyHandle = gateway.handles.last()
+        onlyHandle.reconfigurations.clear()
+        refresh.requests.clear()
+        runBlocking(Dispatchers.IO) {
+            settingsCatalogStore.install(signedBundle(setOf("derana"), 3))
+        }
+        runCurrent()
+        assertTrue(onlyHandle.reconfigurations.isEmpty())
+        assertTrue(refresh.requests.isEmpty())
+        allViewModel.viewModelScope.cancel()
+        onlyViewModel.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `a new bundle with the same recommendation does nothing`() = runTest {
+        val viewModel = createHome()
+        runCurrent()
+        val handle = gateway.handles.single()
+        handle.reconfigurations.clear()
+        refresh.requests.clear()
+
+        runBlocking(Dispatchers.IO) {
+            settingsCatalogStore.install(signedBundle(setOf("derana"), 2))
+        }
+        runCurrent()
+
+        assertTrue(handle.reconfigurations.isEmpty())
+        assertTrue(refresh.requests.isEmpty())
+        assertEquals(setOf("derana"), viewModel.state.value.recommendedIds)
     }
 
     @Test
@@ -529,6 +675,7 @@ class StoredHomeViewModelTest {
     }
 
     private companion object {
+        const val TEST_CATALOG_KEY = "home-test-catalog"
         const val NOW = 1_800_000_000_000L
     }
 }

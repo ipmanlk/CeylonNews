@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -32,6 +33,7 @@ import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
+import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -47,6 +49,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.FeedSavedKeys
 import xyz.navinda.ceylonnews.ui.common.feed.FeedUiState
 import xyz.navinda.ceylonnews.ui.common.feed.ResumeSource
 import xyz.navinda.ceylonnews.ui.common.feed.toMenuArticle
+import xyz.navinda.ceylonnews.ui.settings.SourceChoiceRules
 
 /** Owns the stored Home feed, its language, source filter and stale-content state. */
 @HiltViewModel
@@ -59,7 +62,7 @@ class StoredHomeViewModel @Inject constructor(
     resumeSource: ResumeSource,
     private val settings: SettingsRepository,
     private val sourceCatalog: SourceCatalog,
-    private val catalog: SourceSettingsCatalog? = null,
+    private val catalog: SourceSettingsCatalog,
     private val savedState: SavedStateHandle,
     appScope: CoroutineScope,
     library: StoredLibraryRepository,
@@ -68,6 +71,9 @@ class StoredHomeViewModel @Inject constructor(
     private val language = MutableStateFlow(Language.En)
     private val configuredSources = MutableStateFlow<Set<String>?>(null)
     private val sourceChoice = MutableStateFlow<SourceChoice>(SourceChoice.Recommended)
+    private val activeCatalog = catalog.state
+        .filterNotNull()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, catalog.state.value)
     private val selected = MutableStateFlow<Set<String>?>(null)
     private val hideRead = MutableStateFlow(false)
     private val density = MutableStateFlow(FeedDensity.Comfortable)
@@ -127,7 +133,6 @@ class StoredHomeViewModel @Inject constructor(
             .distinctUntilChanged()
 
     private data class HomeBase(val ui: HomeUiState, val anyRead: Boolean)
-
     private data class HomeSourceView(
         val language: Language,
         val choice: SourceChoice,
@@ -137,21 +142,26 @@ class StoredHomeViewModel @Inject constructor(
     )
 
     private val sourceView: Flow<HomeSourceView> =
-        combine(language, sourceChoice, allSources, availableSources) {
-                lang,
-                choice,
-                all,
-                visible
-            ->
-            HomeSourceView(
+        combine(language, sourceChoice, allSources, availableSources, activeCatalog) {
                 lang,
                 choice,
                 all,
                 visible,
-                catalog?.state?.value?.recommended?.idsFor(lang.code).orEmpty()
+                active
+            ->
+            val recommended = active?.recommended?.idsFor(lang.code).orEmpty()
+            HomeSourceView(
+                lang,
+                SourceChoiceRules.effectiveChoice(
+                    choice,
+                    all,
+                    recommended
+                ),
+                all,
+                visible,
+                recommended
             )
         }
-
     private val homeBase: Flow<HomeBase> =
         combine(sourceView, selected, hideRead, density, outages) {
                 view,
@@ -178,7 +188,6 @@ class StoredHomeViewModel @Inject constructor(
             .combine(hasAnyRead) { base, anyRead ->
                 base.copy(anyRead = anyRead)
             }
-
     val state: StateFlow<HomeUiState> =
         homeBase
             .combine(feedSources) { base, sources ->
@@ -204,17 +213,28 @@ class StoredHomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            settings.settings.collect { stored ->
+            if (catalog.state.value == null) catalog.load()
+        }
+        viewModelScope.launch {
+            combine(settings.settings, activeCatalog.filterNotNull()) { stored, active ->
                 val storedLanguage = Language.fromCode(stored.language)
                     .takeIf { it != Language.Unknown }
                     ?: Language.En
                 val storedSources = HomeFilters.normalize(
                     stored.sourcesFor(
                         storedLanguage.code,
-                        (catalog?.state?.value ?: catalog?.load())?.recommended
-                            ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
+                        active.recommended
                     )
                 )
+                StoredSourceSettings(
+                    stored = stored,
+                    language = storedLanguage,
+                    sources = storedSources
+                )
+            }.collect { sourceSettings ->
+                val stored = sourceSettings.stored
+                val storedLanguage = sourceSettings.language
+                val storedSources = sourceSettings.sources
                 val languageChanged = initialized && language.value != storedLanguage
                 val sourcesChanged = initialized && configuredSources.value != storedSources
                 val hideChanged = initialized && lastHideRead != stored.hideRead
@@ -258,6 +278,12 @@ class StoredHomeViewModel @Inject constructor(
             }
         }
     }
+
+    private data class StoredSourceSettings(
+        val stored: UserSettings,
+        val language: Language,
+        val sources: Set<String>?
+    )
 
     /** Stores the reader's source choice for the current language. */
     fun setSourceChoice(choice: SourceChoice) {

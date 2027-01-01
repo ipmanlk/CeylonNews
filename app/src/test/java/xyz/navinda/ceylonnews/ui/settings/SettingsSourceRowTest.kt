@@ -37,6 +37,7 @@ class SettingsSourceRowTest {
                         state = SettingsUiState(
                             language = "en",
                             availableSources = listOf(SourcePill("derana", "Derana")),
+                            recommendedIds = setOf("derana"),
                             sourceChoice = SourceChoice.Recommended
                         ),
                         actions = settingsActions()
@@ -92,6 +93,7 @@ class SettingsSourceRowTest {
                                 SourcePill("ada", "Ada"),
                                 SourcePill("derana", "Derana")
                             ),
+                            recommendedIds = setOf("derana"),
                             sourceChoice = SourceChoice.Only(setOf("ada", "derana"))
                         ),
                         actions = settingsActions(onSourceChoiceChange = { saved = it })
