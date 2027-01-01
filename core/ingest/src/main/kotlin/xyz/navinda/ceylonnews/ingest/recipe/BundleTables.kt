@@ -5,7 +5,7 @@ object BundleTables {
     const val BOT_CHECKS = "bot-checks"
     const val AD_HOSTS = "ad-hosts"
 
-    /** Publisher ids each language starts with: `{"si": ["lankadeepa"], "en": []}`. */
+    /** Publisher ids each language starts with: `{"en": ["some-publisher"]}`. */
     const val RECOMMENDED = "recommended"
 
     val SPECIAL: Set<String> = setOf(BOT_CHECKS, AD_HOSTS, RECOMMENDED)
