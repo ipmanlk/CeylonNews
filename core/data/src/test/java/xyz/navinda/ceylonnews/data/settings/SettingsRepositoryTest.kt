@@ -217,25 +217,34 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `old source keys are ignored and removed on first read`() = runTest {
+    fun `old custom choices migrate atomically and only once`() = runTest {
         dataStore.edit { preferences ->
-            preferences[stringPreferencesKey("selected_source_ids_en")] = "[\"ada\"]"
-            preferences[stringPreferencesKey("selected_source_ids_si")] = "[\"ada\"]"
+            preferences[stringPreferencesKey("selected_source_ids_en")] =
+                "[\" ada \", \"\", \"beta\"]"
+            preferences[stringPreferencesKey("selected_source_ids_si")] = "[]"
+            preferences[stringPreferencesKey("selected_source_ids_ta")] = "not json"
+            preferences[stringPreferencesKey("selected_source_ids_si")] = "[\"old\"]"
+            preferences[stringPreferencesKey("source_choice_si")] = "all"
         }
+        dataStore.updateData { SourceChoiceMigration().migrate(it) }
 
         val settings = repository.current()
 
+        assertEquals(SourceChoice.Only(setOf(" ada ", "beta")), settings.choiceFor("en"))
+        assertEquals(SourceChoice.All, settings.choiceFor("si"))
+        assertEquals(SourceChoice.Recommended, settings.choiceFor("ta"))
         assertEquals(
-            RecommendedSources.idsFor("en"),
-            settings.sourcesFor("en")
+            "only:[\" ada \",\"beta\"]",
+            dataStore.data.first()[stringPreferencesKey("source_choice_en")]
         )
-        assertEquals(
-            RecommendedSources.idsFor("si"),
-            settings.sourcesFor("si")
-        )
+        assertEquals("all", dataStore.data.first()[stringPreferencesKey("source_choice_si")])
         val remaining = dataStore.data.first().asMap().keys
             .filter { it.name.startsWith("selected_source_ids_") }
         assertTrue(remaining.isEmpty())
+
+        val migrated = dataStore.data.first()
+        SourceChoiceMigration().migrate(migrated)
+        assertEquals(migrated, dataStore.data.first())
     }
 
     @Test

@@ -1,24 +1,49 @@
 package xyz.navinda.ceylonnews.data.settings
 
-import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.flow.first
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import xyz.navinda.ceylonnews.data.serialization.CnJson
 
 /**
- * Removes the pre-choice source selection keys. The new preference keys are separate, so
- * every install starts on the recommended list once and later choices stay untouched.
+ * Moves legacy custom source lists into the current source-choice representation.
  */
-internal object SourceChoiceMigration {
-    private const val LEGACY_PREFIX = "selected_source_ids_"
+internal class SourceChoiceMigration : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        currentData.asMap().keys.any { it.name.startsWith(LEGACY_PREFIX) }
 
-    suspend fun run(dataStore: DataStore<Preferences>) {
-        val legacy = dataStore.data.first().asMap().keys
-            .filter { key -> key.name.startsWith(LEGACY_PREFIX) }
-        if (legacy.isEmpty()) return
-        dataStore.edit { preferences ->
-            legacy.forEach { key -> preferences.remove(stringPreferencesKey(key.name)) }
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val updated = currentData.toMutablePreferences()
+        currentData.asMap().keys.filter { it.name.startsWith(LEGACY_PREFIX) }.forEach { oldKey ->
+            val language = oldKey.name.removePrefix(LEGACY_PREFIX)
+            val choiceKey = stringPreferencesKey("source_choice_$language")
+            val raw = currentData[stringPreferencesKey(oldKey.name)]
+            if (language.isNotBlank() && choiceKey !in currentData && raw != null) {
+                val ids = runCatching { CnJson.decodeFromString<List<String>>(raw) }
+                    .getOrDefault(emptyList())
+                    .filter(String::isNotBlank)
+                    .toSet()
+                if (ids.isNotEmpty()) {
+                    updated[choiceKey] =
+                        encodeSourceChoice(SourceChoice.Only(ids))
+                }
+            }
+            updated.remove(stringPreferencesKey(oldKey.name))
         }
+        return updated
     }
+
+    override suspend fun cleanUp() = Unit
+
+    private companion object {
+        const val LEGACY_PREFIX = "selected_source_ids_"
+    }
+}
+
+internal fun encodeSourceChoice(choice: SourceChoice): String = when (choice) {
+    SourceChoice.Recommended -> "recommended"
+    SourceChoice.All -> "all"
+    is SourceChoice.Only -> "only:" + CnJson.encodeToString(choice.ids.sorted())
 }

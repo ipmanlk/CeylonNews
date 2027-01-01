@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.encodeToString
 import xyz.navinda.ceylonnews.data.log.CnLogger
 import xyz.navinda.ceylonnews.data.log.NoopLogger
@@ -71,7 +70,6 @@ class SettingsRepository @Inject internal constructor(
     }
 
     val settings: Flow<UserSettings> = dataStore.data
-        .onStart { SourceChoiceMigration.run(dataStore) }
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
         .map(::toUserSettings)
         .distinctUntilChanged()
@@ -91,7 +89,7 @@ class SettingsRepository @Inject internal constructor(
     /** Stores how the reader chose the sources of one language. */
     suspend fun setSourceChoice(language: String, choice: SourceChoice) =
         dataStore.edit { preferences ->
-            preferences[Keys.sourceChoice(language)] = encodeChoice(choice)
+            preferences[Keys.sourceChoice(language)] = encodeSourceChoice(choice)
         }
 
     suspend fun setArticleFontSize(size: ArticleFontSize) =
@@ -170,7 +168,7 @@ class SettingsRepository @Inject internal constructor(
             val key = Keys.sourceChoice(language)
             val choice = decodeChoice(preferences[key]) as? SourceChoice.Only ?: return@edit
             val moved = choice.ids.mapTo(linkedSetOf()) { if (it == from) to else it }
-            preferences[key] = encodeChoice(choiceOrRecommended(moved))
+            preferences[key] = encodeSourceChoice(choiceOrRecommended(moved))
         }
     }
 
@@ -180,7 +178,7 @@ class SettingsRepository @Inject internal constructor(
             val key = Keys.sourceChoice(language)
             val choice = decodeChoice(preferences[key]) as? SourceChoice.Only ?: return@edit
             val kept = choice.ids - sourceId
-            preferences[key] = encodeChoice(choiceOrRecommended(kept))
+            preferences[key] = encodeSourceChoice(choiceOrRecommended(kept))
         }
     }
 
@@ -230,12 +228,6 @@ class SettingsRepository @Inject internal constructor(
                 ?.takeIf { it in ALERT_INTERVALS } ?: DEFAULT_ALERT_INTERVAL,
             lastAlertAt = preferences[Keys.lastAlertAt] ?: 0L
         )
-    }
-
-    private fun encodeChoice(choice: SourceChoice): String = when (choice) {
-        SourceChoice.Recommended -> RECOMMENDED_CHOICE
-        SourceChoice.All -> ALL_CHOICE
-        is SourceChoice.Only -> ONLY_PREFIX + CnJson.encodeToString(choice.ids.sorted())
     }
 
     private fun decodeChoice(raw: String?): SourceChoice = when {
