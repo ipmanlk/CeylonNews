@@ -38,6 +38,7 @@
         <item quantity="one">%d%% කියවා ඇත</item>
         <item quantity="other">%d%% කියවා ඇත</item>
     </plurals>
+    <string name="home_checking_new_stories">නව පුවත් සොයමින්…</string>
     <string name="home_latest">නවතම</string>
     <string name="home_loading_more">තවත් පූරණය වෙමින්…</string>
     <string name="feed_session_divider">පහත සමහර පුවත් අඩු විය හැක</string>

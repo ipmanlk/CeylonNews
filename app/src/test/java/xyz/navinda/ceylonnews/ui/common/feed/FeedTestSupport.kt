@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
@@ -57,6 +58,10 @@ internal class FakeFeedNetwork(initial: NetworkState = NetworkState.READY) : Fee
 internal class FakeFeedRefresh : FeedRefreshGateway {
     override val progress = MutableStateFlow(RefreshProgress())
 
+    private val arrivalFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+
+    override val arrivals: Flow<Unit> = arrivalFlow
+
     val requests = mutableListOf<RefreshRequest>()
     var result: Result<RefreshReport> = Result.success(RefreshReport())
     var hold: CompletableDeferred<Unit>? = null
@@ -69,6 +74,11 @@ internal class FakeFeedRefresh : FeedRefreshGateway {
             gate.await()
         }
         return result.getOrThrow()
+    }
+
+    /** Tells the controller a source has just stored a story. */
+    fun emitArrival() {
+        arrivalFlow.tryEmit(Unit)
     }
 }
 
@@ -144,6 +154,7 @@ internal class FakeFeedHandle(
     var pullRefreshCount = 0
     var syncArrivalsCount = 0
     var releaseHeldCount = 0
+    var onSyncArrivals: (() -> Unit)? = null
     var positionResult: Int? = null
     var reconfigureGate: CompletableDeferred<Unit>? = null
     var publishOnReconfigure: Boolean = true
@@ -200,6 +211,7 @@ internal class FakeFeedHandle(
     override suspend fun syncArrivals() {
         actions += "syncArrivals"
         syncArrivalsCount += 1
+        onSyncArrivals?.invoke()
     }
 
     override suspend fun pullRefresh() {

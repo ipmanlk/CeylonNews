@@ -135,6 +135,17 @@ internal class FeedSessionReviewTest : FeedTestBase() {
             immediate { handle.releaseHeld() }
             assertEquals(0, handle.state.value.heldCount)
             assertTrue("arrival" in handle.visibleIds())
+            assertTrue(handle.state.value.atTop)
+
+            // Release starts at the top; move back down for the rest of the case.
+            val releasedIds = handle.visibleIds()
+            val anchorIndex = releasedIds.indexOf("s-5")
+            immediate {
+                handle.onScroll(
+                    scrollAt(releasedIds, firstIndex = anchorIndex, lastIndex = anchorIndex)
+                )
+            }
+            assertEquals("s-5", handle.state.value.anchor?.articleId)
 
             immediate { handle.onPause() }
             gate.complete(Unit)

@@ -41,6 +41,8 @@ data class FeedUiState(
     val firstLoad: FeedFirstLoad = FeedFirstLoad.WAITING,
     val totalVisible: Int = 0,
     val loadedCount: Int = 0,
+    /** Bumped each time the reader asks for held stories to be released. */
+    val releaseTick: Int = 0,
     val atTop: Boolean = true,
     val blocked: Boolean = false,
     val network: NetworkState = NetworkState.READY,
@@ -68,7 +70,8 @@ internal fun feedUiState(
     handle: FeedState?,
     localState: LocalFeedState,
     networkNow: NetworkState,
-    request: FeedRequest?
+    request: FeedRequest?,
+    releasedTick: Int = 0
 ): FeedUiState {
     val footer = when {
         handle != null -> handle.footer
@@ -115,6 +118,7 @@ internal fun feedUiState(
         firstLoad = firstLoad,
         totalVisible = handle?.totalVisible ?: 0,
         loadedCount = handle?.loadedCount ?: 0,
+        releaseTick = releasedTick,
         atTop = handle?.atTop ?: true,
         blocked = (handle?.blocked ?: false) || networkNow != NetworkState.READY,
         network = networkNow,

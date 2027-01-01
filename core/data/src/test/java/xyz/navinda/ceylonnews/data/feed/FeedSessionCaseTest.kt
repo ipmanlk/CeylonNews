@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,57 +21,134 @@ import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 @Config(sdk = [36])
 internal class FeedSessionCaseTest : FeedTestBase() {
     @Test
-    fun `case 1 sources appear as they answer while the reader is at the top`() = runTest {
-        val recipes = mapOf(
-            "ada/en" to ownRecipe(covers = listOf("main")),
-            "bee/en" to ownRecipe(covers = listOf("main"))
-        )
-        val catalog = loadCatalogPipelines(recipes)
-        val lists = StubLists(
-            latestAnswer = { call ->
-                when (call.sourceId) {
-                    "ada" -> pageAnswer(
-                        listOf(
-                            storyItem("https://ada.example/a1", at = TEST_NOW.minusSeconds(600)),
-                            storyItem("https://ada.example/a2", at = TEST_NOW.minusSeconds(1_200)),
-                            storyItem("https://ada.example/a3", at = TEST_NOW.minusSeconds(1_800))
+    fun `case 1 sources answering while the reader is at the top are held for the pill`() =
+        runTest {
+            val recipes = mapOf(
+                "ada/en" to ownRecipe(covers = listOf("main")),
+                "bee/en" to ownRecipe(covers = listOf("main"))
+            )
+            val catalog = loadCatalogPipelines(recipes)
+            val lists = StubLists(
+                latestAnswer = { call ->
+                    when (call.sourceId) {
+                        "ada" -> pageAnswer(
+                            (1..8).map { index ->
+                                storyItem(
+                                    "https://ada.example/a$index",
+                                    at = TEST_NOW.minusSeconds(600 + index * 60L)
+                                )
+                            }
                         )
-                    )
 
-                    else -> pageAnswer(
-                        listOf(
-                            storyItem("https://bee.example/b1", at = TEST_NOW.minusSeconds(60)),
-                            storyItem("https://bee.example/b2", at = TEST_NOW.minusSeconds(90))
+                        else -> pageAnswer(
+                            (1..8).map { index ->
+                                storyItem(
+                                    "https://bee.example/b$index",
+                                    at = TEST_NOW.minusSeconds(30 + index * 60L)
+                                )
+                            }
                         )
-                    )
+                    }
                 }
-            }
-        )
-        val rig = SessionRig(database, clock, catalog, lists)
-        rig.refresh.refresh(RefreshRequest(sourceIds = setOf("ada"), force = true))
+            )
+            val rig = SessionRig(database, clock, catalog, lists)
+            rig.refresh.refresh(RefreshRequest(sourceIds = setOf("ada"), force = true))
 
-        val sessions = rig.sessions(backgroundScope)
-        val handle = sessions.open(feedRequest())
-        val initial = handle.visibleIds()
-        val ada = database.storedStories("ada/en")
-        assertEquals(
-            listOf(
-                ada.getValue("https://ada.example/a1").articleId,
-                ada.getValue("https://ada.example/a2").articleId
-            ),
-            initial
-        )
-        assertEquals(2, handle.state.value.totalVisible)
-        assertTrue(handle.resolved.sources.any { it.id == "ada/en" })
+            val sessions = rig.sessions(backgroundScope)
+            val handle = sessions.open(feedRequest())
+            val initial = handle.visibleIds()
+            val ada = database.storedStories("ada/en")
+            assertEquals(
+                (1..8).map { ada.getValue("https://ada.example/a$it").articleId }
+                    .take(initial.size),
+                initial
+            )
+            assertTrue(initial.isNotEmpty())
+            assertTrue(handle.resolved.sources.any { it.id == "ada/en" })
 
-        rig.refresh.refresh(RefreshRequest(sourceIds = setOf("bee"), force = true))
+            rig.refresh.refresh(RefreshRequest(sourceIds = setOf("bee"), force = true))
+            handle.syncArrivals()
+
+            val bee = database.storedStories("bee/en")
+            assertEquals(initial, handle.visibleIds())
+            assertTrue(handle.state.value.heldCount > 0)
+            assertEquals(handle.state.value.heldCount, handle.state.value.newStoriesCount)
+            val beeRow = bee.getValue("https://bee.example/b1").rowId
+            assertTrue(beeRow in handle.state.value.session.held)
+            assertTrue(handle.state.value.atTop)
+
+            handle.releaseHeld()
+            val shown = handle.visibleIds()
+            assertTrue(bee.getValue("https://bee.example/b1").articleId in shown)
+            assertTrue(shown.size > initial.size)
+            assertEquals(0, handle.state.value.heldCount)
+            assertTrue(handle.state.value.atTop)
+            handle.close()
+        }
+
+    @Test
+    fun `sync arrivals at the top holds without moving the list`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val rig = SessionRig(
+            database,
+            clock,
+            catalog,
+            StubLists(latestAnswer = { pageAnswer(emptyList()) })
+        )
+        val first = database.insertStory("first", at = TEST_NOW.minusSeconds(600))
+        val second = database.insertStory("second", at = TEST_NOW.minusSeconds(1_200))
+        database.saveCoverage(newestAt = TEST_NOW, oldestAt = TEST_NOW.minusSeconds(3_600))
+        val handle = rig.sessions(backgroundScope).open(feedRequest())
+        assertEquals(listOf("first", "second"), handle.visibleIds())
+        assertTrue(handle.state.value.atTop)
+
+        val late = database.insertStory("late", at = TEST_NOW.minusSeconds(30), origin = "latest")
         handle.syncArrivals()
 
-        val shown = handle.visibleIds()
-        val bee = database.storedStories("bee/en")
-        assertTrue(bee.getValue("https://bee.example/b1").articleId in shown)
-        assertTrue(handle.state.value.session.held.isEmpty())
+        assertEquals(listOf("first", "second"), handle.visibleIds())
+        assertTrue(late in handle.state.value.session.held)
+        assertEquals(1, handle.state.value.heldCount)
+        assertEquals(1, handle.state.value.newStoriesCount)
         assertTrue(handle.state.value.atTop)
+        assertFalse(first in handle.state.value.session.held)
+        assertFalse(second in handle.state.value.session.held)
+        handle.close()
+    }
+
+    @Test
+    fun `release starts a fresh session at the top with late sources in place`() = runTest {
+        val catalog = loadCatalog(ownRecipe(covers = listOf("main")))
+        val rig = SessionRig(
+            database,
+            clock,
+            catalog,
+            StubLists(latestAnswer = { pageAnswer(emptyList()) })
+        )
+        database.insertStories(
+            prefix = "s",
+            count = 5,
+            newestAt = TEST_NOW.minusSeconds(600),
+            stepSeconds = 60
+        )
+        database.saveCoverage(newestAt = TEST_NOW, oldestAt = TEST_NOW.minusSeconds(3_600))
+        val handle = rig.sessions(backgroundScope).open(feedRequest())
+        handle.onScroll(scrollAt(handle.visibleIds(), firstIndex = 2, lastIndex = 3, atTop = false))
+        val before = handle.session
+
+        database.insertStory("late", at = TEST_NOW.minusSeconds(30), origin = "latest")
+        handle.syncArrivals()
+        assertEquals(1, handle.state.value.heldCount)
+        assertTrue(handle.state.value.atTop.not())
+
+        handle.releaseHeld()
+
+        assertTrue(handle.session !== before)
+        assertEquals(0, handle.state.value.heldCount)
+        assertEquals(0, handle.state.value.restorePosition)
+        assertNull(handle.state.value.restoreStoryId)
+        assertTrue(handle.state.value.atTop)
+        assertEquals("late", handle.visibleIds().first())
+        handle.close()
     }
 
     @Test

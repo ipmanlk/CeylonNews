@@ -95,8 +95,14 @@ internal class ContentBreakDrillsTest : FeedTestBase() {
                 clock.advance(31)
                 rig.refresh.refresh(RefreshRequest(force = true))
                 handle.syncArrivals()
-
                 val after = database.storedStories().mapValues { it.value.articleId }
+                assertEquals(
+                    listOf(after.getValue(PORT), after.getValue(HARBOUR)),
+                    handle.visibleIds()
+                )
+                assertEquals(1, handle.state.value.heldCount)
+
+                handle.releaseHeld()
                 assertEquals(
                     listOf(after.getValue(PORT), after.getValue(BUS), after.getValue(HARBOUR)),
                     handle.visibleIds()

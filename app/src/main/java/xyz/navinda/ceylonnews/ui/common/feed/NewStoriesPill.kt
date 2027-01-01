@@ -9,7 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
@@ -32,6 +35,7 @@ fun NewStoriesPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifie
             .cnShadow(CnShadows.md, CnShape.full)
             .clip(CnShape.full)
             .background(palette.textMain)
+            .semantics { liveRegion = LiveRegionMode.Polite }
             .cnClickable(onClick = onClick, role = Role.Button, pressedScale = 0.98f)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

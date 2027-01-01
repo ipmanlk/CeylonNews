@@ -138,10 +138,7 @@ internal suspend fun FeedHandle.applyWalkOutcomeLocked(
     lastWalkMoved = outcome.horizon < session.view.horizon
     val visibleBefore = mutableState.value.totalVisible
     val readFurther = coverageOf(outcome.sources) != coverageOf(session.sources)
-    var next = session.afterWalk(outcome, sessions.stories)
-    if (mutableState.value.atTop && next.view.held.isNotEmpty()) {
-        next = next.release(sessions.stories)
-    }
+    val next = session.afterWalk(outcome, sessions.stories)
     applySessionChange(next, footer = outcome.footer)
     if (outcome.footer == FooterState.Loading) {
         // The walk used up its limits with more left to load. New rows make the screen report
@@ -192,15 +189,21 @@ internal fun FeedHandle.detachWalkLocked(): WalkToken? {
 }
 
 internal suspend fun FeedHandle.releaseHeldLocked() {
-    val held = session.release(sessions.stories)
-    autoRetryAvailable = true
-    applySessionChange(
-        held,
-        footer = mutableState.value.footer,
-        resetLoaded = true,
-        refreshMinimum = 0,
-        forcePaging = true
-    )
+    if (mutableState.value.savedMode) {
+        val released = session.release(sessions.stories)
+        autoRetryAvailable = true
+        applySessionChange(
+            released,
+            footer = mutableState.value.footer,
+            resetLoaded = true,
+            refreshMinimum = 0,
+            forcePaging = true
+        )
+        return
+    }
+    // A fresh session at the top gives every source, including one that joined
+    // late, its full place in the list.
+    restartAtTopLocked()
 }
 
 internal suspend fun FeedHandle.recordScrollLocked(scroll: FeedScroll): Boolean {
@@ -263,9 +266,6 @@ internal suspend fun FeedHandle.recordScrollLocked(scroll: FeedScroll): Boolean 
         } else {
             pendingDeepest = pending
         }
-    }
-    if (scroll.atTop && session.view.held.isNotEmpty() && !st.savedMode) {
-        releaseHeldLocked()
     }
     return shouldAskOlder(scroll)
 }

@@ -109,7 +109,8 @@ fun SourceFeedScreen(
         },
         missingRowIndex = { id ->
             resolvePosition(id)?.let { rowForSnapshot[it] }
-        }
+        },
+        resetTick = session.state.releaseTick
     )
     val platform = LocalPlatformActions.current
     val scrolled by remember {
@@ -119,7 +120,7 @@ fun SourceFeedScreen(
     }
 
     FeedScrollReporter(session, listState, rows, items)
-    val releaseHeld = rememberReleaseHeld(session, listState, feedItems.firstOrNull()?.article?.id)
+    val releaseHeld = rememberReleaseHeld(session, listState)
 
     Box(modifier = modifier.fillMaxSize()) {
         CnPullToRefresh(

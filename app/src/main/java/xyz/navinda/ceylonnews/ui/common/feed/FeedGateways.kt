@@ -7,7 +7,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.article.ArticleService
 import xyz.navinda.ceylonnews.data.feed.FeedHandle
@@ -20,6 +22,7 @@ import xyz.navinda.ceylonnews.data.feed.RefreshReport
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
 import xyz.navinda.ceylonnews.data.feed.RefreshService
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.ReadHistoryDao
 import xyz.navinda.ceylonnews.data.store.StoreWork
 import xyz.navinda.ceylonnews.data.store.StoredArticleEntity
@@ -109,6 +112,9 @@ private class SessionFeedScreenHandle(private val handle: FeedHandle) : FeedScre
 interface FeedRefreshGateway {
     val progress: StateFlow<RefreshProgress>
 
+    /** Emits when a new story row is stored, for a waiting first-load reveal. */
+    val arrivals: Flow<Unit> get() = flowOf()
+
     suspend fun refresh(request: RefreshRequest): RefreshReport
 }
 
@@ -121,9 +127,14 @@ interface FeedRefreshGateway {
 class ServiceFeedRefreshGateway @Inject constructor(
     private val service: RefreshService,
     private val articles: ArticleService,
+    private val database: NewsDatabase,
     private val appScope: CoroutineScope
 ) : FeedRefreshGateway {
     override val progress: StateFlow<RefreshProgress> get() = service.progress
+
+    override val arrivals: Flow<Unit> = database.articleDao().observeMaxRowId()
+        .distinctUntilChanged()
+        .map { }
 
     override suspend fun refresh(request: RefreshRequest): RefreshReport {
         val report = StoreWork.shared { service.refresh(request) }

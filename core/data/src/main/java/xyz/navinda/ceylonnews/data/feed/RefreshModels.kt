@@ -88,6 +88,9 @@ data class RefreshProgress(
     val sourceName: String? = null
 ) {
     val finished: Boolean get() = phase == RefreshPhase.DONE
+
+    /** True while a pass is running, not while the flow still holds its idle default. */
+    val active: Boolean get() = !finished && !(phase == RefreshPhase.STARTING && total == 0)
 }
 
 /** The writing surface a refresh uses to publish its progress. */

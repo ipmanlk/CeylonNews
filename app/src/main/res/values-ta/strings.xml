@@ -38,6 +38,7 @@
         <item quantity="one">%d%% வாசிக்கப்பட்டது</item>
         <item quantity="other">%d%% வாசிக்கப்பட்டது</item>
     </plurals>
+    <string name="home_checking_new_stories">புதிய செய்திகளைச் சரிபார்க்கிறது…</string>
     <string name="home_latest">சமீபத்தியவை</string>
     <string name="home_loading_more">மேலும் ஏற்றுகிறது…</string>
     <string name="feed_session_divider">கீழே சில செய்திகள் விடுபட்டிருக்கலாம்</string>

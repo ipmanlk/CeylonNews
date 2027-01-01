@@ -389,11 +389,12 @@ class FeedControllerTest {
     }
 
     @Test
-    fun `stories appear while a refresh is still waiting for other sources`() = runTest {
+    fun `arrivals publish once when the pass finishes`() = runTest {
         val rig = rig()
         rig.controller.configure(homeFeedRequest())
         runCurrent()
         val handle = rig.gateway.handles.single()
+        handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
         val slowest = CompletableDeferred<Unit>()
         rig.refresh.hold = slowest
         rig.controller.refreshOnOpen()
@@ -401,20 +402,167 @@ class FeedControllerTest {
         assertEquals(0, handle.syncArrivalsCount)
 
         rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 4, 20)
-        advanceTimeBy(2_100)
-        assertEquals(1, handle.syncArrivalsCount)
+        runCurrent()
         repeat(5) { step ->
             rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 5 + step, 20)
             runCurrent()
         }
-        advanceTimeBy(2_100)
-        assertTrue(handle.syncArrivalsCount in 2..3)
-        assertEquals(0, handle.pullRefreshCount)
+        advanceTimeBy(2_000)
+        assertEquals(0, handle.syncArrivalsCount)
 
-        handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
         slowest.complete(Unit)
         runCurrent()
-        assertEquals(1, handle.pullRefreshCount)
+
+        assertEquals(1, handle.syncArrivalsCount)
+        assertEquals(0, handle.pullRefreshCount)
+        assertFalse(rig.controller.state.value.syncing)
+    }
+
+    @Test
+    fun `arrivals publish at eight seconds and once more at the pass end`() = runTest {
+        val rig = rig()
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        val handle = rig.gateway.handles.single()
+        handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
+        val slowest = CompletableDeferred<Unit>()
+        rig.refresh.hold = slowest
+        rig.controller.refreshOnOpen()
+        runCurrent()
+
+        rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 4, 20)
+        runCurrent()
+        advanceTimeBy(2_000)
+        assertEquals(0, handle.syncArrivalsCount)
+
+        advanceTimeBy(6_000)
+        runCurrent()
+        assertEquals(1, handle.syncArrivalsCount)
+
+        rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 8, 20)
+        runCurrent()
+        advanceTimeBy(4_000)
+        runCurrent()
+        assertEquals(1, handle.syncArrivalsCount)
+
+        slowest.complete(Unit)
+        runCurrent()
+        assertEquals(2, handle.syncArrivalsCount)
+        assertEquals(0, handle.pullRefreshCount)
+    }
+
+    @Test
+    fun `a refresh this controller did not start publishes at the cap and the pass end`() =
+        runTest {
+            val rig = rig()
+            rig.controller.configure(homeFeedRequest())
+            runCurrent()
+            val handle = rig.gateway.handles.single()
+            handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
+
+            rig.refresh.progress.value = RefreshProgress(RefreshPhase.STARTING, 0, 3)
+            runCurrent()
+            assertTrue(rig.controller.state.value.syncing)
+            assertEquals(0, handle.syncArrivalsCount)
+
+            rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 1, 3)
+            runCurrent()
+            advanceTimeBy(8_000)
+            runCurrent()
+            assertEquals(1, handle.syncArrivalsCount)
+
+            rig.refresh.progress.value = RefreshProgress(RefreshPhase.DONE, 3, 3)
+            runCurrent()
+            assertEquals(2, handle.syncArrivalsCount)
+            assertFalse(rig.controller.state.value.syncing)
+        }
+
+    @Test
+    fun `a first load reveals once when the pass ends`() = runTest {
+        val rig = rig()
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        val handle = rig.gateway.handles.single()
+        handle.onSyncArrivals = {
+            if (handle.state.value.totalVisible == 0) {
+                handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
+            }
+        }
+        val slowest = CompletableDeferred<Unit>()
+        rig.refresh.hold = slowest
+        rig.controller.refreshOnOpen()
+        runCurrent()
+        assertEquals(0, handle.syncArrivalsCount)
+
+        rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 1, 3)
+        runCurrent()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals(0, handle.syncArrivalsCount)
+
+        slowest.complete(Unit)
+        runCurrent()
+
+        assertEquals(1, handle.syncArrivalsCount)
+        assertEquals(1, handle.state.value.totalVisible)
+        assertEquals(0, handle.pullRefreshCount)
+    }
+
+    @Test
+    fun `a first load with nothing stored reveals when the first source saves after the cap`() =
+        runTest {
+            val rig = rig()
+            rig.controller.configure(homeFeedRequest())
+            runCurrent()
+            val handle = rig.gateway.handles.single()
+            val slowest = CompletableDeferred<Unit>()
+            rig.refresh.hold = slowest
+            rig.controller.refreshOnOpen()
+            runCurrent()
+            rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 1, 3)
+            runCurrent()
+
+            advanceTimeBy(8_000)
+            runCurrent()
+            assertEquals(0, handle.syncArrivalsCount)
+
+            handle.onSyncArrivals = {
+                if (handle.state.value.totalVisible == 0) {
+                    handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
+                }
+            }
+            rig.refresh.emitArrival()
+            runCurrent()
+
+            assertEquals(1, handle.syncArrivalsCount)
+            assertEquals(1, handle.state.value.totalVisible)
+
+            slowest.complete(Unit)
+            runCurrent()
+            assertEquals(2, handle.syncArrivalsCount)
+        }
+
+    @Test
+    fun `an empty first load shows its empty state when the pass ends with nothing`() = runTest {
+        val rig = rig()
+        rig.controller.configure(homeFeedRequest())
+        runCurrent()
+        val handle = rig.gateway.handles.single()
+        rig.refresh.hold = CompletableDeferred()
+        rig.controller.refreshOnOpen()
+        runCurrent()
+        assertTrue(rig.controller.state.value.syncing)
+
+        rig.refresh.progress.value = RefreshProgress(RefreshPhase.FETCHING, 1, 1)
+        runCurrent()
+        advanceTimeBy(8_000)
+        runCurrent()
+        assertTrue(rig.controller.state.value.syncing)
+
+        rig.refresh.progress.value = RefreshProgress(RefreshPhase.DONE, 1, 1)
+        runCurrent()
+        assertFalse(rig.controller.state.value.syncing)
+        assertEquals(1, handle.syncArrivalsCount)
     }
 
     @Test

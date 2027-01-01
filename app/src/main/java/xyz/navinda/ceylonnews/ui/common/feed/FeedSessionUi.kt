@@ -112,24 +112,24 @@ internal fun visibleStoryIndices(visible: VisibleRows): List<Int> {
 }
 
 /**
- * Shows held stories and takes the reader to them. The list keeps its place while rows
- * arrive above, so the jump waits until the new first story is really there.
+ * Shows held stories and takes the reader to them. A fresh session starts at the top, and
+ * the list scrolls there once the release is applied, even when the first story is the
+ * same one as before.
  */
 @Composable
 internal fun rememberReleaseHeld(
     session: FeedSessionUi,
-    listState: LazyListState,
-    firstStoryId: String?
+    listState: LazyListState
 ): () -> Unit {
-    var waitingFrom by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(firstStoryId) {
-        if (waitingFrom != null && firstStoryId != null && firstStoryId != waitingFrom) {
-            waitingFrom = null
-            listState.scrollToItem(0)
-        }
+    val releaseTick = session.state.releaseTick
+    var waitingTick by remember { mutableStateOf(0) }
+    LaunchedEffect(releaseTick) {
+        if (waitingTick == 0 || releaseTick < waitingTick) return@LaunchedEffect
+        waitingTick = 0
+        listState.scrollToItem(0)
     }
     return {
-        waitingFrom = firstStoryId.orEmpty()
+        waitingTick = session.state.releaseTick + 1
         session.onReleaseHeld()
     }
 }

@@ -157,11 +157,12 @@ class StoredSourceFeedViewModelTest {
         assertEquals("en", refreshRequest.language)
         assertEquals(setOf("derana"), refreshRequest.sourceIds)
         assertTrue(refreshRequest.foreground)
-        assertTrue(refreshRequest.force)
+        assertFalse(refreshRequest.force)
         assertEquals(NetworkState.READY, refreshRequest.network)
 
         val handle = gateway.handles.single()
-        assertEquals(1, handle.pullRefreshCount)
+        assertEquals(0, handle.pullRefreshCount)
+        assertEquals(1, handle.syncArrivalsCount)
         assertEquals(1, handle.networkChanges.size)
         val state = viewModel.state.value
         assertEquals("derana", state.sourceId)

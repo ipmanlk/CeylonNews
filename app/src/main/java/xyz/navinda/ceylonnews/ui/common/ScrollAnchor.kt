@@ -97,7 +97,8 @@ internal fun KeyedScrollRestore(
     indexOfKey: (String) -> Int,
     contentSettled: () -> Boolean,
     followingKeysOf: (String) -> List<String> = { emptyList() },
-    missingRowIndex: suspend (String) -> Int? = { null }
+    missingRowIndex: suspend (String) -> Int? = { null },
+    resetTick: Int = 0
 ) {
     val latch = rememberSaveable(stateSaver = LatchSaver) { mutableStateOf(ScrollLatch(null)) }
     val lookup by rememberUpdatedState(indexOfKey)
@@ -112,6 +113,14 @@ internal fun KeyedScrollRestore(
     // a change in the anchor's index means rows were inserted or removed above
     // it, and the position has to be reapplied.
     var restoredIndex by remember { mutableStateOf<Int?>(null) }
+
+    // A release starts a fresh session at the top. Forgetting the old anchor stops
+    // the restore from pulling the list back down to the story it left.
+    LaunchedEffect(resetTick) {
+        if (resetTick == 0) return@LaunchedEffect
+        latch.value = ScrollLatch(null)
+        restoredIndex = null
+    }
 
     suspend fun scrollToRow(index: Int, offset: Int) {
         // Bring the row into composition first, then place it exactly: a paging

@@ -23,7 +23,6 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
@@ -119,10 +118,10 @@ fun HomeScreen(
         },
         missingRowIndex = { id ->
             resolvePosition(id)?.let { rowForSnapshot[it] }
-        }
+        },
+        resetTick = session.state.releaseTick
     )
     val platform = LocalPlatformActions.current
-    OnScrollRequest(scrollTick) { listState.animateScrollToItem(0) }
     val scrolled by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 10
@@ -131,8 +130,14 @@ fun HomeScreen(
     FeedScrollReporter(session, listState, rows, items)
     val newCount = session.state.newStoriesCount
     LaunchedEffect(newCount) { onNewStories(newCount) }
-    val releaseHeld = rememberReleaseHeld(session, listState, feedItems.firstOrNull()?.article?.id)
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val releaseHeld = rememberReleaseHeld(session, listState)
+    OnScrollRequest(scrollTick) {
+        if (session.state.heldCount > 0) {
+            releaseHeld()
+        } else {
+            listState.animateScrollToItem(0)
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         HomeRefreshSurface(
@@ -167,6 +172,8 @@ fun HomeScreen(
         HomeHeader(
             scrolled = scrolled,
             date = Formatters.headerDate(now),
+            checking = state.syncing && session.state.totalVisible > 0 &&
+                !state.refreshing && !session.state.savedMode,
             onHeight = { headerHeight = it }
         )
         if (newCount > 0) {
@@ -175,7 +182,6 @@ fun HomeScreen(
                 onClick = {
                     platform.haptics.tick()
                     releaseHeld()
-                    scope.launch { listState.animateScrollToItem(0) }
                 },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
