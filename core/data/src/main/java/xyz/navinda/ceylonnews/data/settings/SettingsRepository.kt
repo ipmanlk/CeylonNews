@@ -65,8 +65,6 @@ class SettingsRepository @Inject internal constructor(
         val newStoryAlerts = booleanPreferencesKey("new_story_alerts")
         val alertIntervalMinutes = intPreferencesKey("alert_interval_minutes")
         val lastAlertAt = longPreferencesKey("last_alert_at")
-
-        fun sourceChoice(language: String) = stringPreferencesKey("source_choice_$language")
     }
 
     val settings: Flow<UserSettings> = dataStore.data
@@ -89,7 +87,7 @@ class SettingsRepository @Inject internal constructor(
     /** Stores how the reader chose the sources of one language. */
     suspend fun setSourceChoice(language: String, choice: SourceChoice) =
         dataStore.edit { preferences ->
-            preferences[Keys.sourceChoice(language)] = encodeSourceChoice(choice)
+            preferences[sourceChoiceKey(language)] = encodeSourceChoice(choice)
         }
 
     suspend fun setArticleFontSize(size: ArticleFontSize) =
@@ -165,20 +163,22 @@ class SettingsRepository @Inject internal constructor(
     suspend fun renameSelectedSource(language: String, from: String, to: String) {
         if (from == to) return
         dataStore.edit { preferences ->
-            val key = Keys.sourceChoice(language)
-            val choice = decodeChoice(preferences[key]) as? SourceChoice.Only ?: return@edit
+            val key = sourceChoiceKey(language)
+            val choice =
+                decodeSourceChoice(preferences[key], logger) as? SourceChoice.Only ?: return@edit
             val moved = choice.ids.mapTo(linkedSetOf()) { if (it == from) to else it }
-            preferences[key] = encodeSourceChoice(choiceOrRecommended(moved))
+            preferences[key] = encodeSourceChoice(sourceChoiceOf(moved))
         }
     }
 
     /** Drops a removed publisher from a custom source choice; an empty list means Recommended. */
     suspend fun removeSelectedSource(language: String, sourceId: String) {
         dataStore.edit { preferences ->
-            val key = Keys.sourceChoice(language)
-            val choice = decodeChoice(preferences[key]) as? SourceChoice.Only ?: return@edit
+            val key = sourceChoiceKey(language)
+            val choice =
+                decodeSourceChoice(preferences[key], logger) as? SourceChoice.Only ?: return@edit
             val kept = choice.ids - sourceId
-            preferences[key] = encodeSourceChoice(choiceOrRecommended(kept))
+            preferences[key] = encodeSourceChoice(sourceChoiceOf(kept))
         }
     }
 
@@ -202,8 +202,8 @@ class SettingsRepository @Inject internal constructor(
     private fun toUserSettings(preferences: Preferences): UserSettings {
         val languages = Language.entries.map { it.code }.filter { it.isNotEmpty() }
         val choices = languages.mapNotNull { code ->
-            val raw = preferences[Keys.sourceChoice(code)] ?: return@mapNotNull null
-            code to decodeChoice(raw)
+            val raw = preferences[sourceChoiceKey(code)] ?: return@mapNotNull null
+            code to decodeSourceChoice(raw, logger)
         }.toMap()
 
         return UserSettings(
@@ -230,29 +230,6 @@ class SettingsRepository @Inject internal constructor(
         )
     }
 
-    private fun decodeChoice(raw: String?): SourceChoice = when {
-        raw == null -> SourceChoice.Recommended
-
-        raw == RECOMMENDED_CHOICE -> SourceChoice.Recommended
-
-        raw == ALL_CHOICE -> SourceChoice.All
-
-        raw.startsWith(ONLY_PREFIX) -> {
-            val ids = runCatching {
-                CnJson.decodeFromString<List<String>>(raw.removePrefix(ONLY_PREFIX))
-            }.getOrElse { error ->
-                logger.warn("ignoring a malformed source choice", error)
-                emptyList()
-            }.filter { it.isNotBlank() }.toSet()
-            choiceOrRecommended(ids)
-        }
-
-        else -> SourceChoice.Recommended
-    }
-
-    private fun choiceOrRecommended(ids: Set<String>): SourceChoice =
-        if (ids.isEmpty()) SourceChoice.Recommended else SourceChoice.Only(ids)
-
     private fun decodeList(raw: String?): List<String> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching { CnJson.decodeFromString<List<String>>(raw) }
@@ -266,8 +243,5 @@ class SettingsRepository @Inject internal constructor(
         val REFRESH_INTERVALS = setOf(30, 60, 120, 180)
         val ALERT_INTERVALS = setOf(0, 60, 120, 240)
         const val DEFAULT_ALERT_INTERVAL = 60
-        const val RECOMMENDED_CHOICE = "recommended"
-        const val ALL_CHOICE = "all"
-        const val ONLY_PREFIX = "only:"
     }
 }

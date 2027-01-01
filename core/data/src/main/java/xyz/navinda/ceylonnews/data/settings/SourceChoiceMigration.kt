@@ -4,7 +4,6 @@ import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import xyz.navinda.ceylonnews.data.serialization.CnJson
 
 /**
@@ -18,7 +17,7 @@ internal class SourceChoiceMigration : DataMigration<Preferences> {
         val updated = currentData.toMutablePreferences()
         currentData.asMap().keys.filter { it.name.startsWith(LEGACY_PREFIX) }.forEach { oldKey ->
             val language = oldKey.name.removePrefix(LEGACY_PREFIX)
-            val choiceKey = stringPreferencesKey("source_choice_$language")
+            val choiceKey = sourceChoiceKey(language)
             val raw = currentData[stringPreferencesKey(oldKey.name)]
             if (language.isNotBlank() && choiceKey !in currentData && raw != null) {
                 val ids = runCatching { CnJson.decodeFromString<List<String>>(raw) }
@@ -40,10 +39,4 @@ internal class SourceChoiceMigration : DataMigration<Preferences> {
     private companion object {
         const val LEGACY_PREFIX = "selected_source_ids_"
     }
-}
-
-internal fun encodeSourceChoice(choice: SourceChoice): String = when (choice) {
-    SourceChoice.Recommended -> "recommended"
-    SourceChoice.All -> "all"
-    is SourceChoice.Only -> "only:" + CnJson.encodeToString(choice.ids.sorted())
 }
