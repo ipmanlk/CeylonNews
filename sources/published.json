@@ -4,5 +4,11 @@
     "sha256": "a97e8415adc1998ee6144e6f2e700a061d41d32ee41befd7a390e7d9e4082ec4",
     "published_at": "2026-12-31T12:24:59Z",
     "reason": "Initial hosted source bundle"
+  },
+  {
+    "version": 2,
+    "sha256": "c9ef19537afc3a904f33218d2cb61082b5a9408c1cdbfa43f3f8cf9cb9a9c917",
+    "published_at": "2027-01-01T07:14:31Z",
+    "reason": "Add the recommended publishers list"
   }
 ]
