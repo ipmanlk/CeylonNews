@@ -185,8 +185,6 @@ private fun HomeList(
                 } else {
                     FeedEmptyState(onRefresh = actions.onRefreshFeed)
                 }
-
-                FeedRow.Outage -> Unit
             }
         }
     }
@@ -202,5 +200,4 @@ private fun rowContentType(row: FeedRow): String = when (row) {
     is FeedRow.MoreStories -> "section"
     FeedRow.Footer -> "footer"
     FeedRow.Empty -> "empty"
-    FeedRow.Outage -> "outage"
 }

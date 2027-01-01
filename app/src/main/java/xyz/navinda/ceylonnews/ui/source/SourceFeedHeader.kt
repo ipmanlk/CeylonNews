@@ -1,6 +1,7 @@
 package xyz.navinda.ceylonnews.ui.source
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -18,10 +19,11 @@ import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.ui.common.GlassHeader
 
-/** The publisher's name over the list, with the way back. */
+/** The publisher's name, a plain note when it has gone quiet, and the way back. */
 @Composable
 internal fun SourceFeedHeader(
     sourceName: String,
+    note: String?,
     scrolled: Boolean,
     onBack: () -> Unit,
     onHeight: (Int) -> Unit
@@ -40,15 +42,25 @@ internal fun SourceFeedHeader(
                 tint = palette.textMain,
                 autoMirror = true
             )
-            CnText(
-                text = sourceName,
-                style = CnType.h1.copy(fontWeight = FontWeight.ExtraBold),
-                color = palette.textMain,
-                heading = true,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                CnText(
+                    text = sourceName,
+                    style = CnType.h1.copy(fontWeight = FontWeight.ExtraBold),
+                    color = palette.textMain,
+                    heading = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (note != null) {
+                    CnText(
+                        text = note,
+                        style = CnType.textSm,
+                        color = palette.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }

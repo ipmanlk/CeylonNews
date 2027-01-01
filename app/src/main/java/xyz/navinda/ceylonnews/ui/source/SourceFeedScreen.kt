@@ -22,10 +22,7 @@ import androidx.paging.compose.LazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.health.SourceOutage
 import xyz.navinda.ceylonnews.data.model.FeedItem
-import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
-import xyz.navinda.ceylonnews.designsystem.components.CnText
-import xyz.navinda.ceylonnews.designsystem.tokens.CnType
 import xyz.navinda.ceylonnews.designsystem.tokens.LocalCnInsets
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
@@ -91,17 +88,8 @@ fun SourceFeedScreen(
         List(items.itemCount) { index -> items.peek(index) }
     }
     val showEmpty = feedItems.isEmpty() && items.loadState.refresh !is LoadState.Loading
-    val showOutage = shouldShowSourceOutage(state)
-    val rows = remember(feedItems, showEmpty, showOutage) {
-        sourceFeedRows(items = feedItems, showEmpty = showEmpty).let { sourceRows ->
-            if (showOutage) {
-                sourceRows.toMutableList().apply {
-                    add(0, FeedRow.Outage)
-                }
-            } else {
-                sourceRows
-            }
-        }
+    val rows = remember(feedItems, showEmpty) {
+        sourceFeedRows(items = feedItems, showEmpty = showEmpty)
     }
     val rowKeys = remember(rows) { rows.map(FeedRow::key) }
     val rowIndex = remember(rowKeys) { rowKeys.withIndex().associate { it.value to it.index } }
@@ -168,6 +156,9 @@ fun SourceFeedScreen(
         }
         SourceFeedHeader(
             sourceName = state.sourceName,
+            note = state.outage
+                ?.takeIf { shouldShowSourceOutage(state) }
+                ?.let { sourceOutageText(it, now) },
             scrolled = scrolled,
             onBack = actions.onBack,
             onHeight = { headerHeight = it }
@@ -267,15 +258,6 @@ private fun SourceFeedList(
                     FeedEmptyState(isSourceFeed = true, onRefresh = actions.onRefresh)
                 }
 
-                FeedRow.Outage -> state.outage?.let { outage ->
-                    CnText(
-                        text = sourceOutageText(outage, now),
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                        color = LocalCnColors.current.textSecondary,
-                        style = CnType.textSm
-                    )
-                }
-
                 is FeedRow.Carousel -> HomeTopStories(
                     items = row.stories,
                     now = now,
@@ -334,5 +316,4 @@ private fun sourceRowContentType(row: FeedRow): String = when (row) {
     is FeedRow.MoreStories -> "section"
     FeedRow.Footer -> "footer"
     FeedRow.Empty -> "empty"
-    FeedRow.Outage -> "outage"
 }

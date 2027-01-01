@@ -33,11 +33,6 @@ internal sealed interface FeedRow {
         override val key: String = "empty-feed"
     }
 
-    /** A source outage note, which is not a story slot. */
-    data object Outage : FeedRow {
-        override val key: String = "source-outage"
-    }
-
     /** The featured carousel band. */
     data class Carousel(val stories: List<FeedItem>) : FeedRow {
         override val key: String = "featured-carousel"
