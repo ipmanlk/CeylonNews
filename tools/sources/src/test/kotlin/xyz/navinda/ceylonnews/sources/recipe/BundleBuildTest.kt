@@ -61,6 +61,13 @@ class BundleBuildTest {
                 key.startsWith("words-en-") && value.containsKey("phrases")
             }
         )
+        assertEquals(
+            setOf("si", "en", "ta"),
+            (built.tables.getValue("recommended").keys)
+        )
+        assertTrue(
+            BundleValidation(copySources()).bundleProblems(build(copySources()).text).isEmpty()
+        )
     }
 
     @Test

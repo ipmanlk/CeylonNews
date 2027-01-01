@@ -2,9 +2,11 @@ package xyz.navinda.ceylonnews.sources.tools
 
 import java.io.File
 import java.nio.file.Files
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -34,12 +36,25 @@ internal object TestSources {
         }
         val publisherDirectory = target.resolve("publishers")
         publisherDirectory.mkdirs()
+        val recommended = sortedMapOf<String, MutableSet<String>>()
         publishers.forEach { id ->
-            copyFile(
-                original.resolve("publishers/$id.json"),
-                publisherDirectory.resolve("$id.json")
-            )
+            val source = original.resolve("publishers/$id.json")
+            val document = Json.parseToJsonElement(source.readText(Charsets.UTF_8)).jsonObject
+            document["pipelines"]?.jsonObject?.keys?.forEach { language ->
+                recommended.getOrPut(language) { sortedSetOf() }.add(id)
+            }
+            copyFile(source, publisherDirectory.resolve("$id.json"))
         }
+        target.resolve("shared/recommended.json").writeText(
+            Json.encodeToString(
+                JsonObject.serializer(),
+                JsonObject(
+                    recommended.mapValues { (_, ids) ->
+                        JsonArray(ids.map(::JsonPrimitive))
+                    }
+                )
+            )
+        )
         return target
     }
 
