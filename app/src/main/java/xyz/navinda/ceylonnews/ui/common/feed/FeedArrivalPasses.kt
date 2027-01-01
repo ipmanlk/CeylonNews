@@ -6,7 +6,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,10 +47,10 @@ internal class FeedArrivalPasses(
         pass?.let { previous ->
             if (previous.active) endPassLocked(previous)
         }
-        val next = ArrivalPass(owned = true, firstLoad = hasNoStories())
+        val next = ArrivalPass(owned = true)
         pass = next
         next.timer = scope.launch {
-            delay(if (next.firstLoad) FIRST_LOAD_CAP_MILLIS else windowMillis)
+            awaitWindow()
             onWindowReached(next)
         }
         next
@@ -92,7 +91,6 @@ internal class FeedArrivalPasses(
 
     private suspend fun track() {
         progress
-            .map { it }
             .distinctUntilChanged()
             .collect { update ->
                 if (pullRefreshing) return@collect
@@ -150,30 +148,33 @@ internal class FeedArrivalPasses(
     }
 
     private fun beginLocked(owned: Boolean) {
-        val next = ArrivalPass(owned = owned, firstLoad = hasNoStories())
+        val next = ArrivalPass(owned = owned)
         pass = next
         next.timer = scope.launch {
-            delay(if (next.firstLoad) FIRST_LOAD_CAP_MILLIS else windowMillis)
+            awaitWindow()
             onWindowReached(next)
         }
     }
 
+    /** Waits out the window; an empty feed waits longer, so it opens on more sources. */
+    private suspend fun awaitWindow() {
+        delay(windowMillis)
+        if (hasNoStories()) delay((FIRST_LOAD_CAP_MILLIS - windowMillis).coerceAtLeast(0))
+    }
+
+    /** Opens an empty feed once most of the pass's sources have answered. */
     private suspend fun revealAtAnsweredThreshold(update: RefreshProgress) {
+        if (update.total <= 0 || update.answered * 5 < update.total * 3) return
         lock.withLock {
             val target = pass ?: return@withLock
-            if (!target.active || !target.firstLoad || target.firstPublished || update.total <= 0) {
-                return@withLock
-            }
-            if (update.answered * 5 < update.total * 3) return@withLock
+            if (!target.active || target.firstPublished || !hasNoStories()) return@withLock
             val current = handle() ?: return@withLock
-            if (current.state.value.totalVisible > 0) {
-                publishLocked()
-                target.firstPublished = true
-            }
+            publishLocked()
+            if (current.state.value.totalVisible > 0) target.firstPublished = true
         }
     }
 
-    private fun hasNoStories(): Boolean = handle()?.state?.value?.totalVisible == 0
+    private fun hasNoStories(): Boolean = (handle()?.state?.value?.totalVisible ?: 0) == 0
 
     private suspend fun onWindowReached(target: ArrivalPass) {
         var watch = false
@@ -240,7 +241,7 @@ internal class FeedArrivalPasses(
 }
 
 /** One refresh pass's arrival publishing state. */
-internal class ArrivalPass(val owned: Boolean, val firstLoad: Boolean) {
+internal class ArrivalPass(val owned: Boolean) {
     var active: Boolean = true
     var awaitingStart: Boolean = owned
     var atWindow: Boolean = false

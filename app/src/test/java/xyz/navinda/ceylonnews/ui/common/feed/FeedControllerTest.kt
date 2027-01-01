@@ -568,27 +568,40 @@ class FeedControllerTest {
     }
 
     @Test
-    fun `a first load reveals at sixty percent answered before the cap`() = runTest {
+    fun `a first load opens once sixty percent answered and holds the rest`() = runTest {
         val rig = rig()
         rig.controller.configure(homeFeedRequest())
         runCurrent()
         val handle = rig.gateway.handles.single()
+        handle.onSyncArrivals = {
+            if (handle.state.value.totalVisible == 0) {
+                handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
+            }
+        }
         rig.refresh.hold = CompletableDeferred()
         rig.controller.refreshOnOpen()
         runCurrent()
-        handle.setRows(listOf(testStoredStory("a1", rowId = 1L)))
-        rig.refresh.progress.value = RefreshProgress(
-            phase = RefreshPhase.FETCHING,
-            done = 1,
-            total = 5,
-            answered = 3
-        )
-        runCurrent()
 
-        assertEquals(1, handle.syncArrivalsCount)
-        advanceTimeBy(11_999)
+        rig.refresh.progress.value =
+            RefreshProgress(RefreshPhase.FETCHING, done = 4, total = 5, answered = 2)
+        runCurrent()
+        advanceTimeBy(8_000)
+        runCurrent()
+        assertEquals(0, handle.syncArrivalsCount)
+
+        rig.refresh.progress.value =
+            RefreshProgress(RefreshPhase.FETCHING, done = 4, total = 5, answered = 3)
         runCurrent()
         assertEquals(1, handle.syncArrivalsCount)
+        assertEquals(1, handle.state.value.totalVisible)
+
+        rig.refresh.progress.value =
+            RefreshProgress(RefreshPhase.FETCHING, done = 5, total = 5, answered = 4)
+        runCurrent()
+        advanceTimeBy(20_000)
+        runCurrent()
+        assertEquals(1, handle.syncArrivalsCount)
+        assertEquals(0, handle.pullRefreshCount)
     }
 
     @Test
