@@ -36,7 +36,7 @@ data class ReadUndo(val articleId: String, val rowId: Long, val historyBefore: R
 }
 
 /** The language and source selection the resume card must stay inside. */
-data class ResumeFilter(val language: String?, val sourceIds: List<String>?)
+data class ResumeFilter(val language: String?, val sourceIds: Set<String>?)
 
 /** Supplies the reader's current resume scope. */
 fun interface StoredResumeFilterSource {
@@ -333,7 +333,7 @@ class StoredLibraryRepository @Inject internal constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeResume(): Flow<ResumeEntry?> = resumeFilters.observe().flatMapLatest { filter ->
         val allSources = if (filter.sourceIds.isNullOrEmpty()) 1 else 0
-        val sources = filter.sourceIds.orEmpty().ifEmpty { listOf("") }
+        val sources = filter.sourceIds.orEmpty().toList().ifEmpty { listOf("") }
         database.readHistoryDao().observeResume(
             minimumProgress = MINIMUM_RESUME_PROGRESS,
             language = filter.language,

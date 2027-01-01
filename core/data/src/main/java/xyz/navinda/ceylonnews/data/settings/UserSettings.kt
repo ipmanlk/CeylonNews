@@ -15,8 +15,8 @@ data class UserSettings(
     val theme: ThemeChoice = ThemeChoice.System,
     val language: String? = null,
     val customFont: Boolean = false,
-    /** null means every source for the language; an empty list means none. */
-    val selectedSourceIds: Map<String, List<String>?> = emptyMap(),
+    /** The source choice per language; a missing language means [SourceChoice.Recommended]. */
+    val sourceChoices: Map<String, SourceChoice> = emptyMap(),
     val recentSearches: List<String> = emptyList(),
     val articleFontSize: ArticleFontSize = ArticleFontSize.Medium,
     val firstRunCompleted: Boolean = false,
@@ -33,5 +33,17 @@ data class UserSettings(
     /** Wall-clock time of the last posted new-story notification. */
     val lastAlertAt: Long = 0
 ) {
-    fun sourcesFor(language: String): List<String>? = selectedSourceIds[language]
+    /** The reader's choice for one language. */
+    fun choiceFor(language: String): SourceChoice =
+        sourceChoices[language] ?: SourceChoice.Recommended
+
+    /**
+     * The source ids a language shows. null means every source; otherwise only these ids.
+     * Recommended resolves to the app's short list for the language.
+     */
+    fun sourcesFor(language: String): Set<String>? = when (val choice = choiceFor(language)) {
+        SourceChoice.Recommended -> RecommendedSources.idsFor(language)
+        SourceChoice.All -> null
+        is SourceChoice.Only -> choice.ids
+    }
 }

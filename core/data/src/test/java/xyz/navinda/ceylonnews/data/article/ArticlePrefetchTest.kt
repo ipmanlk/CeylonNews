@@ -9,6 +9,8 @@ import org.junit.Test
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.catalogRecipe
 import xyz.navinda.ceylonnews.data.feed.TEST_PIPELINE
+import xyz.navinda.ceylonnews.data.settings.ALL_SOURCE_CHOICES
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
@@ -40,7 +42,11 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         val service = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(preloadArticles = false, allowMobileData = false),
+            settings = UserSettings(
+                sourceChoices = ALL_SOURCE_CHOICES,
+                preloadArticles = false,
+                allowMobileData = false
+            ),
             environment = { environment }
         )
 
@@ -74,7 +80,10 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         val blocked = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(allowMobileData = false),
+            settings = UserSettings(
+                sourceChoices = ALL_SOURCE_CHOICES,
+                allowMobileData = false
+            ),
             environment = { environment }
         )
         val blockedReport = blocked.prefetch(foreground = true)
@@ -85,7 +94,10 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         val allowed = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(allowMobileData = true),
+            settings = UserSettings(
+                sourceChoices = ALL_SOURCE_CHOICES,
+                allowMobileData = true
+            ),
             environment = { environment }
         )
         val report = allowed.prefetch(foreground = true)
@@ -177,7 +189,7 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
     }
 
     @Test
-    fun emptySelectedSourcesBlocksAndNullAllowsAll() = runBlocking {
+    fun prefetchFollowsAnOnlyChoiceThroughTheSharedRule() = runBlocking {
         val catalog = loadPipelines(
             listOf(PipelineSpec("a/en"), PipelineSpec("b/en"))
         )
@@ -186,21 +198,55 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         val runner = ArticleRunnerStub(
             onFetch = { _, ref, _, _ -> rawArticle(ref.url, content = "body") }
         )
-        val blocked = articleService(
+        val report = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(selectedSourceIds = mapOf("en" to emptyList()))
+            settings = UserSettings(
+                sourceChoices = mapOf("en" to SourceChoice.Only(setOf("a")))
+            )
         ).prefetch()
-        assertEquals(0, blocked.fetched)
-        assertTrue(runner.fetchCalls.isEmpty())
+        assertEquals(1, report.stored)
+        assertEquals(setOf("a"), runner.fetchCalls.map { it.sourceId }.toSet())
+    }
 
-        val allowed = articleService(
+    @Test
+    fun prefetchFollowsAnAllChoiceThroughTheSharedRule() = runBlocking {
+        val catalog = loadPipelines(
+            listOf(PipelineSpec("a/en"), PipelineSpec("b/en"))
+        )
+        storeStory("a-story", pipelineId = "a/en")
+        storeStory("b-story", pipelineId = "b/en")
+        val runner = ArticleRunnerStub(
+            onFetch = { _, ref, _, _ -> rawArticle(ref.url, content = "body") }
+        )
+        val report = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(selectedSourceIds = mapOf("en" to null))
+            settings = UserSettings(
+                sourceChoices = mapOf("en" to SourceChoice.All)
+            )
         ).prefetch()
-        assertEquals(2, allowed.stored)
+        assertEquals(2, report.stored)
         assertEquals(setOf("a", "b"), runner.fetchCalls.map { it.sourceId }.toSet())
+    }
+
+    @Test
+    fun prefetchUsesTheRecommendedListWhenNoChoiceIsStored() = runBlocking {
+        val catalog = loadPipelines(
+            listOf(PipelineSpec("derana/en"), PipelineSpec("ada/en"))
+        )
+        storeStory("derana-story", pipelineId = "derana/en")
+        storeStory("ada-story", pipelineId = "ada/en")
+        val runner = ArticleRunnerStub(
+            onFetch = { _, ref, _, _ -> rawArticle(ref.url, content = "body") }
+        )
+        val report = articleService(
+            catalog = catalog,
+            runner = runner,
+            settings = UserSettings(language = "en")
+        ).prefetch()
+        assertEquals(1, report.stored)
+        assertEquals(setOf("derana"), runner.fetchCalls.map { it.sourceId }.toSet())
     }
 
     @Test
@@ -214,7 +260,7 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         val blocked = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(language = "si")
+            settings = UserSettings(language = "si", sourceChoices = ALL_SOURCE_CHOICES)
         ).prefetch()
         assertEquals(0, blocked.fetched)
         assertTrue(runner.fetchCalls.isEmpty())
@@ -222,7 +268,7 @@ internal class ArticlePrefetchTest : ArticleTestBase() {
         val allowed = articleService(
             catalog = catalog,
             runner = runner,
-            settings = UserSettings(language = "en")
+            settings = UserSettings(language = "en", sourceChoices = ALL_SOURCE_CHOICES)
         ).prefetch()
         assertEquals(2, allowed.stored)
         assertEquals(2, runner.fetchCalls.size)

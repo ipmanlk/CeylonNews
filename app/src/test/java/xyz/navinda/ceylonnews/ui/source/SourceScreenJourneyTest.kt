@@ -23,6 +23,7 @@ import xyz.navinda.ceylonnews.MainDispatcherRule
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.model.FeedItem
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.testing.FakeStories
 import xyz.navinda.ceylonnews.testing.GraphSetup
@@ -59,6 +60,7 @@ class SourceScreenJourneyTest {
         graph.startup().run()
         val pipeline = graph.pagedPipeline(stories.language)
         graph.settings().setLanguage(stories.language)
+        graph.settings().setSourceChoice(stories.language, SourceChoice.All)
         val seed = graph.refresh().refresh(refreshRequest(pipeline))
         assertEquals(emptyList<String>(), seed.failures)
 

@@ -19,6 +19,8 @@ import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.data.catalog.CatalogInstall
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.recheckPages
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
+import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.CoverageStore
 import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
@@ -626,4 +628,85 @@ internal class RefreshServiceTest : FeedTestBase() {
         assertEquals(1, lists.latestCalls.size)
         assertEquals(1, database.storedStories().size)
     }
+
+    @Test
+    fun `a named source refresh fetches that source even when it is not selected`() = runTest {
+        val recipes = mapOf(
+            "ada/en" to ownRecipe(covers = listOf("main")),
+            "bee/en" to ownRecipe(covers = listOf("main"))
+        )
+        val catalog = loadCatalogPipelines(recipes)
+        val lists = StubLists(
+            latestAnswer = { call ->
+                pageAnswer(
+                    listOf(
+                        storyItem(
+                            "https://${call.sourceId}.example/new",
+                            at = TEST_NOW.minusSeconds(300)
+                        )
+                    )
+                )
+            }
+        )
+        val selectedOnlyAda = UserSettings(
+            sourceChoices = mapOf("en" to SourceChoice.Only(setOf("ada"))),
+            preloadArticles = false
+        )
+
+        val named = service(lists, catalog = catalog, settings = selectedOnlyAda)
+            .refresh(RefreshRequest(language = "en", sourceIds = setOf("bee"), force = true))
+        assertEquals(1, named.pipelines)
+        assertEquals(1, lists.latestCalls.size)
+        assertEquals("bee", lists.latestCalls.single().sourceId)
+        assertEquals(1, database.storedStories("bee/en").size)
+
+        lists.latestCalls.clear()
+        val selected = service(lists, catalog = catalog, settings = selectedOnlyAda)
+            .refresh(RefreshRequest(language = "en", force = true))
+        assertEquals(1, selected.pipelines)
+        assertEquals(setOf("ada"), lists.latestCalls.map { it.sourceId }.toSet())
+    }
+
+    @Test
+    fun `no choice uses the recommended list and All refreshes every source`() =
+        runTest {
+            val recipes = mapOf(
+                "derana/en" to ownRecipe(covers = listOf("main")),
+                "ada/en" to ownRecipe(covers = listOf("main"))
+            )
+            val catalog = loadCatalogPipelines(recipes)
+            val lists = StubLists(
+                latestAnswer = { call ->
+                    pageAnswer(
+                        listOf(
+                            storyItem(
+                                "https://${call.sourceId}.example/new",
+                                at = TEST_NOW.minusSeconds(300)
+                            )
+                        )
+                    )
+                }
+            )
+
+            val recommended = service(
+                lists,
+                catalog = catalog,
+                settings = UserSettings(language = "en", preloadArticles = false)
+            ).refresh(RefreshRequest(language = "en", force = true))
+            assertEquals(1, recommended.pipelines)
+            assertEquals(setOf("derana"), lists.latestCalls.map { it.sourceId }.toSet())
+
+            lists.latestCalls.clear()
+            val all = service(
+                lists,
+                catalog = catalog,
+                settings = UserSettings(
+                    language = "en",
+                    sourceChoices = mapOf("en" to SourceChoice.All),
+                    preloadArticles = false
+                )
+            ).refresh(RefreshRequest(language = "en", force = true))
+            assertEquals(2, all.pipelines)
+            assertEquals(setOf("derana", "ada"), lists.latestCalls.map { it.sourceId }.toSet())
+        }
 }

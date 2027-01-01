@@ -34,6 +34,7 @@ import xyz.navinda.ceylonnews.data.model.FolderEntity
 import xyz.navinda.ceylonnews.data.model.SavedEntity
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.store.ArticleWriter
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.SavedArticleEntity
@@ -359,15 +360,16 @@ class StoredLibraryRepositoryTest {
             repository.saveProgress("english", 0.5f)
 
             settings.setLanguage("en")
-            settings.setSelectedSourceIds("en", listOf("other-source"))
+            settings.setSourceChoice("en", SourceChoice.Only(setOf("other-source")))
             assertNull(resumeRepository.observeResume().first())
 
-            settings.setSelectedSourceIds("en", emptyList())
+            settings.setSourceChoice("en", SourceChoice.All)
             assertEquals("english", resumeRepository.observeResume().first()?.article?.id)
 
-            settings.setSelectedSourceIds("en", listOf("en-source"))
+            settings.setSourceChoice("en", SourceChoice.Only(setOf("en-source")))
             assertEquals("english", resumeRepository.observeResume().first()?.article?.id)
 
+            settings.setSourceChoice("si", SourceChoice.All)
             settings.setLanguage("si")
             assertEquals("sinhala", resumeRepository.observeResume().first()?.article?.id)
         } finally {

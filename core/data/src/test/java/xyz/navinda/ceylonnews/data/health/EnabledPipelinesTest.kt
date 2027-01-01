@@ -7,17 +7,28 @@ import xyz.navinda.ceylonnews.data.catalog.CatalogState
 import xyz.navinda.ceylonnews.data.catalog.CatalogStatus
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.catalogRecipe
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.ingest.recipe.BundlePolicy
 import xyz.navinda.ceylonnews.ingest.recipe.RecipeRevision
 
 class EnabledPipelinesTest {
     @Test
-    fun `no choice for the current language enables every pipeline in it`() {
+    fun `no choice for the current language enables its recommended pipelines`() {
         val stored = UserSettings(language = "en")
 
+        assertEquals(setOf("derana/en"), EnabledPipelines.ids(state(), stored))
+    }
+
+    @Test
+    fun `All enables every pipeline in the current language`() {
+        val stored = UserSettings(
+            language = "en",
+            sourceChoices = mapOf("en" to SourceChoice.All)
+        )
+
         assertEquals(
-            setOf("ada/en", "beta/en"),
+            setOf("ada/en", "beta/en", "derana/en"),
             EnabledPipelines.ids(state(), stored)
         )
     }
@@ -26,7 +37,7 @@ class EnabledPipelinesTest {
     fun `a chosen source enables only that source in the current language`() {
         val stored = UserSettings(
             language = "en",
-            selectedSourceIds = mapOf("en" to listOf("ada"))
+            sourceChoices = mapOf("en" to SourceChoice.Only(setOf("ada")))
         )
 
         assertEquals(setOf("ada/en"), EnabledPipelines.ids(state(), stored))
@@ -36,13 +47,13 @@ class EnabledPipelinesTest {
     fun `another language and an unknown language fall back the same way`() {
         val stored = UserSettings(
             language = "si",
-            selectedSourceIds = mapOf("si" to listOf("gamma"))
+            sourceChoices = mapOf("si" to SourceChoice.Only(setOf("gamma")))
         )
 
         assertEquals(setOf("gamma/si"), EnabledPipelines.ids(state(), stored))
 
         val unknown = UserSettings(language = "xx")
-        assertEquals(setOf("ada/en", "beta/en"), EnabledPipelines.ids(state(), unknown))
+        assertEquals(setOf("derana/en"), EnabledPipelines.ids(state(), unknown))
     }
 
     private fun state(): CatalogState = CatalogState(
@@ -55,6 +66,7 @@ class EnabledPipelinesTest {
         pipelines = listOf(
             pipeline("ada/en"),
             pipeline("beta/en"),
+            pipeline("derana/en"),
             pipeline("gamma/si")
         )
     )

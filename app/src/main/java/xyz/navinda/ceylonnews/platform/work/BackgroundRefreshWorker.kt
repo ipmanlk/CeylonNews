@@ -43,7 +43,7 @@ class BackgroundRefreshWorker @AssistedInject constructor(
             refresh.refresh(
                 RefreshRequest(
                     language = language,
-                    sourceIds = current.sourcesFor(language)?.toSet(),
+                    sourceIds = current.sourcesFor(language),
                     foreground = false
                 )
             )

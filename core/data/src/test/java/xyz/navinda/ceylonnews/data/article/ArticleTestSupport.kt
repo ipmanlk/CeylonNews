@@ -33,6 +33,7 @@ import xyz.navinda.ceylonnews.data.catalog.catalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.catalogRecipe
 import xyz.navinda.ceylonnews.data.feed.FeedOrderLookup
 import xyz.navinda.ceylonnews.data.feed.TEST_PIPELINE
+import xyz.navinda.ceylonnews.data.settings.ALL_SOURCE_CHOICES
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.ArticleBodyEntity
 import xyz.navinda.ceylonnews.data.store.ArticleKeyEntity
@@ -338,7 +339,7 @@ internal abstract class ArticleTestBase {
     protected fun articleService(
         catalog: CatalogStore,
         runner: ArticleRunner,
-        settings: UserSettings = UserSettings(),
+        settings: UserSettings = UserSettings(sourceChoices = ALL_SOURCE_CHOICES),
         rawLimits: RawCopyLimits = RawCopyLimits(),
         prefetchLimits: PrefetchLimits = PrefetchLimits(),
         storage: StorageSpace = StorageSpace { Long.MAX_VALUE },

@@ -12,6 +12,7 @@ import org.junit.Assert.assertTrue
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.RefreshRequest
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 
 /**
  * A reader's first day through the real graph: first start, stories, older stories, an
@@ -25,7 +26,7 @@ suspend fun TestGraph.runFirstDay(stories: FakeStories) {
     startup().run()
     val pipeline = pagedPipeline(stories.language)
     settings().setLanguage(pipeline.language)
-    settings().setSelectedSourceIds(pipeline.language, listOf(pipeline.sourceId))
+    settings().setSourceChoice(pipeline.language, SourceChoice.Only(setOf(pipeline.sourceId)))
 
     val feed = feeds().open(homeRequest(pipeline.language, pipeline.sourceId))
     val report = refresh().refresh(refreshRequest(pipeline))

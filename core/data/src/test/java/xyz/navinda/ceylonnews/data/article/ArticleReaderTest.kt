@@ -32,6 +32,8 @@ import xyz.navinda.ceylonnews.data.feed.StubLists
 import xyz.navinda.ceylonnews.data.feed.TestClock
 import xyz.navinda.ceylonnews.data.feed.feedRequest
 import xyz.navinda.ceylonnews.data.feed.pageAnswer
+import xyz.navinda.ceylonnews.data.settings.ALL_SOURCE_CHOICES
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 
 private class RecordingSavedImages : SavedImageStore {
@@ -128,7 +130,9 @@ internal class ArticleReaderTest : ArticleTestBase() {
         val none = articleService(
             catalog,
             ArticleRunnerStub(),
-            settings = UserSettings(selectedSourceIds = mapOf("en" to emptyList()))
+            settings = UserSettings(
+                sourceChoices = mapOf("en" to SourceChoice.All)
+            )
         )
         assertEquals(listOf("newest"), none.related("older").map { it.id })
         assertEquals("older", none.nextStory("newest")?.id)
@@ -137,7 +141,9 @@ internal class ArticleReaderTest : ArticleTestBase() {
         val chosen = articleService(
             catalog,
             ArticleRunnerStub(),
-            settings = UserSettings(selectedSourceIds = mapOf("en" to listOf("ada")))
+            settings = UserSettings(
+                sourceChoices = mapOf("en" to SourceChoice.Only(setOf("ada")))
+            )
         )
         assertEquals(listOf("newest"), chosen.related("older").map { it.id })
         assertEquals("older", chosen.nextStory("newest")?.id)
@@ -156,7 +162,7 @@ internal class ArticleReaderTest : ArticleTestBase() {
         val service = articleService(
             catalog,
             ArticleRunnerStub(),
-            settings = UserSettings(selectedSourceIds = mapOf("en" to emptyList())),
+            settings = UserSettings(sourceChoices = ALL_SOURCE_CHOICES),
             feedOrders = sessions
         )
         val handle = sessions.open(
@@ -202,7 +208,10 @@ internal class ArticleReaderTest : ArticleTestBase() {
             val service = articleService(
                 catalog,
                 ArticleRunnerStub(),
-                settings = UserSettings(hideRead = true),
+                settings = UserSettings(
+                    sourceChoices = ALL_SOURCE_CHOICES,
+                    hideRead = true
+                ),
                 feedOrders = sessions
             )
             assertEquals(
@@ -224,7 +233,7 @@ internal class ArticleReaderTest : ArticleTestBase() {
             catalog = catalog,
             lists = StubLists(latestAnswer = { pageAnswer(emptyList()) }),
             clock = TestClock(clock.nowMillis()),
-            settings = { UserSettings() },
+            settings = { UserSettings(sourceChoices = ALL_SOURCE_CHOICES) },
             scope = CoroutineScope(scope.coroutineContext + Dispatchers.Default)
         )
 

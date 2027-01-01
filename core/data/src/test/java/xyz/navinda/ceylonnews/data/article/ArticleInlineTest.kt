@@ -21,6 +21,7 @@ import xyz.navinda.ceylonnews.data.feed.ownRecipe
 import xyz.navinda.ceylonnews.data.feed.pageAnswer
 import xyz.navinda.ceylonnews.data.feed.storedStories
 import xyz.navinda.ceylonnews.data.feed.storyItem
+import xyz.navinda.ceylonnews.data.settings.ALL_SOURCE_CHOICES
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.ingest.engine.ArticleResult
 import xyz.navinda.ceylonnews.ingest.engine.ArticleRunner
@@ -244,7 +245,11 @@ internal class ArticleInlineTest : ArticleTestBase() {
             catalog = catalog,
             clock = clock,
             settings = {
-                UserSettings(refreshIntervalMinutes = 30, preloadArticles = false)
+                UserSettings(
+                    sourceChoices = ALL_SOURCE_CHOICES,
+                    refreshIntervalMinutes = 30,
+                    preloadArticles = false
+                )
             },
             network = { NetworkState.READY },
             rawCopies = rawStore

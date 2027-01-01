@@ -4,16 +4,45 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** An absent preference and an explicitly empty one are different choices. */
+/** One shared rule turns every source choice into the ids a language shows. */
 class UserSettingsSelectionTest {
     @Test
-    fun `absent means every source and empty means none`() {
+    fun `a missing language means the recommended list`() {
+        val settings = UserSettings()
+
+        assertEquals(
+            RecommendedSources.idsFor("en"),
+            settings.sourcesFor("en")
+        )
+        assertEquals(SourceChoice.Recommended, settings.choiceFor("si"))
+    }
+
+    @Test
+    fun `All means every source and Only means exactly its ids`() {
         val settings = UserSettings(
-            selectedSourceIds = mapOf("en" to emptyList(), "si" to listOf("ada"))
+            sourceChoices = mapOf(
+                "en" to SourceChoice.All,
+                "si" to SourceChoice.Only(setOf("ada"))
+            )
         )
 
-        assertEquals(emptyList<String>(), settings.sourcesFor("en"))
-        assertEquals(listOf("ada"), settings.sourcesFor("si"))
-        assertNull(settings.sourcesFor("ta"))
+        assertNull(settings.sourcesFor("en"))
+        assertEquals(setOf("ada"), settings.sourcesFor("si"))
+        assertEquals(
+            RecommendedSources.idsFor("ta"),
+            settings.sourcesFor("ta")
+        )
+    }
+
+    @Test
+    fun `an Only choice can never be empty`() {
+        var failed = false
+        try {
+            SourceChoice.Only(emptySet())
+        } catch (_: IllegalArgumentException) {
+            failed = true
+        }
+
+        assertEquals(true, failed)
     }
 }

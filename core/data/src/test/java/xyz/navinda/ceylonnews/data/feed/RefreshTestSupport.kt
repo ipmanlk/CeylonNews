@@ -20,6 +20,7 @@ import xyz.navinda.ceylonnews.data.catalog.catalogBundle
 import xyz.navinda.ceylonnews.data.catalog.catalogHashes
 import xyz.navinda.ceylonnews.data.catalog.catalogPipeline
 import xyz.navinda.ceylonnews.data.catalog.catalogRecipe
+import xyz.navinda.ceylonnews.data.settings.ALL_SOURCE_CHOICES
 import xyz.navinda.ceylonnews.data.settings.UserSettings
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.deleteTestDatabase
@@ -298,6 +299,7 @@ internal fun testSettings(
     refreshMinutes: Int = 30,
     preloadArticles: Boolean = false
 ): UserSettings = UserSettings(
+    sourceChoices = ALL_SOURCE_CHOICES,
     refreshIntervalMinutes = refreshMinutes,
     preloadArticles = preloadArticles
 )

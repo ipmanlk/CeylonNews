@@ -2,6 +2,7 @@ package xyz.navinda.ceylonnews.testing
 
 import xyz.navinda.ceylonnews.data.catalog.CatalogPipeline
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 
 /** Starts the reader's app with [stories] in the language's first paged pipeline. Nothing is stored yet. */
 suspend fun TestGraph.startReader(stories: FakeStories): CatalogPipeline {
@@ -9,6 +10,7 @@ suspend fun TestGraph.startReader(stories: FakeStories): CatalogPipeline {
     fakeArticles().body = stories.body
     startup().run()
     settings().setLanguage(stories.language)
+    settings().setSourceChoice(stories.language, SourceChoice.All)
     return pagedPipeline(stories.language)
 }
 

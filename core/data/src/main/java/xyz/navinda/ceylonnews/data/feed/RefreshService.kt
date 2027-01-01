@@ -175,14 +175,17 @@ class RefreshService(
         return pipelines.filter { pipeline ->
             pipeline.fetches &&
                 (language == null || pipeline.language == language) &&
-                (sourceIds == null || pipeline.sourceId in sourceIds) &&
-                user.allows(pipeline)
+                if (sourceIds != null) {
+                    pipeline.sourceId in sourceIds
+                } else {
+                    user.allows(pipeline)
+                }
         }
     }
 
     private fun UserSettings.allows(pipeline: CatalogPipeline): Boolean {
-        val selected = selectedSourceIds[pipeline.language] ?: return true
-        return selected.isEmpty() || pipeline.sourceId in selected
+        val selected = sourcesFor(pipeline.language) ?: return true
+        return pipeline.sourceId in selected
     }
 
     private suspend fun refreshPipeline(

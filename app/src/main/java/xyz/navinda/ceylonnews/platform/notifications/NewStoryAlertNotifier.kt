@@ -73,7 +73,7 @@ class NewStoryAlertNotifier @Inject constructor(
         val cutoff = now - ALERT_WINDOW_MILLIS
         val batch = alerts.pending(
             language = language,
-            sourceIds = current.sourcesFor(language),
+            sourceIds = current.sourcesFor(language)?.toList(),
             cutoff = cutoff,
             limit = MAX_STORIES
         )
@@ -114,7 +114,7 @@ class NewStoryAlertNotifier @Inject constructor(
         alerts.claim(
             alerts.pending(
                 language = language,
-                sourceIds = current.sourcesFor(language),
+                sourceIds = current.sourcesFor(language)?.toList(),
                 cutoff = 0,
                 limit = MAX_STORIES
             )

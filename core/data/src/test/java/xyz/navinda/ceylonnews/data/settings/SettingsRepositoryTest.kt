@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -188,38 +189,118 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `source ids are kept per language`() = runTest {
-        repository.setSelectedSourceIds("en", listOf("a", "b"))
-        repository.setSelectedSourceIds("si", listOf("c"))
+    fun `source choices round trip per language`() = runTest {
+        repository.setSourceChoice("en", SourceChoice.Only(setOf("a", "b")))
+        repository.setSourceChoice("si", SourceChoice.Only(setOf("c")))
+        repository.setSourceChoice("ta", SourceChoice.Recommended)
 
         val settings = repository.current()
-        assertEquals(listOf("a", "b"), settings.sourcesFor("en"))
-        assertEquals(listOf("c"), settings.sourcesFor("si"))
+        assertEquals(SourceChoice.Only(setOf("a", "b")), settings.choiceFor("en"))
+        assertEquals(setOf("a", "b"), settings.sourcesFor("en"))
+        assertEquals(SourceChoice.Only(setOf("c")), settings.choiceFor("si"))
+        assertEquals(SourceChoice.Recommended, settings.choiceFor("ta"))
+        assertEquals(RecommendedSources.idsFor("ta"), settings.sourcesFor("ta"))
     }
 
     @Test
-    fun `a renamed or removed source follows in the chosen list`() = runTest {
-        repository.setSelectedSourceIds("en", listOf("ada", "beta"))
+    fun `an explicit All choice persists across a new repository`() = runTest {
+        repository.setSourceChoice("en", SourceChoice.All)
+
+        val reopened = SettingsRepository(dataStore)
+
+        assertEquals(SourceChoice.All, reopened.current().choiceFor("en"))
+        assertNull(reopened.current().sourcesFor("en"))
+        assertEquals(
+            "all",
+            dataStore.data.first()[stringPreferencesKey("source_choice_en")]
+        )
+    }
+
+    @Test
+    fun `old source keys are ignored and removed on first read`() = runTest {
+        dataStore.edit { preferences ->
+            preferences[stringPreferencesKey("selected_source_ids_en")] = "[\"ada\"]"
+            preferences[stringPreferencesKey("selected_source_ids_si")] = "[\"ada\"]"
+        }
+
+        val settings = repository.current()
+
+        assertEquals(
+            RecommendedSources.idsFor("en"),
+            settings.sourcesFor("en")
+        )
+        assertEquals(
+            RecommendedSources.idsFor("si"),
+            settings.sourcesFor("si")
+        )
+        val remaining = dataStore.data.first().asMap().keys
+            .filter { it.name.startsWith("selected_source_ids_") }
+        assertTrue(remaining.isEmpty())
+    }
+
+    @Test
+    fun `a renamed or removed source follows in a custom choice`() = runTest {
+        repository.setSourceChoice("en", SourceChoice.Only(setOf("ada", "beta")))
         val mover = SettingsSourceSelectionMover(repository)
 
         mover.renamed("ada/en", "gamma/en")
-        assertEquals(listOf("gamma", "beta"), repository.current().sourcesFor("en"))
+        assertEquals(
+            SourceChoice.Only(setOf("gamma", "beta")),
+            repository.current().choiceFor("en")
+        )
 
         mover.removed("gamma/en")
-        assertEquals(listOf("beta"), repository.current().sourcesFor("en"))
+        assertEquals(
+            SourceChoice.Only(setOf("beta")),
+            repository.current().choiceFor("en")
+        )
 
         mover.removed("beta/en")
-        assertNull(repository.current().sourcesFor("en"))
+        assertEquals(SourceChoice.Recommended, repository.current().choiceFor("en"))
+        assertEquals(
+            RecommendedSources.idsFor("en"),
+            repository.current().sourcesFor("en")
+        )
     }
 
     @Test
-    fun `a removal in one language leaves another language's selection alone`() = runTest {
-        repository.setSelectedSourceIds("si", listOf("c"))
+    fun `renaming or removing leaves All and Recommended alone`() = runTest {
+        repository.setSourceChoice("en", SourceChoice.All)
+        repository.setSourceChoice("si", SourceChoice.Recommended)
+        val mover = SettingsSourceSelectionMover(repository)
+
+        mover.renamed("ada/en", "gamma/en")
+        mover.removed("ada/en")
+        mover.renamed("ada/si", "gamma/si")
+        mover.removed("ada/si")
+
+        assertEquals(SourceChoice.All, repository.current().choiceFor("en"))
+        assertEquals(SourceChoice.Recommended, repository.current().choiceFor("si"))
+    }
+
+    @Test
+    fun `a removal in one language leaves another language's choice alone`() = runTest {
+        repository.setSourceChoice("si", SourceChoice.Only(setOf("c")))
         val mover = SettingsSourceSelectionMover(repository)
 
         mover.removed("c/ta")
-        assertEquals(listOf("c"), repository.current().sourcesFor("si"))
-        assertNull(repository.current().sourcesFor("ta"))
+        assertEquals(SourceChoice.Only(setOf("c")), repository.current().choiceFor("si"))
+        assertEquals(SourceChoice.Recommended, repository.current().choiceFor("ta"))
+    }
+
+    @Test
+    fun `settings reset returns the source choice to Recommended`() = runTest {
+        repository.setSourceChoice("en", SourceChoice.Only(setOf("ada")))
+        repository.setSourceChoice("si", SourceChoice.All)
+
+        repository.reset()
+
+        assertEquals(SourceChoice.Recommended, repository.current().choiceFor("en"))
+        assertEquals(SourceChoice.Recommended, repository.current().choiceFor("si"))
+        assertEquals(
+            RecommendedSources.idsFor("en"),
+            repository.current().sourcesFor("en")
+        )
     }
 
     @Test

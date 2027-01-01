@@ -172,7 +172,7 @@ internal class ArticlePrefetcher(private val service: ArticleService) {
 
     private fun allows(pipeline: CatalogPipeline, settings: UserSettings): Boolean {
         if (settings.language != null && pipeline.language != settings.language) return false
-        val selected = settings.selectedSourceIds[pipeline.language] ?: return true
+        val selected = settings.sourcesFor(pipeline.language) ?: return true
         return pipeline.sourceId in selected
     }
 

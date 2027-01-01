@@ -16,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.testing.FakeStories
 import xyz.navinda.ceylonnews.testing.GraphSetup
@@ -51,6 +52,7 @@ class OfflineReaderTest {
         graph.startup().run()
         val pipeline = graph.pagedPipeline(stories.language)
         graph.settings().setLanguage(stories.language)
+        graph.settings().setSourceChoice(stories.language, SourceChoice.All)
 
         // The service runs the refresh directly, so no background prefetch runs beside the test.
         val seed = graph.refreshService().refresh(refreshRequest(pipeline))

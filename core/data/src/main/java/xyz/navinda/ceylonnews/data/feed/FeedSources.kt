@@ -56,7 +56,7 @@ internal class FeedSources(private val database: NewsDatabase, private val clock
         val selected = when {
             request.screen == FeedScreen.SOURCE && sourceId != null -> setOf(sourceId)
             request.selectedSources != null -> request.selectedSources
-            else -> user.sourcesFor(language)?.toSet().orEmpty()
+            else -> user.sourcesFor(language).orEmpty()
         }.filter { it.isNotBlank() }.toSet()
         val hideRead = request.hideRead ?: user.hideRead
         val identity = FeedIdentity(request.screen, language, sourceId, selected, hideRead)
