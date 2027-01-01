@@ -90,10 +90,10 @@
     <string name="cache_size_zero">0 MB</string>
     <string name="cache_size_value">%1$.2f MB</string>
     <plurals name="home_new_stories">
-        <item quantity="one">%d புதிய கதை</item>
-        <item quantity="other">%d புதிய கதைகள்</item>
+        <item quantity="one">%d புதிய செய்தி</item>
+        <item quantity="other">%d புதிய செய்திகள்</item>
     </plurals>
-    <string name="home_new_stories_overflow">99+ புதிய கதைகள்</string>
+    <string name="home_new_stories_overflow">99+ புதிய செய்திகள்</string>
     <plurals name="read_time_minutes">
         <item quantity="one">%d நிமி வாசிப்பு</item>
         <item quantity="other">%d நிமி வாசிப்பு</item>
