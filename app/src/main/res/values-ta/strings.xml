@@ -62,6 +62,7 @@
     <string name="home_error_more">மேலும் ஏற்ற முடியவில்லை</string>
     <string name="home_retry">மீண்டும் முயல்க</string>
     <string name="home_source_all">அனைத்தும்</string>
+    <string name="home_more_sources">மேலும் மூலங்கள்</string>
     <string name="home_read">படித்தது</string>
     <string name="home_no_source_stories_title">இந்த மூலங்களில் செய்திகள் இல்லை</string>
     <string name="home_no_source_stories_body">வேறு மூலத்தை முயற்சிக்கவும் அல்லது அனைத்து மூலங்களையும் காட்டவும்.</string>
@@ -309,7 +310,10 @@
     <string name="settings_read_history">படித்த வரலாறு</string>
     <string name="settings_source_status">செய்தி மூலங்கள்</string>
     <string name="settings_choose_sources">மூலங்களைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="settings_choose_sources_description">நீங்கள் தேர்ந்தெடுக்கும் மூலங்களின் செய்திகள் மட்டுமே உங்கள் ஊட்டத்தில் தோன்றும்.</string>
+    <string name="settings_sources_recommended">பரிந்துரைக்கப்பட்டவை</string>
+    <string name="settings_sources_recommended_description">உங்கள் மொழியில் பிரபலமான மூலங்கள்</string>
+    <string name="settings_sources_custom_heading">அல்லது நீங்களே தேர்ந்தெடுக்கவும்</string>
+    <string name="settings_sources_choose_one">குறைந்தது ஒரு மூலத்தையாவது தேர்ந்தெடுக்கவும்</string>
     <string name="settings_sources_all">அனைத்து மூலங்களும்</string>
     <string name="settings_sources_done">முடிந்தது</string>
     <plurals name="settings_sources_selected_value">

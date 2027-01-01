@@ -62,6 +62,7 @@
     <string name="home_error_more">තවත් පූරණය කළ නොහැකි විය</string>
     <string name="home_retry">යළි උත්සාහ</string>
     <string name="home_source_all">සියල්ල</string>
+    <string name="home_more_sources">තවත් මූලාශ්‍ර</string>
     <string name="home_read">කියවූ</string>
     <string name="home_no_source_stories_title">මෙම මූලාශ්‍රවලින් පුවත් නැත</string>
     <string name="home_no_source_stories_body">වෙනත් මූලාශ්‍රයක් උත්සාහ කරන්න හෝ සියලු මූලාශ්‍ර පෙන්වන්න.</string>
@@ -309,7 +310,10 @@
     <string name="settings_read_history">කියවීමේ ඉතිහාසය</string>
     <string name="settings_source_status">පුවත් මූලාශ්‍ර</string>
     <string name="settings_choose_sources">මූලාශ්‍ර තෝරන්න</string>
-    <string name="settings_choose_sources_description">ඔබ තෝරන මූලාශ්‍රවල පුවත් පමණක් ඔබේ පුවත් පිටුවේ දිස් වේ.</string>
+    <string name="settings_sources_recommended">නිර්දේශිත</string>
+    <string name="settings_sources_recommended_description">ඔබේ භාෂාවේ ජනප්‍රිය මූලාශ්‍ර</string>
+    <string name="settings_sources_custom_heading">නැතිනම් ඔබම තෝරන්න</string>
+    <string name="settings_sources_choose_one">අවම වශයෙන් එක් මූලාශ්‍රයක්වත් තෝරන්න</string>
     <string name="settings_sources_all">සියලු මූලාශ්‍ර</string>
     <string name="settings_sources_done">සිදු කරන්න</string>
     <plurals name="settings_sources_selected_value">

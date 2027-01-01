@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.health.SourceHealthState
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnSectionTitle
 import xyz.navinda.ceylonnews.designsystem.components.CnSettingRow
@@ -23,10 +25,11 @@ import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
+import xyz.navinda.ceylonnews.ui.common.SourceSelectionDialog
 
 /** What the source section can ask the app to do. */
 data class SourceSettingsActions(
-    val onSourcesChange: (Set<String>?) -> Unit = {},
+    val onSourcesChange: (SourceChoice) -> Unit = {},
     val onCheckNow: () -> Unit = {},
     val onResetSourceList: () -> Unit = {},
     val onShareDiagnostics: () -> Unit = {}
@@ -109,13 +112,7 @@ fun SourceSettingsScreen(
             CnSettingRow(
                 label = stringResource(R.string.settings_choose_sources),
                 icon = PhosphorIcons.check,
-                value = state.selectedSourceIds?.let { selected ->
-                    pluralStringResource(
-                        R.plurals.settings_sources_selected_value,
-                        selected.size,
-                        selected.size
-                    )
-                } ?: stringResource(R.string.settings_sources_all),
+                value = sourceChoiceValue(state.sourceChoice),
                 showCaret = true,
                 onClick = { choosingSources = true }
             )
@@ -164,11 +161,25 @@ fun SourceSettingsScreen(
     if (choosingSources) {
         SourceSelectionDialog(
             sources = state.availableSources,
-            selected = state.selectedSourceIds,
+            choice = state.sourceChoice,
+            recommendedIds = RecommendedSources.idsFor(state.language),
             onSave = actions.onSourcesChange,
             onDismiss = { choosingSources = false }
         )
     }
+}
+
+@Composable
+private fun sourceChoiceValue(choice: SourceChoice): String = when (choice) {
+    SourceChoice.Recommended -> stringResource(R.string.settings_sources_recommended)
+
+    SourceChoice.All -> stringResource(R.string.settings_sources_all)
+
+    is SourceChoice.Only -> pluralStringResource(
+        R.plurals.settings_sources_selected_value,
+        choice.ids.size,
+        choice.ids.size
+    )
 }
 
 /** The source name with the language its pipeline carries. */

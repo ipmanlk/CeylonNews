@@ -27,7 +27,7 @@ fun SourceSettingsRoute(viewModel: SourceSettingsViewModel = hiltViewModel()) {
     SourceSettingsScreen(
         state = state,
         actions = SourceSettingsActions(
-            onSourcesChange = viewModel::setSourceSelection,
+            onSourcesChange = viewModel::setSourceChoice,
             onCheckNow = {
                 viewModel.checkNow { result ->
                     val message = when (result) {

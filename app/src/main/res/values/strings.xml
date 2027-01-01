@@ -62,6 +62,7 @@
     <string name="home_error_more">Couldn\'t load more</string>
     <string name="home_retry">Retry</string>
     <string name="home_source_all">All</string>
+    <string name="home_more_sources">More sources</string>
     <string name="home_read">Read</string>
     <string name="home_no_source_stories_title">No stories from these sources</string>
     <string name="home_no_source_stories_body">Try another source or show all sources.</string>
@@ -310,7 +311,10 @@
     <string name="settings_read_history">Reading history</string>
     <string name="settings_source_status">News sources</string>
     <string name="settings_choose_sources">Choose sources</string>
-    <string name="settings_choose_sources_description">Only stories from the sources you choose appear in your feed.</string>
+    <string name="settings_sources_recommended">Recommended</string>
+    <string name="settings_sources_recommended_description">Popular sources in your language</string>
+    <string name="settings_sources_custom_heading">Or choose your own</string>
+    <string name="settings_sources_choose_one">Choose at least one source</string>
     <string name="settings_sources_all">All sources</string>
     <string name="settings_sources_done">Done</string>
     <plurals name="settings_sources_selected_value">

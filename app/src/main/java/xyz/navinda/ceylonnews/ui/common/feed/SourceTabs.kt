@@ -32,9 +32,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
+import xyz.navinda.ceylonnews.designsystem.components.CnIcon
 import xyz.navinda.ceylonnews.designsystem.components.CnSkeletonBox
 import xyz.navinda.ceylonnews.designsystem.components.CnText
 import xyz.navinda.ceylonnews.designsystem.components.cnClickable
+import xyz.navinda.ceylonnews.designsystem.icons.PhosphorIcons
 import xyz.navinda.ceylonnews.designsystem.tokens.CnShape
 import xyz.navinda.ceylonnews.designsystem.tokens.CnSpacing
 import xyz.navinda.ceylonnews.designsystem.tokens.CnType
@@ -51,6 +53,7 @@ internal fun SourceTabsRow(
     selectedIds: Set<String>,
     onToggle: (String) -> Unit,
     onClear: () -> Unit,
+    onMoreSources: () -> Unit,
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState()
 ) {
@@ -103,6 +106,9 @@ internal fun SourceTabsRow(
                                 onClick = { onToggle(source.id) }
                             )
                         }
+                        item(key = "more-sources") {
+                            MoreSourcesTab(onClick = onMoreSources)
+                        }
                     }
                     Box(
                         modifier = Modifier
@@ -123,6 +129,39 @@ internal fun SourceTabsRow(
                 .fillMaxWidth()
                 .height(1.dp)
                 .background(palette.border)
+        )
+    }
+}
+
+@Composable
+private fun MoreSourcesTab(onClick: () -> Unit) {
+    val palette = LocalCnColors.current
+    val label = stringResource(R.string.home_more_sources)
+    Row(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .cnClickable(
+                onClick = onClick,
+                role = Role.Button,
+                onClickLabel = label,
+                pressedScale = 1f
+            )
+            .padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        CnText(
+            text = label,
+            style = CnType.sourceTab,
+            color = palette.accent,
+            maxLines = 1
+        )
+        CnIcon(
+            icon = PhosphorIcons.caretRight,
+            contentDescription = null,
+            size = 16.dp,
+            tint = palette.accent,
+            autoMirror = true
         )
     }
 }

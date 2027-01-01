@@ -19,12 +19,14 @@ import xyz.navinda.ceylonnews.data.health.EnabledPipelines
 import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
 import xyz.navinda.ceylonnews.data.health.SourceHealthRules
 import xyz.navinda.ceylonnews.data.health.SourceHealthState
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsUpdateResult
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.SourcePill
+import xyz.navinda.ceylonnews.ui.common.SourceSelectionRules
 
 /** One pipeline's health as the settings list shows it. */
 data class SourceHealthRow(
@@ -38,7 +40,7 @@ data class SourceHealthRow(
 data class SourceSettingsUiState(
     val language: String = "en",
     val availableSources: List<SourcePill> = emptyList(),
-    val selectedSourceIds: Set<String>? = null,
+    val sourceChoice: SourceChoice = SourceChoice.Recommended,
     val bundleVersion: Int = 0,
     val packagedVersion: Int? = null,
     val downloadedVersion: Int? = null,
@@ -77,9 +79,17 @@ class SourceSettingsViewModel @Inject constructor(
         val language = EnabledPipelines.language(stored)
         val available = catalogState.sourcesIn(language)
             .map { SourcePill(it.id, it.name) }
-        val selected = HomeFilters.normalize(
-            stored.sourcesFor(language)?.toSet()?.let { HomeFilters.prune(it, available) }
-        )
+        val choice = stored.choiceFor(language)
+        val recommended = RecommendedSources.idsFor(language)
+        val resolvedChoice = when (choice) {
+            SourceChoice.All, SourceChoice.Recommended -> choice
+
+            is SourceChoice.Only -> {
+                val checked = SourceSelectionRules.checkedIds(choice, available, recommended)
+                SourceSelectionRules.choiceFor(checked, available, recommended)
+                    ?: SourceChoice.Recommended
+            }
+        }
         val now = clock.nowMillis()
         val pausedHosts = hosts
             .filter { it.pausedUntil?.let { until -> until > now } == true }
@@ -89,7 +99,7 @@ class SourceSettingsViewModel @Inject constructor(
         SourceSettingsUiState(
             language = language,
             availableSources = available,
-            selectedSourceIds = selected,
+            sourceChoice = resolvedChoice,
             bundleVersion = catalogState.version,
             packagedVersion = catalogState.packagedVersion,
             downloadedVersion = catalogState.downloadedVersion,
@@ -122,14 +132,10 @@ class SourceSettingsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SourceSettingsUiState())
 
-    /** Stores the sources shown for the current language; an empty set means all. */
-    fun setSourceSelection(sourceIds: Set<String>?) {
+    /** Stores the source choice for the current language. */
+    fun setSourceChoice(choice: SourceChoice) {
         viewModelScope.launch {
-            val available = state.value.availableSources
-            val normalized = HomeFilters.normalize(
-                sourceIds?.let { HomeFilters.prune(it, available) }
-            )
-            settings.setSelectedSourceIds(state.value.language, normalized?.toList())
+            settings.setSourceChoice(state.value.language, choice)
         }
     }
 

@@ -40,7 +40,9 @@ import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.time.Clock
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
@@ -147,7 +149,7 @@ class StoredHomeViewModelTest {
         assertEquals(FeedRequest.DEFAULT_SLOT, request.slot)
         assertEquals(FeedScreen.HOME, request.screen)
         assertEquals("en", request.language)
-        assertNull(request.selectedSources)
+        assertEquals(RecommendedSources.idsFor("en"), request.selectedSources)
         assertEquals(false, request.hideRead)
         assertNull(request.restoreArticleId)
         assertEquals(1, gateway.handles.size)
@@ -155,7 +157,7 @@ class StoredHomeViewModelTest {
         assertEquals(1, refresh.requests.size)
         val refreshRequest = refresh.requests.single()
         assertEquals("en", refreshRequest.language)
-        assertNull(refreshRequest.sourceIds)
+        assertEquals(RecommendedSources.idsFor("en"), refreshRequest.sourceIds)
         assertTrue(refreshRequest.foreground)
         assertFalse(refreshRequest.force)
         assertEquals(NetworkState.READY, refreshRequest.network)
@@ -164,7 +166,7 @@ class StoredHomeViewModelTest {
         val state = viewModel.state.value
         assertEquals(Language.En, state.language)
         assertTrue(state.sources.any { it.id == "derana" })
-        assertTrue(state.sources.any { it.id == "bbc" })
+        assertEquals(SourceChoice.Recommended, state.sourceChoice)
         assertTrue(state.selectedIds.isEmpty())
         assertFalse(state.hideRead)
         assertEquals(FeedDensity.Comfortable, state.density)
@@ -174,6 +176,7 @@ class StoredHomeViewModelTest {
 
     @Test
     fun `home actions update the feed request and reach the handle`() = runTest {
+        settings.setSourceChoice("en", SourceChoice.All)
         val viewModel = createHome()
         runCurrent()
         val handle = gateway.handles.single()
@@ -293,44 +296,34 @@ class StoredHomeViewModelTest {
     }
 
     @Test
-    fun `empty selection means all sources and configured selection keeps its sources`() = runTest {
-        settings.setSelectedSourceIds("en", emptyList())
+    fun `source choices configure home and an explicit All means every source`() = runTest {
         val viewModel = createHome()
         runCurrent()
+        assertEquals(SourceChoice.Recommended, viewModel.state.value.sourceChoice)
+        assertEquals(RecommendedSources.idsFor("en"), viewModel.state.value.feedSourceIds)
 
-        val open = gateway.opens.single()
-        assertNull(open.selectedSources)
-        assertEquals(1, refresh.requests.size)
-        assertNull(refresh.requests.single().sourceIds)
-        assertTrue(viewModel.state.value.selectedIds.isEmpty())
-        assertNull(viewModel.state.value.feedSourceIds)
-
-        settings.setSelectedSourceIds("en", listOf("bbc", "derana"))
-        gateway.opens.clear()
+        val handle = gateway.handles.single()
+        handle.reconfigurations.clear()
         refresh.requests.clear()
-        val configured = createHome()
+        settings.setSourceChoice("en", SourceChoice.All)
         runCurrent()
-
-        val configuredOpen = gateway.opens.last()
-        assertEquals(setOf("bbc", "derana"), configuredOpen.selectedSources)
-        assertTrue(configured.state.value.selectedIds.isEmpty())
-        assertEquals(setOf("bbc", "derana"), configured.state.value.feedSourceIds)
+        assertEquals(SourceChoice.All, viewModel.state.value.sourceChoice)
+        assertNull(viewModel.state.value.feedSourceIds)
         assertTrue(
-            configured.state.value.sources.map {
-                it.id
-            }.toSet().containsAll(listOf("bbc", "derana"))
+            viewModel.state.value.sources.map { it.id }.toSet()
+                .containsAll(listOf("aljazeera", "bbc", "derana"))
         )
+        assertNull(handle.reconfigurations.last().selectedSources)
+        assertNull(refresh.requests.last().sourceIds)
+
+        handle.reconfigurations.clear()
+        refresh.requests.clear()
+        settings.setSourceChoice("en", SourceChoice.Only(setOf("bbc", "derana")))
+        runCurrent()
+        assertEquals(SourceChoice.Only(setOf("bbc", "derana")), viewModel.state.value.sourceChoice)
+        assertEquals(setOf("bbc", "derana"), viewModel.state.value.feedSourceIds)
+        assertEquals(setOf("bbc", "derana"), handle.reconfigurations.last().selectedSources)
         assertEquals(setOf("bbc", "derana"), refresh.requests.last().sourceIds)
-
-        configured.toggleSource("bbc")
-        runCurrent()
-        assertEquals(setOf("bbc"), configured.state.value.selectedIds)
-        configured.clearSources()
-        runCurrent()
-        assertTrue(configured.state.value.selectedIds.isEmpty())
-        assertTrue(
-            gateway.handles.last().reconfigurations.last().selectedSources == setOf("bbc", "derana")
-        )
     }
 
     @Test
@@ -346,10 +339,10 @@ class StoredHomeViewModelTest {
 
         val reconfigured = handle.reconfigurations.last()
         assertEquals("si", reconfigured.language)
-        assertNull(reconfigured.selectedSources)
+        assertEquals(RecommendedSources.idsFor("si"), reconfigured.selectedSources)
         assertEquals(Language.Si, viewModel.state.value.language)
         val sourceIds = viewModel.state.value.sources.map { it.id }
-        assertTrue(sourceIds.containsAll(listOf("ada", "derana")))
+        assertTrue(sourceIds.containsAll(listOf("bbc", "derana")))
         assertFalse(sourceIds.contains("aljazeera"))
         assertEquals("si", refresh.requests.last().language)
         assertTrue(refresh.requests.last().force)
@@ -357,6 +350,7 @@ class StoredHomeViewModelTest {
 
     @Test
     fun `rapid source changes coalesce to the latest selection`() = runTest {
+        settings.setSourceChoice("en", SourceChoice.All)
         val viewModel = createHome()
         runCurrent()
         val handle = gateway.handles.single()

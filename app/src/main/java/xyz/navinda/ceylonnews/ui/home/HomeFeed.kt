@@ -48,7 +48,8 @@ internal fun HomeContent(
     headerHeight: Int,
     resume: ResumeEntry? = null,
     session: FeedSessionUi,
-    onOpenMenu: (FeedItem) -> Unit
+    onOpenMenu: (FeedItem) -> Unit,
+    onMoreSources: () -> Unit
 ) {
     val refresh = items.loadState.refresh
     val waitingForFirstPage = items.itemCount == 0 && !hasLoaded &&
@@ -73,7 +74,8 @@ internal fun HomeContent(
             headerHeight = headerHeight,
             resume = resume,
             session = session,
-            onOpenMenu = onOpenMenu
+            onOpenMenu = onOpenMenu,
+            onMoreSources = onMoreSources
         )
     }
 }
@@ -90,7 +92,8 @@ private fun HomeList(
     headerHeight: Int,
     resume: ResumeEntry?,
     session: FeedSessionUi,
-    onOpenMenu: (FeedItem) -> Unit
+    onOpenMenu: (FeedItem) -> Unit,
+    onMoreSources: () -> Unit
 ) {
     val insets = LocalCnInsets.current
     // The rows are built from the snapshot while card bodies use the paging
@@ -115,6 +118,7 @@ private fun HomeList(
                     selectedIds = state.selectedIds,
                     onToggle = actions.onToggleSource,
                     onClear = actions.onClearSources,
+                    onMoreSources = onMoreSources,
                     state = pillListState
                 )
 

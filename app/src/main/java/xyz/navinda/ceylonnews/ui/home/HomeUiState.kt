@@ -3,12 +3,15 @@ package xyz.navinda.ceylonnews.ui.home
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ui.common.SourcePill
 
 /** The home feed state shown by the filter row and article list. */
 data class HomeUiState(
     val language: Language = Language.En,
     val sources: List<SourcePill> = emptyList(),
+    val allSources: List<SourcePill> = emptyList(),
+    val sourceChoice: SourceChoice = SourceChoice.Recommended,
     val selectedIds: Set<String> = emptySet(),
     val feedSourceIds: Set<String>? = null,
     val hideRead: Boolean = false,

@@ -54,7 +54,8 @@ fun StoredHomeRoute(
             onOpenArticle = { id -> onOpenArticle(id, FeedRequest.DEFAULT_SLOT) },
             onSetHideRead = viewModel::setHideRead,
             onOpenMenu = viewModel::openMenu,
-            onOpenSource = onOpenSource
+            onOpenSource = onOpenSource,
+            onSaveSourceChoice = viewModel::setSourceChoice
         ),
         session = FeedSessionUi(
             state = feedState,

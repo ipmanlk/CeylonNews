@@ -27,6 +27,7 @@ import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.Language
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
 import xyz.navinda.ceylonnews.ui.common.HomeFilters
@@ -58,6 +59,7 @@ class StoredHomeViewModel @Inject constructor(
 ) : ViewModel() {
     private val language = MutableStateFlow(Language.En)
     private val configuredSources = MutableStateFlow<Set<String>?>(null)
+    private val sourceChoice = MutableStateFlow<SourceChoice>(SourceChoice.Recommended)
     private val selected = MutableStateFlow<Set<String>?>(null)
     private val hideRead = MutableStateFlow(false)
     private val density = MutableStateFlow(FeedDensity.Comfortable)
@@ -92,13 +94,15 @@ class StoredHomeViewModel @Inject constructor(
 
     val menu = StoredCardMenuState(library, viewModelScope)
 
+    private val allSources: StateFlow<List<SourcePill>> =
+        combine(language, sourceCatalog.observeSources()) { lang, all ->
+            HomeFilters.publishersFor(all, lang)
+        }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     private val availableSources: StateFlow<List<SourcePill>> =
-        combine(language, sourceCatalog.observeSources(), configuredSources) {
-                lang,
-                all,
-                chosen
-            ->
-            HomeFilters.visibleSources(HomeFilters.publishersFor(all, lang), chosen)
+        combine(allSources, configuredSources) { all, chosen ->
+            HomeFilters.visibleSources(all, chosen)
         }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -110,18 +114,36 @@ class StoredHomeViewModel @Inject constructor(
 
     private data class HomeBase(val ui: HomeUiState, val anyRead: Boolean)
 
-    private val homeBase: Flow<HomeBase> =
-        combine(language, availableSources, selected, hideRead, density) {
+    private data class HomeSourceView(
+        val language: Language,
+        val choice: SourceChoice,
+        val all: List<SourcePill>,
+        val visible: List<SourcePill>
+    )
+
+    private val sourceView: Flow<HomeSourceView> =
+        combine(language, sourceChoice, allSources, availableSources) {
                 lang,
-                sources,
+                choice,
+                all,
+                visible
+            ->
+            HomeSourceView(lang, choice, all, visible)
+        }
+
+    private val homeBase: Flow<HomeBase> =
+        combine(sourceView, selected, hideRead, density) {
+                view,
                 chosen,
                 hidden,
                 compact
             ->
             HomeBase(
                 ui = HomeUiState(
-                    language = lang,
-                    sources = sources,
+                    language = view.language,
+                    sources = view.visible,
+                    allSources = view.all,
+                    sourceChoice = view.choice,
                     selectedIds = chosen ?: emptySet(),
                     hideRead = hidden,
                     density = compact
@@ -163,12 +185,13 @@ class StoredHomeViewModel @Inject constructor(
                     .takeIf { it != Language.Unknown }
                     ?: Language.En
                 val storedSources = HomeFilters.normalize(
-                    stored.sourcesFor(storedLanguage.code)?.toSet()
+                    stored.sourcesFor(storedLanguage.code)
                 )
                 val languageChanged = initialized && language.value != storedLanguage
                 val sourcesChanged = initialized && configuredSources.value != storedSources
                 val hideChanged = initialized && lastHideRead != stored.hideRead
                 language.value = storedLanguage
+                sourceChoice.value = stored.choiceFor(storedLanguage.code)
                 configuredSources.value = storedSources
                 hideRead.value = stored.hideRead
                 density.value = stored.feedDensity
@@ -205,6 +228,13 @@ class StoredHomeViewModel @Inject constructor(
                     controller.pullRefresh()
                 }
             }
+        }
+    }
+
+    /** Stores the reader's source choice for the current language. */
+    fun setSourceChoice(choice: SourceChoice) {
+        viewModelScope.launch {
+            settings.setSourceChoice(language.value.code, choice)
         }
     }
 

@@ -27,11 +27,14 @@ import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.FeedItem
 import xyz.navinda.ceylonnews.data.model.ResumeEntry
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.designsystem.components.CnContentColumn
 import xyz.navinda.ceylonnews.ui.common.Formatters
 import xyz.navinda.ceylonnews.ui.common.KeyedScrollRestore
 import xyz.navinda.ceylonnews.ui.common.LocalPlatformActions
 import xyz.navinda.ceylonnews.ui.common.OnScrollRequest
+import xyz.navinda.ceylonnews.ui.common.SourceSelectionDialog
 import xyz.navinda.ceylonnews.ui.common.feed.CnPullToRefresh
 import xyz.navinda.ceylonnews.ui.common.feed.FeedRow
 import xyz.navinda.ceylonnews.ui.common.feed.FeedScrollReporter
@@ -50,7 +53,8 @@ data class HomeActions(
     val onOpenArticle: (String) -> Unit,
     val onSetHideRead: (Boolean) -> Unit,
     val onOpenMenu: (FeedItem) -> Unit,
-    val onOpenSource: (String, String) -> Unit
+    val onOpenSource: (String, String) -> Unit,
+    val onSaveSourceChoice: (SourceChoice) -> Unit = {}
 )
 
 @Composable
@@ -76,6 +80,7 @@ fun HomeScreen(
     // first source when that happens.
     val pillListState = rememberLazyListState()
     var hasLoaded by remember { mutableStateOf(false) }
+    var choosingSources by remember { mutableStateOf(false) }
     LaunchedEffect(items.itemCount) {
         if (items.itemCount > 0) hasLoaded = true
     }
@@ -160,7 +165,8 @@ fun HomeScreen(
                     onOpenMenu = {
                         platform.haptics.tick()
                         actions.onOpenMenu(it)
-                    }
+                    },
+                    onMoreSources = { choosingSources = true }
                 )
             }
         }
@@ -182,6 +188,15 @@ fun HomeScreen(
                     .padding(top = headerHeight.dp + 12.dp)
             )
         }
+    }
+    if (choosingSources) {
+        SourceSelectionDialog(
+            sources = state.allSources,
+            choice = state.sourceChoice,
+            recommendedIds = RecommendedSources.idsFor(state.language.code),
+            onSave = actions.onSaveSourceChoice,
+            onDismiss = { choosingSources = false }
+        )
     }
 }
 
