@@ -21,14 +21,11 @@ import xyz.navinda.ceylonnews.data.health.SourceHealthRules
 import xyz.navinda.ceylonnews.data.health.SourceHealthState
 import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
-import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsUpdateResult
 import xyz.navinda.ceylonnews.data.time.Clock
-import xyz.navinda.ceylonnews.ui.common.SourcePill
-import xyz.navinda.ceylonnews.ui.common.SourceSelectionRules
 
-/** One pipeline's health as the settings list shows it. */
+/** One pipeline's health as the troubleshooting list shows it. */
 data class SourceHealthRow(
     val sourceName: String,
     val language: String,
@@ -36,11 +33,9 @@ data class SourceHealthRow(
     val detail: String?
 )
 
-/** Everything the source section of Settings shows. */
-data class SourceSettingsUiState(
+/** Everything the troubleshooting screen shows. */
+data class TroubleshootingUiState(
     val language: String = "en",
-    val availableSources: List<SourcePill> = emptyList(),
-    val sourceChoice: SourceChoice = SourceChoice.Recommended,
     val bundleVersion: Int = 0,
     val packagedVersion: Int? = null,
     val downloadedVersion: Int? = null,
@@ -53,12 +48,12 @@ data class SourceSettingsUiState(
 )
 
 /**
- * Reads the catalogue and follows its refresh rows while the source section is open.
+ * Reads the catalogue and follows its refresh rows while troubleshooting is open.
  * Health comes from those rows and the active catalogue; the full support report is
  * collected only when the reader asks to share it.
  */
 @HiltViewModel
-class SourceSettingsViewModel @Inject constructor(
+class TroubleshootingViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val catalog: SourceSettingsCatalog,
     private val diagnostics: SourceDiagnostics,
@@ -68,38 +63,23 @@ class SourceSettingsViewModel @Inject constructor(
 ) : ViewModel() {
     private val checking = MutableStateFlow(false)
 
-    val state: StateFlow<SourceSettingsUiState> = combine(
+    val state: StateFlow<TroubleshootingUiState> = combine(
         combine(settings.settings, catalog.state) { stored, active ->
             stored to guardedSettingsCall { active ?: catalog.load() }
         },
         combine(health.pipelines, health.hosts) { pipelines, hosts -> pipelines to hosts },
         combine(health.bundle, checking) { row, isChecking -> row to isChecking }
     ) { (stored, catalogState), (rows, hosts), (bundleRow, isChecking) ->
-        if (catalogState == null) return@combine SourceSettingsUiState(checking = isChecking)
+        if (catalogState == null) return@combine TroubleshootingUiState(checking = isChecking)
         val language = EnabledPipelines.language(stored)
-        val available = catalogState.sourcesIn(language)
-            .map { SourcePill(it.id, it.name) }
-        val choice = stored.choiceFor(language)
-        val recommended = RecommendedSources.idsFor(language)
-        val resolvedChoice = when (choice) {
-            SourceChoice.All, SourceChoice.Recommended -> choice
-
-            is SourceChoice.Only -> {
-                val checked = SourceSelectionRules.checkedIds(choice, available, recommended)
-                SourceSelectionRules.choiceFor(checked, available, recommended)
-                    ?: SourceChoice.Recommended
-            }
-        }
         val now = clock.nowMillis()
         val pausedHosts = hosts
             .filter { it.pausedUntil?.let { until -> until > now } == true }
             .map { it.host.lowercase() }
         val rowsById = rows.associateBy { it.id }
         val enabled = EnabledPipelines.ids(catalogState, stored)
-        SourceSettingsUiState(
+        TroubleshootingUiState(
             language = language,
-            availableSources = available,
-            sourceChoice = resolvedChoice,
             bundleVersion = catalogState.version,
             packagedVersion = catalogState.packagedVersion,
             downloadedVersion = catalogState.downloadedVersion,
@@ -130,17 +110,10 @@ class SourceSettingsViewModel @Inject constructor(
                     )
                 }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SourceSettingsUiState())
-
-    /** Stores the source choice for the current language. */
-    fun setSourceChoice(choice: SourceChoice) {
-        viewModelScope.launch {
-            settings.setSourceChoice(state.value.language, choice)
-        }
-    }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TroubleshootingUiState())
 
     /**
-     * Runs an on-demand check in the application scope, so leaving Settings does not
+     * Runs an on-demand check in the application scope, so leaving the screen does not
      * stop it. A newer bundle republishes the catalogue and refresh rows on install.
      */
     fun checkNow(onResult: (SourceSettingsUpdateResult) -> Unit) {
@@ -185,4 +158,13 @@ class SourceSettingsViewModel @Inject constructor(
             )
         }
     }
+}
+
+/**
+ * Problem states first so a helper sees what is broken before what works. The
+ * order inside each group stays as the catalogue gave it.
+ */
+internal fun problemSourcesFirst(rows: List<SourceHealthRow>): List<SourceHealthRow> {
+    val (problem, fine) = rows.partition { it.state != SourceHealthState.HEALTHY }
+    return problem + fine
 }

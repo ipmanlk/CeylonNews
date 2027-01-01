@@ -18,6 +18,7 @@ import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 
 /** Everything the settings screen can ask the app to do. */
@@ -39,7 +40,9 @@ data class SettingsActions(
     val onReset: () -> Unit,
     val onOpenSaved: () -> Unit,
     val onOpenHistory: () -> Unit,
-    val onOpenLicenses: () -> Unit
+    val onOpenLicenses: () -> Unit,
+    val onOpenTroubleshooting: () -> Unit = {},
+    val onSourceChoiceChange: (SourceChoice) -> Unit = {}
 )
 
 @Composable
@@ -47,6 +50,7 @@ fun SettingsRoute(
     onOpenSaved: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenTroubleshooting: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -102,8 +106,9 @@ fun SettingsRoute(
             onReset = viewModel::reset,
             onOpenSaved = onOpenSaved,
             onOpenHistory = onOpenHistory,
-            onOpenLicenses = onOpenLicenses
-        ),
-        sources = { SourceSettingsRoute() }
+            onOpenLicenses = onOpenLicenses,
+            onOpenTroubleshooting = onOpenTroubleshooting,
+            onSourceChoiceChange = viewModel::setSourceChoice
+        )
     )
 }

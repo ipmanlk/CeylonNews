@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import xyz.navinda.ceylonnews.data.health.EnabledPipelines
 import xyz.navinda.ceylonnews.data.model.ArticleFontSize
 import xyz.navinda.ceylonnews.data.model.CacheUsage
 import xyz.navinda.ceylonnews.data.model.FeedDensity
@@ -20,10 +21,15 @@ import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
 import xyz.navinda.ceylonnews.data.settings.DEFAULT_REFRESH_INTERVAL_MINUTES
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
+import xyz.navinda.ceylonnews.data.settings.SourceChoice
+import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.settings.StorageSettings
 import xyz.navinda.ceylonnews.platform.notifications.NewStoryAlertNotifier
 import xyz.navinda.ceylonnews.platform.work.BackgroundWorkScheduler
+import xyz.navinda.ceylonnews.ui.common.SourcePill
+import xyz.navinda.ceylonnews.ui.common.SourceSelectionRules
 
 /** The cache size row: still counting, a number, or not measurable. */
 sealed interface CacheSizeState {
@@ -47,7 +53,9 @@ data class SettingsUiState(
     val videoLoading: VideoLoading = VideoLoading.WithArticle,
     val preloadArticles: Boolean = true,
     val newStoryAlerts: Boolean = false,
-    val alertIntervalMinutes: Int = 60
+    val alertIntervalMinutes: Int = 60,
+    val availableSources: List<SourcePill> = emptyList(),
+    val sourceChoice: SourceChoice = SourceChoice.Recommended
 )
 
 /** Settings. Every change persists immediately; the cache size is measured here. */
@@ -56,12 +64,21 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val storage: StorageSettings,
     private val newStoryNotifier: NewStoryAlertNotifier,
+    private val catalog: SourceSettingsCatalog,
     private val appScope: CoroutineScope,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
     private val cache = MutableStateFlow<CacheSizeState>(CacheSizeState.Loading)
 
-    val state: StateFlow<SettingsUiState> = combine(settings.settings, cache) { stored, size ->
+    val state: StateFlow<SettingsUiState> = combine(
+        settings.settings,
+        cache,
+        catalog.state
+    ) { stored, size, active ->
+        val catalogState = active ?: guardedSettingsCall { catalog.load() }
+        val language = EnabledPipelines.language(stored)
+        val available = catalogState?.sourcesIn(language).orEmpty()
+            .map { SourcePill(it.id, it.name) }
         SettingsUiState(
             theme = stored.theme,
             language = stored.language ?: "en",
@@ -76,12 +93,40 @@ class SettingsViewModel @Inject constructor(
             videoLoading = stored.videoLoading,
             preloadArticles = stored.preloadArticles,
             newStoryAlerts = stored.newStoryAlerts,
-            alertIntervalMinutes = stored.alertIntervalMinutes
+            alertIntervalMinutes = stored.alertIntervalMinutes,
+            availableSources = available,
+            sourceChoice = sourceChoiceFor(
+                stored.choiceFor(language),
+                available,
+                RecommendedSources.idsFor(language)
+            )
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
+    private fun sourceChoiceFor(
+        choice: SourceChoice,
+        available: List<SourcePill>,
+        recommended: Set<String>
+    ): SourceChoice = when (choice) {
+        SourceChoice.All, SourceChoice.Recommended -> choice
+
+        is SourceChoice.Only -> SourceSelectionRules.choiceFor(
+            SourceSelectionRules.checkedIds(choice, available, recommended),
+            available,
+            recommended
+        ) ?: SourceChoice.Recommended
+    }
+
     init {
         refreshCacheSize()
+    }
+
+    /** Stores the source choice for the current language. */
+    fun setSourceChoice(choice: SourceChoice) {
+        viewModelScope.launch {
+            val language = EnabledPipelines.language(settings.current())
+            settings.setSourceChoice(language, choice)
+        }
     }
 
     fun setTheme(theme: ThemeChoice) {

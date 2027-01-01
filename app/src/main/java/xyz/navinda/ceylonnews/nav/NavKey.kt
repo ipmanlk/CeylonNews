@@ -23,6 +23,9 @@ data object ReadHistory : NavKey
 @Serializable
 data object Licenses : NavKey
 
+@Serializable
+data object Troubleshooting : NavKey
+
 /** An article opened on the active tab's stack, with its feed when opened from one. */
 @Serializable
 data class Article(val id: String, val url: String? = null, val feedId: String? = null) : NavKey

@@ -323,18 +323,15 @@
         <item quantity="one">මූලාශ්‍ර %1$dක් තෝරාගෙන ඇත</item>
         <item quantity="other">මූලාශ්‍ර %1$dක් තෝරාගෙන ඇත</item>
     </plurals>
-    <string name="settings_sources_included">දැන් ලබා ගත හැකි</string>
-    <plurals name="settings_source_status_value">
-        <item quantity="one">මූලාශ්‍ර %1$dක්</item>
-        <item quantity="other">මූලාශ්‍ර %1$dක්</item>
-    </plurals>
-    <string name="settings_reset_source_list">පෙරනිමි මූලාශ්‍ර ප්‍රතිසාධනය කරන්න</string>
+    <string name="settings_reset_source_list">යෙදුමේ ඇති මූලාශ්‍ර ලැයිස්තුව ප්‍රතිසාධනය කරන්න</string>
     <string name="settings_source_update_failed">යාවත්කාලීන පරීක්ෂා කළ නොහැකි විය</string>
     <string name="settings_source_reset_complete">මූලාශ්‍ර ප්‍රතිසාධනය විය</string>
     <string name="settings_source_reset_failed">මූලාශ්‍ර ප්‍රතිසාධනය කළ නොහැකි විය</string>
-    <string name="settings_share_diagnostics">ගැටලු විසඳුම් වාර්තාවක් බෙදාගන්න</string>
+    <string name="settings_share_diagnostics">රෝග විනිශ්චය තොරතුරු බෙදාගන්න</string>
     <string name="settings_share_diagnostics_title">Ceylon News රෝග විනිශ්චය</string>
     <string name="settings_share_diagnostics_failed">රෝග විනිශ්චය තොරතුරු සකස් කර බෙදාගත නොහැකි විය</string>
+    <string name="troubleshooting_title">ගැටලු විසඳීම</string>
+    <string name="troubleshooting_actions">මේවා මුලින්ම උත්සාහ කරන්න</string>
     <string name="settings_source_bundle">මූලාශ්‍ර කාණ්ඩය</string>
     <string name="settings_bundle_version">කාණ්ඩ අනුවාදය</string>
     <string name="settings_bundle_packaged_version">යෙදුමේ ඇති අනුවාදය</string>
@@ -344,7 +341,7 @@
     <string name="settings_last_error">අවසන් දෝෂය</string>
     <string name="settings_never">කිසිදා නැත</string>
     <string name="settings_no_error">දෝෂ නැත</string>
-    <string name="settings_check_now">දැන් පරීක්ෂා කරන්න</string>
+    <string name="settings_check_now">මූලාශ්‍ර යාවත්කාලීන සඳහා පරීක්ෂා කරන්න</string>
     <string name="settings_checking">පරීක්ෂා කරමින්…</string>
     <string name="settings_check_now_current">දැනටමත් යාවත්කාලීනයි</string>
     <string name="settings_check_now_updated">අනුවාදය %1$d ට යාවත්කාලීන විය</string>

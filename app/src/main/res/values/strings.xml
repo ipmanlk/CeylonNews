@@ -324,18 +324,15 @@
         <item quantity="one">%1$d source selected</item>
         <item quantity="other">%1$d sources selected</item>
     </plurals>
-    <string name="settings_sources_included">Available now</string>
-    <plurals name="settings_source_status_value">
-        <item quantity="one">%1$d source</item>
-        <item quantity="other">%1$d sources</item>
-    </plurals>
-    <string name="settings_reset_source_list">Restore default sources</string>
+    <string name="settings_reset_source_list">Restore built-in source list</string>
     <string name="settings_source_update_failed">Could not check for updates</string>
     <string name="settings_source_reset_complete">Sources restored</string>
     <string name="settings_source_reset_failed">Could not restore sources</string>
-    <string name="settings_share_diagnostics">Share a troubleshooting report</string>
+    <string name="settings_share_diagnostics">Share diagnostics</string>
     <string name="settings_share_diagnostics_title">Ceylon News diagnostics</string>
     <string name="settings_share_diagnostics_failed">Could not prepare or share diagnostics</string>
+    <string name="troubleshooting_title">Troubleshooting</string>
+    <string name="troubleshooting_actions">Try these first</string>
     <string name="settings_source_bundle">Source bundle</string>
     <string name="settings_bundle_version">Bundle version</string>
     <string name="settings_bundle_packaged_version">Version in the app</string>
@@ -345,7 +342,7 @@
     <string name="settings_last_error">Last error</string>
     <string name="settings_never">Never</string>
     <string name="settings_no_error">None</string>
-    <string name="settings_check_now">Check now</string>
+    <string name="settings_check_now">Check for source updates</string>
     <string name="settings_checking">Checking…</string>
     <string name="settings_check_now_current">Already up to date</string>
     <string name="settings_check_now_updated">Updated to version %1$d</string>
