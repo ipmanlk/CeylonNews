@@ -335,6 +335,7 @@ fun SettingsScreen(
             sources = state.availableSources,
             choice = state.sourceChoice,
             recommendedIds = RecommendedSources.idsFor(state.language),
+            outages = state.outages,
             onSave = actions.onSourceChoiceChange,
             onDismiss = { choosingSources = false }
         )

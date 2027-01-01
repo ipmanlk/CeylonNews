@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
+import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
 import xyz.navinda.ceylonnews.data.library.SourceCatalog
 import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
 import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
@@ -30,6 +33,7 @@ import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ingest.timeline.FeedScreen
 import xyz.navinda.ceylonnews.ingest.timeline.FooterState
+import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ui.common.HomeFilters
 import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.feed.FeedController
@@ -45,6 +49,7 @@ import xyz.navinda.ceylonnews.ui.common.feed.toMenuArticle
 
 /** Owns the stored Home feed, its language, source filter and stale-content state. */
 @HiltViewModel
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class StoredHomeViewModel @Inject constructor(
     gateway: FeedGateway,
     refresh: FeedRefreshGateway,
@@ -55,7 +60,8 @@ class StoredHomeViewModel @Inject constructor(
     private val sourceCatalog: SourceCatalog,
     private val savedState: SavedStateHandle,
     appScope: CoroutineScope,
-    library: StoredLibraryRepository
+    library: StoredLibraryRepository,
+    private val sourceHealth: SourceHealthRepository
 ) : ViewModel() {
     private val language = MutableStateFlow(Language.En)
     private val configuredSources = MutableStateFlow<Set<String>?>(null)
@@ -106,6 +112,12 @@ class StoredHomeViewModel @Inject constructor(
         }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private val outages = combine(language, feedState) { lang, feed ->
+        lang.code to (feed.network == NetworkState.READY)
+    }.distinctUntilChanged().flatMapLatest { (lang, online) ->
+        if (online) sourceHealth.outages(lang) else flowOf(emptyMap())
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     private val feedSources: Flow<Set<String>?> =
         combine(configuredSources, selected) { configured, active ->
             HomeFilters.effectiveFeedSources(configured, active)
@@ -132,17 +144,19 @@ class StoredHomeViewModel @Inject constructor(
         }
 
     private val homeBase: Flow<HomeBase> =
-        combine(sourceView, selected, hideRead, density) {
+        combine(sourceView, selected, hideRead, density, outages) {
                 view,
                 chosen,
                 hidden,
-                compact
+                compact,
+                sourceOutages
             ->
             HomeBase(
                 ui = HomeUiState(
                     language = view.language,
                     sources = view.visible,
                     allSources = view.all,
+                    outages = sourceOutages,
                     sourceChoice = view.choice,
                     selectedIds = chosen ?: emptySet(),
                     hideRead = hidden,

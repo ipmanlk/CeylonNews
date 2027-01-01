@@ -34,6 +34,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import xyz.navinda.ceylonnews.R
+import xyz.navinda.ceylonnews.data.health.SourceOutage
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.designsystem.LocalCnColors
 import xyz.navinda.ceylonnews.designsystem.components.CnButton
@@ -49,6 +50,7 @@ fun SourceSelectionDialog(
     sources: List<SourcePill>,
     choice: SourceChoice,
     recommendedIds: Set<String>,
+    outages: Map<String, SourceOutage> = emptyMap(),
     onSave: (SourceChoice) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -127,6 +129,7 @@ fun SourceSelectionDialog(
         sources.forEach { source ->
             SourceSelectionRow(
                 label = source.name,
+                outage = outages[source.id],
                 selected = source.id in checked,
                 onClick = { checked = SourceSelectionRules.toggle(checked, source.id) }
             )
@@ -180,6 +183,7 @@ private fun SourceChoiceRadioRow(
 @Composable
 private fun SourceSelectionRow(
     label: String,
+    outage: SourceOutage?,
     selected: Boolean,
     onClick: () -> Unit
 ) {
@@ -188,7 +192,7 @@ private fun SourceSelectionRow(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = CnSpacing.touchTarget)
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 toggleableState = if (selected) ToggleableState.On else ToggleableState.Off
             }
             .cnClickable(
@@ -202,14 +206,22 @@ private fun SourceSelectionRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         SelectionCheckbox(selected, label)
-        CnText(
-            text = label,
-            style = CnType.settingLabel,
-            color = if (selected) palette.accent else palette.textMain,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            CnText(
+                text = label,
+                style = CnType.settingLabel,
+                color = if (selected) palette.accent else palette.textMain,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (outage != null) {
+                CnText(
+                    text = sourceOutageText(outage, System.currentTimeMillis()),
+                    style = CnType.textSm,
+                    color = palette.textSecondary
+                )
+            }
+        }
     }
 }
 

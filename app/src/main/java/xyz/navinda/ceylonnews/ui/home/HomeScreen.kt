@@ -201,6 +201,7 @@ fun HomeScreen(
             sources = state.allSources,
             choice = state.sourceChoice,
             recommendedIds = RecommendedSources.idsFor(state.language.code),
+            outages = state.outages,
             onSave = actions.onSaveSourceChoice,
             onDismiss = { choosingSources = false }
         )

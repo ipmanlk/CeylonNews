@@ -31,11 +31,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.navinda.ceylonnews.MainDispatcherRule
+import xyz.navinda.ceylonnews.data.catalog.CatalogStore
+import xyz.navinda.ceylonnews.data.catalog.PackagedBundle
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
 import xyz.navinda.ceylonnews.data.feed.RefreshReport
 import xyz.navinda.ceylonnews.data.feed.toArticleEntity
 import xyz.navinda.ceylonnews.data.feed.toFeedItem
+import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
 import xyz.navinda.ceylonnews.data.library.StoredLibraryRepository
 import xyz.navinda.ceylonnews.data.model.FeedDensity
 import xyz.navinda.ceylonnews.data.model.Language
@@ -132,7 +135,16 @@ class StoredHomeViewModelTest {
             sourceCatalog = sourceCatalog,
             savedState = savedState,
             appScope = appScope,
-            library = library
+            library = library,
+            sourceHealth = SourceHealthRepository(
+                database,
+                CatalogStore(
+                    database,
+                    File(settingsFile.parent, "catalog-test"),
+                    PackagedBundle.None
+                ),
+                Clock { NOW }
+            )
         )
         createdViewModels += viewModel
         return viewModel

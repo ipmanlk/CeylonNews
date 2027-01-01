@@ -18,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.navinda.ceylonnews.data.health.SourceOutage
 import xyz.navinda.ceylonnews.data.settings.SourceChoice
 import xyz.navinda.ceylonnews.ui.common.SourcePill
 import xyz.navinda.ceylonnews.ui.common.SourceSelectionDialog
@@ -28,6 +29,25 @@ import xyz.navinda.ceylonnews.ui.common.SourceSelectionDialog
 class SourceSelectionDialogTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun `outage note is shown in the same checkbox row`() {
+        composeRule.setContent {
+            SourceSelectionDialog(
+                sources = sources,
+                choice = SourceChoice.Recommended,
+                recommendedIds = setOf("bbc"),
+                outages = mapOf("bbc" to SourceOutage.NeverWorked),
+                onSave = {},
+                onDismiss = {}
+            )
+        }
+
+        composeRule.onNodeWithText("BBC").assertIsOn()
+        composeRule.onNodeWithText("Stories from this source aren't available right now")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Ada").assertIsOff()
+    }
 
     @Test
     fun `Recommended shows its ids checked and a tap adds to them`() {
