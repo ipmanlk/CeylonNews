@@ -524,7 +524,9 @@ class FeedControllerTest {
 
             advanceTimeBy(8_000)
             runCurrent()
-            assertEquals(0, handle.syncArrivalsCount)
+            // The cap looks once, in case stories were stored before the screen opened.
+            assertEquals(1, handle.syncArrivalsCount)
+            assertEquals(0, handle.state.value.totalVisible)
 
             handle.onSyncArrivals = {
                 if (handle.state.value.totalVisible == 0) {
@@ -534,12 +536,12 @@ class FeedControllerTest {
             rig.refresh.emitArrival()
             runCurrent()
 
-            assertEquals(1, handle.syncArrivalsCount)
+            assertEquals(2, handle.syncArrivalsCount)
             assertEquals(1, handle.state.value.totalVisible)
 
             slowest.complete(Unit)
             runCurrent()
-            assertEquals(2, handle.syncArrivalsCount)
+            assertEquals(3, handle.syncArrivalsCount)
         }
 
     @Test
@@ -562,7 +564,7 @@ class FeedControllerTest {
         rig.refresh.progress.value = RefreshProgress(RefreshPhase.DONE, 1, 1)
         runCurrent()
         assertFalse(rig.controller.state.value.syncing)
-        assertEquals(1, handle.syncArrivalsCount)
+        assertEquals(2, handle.syncArrivalsCount)
     }
 
     @Test
