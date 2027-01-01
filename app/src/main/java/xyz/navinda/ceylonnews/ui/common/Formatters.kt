@@ -61,7 +61,7 @@ object Formatters {
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault()
     ): String =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(locale)
             .format(Instant.ofEpochMilli(millis).atZone(zone))
 
