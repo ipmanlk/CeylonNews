@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -47,9 +48,17 @@ class SourceSelectionDialogTest {
         composeRule.onNodeWithText("BBC").assertIsOn()
         composeRule.onNodeWithText("Derana").assertIsOn()
         composeRule.onNodeWithText("Ada").assertIsOff()
+        composeRule.onNodeWithTag("sourceSelectionEmpty:Ada", useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("sourceSelectionChecked:Ada", useUnmergedTree = true)
+            .assertDoesNotExist()
 
         composeRule.onNodeWithText("Ada").performClick()
         composeRule.onNodeWithText("Ada").assertIsOn()
+        composeRule.onNodeWithTag("sourceSelectionChecked:Ada", useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("sourceSelectionEmpty:Ada", useUnmergedTree = true)
+            .assertDoesNotExist()
         composeRule.onNodeWithText("BBC").assertIsOn()
         composeRule.onNodeWithText(RECOMMENDED).assertIsNotSelected()
         composeRule.onNodeWithText(DONE).performClick()
