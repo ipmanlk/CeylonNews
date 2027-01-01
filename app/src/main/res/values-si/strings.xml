@@ -386,6 +386,9 @@
     <string name="toast_cache_cleared">තාවකාලික ගොනු ඉවත් කළා</string>
     <string name="toast_cache_failed">තාවකාලික ගොනු ඉවත් කළ නොහැකි විය</string>
 
+    <string name="source_outage_since">%1$s සිට අලුත් පුවත් නැත</string>
+    <string name="source_outage_never_worked">මෙම මූලාශ්‍රයෙන් පුවත් දැන් ලබාගත නොහැක</string>
+
     <!-- Licenses -->
     <string name="licenses_title">බලපත්‍ර</string>
 </resources>

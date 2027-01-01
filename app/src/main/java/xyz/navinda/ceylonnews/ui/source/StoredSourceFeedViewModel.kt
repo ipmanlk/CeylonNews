@@ -16,11 +16,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.navinda.ceylonnews.data.feed.FeedRequest
 import xyz.navinda.ceylonnews.data.feed.FeedScroll
+import xyz.navinda.ceylonnews.data.health.SourceHealthRepository
+import xyz.navinda.ceylonnews.data.health.SourceOutage
 import xyz.navinda.ceylonnews.data.library.LibrarySource
 import xyz.navinda.ceylonnews.data.library.SourceCatalog
 import xyz.navinda.ceylonnews.data.library.StoredCardMenuState
@@ -51,6 +54,7 @@ class StoredSourceFeedViewModel @Inject constructor(
     network: FeedNetwork,
     private val settings: SettingsRepository,
     private val sourceCatalog: SourceCatalog,
+    private val sourceHealth: SourceHealthRepository? = null,
     private val savedState: SavedStateHandle,
     appScope: CoroutineScope,
     library: StoredLibraryRepository
@@ -84,6 +88,14 @@ class StoredSourceFeedViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val feedState: StateFlow<FeedUiState> = controller.state
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val outage: StateFlow<SourceOutage?> =
+        combine(sourceId, language) { id, lang -> id to lang.code }
+            .flatMapLatest { (id, code) ->
+                sourceHealth?.outages(code)?.map { it[id] } ?: kotlinx.coroutines.flow.flowOf(null)
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val feed: Flow<PagingData<FeedItem>> = controller.feed.cachedIn(viewModelScope)
 
