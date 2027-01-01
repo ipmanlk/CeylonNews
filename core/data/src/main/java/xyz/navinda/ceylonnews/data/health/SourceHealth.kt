@@ -157,7 +157,7 @@ object SourceHealthRules {
 private const val STALE_INTERVAL_COUNT = 3L
 private const val MIN_STALE_WINDOW_MINUTES = 360L
 private const val MINUTE_MILLIS = 60_000L
-private val PHONE_FAILURES = setOf("offline", "timeout", "network")
+internal val PHONE_FAILURES = setOf("offline", "timeout", "network")
 private val RECIPE_FAILURES = FailureKind.entries
     .filter { it.isRecipeProblem }
     .map { it.name.lowercase() }
