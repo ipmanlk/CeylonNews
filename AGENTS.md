@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Ceylon News aggregates Sri Lankan news in a native Android app. The app reads a
-bundled source catalog, fetches and extracts publisher pages on device, and
-stores feed, article and reading state locally.
+bundled source catalog, loads stories on device, and stores feed, article and
+reading state locally.
 
 - `app/` — Kotlin and Jetpack Compose app: screens, view models, navigation,
   widget, background work and Hilt.
@@ -45,7 +45,7 @@ make android-device-test # instrumentation tests on a connected device
 
 ## Browser rendering
 
-The Activity-hosted source renderer is the only extraction path that imports
+The Activity-hosted source renderer is the only source path that imports
 `android.webkit`. It keeps the browser offscreen, applies `ResourcePolicy`, and
 stops work when the Activity backgrounds. The existing provider embed player
 uses official IFrame pages for video sources. Both exceptions need reasons in
