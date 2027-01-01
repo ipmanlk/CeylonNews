@@ -1,5 +1,6 @@
 package xyz.navinda.ceylonnews.data.catalog
 
+import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 import xyz.navinda.ceylonnews.data.store.NewsDatabase
 import xyz.navinda.ceylonnews.data.store.PipelineEntity
 import xyz.navinda.ceylonnews.data.store.RecipeStateEntity
@@ -103,8 +104,7 @@ internal data class CatalogPlan(
     val removals: List<String>,
     val changes: List<RecipeChange>,
     val keepVersions: Set<Int>,
-    val recommended: xyz.navinda.ceylonnews.data.settings.RecommendedSources =
-        xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
+    val recommended: RecommendedSources
 ) {
     fun toState(): CatalogState = CatalogState(
         version = baseVersion,

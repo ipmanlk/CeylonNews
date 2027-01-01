@@ -352,17 +352,19 @@ internal abstract class FeedTestBase {
     protected suspend fun loadCatalogPipelines(
         recipes: Map<String, Recipe>,
         version: Int = 1,
-        historyPerDay: Int = 60
+        historyPerDay: Int = 60,
+        tables: Map<String, kotlinx.serialization.json.JsonObject>? = null
     ): CatalogStore {
         val bundle = catalogBundle(
             version,
             recipes.map { (id, recipe) -> catalogPipeline(id = id, recipe = recipe) },
             historyPerDay = historyPerDay
         )
+        val tableBundle = bundle.copy(tables = bundle.tables + tables.orEmpty())
         val store = CatalogStore(
             database = database,
             directory = catalogDirectory,
-            packaged = PackagedBundle { CatalogSigning.signed(bundle) },
+            packaged = PackagedBundle { CatalogSigning.signed(tableBundle) },
             reader = CatalogSigning.reader(),
             selection = SourceSelectionMover.None,
             recipeChanges = RecipeActivation(database, clock),

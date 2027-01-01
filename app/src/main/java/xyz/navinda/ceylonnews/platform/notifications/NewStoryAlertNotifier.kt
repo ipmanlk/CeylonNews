@@ -20,6 +20,7 @@ import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.alerts.AlertBatch
 import xyz.navinda.ceylonnews.data.alerts.AlertStory
 import xyz.navinda.ceylonnews.data.alerts.StoryAlerts
+import xyz.navinda.ceylonnews.data.settings.CatalogReader
 import xyz.navinda.ceylonnews.data.settings.SettingsRepository
 import xyz.navinda.ceylonnews.data.settings.SourceSettingsCatalog
 import xyz.navinda.ceylonnews.data.time.Clock
@@ -65,14 +66,13 @@ class NewStoryAlertNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val alerts: StoryAlerts,
     private val settings: SettingsRepository,
-    private val catalog: SourceSettingsCatalog? = null,
+    private val catalog: CatalogReader,
     private val foreground: AppForegroundTracker,
     private val clock: Clock
 ) {
     suspend fun notify(language: String) {
         val current = settings.current()
-        val recommended = (catalog?.state?.value ?: catalog?.load())?.recommended
-            ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
+        val recommended = (catalog.state.value ?: catalog.load()).recommended
         val now = clock.nowMillis()
         val cutoff = now - ALERT_WINDOW_MILLIS
         val batch = alerts.pending(
@@ -115,8 +115,7 @@ class NewStoryAlertNotifier @Inject constructor(
      */
     suspend fun claimPending(language: String) {
         val current = settings.current()
-        val recommended = (catalog?.state?.value ?: catalog?.load())?.recommended
-            ?: xyz.navinda.ceylonnews.data.settings.RecommendedSources.None
+        val recommended = (catalog.state.value ?: catalog.load()).recommended
         alerts.claim(
             alerts.pending(
                 language = language,

@@ -286,7 +286,7 @@ internal abstract class ArticleTestBase {
         )
         val bundle = base.copy(
             policy = base.policy.copy(prefetch = prefetch),
-            tables = tables ?: base.tables
+            tables = base.tables + tables.orEmpty()
         )
         return CatalogSigning.signed(bundle)
     }

@@ -7,6 +7,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +28,7 @@ import xyz.navinda.ceylonnews.ingest.engine.FailureKind
 import xyz.navinda.ceylonnews.ingest.engine.Lane
 import xyz.navinda.ceylonnews.ingest.engine.ListResult
 import xyz.navinda.ceylonnews.ingest.engine.Validators
+import xyz.navinda.ceylonnews.ingest.recipe.BundleTables
 import xyz.navinda.ceylonnews.ingest.recipe.LatestList
 import xyz.navinda.ceylonnews.ingest.timeline.Cursor
 import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
@@ -674,7 +677,14 @@ internal class RefreshServiceTest : FeedTestBase() {
                 "derana/en" to ownRecipe(covers = listOf("main")),
                 "ada/en" to ownRecipe(covers = listOf("main"))
             )
-            val catalog = loadCatalogPipelines(recipes)
+            val catalog = loadCatalogPipelines(
+                recipes,
+                tables = mapOf(
+                    BundleTables.RECOMMENDED to
+                        Json.parseToJsonElement("""{"en":["derana"]}""").jsonObject
+                )
+            )
+            assertEquals(setOf("derana"), catalog.state.value?.recommended?.idsFor("en"))
             val lists = StubLists(
                 latestAnswer = { call ->
                     pageAnswer(

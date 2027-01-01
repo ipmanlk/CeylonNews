@@ -6,7 +6,6 @@ import xyz.navinda.ceylonnews.data.model.ImageLoading
 import xyz.navinda.ceylonnews.data.model.SavedSort
 import xyz.navinda.ceylonnews.data.model.ThemeChoice
 import xyz.navinda.ceylonnews.data.model.VideoLoading
-import xyz.navinda.ceylonnews.data.settings.RecommendedSources
 
 /** The refresh interval a fresh install uses, in minutes. */
 const val DEFAULT_REFRESH_INTERVAL_MINUTES = 30
