@@ -387,6 +387,9 @@
     <string name="toast_cache_cleared">Temporary files cleared</string>
     <string name="toast_cache_failed">Could not clear temporary files</string>
 
+    <string name="source_outage_since">No new stories since %1$s</string>
+    <string name="source_outage_never_worked">Stories from this source aren\'t available right now</string>
+
     <!-- Licenses -->
     <string name="licenses_title">Licenses</string>
 </resources>

@@ -44,6 +44,27 @@ object Formatters {
 
     private val DATE_TIME_FORMATS = ConcurrentHashMap<Locale, DateTimeFormatter>()
 
+    /** A localized weekday for a recent source refresh. */
+    fun weekday(
+        millis: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+        locale: Locale = Locale.getDefault()
+    ): String =
+        DateTimeFormatter.ofPattern(
+            "EEEE",
+            locale
+        ).format(Instant.ofEpochMilli(millis).atZone(zone))
+
+    /** A short localized date for an older source refresh. */
+    fun shortDate(
+        millis: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+        locale: Locale = Locale.getDefault()
+    ): String =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+            .withLocale(locale)
+            .format(Instant.ofEpochMilli(millis).atZone(zone))
+
     /** The Settings cache size, or "0 MB" when there is nothing to reclaim. */
     @Composable
     fun cacheSize(bytes: Long): String {

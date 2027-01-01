@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import xyz.navinda.ceylonnews.R
 import xyz.navinda.ceylonnews.data.model.Language
+import xyz.navinda.ceylonnews.ingest.timeline.NetworkState
 import xyz.navinda.ceylonnews.ui.common.CardMenuDialog
 import xyz.navinda.ceylonnews.ui.common.LocalFeedback
 import xyz.navinda.ceylonnews.ui.common.feed.FeedSessionUi
@@ -30,6 +31,7 @@ fun StoredSourceFeedRoute(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val feedState by viewModel.feedState.collectAsStateWithLifecycle()
+    val outage by viewModel.outage.collectAsStateWithLifecycle()
     val items = viewModel.feed.collectAsLazyPagingItems()
     val feedback = LocalFeedback.current
     val refreshFailedMessage = stringResource(R.string.feed_refresh_failed)
@@ -44,7 +46,12 @@ fun StoredSourceFeedRoute(
         onPauseOrDispose { viewModel.onPause() }
     }
     SourceFeedScreen(
-        state = state.copy(sourceId = sourceId, sourceName = sourceName),
+        state = state.copy(
+            sourceId = sourceId,
+            sourceName = sourceName,
+            outage = outage,
+            networkOnline = feedState.network == NetworkState.READY
+        ),
         items = items,
         actions = SourceFeedActions(
             onBack = onBack,
