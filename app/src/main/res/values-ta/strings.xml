@@ -327,7 +327,7 @@
     <string name="settings_source_update_failed">புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை</string>
     <string name="settings_source_reset_complete">மூலங்கள் மீட்டமைக்கப்பட்டன</string>
     <string name="settings_source_reset_failed">மூலங்களை மீட்டமைக்க முடியவில்லை</string>
-    <string name="settings_share_diagnostics">கண்டறிதல் விவரங்களைப் பகிரவும்</string>
+    <string name="settings_share_diagnostics">சிக்கல் தீர்வு அறிக்கையைப் பகிரவும்</string>
     <string name="settings_share_diagnostics_title">Ceylon News கண்டறிதல்</string>
     <string name="settings_share_diagnostics_failed">கண்டறிதல் விவரங்களைத் தயாரிக்க அல்லது பகிர முடியவில்லை</string>
     <string name="troubleshooting_title">சிக்கல் தீர்வு</string>

@@ -328,7 +328,7 @@
     <string name="settings_source_update_failed">Could not check for updates</string>
     <string name="settings_source_reset_complete">Sources restored</string>
     <string name="settings_source_reset_failed">Could not restore sources</string>
-    <string name="settings_share_diagnostics">Share diagnostics</string>
+    <string name="settings_share_diagnostics">Share a troubleshooting report</string>
     <string name="settings_share_diagnostics_title">Ceylon News diagnostics</string>
     <string name="settings_share_diagnostics_failed">Could not prepare or share diagnostics</string>
     <string name="troubleshooting_title">Troubleshooting</string>
